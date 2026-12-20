@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """アーティストの写真（Wikimedia Commons）を小さな正方形にして、まとめた画像（スプライト）を作る。
 
-  入力: data/raw/wikidata.json（写真のファイル名）, docs/data/graph.json（載せる人）
+  入力: data/raw/wikidata.json（写真のファイル名）, docs/data/graph.json（載せる人）,
+        data/external/photos/*.csv（Wikidata に写真がない人の補い。Genspark などで調べたもの）
   キャッシュ: data/thumbs/<QID>.jpg（一度取った写真は取り直さない）
   出力: docs/img/faces-<n>.jpg, docs/data/faces.json
 
@@ -10,10 +11,14 @@ Pillow が必要: pip install pillow
 """
 from __future__ import annotations
 
+import csv
+import hashlib
 import io
 import json
+import re
 import sys
 import time
+import unicodedata
 import urllib.parse
 import urllib.request
 from pathlib import Path
@@ -52,20 +57,78 @@ def fetch_thumb(filename: str) -> Image.Image:
     return im
 
 
+PHOTOS = ROOT / "data" / "external" / "photos"
+
+
+def norm(name: str) -> str:  # build.py と同じ名前の突き合わせ方
+    s = unicodedata.normalize("NFKC", name or "").lower().strip()
+    s = re.sub(r"^the\s+", "", s)
+    s = s.replace("&", "and")
+    return re.sub(r"[\s\-‐・･.'’!,]", "", s)
+
+
+def commons_name(value: str) -> str | None:
+    """Commons のファイル名を取り出す。ファイル名そのもの・File: ページの URL・upload.wikimedia.org の URL のどれでもよい。
+    Commons 以外の URL は、使ってよい写真か確かめられないので使わない。"""
+    v = (value or "").strip()
+    if not v:
+        return None
+    if v.startswith("http"):
+        u = urllib.parse.urlparse(v)
+        parts = [urllib.parse.unquote(x) for x in u.path.split("/") if x]
+        if u.netloc.endswith("commons.wikimedia.org") and parts:
+            name = parts[-1]
+        elif u.netloc == "upload.wikimedia.org" and "commons" in parts:
+            # /wikipedia/commons/a/ab/Name.jpg または /wikipedia/commons/thumb/a/ab/Name.jpg/220px-Name.jpg
+            i = parts.index("commons")
+            name = parts[i + 4] if len(parts) > i + 4 and parts[i + 1] == "thumb" else parts[-1]
+        else:
+            return None
+    else:
+        name = v
+    name = re.sub(r"^(File|ファイル|Image):", "", name).replace("_", " ").strip()
+    return name or None
+
+
+def read_extra_photos():
+    """data/external/photos/*.csv（列: artist, commons_file）→ {正規化した名前: ファイル名}"""
+    extra = {}
+    for path in sorted(PHOTOS.glob("*.csv")) if PHOTOS.exists() else []:
+        if path.name.startswith("_"):
+            continue
+        with path.open(encoding="utf-8-sig", newline="") as f:
+            for i, r in enumerate(csv.DictReader(f), start=2):
+                r = {(k or "").strip(): (v or "").strip() for k, v in r.items()}
+                name = commons_name(r.get("commons_file", ""))
+                if not r.get("artist") or not name:
+                    log(f"  [photos] {path.name}:{i} artist と Commons のファイル名が必要です（{r.get('commons_file')}）")
+                    continue
+                extra[norm(r["artist"])] = name
+    log(f"extra photos: {len(extra)}")
+    return extra
+
+
 def main():
     wd = json.loads((ROOT / "data" / "raw" / "wikidata.json").read_text(encoding="utf-8")).get("artists", {})
     graph = json.loads(GRAPH.read_text(encoding="utf-8"))
     CACHE.mkdir(parents=True, exist_ok=True)
     OUT_IMG.mkdir(parents=True, exist_ok=True)
 
+    extra = read_extra_photos()
+
     downloads = fails = 0
-    faces = []  # (node id, qid, file name)
+    faces = []  # (node id, キャッシュ名, file name)
     for n in graph["nodes"]:
         q = n.get("qid")
         image = wd.get(q, {}).get("image") if q else None
+        key = q
         if not image:
-            continue
-        path = CACHE / f"{q}.jpg"
+            image = extra.get(norm(n.get("name") or "")) or extra.get(norm(n.get("ja") or ""))
+            if not image:
+                continue
+            # 補いの写真はファイル名ごとにキャッシュする（あとで別の写真に差し替えられるように）
+            key = "x-" + hashlib.sha1(image.encode()).hexdigest()[:16]
+        path = CACHE / f"{key}.jpg"
         if not path.exists():
             if downloads >= MAX_DOWNLOADS:
                 continue
@@ -77,7 +140,7 @@ def main():
                 log(f"  skip {q} {image}: {e}")
                 continue
             time.sleep(0.15)
-        faces.append((n["id"], q, image))
+        faces.append((n["id"], key, image))
     log(f"photos: {len(faces)} (downloaded {downloads}, failed {fails})")
 
     per_sheet = COLS * COLS

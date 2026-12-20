@@ -52,7 +52,7 @@ jobs:
         run: python scripts/build.py
 
       - name: 写真をまとめる（Wikimedia Commons）
-        if: ${{ !cancelled() && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') }}
+        if: ${{ !cancelled() && github.event_name != 'pull_request' }}
         run: |
           pip install --quiet pillow
           python scripts/thumbs.py
