@@ -13,7 +13,6 @@
     other: { label: "その他（共演など）", color: "#9fd3f0", dash: "14 5 3 5" },
   };
   const MIN_ROOM = 12; // これより少ない教室は「準備中」
-  const RADII = [0, 240, 450, 630, 790, 940];
 
   const state = {
     data: null,
@@ -26,6 +25,8 @@
     types: new Set(Object.keys(TYPES)),
     pos: new Map(), // 今の表示位置
     view: { x: 0, y: 0, k: 1 },
+    ppy: { v: 70, h: 80 }, // 1年あたりの長さ（縦・横）
+    faces: null,
   };
 
   const $ = (s) => document.querySelector(s);
@@ -64,6 +65,11 @@
       state.adj.get(e.t).push({ to: e.s, e });
     }
     for (const list of state.adj.values()) list.sort((a, b) => b.e.w - a.e.w);
+    // 写真はなくても動くように
+    try {
+      const f = await fetch("data/faces.json", { cache: "no-cache" });
+      if (f.ok) state.faces = await f.json();
+    } catch (_) { /* 写真なし */ }
   }
 
   // ---------------------------------------------------------------- 廊下
@@ -141,10 +147,10 @@
     return state.data.nodes.find((n) => n.name.toLowerCase().includes(t) || (n.ja || "").toLowerCase().includes(t));
   }
 
-  // ---------------------------------------------------------------- 樹形図の形を決める
+  // ---------------------------------------------------------------- 誰を描くか
   function buildTree() {
     const k1 = isMobile() ? 8 : 12;
-    const k2 = isMobile() ? 3 : 4;
+    const k2 = isMobile() ? 2 : 3;
     const kExp = isMobile() ? 6 : 8;
     const tree = new Map();
     tree.set(state.center, { id: state.center, depth: 0, parent: null, edge: null, children: [] });
@@ -154,8 +160,8 @@
       const node = tree.get(id);
       const n = state.byId.get(id);
       const canGrow = node.depth < 2 || state.expanded.has(id);
-      // よその教室の人（ドア）は、中心でないかぎり広げない
-      if (!canGrow || node.depth >= RADII.length - 1) continue;
+      if (!canGrow || node.depth >= 5) continue;
+      // よその教室の人（ドア）は、広げると言われないかぎり広げない
       if (node.depth > 0 && !inRoom(n) && !state.expanded.has(id)) continue;
       const limit = node.depth === 0 ? k1 : state.expanded.has(id) ? kExp : k2;
       let added = 0;
@@ -168,32 +174,101 @@
         added++;
       }
     }
-    // 角度を割り当てる（子が多い枝ほど広く）
-    const weight = (id) => {
-      const t = tree.get(id);
-      t.weight = Math.max(1, t.children.reduce((s, c) => s + weight(c), 0));
-      return t.weight;
-    };
-    weight(state.center);
-    const place = (id, a0, a1) => {
-      const t = tree.get(id);
-      const a = (a0 + a1) / 2;
-      t.angle = a;
-      t.x = Math.cos(a) * RADII[t.depth];
-      t.y = Math.sin(a) * RADII[t.depth] * state.yScale;
-      let cur = a0;
-      // 子の扇の幅は親の扇の幅を超えないように
-      for (const c of t.children) {
-        const span = ((a1 - a0) * tree.get(c).weight) / t.weight;
-        place(c, cur, cur + span);
-        cur += span;
-      }
-    };
-    // 黒板の縦横比に合わせて楕円にする（スマホの縦長画面では縦に伸ばす）
-    const r = svg().getBoundingClientRect();
-    state.yScale = Math.max(0.8, Math.min(1.7, (r.height || 1) / (r.width || 1)));
-    place(state.center, -Math.PI / 2, (Math.PI * 3) / 2);
+    layoutTimeline(tree);
     return tree;
+  }
+
+  // ---------------------------------------------------------------- 年表に並べる
+  // スマホ（縦長）は上が古く下が新しい。PC（横長）は左が古く右が新しい
+  const isVertical = () => {
+    const r = svg().getBoundingClientRect();
+    return r.height > r.width * 1.05;
+  };
+
+  function yearOf(id) {
+    const n = state.byId.get(id);
+    return n && n.since ? n.since : null;
+  }
+
+  function layoutTimeline(tree) {
+    const vertical = isVertical();
+    state.vertical = vertical;
+    const ppy = state.ppy[vertical ? "v" : "h"];
+    // 年が分からない人は、つながっている人の年の平均にする
+    const years = new Map();
+    for (const t of tree.values()) years.set(t.id, yearOf(t.id));
+    for (let pass = 0; pass < 3; pass++) {
+      for (const t of tree.values()) {
+        if (years.get(t.id) != null) continue;
+        const near = [t.parent, ...t.children].map((x) => years.get(x)).filter((y) => y != null);
+        if (near.length) years.set(t.id, Math.round(near.reduce((a, b) => a + b, 0) / near.length));
+      }
+    }
+    for (const t of tree.values()) if (years.get(t.id) == null) years.set(t.id, years.get(state.center) || 1970);
+    const ys = [...years.values()];
+    const minY = Math.floor(Math.min(...ys) / 10) * 10;
+    const maxY = Math.ceil((Math.max(...ys) + 1) / 10) * 10;
+    state.span = { minY, maxY, ppy };
+    const pos = (y) => (y - minY) * ppy;
+
+    // カードの大きさ（時間の向きの長さ L と、横に並べる間隔 W）
+    const L = vertical ? 118 : 215;
+    const W = vertical ? 150 : 92;
+    const lanes = new Map(); // lane → [[start, end]]
+    const fits = (lane, p) => {
+      for (const [a, b] of lanes.get(lane) || []) if (p < b && p + L > a) return b;
+      return null;
+    };
+    const place = (t, preferLane) => {
+      const want = pos(years.get(t.id)) - L * 0.15;
+      let best = null;
+      const order = [0, 1, -1, 2, -2, 3, -3, 4, -4, 5, -5, 6, -6];
+      for (const d of order) {
+        const lane = preferLane + d;
+        let p = want;
+        for (let guard = 0; guard < 50; guard++) {
+          const blocked = fits(lane, p);
+          if (blocked == null) break;
+          p = blocked;
+        }
+        const cost = Math.abs(lane) * L * 0.55 + Math.abs(d) * L * 0.2 + (p - want) * 1.2;
+        if (!best || cost < best.cost) best = { lane, p, cost };
+      }
+      if (!lanes.has(best.lane)) lanes.set(best.lane, []);
+      lanes.get(best.lane).push([best.p, best.p + L]);
+      t.lane = best.lane;
+      t.tpos = best.p + L * 0.15;
+      t.year = years.get(t.id);
+    };
+    const all = [...tree.values()];
+    const center = tree.get(state.center);
+    place(center, 0);
+    // 中心に近い人から、古い順に
+    const rest = all.filter((t) => t !== center).sort((a, b) => a.depth - b.depth || years.get(a.id) - years.get(b.id));
+    for (const t of rest) place(t, t.parent ? Math.sign(tree.get(t.parent).lane) : 0);
+    for (const t of all) {
+      if (vertical) { t.x = t.lane * W; t.y = t.tpos; } else { t.x = t.tpos; t.y = t.lane * W; }
+    }
+    const ls = all.map((t) => t.lane);
+    state.laneRange = [Math.min(...ls), Math.max(...ls), W];
+  }
+
+  // ---------------------------------------------------------------- 背景の年代
+  function drawDecades() {
+    const g = $("#decades");
+    g.replaceChildren();
+    const { minY, maxY, ppy } = state.span;
+    const [lo, hi, W] = state.laneRange;
+    const c0 = (lo - 2) * W - 200;
+    const c1 = (hi + 2) * W + 200;
+    const v = state.vertical;
+    for (let y = minY, i = 0; y < maxY; y += 10, i++) {
+      const p = (y - minY) * ppy;
+      const len = 10 * ppy;
+      el("rect", v ? { x: c0, y: p, width: c1 - c0, height: len } : { x: p, y: c0, width: len, height: c1 - c0 },
+        g).setAttribute("class", i % 2 ? "band odd" : "band");
+      el("line", v ? { x1: c0, y1: p, x2: c1, y2: p } : { x1: p, y1: c0, x2: p, y2: c1 }, g).setAttribute("class", "decade-line");
+    }
   }
 
   // ---------------------------------------------------------------- 描く
@@ -202,12 +277,13 @@
 
   function render(fit) {
     const tree = buildTree();
+    const centerChanged = !currentTree || currentTree.get(state.center)?.depth !== 0;
     currentTree = tree;
+    drawDecades();
     const nodesG = $("#nodes");
     const edgesG = $("#edges");
     edgesG.replaceChildren();
 
-    // 木の枝以外の線（見えている人どうしのつながり）も薄く描く
     const visible = new Set(tree.keys());
     const treeEdges = new Set([...tree.values()].map((t) => t.edge).filter(Boolean));
     const cross = [];
@@ -217,32 +293,35 @@
         cross.push(e);
       }
     }
-    // 薄い線が多すぎると読めないので、強いものだけ
     cross.sort((a, b) => b.w - a.w);
-    cross.length = Math.min(cross.length, isMobile() ? 25 : 45);
+    cross.length = Math.min(cross.length, isMobile() ? 20 : 40);
     const edgeEls = [];
     for (const e of cross) edgeEls.push(drawEdge(edgesG, e, true));
-    for (const e of treeEdges) edgeEls.push(drawEdge(edgesG, e, false));
+    for (const e of treeEdges) {
+      const p = drawEdge(edgesG, e, false);
+      if (e.s !== state.center && e.t !== state.center) p.classList.add("far");
+      edgeEls.push(p);
+    }
 
-    // 名前（前の位置から動かす）
+    // 中心が変わったら作り直す。描き足しのときは前の位置から動かす
+    if (centerChanged) { nodesG.replaceChildren(); state.pos.clear(); }
     const existing = new Map([...nodesG.children].map((g) => [g.dataset.id, g]));
     for (const [id, g] of existing) if (!visible.has(id)) g.remove();
     const targets = new Map();
     for (const t of tree.values()) {
-      let g = existing.get(t.id);
-      if (!g) g = drawNode(nodesG, t);
-      else updateNode(g, t);
+      const g = existing.get(t.id) || drawNode(nodesG, t);
+      updateNode(g, t);
       targets.set(t.id, { x: t.x, y: t.y });
       if (!state.pos.has(t.id)) {
-        const p = t.parent && state.pos.get(t.parent);
-        state.pos.set(t.id, p ? { ...p } : { x: t.x * 0.6, y: t.y * 0.6 });
+        const p = !centerChanged && t.parent && state.pos.get(t.parent);
+        state.pos.set(t.id, p ? { ...p } : { x: t.x, y: t.y });
       }
     }
     for (const id of [...state.pos.keys()]) if (!visible.has(id)) state.pos.delete(id);
 
     const from = new Map([...state.pos].map(([k, v]) => [k, { ...v }]));
     const t0 = performance.now();
-    const dur = 650;
+    const dur = 550;
     cancelAnimationFrame(anim);
     const step = (now) => {
       const p = Math.min(1, (now - t0) / dur);
@@ -255,73 +334,86 @@
       if (p < 1) anim = requestAnimationFrame(step);
     };
     anim = requestAnimationFrame(step);
-    if (fit) fitView(tree);
+    if (fit === "all") fitView(tree);
+    else if (fit || centerChanged) focusCenter(tree);
   }
 
   function drawEdge(parent, e, isCross) {
-    const w = 1 + e.w * (isCross ? 2 : 5);
+    const w = 1 + e.w * (isCross ? 1.5 : 3);
     const path = el("path", { class: `edge ${e.type}${isCross ? " cross" : ""}`, "stroke-width": w.toFixed(1) }, parent);
-    if (e.dir) {
-      path.setAttribute("marker-end", "url(#arrow)");
-    }
+    if (e.dir) path.setAttribute("marker-end", "url(#arrow)");
     path._e = e;
     return path;
   }
 
-  function nodeLabel(n) {
-    return n.name.length > 22 ? n.name.slice(0, 21) + "…" : n.name;
-  }
+  const clip = (s, n) => (s.length > n ? s.slice(0, n - 1) + "…" : s);
 
   function drawNode(parent, t) {
-    const n = state.byId.get(t.id);
     const g = el("g", { class: "node", tabindex: 0, role: "button" }, parent);
     g.dataset.id = t.id;
-    el("circle", { class: "hit", r: 30 }, g);
-    el("circle", { class: "dot", r: 6 }, g);
-    const name = el("text", { class: "name" }, g);
-    const sub = el("text", { class: "sub" }, g);
-    name.textContent = nodeLabel(n);
-    g._name = name;
-    g._sub = sub;
     g.addEventListener("click", (ev) => {
       if (drag.moved) return;
       ev.stopPropagation();
       select(t.id);
     });
-    g.addEventListener("keydown", (ev) => {
-      if (ev.key === "Enter") select(t.id);
-    });
-    updateNode(g, t);
+    g.addEventListener("keydown", (ev) => { if (ev.key === "Enter") select(t.id); });
     return g;
+  }
+
+  // 写真（なければ頭文字をチョークで）
+  function face(parent, n, r) {
+    const f = state.faces && state.faces.faces[n.id];
+    el("circle", { class: "ring", r: r + 3 }, parent);
+    if (f) {
+      const { tile, cols } = state.faces;
+      const [sheet, i] = f;
+      const holder = el("g", { "clip-path": `url(#clip-${r})` }, parent);
+      const s = el("svg", { x: -r, y: -r, width: r * 2, height: r * 2,
+        viewBox: `${(i % cols) * tile} ${Math.floor(i / cols) * tile} ${tile} ${tile}` }, holder);
+      el("image", { href: `img/faces-${sheet}.jpg`, width: cols * tile, height: cols * tile }, s);
+    } else {
+      el("circle", { class: "noface", r }, parent);
+      const t = el("text", { class: "initial", "text-anchor": "middle", y: r * 0.36, "font-size": r }, parent);
+      t.textContent = [...n.name.replace(/^the\s+/i, "")][0] || "?";
+    }
   }
 
   function updateNode(g, t) {
     const n = state.byId.get(t.id);
     const door = !inRoom(n);
+    const key = `${t.depth === 0}|${state.vertical}|${door}`;
     g.classList.toggle("center", t.depth === 0);
     g.classList.toggle("door", door);
     g.classList.toggle("selected", state.selected === t.id);
     g._t = t;
-    const size = t.depth === 0 ? 34 : t.depth === 1 ? 21 : 16;
-    g.querySelector(".dot").setAttribute("r", t.depth === 0 ? 11 : t.depth === 1 ? 7 : 5);
-    const name = g._name;
-    name.setAttribute("font-size", size);
-    // 文字の向き：中心は真下、それ以外は外側へ
-    const right = Math.cos(t.angle) >= -0.05;
-    if (t.depth === 0) {
-      name.setAttribute("text-anchor", "middle");
-      name.setAttribute("x", 0);
-      name.setAttribute("y", 46);
+    if (g._key === key) return;
+    g._key = key;
+    g.replaceChildren();
+    const big = t.depth === 0;
+    const r = big ? 34 : 24;
+    el("rect", state.vertical
+      ? { class: "hit", x: -64, y: -r - 4, width: 128, height: r * 2 + 54 }
+      : { class: "hit", x: -r - 4, y: -r - 4, width: 210, height: r * 2 + 8 }, g);
+    face(g, n, r);
+    const album = (n.albums || []).find((a) => a.t);
+    const sub = door ? `🚪${roomName(n.rooms[0])}の教室へ`
+      : [n.since ? `${n.since}〜` : "", album ? `『${clip(album.t, state.vertical ? 12 : 18)}』` : ""].filter(Boolean).join(" ");
+    const name = el("text", { class: "name" }, g);
+    const subT = el("text", { class: "sub" }, g);
+    name.textContent = clip(n.name, state.vertical ? (big ? 18 : 15) : big ? 22 : 17);
+    subT.textContent = sub;
+    if (state.vertical) {
+      for (const x of [name, subT]) x.setAttribute("text-anchor", "middle");
+      name.setAttribute("y", r + 22);
+      name.setAttribute("font-size", big ? 21 : 17);
+      subT.setAttribute("y", r + 40);
     } else {
-      name.setAttribute("text-anchor", right ? "start" : "end");
-      name.setAttribute("x", right ? 12 : -12);
-      name.setAttribute("y", size * 0.35);
+      name.setAttribute("x", r + 10);
+      name.setAttribute("y", big ? -2 : -1);
+      name.setAttribute("font-size", big ? 26 : 19);
+      subT.setAttribute("x", r + 10);
+      subT.setAttribute("y", big ? 22 : 18);
     }
-    const subText = door ? `🚪 ${roomName(n.rooms[0])}の教室へ` : n.ja && n.ja !== n.name && t.depth <= 1 ? n.ja : "";
-    g._sub.textContent = subText;
-    g._sub.setAttribute("text-anchor", name.getAttribute("text-anchor"));
-    g._sub.setAttribute("x", name.getAttribute("x"));
-    g._sub.setAttribute("y", +name.getAttribute("y") + (t.depth === 0 ? 22 : 16));
   }
 
   function layoutFrame(edgeEls) {
@@ -329,24 +421,26 @@
       const p = state.pos.get(g.dataset.id);
       if (p) g.setAttribute("transform", `translate(${p.x.toFixed(1)},${p.y.toFixed(1)})`);
     }
+    const v = state.vertical;
     for (const path of edgeEls) {
       const e = path._e;
-      const a = state.pos.get(e.s);
-      const b = state.pos.get(e.t);
+      let a = state.pos.get(e.s);
+      let b = state.pos.get(e.t);
       if (!a || !b) continue;
-      // 手描きっぽく少し曲げる。矢印が名前の点に重ならないよう端を縮める
-      const dx = b.x - a.x;
-      const dy = b.y - a.y;
-      const len = Math.hypot(dx, dy) || 1;
-      const shrink = Math.min(14, len / 3);
-      const ax = a.x + (dx / len) * shrink;
-      const ay = a.y + (dy / len) * shrink;
-      const bx = b.x - (dx / len) * shrink;
-      const by = b.y - (dy / len) * shrink;
-      const bend = path.classList.contains("cross") ? 0.18 : 0.06;
-      const mx = (ax + bx) / 2 - dy * bend;
-      const my = (ay + by) / 2 + dx * bend;
-      path.setAttribute("d", `M${ax.toFixed(1)},${ay.toFixed(1)} Q${mx.toFixed(1)},${my.toFixed(1)} ${bx.toFixed(1)},${by.toFixed(1)}`);
+      // 時間の流れに沿った S 字の線。写真の円の外から出す
+      const ra = e.s === state.center ? 38 : 28;
+      const rb = e.t === state.center ? 40 : 30;
+      const d = v ? Math.sign(b.y - a.y) || 1 : Math.sign(b.x - a.x) || 1;
+      const ax = v ? a.x : a.x + d * ra, ay = v ? a.y + d * ra : a.y;
+      const bx = v ? b.x : b.x - d * rb, by = v ? b.y - d * rb : b.y;
+      const m = v ? (ay + by) / 2 : (ax + bx) / 2;
+      // 遠い相手への線は、間のカードを突っ切らないよう横にふくらませる
+      const len = Math.abs(v ? by - ay : bx - ax);
+      const bow = len > 260 ? Math.min(110, len * 0.12) * (path._side || (path._side = (e.s < e.t ? 1 : -1))) : 0;
+      const c = v
+        ? `C${(ax + bow).toFixed(1)},${m.toFixed(1)} ${(bx + bow).toFixed(1)},${m.toFixed(1)}`
+        : `C${m.toFixed(1)},${(ay + bow).toFixed(1)} ${m.toFixed(1)},${(by + bow).toFixed(1)}`;
+      path.setAttribute("d", `M${ax.toFixed(1)},${ay.toFixed(1)} ${c} ${bx.toFixed(1)},${by.toFixed(1)}`);
     }
   }
 
@@ -355,18 +449,46 @@
   function applyView() {
     const { x, y, k } = state.view;
     $("#viewport").setAttribute("transform", `translate(${x},${y}) scale(${k})`);
+    drawRuler();
+  }
+  // 画面の端に年代の目盛り（スクロールしても見える）
+  function drawRuler() {
+    const ruler = $("#ruler");
+    if (!state.span) return;
+    const { minY, maxY, ppy } = state.span;
+    const { x, y, k } = state.view;
+    const v = state.vertical;
+    ruler.className = v ? "ruler v" : "ruler h";
+    const marks = [];
+    const step = ppy * k < 9 ? 20 : ppy * k > 40 ? 5 : 10;
+    for (let yr = minY; yr <= maxY; yr += step) {
+      const p = (yr - minY) * ppy * k + (v ? y : x);
+      const decade = yr % 10 === 0;
+      marks.push(`<span class="${decade ? "d" : "m"}" style="${v ? "top" : "left"}:${p.toFixed(0)}px">${decade && !v ? yr + "年代" : yr}</span>`);
+    }
+    ruler.innerHTML = marks.join("");
+  }
+  const panelWidth = () => (window.innerWidth >= 900 && !$("#panel").hidden ? Math.min(380, window.innerWidth * 0.92) : 0);
+  // 中心の人が見やすい位置に来るように（文字は等倍）
+  function focusCenter(tree) {
+    const r = svg().getBoundingClientRect();
+    const c = tree.get(state.center);
+    const k = isMobile() ? 0.85 : 1;
+    const width = r.width - panelWidth();
+    state.view = state.vertical
+      ? { k, x: 29 + (width - 58) / 2 - c.x * k, y: r.height * 0.3 - c.y * k }
+      : { k, x: width * 0.4 - c.x * k, y: r.height / 2 - c.y * k };
+    applyView();
   }
   function fitView(tree) {
     const r = svg().getBoundingClientRect();
-    const panelW = !isMobile() && window.innerWidth >= 900 ? Math.min(380, window.innerWidth * 0.92) : 0;
-    const width = r.width - panelW;
+    const width = r.width - panelWidth();
     let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
     for (const t of tree.values()) {
-      minX = Math.min(minX, t.x - 60); maxX = Math.max(maxX, t.x + 60);
-      minY = Math.min(minY, t.y - 40); maxY = Math.max(maxY, t.y + 60);
+      minX = Math.min(minX, t.x - 70); maxX = Math.max(maxX, t.x + (state.vertical ? 70 : 220));
+      minY = Math.min(minY, t.y - 40); maxY = Math.max(maxY, t.y + 70);
     }
-    const pad = isMobile() ? 40 : 160; // 名前の文字ぶん
-    const k = Math.min(1.4, Math.min(width / (maxX - minX + pad * 2), r.height / (maxY - minY + pad)));
+    const k = Math.min(1.2, width / (maxX - minX + 40), r.height / (maxY - minY + 40));
     state.view = { k, x: width / 2 - ((minX + maxX) / 2) * k, y: r.height / 2 - ((minY + maxY) / 2) * k };
     applyView();
   }
@@ -429,15 +551,29 @@
     };
     s.addEventListener("pointerup", end);
     s.addEventListener("pointercancel", end);
+    // ホイールは時間の向きにスクロール。Ctrl（トラックパッドのピンチ）で拡大縮小
     s.addEventListener("wheel", (ev) => {
       ev.preventDefault();
       const r = s.getBoundingClientRect();
-      zoomAt(Math.exp(-ev.deltaY * 0.0015), ev.clientX - r.left, ev.clientY - r.top);
+      if (ev.ctrlKey || ev.metaKey) return zoomAt(Math.exp(-ev.deltaY * 0.01), ev.clientX - r.left, ev.clientY - r.top);
+      if (state.vertical) { state.view.y -= ev.deltaY; state.view.x -= ev.deltaX; }
+      else { state.view.x -= ev.deltaY + ev.deltaX; }
+      applyView();
     }, { passive: false });
+    const scale = $("#time-scale");
+    const syncScale = () => (scale.value = state.ppy[state.vertical ? "v" : "h"]);
+    scale.addEventListener("input", () => {
+      state.ppy[state.vertical ? "v" : "h"] = +scale.value;
+      render(false);
+      focusCenter(currentTree);
+    });
+    window.addEventListener("resize", syncScale);
+    setTimeout(syncScale, 0);
     const mid = () => { const r = s.getBoundingClientRect(); return [r.width / 2, r.height / 2]; };
     $("#zoom-in").onclick = () => zoomAt(1.3, ...mid());
     $("#zoom-out").onclick = () => zoomAt(1 / 1.3, ...mid());
     $("#zoom-fit").onclick = () => currentTree && fitView(currentTree);
+    $("#zoom-home").onclick = () => currentTree && focusCenter(currentTree);
   }
 
   // ---------------------------------------------------------------- 詳細パネル
@@ -469,7 +605,9 @@
     for (const r of otherRooms.slice(0, 3)) {
       actions.push(h("button", { class: "btn wide door-btn", onclick: () => go(r, id) }, `🚪 ${roomName(r)}の教室にもいます`));
     }
+    const albums = (n.albums || []).filter((a) => a.t);
     body.replaceChildren(...[
+      panelFace(n),
       h("h3", {}, n.name),
       n.ja && n.ja !== n.name ? h("p", { class: "ja" }, n.ja) : null,
       h("div", { class: "meta" }, [year, genres].filter(Boolean).join("　")),
@@ -477,6 +615,10 @@
         h("a", { class: "btn primary", href: ytMusic(n), target: "_blank", rel: "noopener" }, "▶ YouTube Music"),
         h("a", { class: "btn", href: youtube(n), target: "_blank", rel: "noopener" }, "YouTube で探す"),
         ...actions),
+      albums.length ? h("div", { class: "rel" }, h("h4", {}, "代表アルバム"),
+        h("ul", {}, albums.map((a) => h("li", {},
+          h("a", { class: "who", href: `https://music.youtube.com/search?q=${encodeURIComponent(n.name + " " + a.t)}`, target: "_blank", rel: "noopener" }, `『${a.t}』`),
+          a.y ? ` ${a.y}年` : "")))) : null,
       relationsBlock(id),
       h("div", { class: "meta" },
         n.wiki ? h("a", { href: n.wiki, target: "_blank", rel: "noopener", style: "color:inherit" }, "Wikipedia") : null,
@@ -484,6 +626,19 @@
         n.mbid ? h("a", { href: `https://musicbrainz.org/artist/${n.mbid}`, target: "_blank", rel: "noopener", style: "color:inherit" }, "MusicBrainz") : null),
     ].filter(Boolean));
     $("#panel").hidden = false;
+  }
+
+  function panelFace(n) {
+    const f = state.faces && state.faces.faces[n.id];
+    if (!f) return null;
+    const { tile, cols } = state.faces;
+    const [sheet, i] = f;
+    const size = 96;
+    const credit = state.faces.files[n.id];
+    return h("a", { class: "photo", href: `https://commons.wikimedia.org/wiki/File:${encodeURIComponent(credit.replace(/ /g, "_"))}`,
+      target: "_blank", rel: "noopener", title: "写真: Wikimedia Commons（クリックで撮影者とライセンス）",
+      style: `background-image:url(img/faces-${sheet}.jpg);background-size:${cols * size}px auto;` +
+        `background-position:-${(i % cols) * size}px -${Math.floor(i / cols) * size}px` });
   }
 
   function relationsBlock(id) {

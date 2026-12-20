@@ -17,7 +17,7 @@
   <!-- 廊下（教室えらび） -->
   <section id="hallway" class="view" hidden>
     <h1 class="chalk-title">音楽の学校</h1>
-    <p class="lead">教室に入ると、黒板にアーティストのつながりが描いてあります。<br>線は「影響」「似ている」「同じバンド」。名前をタップすると聴けます。</p>
+    <p class="lead">教室に入ると、黒板にアーティストのつながりが描いてあります。<br>古いほど上（パソコンでは左）。線は「影響」「似ている」「同じバンド」。<br>名前をタップすると聴けます。</p>
     <div id="doors" class="doors"></div>
     <p class="foot" id="hallway-foot"></p>
   </section>
@@ -44,20 +44,26 @@
           <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse" markerUnits="userSpaceOnUse">
             <path d="M0,0 L10,5 L0,10" fill="none" stroke="#f4f1e6" stroke-width="1.6"/>
           </marker>
+          <clipPath id="clip-24"><circle r="24"/></clipPath>
+          <clipPath id="clip-34"><circle r="34"/></clipPath>
         </defs>
         <g id="viewport">
+          <g id="decades"></g>
           <g id="chalk-layer" filter="url(#chalk)">
             <g id="edges"></g>
-            <g id="nodes"></g>
           </g>
+          <g id="nodes"></g>
         </g>
       </svg>
+      <div class="ruler" id="ruler" aria-hidden="true"></div>
       <div class="legend" id="legend"></div>
       <div class="zoom">
         <button id="zoom-in" class="chip" aria-label="拡大">＋</button>
         <button id="zoom-out" class="chip" aria-label="縮小">－</button>
         <button id="zoom-fit" class="chip" aria-label="全体を表示">全体</button>
+        <button id="zoom-home" class="chip" aria-label="真ん中の人へ戻る">中心</button>
       </div>
+      <label class="scale">時間の幅<input id="time-scale" type="range" min="20" max="220" step="5" value="80"></label>
       <div class="eraser" aria-hidden="true"></div>
     </div>
     <aside id="panel" class="panel" hidden>
