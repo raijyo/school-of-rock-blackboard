@@ -300,6 +300,13 @@ def finish(g: Graph):
     for e in g.edges.values():
         nbr.setdefault(e["s"], []).append(e["t"])
         nbr.setdefault(e["t"], []).append(e["s"])
+    # ジャンルが書いてあるのに音楽のものが一つもない人（画家・俳優など）は外す
+    drop = {n["id"] for n in nodes if n["genres"] and not n["rooms"] and not n.get("core")}
+    if drop:
+        nodes = [n for n in nodes if n["id"] not in drop]
+        for i in drop:
+            by_id.pop(i, None)
+        print(f"音楽以外のジャンルだけの人を除外: {len(drop)}")
     for n in nodes:
         if not n["rooms"]:
             votes = {}

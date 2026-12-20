@@ -14,7 +14,14 @@
 </head>
 <body>
 <div id="app">
-  <!-- 廊下（教室えらび） -->
+  <!-- 学校（ドット絵の廊下と教室） -->
+  <section id="school" class="view" hidden>
+    <canvas id="school-canvas" aria-label="学校の廊下。教室のドアをタップすると入れます"></canvas>
+    <div id="school-overlay"></div>
+    <button id="school-list" class="chip school-list">一覧で選ぶ</button>
+  </section>
+
+  <!-- 廊下（教室えらびの一覧） -->
   <section id="hallway" class="view" hidden>
     <h1 class="chalk-title">音楽の学校</h1>
     <p class="lead">教室に入ると、黒板にアーティストのつながりが描いてあります。<br>古いほど上（パソコンでは左）。線は「影響」「似ている」「同じバンド」。<br>名前をタップすると聴けます。</p>
@@ -73,6 +80,7 @@
   </section>
   <div id="loading" class="loading">チョークを準備中…</div>
 </div>
+<script src="school.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

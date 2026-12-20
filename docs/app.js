@@ -73,8 +73,20 @@
   }
 
   // ---------------------------------------------------------------- 廊下
+  // 廊下はドット絵の学校。一覧で選ぶこともできる
   function showHallway() {
     $("#classroom").hidden = true;
+    $("#hallway").hidden = true;
+    document.title = "音楽の学校 — 音楽の系譜を黒板で";
+    if (window.School && !state.listMode) {
+      window.School.showCorridor(state.data, state.faces, state.lastRoom, (room, center) => go(room, center));
+      return;
+    }
+    showList();
+  }
+
+  function showList() {
+    if (window.School) window.School.hide();
     $("#hallway").hidden = false;
     document.title = "音楽の学校 — 音楽の系譜を黒板で";
     const doors = $("#doors");
@@ -122,6 +134,8 @@
     if (center !== state.center) state.expanded.clear();
     state.center = center;
     $("#hallway").hidden = true;
+    if (window.School) window.School.hide();
+    state.lastRoom = room;
     $("#classroom").hidden = false;
     $("#room-title").textContent = `${roomName(room)}の教室`;
     document.title = `${roomName(room)}の教室 — ${state.byId.get(center).name}`;
@@ -740,6 +754,7 @@
     setupLegend();
     setupPanZoom();
     $("#to-hallway").onclick = () => (location.hash = "#/");
+    $("#school-list").onclick = () => { state.listMode = true; showList(); };
     $("#panel-close").onclick = () => ($("#panel").hidden = true);
     $("#search").addEventListener("submit", (ev) => {
       ev.preventDefault();
