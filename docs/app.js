@@ -65,12 +65,39 @@
       state.adj.get(e.t).push({ to: e.s, e });
     }
     for (const list of state.adj.values()) list.sort((a, b) => b.e.w - a.e.w);
+    computeImportance();
     // 写真はなくても動くように
     try {
       const f = await fetch("data/faces.json", { cache: "no-cache" });
       if (f.ok) state.faces = await f.json();
     } catch (_) { /* 写真なし */ }
   }
+
+  // 本当に重要な人の順（ズームアウトしたとき残す順）。
+  // 知名度（Wikipedia の言語版の数）× 影響を与えた数 × つながりの多さ。
+  // バンドのメンバー個人は、バンドの方が有名ならバンドに譲る（例: フレディ・マーキュリーより Queen）
+  function computeImportance() {
+    const infl = new Map();
+    for (const e of state.data.edges) {
+      if (e.type === "influence") infl.set(e.s, (infl.get(e.s) || 0) + 1);
+    }
+    const base = new Map();
+    for (const n of state.data.nodes) {
+      base.set(n.id, (n.pop || 5) * (1 + Math.log2(1 + (infl.get(n.id) || 0))) * Math.log2(2 + (n.deg || 0)));
+    }
+    state.importance = new Map();
+    for (const n of state.data.nodes) {
+      let v = base.get(n.id);
+      if (n.human) {
+        for (const { to, e } of state.adj.get(n.id)) {
+          const g = state.byId.get(to);
+          if (e.type === "member" && g && !g.human && base.get(to) >= v * 0.6) { v *= 0.3; break; }
+        }
+      }
+      state.importance.set(n.id, v);
+    }
+  }
+  const importance = (id) => (state.importance && state.importance.get(id)) || 0;
 
   // ---------------------------------------------------------------- 廊下
   // 廊下はドット絵の学校。一覧で選ぶこともできる
@@ -246,7 +273,7 @@
 
     for (const t of tree.values()) { t.year = years.get(t.id); t.tbase = pos(t.year); }
     // 有名な人から順に番号をつける（ズームアウトしたとき残す順番）
-    const fame = (t) => state.byId.get(t.id).pop || 0;
+    const fame = (t) => importance(t.id);
     const center = tree.get(state.center);
     const rest = [...tree.values()].filter((t) => t !== center).sort((a, b) => fame(b) - fame(a) || a.depth - b.depth);
     rest.forEach((t, i) => { t.rank = i + 1; });
@@ -263,7 +290,7 @@
     const lanes = new Map();
     const free = (lane, p) => !(lanes.get(lane) || []).some(([a, b]) => p < b && p + L > a);
     // 選んだ人とつながっている人を先に置く（光らせる人が重ならないように）
-    const lit = state.lit || new Set();
+    const lit = state.forceLit || new Set();
     const pri = (t) => (t.id === state.center ? -2 : t.id === state.selected || lit.has(t.id) ? -1 : 0);
     const order = [...tree.values()].sort((a, b) => pri(a) - pri(b) || a.rank - b.rank);
     // 見せる人を決める: 有名な順に maxShown 人 ＋ 各年代の上位2人（引いても今の時代まで見えるように）
@@ -535,7 +562,7 @@
       drawDecades();
       if (state.edgeEls) layoutFrame(state.edgeEls);
     }
-    const lit = state.lit || new Set();
+    const lit = state.forceLit || new Set();
     const visible = new Set([...currentTree.values()].filter((t) => !t.hidden || t.id === state.selected || lit.has(t.id)).map((t) => t.id));
     for (const g of $("#nodes").children) g.classList.toggle("hidden", !visible.has(g.dataset.id));
     for (const path of $("#edges").children) {
@@ -694,6 +721,8 @@
       }
     }
     state.lit = lit;
+    // 真ん中の人を選んでいるときは、ズームの人数をそのまま守る（引いたら主要な人だけ）
+    state.forceLit = id && id !== state.center ? lit : new Set();
     const board = $("#board");
     if (board) board.classList.toggle("focus", !!id);
     for (const g of $("#nodes").children) {
