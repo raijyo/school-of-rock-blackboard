@@ -4,7 +4,45 @@
 下の「依頼文」の枠の中を、上から下まで丸ごとコピーして Genspark に貼り付けてください。
 1回に1つずつ頼むと、取りこぼしが少なくなります。
 
-## PC なしで定期実行する（おすすめ）
+## いま使う形（2026-12-20 更新）: Gmail の下書きで受け渡し
+
+Genspark の無料プランでは GitHub への書き込み・定期実行の登録・ファイルのダウンロードができませんでした。
+そのため、Genspark には **Gmail の下書き**（件名「黒板CSV <テーマ> <日付>」、本文に CSV）を作ってもらい、
+毎週月曜 8:49 に動く Claude の定期タスクが下書きを読んで取り込みます（Claude 自身も毎週1テーマ調べます）。
+
+Genspark の設定で Gmail コネクタをつないでから、新しい会話に下の枠を丸ごと貼ってください。
+テーマを変えるときは「対象」を依頼文 2・3 の対象に、件名の japan を blues / recent に差し替えます。
+クレジットが足りないときは「目標 100 行」を 50 行に減らします。
+
+```
+あなたは音楽評論のリサーチャーです。日本のロック・ポップのアーティスト同士の「誰が誰から影響を受けたか」「誰と似ていると言われるか」を、根拠のURL付きで集めてください。結果はファイルではなく、私の Gmail の下書きとして保存してください（送信はしない）。
+
+■ 対象（この人たちを中心に。相手は日本・海外どちらでもOK）
+はっぴいえんど, 大滝詠一, 細野晴臣, イエロー・マジック・オーケストラ, 山下達郎, 松任谷由実, 中島みゆき, キャロル, 矢沢永吉, RCサクセション, 忌野清志郎, 憂歌団, ARB, ザ・スターリン, サザンオールスターズ, BOØWY, 布袋寅泰, THE BLUE HEARTS, ユニコーン, X JAPAN, LUNA SEA, L'Arc〜en〜Ciel, GLAY, B'z, THE YELLOW MONKEY, スピッツ, Mr.Children, BLANKEY JET CITY, THEE MICHELLE GUN ELEPHANT, フィッシュマンズ, ゆらゆら帝国, NUMBER GIRL, くるり, SUPERCAR, Hi-STANDARD, ELLEGARDEN, the pillows, BUMP OF CHICKEN, ASIAN KUNG-FU GENERATION, 椎名林檎, 東京事変, 銀杏BOYZ, サンボマスター, RADWIMPS, サカナクション, ONE OK ROCK, 米津玄師, King Gnu, Official髭男dism, Vaundy, 羊文学, Kroi
+
+■ ルール
+- 根拠は本人のインタビュー、音楽誌・音楽サイトの記事、レビュー、Wikipedia など。Wikipedia 以外の出典もできるだけ使う
+- 実際に開いて確認できたページのURLだけを source_url に書く。URLを推測で作らない。根拠が見つからない関係は書かない
+- 1行に1つの関係。同じ組み合わせを重複させない。目標 100 行
+
+■ CSVの形（この列名・この順番）
+artist,target,relation,source_url,strength,note,artist_genre,target_genre,artist_mbid,target_mbid
+- artist / target: 日本のアーティストは日本語版Wikipediaの記事名どおり、海外は英語名
+- relation: 影響を受けた / 影響を与えた / 似ている / メンバー / その他 のどれか1つだけ（「影響を受けた」は artist が target から影響を受けた、の意味）
+- strength: 1〜5。本人が明言=5、本人の発言を記事が紹介=4、評論家の指摘=3、複数のファンやブログの声=2、1件だけの声=1
+- note: 根拠の一言。カンマを含むときは " " で囲む
+- artist_genre / target_genre: 例 ロック, J-pop, パンク, シティポップ, フォーク
+- artist_mbid / target_mbid: 空欄でよい
+
+■ 保存のしかた
+Gmail コネクタで、私の Gmail に下書きを1通作る（送信はしない）。
+件名: 黒板CSV japan <今日の日付 YYYY-MM-DD>
+本文: 上のCSVを、ヘッダー行から最後の行まで省略せずにそのまま貼る（説明文は入れない）
+行が多くて1通に入らないときは、件名の最後に (1) (2) と付けて分ける。
+最後にこのチャットで「何行を何通の下書きにしたか」だけ報告してください。
+```
+
+## （うまくいかなかった方法）Genspark だけで定期実行する
 
 Genspark には「スケジュール（定期実行）」と「GitHub コネクタ」があります（2026-12 時点、ヘルプセンターで確認）。
 組み合わせると、スマホで一度設定するだけで、毎週 Genspark が調べてリポジトリに CSV を届けてくれます。
