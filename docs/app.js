@@ -149,9 +149,10 @@
 
   // ---------------------------------------------------------------- 誰を描くか
   function buildTree() {
-    const k1 = isMobile() ? 8 : 12;
-    const k2 = isMobile() ? 2 : 3;
-    const kExp = isMobile() ? 6 : 8;
+    // 多めに描いて、ズームの具合で有名な人から順に見せる（updateDetail）
+    const k1 = isMobile() ? 18 : 26;
+    const k2 = isMobile() ? 4 : 6;
+    const kExp = isMobile() ? 10 : 14;
     const tree = new Map();
     tree.set(state.center, { id: state.center, depth: 0, parent: null, edge: null, children: [] });
     const queue = [state.center];
@@ -168,6 +169,8 @@
       for (const { to, e } of state.adj.get(id)) {
         if (added >= limit) break;
         if (!state.types.has(e.type) || tree.has(to)) continue;
+        // 年が分からない人は年表のどこにも置けないので載せない（詳しい画面のつながり一覧には出る）
+        if (!yearOf(to)) continue;
         tree.set(to, { id: to, depth: node.depth + 1, parent: id, edge: e, children: [] });
         node.children.push(to);
         queue.push(to);
@@ -211,45 +214,44 @@
     state.span = { minY, maxY, ppy };
     const pos = (y) => (y - minY) * ppy;
 
-    // カードの大きさ（時間の向きの長さ L と、横に並べる間隔 W）
-    const L = vertical ? 118 : 215;
-    const W = vertical ? 150 : 92;
-    const lanes = new Map(); // lane → [[start, end]]
-    const fits = (lane, p) => {
-      for (const [a, b] of lanes.get(lane) || []) if (p < b && p + L > a) return b;
-      return null;
-    };
-    const place = (t, preferLane) => {
-      const want = pos(years.get(t.id)) - L * 0.15;
-      let best = null;
-      const order = [0, 1, -1, 2, -2, 3, -3, 4, -4, 5, -5, 6, -6];
-      for (const d of order) {
-        const lane = preferLane + d;
-        let p = want;
-        for (let guard = 0; guard < 50; guard++) {
-          const blocked = fits(lane, p);
-          if (blocked == null) break;
-          p = blocked;
-        }
-        const cost = Math.abs(lane) * L * 0.55 + Math.abs(d) * L * 0.2 + (p - want) * 1.2;
-        if (!best || cost < best.cost) best = { lane, p, cost };
-      }
-      if (!lanes.has(best.lane)) lanes.set(best.lane, []);
-      lanes.get(best.lane).push([best.p, best.p + L]);
-      t.lane = best.lane;
-      t.tpos = best.p + L * 0.15;
-      t.year = years.get(t.id);
-    };
-    const all = [...tree.values()];
+    for (const t of tree.values()) { t.year = years.get(t.id); t.tbase = pos(t.year); }
+    // 有名な人から順に番号をつける（ズームアウトしたとき残す順番）
+    const fame = (t) => state.byId.get(t.id).pop || 0;
     const center = tree.get(state.center);
-    place(center, 0);
-    // 中心に近い人から、古い順に
-    const rest = all.filter((t) => t !== center).sort((a, b) => a.depth - b.depth || years.get(a.id) - years.get(b.id));
-    for (const t of rest) place(t, t.parent ? Math.sign(tree.get(t.parent).lane) : 0);
-    for (const t of all) {
-      if (vertical) { t.x = t.lane * W; t.y = t.tpos; } else { t.x = t.tpos; t.y = t.lane * W; }
+    const rest = [...tree.values()].filter((t) => t !== center).sort((a, b) => fame(b) - fame(a) || a.depth - b.depth);
+    rest.forEach((t, i) => { t.rank = i + 1; });
+    center.rank = 0;
+    pack(tree, state.cardScale || 1, 400);
+  }
+
+  // 列に詰める。sc はカードの拡大率（ズームアウト中は大きくして読める大きさを保つ）。
+  // 年の位置は動かさず、有名な人から順に、真ん中に近い空いた列へ。maxLane を超える人は隠す
+  function pack(tree, sc, maxLane) {
+    const v = state.vertical;
+    const L = (v ? 118 : 215) * sc; // 時間の向きのカードの長さ
+    const W = (v ? 150 : 92) * sc; // 列の間隔
+    const lanes = new Map();
+    const free = (lane, p) => !(lanes.get(lane) || []).some(([a, b]) => p < b && p + L > a);
+    const order = [...tree.values()].sort((a, b) => a.rank - b.rank);
+    for (const t of order) {
+      const p = t.tbase - L * 0.15;
+      const side = t.parent ? Math.sign(tree.get(t.parent).lane || 0) || 1 : 1;
+      t.hidden = true;
+      for (let d = 0; d <= maxLane * 2; d++) {
+        const k = Math.ceil(d / 2) * (d % 2 ? side : -side);
+        if (free(k, p)) {
+          if (!lanes.has(k)) lanes.set(k, []);
+          lanes.get(k).push([p, p + L]);
+          t.lane = k;
+          t.hidden = false;
+          break;
+        }
+      }
+      if (t.hidden && t.lane == null) t.lane = 0;
+      const c = t.lane * W;
+      if (v) { t.x = c; t.y = t.tbase; } else { t.x = t.tbase; t.y = c; }
     }
-    const ls = all.map((t) => t.lane);
+    const ls = order.filter((t) => !t.hidden).map((t) => t.lane);
     state.laneRange = [Math.min(...ls), Math.max(...ls), W];
   }
 
@@ -276,6 +278,7 @@
   let anim = null;
 
   function render(fit) {
+    state.packKey = null;
     const tree = buildTree();
     const centerChanged = !currentTree || currentTree.get(state.center)?.depth !== 0;
     currentTree = tree;
@@ -319,6 +322,7 @@
     }
     for (const id of [...state.pos.keys()]) if (!visible.has(id)) state.pos.delete(id);
 
+    state.edgeEls = edgeEls;
     const from = new Map([...state.pos].map(([k, v]) => [k, { ...v }]));
     const t0 = performance.now();
     const dur = 550;
@@ -332,6 +336,7 @@
       }
       layoutFrame(edgeEls);
       if (p < 1) anim = requestAnimationFrame(step);
+      else updateDetail();
     };
     anim = requestAnimationFrame(step);
     if (fit === "all") fitView(tree);
@@ -417,19 +422,17 @@
   }
 
   function layoutFrame(edgeEls) {
-    for (const g of $("#nodes").children) {
-      const p = state.pos.get(g.dataset.id);
-      if (p) g.setAttribute("transform", `translate(${p.x.toFixed(1)},${p.y.toFixed(1)})`);
-    }
+    positionNodes();
     const v = state.vertical;
+    const sc = state.cardScale || 1;
     for (const path of edgeEls) {
       const e = path._e;
       let a = state.pos.get(e.s);
       let b = state.pos.get(e.t);
       if (!a || !b) continue;
       // 時間の流れに沿った S 字の線。写真の円の外から出す
-      const ra = e.s === state.center ? 38 : 28;
-      const rb = e.t === state.center ? 40 : 30;
+      const ra = (e.s === state.center ? 38 : 28) * sc;
+      const rb = (e.t === state.center ? 40 : 30) * sc;
       const d = v ? Math.sign(b.y - a.y) || 1 : Math.sign(b.x - a.x) || 1;
       const ax = v ? a.x : a.x + d * ra, ay = v ? a.y + d * ra : a.y;
       const bx = v ? b.x : b.x - d * rb, by = v ? b.y - d * rb : b.y;
@@ -450,7 +453,43 @@
     const { x, y, k } = state.view;
     $("#viewport").setAttribute("transform", `translate(${x},${y}) scale(${k})`);
     drawRuler();
+    updateDetail();
   }
+  // ズームアウトすると有名な人だけ、ズームインすると細かい人まで（地図の地名と同じ考え方）。
+  // カードは画面上でほぼ同じ大きさに保ち、入りきらない人は有名でない順に隠す
+  function updateDetail() {
+    if (!currentTree) return;
+    const k = state.view.k;
+    const sc = Math.min(2.6, Math.max(1, 1 / k));
+    const r = svg().getBoundingClientRect();
+    const cross = state.vertical ? r.width : r.height;
+    const W = (state.vertical ? 150 : 92) * sc * k;
+    const maxLane = sc > 1 ? Math.max(2, Math.ceil(cross / W / 2) + 1) : 400;
+    const key = `${sc.toFixed(2)}|${maxLane}`;
+    if (key !== state.packKey) {
+      state.packKey = key;
+      state.cardScale = sc;
+      pack(currentTree, sc, maxLane);
+      for (const t of currentTree.values()) state.pos.set(t.id, { x: t.x, y: t.y });
+      drawDecades();
+      if (state.edgeEls) layoutFrame(state.edgeEls);
+    }
+    const visible = new Set([...currentTree.values()].filter((t) => !t.hidden || t.id === state.selected).map((t) => t.id));
+    for (const g of $("#nodes").children) g.classList.toggle("hidden", !visible.has(g.dataset.id));
+    for (const path of $("#edges").children) {
+      const e = path._e;
+      path.classList.toggle("hidden", !e || !visible.has(e.s) || !visible.has(e.t));
+    }
+  }
+
+  function positionNodes() {
+    const sc = state.cardScale || 1;
+    for (const g of $("#nodes").children) {
+      const p = state.pos.get(g.dataset.id);
+      if (p) g.setAttribute("transform", `translate(${p.x.toFixed(1)},${p.y.toFixed(1)})${sc !== 1 ? ` scale(${sc.toFixed(3)})` : ""}`);
+    }
+  }
+
   // 画面の端に年代の目盛り（スクロールしても見える）
   function drawRuler() {
     const ruler = $("#ruler");
@@ -583,6 +622,7 @@
   function markSelected(id) {
     state.selected = id;
     for (const g of $("#nodes").children) g.classList.toggle("selected", g.dataset.id === id);
+    updateDetail();
   }
 
   function select(id) {
