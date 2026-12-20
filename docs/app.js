@@ -53,8 +53,35 @@
   // ---------------------------------------------------------------- データ
   async function load() {
     const res = await fetch("data/graph.json", { cache: "no-cache" });
-    const data = await res.json();
+    state.full = await res.json();
+    applyEdition(editionOf(location.hash));
+    // 写真はなくても動くように
+    try {
+      const f = await fetch("data/faces.json", { cache: "no-cache" });
+      if (f.ok) state.faces = await f.json();
+    } catch (_) { /* 写真なし */ }
+  }
+
+  // ---------------------------------------------------------------- 世界版と日本版
+  // 日本版（#/jp/...）は日本のアーティストだけで学校を作る
+  const editionOf = (hash) => (/^#\/jp(\/|$)/.test(hash || "") ? "jp" : "world");
+  const H = (path) => (state.edition === "jp" ? "#/jp" : "#") + path;
+  function applyEdition(ed) {
+    state.edition = ed;
+    const full = state.full;
+    let data = full;
+    if (ed === "jp") {
+      const ids = new Set(full.nodes.filter((n) => n.jp).map((n) => n.id));
+      const edges = full.edges.filter((e) => ids.has(e.s) && ids.has(e.t));
+      const deg = new Map();
+      for (const e of edges) { deg.set(e.s, (deg.get(e.s) || 0) + 1); deg.set(e.t, (deg.get(e.t) || 0) + 1); }
+      const nodes = full.nodes.filter((n) => deg.get(n.id)).map((n) => ({ ...n, deg: deg.get(n.id) }));
+      const rooms = full.rooms.map((r) => ({ ...r, count: nodes.filter((n) => n.rooms.includes(r.id)).length }));
+      data = { ...full, nodes, edges, rooms };
+    }
     state.data = data;
+    state.byId = new Map();
+    state.adj = new Map();
     for (const n of data.nodes) {
       state.byId.set(n.id, n);
       state.adj.set(n.id, []);
@@ -66,11 +93,11 @@
     }
     for (const list of state.adj.values()) list.sort((a, b) => b.e.w - a.e.w);
     computeImportance();
-    // 写真はなくても動くように
-    try {
-      const f = await fetch("data/faces.json", { cache: "no-cache" });
-      if (f.ok) state.faces = await f.json();
-    } catch (_) { /* 写真なし */ }
+    state.center = null;
+    state.expanded.clear();
+    state.lastRoom = null;
+    const b = $("#school-edition");
+    if (b) b.textContent = ed === "jp" ? "🌍 世界の学校へ" : "🗾 日本の学校へ";
   }
 
   // 本当に重要な人の順（ズームアウトしたとき残す順）。
@@ -148,11 +175,14 @@
   }
 
   function go(room, center) {
-    location.hash = `#/room/${room}/${encodeURIComponent(center || defaultCenter(room) || "")}`;
+    location.hash = H(`/room/${room}/${encodeURIComponent(center || defaultCenter(room) || "")}`);
   }
 
   function route() {
-    const m = location.hash.match(/^#\/room\/([^/]+)\/?(.*)$/);
+    const ed = editionOf(location.hash);
+    if (ed !== state.edition) { applyEdition(ed); $("#classroom").hidden = true; }
+    const hash = ed === "jp" ? "#" + (location.hash.slice(4) || "/") : location.hash;
+    const m = hash.match(/^#\/room\/([^/]+)\/?(.*)$/);
     if (!m || !state.data.rooms.some((r) => r.id === m[1])) return showHallway();
     const room = m[1];
     let center = decodeURIComponent(m[2] || "");
@@ -166,8 +196,9 @@
     if (window.School) window.School.hide();
     state.lastRoom = room;
     $("#classroom").hidden = false;
-    $("#room-title").textContent = `${roomName(room)}の教室`;
-    document.title = `${roomName(room)}の教室 — ${state.byId.get(center).name}`;
+    const jpPrefix = state.edition === "jp" ? "日本の" : "";
+    $("#room-title").textContent = `${jpPrefix}${roomName(room)}の教室`;
+    document.title = `${jpPrefix}${roomName(room)}の教室 — ${state.byId.get(center).name}`;
     if (roomChanged) fillSearch();
     render(roomChanged);
     // スマホでは黒板を隠さないよう、タップされるまで詳細は出さない
@@ -854,7 +885,9 @@
     }
     setupLegend();
     setupPanZoom();
-    $("#to-hallway").onclick = () => (location.hash = "#/");
+    $("#to-hallway").onclick = () => (location.hash = H("/"));
+    $("#school-edition").onclick = () => (location.hash = state.edition === "jp" ? "#/" : "#/jp/");
+    $("#school-edition").textContent = state.edition === "jp" ? "🌍 世界の学校へ" : "🗾 日本の学校へ";
     $("#school-list").onclick = () => { state.listMode = true; showList(); };
     $("#panel-close").onclick = () => ($("#panel").hidden = true);
     $("#search").addEventListener("submit", (ev) => {
