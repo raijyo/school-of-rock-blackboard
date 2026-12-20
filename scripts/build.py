@@ -138,8 +138,17 @@ def add_wikidata(g: Graph):
     for q, d in arts.items():
         nid = d.get("mb") or q
         wiki = d.get("jawiki") or d.get("enwiki")
+        # 年表に置く年: 活動開始年 → 結成年 → 生年+20（デビューの目安）
+        since = d.get("active") or (None if d.get("human") else d.get("start")) or \
+            (d["birth"] + 20 if d.get("birth") else None)
+        albums = [{"t": a.get("en") or a.get("ja"), "y": a.get("year")}
+                  for a in d.get("albums", []) if a.get("en") or a.get("ja")]
+        album_years = [a["y"] for a in albums if a["y"]]
+        if album_years and (not since or min(album_years) < since):
+            since = min(album_years)
         g.add_node(nid, name=d.get("en") or d.get("ja") or q, ja=d.get("ja"), qid=q, mbid=d.get("mb"),
-                   genres=d.get("genres", []), year=d.get("start") or d.get("birth"),
+                   genres=d.get("genres", []), year=d.get("start") or d.get("birth"), since=since,
+                   albums=albums[:4],
                    human=bool(d.get("human")), wiki=wiki, core=bool(d.get("core")), pop=d.get("sitelinks"))
     n = 0
     for e in wd.get("influences", []):
