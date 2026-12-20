@@ -490,9 +490,11 @@ def collect_musicbrainz(group_mbids: list[str], refresh: int = 100):
             ok += 1
         except Exception as e:  # noqa: BLE001
             log(f"  MusicBrainz skip {mbid}: {e}")
+            if "503" in str(e):
+                time.sleep(5)  # 混んでいるときは少し待つ
         if i % 50 == 0:
             log(f"  MusicBrainz {i}/{len(group_mbids)}")
-        time.sleep(1.1)
+        time.sleep(1.5)
     log(f"  MusicBrainz ok {ok}/{len(group_mbids)}")
     if ok:
         save("musicbrainz.json", {"fetched": time.strftime("%Y-%m-%d"), "members": members})

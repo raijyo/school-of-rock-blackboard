@@ -43,16 +43,17 @@ jobs:
         run: python scripts/collect.py ${SKIP:+--skip $SKIP}
 
       - name: 黒板のデータを作る
+        if: ${{ !cancelled() }}
         run: python scripts/build.py
 
       - name: 写真をまとめる（Wikimedia Commons）
-        if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+        if: ${{ !cancelled() && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') }}
         run: |
           pip install --quiet pillow
           python scripts/thumbs.py
 
       - name: リポジトリに保存
-        if: github.event_name != 'pull_request'
+        if: ${{ !cancelled() && github.event_name != 'pull_request' }}
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
