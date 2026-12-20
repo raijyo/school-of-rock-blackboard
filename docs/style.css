@@ -36,19 +36,19 @@ button, input { font-family: inherit; }
 .chalk-title { font-size: clamp(36px, 8vw, 64px); margin: 12px 0 4px; letter-spacing: .1em; text-shadow: 0 0 2px rgba(255,255,255,.4); }
 .lead { color: var(--chalk-dim); line-height: 1.8; margin: 0 auto 28px; max-width: 34em; }
 .doors { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 18px; max-width: 980px; margin: 0 auto; }
-.door {
+button.door {
   position: relative; aspect-ratio: 3 / 4.2; border: 0; cursor: pointer; color: var(--chalk);
   background: linear-gradient(#8a6440, #6b4a2b); border-radius: 6px 6px 0 0;
   box-shadow: inset 0 0 0 6px var(--wood-dark), 0 6px 14px rgba(0,0,0,.4);
   display: flex; flex-direction: column; align-items: center; justify-content: flex-start; padding-top: 18px;
   transition: transform .15s;
 }
-.door:hover:not(:disabled), .door:focus-visible { transform: translateY(-4px); }
-.door .plate { background: var(--chalk); color: #2b2219; padding: 6px 10px; border-radius: 3px; font-size: 18px; min-width: 70%; }
-.door .window { width: 56%; height: 30%; margin-top: 16px; background: linear-gradient(160deg, var(--board), var(--board-dark)); border: 4px solid var(--wood-dark); }
-.door .count { margin-top: auto; margin-bottom: 14px; font-size: 14px; color: #f3e6cf; }
-.door .knob { position: absolute; right: 14px; top: 58%; width: 12px; height: 12px; border-radius: 50%; background: #d9b25b; }
-.door:disabled { cursor: default; filter: grayscale(.7) brightness(.7); }
+button.door:hover:not(:disabled), button.door:focus-visible { transform: translateY(-4px); }
+button.door .plate { background: var(--chalk); color: #2b2219; padding: 6px 10px; border-radius: 3px; font-size: 18px; min-width: 70%; }
+button.door .window { width: 56%; height: 30%; margin-top: 16px; background: linear-gradient(160deg, var(--board), var(--board-dark)); border: 4px solid var(--wood-dark); }
+button.door .count { margin-top: auto; margin-bottom: 14px; font-size: 14px; color: #f3e6cf; }
+button.door .knob { position: absolute; right: 14px; top: 58%; width: 12px; height: 12px; border-radius: 50%; background: #d9b25b; }
+button.door:disabled { cursor: default; filter: grayscale(.7) brightness(.7); }
 .foot { margin-top: 32px; color: var(--chalk-dim); font-size: 13px; line-height: 1.8; }
 .foot a { color: var(--chalk); }
 
@@ -187,6 +187,18 @@ button, input { font-family: inherit; }
 }
 
 .node.hidden, .edge.hidden { display: none; }
+
+/* 選んだ人とつながっている人を光らせ、線に流れを付ける */
+#board.focus .node:not(.selected):not(.lit) { opacity: .5; }
+#board.focus .edge:not(.flow) { opacity: .22; }
+.edge.flow { opacity: 1 !important; stroke-dasharray: 16 10; animation: chalk-flow .9s linear infinite, chalk-blink 1.6s ease-in-out infinite; }
+.edge.flow.similar { stroke-dasharray: 10 8; }
+.edge.flow.member { stroke-dasharray: 3 7; }
+@keyframes chalk-flow { from { stroke-dashoffset: 26; } to { stroke-dashoffset: 0; } }
+@keyframes chalk-blink { 0%, 100% { stroke-opacity: 1; } 50% { stroke-opacity: .55; } }
+.node.lit .ring { stroke: var(--yellow); stroke-width: 4; animation: node-glow 1.6s ease-in-out infinite; }
+@keyframes node-glow { 0%, 100% { filter: drop-shadow(0 0 2px rgba(255,230,120,.6)); } 50% { filter: drop-shadow(0 0 10px rgba(255,230,120,1)); } }
+@media (prefers-reduced-motion: reduce) { .edge.flow, .node.lit .ring { animation: none; } }
 
 /* ---------- ドット絵の学校 ---------- */
 #school { position: fixed; inset: 0; background: #2b2219; overflow: hidden; touch-action: none; }

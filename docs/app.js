@@ -262,7 +262,10 @@
     const W = (v ? 150 : 92) * sc; // 列の間隔
     const lanes = new Map();
     const free = (lane, p) => !(lanes.get(lane) || []).some(([a, b]) => p < b && p + L > a);
-    const order = [...tree.values()].sort((a, b) => a.rank - b.rank);
+    // 選んだ人とつながっている人を先に置く（光らせる人が重ならないように）
+    const lit = state.lit || new Set();
+    const pri = (t) => (t.id === state.center ? -2 : t.id === state.selected || lit.has(t.id) ? -1 : 0);
+    const order = [...tree.values()].sort((a, b) => pri(a) - pri(b) || a.rank - b.rank);
     // 見せる人を決める: 有名な順に maxShown 人 ＋ 各年代の上位2人（引いても今の時代まで見えるように）
     const allowed = new Set(order.slice(0, maxShown).map((t) => t.id));
     const perDecade = new Map();
@@ -274,6 +277,8 @@
       if (c < 2) { allowed.add(t.id); perDecade.set(d, c + 1); }
     }
     allowed.add(state.center);
+    if (state.selected) allowed.add(state.selected);
+    for (const id of lit) allowed.add(id);
     for (const t of order) {
       if (!allowed.has(t.id)) {
         t.hidden = true;
@@ -530,7 +535,8 @@
       drawDecades();
       if (state.edgeEls) layoutFrame(state.edgeEls);
     }
-    const visible = new Set([...currentTree.values()].filter((t) => !t.hidden || t.id === state.selected).map((t) => t.id));
+    const lit = state.lit || new Set();
+    const visible = new Set([...currentTree.values()].filter((t) => !t.hidden || t.id === state.selected || lit.has(t.id)).map((t) => t.id));
     for (const g of $("#nodes").children) g.classList.toggle("hidden", !visible.has(g.dataset.id));
     for (const path of $("#edges").children) {
       const e = path._e;
@@ -679,7 +685,26 @@
 
   function markSelected(id) {
     state.selected = id;
-    for (const g of $("#nodes").children) g.classList.toggle("selected", g.dataset.id === id);
+    // 選んだ人と線でつながっている人を光らせ、その線にチョークの粉が流れるようにする
+    const lit = new Set();
+    if (id) {
+      for (const path of $("#edges").children) {
+        const e = path._e;
+        if (e && (e.s === id || e.t === id)) lit.add(e.s === id ? e.t : e.s);
+      }
+    }
+    state.lit = lit;
+    const board = $("#board");
+    if (board) board.classList.toggle("focus", !!id);
+    for (const g of $("#nodes").children) {
+      g.classList.toggle("selected", g.dataset.id === id);
+      g.classList.toggle("lit", lit.has(g.dataset.id));
+    }
+    for (const path of $("#edges").children) {
+      const e = path._e;
+      path.classList.toggle("flow", !!(id && e && (e.s === id || e.t === id)));
+    }
+    state.packKey = null; // 隠れていたつながりの相手も見せる
     updateDetail();
   }
 
