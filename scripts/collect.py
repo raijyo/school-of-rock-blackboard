@@ -50,6 +50,8 @@ def http_json(url: str, params: dict | None = None, retries: int = 4, accept="ap
                 return json.loads(r.read().decode("utf-8"))
         except Exception as e:  # noqa: BLE001
             last = e
+            if i == retries - 1:
+                break
             wait = 2 ** i * 3
             log(f"  retry {i + 1}/{retries} after {wait}s: {e}")
             time.sleep(wait)
@@ -428,37 +430,55 @@ def find_similar_entries(obj):
     return found
 
 
-def collect_listenbrainz(mbids: list[str], per_artist: int):
+def refresh_order(mbids: list[str], cached: dict, refresh: int):
+    """まだ取っていない人を全員と、取ってある人のうち refresh 人だけ（毎週少しずつ取り直す）。"""
+    new = [m for m in mbids if m not in cached]
+    old = [m for m in mbids if m in cached]
+    week = int(time.time() // (7 * 86400))
+    start = (week * refresh) % max(1, len(old))
+    return new + (old[start:] + old[:start])[:refresh]
+
+
+def collect_listenbrainz(mbids: list[str], per_artist: int, refresh: int = 150):
     cache = load("listenbrainz.json", {"similar": {}})
     sim = cache.get("similar", {})
-    ok = 0
+    ok = fails_in_row = 0
+    mbids = refresh_order(mbids, sim, refresh)
+    log(f"  ListenBrainz: {len(mbids)} to fetch")
     for i, mbid in enumerate(mbids):
+        if fails_in_row >= 15:
+            log("  ListenBrainz: 失敗が続くので打ち切り（前回のデータを使う）")
+            break
         try:
             data = http_json(LB_SIMILAR, {"artist_mbids": mbid, "artist_mbid": mbid, "algorithm": LB_ALGORITHM},
-                             retries=2)
+                             retries=1)
             entries = [e for e in find_similar_entries(data) if e["mbid"] != mbid]
             entries.sort(key=lambda e: -float(e["score"]))
             sim[mbid] = entries[:per_artist]
             ok += 1
+            fails_in_row = 0
         except Exception as e:  # noqa: BLE001
+            fails_in_row += 1
             log(f"  ListenBrainz skip {mbid}: {e}")
         if i % 50 == 0:
             log(f"  ListenBrainz {i}/{len(mbids)}")
-        time.sleep(0.5)
+        time.sleep(0.3)
     log(f"  ListenBrainz ok {ok}/{len(mbids)}")
     if ok:
         save("listenbrainz.json", {"fetched": time.strftime("%Y-%m-%d"), "algorithm": LB_ALGORITHM, "similar": sim})
 
 
 # ---------------------------------------------------------------- MusicBrainz
-def collect_musicbrainz(group_mbids: list[str]):
+def collect_musicbrainz(group_mbids: list[str], refresh: int = 100):
     """グループの MBID ごとにメンバーを取る。MusicBrainz は1秒1回までなので1.1秒待つ。"""
     cache = load("musicbrainz.json", {"members": {}})
     members = cache.get("members", {})
     ok = 0
+    group_mbids = refresh_order(group_mbids, members, refresh)
+    log(f"  MusicBrainz: {len(group_mbids)} to fetch")
     for i, mbid in enumerate(group_mbids):
         try:
-            data = http_json(f"{MB_API}/artist/{mbid}", {"inc": "artist-rels", "fmt": "json"}, retries=2)
+            data = http_json(f"{MB_API}/artist/{mbid}", {"inc": "artist-rels", "fmt": "json"}, retries=1)
             ms = []
             for rel in data.get("relations", []):
                 if rel.get("type") == "member of band" and rel.get("direction") == "backward":
