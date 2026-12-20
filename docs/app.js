@@ -580,6 +580,12 @@
     $("#viewport").setAttribute("transform", `translate(${x},${y}) scale(${k})`);
     const zs = $("#zoom-slider");
     if (zs && document.activeElement !== zs) zs.value = kToSlider(k);
+    // チョークのかすれも画面上で同じ細かさに（寄ってもざらざらが大きくならない）
+    if (Math.abs(k - (state.chalkK || 0)) > k * 0.04) {
+      state.chalkK = k;
+      $("#chalk feTurbulence").setAttribute("baseFrequency", (1.3 * k).toFixed(3));
+      $("#chalk feDisplacementMap").setAttribute("scale", (2.2 / k).toFixed(3));
+    }
     drawRuler();
     updateDetail();
   }
@@ -588,15 +594,16 @@
   function updateDetail() {
     if (!currentTree) return;
     const k = state.view.k;
-    const sc = Math.min(7, Math.max(1, 1 / k)); // カードは画面上でほぼ同じ大きさに
+    // カードと文字は、ズームしても画面上で同じ大きさ（寄ると詳しくなるだけ。raijyo さんの希望）
+    const sc = Math.min(7, Math.max(1 / K_MAX, 1 / k));
     const r = svg().getBoundingClientRect();
     const cross = state.vertical ? r.width : r.height;
     const W = (state.vertical ? 150 : 92) * sc * k;
-    const maxLane = sc > 1 ? Math.max(2, Math.ceil(cross / W / 2) + 1) : 400;
+    const maxLane = Math.max(2, Math.ceil(cross / W / 2) + 1);
     // 地図の地名と同じ: 引くと主要な人だけ、寄るほど細かい人まで（スライダーの位置で人数が決まる）
     const t = Math.max(0, Math.min(1, Math.log(k / K_MIN) / Math.log(K_MAX / K_MIN)));
     const maxShown = Math.round(14 + 400 * Math.pow(t, 2.2));
-    const key = `${sc.toFixed(2)}|${maxLane}|${maxShown}`;
+    const key = `${sc.toFixed(3)}|${maxLane}|${maxShown}`;
     if (key !== state.packKey) {
       state.packKey = key;
       state.cardScale = sc;
