@@ -85,8 +85,11 @@ def chunks(xs, n):
         yield xs[i:i + n]
 
 
-def wikidata_artists(limit: int, min_sitelinks: int):
-    """ロック系ジャンルを持ち、MusicBrainz ID があるアーティストを知名度（サイトリンク数）順に取る。"""
+JAPAN = "Q17"
+
+
+def wikidata_candidates(min_sitelinks: int, pool: int):
+    """候補: ロック系ジャンルを持ち MusicBrainz ID がある人を、知名度（サイトリンク数）順に多めに取る。"""
     q = f"""
 SELECT ?a (SAMPLE(?mbid) AS ?mb) (MAX(?sl) AS ?links) WHERE {{
   ?a wdt:P136 ?g .
@@ -97,10 +100,171 @@ SELECT ?a (SAMPLE(?mbid) AS ?mb) (MAX(?sl) AS ?links) WHERE {{
 }}
 GROUP BY ?a
 ORDER BY DESC(?links)
-LIMIT {limit}
+LIMIT {pool}
 """
-    rows = sparql(q)
-    return {qid(r["a"]["value"]): {"mbid": r["mb"]["value"], "sitelinks": int(r["links"]["value"])} for r in rows}
+    return {qid(r["a"]["value"]): {"mbid": r["mb"]["value"], "sitelinks": int(r["links"]["value"])}
+            for r in sparql(q)}
+
+
+def wikidata_japan_candidates(min_sitelinks: int):
+    """日本のアーティスト（出身国・国籍・結成地が日本）でロック系ジャンルを持つ人。世界の知名度では埋もれるので別枠。"""
+    q = f"""
+SELECT ?a (SAMPLE(?mbid) AS ?mb) (MAX(?sl) AS ?links) WHERE {{
+  {{ ?a wdt:P495 wd:{JAPAN} }} UNION {{ ?a wdt:P27 wd:{JAPAN} }} UNION {{ ?a wdt:P740/wdt:P17 wd:{JAPAN} }}
+  ?a wdt:P136 ?g .
+  ?g wdt:P279* wd:{ROCK} .
+  ?a wdt:P434 ?mbid .
+  ?a wikibase:sitelinks ?sl .
+  FILTER(?sl >= {min_sitelinks})
+}}
+GROUP BY ?a
+ORDER BY DESC(?links)
+LIMIT 400
+"""
+    return {qid(r["a"]["value"]): {"mbid": r["mb"]["value"], "sitelinks": int(r["links"]["value"]), "japan": True}
+            for r in sparql(q)}
+
+
+def wikidata_canon(names: list[str]):
+    """data/canon.txt の名前を Wikidata の名前（英語・日本語）で探す。ロック系か日本の人に限る。"""
+    found = {}
+    for part in chunks(names, 60):
+        lits = " ".join(f'{json.dumps(n, ensure_ascii=False)}@{lang}' for n in part for lang in ("en", "ja"))
+        q = f"""
+SELECT ?a ?name (SAMPLE(?mbid) AS ?mb) (MAX(?sl) AS ?links) WHERE {{
+  VALUES ?name {{ {lits} }}
+  ?a rdfs:label ?name ; wdt:P434 ?mbid ; wikibase:sitelinks ?sl .
+  {{ ?a wdt:P136/wdt:P279* wd:{ROCK} }} UNION {{ ?a wdt:P495 wd:{JAPAN} }} UNION {{ ?a wdt:P27 wd:{JAPAN} }}
+}}
+GROUP BY ?a ?name
+"""
+        try:
+            rows = sparql(q)
+        except Exception as e:  # noqa: BLE001
+            log(f"  canon skip: {e}")
+            continue
+        best = {}
+        for r in rows:
+            name = r["name"]["value"]
+            cand = (int(r["links"]["value"]), qid(r["a"]["value"]), r["mb"]["value"])
+            if name not in best or cand > best[name]:
+                best[name] = cand  # 同じ名前が複数あれば、知名度の高いほう
+        for name, (sl, a, mb) in best.items():
+            found[a] = {"mbid": mb, "sitelinks": sl, "canon": True}
+        time.sleep(1)
+    return found
+
+
+def wikidata_profiles(qids: list[str]):
+    """選ぶための情報: ロック系ジャンルの割合、人かグループか、活動開始年、日本か。"""
+    out = {}
+    for part in chunks(qids, 150):
+        values = " ".join(f"wd:{q}" for q in part)
+        q = f"""
+SELECT ?a ?g ?isRock ?human ?jp ?active ?start ?birth WHERE {{
+  VALUES ?a {{ {values} }}
+  OPTIONAL {{ ?a wdt:P136 ?g . OPTIONAL {{ ?g wdt:P279* wd:{ROCK} . BIND(1 AS ?isRock) }} }}
+  OPTIONAL {{ ?a wdt:P31 wd:Q5 . BIND(1 AS ?human) }}
+  OPTIONAL {{ {{ ?a wdt:P495 wd:{JAPAN} }} UNION {{ ?a wdt:P27 wd:{JAPAN} }} UNION {{ ?a wdt:P740/wdt:P17 wd:{JAPAN} }} BIND(1 AS ?jp) }}
+  OPTIONAL {{ ?a wdt:P2031 ?active . }}
+  OPTIONAL {{ ?a wdt:P571 ?start . }}
+  OPTIONAL {{ ?a wdt:P569 ?birth . }}
+}}
+"""
+        try:
+            rows = sparql(q)
+        except Exception as e:  # noqa: BLE001
+            log(f"  profile skip: {e}")
+            continue
+        for r in rows:
+            a = qid(r["a"]["value"])
+            d = out.setdefault(a, {"genres": set(), "rock": set()})
+            if "g" in r:
+                d["genres"].add(r["g"]["value"])
+                if "isRock" in r:
+                    d["rock"].add(r["g"]["value"])
+            if "human" in r:
+                d["human"] = True
+            if "jp" in r:
+                d["japan"] = True
+            for k in ("active", "start", "birth"):
+                if k in r:
+                    y = r[k]["value"][:5].lstrip("+")[:4]
+                    if y.isdigit():
+                        d[k] = min(int(y), d.get(k, 9999))
+        time.sleep(1)
+    return out
+
+
+def select_artists(cands: dict, profiles: dict, limit: int, japan_quota: int):
+    """知名度だけで選ぶと、ロックの曲もあるポップ歌手やソロ歌手ばかりになり、年代も偏る。
+    1. data/canon.txt の定番は必ず入れる
+    2. ジャンルの半分以上がロック系の人だけを候補にする
+    3. 日本のアーティストは別枠（japan_quota 組まで）
+    4. 活動開始の年代ごとに上限（全体の 17%）、ソロ歌手は全体の 40% まで、グループを少し優先
+    """
+    def era(q):
+        p = profiles.get(q, {})
+        y = p.get("active") or (None if p.get("human") else p.get("start")) or \
+            (p["birth"] + 20 if p.get("birth") else None)
+        return (y // 10 * 10) if y else None
+
+    def rock_share(q):
+        p = profiles.get(q, {})
+        return len(p.get("rock", ())) / max(1, len(p.get("genres", ())))
+
+    def score(q):
+        c = cands[q]
+        return c["sitelinks"] * (1.0 if profiles.get(q, {}).get("human") else 1.35)
+
+    chosen, eras, humans, jp = [], {}, 0, 0
+    cap = int(limit * 0.17)
+
+    def take(q):
+        nonlocal humans, jp
+        chosen.append(q)
+        e = era(q)
+        eras[e] = eras.get(e, 0) + 1
+        humans += 1 if profiles.get(q, {}).get("human") else 0
+        jp += 1 if (cands[q].get("japan") or profiles.get(q, {}).get("japan")) else 0
+
+    for q in sorted((q for q in cands if cands[q].get("canon")), key=score, reverse=True):
+        take(q)
+    japanese = [q for q in cands if (cands[q].get("japan") or profiles.get(q, {}).get("japan"))
+                and q not in chosen and rock_share(q) >= 0.4]
+    for q in sorted(japanese, key=score, reverse=True):
+        if jp >= japan_quota:
+            break
+        take(q)
+    rest = sorted((q for q in cands if q not in set(chosen) and rock_share(q) >= 0.5), key=score, reverse=True)
+    for strict in (True, False):
+        for q in rest:
+            if len(chosen) >= limit:
+                break
+            if q in set(chosen):
+                continue
+            h = profiles.get(q, {}).get("human")
+            if strict and (eras.get(era(q), 0) >= cap or (h and humans >= limit * 0.4)):
+                continue
+            take(q)
+    log(f"  selected {len(chosen)}: canon {sum(1 for q in chosen if cands[q].get('canon'))}, "
+        f"japan {jp}, solo {humans}, eras {dict(sorted((str(k), v) for k, v in eras.items()))}")
+    return {q: cands[q] for q in chosen}
+
+
+def wikidata_artists(limit: int, min_sitelinks: int):
+    canon_names = [ln.strip() for ln in (ROOT / "data" / "canon.txt").read_text(encoding="utf-8").splitlines()
+                   if ln.strip() and not ln.startswith("#")]
+    cands = wikidata_candidates(min_sitelinks, limit * 5)
+    log(f"  candidates {len(cands)}")
+    for q, c in wikidata_japan_candidates(5).items():
+        cands.setdefault(q, c)["japan"] = True
+    canon = wikidata_canon(canon_names)
+    log(f"  canon found {len(canon)} / {len(canon_names)} names")
+    for q, c in canon.items():
+        cands.setdefault(q, c)["canon"] = True
+    profiles = wikidata_profiles(list(cands))
+    return select_artists(cands, profiles, limit, japan_quota=int(limit * 0.1))
 
 
 def wikidata_influences(qids: list[str]):
@@ -136,9 +300,10 @@ def wikidata_details(qids: list[str]):
     for part in chunks(qids, 120):
         values = " ".join(f"wd:{q}" for q in part)
         q = f"""
-SELECT ?a ?mb ?en ?ja ?genreLabel ?human ?start ?birth ?active ?image ?enwiki ?jawiki WHERE {{
+SELECT ?a ?mb ?sl ?en ?ja ?genreLabel ?human ?start ?birth ?active ?image ?enwiki ?jawiki WHERE {{
   VALUES ?a {{ {values} }}
   OPTIONAL {{ ?a wdt:P434 ?mb . }}
+  OPTIONAL {{ ?a wikibase:sitelinks ?sl . }}
   OPTIONAL {{ ?a rdfs:label ?en FILTER(LANG(?en) = "en") }}
   OPTIONAL {{ ?a rdfs:label ?ja FILTER(LANG(?ja) = "ja") }}
   OPTIONAL {{ ?a wdt:P136 ?genre . ?genre rdfs:label ?genreLabel FILTER(LANG(?genreLabel) = "en") }}
@@ -164,6 +329,8 @@ SELECT ?a ?mb ?en ?ja ?genreLabel ?human ?start ?birth ?active ?image ?enwiki ?j
                 d["genres"].add(r["genreLabel"]["value"])
             if "human" in r:
                 d["human"] = True
+            if "sl" in r:
+                d["sl"] = int(r["sl"]["value"])
             for k in ("start", "birth", "active"):
                 if k in r:
                     y = r[k]["value"][:5].lstrip("+")
@@ -233,6 +400,8 @@ def collect_wikidata(limit: int, min_sitelinks: int):
         d["core"] = q in core
         if q in core:
             d["sitelinks"] = core[q]["sitelinks"]
+            if core[q].get("japan"):
+                d["japan"] = True
     save("wikidata.json", {
         "fetched": time.strftime("%Y-%m-%d"),
         "artists": details,
@@ -311,9 +480,9 @@ def collect_musicbrainz(group_mbids: list[str]):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--limit", type=int, default=int(os.environ.get("ARTIST_LIMIT", 500)),
+    ap.add_argument("--limit", type=int, default=int(os.environ.get("ARTIST_LIMIT", 800)),
                     help="ロックの教室に入れるアーティスト数の上限（知名度順）")
-    ap.add_argument("--min-sitelinks", type=int, default=25)
+    ap.add_argument("--min-sitelinks", type=int, default=15)
     ap.add_argument("--similar-per-artist", type=int, default=12)
     ap.add_argument("--skip", nargs="*", default=[], choices=["wikidata", "listenbrainz", "musicbrainz"])
     args = ap.parse_args()
