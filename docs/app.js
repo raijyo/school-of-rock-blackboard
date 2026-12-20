@@ -712,13 +712,18 @@
     };
     s.addEventListener("pointerup", end);
     s.addEventListener("pointercancel", end);
-    // ホイールは時間の向きにスクロール。Ctrl（トラックパッドのピンチ）で拡大縮小
     s.addEventListener("wheel", (ev) => {
       ev.preventDefault();
       const r = s.getBoundingClientRect();
-      if (ev.ctrlKey || ev.metaKey) return zoomAt(Math.exp(-ev.deltaY * 0.01), ev.clientX - r.left, ev.clientY - r.top);
-      if (state.vertical) { state.view.y -= ev.deltaY; state.view.x -= ev.deltaX; }
-      else { state.view.x -= ev.deltaY + ev.deltaX; }
+      // ホイール（上下）はマウスの位置を中心にズーム。Shift＋ホイールや横スクロール（トラックパッド）は移動
+      const pan = ev.shiftKey || Math.abs(ev.deltaX) > Math.abs(ev.deltaY);
+      if (!pan) {
+        const d = ev.deltaMode === 1 ? ev.deltaY * 33 : ev.deltaY; // 行単位のマウスも同じ速さに
+        return zoomAt(Math.exp(-Math.max(-120, Math.min(120, d)) * (ev.ctrlKey ? 0.01 : 0.0015)), ev.clientX - r.left, ev.clientY - r.top);
+      }
+      const dx = ev.shiftKey && !ev.deltaX ? ev.deltaY : ev.deltaX;
+      if (state.vertical) { state.view.y -= ev.shiftKey ? ev.deltaY : 0; state.view.x -= ev.shiftKey ? 0 : dx; }
+      else state.view.x -= dx;
       applyView();
     }, { passive: false });
     const scale = $("#time-scale");
