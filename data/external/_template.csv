@@ -1,0 +1,4 @@
+artist,target,relation,source_url,strength,note,artist_genre,target_genre,artist_mbid,target_mbid
+Oasis,The Beatles,影響を受けた,https://example.com/interview,5,ノエルがインタビューで最大の影響と発言,britpop,rock,,
+Blur,Oasis,似ている,https://example.com/review,3,同時代のブリットポップとして比較されることが多い,britpop,britpop,,
+Jimmy Page,Led Zeppelin,メンバー,https://example.com/,5,,rock,rock,,

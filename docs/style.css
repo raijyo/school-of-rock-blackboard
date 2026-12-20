@@ -1,0 +1,159 @@
+:root {
+  --board: #234a36;
+  --board-dark: #17301f;
+  --chalk: #f4f1e6;
+  --chalk-dim: rgba(244, 241, 230, .55);
+  --yellow: #f3d86b;
+  --pink: #f4a7b9;
+  --blue: #9fd3f0;
+  --orange: #f6b26b;
+  --wood: #6b4a2b;
+  --wood-dark: #4a321c;
+  --font: "Yomogi", "Hiragino Maru Gothic ProN", "Rounded Mplus 1c", "Comic Sans MS", cursive, sans-serif;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; background: #2b2219; color: var(--chalk); font-family: var(--font); }
+body { overscroll-behavior: none; }
+button, input { font-family: inherit; }
+[hidden] { display: none !important; }
+
+.board-bg {
+  background:
+    radial-gradient(ellipse at 30% 20%, rgba(255,255,255,.06), transparent 55%),
+    radial-gradient(ellipse at 75% 70%, rgba(255,255,255,.045), transparent 50%),
+    linear-gradient(160deg, var(--board), var(--board-dark));
+}
+
+/* ---------- 廊下 ---------- */
+#hallway {
+  min-height: 100%;
+  padding: max(24px, env(safe-area-inset-top)) 20px 40px;
+  background:
+    repeating-linear-gradient(90deg, rgba(0,0,0,.08) 0 2px, transparent 2px 120px),
+    linear-gradient(#3b2e22, #2b2219);
+  text-align: center;
+}
+.chalk-title { font-size: clamp(36px, 8vw, 64px); margin: 12px 0 4px; letter-spacing: .1em; text-shadow: 0 0 2px rgba(255,255,255,.4); }
+.lead { color: var(--chalk-dim); line-height: 1.8; margin: 0 auto 28px; max-width: 34em; }
+.doors { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 18px; max-width: 980px; margin: 0 auto; }
+.door {
+  position: relative; aspect-ratio: 3 / 4.2; border: 0; cursor: pointer; color: var(--chalk);
+  background: linear-gradient(#8a6440, #6b4a2b); border-radius: 6px 6px 0 0;
+  box-shadow: inset 0 0 0 6px var(--wood-dark), 0 6px 14px rgba(0,0,0,.4);
+  display: flex; flex-direction: column; align-items: center; justify-content: flex-start; padding-top: 18px;
+  transition: transform .15s;
+}
+.door:hover:not(:disabled), .door:focus-visible { transform: translateY(-4px); }
+.door .plate { background: var(--chalk); color: #2b2219; padding: 6px 10px; border-radius: 3px; font-size: 18px; min-width: 70%; }
+.door .window { width: 56%; height: 30%; margin-top: 16px; background: linear-gradient(160deg, var(--board), var(--board-dark)); border: 4px solid var(--wood-dark); }
+.door .count { margin-top: auto; margin-bottom: 14px; font-size: 14px; color: #f3e6cf; }
+.door .knob { position: absolute; right: 14px; top: 58%; width: 12px; height: 12px; border-radius: 50%; background: #d9b25b; }
+.door:disabled { cursor: default; filter: grayscale(.7) brightness(.7); }
+.foot { margin-top: 32px; color: var(--chalk-dim); font-size: 13px; line-height: 1.8; }
+.foot a { color: var(--chalk); }
+
+/* ---------- 教室 ---------- */
+#classroom { position: fixed; inset: 0; display: flex; flex-direction: column; }
+.bar {
+  display: flex; gap: 10px; align-items: center; flex-wrap: wrap;
+  padding: max(8px, env(safe-area-inset-top)) 12px 8px;
+  background: var(--wood); border-bottom: 6px solid var(--wood-dark);
+}
+.room-title { margin: 0; font-size: 22px; font-weight: normal; white-space: nowrap; }
+.search { margin-left: auto; flex: 1 1 200px; max-width: 340px; }
+.search input {
+  width: 100%; padding: 8px 12px; font-size: 16px; border-radius: 20px; border: 2px solid var(--wood-dark);
+  background: #f4f1e6; color: #2b2219;
+}
+.chip {
+  border: 2px solid var(--chalk-dim); background: rgba(0,0,0,.25); color: var(--chalk);
+  border-radius: 18px; padding: 5px 12px; font-size: 15px; cursor: pointer;
+}
+.chip:hover { background: rgba(255,255,255,.12); }
+
+.board-wrap { position: relative; flex: 1; overflow: hidden; border: 10px solid var(--wood); border-top: 0; }
+#board {
+  width: 100%; height: 100%; display: block; touch-action: none; cursor: grab;
+  background:
+    radial-gradient(ellipse at 30% 20%, rgba(255,255,255,.07), transparent 55%),
+    radial-gradient(ellipse at 75% 75%, rgba(255,255,255,.05), transparent 50%),
+    linear-gradient(160deg, var(--board), var(--board-dark));
+}
+#board.dragging { cursor: grabbing; }
+.eraser { position: absolute; right: 22px; bottom: 0; width: 70px; height: 14px; background: linear-gradient(#c9b48a 0 45%, #3a3a3a 45%); border-radius: 2px; pointer-events: none; }
+
+/* 線 */
+.edge { fill: none; stroke-linecap: round; }
+.edge.influence { stroke: var(--chalk); }
+.edge.similar { stroke: var(--yellow); stroke-dasharray: 10 7; }
+.edge.member { stroke: var(--pink); stroke-dasharray: 2 6; }
+.edge.other { stroke: var(--blue); stroke-dasharray: 14 5 3 5; }
+.edge.cross { opacity: .28; }
+.edge.hl { opacity: 1; }
+
+/* 名前 */
+.node { cursor: pointer; }
+.node text { fill: var(--chalk); font-family: var(--font); paint-order: stroke; stroke: rgba(23,48,31,.65); stroke-width: 5px; stroke-linejoin: round; }
+.node .sub { fill: var(--chalk-dim); font-size: 12px; }
+.node .dot { fill: var(--board); stroke: var(--chalk); stroke-width: 2; }
+.node.center .dot { stroke-width: 3; }
+.node.door .dot { stroke: var(--orange); }
+.node.door text.name { fill: var(--orange); }
+.node.selected .dot { fill: var(--chalk); }
+.node:focus { outline: none; }
+.node:focus-visible .dot { stroke: var(--yellow); }
+.node .hit { fill: transparent; stroke: none; }
+
+/* 凡例 */
+.legend {
+  position: absolute; left: 10px; top: 10px; display: flex; flex-direction: column; gap: 4px;
+  background: rgba(23,48,31,.75); padding: 8px 10px; border-radius: 8px; font-size: 14px; max-width: 60vw;
+}
+.legend label { display: flex; align-items: center; gap: 6px; cursor: pointer; white-space: nowrap; }
+.legend svg { width: 38px; height: 10px; flex: none; }
+.legend .hint { color: var(--chalk-dim); font-size: 12px; margin-top: 2px; }
+.legend-toggle { display: none; }
+.zoom { position: absolute; right: 10px; top: 10px; display: flex; flex-direction: column; gap: 6px; }
+
+/* 詳細パネル */
+.panel {
+  position: absolute; right: 0; top: 0; bottom: 0; width: min(380px, 92vw); overflow-y: auto;
+  background: rgba(20, 40, 28, .97); border-left: 6px solid var(--wood); padding: 18px 18px 40px; z-index: 5;
+  box-shadow: -8px 0 20px rgba(0,0,0,.35);
+}
+.panel-close { position: absolute; right: 10px; top: 8px; background: none; border: 0; color: var(--chalk); font-size: 30px; cursor: pointer; line-height: 1; }
+.panel h3 { margin: 0 28px 2px 0; font-size: 28px; font-weight: normal; }
+.panel .ja { color: var(--chalk-dim); margin: 0 0 6px; }
+.panel .meta { font-size: 13px; color: var(--chalk-dim); margin-bottom: 12px; line-height: 1.6; }
+.listen { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 12px 0; }
+.btn {
+  display: block; text-align: center; padding: 10px; border-radius: 10px; text-decoration: none; font-size: 16px;
+  border: 2px solid var(--chalk); color: var(--chalk); background: transparent; cursor: pointer;
+}
+.btn.primary { background: var(--chalk); color: #1d3527; }
+.btn.wide { grid-column: span 2; }
+.btn.door-btn { border-color: var(--orange); color: var(--orange); }
+.rel h4 { margin: 18px 0 6px; font-size: 17px; font-weight: normal; border-bottom: 1px dashed var(--chalk-dim); padding-bottom: 3px; }
+.rel ul { list-style: none; margin: 0; padding: 0; }
+.rel li { padding: 5px 0; font-size: 15px; line-height: 1.5; }
+.rel .who { color: var(--chalk); background: none; border: 0; padding: 0; font-size: 16px; cursor: pointer; text-decoration: underline dotted; text-underline-offset: 3px; }
+.rel .bar-w { display: inline-block; height: 5px; background: var(--chalk-dim); border-radius: 3px; vertical-align: middle; margin: 0 6px; }
+.rel .src { font-size: 12px; color: var(--chalk-dim); }
+.rel .src a { color: var(--chalk-dim); }
+.rel .note { font-size: 12px; color: var(--chalk-dim); display: block; }
+
+.loading { position: fixed; inset: 0; display: grid; place-items: center; background: #2b2219; font-size: 22px; z-index: 10; }
+.toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); background: rgba(0,0,0,.8); padding: 8px 16px; border-radius: 20px; z-index: 20; }
+
+@media (max-width: 640px) {
+  .room-title { font-size: 18px; }
+  .search { order: 3; flex-basis: 100%; max-width: none; margin-left: 0; }
+  .board-wrap { border-width: 5px; border-top: 0; }
+  .doors { grid-template-columns: repeat(2, 1fr); gap: 12px; }
+  .door { aspect-ratio: 3 / 3.4; }
+  .door .plate { font-size: 15px; }
+  .legend { font-size: 12px; padding: 6px 8px; }
+  .legend.collapsed label, .legend.collapsed .hint { display: none; }
+  .legend-toggle { display: block; background: none; border: 0; color: var(--chalk); font-size: 12px; padding: 0; text-align: left; cursor: pointer; }
+  .panel { top: auto; left: 0; right: 0; width: auto; max-height: 55%; border-left: 0; border-top: 6px solid var(--wood); border-radius: 14px 14px 0 0; }
+}

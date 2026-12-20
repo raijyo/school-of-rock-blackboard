@@ -1,0 +1,51 @@
+name: 黒板のデータ更新
+
+on:
+  schedule:
+    - cron: "0 18 * * 0" # 毎週月曜 3:00（日本時間）
+  workflow_dispatch: # Actions 画面の「Run workflow」で今すぐ実行
+  push:
+    branches: [main]
+    paths: ["data/external/**", "scripts/build.py"]
+  pull_request:
+    paths: ["data/external/**", "scripts/**"]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: data-update
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: 外部調査 CSV の書き方を確認
+        run: python scripts/build.py --check
+
+      - name: オープンデータを集める（Wikidata・ListenBrainz・MusicBrainz）
+        if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+        run: python scripts/collect.py
+
+      - name: 黒板のデータを作る
+        run: python scripts/build.py
+
+      - name: リポジトリに保存
+        if: github.event_name != 'pull_request'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/raw docs/data
+          if git diff --cached --quiet; then
+            echo "変更なし"
+          else
+            git commit -m "黒板のデータを更新 ($(date -u +%Y-%m-%d))"
+            git push
+          fi
