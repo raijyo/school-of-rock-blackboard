@@ -14,6 +14,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
 import os
 import sys
 import time
@@ -184,7 +185,7 @@ LIMIT 400
             for r in sparql(q)}
 
 
-def wikidata_canon(names: list[str], rock_only: bool = True):
+def wikidata_canon(names: list[str], rock_only: bool = True, canon: bool = True):
     """data/canon.txt の名前を Wikidata の名前（英語・日本語）で探す。
     rock_only のときはロック系か日本の人に限る（canon_rooms.txt はジャンルを問わない）。"""
     found = {}
@@ -212,7 +213,7 @@ GROUP BY ?a ?name
             if name not in best or cand > best[name]:
                 best[name] = cand  # 同じ名前が複数あれば、知名度の高いほう
         for name, (sl, a, mb) in best.items():
-            found[a] = {"mbid": mb, "sitelinks": sl, "canon": True}
+            found[a] = {"mbid": mb, "sitelinks": sl, "canon": True} if canon else {"mbid": mb, "sitelinks": sl}
         time.sleep(1)
     return found
 
@@ -358,7 +359,35 @@ def wikidata_artists(limit: int, min_sitelinks: int):
         log(f"  japan edition: +{added} (total japanese {len(jp_all)})")
     except Exception as e:  # noqa: BLE001
         log(f"  japan edition skip: {e}")
+    # 外部調査（Genspark など）の CSV に出てくる人も、生年・デビュー年・写真が付くように Wikidata から取る
+    try:
+        ext = external_names()
+        found = wikidata_canon(ext, rock_only=False, canon=False)
+        added = 0
+        for q, c in found.items():
+            if q not in chosen:
+                chosen[q] = c
+                added += 1
+        log(f"  external csv: found {len(found)} / {len(ext)} names, +{added}")
+    except Exception as e:  # noqa: BLE001
+        log(f"  external csv skip: {e}")
     return chosen
+
+
+def external_names() -> list[str]:
+    """data/external/*.csv の artist・target の名前（括弧書きの補足は外す）"""
+    import csv
+    names = set()
+    for path in sorted((ROOT / "data" / "external").glob("*.csv")):
+        if path.name.startswith("_"):
+            continue
+        with path.open(encoding="utf-8-sig", newline="") as f:
+            for r in csv.DictReader(f):
+                for k in ("artist", "target"):
+                    n = re.sub(r"\s*[（(][^)）]*[)）]\s*$", "", (r.get(k) or "").strip())
+                    if n:
+                        names.add(n)
+    return sorted(names)
 
 
 def wikidata_influences(qids: list[str]):
