@@ -256,14 +256,32 @@
 
   // 列に詰める。sc はカードの拡大率（ズームアウト中は大きくして読める大きさを保つ）。
   // 年の位置は動かさず、有名な人から順に、真ん中に近い空いた列へ。maxLane を超える人は隠す
-  function pack(tree, sc, maxLane) {
+  function pack(tree, sc, maxLane, maxShown = Infinity) {
     const v = state.vertical;
     const L = (v ? 118 : 215) * sc; // 時間の向きのカードの長さ
     const W = (v ? 150 : 92) * sc; // 列の間隔
     const lanes = new Map();
     const free = (lane, p) => !(lanes.get(lane) || []).some(([a, b]) => p < b && p + L > a);
     const order = [...tree.values()].sort((a, b) => a.rank - b.rank);
+    // 見せる人を決める: 有名な順に maxShown 人 ＋ 各年代の上位2人（引いても今の時代まで見えるように）
+    const allowed = new Set(order.slice(0, maxShown).map((t) => t.id));
+    const perDecade = new Map();
     for (const t of order) {
+      const y = yearOf(t.id);
+      if (!y) continue;
+      const d = Math.floor(y / 10);
+      const c = perDecade.get(d) || 0;
+      if (c < 2) { allowed.add(t.id); perDecade.set(d, c + 1); }
+    }
+    allowed.add(state.center);
+    for (const t of order) {
+      if (!allowed.has(t.id)) {
+        t.hidden = true;
+        if (t.lane == null) t.lane = 0;
+        const c = t.lane * W;
+        if (v) { t.x = c; t.y = t.tbase; } else { t.x = t.tbase; t.y = c; }
+        continue;
+      }
       const p = t.tbase - L * 0.15;
       const side = t.parent ? Math.sign(tree.get(t.parent).lane || 0) || 1 : 1;
       t.hidden = true;
@@ -495,16 +513,19 @@
   function updateDetail() {
     if (!currentTree) return;
     const k = state.view.k;
-    const sc = Math.min(2.6, Math.max(1, 1 / k));
+    const sc = Math.min(7, Math.max(1, 1 / k)); // カードは画面上でほぼ同じ大きさに
     const r = svg().getBoundingClientRect();
     const cross = state.vertical ? r.width : r.height;
     const W = (state.vertical ? 150 : 92) * sc * k;
     const maxLane = sc > 1 ? Math.max(2, Math.ceil(cross / W / 2) + 1) : 400;
-    const key = `${sc.toFixed(2)}|${maxLane}`;
+    // 地図の地名と同じ: 引くと主要な人だけ、寄るほど細かい人まで（スライダーの位置で人数が決まる）
+    const t = Math.max(0, Math.min(1, Math.log(k / K_MIN) / Math.log(K_MAX / K_MIN)));
+    const maxShown = Math.round(14 + 400 * Math.pow(t, 2.2));
+    const key = `${sc.toFixed(2)}|${maxLane}|${maxShown}`;
     if (key !== state.packKey) {
       state.packKey = key;
       state.cardScale = sc;
-      pack(currentTree, sc, maxLane);
+      pack(currentTree, sc, maxLane, maxShown);
       for (const t of currentTree.values()) state.pos.set(t.id, { x: t.x, y: t.y });
       drawDecades();
       if (state.edgeEls) layoutFrame(state.edgeEls);
