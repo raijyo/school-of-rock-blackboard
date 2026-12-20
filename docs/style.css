@@ -241,3 +241,6 @@ button.door:disabled { cursor: default; filter: grayscale(.7) brightness(.7); }
 .board-wrap, #board, #board text, #ruler, .topbar, .legend, .zoom, .scale, #school, .plate-label, .seat-name {
   -webkit-user-select: none; user-select: none; -webkit-touch-callout: none;
 }
+
+/* ズームしても線の太さは画面上で同じ */
+#edges path, .decade-line { vector-effect: non-scaling-stroke; }
