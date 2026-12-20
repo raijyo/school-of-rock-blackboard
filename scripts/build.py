@@ -141,6 +141,17 @@ def load_exclude():
     return {norm(ln) for ln in p.read_text(encoding="utf-8").splitlines() if ln.strip() and not ln.startswith("#")}
 
 
+def load_canon():
+    """定番リスト（data/canon*.txt）の名前。ズームアウトしても残し、教室の中心にしやすくする"""
+    names = set()
+    for f in ("canon.txt", "canon_rooms.txt", "canon_jp.txt"):
+        p = ROOT / "data" / f
+        if p.exists():
+            names |= {norm(ln) for ln in p.read_text(encoding="utf-8").splitlines()
+                      if ln.strip() and not ln.startswith("#")}
+    return names
+
+
 def add_wikidata(g: Graph):
     wd = load("wikidata.json", {})
     exclude = load_exclude()
@@ -288,6 +299,7 @@ def add_external(g: Graph, rows):
 
 # ---------------------------------------------------------------- 仕上げ
 def finish(g: Graph):
+    canon = load_canon()
     deg = {}
     for e in g.edges.values():
         for x in (e["s"], e["t"]):
@@ -325,6 +337,8 @@ def finish(g: Graph):
             n["rooms"] = [max(votes, key=votes.get)] if votes else ["rock"]
             n["guessRoom"] = 1
         n["deg"] = deg[n["id"]]
+        if norm(n.get("name") or "") in canon or norm(n.get("ja") or "") in canon:
+            n["canon"] = 1
         n.pop("core", None)
         if not n.get("human"):
             n.pop("human", None)

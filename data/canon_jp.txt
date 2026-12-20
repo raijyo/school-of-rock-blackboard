@@ -1,0 +1,62 @@
+# 日本版の学校で「定番」として重く扱うアーティスト。1行に1組。英語名か日本語名
+# （ここに書いた人は、ズームアウトしても残りやすく、教室の真ん中にも選ばれやすくなる）
+# ロック
+はっぴいえんど
+キャロル
+RCサクセション
+サザンオールスターズ
+BOØWY
+THE BLUE HEARTS
+X JAPAN
+B'z
+Mr.Children
+スピッツ
+GLAY
+L'Arc〜en〜Ciel
+LUNA SEA
+THE YELLOW MONKEY
+ユニコーン
+ザ・ハイロウズ
+ゆらゆら帝国
+NUMBER GIRL
+くるり
+BUMP OF CHICKEN
+ASIAN KUNG-FU GENERATION
+椎名林檎
+東京事変
+RADWIMPS
+サカナクション
+ONE OK ROCK
+King Gnu
+Official髭男dism
+back number
+# ポップ・歌謡
+美空ひばり
+坂本九
+ザ・ピーナッツ
+山口百恵
+キャンディーズ
+松田聖子
+中森明菜
+松任谷由実
+中島みゆき
+山下達郎
+竹内まりや
+大滝詠一
+小室哲哉
+安室奈美恵
+宇多田ヒカル
+浜崎あゆみ
+SMAP
+嵐
+Perfume
+米津玄師
+YOASOBI
+Ado
+# エレクトロニック・その他
+YELLOW MAGIC ORCHESTRA
+坂本龍一
+細野晴臣
+冨田勲
+電気グルーヴ
+久石譲
