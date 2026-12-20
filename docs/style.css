@@ -138,7 +138,8 @@ button, input { font-family: inherit; }
 .scale input { width: min(200px, 36vw); accent-color: var(--yellow); }
 .photo { display: block; width: 96px; height: 96px; border-radius: 50%; border: 3px solid var(--chalk); background-repeat: no-repeat; margin-bottom: 8px; }
 .rel a.who { text-decoration: underline dotted; }
-.zoom { position: absolute; right: 10px; top: 40px; display: flex; flex-direction: column; gap: 6px; }
+.zoom { position: absolute; left: 10px; bottom: 56px; display: flex; flex-direction: column; align-items: center; gap: 6px; }
+#zoom-slider { writing-mode: vertical-lr; direction: rtl; width: 28px; height: 180px; accent-color: var(--yellow); cursor: ns-resize; margin: 6px 0 14px; }
 
 /* 詳細パネル */
 .panel {
