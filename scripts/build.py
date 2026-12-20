@@ -27,13 +27,14 @@ OUT = ROOT / "docs" / "data" / "graph.json"
 CLASSROOMS = [
     ("rock", "ロック", ["rock", "metal", "punk", "grunge", "new wave", "shoegaz", "emo", "britpop", "post-punk",
                        "psychedel", "garage", "rockabilly", "progressive", "hardcore", "krautrock",
-                       "ロック", "メタル", "パンク", "グランジ"]),
+                       "ロック", "メタル", "パンク", "グランジ", "visual kei", "ヴィジュアル系"]),
     ("blues", "ブルース", ["blues", "ブルース"]),
     ("jazz", "ジャズ", ["jazz", "swing", "bebop", "ジャズ"]),
     ("soul", "ソウル・ファンク", ["soul", "r&b", "rhythm and blues", "funk", "motown", "gospel", "disco",
                              "ソウル", "ファンク", "ゴスペル", "ディスコ"]),
     ("hiphop", "ヒップホップ", ["hip hop", "hip-hop", "rap", "trap", "ヒップホップ", "ラップ"]),
-    ("pop", "ポップ", ["pop", "kayōkyoku", "kayokyoku", "ポップ", "歌謡"]),
+    ("pop", "ポップ", ["pop", "kayōkyoku", "kayokyoku", "enka", "idol", "anime", "anison", "ポップ", "歌謡",
+                       "演歌", "アイドル", "アニソン"]),
     ("electronic", "エレクトロニック", ["electronic", "techno", "house", "edm", "synth", "ambient", "dubstep",
                                   "drum and bass", "trance", "electro", "テクノ", "エレクトロ", "ハウス"]),
     ("folk", "フォーク・カントリー", ["folk", "country", "bluegrass", "americana", "singer-songwriter",
@@ -166,7 +167,8 @@ def add_wikidata(g: Graph):
         g.add_node(nid, name=d.get("en") or d.get("ja") or q, ja=d.get("ja"), qid=q, mbid=d.get("mb"),
                    genres=d.get("genres", []), year=d.get("start") or d.get("birth"), since=since,
                    albums=albums[:4],
-                   human=bool(d.get("human")), wiki=wiki, core=bool(d.get("core")), pop=d.get("sitelinks") or d.get("sl"))
+                   human=bool(d.get("human")), wiki=wiki, core=bool(d.get("core")), pop=d.get("sitelinks") or d.get("sl"),
+                   jp=1 if d.get("japan") else None)
     n = 0
     for e in wd.get("influences", []):
         a, b = arts.get(e["from"]), arts.get(e["to"])
@@ -319,6 +321,8 @@ def finish(g: Graph):
         n.pop("core", None)
         if not n.get("human"):
             n.pop("human", None)
+        if not n.get("jp"):
+            n.pop("jp", None)
         n["genres"] = n["genres"][:8]
     edges = [e for e in g.edges.values() if e["s"] in by_id and e["t"] in by_id]
     counts = {r: 0 for r in ROOM_ORDER}
