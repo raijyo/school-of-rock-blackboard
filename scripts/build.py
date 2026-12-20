@@ -265,6 +265,9 @@ def read_external(check_only=False):
                 if not st.isdigit() or not 1 <= int(st) <= 5:
                     errors.append((path.name, i, f"strength は 1〜5 の数字です（{st}）"))
                     continue
+                # 「スピッツ (バンド)」のような Wikipedia の括弧書きは外して、既存の人と突き合うようにする
+                for side in ("artist", "target"):
+                    r[side] = re.sub(r"\s*[（(][^)）]*[)）]\s*$", "", r[side]) or r[side]
                 r["_file"], r["_line"] = path.name, i
                 rows.append(r)
     return rows, errors
