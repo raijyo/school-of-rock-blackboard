@@ -4,6 +4,12 @@ on:
   schedule:
     - cron: "0 18 * * 0" # 毎週月曜 3:00（日本時間）
   workflow_dispatch: # Actions 画面の「Run workflow」で今すぐ実行
+    inputs:
+      skip:
+        description: "集めないデータ（例: listenbrainz musicbrainz）"
+        required: false
+        default: ""
+
   push:
     branches: [main]
     paths: ["data/external/**", "scripts/build.py"]
@@ -32,17 +38,25 @@ jobs:
 
       - name: オープンデータを集める（Wikidata・ListenBrainz・MusicBrainz）
         if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
-        run: python scripts/collect.py
+        env:
+          SKIP: ${{ inputs.skip }}
+        run: python scripts/collect.py ${SKIP:+--skip $SKIP}
 
       - name: 黒板のデータを作る
         run: python scripts/build.py
+
+      - name: 写真をまとめる（Wikimedia Commons）
+        if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+        run: |
+          pip install --quiet pillow
+          python scripts/thumbs.py
 
       - name: リポジトリに保存
         if: github.event_name != 'pull_request'
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data/raw docs/data
+          git add -A data docs
           if git diff --cached --quiet; then
             echo "変更なし"
           else
