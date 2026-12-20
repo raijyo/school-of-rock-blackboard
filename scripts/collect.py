@@ -127,6 +127,43 @@ LIMIT 400
             for r in sparql(q)}
 
 
+def wikidata_japan_all(limit: int = 400, min_sitelinks: int = 5):
+    """日本版の学校用: 日本のアーティストをジャンルを問わず（J-POP・歌謡曲・シティポップ・アニソンなども）。"""
+    q = f"""
+SELECT ?a (SAMPLE(?mbid) AS ?mb) (MAX(?sl) AS ?links) WHERE {{
+  {{ ?a wdt:P495 wd:{JAPAN} }} UNION {{ ?a wdt:P27 wd:{JAPAN} }} UNION {{ ?a wdt:P740/wdt:P17 wd:{JAPAN} }}
+  ?a wdt:P136 ?g .
+  ?a wdt:P434 ?mbid .
+  ?a wikibase:sitelinks ?sl .
+  FILTER(?sl >= {min_sitelinks})
+}}
+GROUP BY ?a
+ORDER BY DESC(?links)
+LIMIT {limit}
+"""
+    return {qid(r["a"]["value"]): {"mbid": r["mb"]["value"], "sitelinks": int(r["links"]["value"]), "japan": True}
+            for r in sparql(q)}
+
+
+def wikidata_japanese(qids: list[str]) -> set[str]:
+    """どの人が日本のアーティストか（出身国・国籍・結成地）。つながりの先の人にも印を付けるため。"""
+    found = set()
+    for part in chunks(qids, 200):
+        vals = " ".join(f"wd:{q}" for q in part)
+        q = f"""
+SELECT DISTINCT ?a WHERE {{
+  VALUES ?a {{ {vals} }}
+  {{ ?a wdt:P495 wd:{JAPAN} }} UNION {{ ?a wdt:P27 wd:{JAPAN} }} UNION {{ ?a wdt:P740/wdt:P17 wd:{JAPAN} }}
+}}
+"""
+        try:
+            found |= {qid(r["a"]["value"]) for r in sparql(q)}
+        except Exception as e:  # noqa: BLE001
+            log(f"  japanese skip: {e}")
+        time.sleep(1)
+    return found
+
+
 def wikidata_recent_candidates(since: int = 2012, min_sitelinks: int = 5):
     """最近デビューした人。Wikipedia の言語版がまだ少ないので、知名度順だと選ばれにくい。別枠で取る。"""
     q = f"""
@@ -307,7 +344,19 @@ def wikidata_artists(limit: int, min_sitelinks: int):
     for q, c in canon.items():
         cands.setdefault(q, c)["canon"] = True
     profiles = wikidata_profiles(list(cands))
-    return select_artists(cands, profiles, limit, japan_quota=int(limit * 0.1), recent_quota=int(limit * 0.12))
+    chosen = select_artists(cands, profiles, limit, japan_quota=int(limit * 0.1), recent_quota=int(limit * 0.12))
+    # 日本版の学校: 800組とは別に、日本のアーティストをジャンルを問わず足す
+    try:
+        jp_all = wikidata_japan_all(int(os.environ.get("JAPAN_LIMIT", 400)))
+        added = 0
+        for q, c in jp_all.items():
+            if q not in chosen:
+                chosen[q] = c
+                added += 1
+        log(f"  japan edition: +{added} (total japanese {len(jp_all)})")
+    except Exception as e:  # noqa: BLE001
+        log(f"  japan edition skip: {e}")
+    return chosen
 
 
 def wikidata_influences(qids: list[str]):
@@ -439,7 +488,12 @@ def collect_wikidata(limit: int, min_sitelinks: int):
     for q, al in albums.items():
         if q in details:
             details[q]["albums"] = al
+    log("Wikidata: 日本のアーティストの印")
+    japanese = wikidata_japanese(list(details))
+    log(f"  {len(japanese)} japanese")
     for q, d in details.items():
+        if q in japanese:
+            d["japan"] = True
         d["core"] = q in core
         if q in core:
             d["sitelinks"] = core[q]["sitelinks"]
