@@ -749,9 +749,12 @@
       actions.push(h("button", { class: "btn wide", onclick: () => go(inRoom(n) ? state.room : n.rooms[0], id) },
         inRoom(n) ? "この人を黒板の真ん中にする" : `🚪 ${roomName(n.rooms[0])}の教室へ入る`));
     }
-    if (t && t.depth > 0 && !state.expanded.has(id) && inRoom(n)) {
+    // まだ黒板にない、この人とつながっている人の数（0人ならボタンを出さない）
+    const more = t && t.depth > 0 && !state.expanded.has(id) && inRoom(n)
+      ? Math.min(14, state.adj.get(id).filter(({ to, e }) => state.types.has(e.type) && !currentTree.has(to) && yearOf(to)).length) : 0;
+    if (more > 0) {
       actions.push(h("button", { class: "btn wide", onclick: () => { state.expanded.add(id); render(false); select(id); } },
-        "ここから先を描き足す"));
+        `この人のつながりを${more}人描き足す`));
     }
     const otherRooms = n.rooms.filter((r) => r !== state.room);
     for (const r of otherRooms.slice(0, 3)) {
