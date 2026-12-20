@@ -29,6 +29,11 @@ jobs:
     timeout-minutes: 150
     steps:
       - uses: actions/checkout@v4
+      # 順番待ちの間に main が進んでいることがある（前の実行が新しいデータを保存したなど）。
+      # 古いデータで作り直して上書きしないよう、最新の main から始める
+      - name: 最新の main にそろえる
+        if: github.event_name != 'pull_request'
+        run: git fetch --depth 1 origin main && git reset --hard FETCH_HEAD
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
