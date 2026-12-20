@@ -93,7 +93,9 @@
 
   // ---------------------------------------------------------------- 教室
   function defaultCenter(room) {
-    const cand = state.data.nodes.filter((n) => inRoom(n, room));
+    // その教室が「本籍」の人を優先（ロックの教室の真ん中がポップの人にならないように）
+    let cand = state.data.nodes.filter((n) => n.rooms[0] === room);
+    if (!cand.length) cand = state.data.nodes.filter((n) => inRoom(n, room));
     cand.sort((a, b) => (b.pop || 0) - (a.pop || 0) || b.deg - a.deg);
     return cand[0] && cand[0].id;
   }
@@ -215,6 +217,9 @@
         cross.push(e);
       }
     }
+    // 薄い線が多すぎると読めないので、強いものだけ
+    cross.sort((a, b) => b.w - a.w);
+    cross.length = Math.min(cross.length, isMobile() ? 25 : 45);
     const edgeEls = [];
     for (const e of cross) edgeEls.push(drawEdge(edgesG, e, true));
     for (const e of treeEdges) edgeEls.push(drawEdge(edgesG, e, false));
