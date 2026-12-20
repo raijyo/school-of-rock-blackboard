@@ -41,10 +41,11 @@ jobs:
       - name: 外部調査 CSV の書き方を確認
         run: python scripts/build.py --check
 
+      # 外部調査 CSV が push されたときも、新しく出てきた人の年代・写真を取るため Wikidata だけ集め直す（約5分）
       - name: オープンデータを集める（Wikidata・ListenBrainz・MusicBrainz）
-        if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+        if: github.event_name != 'pull_request'
         env:
-          SKIP: ${{ inputs.skip }}
+          SKIP: ${{ github.event_name == 'push' && 'listenbrainz musicbrainz' || inputs.skip }}
         run: python scripts/collect.py ${SKIP:+--skip $SKIP}
 
       - name: 黒板のデータを作る
