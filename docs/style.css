@@ -177,6 +177,8 @@ button, input { font-family: inherit; }
   .doors { grid-template-columns: repeat(2, 1fr); gap: 12px; }
   .door { aspect-ratio: 3 / 3.4; }
   .door .plate { font-size: 15px; }
+  .zoom .chip { font-size: 13px; padding: 3px 9px; }
+  .node .sub { font-size: 12.5px; }
   .legend { font-size: 12px; padding: 6px 8px; }
   .legend.collapsed label, .legend.collapsed .hint { display: none; }
   .legend-toggle { display: block; background: none; border: 0; color: var(--chalk); font-size: 12px; padding: 0; text-align: left; cursor: pointer; }

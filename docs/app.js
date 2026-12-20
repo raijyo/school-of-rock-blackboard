@@ -397,7 +397,7 @@
     face(g, n, r);
     const album = (n.albums || []).find((a) => a.t);
     const sub = door ? `🚪${roomName(n.rooms[0])}の教室へ`
-      : [n.since ? `${n.since}〜` : "", album ? `『${clip(album.t, state.vertical ? 12 : 18)}』` : ""].filter(Boolean).join(" ");
+      : [n.since ? `${n.since}〜` : "", album ? `『${clip(album.t, state.vertical ? 8 : 18)}』` : ""].filter(Boolean).join(" ");
     const name = el("text", { class: "name" }, g);
     const subT = el("text", { class: "sub" }, g);
     name.textContent = clip(n.name, state.vertical ? (big ? 18 : 15) : big ? 22 : 17);
