@@ -448,6 +448,18 @@
       el.style.maxWidth = `${(DESK_DX - 2) * scale}px`;
       el.style.fontSize = `${Math.round(Math.min(14, Math.max(10, scale * 2.9)))}px`;
     }
+    const cols = faces ? faces.cols : 16;
+    for (const s of room.students) {
+      if (!s.faceEl) continue;
+      const sp = seatPos(s.r, s.c);
+      const size = Math.round(13 * scale);
+      const st = s.faceEl.style;
+      st.width = st.height = `${size}px`;
+      st.left = `${Math.round((sp.x - 6.5) * scale)}px`;
+      st.top = `${Math.round((sp.y + room.oy - 19.5) * scale)}px`;
+      st.backgroundSize = `${cols * size}px auto`;
+      st.backgroundPosition = `-${(s.face.i % cols) * size}px -${Math.floor(s.face.i / cols) * size}px`;
+    }
     const t = overlay.querySelector(".board-title");
     if (t) {
       t.style.left = `${(room.ox + ROOM_W / 2) * scale}px`;
@@ -482,6 +494,15 @@
       el.dataset.k = k;
       el.textContent = s.n.ja || s.n.name;
       overlay.append(el);
+      // 顔は写真をそのままの画質で（ドット絵にしない）
+      if (s.face) {
+        const fe = document.createElement("div");
+        fe.className = "seat-face";
+        fe.dataset.k = k;
+        fe.style.backgroundImage = `url(img/faces-${s.face.sheet}.jpg)`;
+        overlay.append(fe);
+        s.faceEl = fe;
+      }
     });
     const hint = document.createElement("div");
     hint.className = "school-hint";
@@ -617,6 +638,11 @@
         if (s) {
           const bob = s.wave ? Math.round(Math.sin(s.wave * 20)) : 0;
           drawPerson(sp.x, sp.y + bob, { seated: true, dir: s.dir, face: s.face, hair: s.hair });
+          if (s.faceEl) {
+            const show = s.dir === "down";
+            if (s.faceEl.hidden === show) s.faceEl.hidden = !show;
+            s.faceEl.style.transform = bob ? `translateY(${bob * scale}px)` : "";
+          }
           if (room.picked === s.n.id) { ctx.strokeStyle = "#f3d86b"; ctx.strokeRect(sp.x - 7.5, sp.y - 20.5, 15, 21); }
         }
         // 机（こっち向きなので手前）

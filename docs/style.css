@@ -217,5 +217,8 @@ button, input { font-family: inherit; }
 .name-tag small { font-size: 12px; opacity: .8; }
 .name-tag button { margin-top: 4px; background: #f4f1e6; color: #1d3527; border: 0; border-radius: 8px; padding: 6px 10px;
   font-family: var(--font); font-size: 14px; cursor: pointer; }
+.seat-face { position: absolute; border-radius: 4px; background-repeat: no-repeat; box-shadow: 0 0 0 2px #1d2030;
+  pointer-events: none !important; }
+.seat-face[hidden] { display: none; }
 .seat-name { position: absolute; transform: translateX(-50%); color: #fff; background: rgba(0,0,0,.5); border-radius: 4px;
   padding: 0 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; pointer-events: none !important; line-height: 1.35; }
