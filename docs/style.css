@@ -184,3 +184,5 @@ button, input { font-family: inherit; }
   .legend-toggle { display: block; background: none; border: 0; color: var(--chalk); font-size: 12px; padding: 0; text-align: left; cursor: pointer; }
   .panel { top: auto; left: 0; right: 0; width: auto; max-height: 55%; border-left: 0; border-top: 6px solid var(--wood); border-radius: 14px 14px 0 0; }
 }
+
+.node.hidden, .edge.hidden { display: none; }

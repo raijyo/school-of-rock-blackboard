@@ -166,7 +166,7 @@ def add_wikidata(g: Graph):
         g.add_node(nid, name=d.get("en") or d.get("ja") or q, ja=d.get("ja"), qid=q, mbid=d.get("mb"),
                    genres=d.get("genres", []), year=d.get("start") or d.get("birth"), since=since,
                    albums=albums[:4],
-                   human=bool(d.get("human")), wiki=wiki, core=bool(d.get("core")), pop=d.get("sitelinks"))
+                   human=bool(d.get("human")), wiki=wiki, core=bool(d.get("core")), pop=d.get("sitelinks") or d.get("sl"))
     n = 0
     for e in wd.get("influences", []):
         a, b = arts.get(e["from"]), arts.get(e["to"])

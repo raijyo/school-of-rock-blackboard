@@ -127,6 +127,24 @@ LIMIT 400
             for r in sparql(q)}
 
 
+def wikidata_recent_candidates(since: int = 2012, min_sitelinks: int = 5):
+    """最近デビューした人。Wikipedia の言語版がまだ少ないので、知名度順だと選ばれにくい。別枠で取る。"""
+    q = f"""
+SELECT ?a (SAMPLE(?mbid) AS ?mb) (MAX(?sl) AS ?links) WHERE {{
+  ?a wdt:P136 ?g .
+  ?g wdt:P279* wd:{ROCK} .
+  ?a wdt:P434 ?mbid ; wikibase:sitelinks ?sl .
+  {{ ?a wdt:P2031 ?d }} UNION {{ ?a wdt:P571 ?d }}
+  FILTER(YEAR(?d) >= {since} && ?sl >= {min_sitelinks})
+}}
+GROUP BY ?a
+ORDER BY DESC(?links)
+LIMIT 400
+"""
+    return {qid(r["a"]["value"]): {"mbid": r["mb"]["value"], "sitelinks": int(r["links"]["value"]), "recent": True}
+            for r in sparql(q)}
+
+
 def wikidata_canon(names: list[str]):
     """data/canon.txt の名前を Wikidata の名前（英語・日本語）で探す。ロック系か日本の人に限る。"""
     found = {}
@@ -198,7 +216,7 @@ SELECT ?a ?g ?isRock ?human ?jp ?active ?start ?birth WHERE {{
     return out
 
 
-def select_artists(cands: dict, profiles: dict, limit: int, japan_quota: int):
+def select_artists(cands: dict, profiles: dict, limit: int, japan_quota: int, recent_quota: int = 0):
     """知名度だけで選ぶと、ロックの曲もあるポップ歌手やソロ歌手ばかりになり、年代も偏る。
     1. data/canon.txt の定番は必ず入れる
     2. ジャンルの半分以上がロック系の人だけを候補にする
@@ -238,6 +256,12 @@ def select_artists(cands: dict, profiles: dict, limit: int, japan_quota: int):
         if jp >= japan_quota:
             break
         take(q)
+    # 2010年代後半〜2020年代の人の別枠
+    recent = [q for q in cands if q not in set(chosen) and (era(q) or 0) >= 2010 and rock_share(q) >= 0.5]
+    for q in sorted(recent, key=score, reverse=True):
+        if sum(1 for c in chosen if (era(c) or 0) >= 2010) >= recent_quota + 20:
+            break
+        take(q)
     rest = sorted((q for q in cands if q not in set(chosen) and rock_share(q) >= 0.5), key=score, reverse=True)
     for strict in (True, False):
         for q in rest:
@@ -261,12 +285,17 @@ def wikidata_artists(limit: int, min_sitelinks: int):
     log(f"  candidates {len(cands)}")
     for q, c in wikidata_japan_candidates(5).items():
         cands.setdefault(q, c)["japan"] = True
+    try:
+        for q, c in wikidata_recent_candidates().items():
+            cands.setdefault(q, c)["recent"] = True
+    except Exception as e:  # noqa: BLE001
+        log(f"  recent skip: {e}")
     canon = wikidata_canon(canon_names)
     log(f"  canon found {len(canon)} / {len(canon_names)} names")
     for q, c in canon.items():
         cands.setdefault(q, c)["canon"] = True
     profiles = wikidata_profiles(list(cands))
-    return select_artists(cands, profiles, limit, japan_quota=int(limit * 0.1))
+    return select_artists(cands, profiles, limit, japan_quota=int(limit * 0.1), recent_quota=int(limit * 0.07))
 
 
 def wikidata_influences(qids: list[str]):
