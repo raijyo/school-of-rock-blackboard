@@ -236,3 +236,8 @@ button.door:disabled { cursor: default; filter: grayscale(.7) brightness(.7); }
 .seat-face[hidden] { display: none; }
 .seat-name { position: absolute; transform: translateX(-50%); color: #fff; background: rgba(0,0,0,.5); border-radius: 4px;
   padding: 0 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; pointer-events: none !important; line-height: 1.35; }
+
+/* 黒板をドラッグ・スクロールしても文字が選択されないように（詳しい画面の文字は選べる） */
+.board-wrap, #board, #board text, #ruler, .topbar, .legend, .zoom, .scale, #school, .plate-label, .seat-name {
+  -webkit-user-select: none; user-select: none; -webkit-touch-callout: none;
+}

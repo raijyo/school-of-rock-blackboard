@@ -668,6 +668,8 @@
       return { x: ev.clientX - r.left, y: ev.clientY - r.top };
     };
     s.addEventListener("pointerdown", (ev) => {
+      const sel = window.getSelection && window.getSelection();
+      if (sel && !sel.isCollapsed) sel.removeAllRanges(); // 前に選ばれた文字を外す
       drag.pointers.set(ev.pointerId, pt(ev));
       drag.moved = false;
       drag.start = pt(ev);
@@ -886,8 +888,11 @@
     setupLegend();
     setupPanZoom();
     $("#to-hallway").onclick = () => (location.hash = H("/"));
-    $("#school-edition").onclick = () => (location.hash = state.edition === "jp" ? "#/" : "#/jp/");
-    $("#school-edition").textContent = state.edition === "jp" ? "🌍 世界の学校へ" : "🗾 日本の学校へ";
+    const edBtn = $("#school-edition");
+    if (edBtn) {
+      edBtn.onclick = () => (location.hash = state.edition === "jp" ? "#/" : "#/jp/");
+      edBtn.textContent = state.edition === "jp" ? "🌍 世界の学校へ" : "🗾 日本の学校へ";
+    }
     $("#school-list").onclick = () => { state.listMode = true; showList(); };
     $("#panel-close").onclick = () => ($("#panel").hidden = true);
     $("#search").addEventListener("submit", (ev) => {
