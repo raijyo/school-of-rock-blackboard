@@ -130,15 +130,17 @@
     px(-6, top + 15, 1, 1, C.skin);
     px(5, top + 15, 1, 1, C.skin);
     if (player && dir === "down") { px(4, top + 7, 2, 10, C.guitar); }
-    // 頭（8×8）
-    const hx = -4, hy = top;
+    // 頭（8×8。写真の顔は 12×12 で大きく）
+    const big = !!(face && dir !== "up");
+    const hs = big ? 12 : 8;
+    const hx = -hs / 2, hy = top + 8 - hs;
     if (dir === "up") {
       px(hx, hy, 8, 8, hair);
       px(hx + 1, hy + 7, 6, 1, C.skinShade);
     } else if (face && faceImgs[face.sheet] && faceImgs[face.sheet].complete) {
       const { tile, cols } = faces;
-      ctx.drawImage(faceImgs[face.sheet], (face.i % cols) * tile, Math.floor(face.i / cols) * tile, tile, tile, hx, hy, 8, 8);
-      px(hx, hy - 1, 8, 1, hair);
+      ctx.drawImage(faceImgs[face.sheet], (face.i % cols) * tile, Math.floor(face.i / cols) * tile, tile, tile, hx, hy, hs, hs);
+      px(hx, hy - 1, hs, 1, hair);
     } else {
       px(hx, hy, 8, 8, C.skin);
       px(hx, hy, 8, 3, hair);
@@ -385,7 +387,7 @@
     ox: 0, oy: 0, // 教室の左上（画面の中央に寄せる）
   };
   let ROWS = 4, COLS = 5, DESK_DX = 38, ROOM_W = 230;
-  const DESK_DY = 26, DESK_TOP = 78;
+  const DESK_DY = 31, DESK_TOP = 80;
   function layoutRoom(portrait) {
     if (portrait) { ROWS = 5; COLS = 3; DESK_DX = 40; } else { ROWS = 4; COLS = 5; DESK_DX = 38; }
     ROOM_W = 42 + (COLS - 1) * DESK_DX + 36;
@@ -410,7 +412,7 @@
     const people = data.nodes.filter((n) => n.rooms[0] === room.id && n.since)
       .sort((a, b) => ((faces && faces.faces[b.id]) ? 1 : 0) - ((faces && faces.faces[a.id]) ? 1 : 0) || score(b) - score(a))
       .slice(0, ROWS * COLS - 1);
-    people.sort(() => Math.random() - 0.5);
+    // 前の列から有名な順に座る（いちばん前の左が一番有名）
     room.seat = { r: ROWS - 1, c: COLS - 1 };
     room.students = [];
     let k = 0;
@@ -442,7 +444,7 @@
       if (!s) continue;
       const sp = seatPos(s.r, s.c);
       el.style.left = `${sp.x * scale}px`;
-      el.style.top = `${(sp.y + room.oy + 1) * scale}px`;
+      el.style.top = `${(sp.y + room.oy + 5) * scale}px`;
       el.style.maxWidth = `${(DESK_DX - 2) * scale}px`;
       el.style.fontSize = `${Math.round(Math.min(14, Math.max(10, scale * 2.9)))}px`;
     }
@@ -525,7 +527,7 @@
     tag.append(b, sm, go);
     const half = 120;
     tag.style.left = `${Math.max(half, Math.min(root.clientWidth - half, sp.x * scale))}px`;
-    tag.style.top = `${(sp.y + room.oy - 18) * scale}px`;
+    tag.style.top = `${(sp.y + room.oy - 21) * scale}px`;
   }
 
   function finishToBoard(centerId) {
@@ -563,10 +565,8 @@
       }
     } else if (room.phase === "seated") {
       // 席に着いたら、みんなが黒板の方を向く
-      for (const s of room.students) {
-        if (!s.backAt) s.backAt = 0.3 + Math.random() * 0.6;
-        if (room.t > s.backAt) s.dir = room.picked === s.n.id ? "down" : "up"; // タップされた人は振り向く
-      }
+      // クラスメイトはずっとこっちを向いている
+      for (const s of room.students) s.dir = "down";
       if (room.t > 1.6 && !room.picked && !room.waitTap) room.waitTap = true;
     }
     for (const s of room.students) if (s.wave) s.wave = Math.max(0, s.wave - dt);
@@ -612,16 +612,16 @@
       for (let c = 0; c < COLS; c++) {
         const sp = seatPos(r, c);
         const s = room.students.find((q) => q.r === r && q.c === c);
-        // 机（生徒の前＝黒板側）
-        px(sp.x - 10, sp.y - 20, 20, 9, C.deskDark);
-        px(sp.x - 10, sp.y - 20, 20, 3, C.desk);
-        // いす
-        px(sp.x - 6, sp.y - 2, 12, 3, C.chair);
+        // いす（後ろ）
+        px(sp.x - 6, sp.y - 20, 12, 4, C.chair);
         if (s) {
           const bob = s.wave ? Math.round(Math.sin(s.wave * 20)) : 0;
           drawPerson(sp.x, sp.y + bob, { seated: true, dir: s.dir, face: s.face, hair: s.hair });
-          if (room.picked === s.n.id) { ctx.strokeStyle = "#f3d86b"; ctx.strokeRect(sp.x - 6.5, sp.y - 17.5, 13, 18); }
+          if (room.picked === s.n.id) { ctx.strokeStyle = "#f3d86b"; ctx.strokeRect(sp.x - 7.5, sp.y - 20.5, 15, 21); }
         }
+        // 机（こっち向きなので手前）
+        px(sp.x - 10, sp.y - 1, 20, 6, C.deskDark);
+        px(sp.x - 10, sp.y - 1, 20, 2, C.desk);
       }
     }
     // 自分
