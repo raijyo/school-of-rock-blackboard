@@ -133,6 +133,8 @@ def wikidata_japan_all(limit: int = 400, min_sitelinks: int = 5):
 SELECT ?a (SAMPLE(?mbid) AS ?mb) (MAX(?sl) AS ?links) WHERE {{
   {{ ?a wdt:P495 wd:{JAPAN} }} UNION {{ ?a wdt:P27 wd:{JAPAN} }} UNION {{ ?a wdt:P740/wdt:P17 wd:{JAPAN} }}
   ?a wdt:P136 ?g .
+  # 音楽家（歌手・作曲家など）か音楽グループだけ（画家や作家を入れない）
+  {{ ?a wdt:P106 ?occ . ?occ wdt:P279* wd:Q639669 }} UNION {{ ?a wdt:P31/wdt:P279* wd:Q215380 }}
   ?a wdt:P434 ?mbid .
   ?a wikibase:sitelinks ?sl .
   FILTER(?sl >= {min_sitelinks})
