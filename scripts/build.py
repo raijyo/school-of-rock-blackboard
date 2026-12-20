@@ -1,0 +1,333 @@
+#!/usr/bin/env python3
+"""data/raw/（自動収集）と data/external/*.csv（外部調査・手入力）をまとめて、
+黒板の画面が読む docs/data/graph.json を作る。ネットワークは使わない。
+
+  python scripts/build.py           # 作る
+  python scripts/build.py --check   # CSV の書き方だけ確認する（エラーがあれば終了コード1）
+"""
+from __future__ import annotations
+
+import argparse
+import csv
+import json
+import re
+import sys
+import time
+import unicodedata
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+RAW = ROOT / "data" / "raw"
+EXTERNAL = ROOT / "data" / "external"
+OUT = ROOT / "docs" / "data" / "graph.json"
+
+# ---------------------------------------------------------------- 教室（ジャンル）
+# 上から順に表示する。キーワードはジャンル名（英語・日本語）に含まれる文字列
+CLASSROOMS = [
+    ("rock", "ロック", ["rock", "metal", "punk", "grunge", "new wave", "shoegaz", "emo", "britpop", "post-punk",
+                       "psychedel", "garage", "rockabilly", "progressive", "hardcore", "krautrock",
+                       "ロック", "メタル", "パンク", "グランジ"]),
+    ("blues", "ブルース", ["blues", "ブルース"]),
+    ("jazz", "ジャズ", ["jazz", "swing", "bebop", "ジャズ"]),
+    ("soul", "ソウル・ファンク", ["soul", "r&b", "rhythm and blues", "funk", "motown", "gospel", "disco",
+                             "ソウル", "ファンク", "ゴスペル", "ディスコ"]),
+    ("hiphop", "ヒップホップ", ["hip hop", "hip-hop", "rap", "trap", "ヒップホップ", "ラップ"]),
+    ("pop", "ポップ", ["pop", "kayōkyoku", "kayokyoku", "ポップ", "歌謡"]),
+    ("electronic", "エレクトロニック", ["electronic", "techno", "house", "edm", "synth", "ambient", "dubstep",
+                                  "drum and bass", "trance", "electro", "テクノ", "エレクトロ", "ハウス"]),
+    ("folk", "フォーク・カントリー", ["folk", "country", "bluegrass", "americana", "singer-songwriter",
+                                "フォーク", "カントリー"]),
+    ("reggae", "レゲエ・スカ", ["reggae", "ska", "dub", "レゲエ", "スカ"]),
+    ("classical", "クラシック", ["classical", "opera", "baroque", "クラシック", "オペラ"]),
+]
+ROOM_ORDER = [c[0] for c in CLASSROOMS]
+
+# ---------------------------------------------------------------- 関係の種類
+RELATIONS = {
+    # CSV の relation 欄に書ける言葉 → (種類, 向き)  向き: "a>b" は artist が target に影響を与えた
+    "influenced_by": ("influence", "b>a"), "影響を受けた": ("influence", "b>a"),
+    "influenced": ("influence", "a>b"), "影響を与えた": ("influence", "a>b"),
+    "similar": ("similar", None), "似ている": ("similar", None), "類似": ("similar", None),
+    "member": ("member", None), "メンバー": ("member", None), "member_of": ("member", None),
+    "other": ("other", None), "その他": ("other", None), "共演": ("other", None),
+}
+REQUIRED = ["artist", "target", "relation"]
+
+
+def log(*a):
+    print(*a, file=sys.stderr, flush=True)
+
+
+def norm(name: str) -> str:
+    s = unicodedata.normalize("NFKC", name or "").lower().strip()
+    s = re.sub(r"^the\s+", "", s)
+    s = s.replace("&", "and")
+    return re.sub(r"[\s\-‐・･.'’!,]", "", s)
+
+
+def rooms_for(genres: list[str]) -> list[str]:
+    counts = {}
+    for g in genres:
+        gl = unicodedata.normalize("NFKC", g).lower()
+        for room, _, keys in CLASSROOMS:
+            if any(k in gl for k in keys):
+                counts[room] = counts.get(room, 0) + 1
+    return sorted(counts, key=lambda r: (-counts[r], ROOM_ORDER.index(r)))
+
+
+def load(name, default):
+    p = RAW / name
+    return json.loads(p.read_text(encoding="utf-8")) if p.exists() else default
+
+
+class Graph:
+    def __init__(self):
+        self.nodes: dict[str, dict] = {}
+        self.index: dict[str, str] = {}  # 正規化名 / QID / MBID → node id
+        self.edges: dict[tuple, dict] = {}
+
+    # -- nodes
+    def add_node(self, nid, **kw):
+        n = self.nodes.setdefault(nid, {"id": nid, "genres": []})
+        for k, v in kw.items():
+            if v in (None, "", []):
+                continue
+            if k == "genres":
+                n["genres"] = sorted(set(n["genres"]) | set(v))
+            elif k not in n:
+                n[k] = v
+        for key in (n.get("name"), n.get("ja")):
+            if key:
+                self.index.setdefault(norm(key), nid)
+        for key in (n.get("qid"), n.get("mbid")):
+            if key:
+                self.index.setdefault(key, nid)
+        return n
+
+    def find(self, name=None, mbid=None):
+        if mbid and mbid in self.index:
+            return self.index[mbid]
+        if name and norm(name) in self.index:
+            return self.index[norm(name)]
+        return None
+
+    # -- edges
+    def add_edge(self, kind, s, t, w, source, directed=False, note=None):
+        if s == t:
+            return
+        key = (kind, s, t) if directed else (kind, *sorted((s, t)))
+        e = self.edges.get(key)
+        if e is None:
+            e = self.edges[key] = {"s": key[1], "t": key[2], "type": kind, "w": round(w, 3), "src": []}
+            if directed:
+                e["dir"] = 1
+        else:
+            # 別の出典でも確認できたら少し太くする
+            if source not in e["src"]:
+                e["w"] = round(min(1.0, max(e["w"], w) + 0.1), 3)
+        if source not in e["src"]:
+            e["src"].append(source)
+        if note:
+            e.setdefault("notes", []).append(note)
+
+
+# ---------------------------------------------------------------- 取り込み
+def add_wikidata(g: Graph):
+    wd = load("wikidata.json", {})
+    arts = wd.get("artists", {})
+    for q, d in arts.items():
+        nid = d.get("mb") or q
+        wiki = d.get("jawiki") or d.get("enwiki")
+        g.add_node(nid, name=d.get("en") or d.get("ja") or q, ja=d.get("ja"), qid=q, mbid=d.get("mb"),
+                   genres=d.get("genres", []), year=d.get("start") or d.get("birth"),
+                   human=bool(d.get("human")), wiki=wiki, core=bool(d.get("core")), pop=d.get("sitelinks"))
+    n = 0
+    for e in wd.get("influences", []):
+        a, b = arts.get(e["from"]), arts.get(e["to"])
+        if not a or not b:
+            continue
+        g.add_edge("influence", a.get("mb") or e["from"], b.get("mb") or e["to"], 0.8,
+                   {"label": "Wikidata", "url": f"https://www.wikidata.org/wiki/{e['to']}#P737"}, directed=True)
+        n += 1
+    log(f"Wikidata: {len(arts)} artists, {n} influence edges")
+
+
+def add_listenbrainz(g: Graph):
+    lb = load("listenbrainz.json", {})
+    n = 0
+    for mbid, sims in lb.get("similar", {}).items():
+        if mbid not in g.nodes or not sims:
+            continue
+        top = max(float(s["score"]) for s in sims) or 1
+        for s in sims:
+            t = g.find(mbid=s.get("mbid"))
+            if not t:
+                continue
+            w = 0.3 + 0.6 * float(s["score"]) / top
+            g.add_edge("similar", mbid, t, w, {"label": "ListenBrainz",
+                                               "url": f"https://listenbrainz.org/artist/{mbid}/"})
+            n += 1
+    log(f"ListenBrainz: {n} similar edges")
+
+
+def add_musicbrainz(g: Graph):
+    mb = load("musicbrainz.json", {})
+    bands_of: dict[str, list] = {}
+    names = {}
+    for band, members in mb.get("members", {}).items():
+        if band not in g.nodes:
+            continue
+        for m in members:
+            if m.get("mbid"):
+                bands_of.setdefault(m["mbid"], []).append((band, m))
+                names[m["mbid"]] = m.get("name")
+    n = 0
+    for person, bands in bands_of.items():
+        # 黒板に載っている人か、2つ以上のバンドをつなぐ人だけ載せる（線が多すぎないように）
+        if person not in g.nodes and len(bands) < 2:
+            continue
+        if person not in g.nodes:
+            g.add_node(person, name=names[person], mbid=person, human=True,
+                       genres=sorted({x for b, _ in bands for x in g.nodes[b]["genres"]}))
+        for band, m in bands:
+            w = 1.0 if m.get("original") else 0.85
+            years = "〜".join(x[:4] for x in (m.get("begin"), m.get("end")) if x) or None
+            g.add_edge("member", person, band, w,
+                       {"label": "MusicBrainz", "url": f"https://musicbrainz.org/artist/{band}"},
+                       note=f"在籍 {years}" if years else None)
+            n += 1
+    log(f"MusicBrainz: {n} member edges")
+
+
+def read_external(check_only=False):
+    """data/external/*.csv を読む。エラーは (ファイル, 行, 内容) で返す。"""
+    rows, errors = [], []
+    for path in sorted(EXTERNAL.glob("*.csv")):
+        if path.name.startswith("_"):  # _template.csv などは読まない
+            continue
+        with path.open(encoding="utf-8-sig", newline="") as f:
+            reader = csv.DictReader(f)
+            missing = [c for c in REQUIRED if c not in (reader.fieldnames or [])]
+            if missing:
+                errors.append((path.name, 1, f"列がありません: {', '.join(missing)}"))
+                continue
+            for i, r in enumerate(reader, start=2):
+                r = {k.strip(): (v or "").strip() for k, v in r.items() if k}
+                if not any(r.values()):
+                    continue
+                if not r["artist"] or not r["target"]:
+                    errors.append((path.name, i, "artist と target は必須です"))
+                    continue
+                if r["relation"] not in RELATIONS:
+                    errors.append((path.name, i, f"relation「{r['relation']}」は使えません。"
+                                                 f"使える言葉: {', '.join(RELATIONS)}"))
+                    continue
+                st = r.get("strength") or "3"
+                if not st.isdigit() or not 1 <= int(st) <= 5:
+                    errors.append((path.name, i, f"strength は 1〜5 の数字です（{st}）"))
+                    continue
+                r["_file"], r["_line"] = path.name, i
+                rows.append(r)
+    return rows, errors
+
+
+def add_external(g: Graph, rows):
+    added_nodes = 0
+    for r in rows:
+        ids = []
+        for side in ("artist", "target"):
+            nid = g.find(r[side], r.get(f"{side}_mbid") or None)
+            if not nid:
+                nid = r.get(f"{side}_mbid") or "x:" + norm(r[side])
+                genre = r.get(f"{side}_genre")
+                g.add_node(nid, name=r[side], mbid=r.get(f"{side}_mbid") or None,
+                           genres=[x.strip() for x in re.split(r"[;/、,]", genre) if x.strip()] if genre else [])
+                added_nodes += 1
+            elif r.get(f"{side}_genre"):
+                g.add_node(nid, genres=[x.strip() for x in re.split(r"[;/、,]", r[f"{side}_genre"]) if x.strip()])
+            ids.append(nid)
+        kind, direction = RELATIONS[r["relation"]]
+        a, b = ids
+        if direction == "b>a":
+            a, b = b, a
+        w = 0.2 * int(r.get("strength") or 3)
+        url = r.get("source_url") or ""
+        label = re.sub(r"^https?://(www\.)?", "", url).split("/")[0] or r["_file"]
+        g.add_edge(kind, a, b, w, {"label": label, "url": url} if url else {"label": r["_file"]},
+                   directed=direction is not None, note=r.get("note") or None)
+    log(f"external: {len(rows)} rows, {added_nodes} new artists")
+
+
+# ---------------------------------------------------------------- 仕上げ
+def finish(g: Graph):
+    deg = {}
+    for e in g.edges.values():
+        for x in (e["s"], e["t"]):
+            deg[x] = deg.get(x, 0) + 1
+    # 線が1本もない人は載せない
+    nodes = [n for n in g.nodes.values() if deg.get(n["id"])]
+    by_id = {n["id"]: n for n in nodes}
+    for n in nodes:
+        n["rooms"] = rooms_for(n["genres"])
+    # ジャンルが分からない人は、つながっている相手の教室を借りる。それでもなければロック
+    nbr = {}
+    for e in g.edges.values():
+        nbr.setdefault(e["s"], []).append(e["t"])
+        nbr.setdefault(e["t"], []).append(e["s"])
+    for n in nodes:
+        if not n["rooms"]:
+            votes = {}
+            for m in nbr.get(n["id"], []):
+                for r in by_id.get(m, {}).get("rooms", [])[:1]:
+                    votes[r] = votes.get(r, 0) + 1
+            n["rooms"] = [max(votes, key=votes.get)] if votes else ["rock"]
+            n["guessRoom"] = 1
+        n["deg"] = deg[n["id"]]
+        n.pop("core", None)
+        if not n.get("human"):
+            n.pop("human", None)
+        n["genres"] = n["genres"][:8]
+    edges = [e for e in g.edges.values() if e["s"] in by_id and e["t"] in by_id]
+    counts = {r: 0 for r in ROOM_ORDER}
+    for n in nodes:
+        for r in n["rooms"]:
+            counts[r] += 1
+    rooms = [{"id": rid, "name": name, "count": counts[rid]} for rid, name, _ in CLASSROOMS]
+    return nodes, edges, rooms
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--check", action="store_true", help="CSV の確認だけする")
+    args = ap.parse_args()
+
+    rows, errors = read_external()
+    for f, line, msg in errors:
+        print(f"::error file=data/external/{f},line={line}::{msg}" if args.check else f"[CSV] {f}:{line} {msg}")
+    if args.check:
+        print(f"{len(rows)} 行 OK, {len(errors)} 件のエラー")
+        sys.exit(1 if errors else 0)
+
+    g = Graph()
+    add_wikidata(g)
+    add_listenbrainz(g)
+    add_musicbrainz(g)
+    add_external(g, rows)
+    nodes, edges, rooms = finish(g)
+    nodes.sort(key=lambda n: (-(n.get("pop") or 0), -n["deg"], n["name"]))
+    raw_dates = {k: load(f"{k}.json", {}).get("fetched") for k in ("wikidata", "listenbrainz", "musicbrainz")}
+    out = {
+        "generated": time.strftime("%Y-%m-%d"),
+        "sources": {k: v for k, v in raw_dates.items() if v},
+        "rooms": rooms,
+        "nodes": nodes,
+        "edges": edges,
+    }
+    OUT.parent.mkdir(parents=True, exist_ok=True)
+    OUT.write_text(json.dumps(out, ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8")
+    log(f"=> {OUT.relative_to(ROOT)}: {len(nodes)} artists, {len(edges)} edges "
+        f"({OUT.stat().st_size // 1024} KB)")
+
+
+if __name__ == "__main__":
+    main()
