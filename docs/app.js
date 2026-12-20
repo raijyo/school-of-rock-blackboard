@@ -598,10 +598,10 @@
   }
   const panelWidth = () => (window.innerWidth >= 900 && !$("#panel").hidden ? Math.min(380, window.innerWidth * 0.92) : 0);
   // 中心の人が見やすい位置に来るように（文字は等倍）
-  function focusCenter(tree) {
+  function focusCenter(tree, keepZoom = false) {
     const r = svg().getBoundingClientRect();
     const c = tree.get(state.center);
-    const k = isMobile() ? 0.85 : 1;
+    const k = keepZoom && state.view ? state.view.k : isMobile() ? 0.85 : 1;
     const width = r.width - panelWidth();
     state.view = state.vertical
       ? { k, x: 29 + (width - 58) / 2 - c.x * k, y: r.height * 0.3 - c.y * k }
@@ -693,7 +693,7 @@
     scale.addEventListener("input", () => {
       state.ppy[state.vertical ? "v" : "h"] = +scale.value;
       render(false);
-      focusCenter(currentTree);
+      focusCenter(currentTree, true); // 時間の幅を変えてもズーム（見える人数）はそのまま
     });
     window.addEventListener("resize", syncScale);
     setTimeout(syncScale, 0);
