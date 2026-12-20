@@ -186,3 +186,36 @@ button, input { font-family: inherit; }
 }
 
 .node.hidden, .edge.hidden { display: none; }
+
+/* ---------- ドット絵の学校 ---------- */
+#school { position: fixed; inset: 0; background: #2b2219; overflow: hidden; touch-action: none; }
+#school-canvas { position: absolute; left: 0; top: 0; image-rendering: pixelated; image-rendering: crisp-edges; cursor: pointer;
+  transition: none; }
+#school.zooming #school-canvas { transition: transform .9s ease-in, opacity .9s ease-in; opacity: .15; }
+#school-overlay { position: absolute; inset: 0; pointer-events: none; }
+#school-overlay > * { pointer-events: auto; }
+.plate-label { position: absolute; left: 0; top: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  background: none; border: 0; padding: 0; color: #2b2219; font-family: var(--font); line-height: 1.05; cursor: pointer; }
+.plate-label b { font-weight: normal; white-space: nowrap; }
+.plate-label small { font-size: .62em; color: #6b4a2b; }
+.plate-label.closed { color: #8a7a6a; cursor: default; }
+.school-hint { position: absolute; left: 50%; bottom: 10px; transform: translateX(-50%); background: rgba(0,0,0,.55); color: #f4f1e6;
+  padding: 5px 12px; border-radius: 14px; font-size: 13px; white-space: nowrap; pointer-events: none !important; max-width: 94vw;
+  overflow: hidden; text-overflow: ellipsis; }
+.school-list { position: absolute; right: 10px; top: max(10px, env(safe-area-inset-top)); z-index: 2; }
+.school-skip, .school-back { position: absolute; top: max(10px, env(safe-area-inset-top)); border: 2px solid #f4f1e6;
+  background: rgba(0,0,0,.45); color: #f4f1e6; border-radius: 18px; padding: 5px 12px; font-family: var(--font); font-size: 15px; cursor: pointer; }
+.school-skip { right: 10px; top: auto; bottom: 48px; background: rgba(20,40,28,.9); font-size: 16px; padding: 8px 16px; }
+.school-back { left: 10px; }
+.board-title { position: absolute; transform: translateX(-50%); color: #4a321c; font-family: var(--font); white-space: nowrap;
+  pointer-events: none !important; line-height: 1.5; }
+.name-tag { position: absolute; transform: translate(-50%, -100%); background: rgba(20,40,28,.95); border: 2px solid #f4f1e6;
+  border-radius: 10px; padding: 8px 10px; color: #f4f1e6; display: flex; flex-direction: column; gap: 4px; align-items: center;
+  font-family: var(--font); min-width: 160px; max-width: 230px; text-align: center; z-index: 3; }
+.tag-face { width: 96px; height: 96px; border-radius: 8px; border: 2px solid #f4f1e6; background-repeat: no-repeat; }
+.name-tag b { font-size: 17px; font-weight: normal; }
+.name-tag small { font-size: 12px; opacity: .8; }
+.name-tag button { margin-top: 4px; background: #f4f1e6; color: #1d3527; border: 0; border-radius: 8px; padding: 6px 10px;
+  font-family: var(--font); font-size: 14px; cursor: pointer; }
+.seat-name { position: absolute; transform: translateX(-50%); color: #fff; background: rgba(0,0,0,.5); border-radius: 4px;
+  padding: 0 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; pointer-events: none !important; line-height: 1.35; }
