@@ -133,9 +133,18 @@ class Graph:
 
 
 # ---------------------------------------------------------------- 取り込み
+def load_exclude():
+    p = ROOT / "data" / "exclude.txt"
+    if not p.exists():
+        return set()
+    return {norm(ln) for ln in p.read_text(encoding="utf-8").splitlines() if ln.strip() and not ln.startswith("#")}
+
+
 def add_wikidata(g: Graph):
     wd = load("wikidata.json", {})
-    arts = wd.get("artists", {})
+    exclude = load_exclude()
+    arts = {q: d for q, d in wd.get("artists", {}).items()
+            if norm(d.get("en") or "") not in exclude and norm(d.get("ja") or "") not in exclude}
     skipped = 0
     for q, d in arts.items():
         # 影響関係でつながっただけの、ほとんど知られていない人は載せない（黒板が埋もれるので）
