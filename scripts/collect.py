@@ -145,16 +145,19 @@ LIMIT 400
             for r in sparql(q)}
 
 
-def wikidata_canon(names: list[str]):
-    """data/canon.txt の名前を Wikidata の名前（英語・日本語）で探す。ロック系か日本の人に限る。"""
+def wikidata_canon(names: list[str], rock_only: bool = True):
+    """data/canon.txt の名前を Wikidata の名前（英語・日本語）で探す。
+    rock_only のときはロック系か日本の人に限る（canon_rooms.txt はジャンルを問わない）。"""
     found = {}
     for part in chunks(names, 60):
         lits = " ".join(f'{json.dumps(n, ensure_ascii=False)}@{lang}' for n in part for lang in ("en", "ja"))
+        where = (f"{{ ?a wdt:P136/wdt:P279* wd:{ROCK} }} UNION {{ ?a wdt:P495 wd:{JAPAN} }} UNION "
+                 f"{{ ?a wdt:P27 wd:{JAPAN} }}") if rock_only else "?a wdt:P136 ?genre ."
         q = f"""
 SELECT ?a ?name (SAMPLE(?mbid) AS ?mb) (MAX(?sl) AS ?links) WHERE {{
   VALUES ?name {{ {lits} }}
   ?a rdfs:label ?name ; wdt:P434 ?mbid ; wikibase:sitelinks ?sl .
-  {{ ?a wdt:P136/wdt:P279* wd:{ROCK} }} UNION {{ ?a wdt:P495 wd:{JAPAN} }} UNION {{ ?a wdt:P27 wd:{JAPAN} }}
+  {where}
 }}
 GROUP BY ?a ?name
 """
@@ -279,8 +282,13 @@ def select_artists(cands: dict, profiles: dict, limit: int, japan_quota: int, re
 
 
 def wikidata_artists(limit: int, min_sitelinks: int):
-    canon_names = [ln.strip() for ln in (ROOT / "data" / "canon.txt").read_text(encoding="utf-8").splitlines()
-                   if ln.strip() and not ln.startswith("#")]
+    def names_in(fname):
+        p = ROOT / "data" / fname
+        if not p.exists():
+            return []
+        return [ln.strip() for ln in p.read_text(encoding="utf-8").splitlines() if ln.strip() and not ln.startswith("#")]
+    canon_names = names_in("canon.txt")
+    room_names = names_in("canon_rooms.txt")
     cands = wikidata_candidates(min_sitelinks, limit * 5)
     log(f"  candidates {len(cands)}")
     for q, c in wikidata_japan_candidates(5).items():
@@ -292,6 +300,10 @@ def wikidata_artists(limit: int, min_sitelinks: int):
         log(f"  recent skip: {e}")
     canon = wikidata_canon(canon_names)
     log(f"  canon found {len(canon)} / {len(canon_names)} names")
+    # ブルース・ジャズなど、ほかの教室の定番（ロック系に限らない）
+    rooms_canon = wikidata_canon(room_names, rock_only=False)
+    log(f"  canon (other rooms) found {len(rooms_canon)} / {len(room_names)} names")
+    canon.update(rooms_canon)
     for q, c in canon.items():
         cands.setdefault(q, c)["canon"] = True
     profiles = wikidata_profiles(list(cands))

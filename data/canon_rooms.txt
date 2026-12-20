@@ -1,0 +1,138 @@
+# ロック以外の教室に必ず入れたいアーティスト。1行に1組。Wikidata の英語名か日本語名で書く
+# canon.txt と違ってロック系かどうかは問わない（ジャンルで教室が決まる）
+# ブルース
+Charley Patton
+Blind Lemon Jefferson
+Ma Rainey
+Bessie Smith
+Lead Belly
+Son House
+Robert Johnson
+Skip James
+Mississippi John Hurt
+Big Bill Broonzy
+Memphis Minnie
+T-Bone Walker
+Lightnin' Hopkins
+Muddy Waters
+Howlin' Wolf
+John Lee Hooker
+B.B. King
+Elmore James
+Little Walter
+Willie Dixon
+Jimmy Reed
+Sonny Boy Williamson II
+Big Mama Thornton
+Albert King
+Freddie King
+Otis Rush
+Buddy Guy
+Junior Wells
+Magic Sam
+Albert Collins
+Koko Taylor
+Etta James
+Bobby "Blue" Bland
+Taj Mahal
+Bonnie Raitt
+Stevie Ray Vaughan
+Robert Cray
+R. L. Burnside
+Keb' Mo'
+Gary Clark Jr.
+Joe Bonamassa
+Paul Butterfield Blues Band
+John Mayall & the Bluesbreakers
+Canned Heat
+憂歌団
+# ジャズ
+Louis Armstrong
+Duke Ellington
+Count Basie
+Billie Holiday
+Ella Fitzgerald
+Charlie Parker
+Dizzy Gillespie
+Thelonious Monk
+Miles Davis
+John Coltrane
+Charles Mingus
+Art Blakey
+Sonny Rollins
+Bill Evans
+Dave Brubeck
+Ornette Coleman
+Herbie Hancock
+Chick Corea
+Weather Report
+Pat Metheny
+Kamasi Washington
+# ソウル・ファンク
+Ray Charles
+Sam Cooke
+James Brown
+Aretha Franklin
+Otis Redding
+Marvin Gaye
+Stevie Wonder
+Al Green
+Curtis Mayfield
+Sly and the Family Stone
+Earth, Wind & Fire
+Parliament
+Funkadelic
+Prince
+Chaka Khan
+D'Angelo
+Erykah Badu
+# ヒップホップ
+Grandmaster Flash and the Furious Five
+Run-DMC
+Public Enemy
+Beastie Boys
+N.W.A
+A Tribe Called Quest
+Wu-Tang Clan
+The Notorious B.I.G.
+Tupac Shakur
+Nas
+Jay-Z
+Eminem
+OutKast
+Kanye West
+Kendrick Lamar
+# レゲエ・スカ
+Bob Marley and the Wailers
+Peter Tosh
+Toots and the Maytals
+Jimmy Cliff
+Desmond Dekker
+Lee "Scratch" Perry
+The Skatalites
+Burning Spear
+Steel Pulse
+UB40
+# エレクトロニック
+Kraftwerk
+Tangerine Dream
+Jean-Michel Jarre
+Giorgio Moroder
+Yellow Magic Orchestra
+Aphex Twin
+The Chemical Brothers
+Daft Punk
+Underworld
+Massive Attack
+Björk
+# フォーク・カントリー
+Woody Guthrie
+Pete Seeger
+Hank Williams
+Johnny Cash
+Joan Baez
+Joni Mitchell
+Leonard Cohen
+Willie Nelson
+Dolly Parton
+Nick Drake
