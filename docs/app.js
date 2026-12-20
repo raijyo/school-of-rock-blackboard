@@ -176,11 +176,12 @@
       const id = queue.shift();
       const node = tree.get(id);
       const n = state.byId.get(id);
-      const canGrow = node.depth < 2 || state.expanded.has(id);
-      if (!canGrow || node.depth >= 5) continue;
+      // node.forward: 「後の時代へ続く」枝。今の時代まで線がつながるように、新しい人の方へだけ伸ばしていく
+      const canGrow = node.depth < 2 || state.expanded.has(id) || node.forward;
+      if (!canGrow || node.depth >= 8) continue;
       // よその教室の人（ドア）は、広げると言われないかぎり広げない
       if (node.depth > 0 && !inRoom(n) && !state.expanded.has(id)) continue;
-      const limit = node.depth === 0 ? k1 : state.expanded.has(id) ? kExp : k2;
+      const limit = node.depth === 0 ? k1 : state.expanded.has(id) ? kExp : node.forward && node.depth >= 2 ? 0 : k2;
       let added = 0;
       for (const { to, e } of state.adj.get(id)) {
         if (added >= limit) break;
@@ -191,6 +192,19 @@
         node.children.push(to);
         queue.push(to);
         added++;
+      }
+      // 5年以上あとの人とのつながりを、強い順に少しだけ足す（時代を下っていく枝）
+      const y0 = yearOf(id);
+      let fwd = node.depth === 0 ? 4 : 2;
+      for (const { to, e } of state.adj.get(id)) {
+        if (fwd <= 0 || !y0) break;
+        if (!state.types.has(e.type) || tree.has(to)) continue;
+        const y = yearOf(to);
+        if (!y || y < y0 + 5) continue;
+        tree.set(to, { id: to, depth: node.depth + 1, parent: id, edge: e, children: [], forward: true });
+        node.children.push(to);
+        queue.push(to);
+        fwd--;
       }
     }
     layoutTimeline(tree);
@@ -465,9 +479,14 @@
 
   // ---------------------------------------------------------------- ズームと移動
   const svg = () => $("#board");
+  const K_MIN = 0.15, K_MAX = 4;
+  const kToSlider = (k) => Math.round((100 * Math.log(k / K_MIN)) / Math.log(K_MAX / K_MIN));
+  const sliderToK = (v) => K_MIN * Math.pow(K_MAX / K_MIN, v / 100);
   function applyView() {
     const { x, y, k } = state.view;
     $("#viewport").setAttribute("transform", `translate(${x},${y}) scale(${k})`);
+    const zs = $("#zoom-slider");
+    if (zs && document.activeElement !== zs) zs.value = kToSlider(k);
     drawRuler();
     updateDetail();
   }
@@ -549,7 +568,7 @@
   }
   function zoomAt(factor, cx, cy) {
     const v = state.view;
-    const k = Math.max(0.15, Math.min(4, v.k * factor));
+    const k = Math.max(K_MIN, Math.min(K_MAX, v.k * factor));
     const f = k / v.k;
     state.view = { k, x: cx - (cx - v.x) * f, y: cy - (cy - v.y) * f };
     applyView();
@@ -627,6 +646,8 @@
     const mid = () => { const r = s.getBoundingClientRect(); return [r.width / 2, r.height / 2]; };
     $("#zoom-in").onclick = () => zoomAt(1.3, ...mid());
     $("#zoom-out").onclick = () => zoomAt(1 / 1.3, ...mid());
+    // 縦のスライダーでもズーム（マウスだけで操作できるように）
+    $("#zoom-slider").addEventListener("input", (ev) => zoomAt(sliderToK(+ev.target.value) / state.view.k, ...mid()));
     $("#zoom-fit").onclick = () => currentTree && fitView(currentTree);
     $("#zoom-home").onclick = () => currentTree && focusCenter(currentTree);
   }
