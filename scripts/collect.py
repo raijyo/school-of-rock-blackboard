@@ -136,7 +136,7 @@ def wikidata_details(qids: list[str]):
     for part in chunks(qids, 120):
         values = " ".join(f"wd:{q}" for q in part)
         q = f"""
-SELECT ?a ?mb ?en ?ja ?genreLabel ?human ?start ?birth ?enwiki ?jawiki WHERE {{
+SELECT ?a ?mb ?en ?ja ?genreLabel ?human ?start ?birth ?active ?image ?enwiki ?jawiki WHERE {{
   VALUES ?a {{ {values} }}
   OPTIONAL {{ ?a wdt:P434 ?mb . }}
   OPTIONAL {{ ?a rdfs:label ?en FILTER(LANG(?en) = "en") }}
@@ -145,6 +145,8 @@ SELECT ?a ?mb ?en ?ja ?genreLabel ?human ?start ?birth ?enwiki ?jawiki WHERE {{
   OPTIONAL {{ ?a wdt:P31 wd:Q5 . BIND(true AS ?human) }}
   OPTIONAL {{ ?a wdt:P571 ?start . }}
   OPTIONAL {{ ?a wdt:P569 ?birth . }}
+  OPTIONAL {{ ?a wdt:P2031 ?active . }}
+  OPTIONAL {{ ?a wdt:P18 ?image . }}
   OPTIONAL {{ ?enwiki schema:about ?a ; schema:isPartOf <https://en.wikipedia.org/> . }}
   OPTIONAL {{ ?jawiki schema:about ?a ; schema:isPartOf <https://ja.wikipedia.org/> . }}
 }}
@@ -152,6 +154,9 @@ SELECT ?a ?mb ?en ?ja ?genreLabel ?human ?start ?birth ?enwiki ?jawiki WHERE {{
         for r in sparql(q):
             a = qid(r["a"]["value"])
             d = out.setdefault(a, {"qid": a, "genres": set()})
+            if "image" in r and "image" not in d:
+                # http://commons.wikimedia.org/wiki/Special:FilePath/xxx.jpg → ファイル名
+                d["image"] = urllib.parse.unquote(r["image"]["value"].rsplit("/", 1)[-1])
             for k in ("mb", "en", "ja", "enwiki", "jawiki"):
                 if k in r and k not in d:
                     d[k] = r[k]["value"]
@@ -159,7 +164,7 @@ SELECT ?a ?mb ?en ?ja ?genreLabel ?human ?start ?birth ?enwiki ?jawiki WHERE {{
                 d["genres"].add(r["genreLabel"]["value"])
             if "human" in r:
                 d["human"] = True
-            for k in ("start", "birth"):
+            for k in ("start", "birth", "active"):
                 if k in r:
                     y = r[k]["value"][:5].lstrip("+")
                     if y[:4].isdigit():
@@ -167,6 +172,45 @@ SELECT ?a ?mb ?en ?ja ?genreLabel ?human ?start ?birth ?enwiki ?jawiki WHERE {{
         time.sleep(1)
     for d in out.values():
         d["genres"] = sorted(d["genres"])
+    return out
+
+
+def wikidata_albums(qids: list[str], per_artist: int = 5):
+    """アーティストごとの代表アルバム（Wikipedia の言語版が多い順）と発売年。"""
+    out: dict[str, list] = {}
+    for part in chunks(qids, 80):
+        values = " ".join(f"wd:{q}" for q in part)
+        q = f"""
+SELECT ?a ?alb ?en ?ja ?date ?sl WHERE {{
+  VALUES ?a {{ {values} }}
+  VALUES ?type {{ wd:Q482994 wd:Q208569 }}
+  ?alb wdt:P175 ?a ; wdt:P31 ?type ; wikibase:sitelinks ?sl .
+  OPTIONAL {{ ?alb wdt:P577 ?date . }}
+  OPTIONAL {{ ?alb rdfs:label ?en FILTER(LANG(?en) = "en") }}
+  OPTIONAL {{ ?alb rdfs:label ?ja FILTER(LANG(?ja) = "ja") }}
+}}
+"""
+        try:
+            rows = sparql(q)
+        except Exception as e:  # noqa: BLE001
+            log(f"  albums skip: {e}")
+            continue
+        seen: dict[tuple, dict] = {}
+        for r in rows:
+            a, alb = qid(r["a"]["value"]), qid(r["alb"]["value"])
+            d = seen.setdefault((a, alb), {"qid": alb, "sl": int(r["sl"]["value"])})
+            for k in ("en", "ja"):
+                if k in r and k not in d:
+                    d[k] = r[k]["value"]
+            if "date" in r:
+                y = r["date"]["value"][:5].lstrip("+")[:4]
+                if y.isdigit():
+                    d["year"] = min(int(y), d.get("year", 9999))
+        for (a, _), d in seen.items():
+            out.setdefault(a, []).append(d)
+        time.sleep(1)
+    for a in out:
+        out[a] = sorted(out[a], key=lambda d: -d["sl"])[:per_artist]
     return out
 
 
@@ -180,6 +224,11 @@ def collect_wikidata(limit: int, min_sitelinks: int):
     all_q = sorted(set(core) | {e["from"] for e in infl} | {e["to"] for e in infl})
     log(f"Wikidata: 詳細 {len(all_q)} 件")
     details = wikidata_details(all_q)
+    log("Wikidata: 代表アルバム")
+    albums = wikidata_albums(all_q)
+    for q, al in albums.items():
+        if q in details:
+            details[q]["albums"] = al
     for q, d in details.items():
         d["core"] = q in core
         if q in core:
