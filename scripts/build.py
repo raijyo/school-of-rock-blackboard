@@ -14,6 +14,7 @@ import re
 import sys
 import time
 import unicodedata
+import urllib.parse
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -135,7 +136,14 @@ class Graph:
 def add_wikidata(g: Graph):
     wd = load("wikidata.json", {})
     arts = wd.get("artists", {})
+    skipped = 0
     for q, d in arts.items():
+        # 影響関係でつながっただけの、ほとんど知られていない人は載せない（黒板が埋もれるので）
+        if not d.get("core") and d.get("sl") is not None and d["sl"] < 15:
+            skipped += 1
+            continue
+        if not d.get("en") and d.get("enwiki"):
+            d["en"] = urllib.parse.unquote(d["enwiki"].rsplit("/", 1)[-1]).replace("_", " ")
         nid = d.get("mb") or q
         wiki = d.get("jawiki") or d.get("enwiki")
         # 年表に置く年: 活動開始年 → 結成年 → 生年+20（デビューの目安）
@@ -153,12 +161,12 @@ def add_wikidata(g: Graph):
     n = 0
     for e in wd.get("influences", []):
         a, b = arts.get(e["from"]), arts.get(e["to"])
-        if not a or not b:
+        if not a or not b or (a.get("mb") or e["from"]) not in g.nodes or (b.get("mb") or e["to"]) not in g.nodes:
             continue
         g.add_edge("influence", a.get("mb") or e["from"], b.get("mb") or e["to"], 0.8,
                    {"label": "Wikidata", "url": f"https://www.wikidata.org/wiki/{e['to']}#P737"}, directed=True)
         n += 1
-    log(f"Wikidata: {len(arts)} artists, {n} influence edges")
+    log(f"Wikidata: {len(arts) - skipped} artists ({skipped} obscure skipped), {n} influence edges")
 
 
 def add_listenbrainz(g: Graph):

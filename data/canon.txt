@@ -1,0 +1,213 @@
+# 教室に必ず入れたいアーティスト（ロックの定番）。1行に1組。Wikidata の英語名か日本語名で書く
+# ここにない人も、知名度・年代・日本のアーティストの枠で自動的に選ばれます
+# 1950年代
+Chuck Berry
+Little Richard
+Elvis Presley
+Buddy Holly
+Bill Haley & His Comets
+Jerry Lee Lewis
+Eddie Cochran
+The Everly Brothers
+# 1960年代
+The Beatles
+The Rolling Stones
+The Kinks
+The Who
+The Yardbirds
+The Animals
+The Beach Boys
+The Byrds
+Bob Dylan
+The Velvet Underground
+The Doors
+Jimi Hendrix
+Cream
+Pink Floyd
+Janis Joplin
+Grateful Dead
+Jefferson Airplane
+Creedence Clearwater Revival
+The Band
+Neil Young
+Santana
+The Stooges
+MC5
+# 1970年代
+Led Zeppelin
+Black Sabbath
+Deep Purple
+King Crimson
+Yes
+Genesis
+Jethro Tull
+David Bowie
+T. Rex
+Roxy Music
+Queen
+Lynyrd Skynyrd
+Aerosmith
+Kiss
+Bruce Springsteen
+Fleetwood Mac
+Eagles
+Rush
+Van Halen
+AC/DC
+Thin Lizzy
+Ramones
+Sex Pistols
+The Clash
+Patti Smith
+Television
+Talking Heads
+Blondie
+Joy Division
+The Police
+Kraftwerk
+# 1980年代
+The Cure
+Siouxsie and the Banshees
+Iron Maiden
+Judas Priest
+Motörhead
+Def Leppard
+U2
+The Smiths
+R.E.M.
+Sonic Youth
+Pixies
+Hüsker Dü
+Metallica
+Slayer
+Megadeth
+Guns N' Roses
+Bon Jovi
+Red Hot Chili Peppers
+Jane's Addiction
+The Stone Roses
+My Bloody Valentine
+New Order
+Dinosaur Jr.
+Depeche Mode
+# 1990年代
+Nirvana
+Pearl Jam
+Soundgarden
+Alice in Chains
+The Smashing Pumpkins
+Radiohead
+Oasis
+Blur
+Pulp
+Green Day
+The Offspring
+Weezer
+Beck
+Nine Inch Nails
+Rage Against the Machine
+Foo Fighters
+Tool
+Korn
+Deftones
+Blink-182
+Manic Street Preachers
+The Verve
+Suede
+# 2000年代
+Muse
+Coldplay
+The Strokes
+The White Stripes
+Arctic Monkeys
+Franz Ferdinand
+Linkin Park
+System of a Down
+Queens of the Stone Age
+Kings of Leon
+Arcade Fire
+The Killers
+My Chemical Romance
+Fall Out Boy
+Paramore
+Slipknot
+Interpol
+Yeah Yeah Yeahs
+The Libertines
+# 2010年代〜
+Tame Impala
+Vampire Weekend
+Royal Blood
+Greta Van Fleet
+Måneskin
+Fontaines D.C.
+Idles
+Wet Leg
+The 1975
+Ghost
+Gojira
+Bring Me the Horizon
+Black Midi
+Turnstile
+# 日本
+はっぴいえんど
+Happy End
+キャロル
+頭脳警察
+フラワー・トラベリン・バンド
+RCサクセション
+Yellow Magic Orchestra
+サザンオールスターズ
+BOØWY
+X JAPAN
+X Japan
+ザ・ブルーハーツ
+The Blue Hearts
+ザ・スターリン
+ARB
+少年ナイフ
+Shonen Knife
+LUNA SEA
+GLAY
+L'Arc〜en〜Ciel
+L'Arc-en-Ciel
+Mr.Children
+スピッツ
+THE YELLOW MONKEY
+BLANKEY JET CITY
+thee michelle gun elephant
+Thee Michelle Gun Elephant
+NUMBER GIRL
+Number Girl
+SUPERCAR
+くるり
+ゆらゆら帝国
+the pillows
+The Pillows
+Hi-STANDARD
+Hi-Standard
+ELLEGARDEN
+BUMP OF CHICKEN
+Bump of Chicken
+ASIAN KUNG-FU GENERATION
+Asian Kung-Fu Generation
+東京事変
+ZAZEN BOYS
+銀杏BOYZ
+サンボマスター
+Boris
+DIR EN GREY
+Dir En Grey
+マキシマム ザ ホルモン
+Maximum the Hormone
+ONE OK ROCK
+One Ok Rock
+RADWIMPS
+サカナクション
+Sakanaction
+BABYMETAL
+Babymetal
+King Gnu
+羊文学
+きのこ帝国
+Official髭男dism
