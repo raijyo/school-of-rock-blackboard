@@ -295,7 +295,7 @@ def wikidata_artists(limit: int, min_sitelinks: int):
     for q, c in canon.items():
         cands.setdefault(q, c)["canon"] = True
     profiles = wikidata_profiles(list(cands))
-    return select_artists(cands, profiles, limit, japan_quota=int(limit * 0.1), recent_quota=int(limit * 0.07))
+    return select_artists(cands, profiles, limit, japan_quota=int(limit * 0.1), recent_quota=int(limit * 0.12))
 
 
 def wikidata_influences(qids: list[str]):
