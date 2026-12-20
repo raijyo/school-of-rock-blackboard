@@ -114,7 +114,9 @@
     // その教室が「本籍」の人を優先（ロックの教室の真ん中がポップの人にならないように）
     let cand = state.data.nodes.filter((n) => n.rooms[0] === room);
     if (!cand.length) cand = state.data.nodes.filter((n) => inRoom(n, room));
-    cand.sort((a, b) => (b.pop || 0) - (a.pop || 0) || b.deg - a.deg);
+    // 有名でもつながりが1本しかない人だと黒板がさみしいので、つながりの多さも見る
+    const score = (n) => (n.pop || 0) * Math.log2(2 + (n.deg || 0));
+    cand.sort((a, b) => score(b) - score(a));
     return cand[0] && cand[0].id;
   }
 
