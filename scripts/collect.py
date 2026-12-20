@@ -1,0 +1,289 @@
+#!/usr/bin/env python3
+"""オープンデータからアーティストの関係を集めて data/raw/ に保存する。
+
+外部ライブラリは使わない（標準ライブラリだけ）。GitHub Actions で週1回動かす想定。
+
+集めるもの
+  1. Wikidata   : ロック系アーティスト（MusicBrainz ID 付き）と「影響を受けた」(P737)
+  2. ListenBrainz: 類似アーティスト（リスナーの聴き方から計算されたもの）
+  3. MusicBrainz : バンドのメンバー関係
+
+どれか1つが失敗しても、前回の data/raw/*.json を残して続ける。
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import sys
+import time
+import urllib.parse
+import urllib.request
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+RAW = ROOT / "data" / "raw"
+USER_AGENT = "school-of-rock-blackboard/0.1 (https://github.com/raijyo/school-of-rock-blackboard)"
+
+WIKIDATA_SPARQL = "https://query.wikidata.org/sparql"
+LB_SIMILAR = os.environ.get("LB_SIMILAR_URL", "https://labs.api.listenbrainz.org/similar-artists/json")
+LB_ALGORITHM = os.environ.get(
+    "LB_ALGORITHM",
+    "session_based_days_9000_session_300_contribution_5_threshold_15_limit_50_skip_30",
+)
+MB_API = "https://musicbrainz.org/ws/2"
+ROCK = "Q11399"  # Wikidata: rock music
+
+
+def log(*a):
+    print(*a, file=sys.stderr, flush=True)
+
+
+def http_json(url: str, params: dict | None = None, retries: int = 4, accept="application/json"):
+    if params:
+        url = url + ("&" if "?" in url else "?") + urllib.parse.urlencode(params)
+    last = None
+    for i in range(retries):
+        try:
+            req = urllib.request.Request(url, headers={"User-Agent": USER_AGENT, "Accept": accept})
+            with urllib.request.urlopen(req, timeout=120) as r:
+                return json.loads(r.read().decode("utf-8"))
+        except Exception as e:  # noqa: BLE001
+            last = e
+            wait = 2 ** i * 3
+            log(f"  retry {i + 1}/{retries} after {wait}s: {e}")
+            time.sleep(wait)
+    raise RuntimeError(f"failed: {url[:200]} ({last})")
+
+
+def sparql(query: str):
+    data = http_json(WIKIDATA_SPARQL, {"query": query, "format": "json"}, accept="application/sparql-results+json")
+    return data["results"]["bindings"]
+
+
+def qid(uri: str) -> str:
+    return uri.rsplit("/", 1)[-1]
+
+
+def save(name: str, obj):
+    RAW.mkdir(parents=True, exist_ok=True)
+    path = RAW / name
+    path.write_text(json.dumps(obj, ensure_ascii=False, indent=1, sort_keys=True) + "\n", encoding="utf-8")
+    log(f"  saved {path.relative_to(ROOT)}")
+
+
+def load(name: str, default):
+    path = RAW / name
+    if path.exists():
+        return json.loads(path.read_text(encoding="utf-8"))
+    return default
+
+
+# ---------------------------------------------------------------- Wikidata
+def chunks(xs, n):
+    for i in range(0, len(xs), n):
+        yield xs[i:i + n]
+
+
+def wikidata_artists(limit: int, min_sitelinks: int):
+    """ロック系ジャンルを持ち、MusicBrainz ID があるアーティストを知名度（サイトリンク数）順に取る。"""
+    q = f"""
+SELECT ?a (SAMPLE(?mbid) AS ?mb) (MAX(?sl) AS ?links) WHERE {{
+  ?a wdt:P136 ?g .
+  ?g wdt:P279* wd:{ROCK} .
+  ?a wdt:P434 ?mbid .
+  ?a wikibase:sitelinks ?sl .
+  FILTER(?sl >= {min_sitelinks})
+}}
+GROUP BY ?a
+ORDER BY DESC(?links)
+LIMIT {limit}
+"""
+    rows = sparql(q)
+    return {qid(r["a"]["value"]): {"mbid": r["mb"]["value"], "sitelinks": int(r["links"]["value"])} for r in rows}
+
+
+def wikidata_influences(qids: list[str]):
+    """選んだアーティストに関わる P737（影響を受けた）を両方向で取る。相手も MBID 付きに限る。"""
+    edges = []
+    for part in chunks(qids, 150):
+        values = " ".join(f"wd:{q}" for q in part)
+        # 方向を正しく取りたいので2本に分ける
+        for direction in ("out", "in"):
+            pattern = "?a wdt:P737 ?b ." if direction == "out" else "?b wdt:P737 ?a ."
+            q = f"""
+SELECT ?a ?b ?bmb WHERE {{
+  VALUES ?a {{ {values} }}
+  {pattern}
+  ?b wdt:P434 ?bmb .
+}}
+"""
+            for r in sparql(q):
+                a, b = qid(r["a"]["value"]), qid(r["b"]["value"])
+                # influenced(from → to): from が to に影響を与えた
+                if direction == "out":  # a は b の影響を受けた
+                    edges.append({"from": b, "to": a, "b_mbid": r["bmb"]["value"]})
+                else:  # b は a の影響を受けた
+                    edges.append({"from": a, "to": b, "b_mbid": r["bmb"]["value"]})
+            time.sleep(1)
+    uniq = {(e["from"], e["to"]): e for e in edges}
+    return list(uniq.values())
+
+
+def wikidata_details(qids: list[str]):
+    """ラベル（日英）、ジャンル名、人かグループか、活動開始年、日英 Wikipedia を取る。"""
+    out = {}
+    for part in chunks(qids, 120):
+        values = " ".join(f"wd:{q}" for q in part)
+        q = f"""
+SELECT ?a ?mb ?en ?ja ?genreLabel ?human ?start ?birth ?enwiki ?jawiki WHERE {{
+  VALUES ?a {{ {values} }}
+  OPTIONAL {{ ?a wdt:P434 ?mb . }}
+  OPTIONAL {{ ?a rdfs:label ?en FILTER(LANG(?en) = "en") }}
+  OPTIONAL {{ ?a rdfs:label ?ja FILTER(LANG(?ja) = "ja") }}
+  OPTIONAL {{ ?a wdt:P136 ?genre . ?genre rdfs:label ?genreLabel FILTER(LANG(?genreLabel) = "en") }}
+  OPTIONAL {{ ?a wdt:P31 wd:Q5 . BIND(true AS ?human) }}
+  OPTIONAL {{ ?a wdt:P571 ?start . }}
+  OPTIONAL {{ ?a wdt:P569 ?birth . }}
+  OPTIONAL {{ ?enwiki schema:about ?a ; schema:isPartOf <https://en.wikipedia.org/> . }}
+  OPTIONAL {{ ?jawiki schema:about ?a ; schema:isPartOf <https://ja.wikipedia.org/> . }}
+}}
+"""
+        for r in sparql(q):
+            a = qid(r["a"]["value"])
+            d = out.setdefault(a, {"qid": a, "genres": set()})
+            for k in ("mb", "en", "ja", "enwiki", "jawiki"):
+                if k in r and k not in d:
+                    d[k] = r[k]["value"]
+            if "genreLabel" in r:
+                d["genres"].add(r["genreLabel"]["value"])
+            if "human" in r:
+                d["human"] = True
+            for k in ("start", "birth"):
+                if k in r:
+                    y = r[k]["value"][:5].lstrip("+")
+                    if y[:4].isdigit():
+                        d[k] = min(int(y[:4]), d.get(k, 9999))
+        time.sleep(1)
+    for d in out.values():
+        d["genres"] = sorted(d["genres"])
+    return out
+
+
+def collect_wikidata(limit: int, min_sitelinks: int):
+    log("Wikidata: アーティスト一覧")
+    core = wikidata_artists(limit, min_sitelinks)
+    log(f"  {len(core)} artists")
+    log("Wikidata: 影響関係")
+    infl = wikidata_influences(list(core))
+    log(f"  {len(infl)} edges")
+    all_q = sorted(set(core) | {e["from"] for e in infl} | {e["to"] for e in infl})
+    log(f"Wikidata: 詳細 {len(all_q)} 件")
+    details = wikidata_details(all_q)
+    for q, d in details.items():
+        d["core"] = q in core
+        if q in core:
+            d["sitelinks"] = core[q]["sitelinks"]
+    save("wikidata.json", {
+        "fetched": time.strftime("%Y-%m-%d"),
+        "artists": details,
+        "influences": [{"from": e["from"], "to": e["to"]} for e in infl],
+    })
+    return details
+
+
+# ---------------------------------------------------------------- ListenBrainz
+def find_similar_entries(obj):
+    """ListenBrainz Labs の応答は形が変わることがあるので、mbid と score を持つ要素を再帰的に探す。"""
+    found = []
+    if isinstance(obj, dict):
+        mbid = obj.get("artist_mbid") or obj.get("similar_artist_mbid")
+        if mbid and ("score" in obj):
+            found.append({"mbid": mbid, "name": obj.get("name") or obj.get("similar_artist_name"),
+                          "score": obj["score"]})
+        for v in obj.values():
+            if isinstance(v, (dict, list)):
+                found += find_similar_entries(v)
+    elif isinstance(obj, list):
+        for v in obj:
+            found += find_similar_entries(v)
+    return found
+
+
+def collect_listenbrainz(mbids: list[str], per_artist: int):
+    cache = load("listenbrainz.json", {"similar": {}})
+    sim = cache.get("similar", {})
+    ok = 0
+    for i, mbid in enumerate(mbids):
+        try:
+            data = http_json(LB_SIMILAR, {"artist_mbids": mbid, "artist_mbid": mbid, "algorithm": LB_ALGORITHM},
+                             retries=2)
+            entries = [e for e in find_similar_entries(data) if e["mbid"] != mbid]
+            entries.sort(key=lambda e: -float(e["score"]))
+            sim[mbid] = entries[:per_artist]
+            ok += 1
+        except Exception as e:  # noqa: BLE001
+            log(f"  ListenBrainz skip {mbid}: {e}")
+        if i % 50 == 0:
+            log(f"  ListenBrainz {i}/{len(mbids)}")
+        time.sleep(0.5)
+    log(f"  ListenBrainz ok {ok}/{len(mbids)}")
+    if ok:
+        save("listenbrainz.json", {"fetched": time.strftime("%Y-%m-%d"), "algorithm": LB_ALGORITHM, "similar": sim})
+
+
+# ---------------------------------------------------------------- MusicBrainz
+def collect_musicbrainz(group_mbids: list[str]):
+    """グループの MBID ごとにメンバーを取る。MusicBrainz は1秒1回までなので1.1秒待つ。"""
+    cache = load("musicbrainz.json", {"members": {}})
+    members = cache.get("members", {})
+    ok = 0
+    for i, mbid in enumerate(group_mbids):
+        try:
+            data = http_json(f"{MB_API}/artist/{mbid}", {"inc": "artist-rels", "fmt": "json"}, retries=2)
+            ms = []
+            for rel in data.get("relations", []):
+                if rel.get("type") == "member of band" and rel.get("direction") == "backward":
+                    art = rel.get("artist", {})
+                    ms.append({"mbid": art.get("id"), "name": art.get("name"),
+                               "begin": rel.get("begin"), "end": rel.get("end"),
+                               "original": "original" in (rel.get("attributes") or [])})
+            members[mbid] = ms
+            ok += 1
+        except Exception as e:  # noqa: BLE001
+            log(f"  MusicBrainz skip {mbid}: {e}")
+        if i % 50 == 0:
+            log(f"  MusicBrainz {i}/{len(group_mbids)}")
+        time.sleep(1.1)
+    log(f"  MusicBrainz ok {ok}/{len(group_mbids)}")
+    if ok:
+        save("musicbrainz.json", {"fetched": time.strftime("%Y-%m-%d"), "members": members})
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--limit", type=int, default=int(os.environ.get("ARTIST_LIMIT", 500)),
+                    help="ロックの教室に入れるアーティスト数の上限（知名度順）")
+    ap.add_argument("--min-sitelinks", type=int, default=25)
+    ap.add_argument("--similar-per-artist", type=int, default=12)
+    ap.add_argument("--skip", nargs="*", default=[], choices=["wikidata", "listenbrainz", "musicbrainz"])
+    args = ap.parse_args()
+
+    details = load("wikidata.json", {}).get("artists", {})
+    if "wikidata" not in args.skip:
+        try:
+            details = collect_wikidata(args.limit, args.min_sitelinks)
+        except Exception as e:  # noqa: BLE001
+            log(f"Wikidata failed, keep previous data: {e}")
+
+    core = [d for d in details.values() if d.get("core") and d.get("mb")]
+    if "listenbrainz" not in args.skip and core:
+        log("ListenBrainz: 類似アーティスト")
+        collect_listenbrainz([d["mb"] for d in core], args.similar_per_artist)
+    if "musicbrainz" not in args.skip and core:
+        log("MusicBrainz: メンバー関係")
+        collect_musicbrainz([d["mb"] for d in core if not d.get("human")])
+
+
+if __name__ == "__main__":
+    main()
