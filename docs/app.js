@@ -121,6 +121,9 @@
     state.importance = new Map();
     for (const n of state.data.nodes) {
       let v = base.get(n.id);
+      // 定番リスト（data/canon*.txt）に載っている人は底上げ。日本版はとくに強く
+      // （日本版は国内のデータが薄い名盤バンドも残るよう、下駄もはかせる）
+      if (n.canon) v = state.edition === "jp" ? (v + 50) * 6 : v * 1.5;
       if (n.human) {
         for (const { to, e } of state.adj.get(n.id)) {
           const g = state.byId.get(to);
@@ -309,7 +312,11 @@
 
     for (const t of tree.values()) { t.year = years.get(t.id); t.tbase = pos(t.year); }
     // 有名な人から順に番号をつける（ズームアウトしたとき残す順番）
-    const fame = (t) => importance(t.id);
+    // この教室が本業の人を優先（ロックの教室で歌謡ポップの大物ばかり残らないように）
+    const fame = (t) => {
+      const n = state.byId.get(t.id);
+      return importance(t.id) * (n.rooms[0] === state.room ? 2 : inRoom(n) ? 1 : 0.5);
+    };
     const center = tree.get(state.center);
     const rest = [...tree.values()].filter((t) => t !== center).sort((a, b) => fame(b) - fame(a) || a.depth - b.depth);
     rest.forEach((t, i) => { t.rank = i + 1; });
@@ -857,7 +864,7 @@
         const m = state.byId.get(to);
         const src = e.src.map((s, i) => [i ? "・" : "", s.url ? h("a", { href: s.url, target: "_blank", rel: "noopener" }, s.label) : s.label]);
         ul.append(h("li", {},
-          h("button", { class: "who", onclick: () => go(inRoom(m) ? state.room : m.rooms[0], to) }, m.name),
+          h("button", { class: "who", onclick: () => go(inRoom(m) ? state.room : m.rooms[0], to) }, dispName(m)),
           !inRoom(m) ? ` 🚪${roomName(m.rooms[0])}` : null,
           h("span", { class: "bar-w", style: `width:${Math.round(e.w * 40)}px`, title: `強さ ${Math.round(e.w * 100)}` }),
           h("span", { class: "src" }, "出典: ", src),
