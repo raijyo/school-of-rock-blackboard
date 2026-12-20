@@ -47,6 +47,8 @@
     return e;
   };
   const isMobile = () => window.innerWidth < 640;
+  // 日本版では日本語の名前で表示する
+  const dispName = (n) => (state.edition === "jp" && n.ja ? n.ja : n.name);
   const roomName = (id) => (state.data.rooms.find((r) => r.id === id) || {}).name || id;
   const inRoom = (n, room = state.room) => n.rooms.includes(room);
 
@@ -110,7 +112,11 @@
     }
     const base = new Map();
     for (const n of state.data.nodes) {
-      base.set(n.id, (n.pop || 5) * (1 + Math.log2(1 + (infl.get(n.id) || 0))) * Math.log2(2 + (n.deg || 0)));
+      const f = 1 + Math.log2(1 + (infl.get(n.id) || 0));
+      // 日本版は海外での知名度（言語版の数）に引っぱられないよう、国内のつながりを重く見る
+      base.set(n.id, state.edition === "jp"
+        ? Math.sqrt(n.pop || 5) * f * Math.pow(n.deg || 1, 0.7)
+        : (n.pop || 5) * f * Math.log2(2 + (n.deg || 0)));
     }
     state.importance = new Map();
     for (const n of state.data.nodes) {
@@ -169,8 +175,7 @@
     let cand = state.data.nodes.filter((n) => n.rooms[0] === room);
     if (!cand.length) cand = state.data.nodes.filter((n) => inRoom(n, room));
     // 有名でもつながりが1本しかない人だと黒板がさみしいので、つながりの多さも見る
-    const score = (n) => (n.pop || 0) * Math.log2(2 + (n.deg || 0));
-    cand.sort((a, b) => score(b) - score(a));
+    cand.sort((a, b) => importance(b.id) - importance(a.id));
     return cand[0] && cand[0].id;
   }
 
@@ -490,7 +495,7 @@
     } else {
       el("circle", { class: "noface", r }, parent);
       const t = el("text", { class: "initial", "text-anchor": "middle", y: r * 0.36, "font-size": r }, parent);
-      t.textContent = [...n.name.replace(/^the\s+/i, "")][0] || "?";
+      t.textContent = [...dispName(n).replace(/^the\s+/i, "")][0] || "?";
     }
   }
 
@@ -516,7 +521,7 @@
       : [n.since ? `${n.since}〜` : "", album ? `『${clip(album.t, state.vertical ? 8 : 18)}』` : ""].filter(Boolean).join(" ");
     const name = el("text", { class: "name" }, g);
     const subT = el("text", { class: "sub" }, g);
-    name.textContent = clip(n.name, state.vertical ? (big ? 18 : 15) : big ? 22 : 17);
+    name.textContent = clip(dispName(n), state.vertical ? (big ? 18 : 15) : big ? 22 : 17);
     subT.textContent = sub;
     if (state.vertical) {
       for (const x of [name, subT]) x.setAttribute("text-anchor", "middle");
@@ -801,8 +806,8 @@
     const albums = (n.albums || []).filter((a) => a.t);
     body.replaceChildren(...[
       panelFace(n),
-      h("h3", {}, n.name),
-      n.ja && n.ja !== n.name ? h("p", { class: "ja" }, n.ja) : null,
+      h("h3", {}, dispName(n)),
+      n.ja && n.ja !== n.name ? h("p", { class: "ja" }, dispName(n) === n.ja ? n.name : n.ja) : null,
       h("div", { class: "meta" }, [year, genres].filter(Boolean).join("　")),
       h("div", { class: "listen" },
         h("a", { class: "btn primary", href: ytMusic(n), target: "_blank", rel: "noopener" }, "▶ YouTube Music"),
