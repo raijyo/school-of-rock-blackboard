@@ -73,11 +73,15 @@
         <button id="zoom-home" class="chip" aria-label="真ん中の人へ戻る">中心</button>
       </div>
       <div class="regions" id="regions" aria-hidden="true"></div>
+      <div class="trail" id="trail" hidden></div>
+      <div class="node-menu" id="node-menu" hidden></div>
+      <div class="arrows" id="arrows" hidden></div>
       <div class="scale"><label>時間の幅<input id="time-scale" type="range" min="20" max="220" step="5" value="80"></label><label id="region-toggle" hidden><input id="region-mode" type="checkbox" checked>地域で分ける</label></div>
       <div class="eraser" aria-hidden="true"></div>
     </div>
     <aside id="panel" class="panel" hidden>
       <button id="panel-close" class="panel-close" aria-label="閉じる">×</button>
+      <button id="panel-more" class="panel-more">▲ 詳しく</button>
       <div id="panel-body"></div>
     </aside>
   </section>
