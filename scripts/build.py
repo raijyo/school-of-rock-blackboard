@@ -67,13 +67,47 @@ def norm(name: str) -> str:
     return re.sub(r"[\s\-‐・･.'’!,]", "", s)
 
 
-def rooms_for(genres: list[str]) -> list[str]:
+# 一つの言葉に二つの教室の言葉が入っているとき（"pop rock"・"hardcore hip-hop"・"folk metal" など）は、
+# 英語では後ろの言葉が本体なので、いちばん後ろで終わる言葉（同じ位置なら長い方）の教室だけに数える
+GENRE_ROOM_FIX = {"new jack swing": "soul", "classical crossover": "pop", "chipmunk soul": "hiphop",
+                  "neo soul": "soul", "nu jazz": "electronic", "acid jazz": "soul", "jazz rap": "hiphop",
+                  "dark wave": "rock", "ethereal wave": "rock", "neoclassical dark wave": "rock",
+                  "singer-songwriter": None, "synth-pop": "electronic", "synthpop": "electronic", "electropop": "electronic",
+                  "techno-pop": "electronic", "テクノポップ": "electronic", "afro-cuban jazz": "jazz"}
+
+
+def genre_rooms(g: str) -> dict[str, float]:
+    """ジャンル名 → {教室: 重み}。後ろの言葉（本体）の教室が 1、前の言葉（"blues rock" の blues など）の教室は 0.6"""
+    gl = unicodedata.normalize("NFKC", g).lower().strip()
+    if gl in GENRE_ROOM_FIX:
+        r = GENRE_ROOM_FIX[gl]
+        return {r: 1.0} if r else {}
+    hits = []  # (終わりの位置, 長さ, 始まり, 教室)
+    for room, _, keys in CLASSROOMS:
+        for k in keys:
+            i = gl.rfind(k)
+            if i >= 0:
+                hits.append((i + len(k), len(k), i, room))
+    if not hits:
+        return {}
+    head = max(hits)
+    out = {head[3]: 1.0}
+    for end, _, start, room in hits:
+        if room not in out and end <= head[2]:  # 本体より前にある、重ならない言葉だけ
+            out[room] = 0.6
+    return out
+
+
+def room_of_genre(g: str) -> str | None:
+    w = genre_rooms(g)
+    return max(w, key=w.get) if w else None
+
+
+def rooms_for(genres: list[str], weights: dict[str, float] | None = None) -> list[str]:
     counts = {}
     for g in genres:
-        gl = unicodedata.normalize("NFKC", g).lower()
-        for room, _, keys in CLASSROOMS:
-            if any(k in gl for k in keys):
-                counts[room] = counts.get(room, 0) + 1
+        for room, v in genre_rooms(g).items():
+            counts[room] = counts.get(room, 0) + v * (weights.get(g, 1) if weights else 1)
     return sorted(counts, key=lambda r: (-counts[r], ROOM_ORDER.index(r)))
 
 
@@ -333,13 +367,30 @@ def finish(g: Graph):
     # 線が1本もない人は載せない
     nodes = [n for n in g.nodes.values() if deg.get(n["id"])]
     by_id = {n["id"]: n for n in nodes}
-    for n in nodes:
-        n["rooms"] = rooms_for(n["genres"])
-    # ジャンルが分からない人は、つながっている相手の教室を借りる。それでもなければロック
     nbr = {}
     for e in g.edges.values():
         nbr.setdefault(e["s"], []).append(e["t"])
         nbr.setdefault(e["t"], []).append(e["s"])
+    # ジャンルの並べ替え: つながっている相手（似ている人・影響関係・メンバー）にも付いているジャンルを前に。
+    # Wikidata には「ジョン・リー・フッカー＝アフロ・キューバン・ジャズ」のような外れたジャンルが混じるので、
+    # 誰とも共有していない珍しいジャンルは後ろに回し、教室を決めるときも軽く数える
+    gfreq = {}
+    for n in nodes:
+        for x in n["genres"]:
+            gfreq[x] = gfreq.get(x, 0) + 1
+    for n in nodes:
+        support = {x: 0 for x in n["genres"]}
+        for m in nbr.get(n["id"], []):
+            mg = by_id.get(m, {}).get("genres") or []
+            for x in mg:
+                if x in support:
+                    support[x] += 1
+        n["genres"] = sorted(n["genres"], key=lambda x: (-support[x], -gfreq.get(x, 0), x))
+        weights = {x: 1.0 if support[x] or gfreq.get(x, 0) >= 8 else 0.3 for x in n["genres"]}
+        n["_w"] = weights
+    for n in nodes:
+        n["rooms"] = rooms_for(n["genres"], n["_w"])
+    # ジャンルが分からない人は、つながっている相手の教室を借りる。それでもなければロック
     # ジャンルが書いてあるのに音楽のものが一つもない人（画家・俳優など）は外す
     # ジャンルが分からず、聴き手の似ている関係もバンドのメンバー関係もない人（作家・浮世絵師など）も外す
     music_link = set()
@@ -366,6 +417,7 @@ def finish(g: Graph):
         if norm(n.get("name") or "") in canon or norm(n.get("ja") or "") in canon:
             n["canon"] = 1
         n.pop("core", None)
+        n.pop("_w", None)
         if not n.get("human"):
             n.pop("human", None)
         if not n.get("jp"):

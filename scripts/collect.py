@@ -359,6 +359,17 @@ def wikidata_artists(limit: int, min_sitelinks: int):
         log(f"  japan edition: +{added} (total japanese {len(jp_all)})")
     except Exception as e:  # noqa: BLE001
         log(f"  japan edition skip: {e}")
+    # ほかの教室の別枠（ポップ・ジャズ・ヒップホップなど）
+    try:
+        rc = wikidata_room_cores(int(os.environ.get("ROOM_LIMIT", 90)))
+        added = 0
+        for q, c in rc.items():
+            if q not in chosen:
+                chosen[q] = c
+                added += 1
+        log(f"  other rooms: +{added} (found {len(rc)})")
+    except Exception as e:  # noqa: BLE001
+        log(f"  other rooms skip: {e}")
     # 外部調査（Genspark など）の CSV に出てくる人も、生年・デビュー年・写真が付くように Wikidata から取る
     try:
         ext = external_names()
@@ -372,6 +383,42 @@ def wikidata_artists(limit: int, min_sitelinks: int):
     except Exception as e:  # noqa: BLE001
         log(f"  external csv skip: {e}")
     return chosen
+
+
+# ロック以外の教室の中心になるジャンル（Wikidata）。ロックだけで集めると、ほかの教室が薄く偏るので別枠で取る
+ROOM_GENRES = {
+    "pop": ["Q37073"], "blues": ["Q9759"], "jazz": ["Q8341"], "soul": ["Q131272", "Q164444"],
+    "hiphop": ["Q11401"], "electronic": ["Q9778"], "folk": ["Q43343", "Q83440"], "reggae": ["Q9794"],
+    "classical": ["Q9730"],
+}
+
+
+def wikidata_room_cores(per_room: int):
+    """教室ごとに、そのジャンル（の下位ジャンル）の有名な人を per_room 組ずつ"""
+    found = {}
+    for room, qs in ROOM_GENRES.items():
+        n = per_room // len(qs)
+        for g in qs:
+            q = f"""
+SELECT ?a (SAMPLE(?mbid) AS ?mb) (MAX(?sl) AS ?links) WHERE {{
+  ?a wdt:P136 ?g .
+  ?g wdt:P279* wd:{g} .
+  ?a wdt:P434 ?mbid ; wikibase:sitelinks ?sl .
+  FILTER(?sl >= 20)
+}}
+GROUP BY ?a
+ORDER BY DESC(?links)
+LIMIT {n}
+"""
+            try:
+                rows = sparql(q)
+                for r in rows:
+                    found.setdefault(qid(r["a"]["value"]), {"mbid": r["mb"]["value"], "sitelinks": int(r["links"]["value"])})
+                log(f"  room {room} {g}: {len(rows)}")
+            except Exception as e:  # noqa: BLE001
+                log(f"  room {room} skip: {e}")
+            time.sleep(2)
+    return found
 
 
 def external_names() -> list[str]:
