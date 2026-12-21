@@ -173,7 +173,12 @@ button.door:disabled { cursor: default; filter: grayscale(.7) brightness(.7); }
 
 @media (max-width: 640px) {
   .room-title { font-size: 18px; }
-  .search { order: 3; flex-basis: 100%; max-width: none; margin-left: 0; }
+  /* 検索窓は別の行にせず、題名と同じ1行に収めて黒板を広く使う */
+  .bar { flex-wrap: nowrap; gap: 8px; padding: max(6px, env(safe-area-inset-top)) 8px 6px; }
+  .bar .chip { flex: none; padding: 4px 10px; font-size: 14px; }
+  .room-title { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+  .search { flex: 0 1 8em; min-width: 6em; max-width: 34vw; margin-left: 0; }
+  .search input { padding: 4px 10px; border-width: 1px; }
   .board-wrap { border-width: 5px; border-top: 0; }
   .doors { grid-template-columns: repeat(2, 1fr); gap: 12px; }
   .door { aspect-ratio: 3 / 3.4; }
