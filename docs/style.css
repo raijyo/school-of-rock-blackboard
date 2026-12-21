@@ -135,7 +135,7 @@ button.door:disabled { cursor: default; filter: grayscale(.7) brightness(.7); }
 .scale { position: absolute; left: 50%; bottom: 10px; transform: translateX(-50%); display: flex; align-items: center; gap: 8px;
   background: rgba(23,48,31,.8); padding: 4px 14px; border-radius: 20px; font-size: 14px; }
 .scale { white-space: nowrap; }
-.scale input { width: min(200px, 36vw); accent-color: var(--yellow); }
+.scale input[type=range] { width: min(200px, 36vw); accent-color: var(--yellow); }
 .photo { display: block; width: 96px; height: 96px; border-radius: 50%; border: 3px solid var(--chalk); background-repeat: no-repeat; margin-bottom: 8px; }
 .rel a.who { text-decoration: underline dotted; }
 .zoom { position: absolute; left: 10px; bottom: 56px; display: flex; flex-direction: column; align-items: center; gap: 6px; }
@@ -244,3 +244,20 @@ button.door:disabled { cursor: default; filter: grayscale(.7) brightness(.7); }
 
 /* ズームしても線の太さは画面上で同じ */
 #edges path, .decade-line { vector-effect: non-scaling-stroke; }
+
+/* ウンチク */
+.trivia .about { line-height: 1.75; margin: 6px 0 8px; }
+.trivia .src { color: var(--chalk-dim); font-size: .85em; }
+.trivia ul { padding-left: 1.2em; margin: 4px 0; }
+.trivia li { line-height: 1.7; margin: 3px 0; }
+
+/* 地域の帯 */
+.region-line { stroke: rgba(244,241,230,.35); stroke-width: 2; stroke-dasharray: 14 8; vector-effect: non-scaling-stroke; }
+.regions { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+.region-label { position: absolute; color: var(--yellow); font-size: 14px; background: rgba(23,48,31,.85); border: 1px solid rgba(244,241,230,.3);
+  border-radius: 10px; padding: 2px 8px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.regions.h .region-label { right: 8px; transform: translateY(-50%); }
+.regions.v .region-label { top: 6px; transform: translateX(-50%); font-size: 12px; }
+#region-toggle { display: inline-flex; white-space: nowrap; align-items: center; gap: 4px; margin-left: 6px; }
+#region-toggle[hidden] { display: none; }
+#region-toggle input { accent-color: var(--yellow); }

@@ -62,6 +62,9 @@
       const f = await fetch("data/faces.json", { cache: "no-cache" });
       if (f.ok) state.faces = await f.json();
     } catch (_) { /* 写真なし */ }
+    // ウンチク（Wikipedia の要約）も、なくても動くように
+    fetch("data/about.json", { cache: "no-cache" }).then((r) => (r.ok ? r.json() : null))
+      .then((a) => { state.about = a; }).catch(() => {});
   }
 
   // ---------------------------------------------------------------- 世界版と日本版
@@ -95,6 +98,9 @@
     }
     for (const list of state.adj.values()) list.sort((a, b) => b.e.w - a.e.w);
     computeImportance();
+    state.hasAreas = state.data.nodes.filter((n) => n.area).length > state.data.nodes.length * 0.2;
+    const rb = $("#region-toggle");
+    if (rb) rb.hidden = !state.hasAreas || ed === "jp";
     state.center = null;
     state.expanded.clear();
     state.lastRoom = null;
@@ -273,6 +279,12 @@
         fwd--;
       }
     }
+    // つながりの枝に入らなかった同じ教室の人も、うしろに控えさせる。
+    // ズームインしたときに、その時代の人がたくさん並ぶように（線はなくても年の位置に出る）
+    const bgMax = isMobile() ? 400 : 700;
+    const bg = state.data.nodes.filter((n) => !tree.has(n.id) && n.rooms.includes(state.room) && n.since)
+      .sort((a, b) => importance(b.id) - importance(a.id)).slice(0, bgMax);
+    for (const n of bg) tree.set(n.id, { id: n.id, depth: 9, parent: null, edge: null, children: [], bg: true });
     layoutTimeline(tree);
     return tree;
   }
@@ -315,7 +327,8 @@
     // この教室が本業の人を優先（ロックの教室で歌謡ポップの大物ばかり残らないように）
     const fame = (t) => {
       const n = state.byId.get(t.id);
-      return importance(t.id) * (n.rooms[0] === state.room ? 2 : inRoom(n) ? 1 : 0.5);
+      // 枝に入っていない控えの人は、つながっている人より後回し（寄ったときに出てくる）
+      return importance(t.id) * (n.rooms[0] === state.room ? 2 : inRoom(n) ? 1 : 0.5) * (t.bg ? 0.3 : 1);
     };
     const center = tree.get(state.center);
     const rest = [...tree.values()].filter((t) => t !== center).sort((a, b) => fame(b) - fame(a) || a.depth - b.depth);
@@ -349,15 +362,38 @@
     allowed.add(state.center);
     if (state.selected) allowed.add(state.selected);
     for (const id of lit) allowed.add(id);
+    // 地域で分けるときは、時間でない方の軸を地域の帯に分け、その中に詰める
+    const bands = regionOn() ? makeBands(order.filter((t) => allowed.has(t.id)), maxLane) : null;
+    state.bands = bands;
+    let off = 0;
     for (const t of order) {
       if (!allowed.has(t.id)) {
         t.hidden = true;
         if (t.lane == null) t.lane = 0;
-        const c = t.lane * W;
+        const c = (t.lane - off) * W;
         if (v) { t.x = c; t.y = t.tbase; } else { t.x = t.tbase; t.y = c; }
         continue;
       }
       const p = t.tbase - L * 0.15;
+      if (bands) {
+        const b = bands.find((x) => x.id === areaOf(t.id));
+        t.hidden = true;
+        for (const k of b.lanes) {
+          if (free(k, p)) {
+            if (!lanes.has(k)) lanes.set(k, []);
+            lanes.get(k).push([p, p + L]);
+            t.lane = k;
+            t.hidden = false;
+            break;
+          }
+        }
+        if (t.hidden) t.lane = b.lanes[0];
+        // 真ん中の人の列を 0 にそろえる（ズームで帯の列数が変わっても、真ん中の人は動かない）
+        if (t.id === state.center) off = t.lane;
+        const c = (t.lane - off) * W;
+        if (v) { t.x = c; t.y = t.tbase; } else { t.x = t.tbase; t.y = c; }
+        continue;
+      }
       const side = t.parent ? Math.sign(tree.get(t.parent).lane || 0) || 1 : 1;
       t.hidden = true;
       for (let d = 0; d <= maxLane * 2; d++) {
@@ -375,7 +411,59 @@
       if (v) { t.x = c; t.y = t.tbase; } else { t.x = t.tbase; t.y = c; }
     }
     const ls = order.filter((t) => !t.hidden).map((t) => t.lane);
-    state.laneRange = [Math.min(...ls), Math.max(...ls), W];
+    state.laneOff = bands ? off : 0;
+    state.laneRange = bands ? [bands[0].from - off, bands[bands.length - 1].to - 1 - off, W] : [Math.min(...ls), Math.max(...ls), W];
+  }
+
+  // ---------------------------------------------------------------- 地域の帯
+  const REGIONS = [["na", "北米"], ["uk", "イギリス"], ["eu", "ヨーロッパ"], ["as", "アジア・オセアニア"], ["la", "中南米・アフリカ"], ["xx", "国が不明"]];
+  const areaOf = (id) => (state.byId.get(id) || {}).area || "xx";
+  // 日本版は全員日本なので分けない。国のデータがまだない時も分けない
+  const regionOn = () => {
+    if (state.regionMode == null) state.regionMode = localStorage.getItem("regionMode") !== "0";
+    return state.edition !== "jp" && state.regionMode && state.hasAreas;
+  };
+  function makeBands(shown, maxLane) {
+    const count = new Map();
+    for (const t of shown) count.set(areaOf(t.id), (count.get(areaOf(t.id)) || 0) + 1);
+    const regs = REGIONS.filter(([id]) => count.get(id));
+    const total = Math.max(regs.length, Math.min(90, maxLane * 2 + 1));
+    // 人数の多い地域ほど列を多く（どの地域も最低1列）
+    const wsum = regs.reduce((a, [id]) => a + Math.pow(count.get(id), 0.7), 0);
+    const quota = regs.map(([id]) => Math.max(1, Math.floor((total - regs.length) * Math.pow(count.get(id), 0.7) / wsum) + 1));
+    let from = 0;
+    return regs.map(([id, name], i) => {
+      const n = quota[i];
+      const mid = from + Math.floor((n - 1) / 2);
+      // 帯の真ん中の列から外へ順に使う
+      const lanes = [];
+      for (let d = 0; lanes.length < n; d++) {
+        for (const k of d === 0 ? [mid] : [mid + d, mid - d]) if (k >= from && k < from + n && lanes.length < n) lanes.push(k);
+      }
+      const b = { id, name, from, to: from + n, lanes };
+      from += n;
+      return b;
+    });
+  }
+  // 帯の名前（画面の端に固定して出す）
+  function drawRegionLabels() {
+    const box = $("#regions");
+    if (!box) return;
+    const bands = regionOn() ? state.bands : null;
+    if (!bands || !state.laneRange) { box.replaceChildren(); return; }
+    const W = state.laneRange[2];
+    const { x, y, k } = state.view;
+    const v = state.vertical;
+    box.className = v ? "regions v" : "regions h";
+    box.replaceChildren(...bands.map((b) => {
+      const mid = ((b.from + b.to - 1) / 2 - state.laneOff) * W * k + (v ? x : y);
+      const size = (b.to - b.from) * W * k;
+      const d = h("div", { class: "region-label" }, b.name);
+      d.style[v ? "left" : "top"] = `${mid.toFixed(0)}px`;
+      d.style.maxWidth = v ? `${Math.max(40, size - 4).toFixed(0)}px` : "";
+      if (!v) d.style.right = `${panelWidth() + 8}px`;
+      return d;
+    }));
   }
 
   // ---------------------------------------------------------------- 背景の年代
@@ -393,6 +481,14 @@
       el("rect", v ? { x: c0, y: p, width: c1 - c0, height: len } : { x: p, y: c0, width: len, height: c1 - c0 },
         g).setAttribute("class", i % 2 ? "band odd" : "band");
       el("line", v ? { x1: c0, y1: p, x2: c1, y2: p } : { x1: p, y1: c0, x2: p, y2: c1 }, g).setAttribute("class", "decade-line");
+    }
+    // 地域の帯の境目
+    if (regionOn() && state.bands) {
+      const t0 = -200, t1 = (maxY - minY) * ppy + 200;
+      for (const b of state.bands.slice(1)) {
+        const c = (b.from - state.laneOff - 0.5) * W;
+        el("line", v ? { x1: c, y1: t0, x2: c, y2: t1 } : { x1: t0, y1: c, x2: t1, y2: c }, g).setAttribute("class", "region-line");
+      }
     }
   }
 
@@ -588,6 +684,7 @@
     }
     drawRuler();
     updateDetail();
+    drawRegionLabels();
   }
   // ズームアウトすると有名な人だけ、ズームインすると細かい人まで（地図の地名と同じ考え方）。
   // カードは画面上でほぼ同じ大きさに保ち、入りきらない人は有名でない順に隠す
@@ -602,7 +699,8 @@
     const maxLane = Math.max(2, Math.ceil(cross / W / 2) + 1);
     // 地図の地名と同じ: 引くと主要な人だけ、寄るほど細かい人まで（スライダーの位置で人数が決まる）
     const t = Math.max(0, Math.min(1, Math.log(k / K_MIN) / Math.log(K_MAX / K_MIN)));
-    const maxShown = Math.round(14 + 400 * Math.pow(t, 2.2));
+    // 一番寄ったときは上限なし（画面の幅に入るだけ並ぶ）
+    const maxShown = Math.round(14 + 1600 * Math.pow(t, 2.4));
     const key = `${sc.toFixed(3)}|${maxLane}|${maxShown}`;
     if (key !== state.packKey) {
       state.packKey = key;
@@ -689,6 +787,8 @@
     s.addEventListener("pointerdown", (ev) => {
       const sel = window.getSelection && window.getSelection();
       if (sel && !sel.isCollapsed) sel.removeAllRanges(); // 前に選ばれた文字を外す
+      // 最初の指なら、前に離し損ねた指の記録を捨てる（残っていると1本指のスワイプがピンチ＝ズームになってしまう）
+      if (ev.isPrimary) drag.pointers.clear();
       drag.pointers.set(ev.pointerId, pt(ev));
       drag.moved = false;
       drag.start = pt(ev);
@@ -707,7 +807,7 @@
         drag.moved = true;
         s.classList.add("dragging");
         layer.removeAttribute("filter"); // 動かしている間はチョーク効果を止めて軽くする
-        try { s.setPointerCapture(ev.pointerId); } catch (_) { /* ignore */ }
+        for (const id of drag.pointers.keys()) { try { s.setPointerCapture(id); } catch (_) { /* ignore */ } }
       }
       if (drag.pointers.size === 2) {
         const [a, b] = [...drag.pointers.values()];
@@ -731,6 +831,7 @@
     };
     s.addEventListener("pointerup", end);
     s.addEventListener("pointercancel", end);
+    s.addEventListener("lostpointercapture", end);
     s.addEventListener("wheel", (ev) => {
       ev.preventDefault();
       const r = s.getBoundingClientRect();
@@ -752,6 +853,16 @@
       render(false);
       focusCenter(currentTree, true); // 時間の幅を変えてもズーム（見える人数）はそのまま
     });
+    const rm = $("#region-mode");
+    if (rm) {
+      rm.checked = localStorage.getItem("regionMode") !== "0";
+      rm.addEventListener("change", () => {
+        state.regionMode = rm.checked;
+        localStorage.setItem("regionMode", rm.checked ? "1" : "0");
+        render(false);
+        focusCenter(currentTree, true);
+      });
+    }
     window.addEventListener("resize", syncScale);
     setTimeout(syncScale, 0);
     const mid = () => { const r = s.getBoundingClientRect(); return [r.width / 2, r.height / 2]; };
@@ -807,7 +918,7 @@
         inRoom(n) ? "この人を黒板の真ん中にする" : `🚪 ${roomName(n.rooms[0])}の教室へ入る`));
     }
     // まだ黒板にない、この人とつながっている人の数（0人ならボタンを出さない）
-    const more = t && t.depth > 0 && !state.expanded.has(id) && inRoom(n)
+    const more = t && t.depth > 0 && !t.bg && !state.expanded.has(id) && inRoom(n)
       ? Math.min(14, state.adj.get(id).filter(({ to, e }) => state.types.has(e.type) && !currentTree.has(to) && yearOf(to)).length) : 0;
     if (more > 0) {
       actions.push(h("button", { class: "btn wide", onclick: () => { state.expanded.add(id); render(false); select(id); } },
@@ -831,6 +942,7 @@
         h("ul", {}, albums.map((a) => h("li", {},
           h("a", { class: "who", href: `https://music.youtube.com/search?q=${encodeURIComponent(n.name + " " + a.t)}`, target: "_blank", rel: "noopener" }, `『${a.t}』`),
           a.y ? ` ${a.y}年` : "")))) : null,
+      triviaBlock(n),
       relationsBlock(id),
       h("div", { class: "meta" },
         n.wiki ? h("a", { href: n.wiki, target: "_blank", rel: "noopener", style: "color:inherit" }, "Wikipedia") : null,
@@ -851,6 +963,39 @@
       target: "_blank", rel: "noopener", title: "写真: Wikimedia Commons（クリックで撮影者とライセンス）",
       style: `background-image:url(img/faces-${sheet}.jpg);background-size:${cols * size}px auto;` +
         `background-position:-${(i % cols) * size}px -${Math.floor(i / cols) * size}px` });
+  }
+
+  // ウンチク: Wikipedia の要約と、黒板のデータから分かること
+  function triviaBlock(n) {
+    const id = n.id;
+    const names = (ids, k = 3) => ids.map((x) => state.byId.get(x)).filter(Boolean)
+      .sort((a, b) => importance(b.id) - importance(a.id)).slice(0, k).map(dispName).join("、");
+    const adj = state.adj.get(id) || [];
+    const out = adj.filter((x) => x.e.type === "influence" && x.e.s === id).map((x) => x.to);
+    const inn = adj.filter((x) => x.e.type === "influence" && x.e.t === id).map((x) => x.to);
+    const mem = adj.filter((x) => x.e.type === "member").map((x) => x.to);
+    const facts = [];
+    // この教室での順位（重要度の順）
+    const room = inRoom(n) ? state.room : n.rooms[0];
+    const ranked = state.data.nodes.filter((m) => m.rooms.includes(room)).sort((a, b) => importance(b.id) - importance(a.id));
+    const rank = ranked.findIndex((m) => m.id === id) + 1;
+    if (rank && rank <= 50) facts.push(`${state.edition === "jp" ? "日本の" : ""}${roomName(room)}の教室で、重要度 ${rank} 位（${ranked.length}組中）。`);
+    if (out.length) facts.push(`影響を与えた相手は、分かっているだけで ${out.length} 組。たとえば ${names(out)}。`);
+    if (inn.length) facts.push(`ルーツ（影響を受けた相手）は ${names(inn)}${inn.length > 3 ? " など" : ""}。`);
+    if (mem.length) facts.push(n.human ? `${names(mem, 2)} のメンバーとしても活動。` : `メンバー・関係者に ${names(mem, 4)}。`);
+    const albums = (n.albums || []).filter((a) => a.t && a.y).sort((a, b) => a.y - b.y);
+    if (albums.length) facts.push(`代表作のうち一番古いのは『${albums[0].t}』（${albums[0].y}年）。`);
+    // 外部調査のメモ（どの記事に何が書いてあったか）
+    for (const { to, e } of adj) {
+      if (facts.length >= 7) break;
+      if (e.type === "member") continue;
+      for (const note of (e.notes || []).filter((x) => !/サンプル|手入力/.test(x))) facts.push(`${dispName(state.byId.get(to) || { name: to })}との関係: ${note}`);
+    }
+    const about = state.about && state.about[id];
+    if (!about && !facts.length) return null;
+    return h("div", { class: "rel trivia" }, h("h4", {}, "ウンチク"),
+      about ? h("p", { class: "about" }, about, n.wiki ? h("a", { class: "src", href: n.wiki, target: "_blank", rel: "noopener" }, " （Wikipedia）") : null) : null,
+      facts.length ? h("ul", {}, facts.slice(0, 7).map((f) => h("li", {}, f))) : null);
   }
 
   function relationsBlock(id) {
