@@ -591,6 +591,10 @@
         if (drag.moved || drag.pointers.size > 1) return; // 2本指（ピンチ）のときは出さない
         g._long = true;
         showArrows(g.dataset.id);
+        // 指を置いたまま動かすと、狙った先が光り、さらに動かすとそこへ飛ぶ（スクロールはしない）
+        drag.aim = g.dataset.id;
+        drag.aimFrom = drag.last;
+        drag.aimDone = false;
       }, 450);
     });
     const cancelPress = () => clearTimeout(drag.pressTimer);
@@ -813,6 +817,7 @@
       if (sel && !sel.isCollapsed) sel.removeAllRanges(); // 前に選ばれた文字を外す
       // 最初の指なら、前に離し損ねた指の記録を捨てる（残っていると1本指のスワイプがピンチ＝ズームになってしまう）
       if (ev.isPrimary) drag.pointers.clear();
+      if (!ev.isPrimary && drag.aim) { clearAim(); hideArrows(); } // 2本目の指が来たらピンチを優先
       drag.pointers.set(ev.pointerId, pt(ev));
       drag.moved = false;
       drag.start = pt(ev);
@@ -837,6 +842,7 @@
       const prev = drag.pointers.get(ev.pointerId);
       drag.pointers.set(ev.pointerId, p);
       drag.last = p;
+      if (drag.aim && drag.pointers.size === 1) { aimMove(p); return; }
       if (!drag.moved && Math.hypot(p.x - drag.start.x, p.y - drag.start.y) < 6) return;
       if (!drag.moved) {
         drag.moved = true;
@@ -861,6 +867,14 @@
       clearTimeout(drag.pressTimer);
       drag.pointers.delete(ev.pointerId);
       if (drag.pointers.size < 2) drag.dist = 0;
+      const aimed = drag.aim;
+      if (drag.pointers.size === 0 && drag.aim) {
+        // 指を離した: 狙いが決まっていればそこへ、まだならそのまま矢印を出しておく
+        const to = !drag.aimDone && drag.aimTo;
+        clearAim();
+        if (to) aimJump(aimed, to);
+        drag.nodeId = null;
+      }
       if (drag.pointers.size === 0 && drag.moved && drag.nodeId && !drag.pinched) {
         // 人の上から始めた素早い短いはじき（矢印が出ていれば、ゆっくりでも）→ その方向の人へ
         const dx = drag.last.x - drag.start.x, dy = drag.last.y - drag.start.y;
@@ -1056,7 +1070,8 @@
       b._to = to;
       const g = h("span", { class: `arrow-glyph ${e.type}`, style: `rotate: ${a}rad` }, "➜");
       g._a = a;
-      g._r = 50;
+      g._r = 54;
+      g._to = to;
       return [g, b];
     }));
     box.hidden = false;
@@ -1091,6 +1106,42 @@
       if (d < 0.75 && (!best || score < best.score)) best = { to: x.to, score };
     }
     return best && best.to;
+  }
+  // ---- 長押しのあと、指を動かして狙う
+  function aimMove(p) {
+    if (drag.aimDone) return;
+    const dx = p.x - drag.aimFrom.x, dy = p.y - drag.aimFrom.y;
+    const d = Math.hypot(dx, dy);
+    drag.moved = true; // 指を離してもクリックにしない
+    clearTimeout(drag.pressTimer);
+    const to = d > 12 ? flickTarget(drag.aim, Math.atan2(dy, dx)) : null;
+    if (to !== drag.aimTo) {
+      drag.aimTo = to;
+      for (const b of $("#arrows").children) b.classList.toggle("aim", !!to && b._to === to);
+      for (const path of $("#edges").children) {
+        const e = path._e;
+        path.classList.toggle("aim", !!(to && e && ((e.s === drag.aim && e.t === to) || (e.t === drag.aim && e.s === to))));
+      }
+      if (to && navigator.vibrate) { try { navigator.vibrate(6); } catch (_) { /* ignore */ } }
+    }
+    // 矢印の顔のあたりまで動かしたら、そのまま飛ぶ
+    if (to && d > 72) {
+      drag.aimDone = true;
+      aimJump(drag.aim, to);
+    }
+  }
+  function aimJump(from, to) {
+    drag.flickAt = performance.now();
+    const e = [...$("#edges").children].find((p) => p._e && ((p._e.s === from && p._e.t === to) || (p._e.t === from && p._e.s === to)));
+    if (e) { e.classList.remove("zap"); void e.getBBox(); e.classList.add("zap"); }
+    hideArrows();
+    const m = state.byId.get(to);
+    if (inRoom(m)) hop(to); else go(m.rooms[0], to);
+  }
+  function clearAim() {
+    drag.aim = null;
+    drag.aimTo = null;
+    for (const x of document.querySelectorAll("#arrows .aim, #edges .aim")) x.classList.remove("aim");
   }
   function hideArrows() { const b = $("#arrows"); if (b) b.hidden = true; }
 
