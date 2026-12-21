@@ -4,7 +4,8 @@
   入力: data/raw/wikidata.json（集めた人の QID）
   出力: data/raw/countries.json  { "<QID>": "US", ... }（前に取った分は取り直さない）
 
-どの国の人かは、出身国（P495）→ 結成地の国（P740→P17）→ 国籍（P27）の順で決める。
+どの国の人かは、出身国（P495）→ 結成地の国（P740→P17）→ 国籍（P27）→ 生まれた場所の今の国（P19→P17）の順で決める。
+国籍が神聖ローマ帝国のような今はない国だと ISO の2文字がないので、最後の生まれた場所で決まる（モーツァルトはオーストリア）。
 """
 from __future__ import annotations
 
@@ -12,7 +13,8 @@ import time
 
 from collect import RAW, chunks, load, log, qid, save, sparql
 
-PROPS = [("origin", "?a wdt:P495 ?c ."), ("formed", "?a wdt:P740 ?p . ?p wdt:P17 ?c ."), ("citizen", "?a wdt:P27 ?c .")]
+PROPS = [("origin", "?a wdt:P495 ?c ."), ("formed", "?a wdt:P740 ?p . ?p wdt:P17 ?c ."), ("citizen", "?a wdt:P27 ?c ."),
+         ("birthplace", "?a wdt:P19 ?p . ?p wdt:P17 ?c .")]
 
 
 def fetch(qids: list[str]) -> tuple[dict[str, str], set[str]]:
@@ -54,7 +56,8 @@ def fetch(qids: list[str]) -> tuple[dict[str, str], set[str]]:
 def main():
     arts = load("wikidata.json", {}).get("artists", {})
     have = load("countries.json", {})
-    todo = [q for q in arts if q not in have]
+    # 国が分からなかった人（空の印）も聞き直す。調べ方を足したときに拾えるように（毎回100人ほど）
+    todo = [q for q in arts if not have.get(q)]
     log(f"国: {len(todo)} 人を調べる（前回まで {len(have)} 人）")
     got, asked = fetch(todo)
     have.update(got)
