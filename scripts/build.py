@@ -73,7 +73,20 @@ GENRE_ROOM_FIX = {"new jack swing": "soul", "classical crossover": "pop", "chipm
                   "neo soul": "soul", "nu jazz": "electronic", "acid jazz": "soul", "jazz rap": "hiphop",
                   "dark wave": "rock", "ethereal wave": "rock", "neoclassical dark wave": "rock",
                   "singer-songwriter": None, "synth-pop": "electronic", "synthpop": "electronic", "electropop": "electronic",
-                  "techno-pop": "electronic", "テクノポップ": "electronic", "afro-cuban jazz": "jazz"}
+                  "techno-pop": "electronic", "テクノポップ": "electronic", "afro-cuban jazz": "jazz",
+                  # 教室の言葉を含まないので、無いと「つながった相手の教室」か「ロック」に回されてしまうジャンル
+                  # （パレストリーナやピアフがロックに入っていた）。部分一致だと "symphonic metal" まで拾うので完全一致で書く
+                  "church music": "classical", "renaissance music": "classical", "medieval music": "classical",
+                  "mass": "classical", "motet": "classical", "oratorio": "classical", "symphony": "classical",
+                  "chamber music": "classical", "concerto": "classical", "operetta": "classical", "ballet": "classical",
+                  "art music": "classical", "romantic music": "classical", "impressionism": "classical",
+                  "impressionism in music": "classical", "orchestra": "classical", "minimalist music": "classical",
+                  "chanson": "pop", "chanson réaliste": "pop", "schlager music": "pop",
+                  "fado": "folk", "morna": "folk", "modinha": "folk",
+                  "blackgaze": "rock", "deathcore": "rock", "surf music": "rock", "chiptune": "electronic"}
+
+# Wikidata の英語名が荒らされている・短すぎる人だけ直す（QID → 名前）
+NAME_FIX = {"Q29564107": "Billie Eilish", "Q4235": "Miley Cyrus"}
 
 
 def genre_rooms(g: str) -> dict[str, float]:
@@ -220,7 +233,10 @@ def add_wikidata(g: Graph):
             skipped += 1
             continue
         if not d.get("en") and d.get("enwiki"):
-            d["en"] = urllib.parse.unquote(d["enwiki"].rsplit("/", 1)[-1]).replace("_", " ")
+            # 記事名の「Muse (band)」「Pitbull (rapper)」の括弧は名前ではないので外す
+            d["en"] = re.sub(r"\s*\([^)]*\)$", "",
+                             urllib.parse.unquote(d["enwiki"].rsplit("/", 1)[-1]).replace("_", " "))
+        d["en"] = NAME_FIX.get(q, d.get("en"))
         nid = d.get("mb") or q
         wiki = d.get("jawiki") or d.get("enwiki")
         # 年表に置く年: 活動開始年 → 結成年 → 生年+20（デビューの目安）

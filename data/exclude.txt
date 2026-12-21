@@ -2,3 +2,25 @@
 Johnny Depp
 Milla Jovovich
 Marjorie Estiano
+# 俳優・芸人・スポーツ選手など。歌った作品はあっても、知名度だけで教室の上位に出てしまうので外す
+Ellen DeGeneres
+Steven Seagal
+John Cena
+Shaquille O'Neal
+Theodor W. Adorno
+Ricky Gervais
+David Duchovny
+Robert Downey Jr.
+Jerry Lewis
+George Burns
+Hayden Panettiere
+Paris Hilton
+Mark Wahlberg
+Ryan Gosling
+Jada Pinkett Smith
+Scarlett Johansson
+Priyanka Chopra
+Eddie Griffin
+Kizuna AI
+Jeff Bridges
+Richard Harris
