@@ -244,7 +244,7 @@
     const tree = new Map();
     tree.set(state.center, { id: state.center, depth: 0, parent: null, edge: null, children: [] });
     const queue = [state.center];
-    while (queue.length) {
+    const grow = () => { while (queue.length) {
       const id = queue.shift();
       const node = tree.get(id);
       const n = state.byId.get(id);
@@ -278,6 +278,14 @@
         queue.push(to);
         fwd--;
       }
+    } };
+    grow();
+    // 渡り歩いてきた人（枝の外にいた人も）からも枝を伸ばす
+    for (const id of state.expanded) {
+      if (tree.has(id) || !state.byId.has(id) || !yearOf(id)) continue;
+      tree.set(id, { id, depth: 1, parent: null, edge: null, children: [] });
+      queue.push(id);
+      grow();
     }
     // つながりの枝に入らなかった同じ教室の人も、うしろに控えさせる。
     // ズームインしたときに、その時代の人がたくさん並ぶように（線はなくても年の位置に出る）
@@ -575,12 +583,28 @@
   function drawNode(parent, t) {
     const g = el("g", { class: "node", tabindex: 0, role: "button" }, parent);
     g.dataset.id = t.id;
-    g.addEventListener("click", (ev) => {
-      if (drag.moved) return;
-      ev.stopPropagation();
-      select(t.id);
+    // タップ: その人へ渡ってメニュー。長押し（右クリック）: どの線をたどるか矢印を出す
+    let pressTimer = null;
+    g.addEventListener("pointerdown", (ev) => {
+      clearTimeout(pressTimer);
+      g._long = false;
+      pressTimer = setTimeout(() => {
+        if (drag.moved || drag.pointers.size > 1) return; // 2本指（ピンチ）のときは出さない
+        g._long = true;
+        showArrows(g.dataset.id);
+      }, 450);
     });
-    g.addEventListener("keydown", (ev) => { if (ev.key === "Enter") select(t.id); });
+    const cancelPress = () => clearTimeout(pressTimer);
+    g.addEventListener("pointerup", cancelPress);
+    g.addEventListener("pointercancel", cancelPress);
+    g.addEventListener("pointermove", () => { if (drag.moved) cancelPress(); });
+    g.addEventListener("contextmenu", (ev) => { ev.preventDefault(); g._long = true; showArrows(g.dataset.id); });
+    g.addEventListener("click", (ev) => {
+      ev.stopPropagation();
+      if (drag.moved || g._long) { g._long = false; return; }
+      hop(t.id);
+    });
+    g.addEventListener("keydown", (ev) => { if (ev.key === "Enter") hop(t.id); });
     return g;
   }
 
@@ -685,6 +709,7 @@
     drawRuler();
     updateDetail();
     drawRegionLabels();
+    placeOverlays();
   }
   // ズームアウトすると有名な人だけ、ズームインすると細かい人まで（地図の地名と同じ考え方）。
   // カードは画面上でほぼ同じ大きさに保ち、入りきらない人は有名でない順に隠す
@@ -829,6 +854,12 @@
         setTimeout(() => (drag.moved = false), 0);
       }
     };
+    s.addEventListener("click", (ev) => {
+      if (drag.moved || ev.target.closest(".node")) return;
+      const r = s.getBoundingClientRect();
+      if (!$("#arrows").hidden) { hideArrows(); return; }
+      if (!tapEdge(ev.clientX - r.left, ev.clientY - r.top)) hideMenu();
+    });
     s.addEventListener("pointerup", end);
     s.addEventListener("pointercancel", end);
     // スマホでは指を置いたカードが先に指をつかんでいて、黒板がつかみ直すとそのカードから
@@ -879,6 +910,238 @@
   // ---------------------------------------------------------------- 詳細パネル
   const ytMusic = (n) => `https://music.youtube.com/search?q=${encodeURIComponent(n.name)}`;
   const youtube = (n) => `https://www.youtube.com/results?search_query=${encodeURIComponent(n.name)}`;
+
+  // ---------------------------------------------------------------- 渡り歩く
+  // 人や線をタップすると、その人へカメラがすっと動き、その人のつながりが黒板に描き足される
+  let glideAnim = null;
+  function glideTo(id, dur = 420) {
+    const t = currentTree && currentTree.get(id);
+    if (!t) return;
+    const r = svg().getBoundingClientRect();
+    const { k } = state.view;
+    const width = r.width - panelWidth();
+    const peek = isMobile() && !$("#panel").hidden ? Math.min(230, r.height * 0.35) : 0;
+    const tx = state.vertical ? width / 2 - t.x * k : width * 0.42 - t.x * k;
+    const ty = state.vertical ? (r.height - peek) * 0.42 - t.y * k : r.height / 2 - t.y * k;
+    const from = { ...state.view };
+    const t0 = performance.now();
+    cancelAnimationFrame(glideAnim);
+    const step = (now) => {
+      const p = Math.min(1, (now - t0) / dur);
+      const e = 1 - Math.pow(1 - p, 3);
+      state.view = { k, x: from.x + (tx - from.x) * e, y: from.y + (ty - from.y) * e };
+      applyView();
+      if (p < 1) glideAnim = requestAnimationFrame(step);
+    };
+    glideAnim = requestAnimationFrame(step);
+  }
+
+  function hop(id) {
+    const n = state.byId.get(id);
+    if (!n) return;
+    // よその教室の人は、その教室へ（その人が真ん中の黒板になる）
+    hideArrows();
+    if (!inRoom(n)) { markSelected(id); showMenu(id); return; }
+    const t = currentTree && currentTree.get(id);
+    if (!t || t.bg || (id !== state.center && !state.expanded.has(id))) {
+      state.expanded.delete(id);
+      state.expanded.add(id);
+      // 描き足すのは最近の8人まで（黒板があふれないように）
+      while (state.expanded.size > 8) state.expanded.delete(state.expanded.values().next().value);
+      render(false);
+    }
+    // 紹介のパネルを開いているときだけ中身を切り替える（いきなり紹介は出さない）
+    if (!$("#panel").hidden) select(id); else markSelected(id);
+    showMenu(id);
+    glideTo(id);
+    trailPush(id);
+    if (navigator.vibrate) { try { navigator.vibrate(12); } catch (_) { /* ignore */ } }
+    const g = [...$("#nodes").children].find((x) => x.dataset.id === id);
+    if (g) { g.classList.remove("hop"); void g.getBBox(); g.classList.add("hop"); }
+  }
+
+  // ---- タップしたら出るメニュー（その人の下に小さく）
+  function nodeScreen(id) {
+    const p = state.pos.get(id) || (currentTree && currentTree.get(id));
+    if (!p) return null;
+    const { x, y, k } = state.view;
+    return { x: p.x * k + x, y: p.y * k + y };
+  }
+  function showMenu(id) {
+    const box = $("#node-menu");
+    if (!box) return;
+    const n = state.byId.get(id);
+    box.dataset.id = id;
+    const items = [
+      h("a", { class: "nm-btn play", href: ytMusic(n), target: "_blank", rel: "noopener" }, "▶ 聴く"),
+      h("button", { class: "nm-btn", onclick: () => { select(id); hideMenu(); } }, "📖 紹介"),
+      h("button", { class: "nm-btn", onclick: () => showArrows(id) }, "↗ 線をたどる"),
+    ];
+    if (!inRoom(n)) items.push(h("button", { class: "nm-btn door", onclick: () => go(n.rooms[0], id) }, `🚪 ${roomName(n.rooms[0])}へ`));
+    else if (id !== state.center) items.push(h("button", { class: "nm-btn", onclick: () => go(state.room, id) }, "⭐ 真ん中に"));
+    box.replaceChildren(h("div", { class: "nm-name" }, dispName(n)), h("div", { class: "nm-row" }, items));
+    box.hidden = false;
+    placeOverlays();
+  }
+  function hideMenu() { const b = $("#node-menu"); if (b) b.hidden = true; }
+
+  // ---- 長押しで出る矢印: つながっている人の方向に矢印と顔。タップでその線をたどる
+  function showArrows(id) {
+    const box = $("#arrows");
+    if (!box) return;
+    hideMenu();
+    if (state.selected !== id) markSelected(id);
+    const seen = new Set();
+    const list = (state.adj.get(id) || []).filter(({ to, e }) => state.types.has(e.type) && state.byId.has(to) && !seen.has(to) && seen.add(to))
+      .sort((a, b) => importance(b.to) - importance(a.to)).slice(0, 8);
+    const c = nodeScreen(id);
+    if (!c || !list.length) return;
+    // 黒板に出ている人はその方向、出ていない人は空いている向きに
+    const used = [];
+    const angles = list.map(({ to }) => {
+      const q = currentTree && currentTree.has(to) && !currentTree.get(to).hidden ? nodeScreen(to) : null;
+      return q ? Math.atan2(q.y - c.y, q.x - c.x) : null;
+    });
+    const free = (a) => used.every((u) => Math.abs(Math.atan2(Math.sin(a - u), Math.cos(a - u))) > 0.55);
+    const final = angles.map((a) => {
+      let x = a;
+      if (x == null || !free(x)) {
+        for (let i = 0; i < 24; i++) {
+          const cand = (x ?? -Math.PI / 2) + (i % 2 ? 1 : -1) * Math.ceil(i / 2) * (Math.PI / 12);
+          if (free(cand)) { x = cand; break; }
+        }
+      }
+      used.push(x);
+      return x;
+    });
+    box.dataset.id = id;
+    box.replaceChildren(...list.flatMap(({ to, e }, i) => {
+      const m = state.byId.get(to);
+      const a = final[i];
+      const b = h("button", { class: `arrow-btn ${e.type}` + (inRoom(m) ? "" : " door"),
+        onclick: (ev) => { ev.stopPropagation(); hideArrows(); inRoom(m) ? hop(to) : go(m.rooms[0], to); } },
+        miniFace(m, 40), h("span", { class: "an" }, clip(dispName(m), 8)));
+      b._a = a;
+      const g = h("span", { class: `arrow-glyph ${e.type}`, style: `rotate: ${a}rad` }, "➜");
+      g._a = a;
+      g._r = 50;
+      return [g, b];
+    }));
+    box.hidden = false;
+    placeOverlays();
+    if (navigator.vibrate) { try { navigator.vibrate(20); } catch (_) { /* ignore */ } }
+  }
+  function hideArrows() { const b = $("#arrows"); if (b) b.hidden = true; }
+
+  // メニューと矢印を、その人の画面上の位置に合わせる（動かしている間も）
+  function placeOverlays() {
+    const menu = $("#node-menu");
+    if (menu && !menu.hidden) {
+      const c = nodeScreen(menu.dataset.id);
+      if (c) {
+        const r = svg().getBoundingClientRect();
+        const w = menu.offsetWidth || 260;
+        menu.style.left = `${Math.max(6, Math.min(r.width - w - 6, c.x - w / 2))}px`;
+        menu.style.top = `${Math.min(r.height - 90, c.y + 58)}px`;
+      }
+    }
+    const ar = $("#arrows");
+    if (ar && !ar.hidden) {
+      const c = nodeScreen(ar.dataset.id);
+      if (c) for (const b of ar.children) {
+        const R = b._r || 112;
+        b.style.left = `${c.x + Math.cos(b._a) * R}px`;
+        b.style.top = `${c.y + Math.sin(b._a) * R}px`;
+      }
+    }
+  }
+
+  // 線のタップ: 指の近くの線を探し、選んでいる人の反対側（なければ近い方の端）の人へ
+  function edgeAt(sx, sy) {
+    const { x, y, k } = state.view;
+    let best = null;
+    for (const path of $("#edges").children) {
+      const e = path._e;
+      if (!e || path.classList.contains("hidden") || !path.getAttribute("d")) continue;
+      const touches = e.s === state.selected || e.t === state.selected;
+      const len = path.getTotalLength();
+      for (let i = 0; i <= 16; i++) {
+        const p = path.getPointAtLength((len * i) / 16);
+        const d = Math.hypot(p.x * k + x - sx, p.y * k + y - sy) * (touches ? 0.6 : 1);
+        if (d < 26 && (!best || d < best.d)) best = { d, e, i };
+      }
+    }
+    return best;
+  }
+  function tapEdge(sx, sy) {
+    const hit = edgeAt(sx, sy);
+    if (!hit) return false;
+    const { e, i } = hit;
+    let to = e.s === state.selected ? e.t : e.t === state.selected ? e.s : (i < 8 ? e.s : e.t);
+    const path = [...$("#edges").children].find((p) => p._e === e);
+    if (path) { path.classList.remove("zap"); void path.getBBox(); path.classList.add("zap"); }
+    hop(to);
+    return true;
+  }
+
+  // 足あと（渡り歩いた人）。タップで戻れる
+  function trailPush(id) {
+    state.trail = (state.trail || []).filter((x) => x !== id);
+    state.trail.push(id);
+    if (state.trail.length > 12) state.trail.shift();
+    drawTrail();
+  }
+  function drawTrail() {
+    const box = $("#trail");
+    if (!box) return;
+    const ids = (state.trail || []).filter((x) => state.byId.has(x));
+    box.hidden = ids.length < 2;
+    box.replaceChildren(h("span", { class: "trail-n" }, `足あと ${ids.length}人`),
+      ...ids.slice(-7).map((x) => {
+        const m = state.byId.get(x);
+        const b = h("button", { class: "trail-chip" + (x === state.selected ? " now" : ""), title: dispName(m),
+          onclick: () => (inRoom(m) ? hop(x) : go(m.rooms[0], x)) });
+        b.append(miniFace(m, 30));
+        return b;
+      }));
+    box.scrollLeft = box.scrollWidth;
+  }
+  // 写真の小さな丸（なければ頭文字）
+  function miniFace(n, size) {
+    const f = state.faces && state.faces.faces[n.id];
+    const d = h("span", { class: "mini-face" });
+    d.style.width = d.style.height = `${size}px`;
+    if (f) {
+      const { tile, cols } = state.faces;
+      const [sheet, i] = f;
+      const sc = size / tile;
+      d.style.backgroundImage = `url(img/faces-${sheet}.jpg)`;
+      d.style.backgroundSize = `${cols * size}px auto`;
+      d.style.backgroundPosition = `${-(i % cols) * tile * sc}px ${-Math.floor(i / cols) * tile * sc}px`;
+    } else {
+      d.textContent = dispName(n).slice(0, 1);
+    }
+    return d;
+  }
+  // 「次はだれへ？」: つながっている人を写真で並べる。タップでその人へ渡る
+  function nextBlock(id) {
+    const items = (state.adj.get(id) || []).filter(({ to, e }) => state.types.has(e.type) && state.byId.has(to));
+    const seen = new Set();
+    const list = items.filter(({ to }) => !seen.has(to) && seen.add(to))
+      .sort((a, b) => importance(b.to) - importance(a.to)).slice(0, 24);
+    if (!list.length) return null;
+    const kind = { influence: "影響", similar: "似てる", member: "メンバー", other: "共演" };
+    return h("div", { class: "next" }, h("h4", {}, "次はだれへ？（タップで渡る）"),
+      h("div", { class: "next-row" }, list.map(({ to, e }) => {
+        const m = state.byId.get(to);
+        const dir = e.type === "influence" ? (e.s === id ? "→影響" : "←ルーツ") : kind[e.type];
+        const b = h("button", { class: "next-chip" + (inRoom(m) ? "" : " door"),
+          onclick: () => (inRoom(m) ? hop(to) : go(m.rooms[0], to)) },
+          miniFace(m, 48), h("span", { class: "nm" }, clip(dispName(m), 9)),
+          h("span", { class: "k" }, inRoom(m) ? dir : `🚪${roomName(m.rooms[0])}`));
+        return b;
+      })));
+  }
 
   function markSelected(id) {
     state.selected = id;
@@ -931,7 +1194,12 @@
       actions.push(h("button", { class: "btn wide door-btn", onclick: () => go(r, id) }, `🚪 ${roomName(r)}の教室にもいます`));
     }
     const albums = (n.albums || []).filter((a) => a.t);
+    // スマホの小さい表示用: 写真・名前・聴くボタンを1行に
+    const peekHead = h("div", { class: "peek-head" }, miniFace(n, 52),
+      h("div", { class: "pk-name" }, dispName(n), h("small", {}, year)),
+      h("a", { class: "btn primary pk-play", href: ytMusic(n), target: "_blank", rel: "noopener" }, "▶ 聴く"));
     body.replaceChildren(...[
+      peekHead,
       panelFace(n),
       h("h3", {}, dispName(n)),
       n.ja && n.ja !== n.name ? h("p", { class: "ja" }, dispName(n) === n.ja ? n.name : n.ja) : null,
@@ -940,18 +1208,23 @@
         h("a", { class: "btn primary", href: ytMusic(n), target: "_blank", rel: "noopener" }, "▶ YouTube Music"),
         h("a", { class: "btn", href: youtube(n), target: "_blank", rel: "noopener" }, "YouTube で探す"),
         ...actions),
+      triviaBlock(n),
+      nextBlock(id),
       albums.length ? h("div", { class: "rel" }, h("h4", {}, "代表アルバム"),
         h("ul", {}, albums.map((a) => h("li", {},
           h("a", { class: "who", href: `https://music.youtube.com/search?q=${encodeURIComponent(n.name + " " + a.t)}`, target: "_blank", rel: "noopener" }, `『${a.t}』`),
           a.y ? ` ${a.y}年` : "")))) : null,
-      triviaBlock(n),
       relationsBlock(id),
       h("div", { class: "meta" },
         n.wiki ? h("a", { href: n.wiki, target: "_blank", rel: "noopener", style: "color:inherit" }, "Wikipedia") : null,
         n.wiki && n.mbid ? "　" : null,
         n.mbid ? h("a", { href: `https://musicbrainz.org/artist/${n.mbid}`, target: "_blank", rel: "noopener", style: "color:inherit" }, "MusicBrainz") : null),
     ].filter(Boolean));
-    $("#panel").hidden = false;
+    const panel = $("#panel");
+    // スマホは下に小さく出す（黒板が見えたまま次々渡れるように）。「詳しく」で広げる
+    if (panel.hidden || !panel.classList.contains("full")) panel.classList.add("peek");
+    panel.hidden = false;
+    panel.scrollTop = 0;
   }
 
   function panelFace(n) {
@@ -1065,7 +1338,14 @@
       edBtn.textContent = state.edition === "jp" ? "🌍 世界の学校へ" : "🗾 日本の学校へ";
     }
     $("#school-list").onclick = () => { state.listMode = true; showList(); };
-    $("#panel-close").onclick = () => ($("#panel").hidden = true);
+    $("#panel-close").onclick = () => { $("#panel").hidden = true; $("#panel").classList.remove("full"); };
+    const more = $("#panel-more");
+    if (more) more.onclick = () => {
+      const p = $("#panel");
+      const full = p.classList.toggle("full");
+      p.classList.toggle("peek", !full);
+      more.textContent = full ? "▼ 小さく" : "▲ 詳しく";
+    };
     $("#search").addEventListener("submit", (ev) => {
       ev.preventDefault();
       const n = findByText($("#search-input").value);
