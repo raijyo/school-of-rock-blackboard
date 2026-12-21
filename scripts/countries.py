@@ -12,35 +12,41 @@ import time
 
 from collect import RAW, chunks, load, log, qid, save, sparql
 
-PROPS = [("origin", "wdt:P495"), ("formed", "wdt:P740/wdt:P17"), ("citizen", "wdt:P27")]
+PROPS = [("origin", "?a wdt:P495 ?c ."), ("formed", "?a wdt:P740 ?p . ?p wdt:P17 ?c ."), ("citizen", "?a wdt:P27 ?c .")]
 
 
 def fetch(qids: list[str]) -> tuple[dict[str, str], set[str]]:
+    """軽い問い合わせに分ける（国の ISO コードまで一度に結ぶと Wikidata が時間切れになる）"""
     found: dict[str, dict[str, str]] = {}
     asked: set[str] = set()
-    for part in chunks(qids, 150):
+    for part in chunks(qids, 200):
         vals = " ".join(f"wd:{q}" for q in part)
-        unions = " UNION ".join(
-            f"{{ ?a {path} ?c . BIND(\"{name}\" AS ?how) }}" for name, path in PROPS)
-        q = f"""
-SELECT ?a ?how ?iso WHERE {{
-  VALUES ?a {{ {vals} }}
-  {unions}
-  ?c wdt:P297 ?iso .
-}}
-"""
-        try:
-            for r in sparql(q):
-                found.setdefault(qid(r["a"]["value"]), {}).setdefault(r["how"]["value"], r["iso"]["value"])
+        ok = True
+        for name, pattern in PROPS:
+            try:
+                for r in sparql(f"SELECT ?a ?c WHERE {{ VALUES ?a {{ {vals} }} {pattern} }}"):
+                    found.setdefault(qid(r["a"]["value"]), {}).setdefault(name, qid(r["c"]["value"]))
+            except Exception as e:  # noqa: BLE001
+                log(f"  countries skip ({name}): {e}")
+                ok = False
+            time.sleep(0.5)
+        if ok:
             asked |= set(part)
+    # 国の QID → ISO の2文字
+    cs = sorted({c for ways in found.values() for c in ways.values()})
+    iso: dict[str, str] = {}
+    for part in chunks(cs, 300):
+        vals = " ".join(f"wd:{c}" for c in part)
+        try:
+            for r in sparql(f"SELECT ?c ?iso WHERE {{ VALUES ?c {{ {vals} }} ?c wdt:P297 ?iso . }}"):
+                iso[qid(r["c"]["value"])] = r["iso"]["value"].upper()
         except Exception as e:  # noqa: BLE001
-            log(f"  countries skip: {e}")
-        time.sleep(1)
+            log(f"  iso skip: {e}")
     out = {}
     for q, ways in found.items():
         for name, _ in PROPS:
-            if name in ways:
-                out[q] = ways[name].upper()
+            if iso.get(ways.get(name, "")):
+                out[q] = iso[ways[name]]
                 break
     return out, asked
 
