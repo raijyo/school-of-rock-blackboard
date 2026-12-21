@@ -584,17 +584,16 @@
     const g = el("g", { class: "node", tabindex: 0, role: "button" }, parent);
     g.dataset.id = t.id;
     // タップ: その人へ渡ってメニュー。長押し（右クリック）: どの線をたどるか矢印を出す
-    let pressTimer = null;
     g.addEventListener("pointerdown", (ev) => {
-      clearTimeout(pressTimer);
+      clearTimeout(drag.pressTimer);
       g._long = false;
-      pressTimer = setTimeout(() => {
+      drag.pressTimer = setTimeout(() => {
         if (drag.moved || drag.pointers.size > 1) return; // 2本指（ピンチ）のときは出さない
         g._long = true;
         showArrows(g.dataset.id);
       }, 450);
     });
-    const cancelPress = () => clearTimeout(pressTimer);
+    const cancelPress = () => clearTimeout(drag.pressTimer);
     g.addEventListener("pointerup", cancelPress);
     g.addEventListener("pointercancel", cancelPress);
     g.addEventListener("pointermove", () => { if (drag.moved) cancelPress(); });
@@ -817,6 +816,16 @@
       drag.pointers.set(ev.pointerId, pt(ev));
       drag.moved = false;
       drag.start = pt(ev);
+      drag.last = drag.start;
+      drag.t0 = performance.now();
+      const ng = ev.target.closest && ev.target.closest("#nodes > g");
+      drag.nodeId = ng ? ng.dataset.id : null;
+      // はじきで渡るのは写真の丸から始めたときだけ（名前の上から始めたスクロールは、ふつうにスクロール）
+      if (drag.nodeId) {
+        const c = nodeScreen(drag.nodeId);
+        if (!c || Math.hypot(c.x - drag.start.x, c.y - drag.start.y) > 42) drag.nodeId = null;
+      }
+      drag.view0 = { ...state.view };
       if (drag.pointers.size === 2) {
         const [a, b] = [...drag.pointers.values()];
         drag.dist = Math.hypot(a.x - b.x, a.y - b.y);
@@ -827,14 +836,17 @@
       const p = pt(ev);
       const prev = drag.pointers.get(ev.pointerId);
       drag.pointers.set(ev.pointerId, p);
+      drag.last = p;
       if (!drag.moved && Math.hypot(p.x - drag.start.x, p.y - drag.start.y) < 6) return;
       if (!drag.moved) {
         drag.moved = true;
+        clearTimeout(drag.pressTimer); // 動かしはじめたら長押しではない
         s.classList.add("dragging");
         layer.removeAttribute("filter"); // 動かしている間はチョーク効果を止めて軽くする
         for (const id of drag.pointers.keys()) { try { s.setPointerCapture(id); } catch (_) { /* ignore */ } }
       }
       if (drag.pointers.size === 2) {
+        drag.pinched = true;
         const [a, b] = [...drag.pointers.values()];
         const d = Math.hypot(a.x - b.x, a.y - b.y);
         if (drag.dist) zoomAt(d / drag.dist, (a.x + b.x) / 2, (a.y + b.y) / 2);
@@ -846,8 +858,29 @@
       }
     });
     const end = (ev) => {
+      clearTimeout(drag.pressTimer);
       drag.pointers.delete(ev.pointerId);
       if (drag.pointers.size < 2) drag.dist = 0;
+      if (drag.pointers.size === 0 && drag.moved && drag.nodeId && !drag.pinched) {
+        // 人の上から始めた素早い短いはじき（矢印が出ていれば、ゆっくりでも）→ その方向の人へ
+        const dx = drag.last.x - drag.start.x, dy = drag.last.y - drag.start.y;
+        const dist = Math.hypot(dx, dy), dt = performance.now() - drag.t0;
+        const arrowsOn = !$("#arrows").hidden;
+        if (dist > 28 && ((dt < 380 && dist < 320) || arrowsOn)) {
+          const to = flickTarget(drag.nodeId, Math.atan2(dy, dx));
+          if (to) {
+            drag.flickAt = performance.now(); // 指を離したあとに来るクリックでメニューを閉じないように
+            state.view = drag.view0; // はじいた分の移動は取り消して、渡る先へすっと動かす
+            applyView();
+            const e = [...$("#edges").children].find((p) => p._e && ((p._e.s === drag.nodeId && p._e.t === to) || (p._e.t === drag.nodeId && p._e.s === to)));
+            if (e) { e.classList.remove("zap"); void e.getBBox(); e.classList.add("zap"); }
+            const m = state.byId.get(to);
+            hideArrows();
+            if (inRoom(m)) hop(to); else go(m.rooms[0], to);
+          }
+        }
+      }
+      if (drag.pointers.size === 0) drag.pinched = false;
       if (drag.pointers.size === 0) {
         s.classList.remove("dragging");
         layer.setAttribute("filter", "url(#chalk)");
@@ -855,7 +888,7 @@
       }
     };
     s.addEventListener("click", (ev) => {
-      if (drag.moved || ev.target.closest(".node")) return;
+      if (drag.moved || ev.target.closest(".node") || performance.now() - (drag.flickAt || 0) < 500) return;
       const r = s.getBoundingClientRect();
       if (!$("#arrows").hidden) { hideArrows(); return; }
       if (!tapEdge(ev.clientX - r.left, ev.clientY - r.top)) hideMenu();
@@ -991,9 +1024,7 @@
     if (!box) return;
     hideMenu();
     if (state.selected !== id) markSelected(id);
-    const seen = new Set();
-    const list = (state.adj.get(id) || []).filter(({ to, e }) => state.types.has(e.type) && state.byId.has(to) && !seen.has(to) && seen.add(to))
-      .sort((a, b) => importance(b.to) - importance(a.to)).slice(0, 8);
+    const list = arrowList(id);
     const c = nodeScreen(id);
     if (!c || !list.length) return;
     // 黒板に出ている人はその方向、出ていない人は空いている向きに
@@ -1022,6 +1053,7 @@
         onclick: (ev) => { ev.stopPropagation(); hideArrows(); inRoom(m) ? hop(to) : go(m.rooms[0], to); } },
         miniFace(m, 40), h("span", { class: "an" }, clip(dispName(m), 8)));
       b._a = a;
+      b._to = to;
       const g = h("span", { class: `arrow-glyph ${e.type}`, style: `rotate: ${a}rad` }, "➜");
       g._a = a;
       g._r = 50;
@@ -1030,6 +1062,35 @@
     box.hidden = false;
     placeOverlays();
     if (navigator.vibrate) { try { navigator.vibrate(20); } catch (_) { /* ignore */ } }
+  }
+  function arrowList(id) {
+    const seen = new Set();
+    return (state.adj.get(id) || []).filter(({ to, e }) => state.types.has(e.type) && state.byId.has(to) && !seen.has(to) && seen.add(to))
+      .sort((a, b) => importance(b.to) - importance(a.to)).slice(0, 8);
+  }
+  // フリック: 人を押さえたまま、つながっている人の方向へはじくと、その人へ渡る
+  function flickTarget(id, ang) {
+    const cands = [];
+    const ar = $("#arrows");
+    if (ar && !ar.hidden && ar.dataset.id === id) {
+      for (const b of ar.querySelectorAll(".arrow-btn")) cands.push({ to: b._to, a: b._a });
+    } else {
+      const c = nodeScreen(id);
+      for (const { to, e } of (state.adj.get(id) || [])) {
+        const t = currentTree && currentTree.get(to);
+        if (!t || t.hidden || !state.types.has(e.type)) continue;
+        const q = nodeScreen(to);
+        if (c && q && Math.hypot(q.x - c.x, q.y - c.y) > 20) cands.push({ to, a: Math.atan2(q.y - c.y, q.x - c.x), imp: importance(to) });
+      }
+    }
+    let best = null;
+    for (const x of cands) {
+      const d = Math.abs(Math.atan2(Math.sin(x.a - ang), Math.cos(x.a - ang)));
+      // 向きが近いほど、同じくらいなら有名な人を
+      const score = d - Math.min(0.15, Math.log10(1 + (x.imp || 0)) * 0.02);
+      if (d < 0.75 && (!best || score < best.score)) best = { to: x.to, score };
+    }
+    return best && best.to;
   }
   function hideArrows() { const b = $("#arrows"); if (b) b.hidden = true; }
 
