@@ -798,6 +798,22 @@
     state.view = { k, x: width / 2 - ((minX + maxX) / 2) * k, y: r.height / 2 - ((minY + maxY) / 2) * k };
     applyView();
   }
+  // 時間の向き（スマホは縦、PCは横）に years 年ぶんが入る倍率にし、選んでいる人（いなければ真ん中の人）へ寄る
+  function zoomToYears(years) {
+    if (!currentTree) return;
+    const r = svg().getBoundingClientRect();
+    const ppy = state.ppy[state.vertical ? "v" : "h"];
+    const len = state.vertical ? r.height : r.width - panelWidth();
+    const k = Math.max(K_MIN, Math.min(K_MAX, len / (years * ppy)));
+    const id = state.selected && currentTree.has(state.selected) ? state.selected : state.center;
+    const t = currentTree.get(id);
+    const width = r.width - panelWidth();
+    state.view = state.vertical
+      ? { k, x: width / 2 - t.x * k, y: r.height * 0.42 - t.y * k }
+      : { k, x: width * 0.42 - t.x * k, y: r.height / 2 - t.y * k };
+    applyView();
+    glideTo(id, 200); // 倍率が変わると並びが詰め直されるので、その人の位置に合わせ直す
+  }
   function zoomAt(factor, cx, cy) {
     const v = state.view;
     const k = Math.max(K_MIN, Math.min(K_MAX, v.k * factor));
@@ -908,7 +924,7 @@
     s.addEventListener("click", (ev) => {
       if (drag.moved || ev.target.closest(".node") || performance.now() - (drag.flickAt || 0) < 500) return;
       const r = s.getBoundingClientRect();
-      if (!$("#arrows").hidden) { hideArrows(); return; }
+      if (!$("#arrows").hidden) { hideArrows(); hideMenu(); return; }
       if (!tapEdge(ev.clientX - r.left, ev.clientY - r.top)) hideMenu();
     });
     s.addEventListener("pointerup", end);
@@ -955,6 +971,9 @@
     // 縦のスライダーでもズーム（マウスだけで操作できるように）
     $("#zoom-slider").addEventListener("input", (ev) => zoomAt(sliderToK(+ev.target.value) / state.view.k, ...mid()));
     $("#zoom-fit").onclick = () => currentTree && fitView(currentTree);
+    // 決まった倍率へ一度で: 画面の時間の向きに 50年ぶん・10年ぶんが入るように
+    $("#zoom-50").onclick = () => zoomToYears(50);
+    $("#zoom-10").onclick = () => zoomToYears(10);
     $("#zoom-home").onclick = () => currentTree && focusCenter(currentTree);
   }
 
@@ -992,7 +1011,7 @@
     if (!n) return;
     // よその教室の人は、その教室へ（その人が真ん中の黒板になる）
     hideArrows();
-    if (!inRoom(n)) { markSelected(id); showMenu(id); return; }
+    if (!inRoom(n)) { markSelected(id); showMenu(id); showArrows(id, true); return; }
     const t = currentTree && currentTree.get(id);
     if (!t || t.bg || (id !== state.center && !state.expanded.has(id))) {
       state.expanded.delete(id);
@@ -1004,6 +1023,8 @@
     // 紹介のパネルを開いているときだけ中身を切り替える（いきなり紹介は出さない）
     if (!$("#panel").hidden) select(id); else markSelected(id);
     showMenu(id);
+    // 「線をたどる」を押さなくても、次に渡れる人を矢印で最初から出しておく
+    showArrows(id, true);
     glideTo(id);
     trailPush(id);
     if (navigator.vibrate) { try { navigator.vibrate(12); } catch (_) { /* ignore */ } }
@@ -1026,7 +1047,6 @@
     const items = [
       h("a", { class: "nm-btn play", href: ytMusic(n), target: "_blank", rel: "noopener" }, "▶ 聴く"),
       h("button", { class: "nm-btn", onclick: () => { select(id); hideMenu(); } }, "📖 紹介"),
-      h("button", { class: "nm-btn", onclick: () => showArrows(id) }, "↗ 線をたどる"),
     ];
     if (!inRoom(n)) items.push(h("button", { class: "nm-btn door", onclick: () => go(n.rooms[0], id) }, `🚪 ${roomName(n.rooms[0])}へ`));
     else if (id !== state.center) items.push(h("button", { class: "nm-btn", onclick: () => go(state.room, id) }, "⭐ 真ん中に"));
@@ -1037,16 +1057,18 @@
   function hideMenu() { const b = $("#node-menu"); if (b) b.hidden = true; }
 
   // ---- 長押しで出る矢印: つながっている人の方向に矢印と顔。タップでその線をたどる
-  function showArrows(id) {
+  function showArrows(id, withMenu = false) {
     const box = $("#arrows");
     if (!box) return;
-    hideMenu();
+    if (!withMenu) hideMenu();
     if (state.selected !== id) markSelected(id);
-    const list = arrowList(id);
+    const list = arrowList(id).slice(0, withMenu ? 6 : 8); // 上と左右だけに並べるときは6人まで
     const c = nodeScreen(id);
     if (!c || !list.length) return;
     // 黒板に出ている人はその方向、出ていない人は空いている向きに
-    const used = [];
+    // メニューも出しているときは、その人より下（メニューの場所）には矢印を置かず、上と左右に並べる
+    const blocked = withMenu ? [0.8, 1.3, 1.8, 2.35] : [];
+    const used = [...blocked];
     const angles = list.map(({ to }) => {
       const q = currentTree && currentTree.has(to) && !currentTree.get(to).hidden ? nodeScreen(to) : null;
       return q ? Math.atan2(q.y - c.y, q.x - c.x) : null;
@@ -1063,6 +1085,7 @@
       used.push(x);
       return x;
     });
+    if (!withMenu && navigator.vibrate) { try { navigator.vibrate(20); } catch (_) { /* ignore */ } }
     box.dataset.id = id;
     box.replaceChildren(...list.flatMap(({ to, e }, i) => {
       const m = state.byId.get(to);
@@ -1080,7 +1103,6 @@
     }));
     box.hidden = false;
     placeOverlays();
-    if (navigator.vibrate) { try { navigator.vibrate(20); } catch (_) { /* ignore */ } }
   }
   function arrowList(id) {
     const seen = new Set();
