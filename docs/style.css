@@ -248,6 +248,7 @@ button.door:disabled { cursor: default; filter: grayscale(.7) brightness(.7); }
   -webkit-user-select: none; user-select: none; -webkit-touch-callout: none;
 }
 
+.panel { -webkit-user-select: text; user-select: text; -webkit-touch-callout: default; } /* 黒板の中に置いても詳しい画面の文字は選べる */
 /* ズームしても線の太さは画面上で同じ */
 #edges path, .decade-line { vector-effect: non-scaling-stroke; }
 
