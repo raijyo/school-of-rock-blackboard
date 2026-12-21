@@ -1464,7 +1464,10 @@
     };
     $("#search").addEventListener("submit", (ev) => {
       ev.preventDefault();
-      const n = findByText($("#search-input").value);
+      const q = $("#search-input").value;
+      // Enter では change と submit が続けて届く。1回目で見つけて空にした後の2回目は黙って無視する
+      if (!q.trim()) return;
+      const n = findByText(q);
       if (!n) return toast("見つかりませんでした");
       $("#search-input").value = "";
       $("#search-input").blur();
