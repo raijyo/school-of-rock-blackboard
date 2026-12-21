@@ -222,6 +222,7 @@ button.door:disabled { cursor: default; filter: grayscale(.7) brightness(.7); }
   overflow: hidden; text-overflow: ellipsis; }
 .school-list { position: absolute; right: 10px; top: max(10px, env(safe-area-inset-top)); z-index: 2; }
 .school-edition { top: calc(max(10px, env(safe-area-inset-top)) + 44px); }
+#school[data-scene="classroom"] .school-list { display: none; } /* 教室では黒板に重なるので出さない */
 .school-skip, .school-back { position: absolute; top: max(10px, env(safe-area-inset-top)); border: 2px solid #f4f1e6;
   background: rgba(0,0,0,.45); color: #f4f1e6; border-radius: 18px; padding: 5px 12px; font-family: var(--font); font-size: 15px; cursor: pointer; }
 .school-skip { right: 10px; top: auto; bottom: 48px; background: rgba(20,40,28,.9); font-size: 16px; padding: 8px 16px; }

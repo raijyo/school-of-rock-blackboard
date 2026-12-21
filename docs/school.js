@@ -171,6 +171,7 @@
     if (f && f !== faces) loadFaces(f);
     root.hidden = false;
     scene = "corridor";
+    root.dataset.scene = scene;
     resize();
     const i = Math.max(0, data.rooms.findIndex((r) => r.id === fromRoom));
     // 教室から戻ってきたら、そのドアの前に立つ
@@ -398,6 +399,7 @@
 
   function showClassroom(roomId) {
     scene = "classroom";
+    root.dataset.scene = scene; // 教室の中では廊下のボタン（一覧・日本の学校へ）を隠す
     room.id = roomId;
     resize();
     room.phase = "enter";
