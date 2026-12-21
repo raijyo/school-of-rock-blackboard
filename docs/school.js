@@ -171,6 +171,7 @@
     if (f && f !== faces) loadFaces(f);
     root.hidden = false;
     scene = "corridor";
+    root.classList.remove("in-classroom");
     resize();
     const i = Math.max(0, data.rooms.findIndex((r) => r.id === fromRoom));
     // 教室から戻ってきたら、そのドアの前に立つ
@@ -398,6 +399,8 @@
 
   function showClassroom(roomId) {
     scene = "classroom";
+    // 教室の中では「一覧で選ぶ」「日本の学校へ」は使わない（黒板の題名に重なる）。戻るのは「← 廊下」
+    root.classList.add("in-classroom");
     room.id = roomId;
     resize();
     room.phase = "enter";
