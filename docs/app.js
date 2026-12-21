@@ -587,6 +587,8 @@
     g.addEventListener("pointerdown", (ev) => {
       clearTimeout(drag.pressTimer);
       g._long = false;
+      // マウスはドラッグで黒板を動かすので、長押しの矢印は右クリックだけにする
+      if (ev.pointerType === "mouse") return;
       drag.pressTimer = setTimeout(() => {
         if (drag.moved || drag.pointers.size > 1) return; // 2本指（ピンチ）のときは出さない
         g._long = true;
@@ -816,7 +818,8 @@
       const sel = window.getSelection && window.getSelection();
       if (sel && !sel.isCollapsed) sel.removeAllRanges(); // 前に選ばれた文字を外す
       // 最初の指なら、前に離し損ねた指の記録を捨てる（残っていると1本指のスワイプがピンチ＝ズームになってしまう）
-      if (ev.isPrimary) drag.pointers.clear();
+      if (ev.isPrimary) { drag.pointers.clear(); clearAim(); }
+      drag.touch = ev.pointerType !== "mouse";
       if (!ev.isPrimary && drag.aim) { clearAim(); hideArrows(); } // 2本目の指が来たらピンチを優先
       drag.pointers.set(ev.pointerId, pt(ev));
       drag.moved = false;
@@ -875,7 +878,8 @@
         if (to) aimJump(aimed, to);
         drag.nodeId = null;
       }
-      if (drag.pointers.size === 0 && drag.moved && drag.nodeId && !drag.pinched) {
+      // はじいて渡るのは指（タッチ・ペン）だけ。マウスのドラッグはいつでも黒板を動かす
+      if (drag.pointers.size === 0 && drag.moved && drag.nodeId && !drag.pinched && drag.touch) {
         // 人の上から始めた素早い短いはじき（矢印が出ていれば、ゆっくりでも）→ その方向の人へ
         const dx = drag.last.x - drag.start.x, dy = drag.last.y - drag.start.y;
         const dist = Math.hypot(dx, dy), dt = performance.now() - drag.t0;
