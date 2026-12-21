@@ -141,6 +141,27 @@ def load_exclude():
     return {norm(ln) for ln in p.read_text(encoding="utf-8").splitlines() if ln.strip() and not ln.startswith("#")}
 
 
+# 黒板の「地域で分ける」の地域。国は ISO の2文字（scripts/countries.py が Wikidata から集める）
+EUROPE = set("""AD AL AT BA BE BG BY CH CY CZ DE DK EE ES FI FO FR GR HR HU IS IT LI LT LU LV MC MD ME MK MT NL NO
+PL PT RO RS RU SE SI SK SM UA VA XK GL""".split())
+ASIA_OCEANIA = set("""JP KR KP CN TW HK MO MN IN PK BD LK NP ID PH TH VN MY SG KH LA MM IL TR IR IQ SA AE LB SY JO KZ
+UZ AZ GE AM AU NZ FJ PG""".split())
+
+
+def area_of(country: str | None) -> str | None:
+    if not country:
+        return None
+    if country in ("US", "CA"):
+        return "na"
+    if country in ("GB", "IE"):
+        return "uk"
+    if country in EUROPE:
+        return "eu"
+    if country in ASIA_OCEANIA:
+        return "as"
+    return "la"  # 中南米・カリブ・アフリカなど
+
+
 def load_canon():
     """定番リスト（data/canon*.txt）の名前。ズームアウトしても残し、教室の中心にしやすくする"""
     names = set()
@@ -157,6 +178,7 @@ def add_wikidata(g: Graph):
     exclude = load_exclude()
     arts = {q: d for q, d in wd.get("artists", {}).items()
             if norm(d.get("en") or "") not in exclude and norm(d.get("ja") or "") not in exclude}
+    countries = load("countries.json", {})
     skipped = 0
     for q, d in arts.items():
         # 影響関係でつながっただけの、ほとんど知られていない人は載せない（黒板が埋もれるので）
@@ -179,7 +201,8 @@ def add_wikidata(g: Graph):
                    genres=d.get("genres", []), year=d.get("start") or d.get("birth"), since=since,
                    albums=albums[:4],
                    human=bool(d.get("human")), wiki=wiki, core=bool(d.get("core")), pop=d.get("sitelinks") or d.get("sl"),
-                   jp=1 if d.get("japan") else None)
+                   jp=1 if d.get("japan") else None,
+                   area=area_of(countries.get(q) or ("JP" if d.get("japan") else None)))
     n = 0
     for e in wd.get("influences", []):
         a, b = arts.get(e["from"]), arts.get(e["to"])
@@ -347,6 +370,8 @@ def finish(g: Graph):
             n.pop("human", None)
         if not n.get("jp"):
             n.pop("jp", None)
+        if not n.get("area"):
+            n.pop("area", None)
         n["genres"] = n["genres"][:8]
     edges = [e for e in g.edges.values() if e["s"] in by_id and e["t"] in by_id]
     counts = {r: 0 for r in ROOM_ORDER}

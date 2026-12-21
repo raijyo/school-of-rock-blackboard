@@ -48,6 +48,10 @@ jobs:
           SKIP: ${{ github.event_name == 'push' && 'listenbrainz musicbrainz' || inputs.skip }}
         run: python scripts/collect.py ${SKIP:+--skip $SKIP}
 
+      - name: アーティストの国を集める（Wikidata）
+        if: github.event_name != 'pull_request'
+        run: python scripts/countries.py
+
       - name: 黒板のデータを作る
         if: ${{ !cancelled() }}
         run: python scripts/build.py
@@ -57,6 +61,10 @@ jobs:
         run: |
           pip install --quiet pillow
           python scripts/thumbs.py
+
+      - name: ウンチクを集める（Wikipedia の要約）
+        if: ${{ !cancelled() && github.event_name != 'pull_request' }}
+        run: python scripts/about.py
 
       - name: リポジトリに保存
         if: ${{ !cancelled() && github.event_name != 'pull_request' }}

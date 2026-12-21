@@ -72,7 +72,8 @@
         <button id="zoom-fit" class="chip" aria-label="全体を表示">全体</button>
         <button id="zoom-home" class="chip" aria-label="真ん中の人へ戻る">中心</button>
       </div>
-      <label class="scale">時間の幅<input id="time-scale" type="range" min="20" max="220" step="5" value="80"></label>
+      <div class="regions" id="regions" aria-hidden="true"></div>
+      <div class="scale"><label>時間の幅<input id="time-scale" type="range" min="20" max="220" step="5" value="80"></label><label id="region-toggle" hidden><input id="region-mode" type="checkbox" checked>地域で分ける</label></div>
       <div class="eraser" aria-hidden="true"></div>
     </div>
     <aside id="panel" class="panel" hidden>
