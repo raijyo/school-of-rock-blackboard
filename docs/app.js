@@ -831,7 +831,9 @@
     };
     s.addEventListener("pointerup", end);
     s.addEventListener("pointercancel", end);
-    s.addEventListener("lostpointercapture", end);
+    // スマホでは指を置いたカードが先に指をつかんでいて、黒板がつかみ直すとそのカードから
+    // lostpointercapture が届く。それで指を消すとスクロールが止まるので、黒板自身のものだけ見る
+    s.addEventListener("lostpointercapture", (ev) => { if (ev.target === s) end(ev); });
     s.addEventListener("wheel", (ev) => {
       ev.preventDefault();
       const r = s.getBoundingClientRect();
