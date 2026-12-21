@@ -333,3 +333,9 @@ button.door:disabled { cursor: default; filter: grayscale(.7) brightness(.7); }
   .nm-btn { padding: 6px 9px; font-size: 13px; }
   .nm-row { gap: 4px; }
 }
+
+/* 長押しのあと指で狙っている先 */
+.arrow-btn.aim { border-color: var(--yellow); box-shadow: 0 0 0 3px rgba(255,214,90,.5), 0 0 18px rgba(255,214,90,.8); scale: 1.18; transition: scale .12s; }
+.arrow-glyph.aim { color: var(--yellow); scale: 1.6; transition: scale .12s; text-shadow: 0 0 10px rgba(255,214,90,.9); }
+.arrows:has(.aim) .arrow-btn:not(.aim), .arrows:has(.aim) .arrow-glyph:not(.aim) { opacity: .45; }
+.edge.aim { opacity: 1 !important; stroke: var(--yellow); stroke-width: 6; stroke-dasharray: 14 8; animation: chalk-flow .5s linear infinite; }
