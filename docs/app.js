@@ -97,7 +97,7 @@
       const rooms = full.rooms.map((r) => ({ ...r, count: nodes.filter((n) => n.rooms.includes(r.id)).length }));
       data = { ...full, nodes, edges, rooms };
     }
-    state.data = data;
+    state.data = { ...data, edition: ed }; // 学校の絵（school.js）にも、日本版かどうかを伝える
     state.byId = new Map();
     state.adj = new Map();
     for (const n of data.nodes) {
