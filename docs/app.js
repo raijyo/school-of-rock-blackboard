@@ -302,8 +302,12 @@
     }
     // つながりの枝に入らなかった同じ教室の人も、うしろに控えさせる。
     // ズームインしたときに、その時代の人がたくさん並ぶように（線はなくても年の位置に出る）
-    const bgMax = isMobile() ? 400 : 700;
-    const bg = state.data.nodes.filter((n) => !tree.has(n.id) && n.rooms.includes(state.room) && n.since)
+    const bgMax = isMobile() ? 200 : 700; // スマホは控えを減らして軽くする
+    // 控えの人は、つながりの枝にいる人の時代の範囲だけ。ずっと昔の人がひとりいるだけで
+    // 誰もいない何百年ぶんの年表が出てしまわないように
+    const ys = [...tree.keys()].map(yearOf).filter(Boolean);
+    const lo = Math.min(...ys) - 10, hi = Math.max(...ys) + 10;
+    const bg = state.data.nodes.filter((n) => !tree.has(n.id) && n.rooms.includes(state.room) && n.since && n.since >= lo && n.since <= hi)
       .sort((a, b) => importance(b.id) - importance(a.id)).slice(0, bgMax);
     for (const n of bg) tree.set(n.id, { id: n.id, depth: 9, parent: null, edge: null, children: [], bg: true });
     layoutTimeline(tree);
@@ -312,7 +316,9 @@
 
   // ---------------------------------------------------------------- 年表に並べる
   // スマホ（縦長）は上が古く下が新しい。PC（横長）は左が古く右が新しい
+  // 縦横は画面の形で決める。「横向き」を選んでいれば、スマホでも左が古く右が新しい横の年表にする
   const isVertical = () => {
+    if (localStorage.getItem("orient") === "h") return false;
     const r = svg().getBoundingClientRect();
     return r.height > r.width * 1.05;
   };
@@ -839,9 +845,12 @@
   }
 
   const drag = { pointers: new Map(), moved: false, last: null, dist: 0 };
+  // 指で操作する端末（スマホ・タブレット）では、重いチョークのかすれ効果を切って動きを軽くする
+  const LIGHT = window.matchMedia && window.matchMedia("(pointer: coarse)").matches;
   function setupPanZoom() {
     const s = svg();
     const layer = $("#chalk-layer");
+    if (LIGHT) layer.removeAttribute("filter");
     const pt = (ev) => {
       const r = s.getBoundingClientRect();
       return { x: ev.clientX - r.left, y: ev.clientY - r.top };
@@ -933,7 +942,7 @@
       if (drag.pointers.size === 0) drag.pinched = false;
       if (drag.pointers.size === 0) {
         s.classList.remove("dragging");
-        layer.setAttribute("filter", "url(#chalk)");
+        if (!LIGHT) layer.setAttribute("filter", "url(#chalk)");
         setTimeout(() => (drag.moved = false), 0);
       }
     };
@@ -969,6 +978,16 @@
       render(false);
       focusCenter(currentTree, true); // 時間の幅を変えてもズーム（見える人数）はそのまま
     });
+    const om = $("#orient-h");
+    if (om) {
+      om.checked = localStorage.getItem("orient") === "h";
+      om.addEventListener("change", () => {
+        if (om.checked) localStorage.setItem("orient", "h"); else localStorage.removeItem("orient");
+        state.packKey = null;
+        render(true);
+        syncScale();
+      });
+    }
     const rm = $("#region-mode");
     if (rm) {
       rm.checked = localStorage.getItem("regionMode") !== "0";
@@ -1108,9 +1127,9 @@
     box.replaceChildren(...list.flatMap(({ to, e }, i) => {
       const m = state.byId.get(to);
       const a = final[i];
-      const b = h("button", { class: `arrow-btn ${e.type}` + (inRoom(m) ? "" : " door"),
+      const b = h("button", { class: `arrow-btn ${e.type}${e.type === "influence" ? (e.s === id ? " out" : " in") : ""}` + (inRoom(m) ? "" : " door"),
         onclick: (ev) => { ev.stopPropagation(); hideArrows(); inRoom(m) ? hop(to) : go(m.rooms[0], to); } },
-        miniFace(m, 40), h("span", { class: "an" }, clip(dispName(m), 8)));
+        miniFace(m, 40), h("span", { class: "an" }, clip(dispName(m), 8)), h("span", { class: "ak" }, relLabel(id, e)));
       b._a = a;
       b._to = to;
       const g = h("span", { class: `arrow-glyph ${e.type}`, style: `rotate: ${a}rad` }, "➜");
@@ -1121,6 +1140,11 @@
     }));
     box.hidden = false;
     placeOverlays();
+  }
+  // 矢印や「次はだれへ」に添える、その人との関係（影響は向きで「影響元」「影響先」を分ける）
+  function relLabel(id, e) {
+    if (e.type === "influence") return e.s === id ? "影響先" : "影響元";
+    return { similar: "似てる", member: "メンバー", other: "共演" }[e.type] || "";
   }
   function arrowList(id) {
     const seen = new Set();
@@ -1290,7 +1314,7 @@
     return h("div", { class: "next" }, h("h4", {}, "次はだれへ？（タップで渡る）"),
       h("div", { class: "next-row" }, list.map(({ to, e }) => {
         const m = state.byId.get(to);
-        const dir = e.type === "influence" ? (e.s === id ? "→影響" : "←ルーツ") : kind[e.type];
+        const dir = relLabel(id, e) || kind[e.type];
         const b = h("button", { class: "next-chip" + (inRoom(m) ? "" : " door"),
           onclick: () => (inRoom(m) ? hop(to) : go(m.rooms[0], to)) },
           miniFace(m, 48), h("span", { class: "nm" }, clip(dispName(m), 9)),
