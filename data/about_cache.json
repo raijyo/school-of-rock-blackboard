@@ -659,6 +659,10 @@
 "at": 1797951978,
 "t": "Fuzz is a rock band from San Francisco formed in 2011. The band consists of Charles Moothart, Ty Segall, and Chad Ubovich."
 },
+"https://en.wikipedia.org/api/rest_v1/page/summary/Ga%C3%ABl_Faure": {
+"at": 1797976100,
+"t": "Gaël Faure is a French singer-songwriter. He has toured internationally and has released two albums and several singles."
+},
 "https://en.wikipedia.org/api/rest_v1/page/summary/Gabriel_o_Pensador": {
 "at": 1797951978,
 "t": "Gabriel Contino, better known as Gabriel o Pensador is a Brazilian rapper, writer, and composer known for his conscious lyrics which speak of activism, and issues of race, politics, social problems, and the Catholic church. Gabriel began his music career when he launched a demo tape containing the song \"Tô Feliz \" I'm Happy landing him a contract with Sony Music. Since then he has released eight albums: Ainda É Só o Começo, Quebra-Cabeça, Nádegas a Declarar, Gabriel o Pensador, Seja Você Mesmo , MTV ao Vivo, Cavaleiro Andante and Sem Crise. Gabriel has also written three books: Diário Noturno, Um Garoto Chamado Rorbeto and Meu Pequeno Rubro-Negro. Um Garoto Chamado Rorbeto won the Prêmio Jabuti, for best Children's literature."
@@ -4511,6 +4515,10 @@
 "at": 1797829649,
 "t": "トーマス・ジェイコブ・ブラック は、アメリカ合衆国の俳優・歌手。"
 },
+"https://ja.wikipedia.org/api/rest_v1/page/summary/%E3%82%B8%E3%83%A3%E3%83%83%E3%82%AF%E3%83%BB%E3%83%96%E3%83%AC%E3%83%AB": {
+"at": 1797976100,
+"t": "ジャック・ブレル は、ベルギーで生まれフランスで成功したシャンソン歌手、作詞作曲家、またその作詞の素晴らしさから詩人とも評された人物。英語圏においてもその詩は数多く翻訳され知られている。またフランス語圏では俳優および映画監督としても有名である。"
+},
 "https://ja.wikipedia.org/api/rest_v1/page/summary/%E3%82%B8%E3%83%A3%E3%83%83%E3%82%AF%E3%83%BB%E3%83%9B%E3%83%AF%E3%82%A4%E3%83%88": {
 "at": 1797839941,
 "t": "ジャック・ホワイト は、アメリカ合衆国のミュージシャン、音楽プロデューサーおよび俳優。様々なバンド、およびソロ・アーティストとして活動しているが、ザ・ホワイト・ストライプスのリード・ボーカリストおよびギタリストとして最も知られている。2012年4月24日、ソロ・デビュー・アルバム『Blunderbuss』を、2014年6月10日に2枚目のアルバム『Lazaretto』を発表した。どちらも商業的にも批評的にも成功した。"
@@ -6235,6 +6243,10 @@
 "at": 1797829649,
 "t": "ハイラム・キング・ウィリアムズ は、ハンク・ウィリアムズ の名で知られるカントリー音楽の歴史において最も重要な人物のひとりと見なされている、アメリカ合衆国のシンガーソングライター、音楽家。1947年から、29歳で亡くなった1953年までの短期間に、ウィリアムズは、「ビルボード」のカントリー＆ウェスタン・チャートにおいて、1位になった11枚を含め、トップ10入りした35枚のシングル盤を録音した（このうち5枚は、ウィリアムズの死後に発売された）。"
 },
+"https://ja.wikipedia.org/api/rest_v1/page/summary/%E3%83%8F%E3%83%B3%E3%82%B9%E3%83%BB%E3%82%B8%E3%83%9E%E3%83%BC": {
+"at": 1797976100,
+"t": "ハンス・ジマー は、ドイツ出身の作曲家。映画音楽の制作で知られる。"
+},
 "https://ja.wikipedia.org/api/rest_v1/page/summary/%E3%83%8F%E3%83%B3%E3%82%BD%E3%83%B3_(%E3%83%90%E3%83%B3%E3%83%89)": {
 "at": 1797829649,
 "t": "ハンソン（Hanson）は、3兄弟からなるアメリカのバンド。"
@@ -6362,6 +6374,10 @@
 "https://ja.wikipedia.org/api/rest_v1/page/summary/%E3%83%90%E3%83%AB%E3%83%88%E3%83%BC%E3%82%AF%E3%83%BB%E3%83%99%E3%83%BC%E3%83%A9": {
 "at": 1797838365,
 "t": "バルトーク・ベーラ・ヴィクトル・ヤーノシュ は、ハンガリー王国のバーンシャーグ地方のナジセントミクローシュに生まれ、ニューヨークで没したクラシック音楽の作曲家、ピアニスト、民俗音楽研究家。"
+},
+"https://ja.wikipedia.org/api/rest_v1/page/summary/%E3%83%90%E3%83%AB%E3%83%90%E3%83%A9%E3%83%BB%E3%83%97%E3%83%A9%E3%83%B4%E3%82%A3": {
+"at": 1797976100,
+"t": "バルバラ・プラヴィ は、フランス出身のシンガー・ソングライター、女優。ジュニア・ユーロビジョン・ソング・コンテスト2020で優勝したヴァレンティナの「J'imagine」を作曲したほか、自身もユーロビジョン・ソング・コンテスト2021にフランス代表として出場している。"
 },
 "https://ja.wikipedia.org/api/rest_v1/page/summary/%E3%83%90%E3%83%B3%E3%82%B0%E3%83%AB%E3%82%B9": {
 "at": 1797829649,
@@ -6814,6 +6830,10 @@
 "https://ja.wikipedia.org/api/rest_v1/page/summary/%E3%83%95%E3%83%A9%E3%83%AF%E3%83%BC%E3%83%BB%E3%83%88%E3%83%A9%E3%83%99%E3%83%AA%E3%83%B3%E3%83%BB%E3%83%90%E3%83%B3%E3%83%89": {
 "at": 1797829649,
 "t": "フラワー・トラベリン・バンド は、1970年にデビューした日本のロックバンド。"
+},
+"https://ja.wikipedia.org/api/rest_v1/page/summary/%E3%83%95%E3%83%A9%E3%83%B3%E3%82%AD%E3%83%BC%E3%83%BB%E3%83%B4%E3%82%A1%E3%83%AA": {
+"at": 1797976100,
+"t": "フランキー・ヴァリ は、アメリカ合衆国のポピュラー・シンガー。1960年に結成されたフォー・シーズンズのリード・ヴォーカルとして一世を風靡しソロでも成功。非常に鋭く力強いファルセットを生かした唯一無二の魅力的な歌声でよく知られている。独特の声色を持つヴァリの声域はとても広く、その高音はポップ史上最も高い男性ファルセットだと言われている（2001年時点）。「ローリング・ストーンの選ぶ歴史上最も偉大な100人のシンガー」においては第80位。"
 },
 "https://ja.wikipedia.org/api/rest_v1/page/summary/%E3%83%95%E3%83%A9%E3%83%B3%E3%82%AF%E3%83%BB%E3%82%AA%E3%83%BC%E3%82%B7%E3%83%A3%E3%83%B3": {
 "at": 1797838365,
@@ -9086,6 +9106,10 @@
 "https://ja.wikipedia.org/api/rest_v1/page/summary/%E5%B1%B1%E5%B2%A1%E6%99%83": {
 "at": 1797829649,
 "t": "山岡 晃 は、作曲家、音響監督、ゲームデザイナー。ゲームミュージックを主に担当し、サイレントヒルシリーズの音楽制作で知られる。新潟県新潟市出身。妻はドラマーのむらたたむ。"
+},
+"https://ja.wikipedia.org/api/rest_v1/page/summary/%E5%B1%B1%E6%A0%B9%E3%83%9F%E3%83%81%E3%83%AB": {
+"at": 1797976100,
+"t": "山根 ミチル は、フリーランスのゲームミュージック作曲家。香川県生まれ。愛知県立芸術大学音楽学部作曲学科卒業。"
 },
 "https://ja.wikipedia.org/api/rest_v1/page/summary/%E5%B1%B1%E7%94%B0%E6%B6%BC%E4%BB%8B": {
 "at": 1797829649,
