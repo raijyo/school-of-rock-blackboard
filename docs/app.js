@@ -1156,7 +1156,7 @@
     box.dataset.id = id;
     const items = [
       h("a", { class: "nm-btn play", href: ytMusic(n), target: "_blank", rel: "noopener" }, "▶ 聴く"),
-      h("button", { class: "nm-btn", onclick: () => { select(id); hideMenu(); } }, "📖 解説"),
+      h("button", { class: "nm-btn", onclick: () => { hideSides(); select(id); hideMenu(); } }, "📖 解説"),
     ];
     if (!inRoom(n)) items.push(h("button", { class: "nm-btn door", onclick: () => go(n.rooms[0], id) }, `🚪 ${roomName(n.rooms[0])}へ`));
     box.replaceChildren(h("div", { class: "nm-name" }, dispName(n)), h("div", { class: "nm-row" }, items));
