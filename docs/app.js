@@ -593,8 +593,10 @@
         state.pos.set(id, { x: f.x + (to.x - f.x) * ease, y: f.y + (to.y - f.y) * ease });
       }
       layoutFrame(edgeEls);
+      // 動き終わったら、今の倍率に合わせて並べ直す（教室を開いたときの倍率が 1 でないと、
+      // 動きの行き先が倍率 1 の並びのままになり、全員が一列に重なっていた）
       if (p < 1) anim = requestAnimationFrame(step);
-      else updateDetail();
+      else { state.packKey = null; updateDetail(); }
     };
     anim = requestAnimationFrame(step);
     if (fit === "all") fitView(tree);
