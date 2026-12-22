@@ -77,13 +77,15 @@
     }
   }
 
+  // 写真のシートのアドレス。app.js が faces.json から作った版番号を付ける（古いシートを使わないように）
+  const sheetUrl = (i) => `img/faces-${i}.jpg${faces && faces.v ? `?v=${faces.v}` : ""}`;
   function loadFaces(f) {
     faces = f;
     if (!f) return;
     faceImgs = [];
     for (let i = 0; i < f.sheets; i++) {
       const img = new Image();
-      img.src = `img/faces-${i}.jpg`;
+      img.src = sheetUrl(i);
       faceImgs.push(img);
     }
   }
@@ -501,7 +503,7 @@
         const fe = document.createElement("div");
         fe.className = "seat-face";
         fe.dataset.k = k;
-        fe.style.backgroundImage = `url(img/faces-${s.face.sheet}.jpg)`;
+        fe.style.backgroundImage = `url(${sheetUrl(s.face.sheet)})`;
         overlay.append(fe);
         s.faceEl = fe;
       }
@@ -543,7 +545,7 @@
       const { tile, cols } = faces, f = best.s.face;
       const ph = document.createElement("div");
       ph.className = "tag-face";
-      ph.style.backgroundImage = `url(img/faces-${f.sheet}.jpg)`;
+      ph.style.backgroundImage = `url(${sheetUrl(f.sheet)})`;
       ph.style.backgroundPosition = `-${(f.i % cols) * tile}px -${Math.floor(f.i / cols) * tile}px`;
       tag.append(ph);
     }
