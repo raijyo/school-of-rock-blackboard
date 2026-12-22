@@ -84,7 +84,9 @@ button.door:disabled { cursor: default; filter: grayscale(.7) brightness(.7); }
 .eraser { position: absolute; right: 22px; bottom: 0; width: 70px; height: 14px; background: linear-gradient(#c9b48a 0 45%, #3a3a3a 45%); border-radius: 2px; pointer-events: none; }
 
 /* 線 */
-.edge { fill: none; stroke-linecap: round; }
+.edge { fill: none; stroke-linecap: round; pointer-events: none; } /* 線は押せない。下の人のタップをじゃましない */
+/* だれも選んでいないときは影響（白）の線だけ。選ぶと、その人のほかの種類の線も出る */
+#board:not(.focus) .edge:not(.influence) { display: none; }
 .edge.influence { stroke: var(--chalk); }
 .edge.similar { stroke: var(--yellow); stroke-dasharray: 10 7; }
 .edge.member { stroke: var(--pink); stroke-dasharray: 2 6; }
