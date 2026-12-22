@@ -238,23 +238,45 @@ def add_wikidata(g: Graph):
     arts = {q: d for q, d in wd.get("artists", {}).items()
             if norm(d.get("en") or "") not in exclude and norm(d.get("ja") or "") not in exclude}
     countries = load("countries.json", {})
+    first_release = load("mb_releases.json", {}).get("first", {})  # MBID → 最初のリリース年（collect.py が取る）
+    bands_of_person = {}  # メンバーの MBID → 在籍したバンドの MBID
+    for band, members in load("musicbrainz.json", {}).get("members", {}).items():
+        for m in members:
+            if m.get("mbid"):
+                bands_of_person.setdefault(m["mbid"], []).append(band)
     skipped = 0
     for q, d in arts.items():
         # 影響関係でつながっただけの、ほとんど知られていない人も「掘り出し」として載せる。
         # ただし年代がまったく分からない人は年表に置けないので載せない
         if not d.get("core") and d.get("sl") is not None and d["sl"] < 15 and \
-                not (d.get("active") or d.get("start") or d.get("birth") or any(a.get("year") for a in d.get("albums", []))):
+                not (d.get("active") or d.get("start") or d.get("birth") or first_release.get(d.get("mb")) or
+                     any(a.get("year") for a in d.get("albums", []))):
             skipped += 1
             continue
         d["en"] = display_name(d.get("en"), d.get("enwiki"))
         nid = d.get("mb") or q
         wiki = d.get("jawiki") or d.get("enwiki")
         # 年表に置く年: 活動開始年 → 結成年 → 生年+20（デビューの目安）
-        since = d.get("active") or (None if d.get("human") else d.get("start")) or \
-            (d["birth"] + 20 if d.get("birth") else None)
+        # 年表に置く年は「最初のディスクが出た年」（頼成さんの方針）。MusicBrainz の最初の公式リリースの年で、
+        # バンドのメンバー個人は在籍したバンドの最初のリリースも含める（ソロより先にバンドで出していることが多い）。
+        # Wikidata の代表アルバムは有名な数枚だけで最初の1枚とは限らないので、より古いときだけ使う。
+        # MusicBrainz で分からない人は従来どおり 活動開始年 → 結成年 → 生年+20
+        old_since = d.get("active") or (None if d.get("human") else d.get("start"))
         albums = [{"t": a.get("en") or a.get("ja"), "y": a.get("year")}
                   for a in d.get("albums", []) if a.get("en") or a.get("ja")]
-        album_years = [a["y"] for a in albums if a["y"]]
+        ok_year = lambda y: y and (not d.get("birth") or y >= d["birth"] + 10)  # 生まれる前や10歳より前は別人・間違い
+        album_years = [a["y"] for a in albums if ok_year(a["y"])]
+        mb_years = [first_release.get(m) for m in [d.get("mb")] + bands_of_person.get(d.get("mb"), [])]
+        mb_years = [y for y in mb_years if ok_year(y)]
+        disc = min(mb_years) if mb_years else None
+        # レコード以前の人（クラシックの作曲家など）は最初のディスクが死後の録音になるので、
+        # 生年や活動開始がそれよりはるかに古いときは従来どおりにする
+        pre_record = disc and ((d.get("birth") and disc > d["birth"] + 60) or (old_since and disc > old_since + 30)
+                               or (old_since and old_since < 1890))
+        if disc and not pre_record:
+            since = disc
+        else:
+            since = old_since or (d["birth"] + 20 if d.get("birth") else None)
         if album_years and (not since or min(album_years) < since):
             since = min(album_years)
         # 生年+20 で決めた年が来年以降になる若い人は、今年にする（年表が未来まで伸びないように）
