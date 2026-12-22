@@ -398,3 +398,14 @@ button.door:disabled { cursor: default; filter: grayscale(.7) brightness(.7); }
   .side-chip { flex-direction: column; gap: 2px; font-size: 11px; padding: 2px; text-align: center; }
   .side-chip .sn { white-space: normal; line-height: 1.15; max-height: 2.3em; }
 }
+
+/* 教室: 列ごとのデビュー年と、ふきだし */
+.row-era { position: absolute; color: #4a321c; background: rgba(244,241,230,.75); border-radius: 4px; padding: 0 3px; font-family: var(--font);
+  white-space: nowrap; pointer-events: none !important; line-height: 1.3; }
+.speech { position: absolute; transform: translate(-50%, -100%); background: #fffdf5; color: #2b2219; border: 2px solid #2b2219; border-radius: 12px;
+  padding: 4px 10px; font-family: var(--font); font-size: 14px; max-width: 220px; text-align: center; pointer-events: none !important; z-index: 2;
+  animation: speech-in .18s ease-out; }
+.speech::after { content: ""; position: absolute; left: 50%; bottom: -8px; margin-left: -6px; border: 6px solid transparent; border-top-color: #2b2219; border-bottom: 0; }
+.speech.teacher { background: #f3d86b; }
+.speech[hidden] { display: none; }
+@keyframes speech-in { from { transform: translate(-50%, -90%); opacity: 0; } }
