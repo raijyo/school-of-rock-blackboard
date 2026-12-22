@@ -1464,7 +1464,7 @@
     const inn = adj.filter((x) => x.e.type === "influence" && x.e.t === id).map((x) => x.to);
     const mem = adj.filter((x) => x.e.type === "member").map((x) => x.to);
     const facts = [];
-    if (n.aa) facts.push(`★ アーティスト's アーティスト: 名前はそれほど知られていないのに、ほかの ${out.length} 組が影響を受けたと挙げている人（Wikidata の影響関係から）。`);
+    if (n.aa) facts.push(`★ アーティスト's アーティスト: 世界での知名度（Wikipedia の言語版の数）のわりに、ほかの ${out.length} 組が影響を受けたと挙げている人。`);
     else if (n.gem) facts.push("掘り出し: Wikipedia の言語版が少ない、まだあまり知られていない人。");
     // この教室での順位（重要度の順）
     const room = inRoom(n) ? state.room : n.rooms[0];
