@@ -232,7 +232,13 @@ button.door:disabled { cursor: default; filter: grayscale(.7) brightness(.7); }
 .school-hint { position: absolute; left: 50%; bottom: 10px; transform: translateX(-50%); background: rgba(0,0,0,.55); color: #f4f1e6;
   padding: 5px 12px; border-radius: 14px; font-size: 13px; white-space: nowrap; pointer-events: none !important; max-width: 94vw;
   overflow: hidden; text-overflow: ellipsis; }
-.school-list { position: absolute; right: 10px; top: max(10px, env(safe-area-inset-top)); z-index: 2; }
+.school-list { position: absolute; right: 10px; top: max(10px, env(safe-area-inset-top)); z-index: 2;
+  background: rgba(43,34,25,.88); border-color: #f4f1e6; color: #f4f1e6; } /* 明るい壁の上でも読めるように */
+.school-list:hover { background: rgba(43,34,25,.96); }
+/* 廊下の左上に、いまどちらの学校にいるかを出す */
+.school-sign { position: absolute; left: 10px; top: max(10px, env(safe-area-inset-top)); background: #f4f1e6; color: #2b2219;
+  border: 2px solid #4a321c; border-radius: 6px; padding: 3px 10px; font-family: var(--font); font-size: 15px; pointer-events: none !important; }
+.school-sign.jp { border-color: #5d7757; }
 .school-edition { top: calc(max(10px, env(safe-area-inset-top)) + 44px); }
 #school[data-scene="classroom"] .school-list { display: none; } /* 教室では黒板に重なるので出さない */
 .school-skip, .school-back { position: absolute; top: max(10px, env(safe-area-inset-top)); border: 2px solid #f4f1e6;
@@ -375,7 +381,7 @@ button.door:disabled { cursor: default; filter: grayscale(.7) brightness(.7); }
 .sides[hidden] { display: none; }
 .side { position: absolute; top: 50%; transform: translateY(-50%); width: min(170px, 24vw); max-height: 64%; display: flex; flex-direction: column;
   background: rgba(23,48,31,.88); border: 2px solid; border-radius: 12px; padding: 6px; pointer-events: auto; font-family: var(--font); }
-.side.in { left: 64px; border-color: var(--blue); }
+.side.in { left: 88px; border-color: var(--blue); } /* 左のズームの部品と重ならない位置 */
 .side.out { right: 8px; border-color: var(--yellow); }
 .side-h { font-size: 14px; margin-bottom: 4px; text-align: center; }
 .side.in .side-h { color: var(--blue); }
@@ -391,7 +397,7 @@ button.door:disabled { cursor: default; filter: grayscale(.7) brightness(.7); }
 .side-none { color: var(--chalk-dim); font-size: 12px; text-align: center; padding: 6px 0; }
 @media (max-width: 640px) {
   .side { width: 27vw; max-height: 52%; padding: 4px; }
-  .side.in { left: 54px; }
+  .side.in { left: 68px; }
   .side-h { font-size: 12px; }
   .side-chip { flex-direction: column; gap: 2px; font-size: 11px; padding: 2px; text-align: center; }
   .side-chip .sn { white-space: normal; line-height: 1.15; max-height: 2.3em; }
