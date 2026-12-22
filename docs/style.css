@@ -118,7 +118,7 @@ button.door:disabled { cursor: default; filter: grayscale(.7) brightness(.7); }
 .node .ring { fill: none; stroke: var(--chalk); stroke-width: 2.5; }
 .node .noface { fill: #2c5a42; }
 .node .initial { fill: var(--chalk); stroke: none; }
-.node.center .ring { stroke-width: 4; stroke: var(--yellow); }
+.node.center .ring { stroke-width: 4; }
 .node.door .ring { stroke: var(--orange); }
 .node.selected .ring { stroke: var(--yellow); stroke-width: 4; }
 .node.door text.name { fill: var(--orange); }
