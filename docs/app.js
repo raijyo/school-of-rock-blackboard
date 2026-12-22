@@ -1082,7 +1082,7 @@
       const list = sideList(id, dir);
       const items = list.slice(0, 30).map(({ to }) => {
         const m = state.byId.get(to);
-        return h("button", { class: "side-chip" + (inRoom(m) ? "" : " door"), title: dispName(m),
+        return h("button", { class: "side-chip" + (inRoom(m) ? "" : " other-room"), title: dispName(m),
           onclick: (ev) => { ev.stopPropagation(); hop(to); } },
           miniFace(m, 34), h("span", { class: "sn" }, dispName(m)),
           inRoom(m) ? null : h("span", { class: "sr" }, `🚪${roomName(m.rooms[0])}`));
@@ -1459,8 +1459,8 @@
     const lg = $("#legend");
     const toggle = h("button", { class: "legend-toggle", onclick: () => lg.classList.toggle("collapsed") }, "線の種類 ▾");
     lg.append(toggle);
-    // 狭い画面では最初は畳んでおく（開いたままだと黒板の左上を覆うため）
-    if (matchMedia("(max-width: 640px)").matches) lg.classList.add("collapsed");
+    // 最初は畳んでおく（開いたままだと左の「影響を受けた」の列や黒板の左上を覆うため）
+    lg.classList.add("collapsed");
     for (const [type, cfg] of Object.entries(TYPES)) {
       const cb = h("input", { type: "checkbox", checked: "" });
       cb.addEventListener("change", () => {
