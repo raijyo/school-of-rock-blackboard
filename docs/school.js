@@ -254,6 +254,10 @@
       el.addEventListener("click", (ev) => { ev.stopPropagation(); goToDoor(i); });
       overlay.append(el);
     });
+    const sign = document.createElement("div");
+    sign.className = "school-sign" + (data.edition === "jp" ? " jp" : "");
+    sign.textContent = data.edition === "jp" ? "日本の学校" : "世界の学校";
+    overlay.append(sign);
     const hint = document.createElement("div");
     hint.className = "school-hint";
     hint.textContent = "床をタップすると歩きます。ドアをタップすると教室に入ります";
@@ -333,17 +337,21 @@
     corridor.camX += (want - corridor.camX) * Math.min(1, dt * 5);
   }
 
+  // 日本の学校は、廊下の色と掲示物を変えて、世界の学校と見分けがつくようにする
+  const JP = { wall: "#eef0e2", wallShade: "#d9ddc6", wainscot: "#7f9a78", wainscotDark: "#5d7757", floor: "#c39a63", floorLine: "#a87f4b" };
   function drawCorridor(t) {
     const cam = Math.round(corridor.camX);
+    const jp = data.edition === "jp";
+    const W = jp ? { ...C, ...JP } : C;
     // 天井
     px(0, 0, VW, 10, C.ceiling);
     for (let x = -cam % 64; x < VW; x += 64) { px(x + 20, 3, 24, 3, C.light); }
     // 壁
-    px(0, 10, VW, WALL_BASE - 10, C.wall);
-    px(0, 10, VW, 2, C.wallShade);
-    px(0, WALL_BASE - 22, VW, 22, C.wainscot);
-    px(0, WALL_BASE - 22, VW, 2, C.wainscotDark);
-    px(0, WALL_BASE - 2, VW, 2, C.wainscotDark);
+    px(0, 10, VW, WALL_BASE - 10, W.wall);
+    px(0, 10, VW, 2, W.wallShade);
+    px(0, WALL_BASE - 22, VW, 22, W.wainscot);
+    px(0, WALL_BASE - 22, VW, 2, W.wainscotDark);
+    px(0, WALL_BASE - 2, VW, 2, W.wainscotDark);
     // 窓と掲示物（ドアの間）
     for (let i = 0; i < data.rooms.length - 1; i++) {
       const mx = doorX(i) + DOOR_GAP / 2 - cam;
@@ -356,11 +364,20 @@
       px(mx - 11 + cx, 26, 4, 1, C.cloud);
       px(mx - 1, 22, 2, 24, C.frame);
       px(mx - 12, 33, 24, 2, C.frame);
-      // ポスター
-      px(mx - 9, 56, 18, 13, C.plate);
-      px(mx - 7, 58, 14, 2, "#c0392b");
-      px(mx - 7, 62, 10, 1, "#7f8c8d");
-      px(mx - 7, 64, 12, 1, "#7f8c8d");
+      if (jp) {
+        // 窓の外に桜
+        px(mx - 12, 40, 7, 6, "#f4b6c8"); px(mx - 10, 38, 5, 3, "#f7c9d6"); px(mx + 6, 41, 6, 5, "#f4b6c8");
+        // 書道の半紙（縦書きの線）と、日の丸の掲示を交互に
+        px(mx - 6, 52, 12, 18, C.plate);
+        if (i % 2 === 0) { px(mx + 2, 54, 1, 13, "#222"); px(mx - 1, 54, 1, 10, "#222"); px(mx - 4, 55, 1, 8, "#222"); px(mx - 4, 66, 2, 1, "#c0392b"); }
+        else { px(mx - 3, 57, 6, 6, "#c0392b"); px(mx - 2, 56, 4, 8, "#c0392b"); px(mx - 4, 66, 8, 1, "#7f8c8d"); }
+      } else {
+        // ポスター
+        px(mx - 9, 56, 18, 13, C.plate);
+        px(mx - 7, 58, 14, 2, "#c0392b");
+        px(mx - 7, 62, 10, 1, "#7f8c8d");
+        px(mx - 7, 64, 12, 1, "#7f8c8d");
+      }
     }
     // ドア
     data.rooms.forEach((r, i) => {
@@ -387,15 +404,15 @@
       px(dx - 20, y0 - 6, 40, 1, C.wallShade);
     });
     // 床（遠近）
-    px(0, WALL_BASE, VW, VH - WALL_BASE, C.floor);
+    px(0, WALL_BASE, VW, VH - WALL_BASE, W.floor);
     let gap = 4;
-    for (let y = WALL_BASE + 3; y < VH; y += gap) { px(0, y, VW, 1, C.floorLine); gap += 1.2; }
+    for (let y = WALL_BASE + 3; y < VH; y += gap) { px(0, y, VW, 1, W.floorLine); gap += 1.2; }
     const vx = VW / 2;
     for (let wx = -(cam % 24) - 24; wx < VW + 24; wx += 24) {
       // 壁際の x から手前に広がる線
       for (let y = WALL_BASE; y < VH; y += 2) {
         const f = 1 + (y - WALL_BASE) / 70;
-        px(vx + (wx - vx) * f, y, 1, 1, C.floorLine);
+        px(vx + (wx - vx) * f, y, 1, 1, W.floorLine);
       }
     }
     px(0, WALL_BASE, VW, 2, C.wainscotDark);
@@ -604,6 +621,10 @@
     speech.className = "speech";
     speech.hidden = true;
     overlay.append(speech);
+    const sign = document.createElement("div");
+    sign.className = "school-sign" + (data.edition === "jp" ? " jp" : "");
+    sign.textContent = data.edition === "jp" ? "日本の学校" : "世界の学校";
+    overlay.append(sign);
     const hint = document.createElement("div");
     hint.className = "school-hint";
     hint.textContent = "前の席ほどデビューが古い人。タップで名前、黒板で年表へ";
