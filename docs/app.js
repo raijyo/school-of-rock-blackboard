@@ -228,9 +228,11 @@
     document.title = `${jpPrefix}${roomName(room)}の教室 — ${state.byId.get(center).name}`;
     if (roomChanged) fillSearch();
     render(roomChanged);
-    // スマホでは黒板を隠さないよう、タップされるまで詳細は出さない
-    if (window.innerWidth >= 900 || !$("#panel").hidden) select(center);
-    else markSelected(center);
+    // 真ん中の人を選んだ状態にして、左に影響を受けた人、右に影響を与えた人を出す（聴く・紹介のボタンは出さない）
+    $("#panel").hidden = true;
+    markSelected(center);
+    showSides(center);
+    trailPush(center);
   }
 
   function fillSearch() {
@@ -603,26 +605,11 @@
   function drawNode(parent, t) {
     const g = el("g", { class: "node", tabindex: 0, role: "button" }, parent);
     g.dataset.id = t.id;
-    // タップ: その人へ渡ってメニュー。長押し（右クリック）: どの線をたどるか矢印を出す
-    g.addEventListener("pointerdown", (ev) => {
-      clearTimeout(drag.pressTimer);
-      g._long = false;
-      // マウスはドラッグで黒板を動かすので、長押しの矢印は右クリックだけにする
-      if (ev.pointerType === "mouse") return;
-      drag.pressTimer = setTimeout(() => {
-        if (drag.moved || drag.pointers.size > 1) return; // 2本指（ピンチ）のときは出さない
-        g._long = true;
-        showArrows(g.dataset.id);
-      }, 450);
-    });
-    const cancelPress = () => clearTimeout(drag.pressTimer);
-    g.addEventListener("pointerup", cancelPress);
-    g.addEventListener("pointercancel", cancelPress);
-    g.addEventListener("pointermove", () => { if (drag.moved) cancelPress(); });
-    g.addEventListener("contextmenu", (ev) => { ev.preventDefault(); g._long = true; showArrows(g.dataset.id); });
+    // タップ（クリック）: その人を黒板の真ん中にして、左に影響を受けた人、右に影響を与えた人を出す
+    g.addEventListener("contextmenu", (ev) => ev.preventDefault());
     g.addEventListener("click", (ev) => {
       ev.stopPropagation();
-      if (drag.moved || g._long) { g._long = false; return; }
+      if (drag.moved) return;
       hop(t.id);
     });
     g.addEventListener("keydown", (ev) => { if (ev.key === "Enter") hop(t.id); });
@@ -1066,30 +1053,45 @@
     glideAnim = requestAnimationFrame(step);
   }
 
+  // 人をタップ: その人を黒板の真ん中にする（よその教室の人は、その教室へ）
   function hop(id) {
     const n = state.byId.get(id);
     if (!n) return;
-    // よその教室の人は、その教室へ（その人が真ん中の黒板になる）
     hideArrows();
-    if (!inRoom(n)) { markSelected(id); showMenu(id); showArrows(id, true); return; }
-    const t = currentTree && currentTree.get(id);
-    if (!t || t.bg || (id !== state.center && !state.expanded.has(id))) {
-      state.expanded.delete(id);
-      state.expanded.add(id);
-      // 描き足すのは最近の8人まで（黒板があふれないように）
-      while (state.expanded.size > 8) state.expanded.delete(state.expanded.values().next().value);
-      render(false);
-    }
-    // 紹介のパネルを開いているときだけ中身を切り替える（いきなり紹介は出さない）
-    if (!$("#panel").hidden) select(id); else markSelected(id);
-    showMenu(id);
-    // 「線をたどる」を押さなくても、次に渡れる人を矢印で最初から出しておく
-    showArrows(id, true);
-    glideTo(id);
-    trailPush(id);
+    hideMenu();
     if (navigator.vibrate) { try { navigator.vibrate(12); } catch (_) { /* ignore */ } }
-    const g = [...$("#nodes").children].find((x) => x.dataset.id === id);
-    if (g) { g.classList.remove("hop"); void g.getBBox(); g.classList.add("hop"); }
+    if (!inRoom(n)) return go(n.rooms[0], id);
+    if (id !== state.center) return go(state.room, id);
+    // すでに真ん中の人なら、その人へカメラを戻すだけ
+    markSelected(id);
+    showSides(id);
+    glideTo(id);
+  }
+
+  // ---- 左に「影響を受けた人」、右に「影響を与えた人」
+  function sideList(id, dir) {
+    const seen = new Set();
+    return (state.adj.get(id) || [])
+      .filter(({ to, e }) => e.type === "influence" && (dir === "in" ? e.t === id : e.s === id) && state.byId.has(to) && !seen.has(to) && seen.add(to))
+      .sort((a, b) => importance(b.to) - importance(a.to));
+  }
+  function showSides(id) {
+    const box = $("#sides");
+    if (!box) return;
+    const col = (dir, title) => {
+      const list = sideList(id, dir);
+      const items = list.slice(0, 30).map(({ to }) => {
+        const m = state.byId.get(to);
+        return h("button", { class: "side-chip" + (inRoom(m) ? "" : " door"), title: dispName(m),
+          onclick: (ev) => { ev.stopPropagation(); hop(to); } },
+          miniFace(m, 34), h("span", { class: "sn" }, dispName(m)),
+          inRoom(m) ? null : h("span", { class: "sr" }, `🚪${roomName(m.rooms[0])}`));
+      });
+      return h("div", { class: `side ${dir}` }, h("div", { class: "side-h" }, `${title}（${list.length}）`),
+        h("div", { class: "side-list" }, items.length ? items : [h("div", { class: "side-none" }, "まだ分かっていません")]));
+    };
+    box.replaceChildren(col("in", "影響を受けた"), col("out", "影響を与えた"));
+    box.hidden = false;
   }
 
   // ---- タップしたら出るメニュー（その人の下に小さく）
@@ -1310,7 +1312,11 @@
     }
     for (const path of $("#edges").children) {
       const e = path._e;
-      path.classList.toggle("flow", !!(id && e && (e.s === id || e.t === id)));
+      const on = !!(id && e && (e.s === id || e.t === id));
+      path.classList.toggle("flow", on);
+      // 影響の線は向きで色を変える（受けた＝左の列と同じ青、与えた＝右の列と同じ黄）
+      path.classList.toggle("in-sel", on && e.type === "influence" && e.t === id);
+      path.classList.toggle("out-sel", on && e.type === "influence" && e.s === id);
     }
     state.packKey = null; // 隠れていたつながりの相手も見せる
     updateDetail();
