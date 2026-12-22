@@ -753,7 +753,7 @@
 
   // ---------------------------------------------------------------- ズームと移動
   const svg = () => $("#board");
-  const K_MIN = 0.15, K_MAX = 4;
+  const K_MIN = 0.03, K_MAX = 10; // クラシックの何百年ぶんから、最近の音楽の1〜2年ぶんまで
   const kToSlider = (k) => Math.round((100 * Math.log(k / K_MIN)) / Math.log(K_MAX / K_MIN));
   const sliderToK = (v) => K_MIN * Math.pow(K_MAX / K_MIN, v / 100);
   function applyView() {
@@ -779,7 +779,8 @@
     const k = state.view.k;
     // カードと文字は、ズームしても画面上で同じ大きさ（寄ると詳しくなるだけ。raijyo さんの希望）
     // ただし引いたとき（k < 1）は、カードも少し小さくする（ピンチで縮めても見た目が変わらないとズームアウトに見えないため）
-    const sc = Math.min(7, Math.max(1 / K_MAX, k < 1 ? Math.pow(k, -0.75) : 1 / k));
+    // うんと引いたとき（クラシックの何百年ぶん）も、カードが読めないほど小さくならないよう、画面上で 0.5 倍より小さくしない
+    const sc = Math.min(30, Math.max(1 / K_MAX, k < 1 ? Math.max(Math.pow(k, -0.75), 0.5 / k) : 1 / k));
     const r = svg().getBoundingClientRect();
     const cross = state.vertical ? r.width : r.height;
     const W = (state.vertical ? 150 : 92) * sc * k;
@@ -854,7 +855,8 @@
     const v = state.vertical;
     ruler.className = v ? "ruler v" : "ruler h";
     const marks = [];
-    const step = ppy * k < 9 ? 20 : ppy * k > 40 ? 5 : 10;
+    const px = ppy * k; // 1年あたりの画面の長さ
+    const step = px < 3 ? 50 : px < 9 ? 20 : px > 250 ? 1 : px > 40 ? 5 : 10;
     for (let yr = minY; yr <= maxY; yr += step) {
       const p = (yr - minY) * ppy * k + (v ? y : x);
       const decade = yr % 10 === 0;
@@ -867,7 +869,13 @@
   function focusCenter(tree, keepZoom = false) {
     const r = svg().getBoundingClientRect();
     const c = tree.get(state.center);
-    const k = keepZoom && state.view ? state.view.k : isMobile() ? 0.85 : 1;
+    // 教室を開いたときの年表の幅: クラシックは何百年の流れ、ジャズ・ブルースは半世紀、ほかは10年ほど
+    const roomYears = { classical: 150, jazz: 50, blues: 50 }[state.room];
+    const ppy = state.ppy[state.vertical ? "v" : "h"];
+    const span = state.vertical ? r.height : r.width - panelWidth();
+    const k = keepZoom && state.view ? state.view.k
+      : roomYears ? Math.max(K_MIN, Math.min(K_MAX, span / (roomYears * ppy)))
+      : isMobile() ? 0.85 : 1;
     const width = r.width - panelWidth();
     state.view = state.vertical
       ? { k, x: 29 + (width - 58) / 2 - c.x * k, y: r.height * 0.3 - c.y * k }
@@ -1077,9 +1085,10 @@
     $("#zoom-fit").onclick = () => currentTree && fitView(currentTree);
     // 決まった倍率へ一度で: 画面の時間の向きに 50年ぶん・10年ぶんが入るように
     // （index.html だけ古い控えが出たときもほかの操作が止まらないよう、ボタンがあるときだけ）
-    const z50 = $("#zoom-50"), z10 = $("#zoom-10");
-    if (z50) z50.onclick = () => zoomToYears(50);
-    if (z10) z10.onclick = () => zoomToYears(10);
+    for (const y of [100, 50, 10, 2]) {
+      const b = $(`#zoom-${y}`);
+      if (b) b.onclick = () => zoomToYears(y);
+    }
     $("#zoom-home").onclick = () => currentTree && focusCenter(currentTree);
   }
 
