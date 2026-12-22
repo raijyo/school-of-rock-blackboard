@@ -374,7 +374,9 @@
     const free = (lane, p) => !(lanes.get(lane) || []).some(([a, b]) => p < b && p + L > a);
     // 選んだ人とつながっている人を先に置く（光らせる人が重ならないように）
     const lit = state.forceLit || new Set();
-    const pri = (t) => (t.id === state.center ? -2 : t.id === state.selected || lit.has(t.id) ? -1 : 0);
+    // 地域で絞っているときは、その地域の人を先に置いて見せる
+    const pick = regionPick();
+    const pri = (t) => (t.id === state.center ? -2 : t.id === state.selected || lit.has(t.id) ? -1 : pick && areaOf(t.id) === pick ? -0.5 : 0);
     const order = [...tree.values()].sort((a, b) => pri(a) - pri(b) || a.rank - b.rank);
     // 見せる人を決める: 有名な順に maxShown 人 ＋ 各年代の上位2人（引いても今の時代まで見えるように）
     const allowed = new Set(order.slice(0, maxShown).map((t) => t.id));
@@ -446,10 +448,9 @@
   const REGIONS = [["na", "北米"], ["uk", "イギリス"], ["eu", "ヨーロッパ"], ["as", "アジア・オセアニア"], ["la", "中南米・アフリカ"], ["xx", "国が不明"]];
   const areaOf = (id) => (state.byId.get(id) || {}).area || "xx";
   // 日本版は全員日本なので分けない。国のデータがまだない時も分けない
-  const regionOn = () => {
-    if (state.regionMode == null) state.regionMode = localStorage.getItem("regionMode") !== "0";
-    return state.edition !== "jp" && state.regionMode && state.hasAreas;
-  };
+  // 地域でレーンを分けるのはやめた（人数の多い国に列が偏るため）。地域は下のバーの「地域」で絞って明るく出す
+  const regionOn = () => false;
+  const regionPick = () => (state.edition !== "jp" && state.hasAreas ? state.regionFilter || "" : "");
   function makeBands(shown, maxLane) {
     const count = new Map();
     for (const t of shown) count.set(areaOf(t.id), (count.get(areaOf(t.id)) || 0) + 1);
@@ -749,8 +750,10 @@
     // 地図の地名と同じ: 引くと主要な人だけ、寄るほど細かい人まで（スライダーの位置で人数が決まる）
     const t = Math.max(0, Math.min(1, Math.log(k / K_MIN) / Math.log(K_MAX / K_MIN)));
     // 一番寄ったときは上限なし（画面の幅に入るだけ並ぶ）
-    const maxShown = Math.round(14 + 1600 * Math.pow(t, 2.4));
-    const key = `${sc.toFixed(3)}|${maxLane}|${maxShown}`;
+    // 画面に人が少ないときは boost で控えの人を多めに出す（倍率が変わったら元に戻す）
+    if (!state.boostK || Math.abs(k / state.boostK - 1) > 0.15) { state.boost = 1; state.boostK = k; }
+    const maxShown = Math.round((14 + 1600 * Math.pow(t, 2.4)) * state.boost);
+    const key = `${sc.toFixed(3)}|${maxLane}|${maxShown}|${regionPick()}`;
     if (key !== state.packKey) {
       state.packKey = key;
       state.cardScale = sc;
@@ -761,10 +764,37 @@
     }
     const lit = state.forceLit || new Set();
     const visible = new Set([...currentTree.values()].filter((t) => !t.hidden || t.id === state.selected || lit.has(t.id)).map((t) => t.id));
-    for (const g of $("#nodes").children) g.classList.toggle("hidden", !visible.has(g.dataset.id));
+    const pick = regionPick();
+    const inPick = (id) => !pick || areaOf(id) === pick;
+    for (const g of $("#nodes").children) {
+      g.classList.toggle("hidden", !visible.has(g.dataset.id));
+      g.classList.toggle("dim", !inPick(g.dataset.id));
+    }
+    // 画面の中にいる人の数と、両端とも画面の外にいる線
+    const { x: vx, y: vy } = state.view;
+    const m = 30;
+    const onScreen = (id) => {
+      const p = state.pos.get(id);
+      if (!p) return false;
+      const sx = p.x * k + vx, sy = p.y * k + vy;
+      return sx > -m && sx < r.width + m && sy > -m && sy < r.height + m;
+    };
     for (const path of $("#edges").children) {
       const e = path._e;
       path.classList.toggle("hidden", !e || !visible.has(e.s) || !visible.has(e.t));
+      if (!e) continue;
+      path.classList.toggle("dim", !inPick(e.s) && !inPick(e.t));
+      path.classList.toggle("offscreen", !onScreen(e.s) && !onScreen(e.t));
+    }
+    let seen = 0;
+    for (const id of visible) if (onScreen(id) && ++seen >= 6) break;
+    // 動かしている間は並べ直さず、止まってから控えを足す（並べ直しは重いので）
+    clearTimeout(state.boostTimer);
+    if (seen < 6 && state.boost < 16 && maxShown < currentTree.size) {
+      state.boostTimer = setTimeout(() => {
+        state.boost *= 2;
+        applyView();
+      }, 300);
     }
   }
 
@@ -988,14 +1018,14 @@
         syncScale();
       });
     }
-    const rm = $("#region-mode");
-    if (rm) {
-      rm.checked = localStorage.getItem("regionMode") !== "0";
-      rm.addEventListener("change", () => {
-        state.regionMode = rm.checked;
-        localStorage.setItem("regionMode", rm.checked ? "1" : "0");
-        render(false);
-        focusCenter(currentTree, true);
+    const rf = $("#region-filter");
+    if (rf) {
+      state.regionFilter = localStorage.getItem("regionFilter") || "";
+      rf.value = state.regionFilter;
+      rf.addEventListener("change", () => {
+        state.regionFilter = rf.value;
+        if (rf.value) localStorage.setItem("regionFilter", rf.value); else localStorage.removeItem("regionFilter");
+        applyView();
       });
     }
     window.addEventListener("resize", syncScale);
@@ -1148,8 +1178,10 @@
   }
   function arrowList(id) {
     const seen = new Set();
+    // 影響のつながりを先に（似てる人ばかりで、影響元・影響先が出てこないことがあったため）
+    const rank = (e) => (e.type === "influence" ? 0 : 1);
     return (state.adj.get(id) || []).filter(({ to, e }) => state.types.has(e.type) && state.byId.has(to) && !seen.has(to) && seen.add(to))
-      .sort((a, b) => importance(b.to) - importance(a.to)).slice(0, 8);
+      .sort((a, b) => rank(a.e) - rank(b.e) || importance(b.to) - importance(a.to)).slice(0, 8);
   }
   // フリック: 人を押さえたまま、つながっている人の方向へはじくと、その人へ渡る
   function flickTarget(id, ang) {
