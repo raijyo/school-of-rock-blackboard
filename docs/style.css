@@ -125,6 +125,7 @@ button.door:disabled { cursor: default; filter: grayscale(.7) brightness(.7); }
 .node:focus { outline: none; }
 .node:focus-visible .ring { stroke: var(--yellow); }
 .node .hit { fill: transparent; stroke: none; }
+.node .aa-mark { fill: var(--yellow); stroke: rgba(23,48,31,.9); stroke-width: 4px; } /* アーティスト's アーティストの★ */
 
 /* 凡例 */
 .legend {
