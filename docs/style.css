@@ -139,7 +139,14 @@ button.door:disabled { cursor: default; filter: grayscale(.7) brightness(.7); }
 .scale input[type=range] { width: min(200px, 36vw); accent-color: var(--yellow); }
 .photo { display: block; width: 96px; height: 96px; border-radius: 50%; border: 3px solid var(--chalk); background-repeat: no-repeat; margin-bottom: 8px; }
 .rel a.who { text-decoration: underline dotted; }
-.zoom { position: absolute; left: 10px; bottom: 56px; display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.zoom { position: absolute; left: 10px; bottom: 56px; display: flex; flex-direction: column; align-items: center; gap: 6px;
+  background: rgba(23,48,31,.85); border-radius: 14px; padding: 6px 4px; } /* 下の名前と重なっても読めるように */
+/* 指で操作する端末はピンチでズームできるので、＋・－・スライダーは出さず、決まった倍率のボタンだけ小さく出す */
+@media (pointer: coarse) {
+  #zoom-in, #zoom-out, #zoom-slider { display: none; }
+  .zoom { bottom: 52px; gap: 4px; padding: 4px 3px; }
+  .zoom .chip { font-size: 12px; padding: 2px 7px; }
+}
 #zoom-slider { writing-mode: vertical-lr; direction: rtl; width: 28px; height: 180px; accent-color: var(--yellow); cursor: ns-resize; margin: 6px 0 14px; }
 
 /* 詳細パネル */
@@ -266,6 +273,8 @@ button.door:disabled { cursor: default; filter: grayscale(.7) brightness(.7); }
   border-radius: 10px; padding: 2px 8px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .regions.h .region-label { right: 8px; transform: translateY(-50%); }
 .regions.v .region-label { top: 6px; transform: translateX(-50%); font-size: 12px; }
+#orient-toggle { display: inline-flex; white-space: nowrap; align-items: center; gap: 4px; margin-left: 6px; }
+#orient-toggle input { accent-color: var(--yellow); }
 #region-toggle { display: inline-flex; white-space: nowrap; align-items: center; gap: 4px; margin-left: 6px; }
 #region-toggle[hidden] { display: none; }
 #region-toggle input { accent-color: var(--yellow); }
@@ -330,6 +339,10 @@ button.door:disabled { cursor: default; filter: grayscale(.7) brightness(.7); }
   font-family: var(--font); cursor: pointer; animation: pop-in .2s ease-out; }
 .arrow-btn.similar { border-color: var(--yellow); }
 .arrow-btn.member { border-color: var(--pink); }
+.arrow-btn .ak { font-size: 10px; color: var(--chalk-dim); white-space: nowrap; line-height: 1.1; }
+/* 影響の向き: 影響元（その人に影響を与えた人）は水色、影響先（その人が影響を与えた人）は黄色の字 */
+.arrow-btn.in { border-color: var(--blue); } .arrow-btn.in .ak { color: var(--blue); }
+.arrow-btn.out .ak { color: var(--yellow); }
 .arrow-btn.door { border-color: #f0a050; }
 .arrow-glyph { position: absolute; width: 26px; height: 26px; margin: -13px 0 0 -13px; font-size: 24px; line-height: 26px; text-align: center;
   color: var(--chalk); text-shadow: 0 0 6px rgba(0,0,0,.8); animation: pop-in .2s ease-out; }
