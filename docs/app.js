@@ -638,11 +638,18 @@
     const g = el("g", { class: "node", tabindex: 0, role: "button" }, parent);
     g.dataset.id = t.id;
     // タップ（クリック）: その人を黒板の真ん中にして、左に影響を受けた人、右に影響を与えた人を出す
-    g.addEventListener("contextmenu", (ev) => ev.preventDefault());
+    // 右クリック（PC）でも、長押しと同じメニュー（解説・聴く）を出す
+    g.addEventListener("contextmenu", (ev) => {
+      ev.preventDefault();
+      const id = pickNode({ clientX: ev.clientX, clientY: ev.clientY, detail: 1 }) || t.id;
+      showMenu(id);
+    });
     g.addEventListener("click", (ev) => {
       ev.stopPropagation();
       if (drag.moved) return;
+      if (performance.now() - (drag.longAt || 0) < 800) return; // 長押しのあとの指離しは選択にしない
       const id = pickNode(ev, t.id);
+      hideMenu();
       if (id) hop(id);
       else clearPick(); // 顔にも名前にも当たっていなければ、何もないところのタップと同じ
     });
@@ -937,6 +944,19 @@
       drag.t0 = performance.now();
       drag.vx = 0; drag.vy = 0; drag.lt = drag.t0;
       drag.view0 = { ...state.view };
+      // 人の上で長押し（0.5秒、動かさない）したら、解説・聴くのメニューを出す
+      clearTimeout(drag.pressTimer);
+      if (drag.pointers.size === 1 && ev.button === 0 && ev.target.closest && ev.target.closest(".node")) {
+        const cx = ev.clientX, cy = ev.clientY;
+        drag.pressTimer = setTimeout(() => {
+          if (drag.moved || drag.pointers.size !== 1) return;
+          const id = pickNode({ clientX: cx, clientY: cy, detail: 1 });
+          if (!id) return;
+          drag.longAt = performance.now();
+          if (navigator.vibrate) navigator.vibrate(12);
+          showMenu(id);
+        }, 500);
+      }
       if (drag.pointers.size === 2) {
         const [a, b] = [...drag.pointers.values()];
         drag.dist = Math.hypot(a.x - b.x, a.y - b.y);
@@ -1136,10 +1156,9 @@
     box.dataset.id = id;
     const items = [
       h("a", { class: "nm-btn play", href: ytMusic(n), target: "_blank", rel: "noopener" }, "▶ 聴く"),
-      h("button", { class: "nm-btn", onclick: () => { select(id); hideMenu(); } }, "📖 紹介"),
+      h("button", { class: "nm-btn", onclick: () => { select(id); hideMenu(); } }, "📖 解説"),
     ];
     if (!inRoom(n)) items.push(h("button", { class: "nm-btn door", onclick: () => go(n.rooms[0], id) }, `🚪 ${roomName(n.rooms[0])}へ`));
-    else if (id !== state.center) items.push(h("button", { class: "nm-btn", onclick: () => go(state.room, id) }, "⭐ 真ん中に"));
     box.replaceChildren(h("div", { class: "nm-name" }, dispName(n)), h("div", { class: "nm-row" }, items));
     box.hidden = false;
     placeOverlays();
@@ -1502,7 +1521,7 @@
       el("line", { x1: 2, y1: 5, x2: 36, y2: 5, stroke: cfg.color, "stroke-width": 3, "stroke-dasharray": cfg.dash, "stroke-linecap": "round" }, sw);
       lg.append(h("label", {}, cb, sw, cfg.label));
     }
-    lg.append(h("div", { class: "hint" }, "だれも選んでいないときは影響（白）の線だけ。人を選ぶとほかの線も出ます。線が太いほど関係が深い・橙色は別の教室の人"));
+    lg.append(h("div", { class: "hint" }, "だれも選んでいないときは影響（白）の線だけ。人を選ぶとほかの線も出ます。人を長押し（PCは右クリック）すると解説・聴く。線が太いほど関係が深い・橙色は別の教室の人"));
     if (isMobile()) lg.classList.add("collapsed");
   }
 
