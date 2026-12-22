@@ -34,14 +34,16 @@ CLASSROOMS = [
     ("soul", "ソウル・ファンク", ["soul", "r&b", "rhythm and blues", "funk", "motown", "gospel", "disco",
                              "ソウル", "ファンク", "ゴスペル", "ディスコ"]),
     ("hiphop", "ヒップホップ", ["hip hop", "hip-hop", "rap", "trap", "ヒップホップ", "ラップ"]),
-    ("pop", "ポップ", ["pop", "kayōkyoku", "kayokyoku", "enka", "idol", "anime", "anison", "ポップ", "歌謡",
+    ("pop", "ポップ", ["pop", "kayōkyoku", "kayokyoku", "enka", "idol", "anime", "anison", "chanson", "video game music", "ポップ", "歌謡",
                        "演歌", "アイドル", "アニソン"]),
     ("electronic", "エレクトロニック", ["electronic", "techno", "house", "edm", "synth", "ambient", "dubstep",
                                   "drum and bass", "trance", "electro", "テクノ", "エレクトロ", "ハウス"]),
-    ("folk", "フォーク・カントリー", ["folk", "country", "bluegrass", "americana", "singer-songwriter",
+    ("folk", "フォーク・カントリー", ["folk", "country", "bluegrass", "americana", "singer-songwriter", "fado", "morna",
+                                "tsugaru", "min'yō", "minyo",
                                 "フォーク", "カントリー"]),
     ("reggae", "レゲエ・スカ", ["reggae", "ska", "dub", "レゲエ", "スカ"]),
-    ("classical", "クラシック", ["classical", "opera", "baroque", "クラシック", "オペラ"]),
+    ("classical", "クラシック", ["classical", "opera", "baroque", "renaissance", "medieval", "church music",
+                              "religious music", "sacred music", "motet", "gregorian", "クラシック", "オペラ"]),
 ]
 ROOM_ORDER = [c[0] for c in CLASSROOMS]
 
@@ -255,6 +257,9 @@ def add_wikidata(g: Graph):
         album_years = [a["y"] for a in albums if a["y"]]
         if album_years and (not since or min(album_years) < since):
             since = min(album_years)
+        # 生年+20 で決めた年が来年以降になる若い人は、今年にする（年表が未来まで伸びないように）
+        if since and since > time.gmtime().tm_year:
+            since = time.gmtime().tm_year
         g.add_node(nid, name=d.get("en") or d.get("ja") or q, ja=d.get("ja"), qid=q, mbid=d.get("mb"),
                    genres=d.get("genres", []), year=d.get("start") or d.get("birth"), since=since,
                    albums=albums[:4],
