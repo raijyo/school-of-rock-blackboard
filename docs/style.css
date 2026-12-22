@@ -277,7 +277,12 @@ button.door:disabled { cursor: default; filter: grayscale(.7) brightness(.7); }
 #orient-toggle input { accent-color: var(--yellow); }
 #region-toggle { display: inline-flex; white-space: nowrap; align-items: center; gap: 4px; margin-left: 6px; }
 #region-toggle[hidden] { display: none; }
-#region-toggle input { accent-color: var(--yellow); }
+#region-toggle select { font-family: var(--font); font-size: 13px; background: rgba(0,0,0,.35); color: var(--chalk); border: 1px solid var(--chalk-dim); border-radius: 10px; padding: 1px 4px; }
+/* 地域で絞ったとき、ほかの地域の人と、その人たちだけを結ぶ線は薄くする */
+.node.dim { opacity: .25; }
+.edge.dim:not(.hl) { opacity: .1; }
+/* 両端の人がどちらも画面の外にいる線は薄くする（線だけ見えて人が見えない状態を減らす） */
+.edge.offscreen:not(.hl) { opacity: .12; }
 
 /* 渡り歩く */
 .next h4 { margin: 14px 0 6px; }
