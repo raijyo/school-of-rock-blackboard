@@ -476,7 +476,8 @@
     overlay.replaceChildren();
     const title = document.createElement("div");
     title.className = "board-title";
-    title.textContent = `${data.rooms.find((r) => r.id === room.id).name}の教室`;
+    // 日本の学校では黒板の画面と同じく「日本の〇〇の教室」と書く（世界の学校と見分けがつくように）
+    title.textContent = `${data.edition === "jp" ? "日本の" : ""}${data.rooms.find((r) => r.id === room.id).name}の教室`;
     overlay.append(title);
     const skip = document.createElement("button");
     skip.className = "school-skip";
