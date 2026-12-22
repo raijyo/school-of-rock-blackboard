@@ -1519,6 +1519,8 @@
     const lg = $("#legend");
     const toggle = h("button", { class: "legend-toggle", onclick: () => lg.classList.toggle("collapsed") }, "線の種類 ▾");
     lg.append(toggle);
+    // 狭い画面では最初は畳んでおく（開いたままだと黒板の左上を覆うため）
+    if (matchMedia("(max-width: 640px)").matches) lg.classList.add("collapsed");
     for (const [type, cfg] of Object.entries(TYPES)) {
       const cb = h("input", { type: "checkbox", checked: "" });
       cb.addEventListener("change", () => {

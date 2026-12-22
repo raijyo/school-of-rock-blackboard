@@ -318,6 +318,12 @@ button.door:disabled { cursor: default; filter: grayscale(.7) brightness(.7); }
   .trail { top: 4px; max-width: 74%; }
   .regions.v .region-label { top: 40px; }
   .legend { top: 72px; }
+  /* 下のバーを画面の幅に収める（両端が切れて「地域」が押しにくかったため） */
+  .scale { left: 8px; right: 8px; transform: none; justify-content: space-between; gap: 6px; padding: 4px 10px; font-size: 12px; }
+  .scale > label:first-child { flex: 1; min-width: 0; display: flex; align-items: center; gap: 4px; }
+  .scale input[type=range] { flex: 1; width: auto; min-width: 60px; }
+  #orient-toggle, #region-toggle { margin-left: 0; }
+  #region-toggle select { font-size: 12px; max-width: 7.5em; }
   .panel.peek .photo, .panel.peek h3, .panel.peek .listen { display: none; }
   .panel.peek .peek-head { display: flex; }
   .panel.peek .next h4 { margin-top: 8px; }
