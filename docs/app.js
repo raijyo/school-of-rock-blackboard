@@ -616,7 +616,7 @@
       if (!ring) continue;
       const r = ring.getBoundingClientRect();
       const d = Math.hypot(x - (r.left + r.width / 2), y - (r.top + r.height / 2));
-      if (d <= (r.width / 2) * 1.15 && d < bd) { bd = d; best = g.dataset.id; }
+      if (d <= (r.width / 2) * 1.3 && d < bd) { bd = d; best = g.dataset.id; }
     }
     if (best) return best;
     for (const g of $("#nodes").children) {
@@ -626,7 +626,12 @@
         if (x >= r.left - 4 && x <= r.right + 4 && y >= r.top - 4 && y <= r.bottom + 4) return g.dataset.id;
       }
     }
-    return fallback;
+    return null;
+  }
+  function clearPick() {
+    hideMenu();
+    hideSides();
+    if (state.selected) markSelected(null);
   }
 
   function drawNode(parent, t) {
@@ -637,7 +642,9 @@
     g.addEventListener("click", (ev) => {
       ev.stopPropagation();
       if (drag.moved) return;
-      hop(pickNode(ev, t.id));
+      const id = pickNode(ev, t.id);
+      if (id) hop(id);
+      else clearPick(); // 顔にも名前にも当たっていなければ、何もないところのタップと同じ
     });
     g.addEventListener("keydown", (ev) => { if (ev.key === "Enter") hop(t.id); });
     return g;
@@ -988,9 +995,7 @@
       if (!$("#arrows").hidden) { hideArrows(); hideMenu(); return; }
       // 何もないところ（線の上も含む）をタップ: だれも選んでいない状態にして、左右の列もしまう
       // 線のタップで別の人へ飛ぶのはやめた（線のそばを押すと選び直しになり、選択を外せなかったため）
-      hideMenu();
-      hideSides();
-      if (state.selected) markSelected(null);
+      clearPick();
     });
     s.addEventListener("pointerup", end);
     s.addEventListener("pointercancel", end);
