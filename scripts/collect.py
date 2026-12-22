@@ -129,10 +129,13 @@ LIMIT 400
 
 
 def wikidata_japan_all(limit: int = 400, min_sitelinks: int = 5):
-    """日本版の学校用: 日本のアーティストをジャンルを問わず（J-POP・歌謡曲・シティポップ・アニソンなども）。"""
-    q = f"""
+    """日本版の学校用: 日本のアーティストをジャンルを問わず（J-POP・歌謡曲・シティポップ・アニソンなども）。
+    出身国・国籍・結成地を1つの問い合わせにまとめると Wikidata が時間切れになることがあるので、1つずつ聞いて合わせる。"""
+    found = {}
+    for where in (f"?a wdt:P495 wd:{JAPAN} .", f"?a wdt:P27 wd:{JAPAN} .", f"?a wdt:P740/wdt:P17 wd:{JAPAN} ."):
+        q = f"""
 SELECT ?a (SAMPLE(?mbid) AS ?mb) (MAX(?sl) AS ?links) WHERE {{
-  {{ ?a wdt:P495 wd:{JAPAN} }} UNION {{ ?a wdt:P27 wd:{JAPAN} }} UNION {{ ?a wdt:P740/wdt:P17 wd:{JAPAN} }}
+  {where}
   ?a wdt:P136 ?g .
   # 音楽家（歌手・作曲家など）か音楽グループだけ（画家や作家を入れない）
   {{ ?a wdt:P106 ?occ . ?occ wdt:P279* wd:Q639669 }} UNION {{ ?a wdt:P31/wdt:P279* wd:Q215380 }}
@@ -144,8 +147,21 @@ GROUP BY ?a
 ORDER BY DESC(?links)
 LIMIT {limit}
 """
-    return {qid(r["a"]["value"]): {"mbid": r["mb"]["value"], "sitelinks": int(r["links"]["value"]), "japan": True}
-            for r in sparql(q)}
+        for r in sparql(q):
+            a = qid(r["a"]["value"])
+            sl = int(r["links"]["value"])
+            if a not in found or found[a]["sitelinks"] < sl:
+                found[a] = {"mbid": r["mb"]["value"], "sitelinks": sl, "japan": True}
+        time.sleep(2)
+    top = sorted(found.items(), key=lambda kv: -kv[1]["sitelinks"])[:limit]
+    return dict(top)
+
+
+def previous_core(pred):
+    """前回集めた人（data/raw/wikidata.json）のうち pred に合う人。Wikidata が一時的に答えないとき、人が消えないように使う。"""
+    prev = load("wikidata.json", {}).get("artists", {})
+    return {q: {"mbid": d["mb"], "sitelinks": d.get("sl", 0), "japan": bool(d.get("japan"))}
+            for q, d in prev.items() if d.get("core") and d.get("mb") and pred(d)}
 
 
 def wikidata_japanese(qids: list[str]) -> set[str]:
@@ -359,6 +375,12 @@ def wikidata_artists(limit: int, min_sitelinks: int):
         log(f"  japan edition: +{added} (total japanese {len(jp_all)})")
     except Exception as e:  # noqa: BLE001
         log(f"  japan edition skip: {e}")
+        kept = 0
+        for q, c in previous_core(lambda d: d.get("japan")).items():
+            if q not in chosen:
+                chosen[q] = c
+                kept += 1
+        log(f"  japan edition: kept {kept} from last time")
     # ほかの教室の別枠（ポップ・ジャズ・ヒップホップなど）
     try:
         rc = wikidata_room_cores(int(os.environ.get("ROOM_LIMIT", 90)))
