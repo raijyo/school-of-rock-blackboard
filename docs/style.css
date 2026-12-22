@@ -13,6 +13,7 @@
 }
 * { box-sizing: border-box; }
 html, body { margin: 0; height: 100%; background: #2b2219; color: var(--chalk); font-family: var(--font); }
+#app { visibility: visible; } /* index.html で style.css が届くまで隠していたのを出す */
 body { overscroll-behavior: none; }
 button, input { font-family: inherit; }
 [hidden] { display: none !important; }

@@ -10,7 +10,17 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Yomogi&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css">
+<!-- style.css が届くまでは、白い画面や崩れた画面を見せない -->
+<style>html, body { margin: 0; background: #2b2219; color: #f4f1e6; } #app { visibility: hidden; }</style>
+<script>
+  // 更新のあと、ブラウザに残った古い style.css・app.js を使わないように、毎回サーバーに「変わったか」を
+  // 確かめてから読み込む（変わっていなければ 304 が返るだけで、中身は送られない）。
+  // 確かめられなかったときは、ふつうに読み込む
+  window.loadFresh = (url) => fetch(url, { cache: "no-cache" }).then((r) => (r.ok ? r.text() : Promise.reject(r.status)));
+  loadFresh("style.css").then(
+    (css) => { const s = document.createElement("style"); s.textContent = css; document.head.append(s); },
+    () => { const l = document.createElement("link"); l.rel = "stylesheet"; l.href = "style.css"; document.head.append(l); });
+</script>
 </head>
 <body>
 <div id="app">
@@ -90,7 +100,23 @@
   </section>
   <div id="loading" class="loading">チョークを準備中…</div>
 </div>
-<script src="school.js"></script>
-<script src="app.js"></script>
+<script>
+  // school.js → app.js の順に、どちらも最新を確かめてから動かす（2つは同時に取りに行く）
+  (async () => {
+    const files = ["school.js", "app.js"];
+    const texts = files.map((f) => loadFresh(f).catch(() => null));
+    for (const [i, src] of files.entries()) {
+      const s = document.createElement("script");
+      const code = await texts[i];
+      if (code != null) {
+        s.textContent = `${code}\n//# sourceURL=${src}`;
+        document.body.append(s);
+      } else {
+        s.src = src;
+        await new Promise((ok) => { s.onload = s.onerror = ok; document.body.append(s); });
+      }
+    }
+  })();
+</script>
 </body>
 </html>
