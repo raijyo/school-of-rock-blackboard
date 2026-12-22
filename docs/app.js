@@ -960,10 +960,9 @@
     };
     s.addEventListener("click", (ev) => {
       if (drag.moved || ev.target.closest(".node") || performance.now() - (drag.flickAt || 0) < 500) return;
-      const r = s.getBoundingClientRect();
       if (!$("#arrows").hidden) { hideArrows(); hideMenu(); return; }
-      if (tapEdge(ev.clientX - r.left, ev.clientY - r.top)) return;
-      // 何もないところをタップ: だれも選んでいない状態にして、左右の列もしまう
+      // 何もないところ（線の上も含む）をタップ: だれも選んでいない状態にして、左右の列もしまう
+      // 線のタップで別の人へ飛ぶのはやめた（線のそばを押すと選び直しになり、選択を外せなかったため）
       hideMenu();
       hideSides();
       if (state.selected) markSelected(null);
