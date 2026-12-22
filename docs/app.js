@@ -53,6 +53,13 @@
   const inRoom = (n, room = state.room) => n.rooms.includes(room);
 
   // ---------------------------------------------------------------- データ
+  // 文字列から短い版番号を作る（FNV-1a）
+  function hashText(s) {
+    let h = 0x811c9dc5;
+    for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 0x01000193); }
+    return (h >>> 0).toString(36);
+  }
+  const faceSheet = (sheet) => `img/faces-${sheet}.jpg${state.faces && state.faces.v ? `?v=${state.faces.v}` : ""}`;
   async function load() {
     const res = await fetch("data/graph.json", { cache: "no-cache" });
     state.full = await res.json();
@@ -60,7 +67,13 @@
     // 写真はなくても動くように
     try {
       const f = await fetch("data/faces.json", { cache: "no-cache" });
-      if (f.ok) state.faces = await f.json();
+      if (f.ok) {
+        const text = await f.text();
+        state.faces = JSON.parse(text);
+        // 写真のシートは faces.json と一緒に作り直される。faces.json の中身から版番号を作って
+        // 画像のアドレスに付け、ブラウザに残った古いシートで別人の顔が出ないようにする
+        state.faces.v = hashText(text);
+      }
     } catch (_) { /* 写真なし */ }
     // ウンチク（Wikipedia の要約）も、なくても動くように
     fetch("data/about.json", { cache: "no-cache" }).then((r) => (r.ok ? r.json() : null))
@@ -623,7 +636,7 @@
       const holder = el("g", { "clip-path": `url(#clip-${r})` }, parent);
       const s = el("svg", { x: -r, y: -r, width: r * 2, height: r * 2,
         viewBox: `${(i % cols) * tile} ${Math.floor(i / cols) * tile} ${tile} ${tile}` }, holder);
-      el("image", { href: `img/faces-${sheet}.jpg`, width: cols * tile, height: cols * tile }, s);
+      el("image", { href: faceSheet(sheet), width: cols * tile, height: cols * tile }, s);
     } else {
       el("circle", { class: "noface", r }, parent);
       const t = el("text", { class: "initial", "text-anchor": "middle", y: r * 0.36, "font-size": r }, parent);
@@ -972,8 +985,10 @@
     $("#zoom-slider").addEventListener("input", (ev) => zoomAt(sliderToK(+ev.target.value) / state.view.k, ...mid()));
     $("#zoom-fit").onclick = () => currentTree && fitView(currentTree);
     // 決まった倍率へ一度で: 画面の時間の向きに 50年ぶん・10年ぶんが入るように
-    $("#zoom-50").onclick = () => zoomToYears(50);
-    $("#zoom-10").onclick = () => zoomToYears(10);
+    // （index.html だけ古い控えが出たときもほかの操作が止まらないよう、ボタンがあるときだけ）
+    const z50 = $("#zoom-50"), z10 = $("#zoom-10");
+    if (z50) z50.onclick = () => zoomToYears(50);
+    if (z10) z10.onclick = () => zoomToYears(10);
     $("#zoom-home").onclick = () => currentTree && focusCenter(currentTree);
   }
 
@@ -1253,7 +1268,7 @@
       const { tile, cols } = state.faces;
       const [sheet, i] = f;
       const sc = size / tile;
-      d.style.backgroundImage = `url(img/faces-${sheet}.jpg)`;
+      d.style.backgroundImage = `url(${faceSheet(sheet)})`;
       d.style.backgroundSize = `${cols * size}px auto`;
       d.style.backgroundPosition = `${-(i % cols) * tile * sc}px ${-Math.floor(i / cols) * tile * sc}px`;
     } else {
@@ -1374,7 +1389,7 @@
     const credit = state.faces.files[n.id];
     return h("a", { class: "photo", href: `https://commons.wikimedia.org/wiki/File:${encodeURIComponent(credit.replace(/ /g, "_"))}`,
       target: "_blank", rel: "noopener", title: "写真: Wikimedia Commons（クリックで撮影者とライセンス）",
-      style: `background-image:url(img/faces-${sheet}.jpg);background-size:${cols * size}px auto;` +
+      style: `background-image:url(${faceSheet(sheet)});background-size:${cols * size}px auto;` +
         `background-position:-${(i % cols) * size}px -${Math.floor(i / cols) * size}px` });
   }
 
