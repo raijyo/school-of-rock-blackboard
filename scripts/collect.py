@@ -14,6 +14,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import subprocess
 import re
 import os
 import sys
@@ -157,11 +158,29 @@ LIMIT {limit}
     return dict(top)
 
 
-def previous_core(pred):
-    """前回集めた人（data/raw/wikidata.json）のうち pred に合う人。Wikidata が一時的に答えないとき、人が消えないように使う。"""
-    prev = load("wikidata.json", {}).get("artists", {})
-    return {q: {"mbid": d["mb"], "sitelinks": d.get("sl", 0), "japan": bool(d.get("japan"))}
-            for q, d in prev.items() if d.get("core") and d.get("mb") and pred(d)}
+def previous_core(pred, versions: int = 20):
+    """前回までに集めた人（data/raw/wikidata.json）のうち pred に合う人。Wikidata が一時的に答えないとき、人が消えないように使う。
+    直前の保存も失敗の影響を受けていることがあるので、git の履歴から最近 versions 回分を見て、いちばん多く残っている版を使う。"""
+    def pick(obj):
+        return {q: {"mbid": d["mb"], "sitelinks": d.get("sl", 0), "japan": bool(d.get("japan"))}
+                for q, d in obj.get("artists", {}).items() if d.get("core") and d.get("mb") and pred(d)}
+    best = pick(load("wikidata.json", {}))
+    path = "data/raw/wikidata.json"
+    try:
+        subprocess.run(["git", "fetch", "--quiet", "--deepen", "60", "origin", "main"], cwd=ROOT, check=False,
+                       stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=120)
+        revs = subprocess.run(["git", "log", "-n", str(versions), "--format=%H", "--", path], cwd=ROOT,
+                              capture_output=True, text=True, timeout=60).stdout.split()
+        for rev in revs:
+            r = subprocess.run(["git", "show", f"{rev}:{path}"], cwd=ROOT, capture_output=True, text=True, timeout=60)
+            if r.returncode != 0:
+                continue
+            got = pick(json.loads(r.stdout))
+            if len(got) > len(best):
+                best = got
+    except Exception as e:  # noqa: BLE001
+        log(f"  history skip: {e}")
+    return best
 
 
 def wikidata_japanese(qids: list[str]) -> set[str]:
