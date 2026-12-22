@@ -604,6 +604,31 @@
 
   const clip = (s, n) => (s.length > n ? s.slice(0, n - 1) + "…" : s);
 
+  // 押した場所にいちばん合う人を選ぶ。カードの当たり判定（名前の部分まで広い）は隣の人の顔に
+  // かぶることがあり、上に描かれた人が選ばれてしまっていた。顔の円を最優先し、次に名前の文字を見る
+  function pickNode(ev, fallback) {
+    if (!ev.detail) return fallback; // キーボードからの決定
+    const x = ev.clientX, y = ev.clientY;
+    let best = null, bd = Infinity;
+    for (const g of $("#nodes").children) {
+      if (g.classList.contains("hidden")) continue;
+      const ring = g.querySelector(".ring");
+      if (!ring) continue;
+      const r = ring.getBoundingClientRect();
+      const d = Math.hypot(x - (r.left + r.width / 2), y - (r.top + r.height / 2));
+      if (d <= (r.width / 2) * 1.15 && d < bd) { bd = d; best = g.dataset.id; }
+    }
+    if (best) return best;
+    for (const g of $("#nodes").children) {
+      if (g.classList.contains("hidden")) continue;
+      for (const tx of g.querySelectorAll("text.name, text.sub")) {
+        const r = tx.getBoundingClientRect();
+        if (x >= r.left - 4 && x <= r.right + 4 && y >= r.top - 4 && y <= r.bottom + 4) return g.dataset.id;
+      }
+    }
+    return fallback;
+  }
+
   function drawNode(parent, t) {
     const g = el("g", { class: "node", tabindex: 0, role: "button" }, parent);
     g.dataset.id = t.id;
@@ -612,7 +637,7 @@
     g.addEventListener("click", (ev) => {
       ev.stopPropagation();
       if (drag.moved) return;
-      hop(t.id);
+      hop(pickNode(ev, t.id));
     });
     g.addEventListener("keydown", (ev) => { if (ev.key === "Enter") hop(t.id); });
     return g;
@@ -1472,7 +1497,7 @@
       el("line", { x1: 2, y1: 5, x2: 36, y2: 5, stroke: cfg.color, "stroke-width": 3, "stroke-dasharray": cfg.dash, "stroke-linecap": "round" }, sw);
       lg.append(h("label", {}, cb, sw, cfg.label));
     }
-    lg.append(h("div", { class: "hint" }, "線が太いほど関係が深い・橙色は別の教室の人"));
+    lg.append(h("div", { class: "hint" }, "だれも選んでいないときは影響（白）の線だけ。人を選ぶとほかの線も出ます。線が太いほど関係が深い・橙色は別の教室の人"));
     if (isMobile()) lg.classList.add("collapsed");
   }
 
