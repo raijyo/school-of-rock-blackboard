@@ -814,6 +814,9 @@
   // 時間の向き（スマホは縦、PCは横）に years 年ぶんが入る倍率にし、選んでいる人（いなければ真ん中の人）へ寄る
   function zoomToYears(years) {
     if (!currentTree) return;
+    // 倍率が変わると並びが詰め直され、出ていた矢印とメニューが別の人の上に残るので閉じる
+    hideArrows();
+    hideMenu();
     const r = svg().getBoundingClientRect();
     const ppy = state.ppy[state.vertical ? "v" : "h"];
     const len = state.vertical ? r.height : r.width - panelWidth();
@@ -1077,7 +1080,7 @@
     if (!box) return;
     if (!withMenu) hideMenu();
     if (state.selected !== id) markSelected(id);
-    const list = arrowList(id).slice(0, withMenu ? 6 : 8); // 上と左右だけに並べるときは6人まで
+    const list = arrowList(id).slice(0, withMenu ? 5 : 8); // 上と左右だけに並べるときは5人まで（6人目はメニューの裏に隠れていた）
     const c = nodeScreen(id);
     if (!c || !list.length) return;
     // 黒板に出ている人はその方向、出ていない人は空いている向きに
