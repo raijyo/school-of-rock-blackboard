@@ -143,6 +143,8 @@
       // 定番リスト（data/canon*.txt）に載っている人は底上げ。日本版はとくに強く
       // （日本版は国内のデータが薄い名盤バンドも残るよう、下駄もはかせる）
       if (n.canon) v = state.edition === "jp" ? (v + 50) * 6 : v * 1.5;
+      // アーティスト's アーティストは知名度の割に大事なので、引いて見ても残るように底上げ
+      if (n.aa) v *= 2.5;
       if (n.human) {
         for (const { to, e } of state.adj.get(n.id)) {
           const g = state.byId.get(to);
@@ -161,7 +163,7 @@
     $("#hallway").hidden = true;
     document.title = "音楽の学校 — 音楽の系譜を黒板で";
     if (window.School && !state.listMode) {
-      window.School.showCorridor(state.data, state.faces, state.lastRoom, (room, center) => go(room, center));
+      window.School.showCorridor(state.data, state.faces, state.lastRoom, (room, center) => go(room, center, false));
       return;
     }
     showList();
@@ -201,7 +203,10 @@
     return cand[0] && cand[0].id;
   }
 
-  function go(room, center) {
+  // select: 着いた先でその人を選んだ状態にする（人をタップして移ったとき）。
+  // 教室に入ったとき・URL を開いたときは、だれも選ばない
+  function go(room, center, select = true) {
+    state.pendingSelect = !!(select && center);
     location.hash = H(`/room/${room}/${encodeURIComponent(center || defaultCenter(room) || "")}`);
   }
 
@@ -228,10 +233,12 @@
     document.title = `${jpPrefix}${roomName(room)}の教室 — ${state.byId.get(center).name}`;
     if (roomChanged) fillSearch();
     render(roomChanged);
-    // 真ん中の人を選んだ状態にして、左に影響を受けた人、右に影響を与えた人を出す（聴く・紹介のボタンは出さない）
+    // 人をタップして移ってきたときだけ、その人を選んだ状態にして左右の列を出す。
+    // 教室に入ったばかりのときは、だれも選ばない（影響の白い線だけ）
     $("#panel").hidden = true;
-    markSelected(center);
-    showSides(center);
+    const sel = state.pendingSelect;
+    state.pendingSelect = false;
+    if (sel) { markSelected(center); showSides(center); } else { markSelected(null); hideSides(); }
     trailPush(center);
   }
 
@@ -692,6 +699,11 @@
       ? { class: "hit", x: -64, y: -r - 4, width: 128, height: r * 2 + 54 }
       : { class: "hit", x: -r - 4, y: -r - 4, width: 210, height: r * 2 + 8 }, g);
     face(g, n, r);
+    // ★ アーティスト's アーティスト（通好み）の印
+    if (n.aa) {
+      const star = el("text", { class: "aa-mark", x: r * 0.62, y: -r * 0.55, "font-size": big ? 22 : 18, "text-anchor": "middle" }, g);
+      star.textContent = "★";
+    }
     const album = (n.albums || []).find((a) => a.t);
     const sub = door ? `🚪${roomName(n.rooms[0])}の教室へ`
       : [n.since ? `${n.since}〜` : "", album ? `『${clip(album.t, state.vertical ? 8 : 18)}』` : ""].filter(Boolean).join(" ");
@@ -1452,6 +1464,8 @@
     const inn = adj.filter((x) => x.e.type === "influence" && x.e.t === id).map((x) => x.to);
     const mem = adj.filter((x) => x.e.type === "member").map((x) => x.to);
     const facts = [];
+    if (n.aa) facts.push(`★ アーティスト's アーティスト: 名前はそれほど知られていないのに、ほかの ${out.length} 組が影響を受けたと挙げている人（Wikidata の影響関係から）。`);
+    else if (n.gem) facts.push("掘り出し: Wikipedia の言語版が少ない、まだあまり知られていない人。");
     // この教室での順位（重要度の順）
     const room = inRoom(n) ? state.room : n.rooms[0];
     const ranked = state.data.nodes.filter((m) => m.rooms.includes(room)).sort((a, b) => importance(b.id) - importance(a.id));
@@ -1521,7 +1535,7 @@
       el("line", { x1: 2, y1: 5, x2: 36, y2: 5, stroke: cfg.color, "stroke-width": 3, "stroke-dasharray": cfg.dash, "stroke-linecap": "round" }, sw);
       lg.append(h("label", {}, cb, sw, cfg.label));
     }
-    lg.append(h("div", { class: "hint" }, "だれも選んでいないときは影響（白）の線だけ。人を選ぶとほかの線も出ます。人を長押し（PCは右クリック）すると解説・聴く。線が太いほど関係が深い・橙色は別の教室の人"));
+    lg.append(h("div", { class: "hint" }, "だれも選んでいないときは影響（白）の線だけ。人を選ぶとほかの線も出ます。人を長押し（PCは右クリック）すると解説・聴く。★は通好み（アーティスト's アーティスト）。線が太いほど関係が深い・橙色は別の教室の人"));
     if (isMobile()) lg.classList.add("collapsed");
   }
 

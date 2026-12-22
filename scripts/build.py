@@ -215,8 +215,10 @@ def add_wikidata(g: Graph):
     countries = load("countries.json", {})
     skipped = 0
     for q, d in arts.items():
-        # 影響関係でつながっただけの、ほとんど知られていない人は載せない（黒板が埋もれるので）
-        if not d.get("core") and d.get("sl") is not None and d["sl"] < 15:
+        # 影響関係でつながっただけの、ほとんど知られていない人も「掘り出し」として載せる。
+        # ただし年代がまったく分からない人は年表に置けないので載せない
+        if not d.get("core") and d.get("sl") is not None and d["sl"] < 15 and \
+                not (d.get("active") or d.get("start") or d.get("birth") or any(a.get("year") for a in d.get("albums", []))):
             skipped += 1
             continue
         if not d.get("en") and d.get("enwiki"):
@@ -245,7 +247,7 @@ def add_wikidata(g: Graph):
         g.add_edge("influence", a.get("mb") or e["from"], b.get("mb") or e["to"], 0.8,
                    {"label": "Wikidata", "url": f"https://www.wikidata.org/wiki/{e['to']}#P737"}, directed=True)
         n += 1
-    log(f"Wikidata: {len(arts) - skipped} artists ({skipped} obscure skipped), {n} influence edges")
+    log(f"Wikidata: {len(arts) - skipped} artists ({skipped} obscure without year skipped), {n} influence edges")
 
 
 def add_listenbrainz(g: Graph):
@@ -426,6 +428,24 @@ def finish(g: Graph):
             n.pop("area", None)
         n["genres"] = n["genres"][:8]
     edges = [e for e in g.edges.values() if e["s"] in by_id and e["t"] in by_id]
+    # 印: aa = アーティスト's アーティスト（3組以上に影響を与えたのに、知名度＝言語版の数が 50 以下）
+    #     gem = 掘り出し（言語版の数が 15 未満の、まだあまり知られていない人）
+    infl_out = {}
+    for e in edges:
+        if e["type"] == "influence":
+            infl_out[e["s"]] = infl_out.get(e["s"], 0) + 1
+    aa = gem = 0
+    for n in nodes:
+        pop = n.get("pop")
+        if pop is None:  # 知名度が分からない人（外部調査だけで出てきた人など）には印を付けない
+            continue
+        if infl_out.get(n["id"], 0) >= 3 and pop <= 50:
+            n["aa"] = 1
+            aa += 1
+        if pop < 15:
+            n["gem"] = 1
+            gem += 1
+    log(f"アーティスト's アーティスト: {aa} / 掘り出し: {gem}")
     counts = {r: 0 for r in ROOM_ORDER}
     for n in nodes:
         for r in n["rooms"]:
