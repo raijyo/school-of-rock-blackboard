@@ -613,10 +613,6 @@
         if (drag.moved || drag.pointers.size > 1) return; // 2本指（ピンチ）のときは出さない
         g._long = true;
         showArrows(g.dataset.id);
-        // 指を置いたまま動かすと、狙った先が光り、さらに動かすとそこへ飛ぶ（スクロールはしない）
-        drag.aim = g.dataset.id;
-        drag.aimFrom = drag.last;
-        drag.aimDone = false;
       }, 450);
     });
     const cancelPress = () => clearTimeout(drag.pressTimer);
@@ -742,7 +738,8 @@
     if (!currentTree) return;
     const k = state.view.k;
     // カードと文字は、ズームしても画面上で同じ大きさ（寄ると詳しくなるだけ。raijyo さんの希望）
-    const sc = Math.min(7, Math.max(1 / K_MAX, 1 / k));
+    // ただし引いたとき（k < 1）は、カードも少し小さくする（ピンチで縮めても見た目が変わらないとズームアウトに見えないため）
+    const sc = Math.min(7, Math.max(1 / K_MAX, k < 1 ? Math.pow(k, -0.75) : 1 / k));
     const r = svg().getBoundingClientRect();
     const cross = state.vertical ? r.width : r.height;
     const W = (state.vertical ? 150 : 92) * sc * k;
@@ -754,7 +751,9 @@
     if (!state.boostK || Math.abs(k / state.boostK - 1) > 0.15) { state.boost = 1; state.boostK = k; }
     const maxShown = Math.round((14 + 1600 * Math.pow(t, 2.4)) * state.boost);
     const key = `${sc.toFixed(3)}|${maxLane}|${maxShown}|${regionPick()}`;
-    if (key !== state.packKey) {
+    // ピンチの最中は並べ直さない（重く、指に追いつかなくなるため）。カードはそのまま拡大・縮小して見せ、離したら並べ直す
+    const pinching = drag.pinched && drag.pointers.size > 0;
+    if (key !== state.packKey && !pinching) {
       state.packKey = key;
       state.cardScale = sc;
       pack(currentTree, sc, maxLane, maxShown);
@@ -877,6 +876,25 @@
   const drag = { pointers: new Map(), moved: false, last: null, dist: 0 };
   // 指で操作する端末（スマホ・タブレット）では、重いチョークのかすれ効果を切って動きを軽くする
   const LIGHT = window.matchMedia && window.matchMedia("(pointer: coarse)").matches;
+  // 慣性: 指を離した速さから、だんだん遅くなりながら流れる
+  let glideRaf = 0;
+  function stopGlide() { cancelAnimationFrame(glideRaf); glideRaf = 0; }
+  function glide(vx, vy) {
+    stopGlide();
+    if (Math.hypot(vx, vy) < 0.15) return; // ゆっくり離したときは流さない
+    let last = performance.now();
+    const step = (now) => {
+      const dt = Math.min(40, now - last);
+      last = now;
+      state.view.x += vx * dt;
+      state.view.y += vy * dt;
+      const f = Math.pow(0.995, dt); // 1ミリ秒ごとに 0.5% ずつ遅くなる
+      vx *= f; vy *= f;
+      applyView();
+      glideRaf = Math.hypot(vx, vy) > 0.02 ? requestAnimationFrame(step) : 0;
+    };
+    glideRaf = requestAnimationFrame(step);
+  }
   function setupPanZoom() {
     const s = svg();
     const layer = $("#chalk-layer");
@@ -889,21 +907,14 @@
       const sel = window.getSelection && window.getSelection();
       if (sel && !sel.isCollapsed) sel.removeAllRanges(); // 前に選ばれた文字を外す
       // 最初の指なら、前に離し損ねた指の記録を捨てる（残っていると1本指のスワイプがピンチ＝ズームになってしまう）
-      if (ev.isPrimary) { drag.pointers.clear(); clearAim(); }
-      drag.touch = ev.pointerType !== "mouse";
-      if (!ev.isPrimary && drag.aim) { clearAim(); hideArrows(); } // 2本目の指が来たらピンチを優先
+      if (ev.isPrimary) drag.pointers.clear();
+      stopGlide(); // 慣性で流れている最中に触ったら止める
       drag.pointers.set(ev.pointerId, pt(ev));
       drag.moved = false;
       drag.start = pt(ev);
       drag.last = drag.start;
       drag.t0 = performance.now();
-      const ng = ev.target.closest && ev.target.closest("#nodes > g");
-      drag.nodeId = ng ? ng.dataset.id : null;
-      // はじきで渡るのは写真の丸から始めたときだけ（名前の上から始めたスクロールは、ふつうにスクロール）
-      if (drag.nodeId) {
-        const c = nodeScreen(drag.nodeId);
-        if (!c || Math.hypot(c.x - drag.start.x, c.y - drag.start.y) > 42) drag.nodeId = null;
-      }
+      drag.vx = 0; drag.vy = 0; drag.lt = drag.t0;
       drag.view0 = { ...state.view };
       if (drag.pointers.size === 2) {
         const [a, b] = [...drag.pointers.values()];
@@ -916,7 +927,6 @@
       const prev = drag.pointers.get(ev.pointerId);
       drag.pointers.set(ev.pointerId, p);
       drag.last = p;
-      if (drag.aim && drag.pointers.size === 1) { aimMove(p); return; }
       if (!drag.moved && Math.hypot(p.x - drag.start.x, p.y - drag.start.y) < 6) return;
       if (!drag.moved) {
         drag.moved = true;
@@ -932,8 +942,14 @@
         if (drag.dist) zoomAt(d / drag.dist, (a.x + b.x) / 2, (a.y + b.y) / 2);
         drag.dist = d;
       } else {
-        state.view.x += p.x - prev.x;
-        state.view.y += p.y - prev.y;
+        const dx = p.x - prev.x, dy = p.y - prev.y;
+        state.view.x += dx;
+        state.view.y += dy;
+        // 指を離したときの勢い（慣性）のために、最近の速さをならして覚えておく
+        const now = performance.now(), dt = Math.max(1, now - drag.lt);
+        drag.vx = 0.7 * (dx / dt) + 0.3 * (drag.vx || 0);
+        drag.vy = 0.7 * (dy / dt) + 0.3 * (drag.vy || 0);
+        drag.lt = now;
         applyView();
       }
     });
@@ -941,35 +957,11 @@
       clearTimeout(drag.pressTimer);
       drag.pointers.delete(ev.pointerId);
       if (drag.pointers.size < 2) drag.dist = 0;
-      const aimed = drag.aim;
-      if (drag.pointers.size === 0 && drag.aim) {
-        // 指を離した: 狙いが決まっていればそこへ、まだならそのまま矢印を出しておく
-        const to = !drag.aimDone && drag.aimTo;
-        clearAim();
-        if (to) aimJump(aimed, to);
-        drag.nodeId = null;
-      }
-      // はじいて渡るのは指（タッチ・ペン）だけ。マウスのドラッグはいつでも黒板を動かす
-      if (drag.pointers.size === 0 && drag.moved && drag.nodeId && !drag.pinched && drag.touch) {
-        // 人の上から始めた素早い短いはじき（矢印が出ていれば、ゆっくりでも）→ その方向の人へ
-        const dx = drag.last.x - drag.start.x, dy = drag.last.y - drag.start.y;
-        const dist = Math.hypot(dx, dy), dt = performance.now() - drag.t0;
-        const arrowsOn = !$("#arrows").hidden;
-        if (dist > 28 && ((dt < 380 && dist < 320) || arrowsOn)) {
-          const to = flickTarget(drag.nodeId, Math.atan2(dy, dx));
-          if (to) {
-            drag.flickAt = performance.now(); // 指を離したあとに来るクリックでメニューを閉じないように
-            state.view = drag.view0; // はじいた分の移動は取り消して、渡る先へすっと動かす
-            applyView();
-            const e = [...$("#edges").children].find((p) => p._e && ((p._e.s === drag.nodeId && p._e.t === to) || (p._e.t === drag.nodeId && p._e.s === to)));
-            if (e) { e.classList.remove("zap"); void e.getBBox(); e.classList.add("zap"); }
-            const m = state.byId.get(to);
-            hideArrows();
-            if (inRoom(m)) hop(to); else go(m.rooms[0], to);
-          }
-        }
-      }
+      // 1本指で動かして離したら、その勢いで少し流れて止まる（慣性）
+      if (drag.pointers.size === 0 && drag.moved && !drag.pinched && performance.now() - drag.lt < 80) glide(drag.vx, drag.vy);
+      const wasPinched = drag.pinched && drag.pointers.size === 0;
       if (drag.pointers.size === 0) drag.pinched = false;
+      if (wasPinched) applyView(); // ピンチ中は並べ直しを止めていたので、離したら並べ直す
       if (drag.pointers.size === 0) {
         s.classList.remove("dragging");
         if (!LIGHT) layer.setAttribute("filter", "url(#chalk)");
@@ -989,6 +981,7 @@
     s.addEventListener("lostpointercapture", (ev) => { if (ev.target === s) end(ev); });
     s.addEventListener("wheel", (ev) => {
       ev.preventDefault();
+      stopGlide();
       const r = s.getBoundingClientRect();
       // ホイール（上下）はマウスの位置を中心にズーム。Shift＋ホイールや横スクロール（トラックパッド）は移動
       const pan = ev.shiftKey || Math.abs(ev.deltaX) > Math.abs(ev.deltaY);
@@ -1183,66 +1176,7 @@
     return (state.adj.get(id) || []).filter(({ to, e }) => state.types.has(e.type) && state.byId.has(to) && !seen.has(to) && seen.add(to))
       .sort((a, b) => rank(a.e) - rank(b.e) || importance(b.to) - importance(a.to)).slice(0, 8);
   }
-  // フリック: 人を押さえたまま、つながっている人の方向へはじくと、その人へ渡る
-  function flickTarget(id, ang) {
-    const cands = [];
-    const ar = $("#arrows");
-    if (ar && !ar.hidden && ar.dataset.id === id) {
-      for (const b of ar.querySelectorAll(".arrow-btn")) cands.push({ to: b._to, a: b._a });
-    } else {
-      const c = nodeScreen(id);
-      for (const { to, e } of (state.adj.get(id) || [])) {
-        const t = currentTree && currentTree.get(to);
-        if (!t || t.hidden || !state.types.has(e.type)) continue;
-        const q = nodeScreen(to);
-        if (c && q && Math.hypot(q.x - c.x, q.y - c.y) > 20) cands.push({ to, a: Math.atan2(q.y - c.y, q.x - c.x), imp: importance(to) });
-      }
-    }
-    let best = null;
-    for (const x of cands) {
-      const d = Math.abs(Math.atan2(Math.sin(x.a - ang), Math.cos(x.a - ang)));
-      // 向きが近いほど、同じくらいなら有名な人を
-      const score = d - Math.min(0.15, Math.log10(1 + (x.imp || 0)) * 0.02);
-      if (d < 0.75 && (!best || score < best.score)) best = { to: x.to, score };
-    }
-    return best && best.to;
-  }
-  // ---- 長押しのあと、指を動かして狙う
-  function aimMove(p) {
-    if (drag.aimDone) return;
-    const dx = p.x - drag.aimFrom.x, dy = p.y - drag.aimFrom.y;
-    const d = Math.hypot(dx, dy);
-    drag.moved = true; // 指を離してもクリックにしない
-    clearTimeout(drag.pressTimer);
-    const to = d > 12 ? flickTarget(drag.aim, Math.atan2(dy, dx)) : null;
-    if (to !== drag.aimTo) {
-      drag.aimTo = to;
-      for (const b of $("#arrows").children) b.classList.toggle("aim", !!to && b._to === to);
-      for (const path of $("#edges").children) {
-        const e = path._e;
-        path.classList.toggle("aim", !!(to && e && ((e.s === drag.aim && e.t === to) || (e.t === drag.aim && e.s === to))));
-      }
-      if (to && navigator.vibrate) { try { navigator.vibrate(6); } catch (_) { /* ignore */ } }
-    }
-    // 矢印の顔のあたりまで動かしたら、そのまま飛ぶ
-    if (to && d > 72) {
-      drag.aimDone = true;
-      aimJump(drag.aim, to);
-    }
-  }
-  function aimJump(from, to) {
-    drag.flickAt = performance.now();
-    const e = [...$("#edges").children].find((p) => p._e && ((p._e.s === from && p._e.t === to) || (p._e.t === from && p._e.s === to)));
-    if (e) { e.classList.remove("zap"); void e.getBBox(); e.classList.add("zap"); }
-    hideArrows();
-    const m = state.byId.get(to);
-    if (inRoom(m)) hop(to); else go(m.rooms[0], to);
-  }
-  function clearAim() {
-    drag.aim = null;
-    drag.aimTo = null;
-    for (const x of document.querySelectorAll("#arrows .aim, #edges .aim")) x.classList.remove("aim");
-  }
+
   function hideArrows() { const b = $("#arrows"); if (b) b.hidden = true; }
 
   // メニューと矢印を、その人の画面上の位置に合わせる（動かしている間も）
