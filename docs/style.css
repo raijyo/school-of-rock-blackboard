@@ -203,7 +203,10 @@ button.door:disabled { cursor: default; filter: grayscale(.7) brightness(.7); }
 
 /* 選んだ人とつながっている人を光らせ、線に流れを付ける */
 #board.focus .node:not(.selected):not(.lit) { opacity: .5; }
-#board.focus .edge:not(.flow) { opacity: .22; }
+/* 人を選んでいる間は、その人の線だけ見せる */
+#board.focus .edge:not(.flow) { display: none; }
+.edge.flow.in-sel { stroke: var(--blue); }
+.edge.flow.out-sel { stroke: var(--yellow); }
 .edge.flow { opacity: 1 !important; stroke-dasharray: 16 10; animation: chalk-flow .9s linear infinite, chalk-blink 1.6s ease-in-out infinite; }
 .edge.flow.similar { stroke-dasharray: 10 8; }
 .edge.flow.member { stroke-dasharray: 3 7; }
@@ -367,3 +370,30 @@ button.door:disabled { cursor: default; filter: grayscale(.7) brightness(.7); }
 }
 
 /* 長押しのあと指で狙っている先 */
+
+/* 左に「影響を受けた人」（青）、右に「影響を与えた人」（黄） */
+.sides { position: absolute; inset: 0; pointer-events: none; }
+.sides[hidden] { display: none; }
+.side { position: absolute; top: 50%; transform: translateY(-50%); width: min(170px, 24vw); max-height: 64%; display: flex; flex-direction: column;
+  background: rgba(23,48,31,.88); border: 2px solid; border-radius: 12px; padding: 6px; pointer-events: auto; font-family: var(--font); }
+.side.in { left: 64px; border-color: var(--blue); }
+.side.out { right: 8px; border-color: var(--yellow); }
+.side-h { font-size: 14px; margin-bottom: 4px; text-align: center; }
+.side.in .side-h { color: var(--blue); }
+.side.out .side-h { color: var(--yellow); }
+.side-list { overflow-y: auto; display: flex; flex-direction: column; gap: 4px; -webkit-overflow-scrolling: touch; }
+.side-chip { display: flex; align-items: center; gap: 6px; background: none; border: 1px solid transparent; border-radius: 8px; color: var(--chalk);
+  font-family: var(--font); font-size: 13px; padding: 2px 4px; cursor: pointer; text-align: left; }
+.side-chip:hover { border-color: var(--chalk-dim); }
+.side-chip .mini-face { flex: none; }
+.side-chip .sn { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; flex: 1; }
+.side-chip .sr { display: none; }
+.side-chip.door .sn::after { content: " 🚪"; }
+.side-none { color: var(--chalk-dim); font-size: 12px; text-align: center; padding: 6px 0; }
+@media (max-width: 640px) {
+  .side { width: 27vw; max-height: 52%; padding: 4px; }
+  .side.in { left: 54px; }
+  .side-h { font-size: 12px; }
+  .side-chip { flex-direction: column; gap: 2px; font-size: 11px; padding: 2px; text-align: center; }
+  .side-chip .sn { white-space: normal; line-height: 1.15; max-height: 2.3em; }
+}
