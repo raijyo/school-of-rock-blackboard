@@ -370,6 +370,17 @@ def wikidata_artists(limit: int, min_sitelinks: int):
         log(f"  other rooms: +{added} (found {len(rc)})")
     except Exception as e:  # noqa: BLE001
         log(f"  other rooms skip: {e}")
+    # アーティスト's アーティスト（同業者によく挙げられるのに、知名度は高くない人）
+    try:
+        aa = wikidata_artists_artists(int(os.environ.get("ARTISTS_ARTIST_LIMIT", 300)))
+        added = 0
+        for q, c in aa.items():
+            if q not in chosen:
+                chosen[q] = c
+                added += 1
+        log(f"  artists' artists: +{added} (found {len(aa)})")
+    except Exception as e:  # noqa: BLE001
+        log(f"  artists' artists skip: {e}")
     # 外部調査（Genspark など）の CSV に出てくる人も、生年・デビュー年・写真が付くように Wikidata から取る
     try:
         ext = external_names()
@@ -418,6 +429,26 @@ LIMIT {n}
             except Exception as e:  # noqa: BLE001
                 log(f"  room {room} skip: {e}")
             time.sleep(2)
+    return found
+
+
+def wikidata_artists_artists(limit: int, max_links: int = 60):
+    """アーティスト's アーティスト: ほかの音楽家 3 組以上が「影響を受けた」（P737）と挙げているのに、
+    Wikipedia の言語版の数（知名度の目安）は多くない人。掘り出しのために別枠で足す"""
+    q = f"""
+SELECT ?b (SAMPLE(?mb) AS ?mbid) (COUNT(DISTINCT ?a) AS ?n) (MAX(?sl) AS ?links) WHERE {{
+  ?a wdt:P737 ?b ; wdt:P434 ?amb .
+  ?b wdt:P434 ?mb ; wikibase:sitelinks ?sl .
+  FILTER(?sl <= {max_links})
+}}
+GROUP BY ?b
+HAVING(COUNT(DISTINCT ?a) >= 3)
+ORDER BY DESC(?n)
+LIMIT {limit}
+"""
+    found = {}
+    for r in sparql(q):
+        found[qid(r["b"]["value"])] = {"mbid": r["mbid"]["value"], "sitelinks": int(r["links"]["value"])}
     return found
 
 
