@@ -572,6 +572,8 @@
     for (const id of [...state.pos.keys()]) if (!visible.has(id)) state.pos.delete(id);
 
     state.edgeEls = edgeEls;
+    // 線を描き直しても、選んでいる人の線は見えたままにする（描き直すと線が全部消えていた）
+    if (state.selected && visible.has(state.selected)) markEdges(state.selected);
     const from = new Map([...state.pos].map(([k, v]) => [k, { ...v }]));
     const t0 = performance.now();
     const dur = 550;
@@ -919,6 +921,7 @@
         drag.moved = true;
         clearTimeout(drag.pressTimer); // 動かしはじめたら長押しではない
         s.classList.add("dragging");
+        hideSides(); // 少しでも動かしたら、左右の列はしまう（人をタップするとまた出る）
         layer.removeAttribute("filter"); // 動かしている間はチョーク効果を止めて軽くする
         for (const id of drag.pointers.keys()) { try { s.setPointerCapture(id); } catch (_) { /* ignore */ } }
       }
@@ -959,7 +962,11 @@
       if (drag.moved || ev.target.closest(".node") || performance.now() - (drag.flickAt || 0) < 500) return;
       const r = s.getBoundingClientRect();
       if (!$("#arrows").hidden) { hideArrows(); hideMenu(); return; }
-      if (!tapEdge(ev.clientX - r.left, ev.clientY - r.top)) hideMenu();
+      if (tapEdge(ev.clientX - r.left, ev.clientY - r.top)) return;
+      // 何もないところをタップ: だれも選んでいない状態にして、左右の列もしまう
+      hideMenu();
+      hideSides();
+      if (state.selected) markSelected(null);
     });
     s.addEventListener("pointerup", end);
     s.addEventListener("pointercancel", end);
@@ -981,13 +988,7 @@
       else state.view.x -= dx;
       applyView();
     }, { passive: false });
-    const scale = $("#time-scale");
-    const syncScale = () => (scale.value = state.ppy[state.vertical ? "v" : "h"]);
-    scale.addEventListener("input", () => {
-      state.ppy[state.vertical ? "v" : "h"] = +scale.value;
-      render(false);
-      focusCenter(currentTree, true); // 時間の幅を変えてもズーム（見える人数）はそのまま
-    });
+    // 時間の幅のスライダーはなくした（ピンチ・ホイールと 全体/50年/10年 のボタンで足りるため）
     const om = $("#orient-h");
     if (om) {
       om.checked = localStorage.getItem("orient") === "h";
@@ -995,7 +996,6 @@
         if (om.checked) localStorage.setItem("orient", "h"); else localStorage.removeItem("orient");
         state.packKey = null;
         render(true);
-        syncScale();
       });
     }
     const rf = $("#region-filter");
@@ -1008,8 +1008,6 @@
         applyView();
       });
     }
-    window.addEventListener("resize", syncScale);
-    setTimeout(syncScale, 0);
     const mid = () => { const r = s.getBoundingClientRect(); return [r.width / 2, r.height / 2]; };
     $("#zoom-in").onclick = () => zoomAt(1.3, ...mid());
     $("#zoom-out").onclick = () => zoomAt(1 / 1.3, ...mid());
@@ -1075,6 +1073,7 @@
       .filter(({ to, e }) => e.type === "influence" && (dir === "in" ? e.t === id : e.s === id) && state.byId.has(to) && !seen.has(to) && seen.add(to))
       .sort((a, b) => importance(b.to) - importance(a.to));
   }
+  function hideSides() { const b = $("#sides"); if (b) b.hidden = true; }
   function showSides(id) {
     const box = $("#sides");
     if (!box) return;
@@ -1291,6 +1290,16 @@
       })));
   }
 
+  // 選んだ人の線に印を付ける（影響の線は向きで色を変える: 受けた＝左の列と同じ青、与えた＝右の列と同じ黄）
+  function markEdges(id) {
+    for (const path of $("#edges").children) {
+      const e = path._e;
+      const on = !!(id && e && (e.s === id || e.t === id));
+      path.classList.toggle("flow", on);
+      path.classList.toggle("in-sel", on && e.type === "influence" && e.t === id);
+      path.classList.toggle("out-sel", on && e.type === "influence" && e.s === id);
+    }
+  }
   function markSelected(id) {
     state.selected = id;
     // 選んだ人と線でつながっている人を光らせ、その線にチョークの粉が流れるようにする
@@ -1310,14 +1319,7 @@
       g.classList.toggle("selected", g.dataset.id === id);
       g.classList.toggle("lit", lit.has(g.dataset.id));
     }
-    for (const path of $("#edges").children) {
-      const e = path._e;
-      const on = !!(id && e && (e.s === id || e.t === id));
-      path.classList.toggle("flow", on);
-      // 影響の線は向きで色を変える（受けた＝左の列と同じ青、与えた＝右の列と同じ黄）
-      path.classList.toggle("in-sel", on && e.type === "influence" && e.t === id);
-      path.classList.toggle("out-sel", on && e.type === "influence" && e.s === id);
-    }
+    markEdges(id);
     state.packKey = null; // 隠れていたつながりの相手も見せる
     updateDetail();
   }
