@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import argparse
 import csv
+import difflib
 import json
 import re
 import sys
@@ -207,6 +208,28 @@ def load_canon():
     return names
 
 
+# 表示名の手直し
+# - 英語版 Wikipedia の記事名に付く「(band)」「(musician)」などの区別用の括弧は外す（例: Muse (band) → Muse）
+# - Wikidata の英語名にときどき入る打ち間違いは、記事名とほとんど同じなら記事名に合わせる（例: Billie Eillish → Billie Eilish）
+DISAMBIG = re.compile(r"\s+\((?:[^()]*\b(?:band|musician|rapper|singer|group|composer|duo|DJ|producer|guitarist|pianist|artist|entertainer)\b[^()]*)\)$", re.I)
+
+
+def display_name(label: str | None, enwiki: str | None) -> str | None:
+    title = urllib.parse.unquote(enwiki.rsplit("/", 1)[-1]).replace("_", " ") if enwiki else None
+    title = DISAMBIG.sub("", title) if title else None
+    if not label:
+        return title
+    label = DISAMBIG.sub("", label)
+    def key(x):  # アクセント・記号・大文字小文字・先頭の The の違いは打ち間違いとみなさない（元の名前を残す）
+        x = unicodedata.normalize("NFKD", re.sub(r"^the\s+", "", x.casefold()).replace("&", "and").replace("+", "and").replace("$", "s"))
+        x = "".join(c for c in x if c.isalnum())  # 空白・点も見ない（H.P. と H. P.）
+        return x.replace("ou", "o").replace("uu", "u")  # ローマ字の長音（ō と ou）
+    a, b = key(label), key(title) if title else ""
+    if title and a != b and difflib.SequenceMatcher(None, a, b).ratio() >= 0.9:
+        return title
+    return label
+
+
 def add_wikidata(g: Graph):
     wd = load("wikidata.json", {})
     exclude = load_exclude()
@@ -221,8 +244,7 @@ def add_wikidata(g: Graph):
                 not (d.get("active") or d.get("start") or d.get("birth") or any(a.get("year") for a in d.get("albums", []))):
             skipped += 1
             continue
-        if not d.get("en") and d.get("enwiki"):
-            d["en"] = urllib.parse.unquote(d["enwiki"].rsplit("/", 1)[-1]).replace("_", " ")
+        d["en"] = display_name(d.get("en"), d.get("enwiki"))
         nid = d.get("mb") or q
         wiki = d.get("jawiki") or d.get("enwiki")
         # 年表に置く年: 活動開始年 → 結成年 → 生年+20（デビューの目安）
@@ -392,6 +414,8 @@ def finish(g: Graph):
         n["_w"] = weights
     for n in nodes:
         n["rooms"] = rooms_for(n["genres"], n["_w"])
+        if n.get("name"):
+            n["name"] = DISAMBIG.sub("", n["name"])
     # ジャンルが分からない人は、つながっている相手の教室を借りる。それでもなければロック
     # ジャンルが書いてあるのに音楽のものが一つもない人（画家・俳優など）は外す
     # ジャンルが分からず、聴き手の似ている関係もバンドのメンバー関係もない人（作家・浮世絵師など）も外す
