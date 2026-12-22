@@ -745,6 +745,70 @@ def collect_musicbrainz(group_mbids: list[str], refresh: int = 100):
         save("musicbrainz.json", {"fetched": time.strftime("%Y-%m-%d"), "members": members})
 
 
+def first_release_year(mbid: str) -> int | None:
+    """MusicBrainz の公式なアルバム・シングル・EP（編集盤・ライブ・リミックス・ブートレグだけのものは除く）の
+    発売日のうち、いちばん古い年。＝最初のディスクが出た年"""
+    years = []
+    offset = 0
+    skip_secondary = {"Compilation", "Live", "Remix", "DJ-mix", "Mixtape/Street", "Interview", "Spokenword",
+                      "Audiobook", "Audio drama", "Demo"}
+    for _ in range(3):  # 300件まで
+        data = http_json(f"{MB_API}/release-group", {"artist": mbid, "type": "album|single|ep",
+                                                     "release-group-status": "website-default",
+                                                     "limit": 100, "offset": offset, "fmt": "json"}, retries=2)
+        groups = data.get("release-groups", [])
+        for rg in groups:
+            if skip_secondary & set(rg.get("secondary-types") or []):
+                continue
+            d = (rg.get("first-release-date") or "")[:4]
+            if d.isdigit():
+                years.append(int(d))
+        offset += len(groups)
+        if not groups or offset >= data.get("release-group-count", 0):
+            break
+        time.sleep(1.1)
+    return min(years) if years else None
+
+
+def collect_first_releases(details: dict, refresh: int = 50):
+    """年表に置く年のため、MusicBrainz から最初のリリース年を取る（1秒1回まで）。
+    活動開始年が分からない人を先に取る。1回の実行で使う時間は MB_RELEASE_BUDGET 秒まで（残りは次回）。"""
+    cache = load("mb_releases.json", {"first": {}})
+    first = cache.get("first", {})
+    arts = [d for d in details.values() if d.get("mb")]
+    no_year = [d["mb"] for d in arts if not (d.get("active") or (d.get("start") and not d.get("human")))]
+    rest = [d["mb"] for d in arts if d["mb"] not in set(no_year)]
+    order = refresh_order(no_year, first, refresh // 2) + refresh_order(rest, first, refresh // 2)
+    budget = float(os.environ.get("MB_RELEASE_BUDGET", 2700))
+    t0 = time.time()
+    ok = fails_in_row = 0
+    log(f"  MusicBrainz first release: {len(order)} to fetch (no year {sum(1 for m in no_year if m not in first)} new)")
+    for i, mbid in enumerate(order):
+        if time.time() - t0 > budget:
+            log(f"  MusicBrainz first release: 時間切れ（{i} 件で止め、残りは次回）")
+            break
+        if fails_in_row >= 15:
+            log("  MusicBrainz first release: 失敗が続くので打ち切り（前回のデータを使う）")
+            break
+        try:
+            first[mbid] = first_release_year(mbid)
+            ok += 1
+            fails_in_row = 0
+        except Exception as e:  # noqa: BLE001
+            fails_in_row += 1
+            log(f"  MusicBrainz first release skip {mbid}: {e}")
+            if "503" in str(e):
+                time.sleep(5)
+        if i % 100 == 0:
+            log(f"  MusicBrainz first release {i}/{len(order)}")
+            if ok:
+                save("mb_releases.json", {"fetched": time.strftime("%Y-%m-%d"), "first": first})
+        time.sleep(1.1)
+    log(f"  MusicBrainz first release ok {ok}/{len(order)}")
+    if ok:
+        save("mb_releases.json", {"fetched": time.strftime("%Y-%m-%d"), "first": first})
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--limit", type=int, default=int(os.environ.get("ARTIST_LIMIT", 800)),
@@ -768,6 +832,8 @@ def main():
     if "musicbrainz" not in args.skip and core:
         log("MusicBrainz: メンバー関係")
         collect_musicbrainz([d["mb"] for d in core if not d.get("human")])
+        log("MusicBrainz: 最初のリリース年")
+        collect_first_releases(details)
 
 
 if __name__ == "__main__":
