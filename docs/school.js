@@ -530,7 +530,7 @@
       const r = +el.dataset.r;
       el.style.left = `${(room.ox + 2) * scale}px`;
       el.style.top = `${(seatPos(r, 0).y + room.oy - 14) * scale}px`;
-      el.style.fontSize = `${Math.round(Math.min(13, Math.max(9, scale * 2.4)))}px`;
+      el.style.fontSize = `${Math.round(Math.min(15, Math.max(11, scale * 3)))}px`;
     }
     const t = overlay.querySelector(".board-title");
     if (t) {
@@ -584,6 +584,13 @@
       fe.hidden = true;
       overlay.append(fe);
       room.teacher.faceEl = fe;
+    }
+    if (room.teacher) {
+      const tn = document.createElement("div");
+      tn.className = "seat-name teacher-name";
+      tn.textContent = `先生: ${room.teacher.n.ja || room.teacher.n.name}`;
+      overlay.append(tn);
+      room.teacher.nameEl = tn;
     }
     room.rowYears.forEach((ys, r) => {
       if (!ys) return;
@@ -806,6 +813,11 @@
     if (T) {
       const target = T.mode === "write" && tip ? tip.x - 6 : ox + ROOM_W / 2;
       T.x = T.x ? T.x + (target - T.x) * 0.12 : target;
+      if (T.nameEl) {
+        T.nameEl.style.left = `${T.x * scale}px`;
+        T.nameEl.style.top = `${(TEACHER_Y + 8 + room.oy) * scale}px`;
+        T.nameEl.style.fontSize = `${Math.round(Math.min(14, Math.max(10, scale * 2.9)))}px`;
+      }
       drawPerson(T.x, TEACHER_Y, { dir: T.dir, coat: C.coat, arm: T.mode === "write" ? "up" : null, face: T.face, hair: "#3a3a3a" });
       if (T.faceEl) {
         const show = T.dir === "down";
