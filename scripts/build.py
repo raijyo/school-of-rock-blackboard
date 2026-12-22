@@ -428,7 +428,8 @@ def finish(g: Graph):
             n.pop("area", None)
         n["genres"] = n["genres"][:8]
     edges = [e for e in g.edges.values() if e["s"] in by_id and e["t"] in by_id]
-    # 印: aa = アーティスト's アーティスト（3組以上に影響を与えたのに、知名度＝言語版の数が 50 以下）
+    # 印: aa = アーティスト's アーティスト（3組以上に影響を与え、知名度＝言語版の数が 50 以下で、
+    #          影響を与えた数が言語版の数の 1 割以上。有名なわりに挙げられる数が少ない人は外す）
     #     gem = 掘り出し（言語版の数が 15 未満の、まだあまり知られていない人）
     infl_out = {}
     for e in edges:
@@ -439,7 +440,8 @@ def finish(g: Graph):
         pop = n.get("pop")
         if pop is None:  # 知名度が分からない人（外部調査だけで出てきた人など）には印を付けない
             continue
-        if infl_out.get(n["id"], 0) >= 3 and pop <= 50:
+        out = infl_out.get(n["id"], 0)
+        if out >= 3 and pop <= 50 and out * 10 >= pop:
             n["aa"] = 1
             aa += 1
         if pop < 15:
