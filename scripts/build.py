@@ -171,6 +171,21 @@ class Graph:
 
 
 # ---------------------------------------------------------------- 取り込み
+def load_first_release_csv() -> dict:
+    """data/first_release.csv（出典で確かめた最初の公式リリース年）を読む。MBID → 年。
+    ここにある年は、MusicBrainz・Wikidata のどの年よりも優先する"""
+    p = ROOT / "data" / "first_release.csv"
+    if not p.exists():
+        return {}
+    out = {}
+    with p.open(encoding="utf-8-sig", newline="") as f:
+        for r in csv.DictReader(f):
+            y = (r.get("year") or "").strip()
+            if r.get("mbid") and y.isdigit():
+                out[r["mbid"].strip()] = int(y)
+    return out
+
+
 def load_exclude():
     p = ROOT / "data" / "exclude.txt"
     if not p.exists():
@@ -239,6 +254,7 @@ def add_wikidata(g: Graph):
             if norm(d.get("en") or "") not in exclude and norm(d.get("ja") or "") not in exclude}
     countries = load("countries.json", {})
     first_release = load("mb_releases.json", {}).get("first", {})  # MBID → 最初のリリース年（collect.py が取る）
+    checked = load_first_release_csv()  # MBID → 出典で確かめた年（いちばん優先）
     bands_of_person = {}  # メンバーの MBID → 在籍したバンドの MBID
     for band, members in load("musicbrainz.json", {}).get("members", {}).items():
         for m in members:
@@ -278,7 +294,7 @@ def add_wikidata(g: Graph):
         # 最初のディスクの年を第一にする。ただし MusicBrainz は SP 盤の時代や、メンバーのバンド時代が抜けていることがあり、
         # 「活動開始よりずっと後」の年は録音が残っていないだけのことが多い。そこで
         #  - 従来の年より前なら、そのまま使う
-        #  - 活動開始年（Wikidata）があるときは、それより後でも個人は5年・バンドは10年以内で、1950年以降の人だけ使う
+        #  - 活動開始年（Wikidata）があるときは、1960年以降の人は10年、1950年代の人は5年以内なら使う
         #  - 活動開始年が分からないとき（生年+20 の目安）は、1920年以降に生まれ、生年+35 までに出ていれば使う
         #    （クラシックの作曲家などは最初のディスクが死後の録音になるため）
         guess = known or (d["birth"] + 20 if d.get("birth") else None)
@@ -288,8 +304,9 @@ def add_wikidata(g: Graph):
             if not complete:
                 use = False
             elif known:
-                # 個人はバンド時代のあとにソロで出すことが多いので5年、バンドは10年まで
-                use = disc - known <= (5 if d.get("human") else 10) and known >= 1950
+                # LP の時代（1960年以降に活動を始めた人）は MusicBrainz の登録がそろっているので10年まで、
+                # 1950年代は SP 盤の抜けがあるので5年まで、それより前は後ろへ動かさない
+                use = disc - known <= (10 if known >= 1960 else 5 if known >= 1950 else -1)
             else:
                 use = bool(d.get("birth")) and d["birth"] >= 1920 and disc <= d["birth"] + 35
             if not use:
@@ -301,6 +318,8 @@ def add_wikidata(g: Graph):
         # 生年+20 で決めた年が来年以降になる若い人は、今年にする（年表が未来まで伸びないように）
         if since and since > time.gmtime().tm_year:
             since = time.gmtime().tm_year
+        if d.get("mb") in checked:
+            since = checked[d["mb"]]
         g.add_node(nid, name=d.get("en") or d.get("ja") or q, ja=d.get("ja"), qid=q, mbid=d.get("mb"),
                    genres=d.get("genres", []), year=d.get("start") or d.get("birth"), since=since,
                    albums=albums[:4],

@@ -777,9 +777,11 @@ def collect_first_releases(details: dict, refresh: int = 50, budget: float = 270
     first = cache.get("first", {})
     # 1900年より前に生まれた人はレコード以前の人なので年表の年に使わない。取らずに時間を節約する
     arts = [d for d in details.values() if d.get("mb") and not (d.get("birth") and d["birth"] < 1900)]
+    # まだ取っていない人は、有名な順（Wikipedia の言語版が多い順）に取る。年表で目に入る人から正しい年になるように
+    arts.sort(key=lambda d: -(d.get("sitelinks") or d.get("sl") or 0))
     no_year = [d["mb"] for d in arts if not (d.get("active") or (d.get("start") and not d.get("human")))]
-    rest = [d["mb"] for d in arts if d["mb"] not in set(no_year)]
-    order = refresh_order(no_year, first, refresh // 2) + refresh_order(rest, first, refresh // 2)
+    mbids = [d["mb"] for d in arts]
+    order = refresh_order(mbids, first, refresh)
     budget = float(os.environ.get("MB_RELEASE_BUDGET", budget))
     t0 = time.time()
     ok = fails_in_row = 0
