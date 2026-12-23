@@ -1855,10 +1855,19 @@
     let A = adjCache.get(data);
     if (A) return A;
     A = new Map();
+    const B = byId();
     const get = (id) => { let a = A.get(id); if (!a) A.set(id, (a = { from: [], to: [], members: [], groups: [], similar: [] })); return a; };
     for (const e of data.edges || []) {
       if (e.type === "influence") { get(e.t).from.push(e.s); get(e.s).to.push(e.t); }
-      else if (e.type === "member") { get(e.s).members.push(e.t); get(e.t).groups.push(e.s); }
+      else if (e.type === "member") {
+        // メンバーの線は向きがそろっていないので、人（human）のほうを人、もう一方をバンドとして読む
+        const ns = B.get(e.s), nt = B.get(e.t);
+        if (!ns || !nt) continue;
+        const ps = ns.human === true, pt = nt.human === true;
+        if (ps === pt) continue;
+        const [person, band] = ps ? [e.s, e.t] : [e.t, e.s];
+        get(band).members.push(person); get(person).groups.push(band);
+      }
       else if (e.type === "similar") { get(e.s).similar.push(e.t); get(e.t).similar.push(e.s); }
     }
     adjCache.set(data, A);
@@ -1867,6 +1876,8 @@
   const rel = (id) => adjOf().get(id) || { from: [], to: [], members: [], groups: [], similar: [] };
   const boardName = (n) => (data.edition === "jp" && n.ja ? n.ja : n.name);
   const talkName = (n) => n.ja || n.name;
+  // アルバム名の後ろの「(Pink Floyd album)」のような見分け用の言葉は外す
+  const albumTitle = (t) => String(t).replace(/\s*\((?:[^()]*\s)?(?:album|EP|soundtrack|mixtape|アルバム)\)$/i, "");
   function makeTree(n) {
     const B = byId(), a = rel(n.id), used = new Set([n.id]);
     const byPop = (ids) => ids.filter((id) => B.has(id)).sort((p, q) => (B.get(q).pop || 0) - (B.get(p).pop || 0));
@@ -2024,7 +2035,7 @@
     const others = [room.teacher && room.teacher.n, ...room.students.map((q) => q.n)].filter((x) => x && x !== n && x !== A.n);
     const C = others.length ? pick(others) : null;
     const cal = C ? (C.albums || []).filter((x) => x.t && x.y) : [];
-    if (cal.length) { const al = pick(cal); out.push([`${talkName(C)}の『${al.t}』、聴いたことある？`, `もちろん。${al.y}年のだよね`, "album"]); }
+    if (cal.length) { const al = pick(cal); out.push([`${talkName(C)}の『${albumTitle(al.t)}』、聴いたことある？`, `もちろん。${al.y}年のだよね`, "album"]); }
     if (n.since && n.since_by === "release") out.push([`${talkName(n)}って、最初のレコードは何年？`, `${n.since}年だよ`, "year"]);
     else if (n.since && (n.since_by === "active" || n.since_by === "formed")) out.push([`${talkName(n)}って、何年から活動してるの？`, `${n.since}年からだよ`, "year"]);
     const fr = a.from.filter((id) => Bm.has(id));
@@ -2053,7 +2064,7 @@
   function studentLine(s) {
     const n = s.n, lines = [];
     const al = (n.albums || []).filter((a) => a.t);
-    if (al.length) lines.push([`『${pick(al).t}』、聴いたことある？`, "album"]);
+    if (al.length) lines.push([`『${albumTitle(pick(al).t)}』、聴いたことある？`, "album"]);
     if (n.since) lines.push([`${n.since}年から活動してるよ`, "year"]);
     const a = rel(n.id), Bm = byId();
     const fr = a.from.filter((id) => Bm.has(id)), to = a.to.filter((id) => Bm.has(id));
