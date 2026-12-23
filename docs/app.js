@@ -308,6 +308,7 @@
   function showHallway() {
     $("#classroom").hidden = true;
     $("#hallway").hidden = true;
+    $("#news").hidden = true;
     document.title = "音楽の学校 — 音楽の系譜を黒板で";
     if (window.School && !state.listMode) {
       window.School.showCorridor(state.data, state.faces, state.lastRoom, (room, center) => go(room, center, false));
@@ -318,6 +319,7 @@
 
   function showList() {
     if (window.School) window.School.hide();
+    $("#news").hidden = true;
     $("#hallway").hidden = false;
     document.title = "音楽の学校 — 音楽の系譜を黒板で";
     const doors = $("#doors");
@@ -340,6 +342,91 @@
       `更新 ${state.data.generated}${src ? `（${src}）` : ""}`;
   }
 
+  // ---------------------------------------------------------------- 校内News（来日公演のお知らせ。指示書 009）
+  // docs/data/news.json（scripts/news.py が data/news/visits.csv から作る）を読んで、近い公演から並べる。
+  // 終わった公演は、開いた日の日本時間で隠す。中止の公演も、元の日が過ぎるまでは印を付けて出す
+  const todayJST = () => new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Tokyo", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
+  const WEEK = ["日", "月", "火", "水", "木", "金", "土"];
+  function jpDate(s, withMonth = true) {
+    const [y, m, d] = s.split("-").map(Number);
+    const w = WEEK[new Date(Date.UTC(y, m - 1, d)).getUTCDay()];
+    return `${withMonth ? `${m}月` : ""}${d}日（${w}）`;
+  }
+  function dateRange(v) {
+    if (!v.end_date || v.end_date === v.start_date) return jpDate(v.start_date);
+    const sameMonth = v.end_date.slice(0, 7) === v.start_date.slice(0, 7);
+    return `${jpDate(v.start_date)}〜${jpDate(v.end_date, !sameMonth)}`;
+  }
+  async function showNews() {
+    if (window.School) window.School.hide();
+    $("#classroom").hidden = true;
+    $("#hallway").hidden = true;
+    $("#news").hidden = false;
+    document.title = "校内News — 来日公演のお知らせ";
+    if (!state.news) {
+      try {
+        const r = await fetch("data/news.json", { cache: "no-cache" });
+        state.news = r.ok ? await r.json() : { visits: [] };
+      } catch (_) { state.news = { visits: [] }; }
+      if (!Array.isArray(state.news.visits)) state.news.visits = [];
+      fillNewsFilters();
+    }
+    renderNews();
+  }
+  const upcoming = () => {
+    const today = todayJST();
+    return state.news.visits.filter((v) => (v.end_date || v.start_date) >= today);
+  };
+  function fillNewsFilters() {
+    const list = upcoming();
+    const months = [...new Set(list.map((v) => v.start_date.slice(0, 7)))].sort();
+    const cities = [...new Set(list.map((v) => v.city).filter(Boolean))];
+    const count = (c) => list.filter((v) => v.city === c).length;
+    cities.sort((a, b) => count(b) - count(a) || a.localeCompare(b, "ja"));
+    const ms = $("#news-month"), cs = $("#news-city");
+    for (const m of months) { const [y, mm] = m.split("-"); ms.append(h("option", { value: m }, `${y}年${Number(mm)}月`)); }
+    for (const c of cities) cs.append(h("option", { value: c }, c));
+    for (const el of [ms, cs, $("#news-hearted")]) el.onchange = renderNews;
+    $("#news-back").onclick = () => { location.hash = state.newsBack || "#/"; };
+    $("#news-checked").textContent = state.news.checked_at ? `最終確認日: ${state.news.checked_at}。` : "";
+  }
+  function renderNews() {
+    const box = $("#news-list");
+    box.replaceChildren();
+    const all = upcoming();
+    if (!all.length) { box.append(h("p", { class: "news-empty" }, "今はお知らせがありません")); return; }
+    const month = $("#news-month").value, city = $("#news-city").value, heartFirst = $("#news-hearted").checked;
+    if (!state.fullById) state.fullById = new Map(state.full.nodes.map((n) => [n.id, n]));
+    let list = all.filter((v) => (!month || v.start_date.startsWith(month)) && (!city || v.city === city));
+    const hearted = (v) => !!(v.artist_id && isHearted(v.artist_id));
+    list = list.map((v, i) => ({ v, i })).sort((a, b) => (heartFirst ? hearted(b.v) - hearted(a.v) : 0) || a.i - b.i).map((x) => x.v);
+    if (!list.length) { box.append(h("p", { class: "news-empty" }, "この条件のお知らせはありません")); return; }
+    for (const v of list) {
+      const n = v.artist_id ? state.fullById.get(v.artist_id) : null;
+      const st = v.status === "中止" ? "cancel" : v.status === "変更" ? "change" : "";
+      const card = h("article", { class: `news-item${st ? ` ${st}` : ""}${hearted(v) ? " hearted" : ""}`, "data-artist": v.artist_id || "" });
+      const head = h("div", { class: "news-who" });
+      if (n) head.append(miniFace(n, 44));
+      const names = h("div", { class: "news-names" }, h("b", { class: "news-artist" }, v.artist));
+      if (n && n.ja && n.ja !== v.artist) names.append(h("small", {}, n.ja));
+      head.append(names);
+      if (hearted(v)) head.append(h("span", { class: "news-hearted", "aria-label": "ハートを付けた人" }, "♥"));
+      card.append(h("div", { class: "news-date" }, dateRange(v), v.status ? h("span", { class: `news-badge ${st}` }, v.status) : null), head);
+      card.append(h("div", { class: "news-place" }, `${v.city}・${v.venue}`));
+      if (v.title) card.append(h("div", { class: "news-title" }, v.title));
+      const links = h("div", { class: "news-links" });
+      links.append(h("a", { href: v.official_url, target: "_blank", rel: "noopener" }, "公式ページ ↗"));
+      if (n && n.rooms && n.rooms.length) {
+        links.append(h("button", { class: "news-board", type: "button", onclick: () => {
+          state.pendingSelect = true;
+          location.hash = `#/room/${n.rooms[0]}/${encodeURIComponent(n.id)}`;
+        } }, "黒板で見る"));
+      }
+      card.append(links, h("small", { class: "news-checked" }, `確認 ${v.checked_at}`));
+      box.append(card);
+    }
+  }
+
   // ---------------------------------------------------------------- 教室
   function defaultCenter(room) {
     // その教室が「本籍」の人を優先（ロックの教室の真ん中がポップの人にならないように）
@@ -358,9 +445,17 @@
   }
 
   function route() {
+    // 校内News の「戻る」で、開く前の画面へ戻れるように
+    const prev = state.curHash;
+    state.curHash = location.hash;
     const ed = editionOf(location.hash);
     if (ed !== state.edition) { applyEdition(ed); $("#classroom").hidden = true; }
     const hash = ed === "jp" ? "#" + (location.hash.slice(4) || "/") : location.hash;
+    if (/^#\/news\/?$/.test(hash)) {
+      if (prev && !/\/news\/?$/.test(prev)) state.newsBack = prev;
+      return showNews();
+    }
+    $("#news").hidden = true;
     const m = hash.match(/^#\/room\/([^/]+)\/?(.*)$/);
     if (!m || !state.data.rooms.some((r) => r.id === m[1])) return showHallway();
     const room = m[1];
@@ -1723,6 +1818,7 @@
       edBtn.textContent = state.edition === "jp" ? "🌍 世界の学校へ" : "🗾 日本の学校へ";
     }
     $("#school-list").onclick = () => { state.listMode = true; showList(); };
+    $("#school-news").onclick = () => { location.hash = "#/news"; };
     $("#panel-close").onclick = () => { $("#panel").hidden = true; $("#panel").classList.remove("full"); };
     const more = $("#panel-more");
     if (more) more.onclick = () => {
