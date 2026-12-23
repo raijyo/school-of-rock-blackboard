@@ -287,14 +287,16 @@
       b.dataset.i = i;
       b.disabled = closed;
       // 「・」のあとで改行できるようにする（スマホの狭い幅で「フォーク・／カントリー」のように折り返す）
+      const nm = document.createElement("span");
+      b.append(nm);
       const parts = r.name.split("・");
       parts.forEach((part, k) => {
         const w = document.createElement("span");
         // 短いまとまりは途中で折り返さない（長い1語だけは狭い画面で途中でも折り返す）
         if (part.length <= 5) w.className = "w";
         w.textContent = part + (k < parts.length - 1 ? "・" : "");
-        b.append(w);
-        if (k < parts.length - 1) b.append(document.createElement("wbr"));
+        nm.append(w);
+        if (k < parts.length - 1) nm.append(document.createElement("wbr"));
       });
       if (closed) {
         const sm = document.createElement("small");
