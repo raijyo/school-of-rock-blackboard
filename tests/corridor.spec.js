@@ -23,6 +23,19 @@ const dbg = (page) => page.evaluate(() => window.School._debug());
 const look = async (page, x) => { await page.evaluate((x) => window.School._look(x), x); await page.waitForTimeout(150); };
 const toScreen = (page, x, y) => page.evaluate(([x, y]) => window.School._toScreen(x, y), [x, y]);
 
+// 指で押し続ける（本物の指のように、ときどき同じ場所で touchMove を送る）
+async function holdTouch(page, p, ms) {
+  const cdp = await page.context().newCDPSession(page);
+  const pt = () => [{ x: Math.round(p.x), y: Math.round(p.y), id: 0, radiusX: 2, radiusY: 2, force: 1 }];
+  await cdp.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: pt() });
+  const t0 = Date.now();
+  while (Date.now() - t0 < ms) {
+    await page.waitForTimeout(100);
+    await cdp.send("Input.dispatchTouchEvent", { type: "touchMove", touchPoints: pt() });
+  }
+  return { cdp, end: () => cdp.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] }) };
+}
+
 // 画面の1か所を軽く押す（スマホは指、PC はマウス）
 async function tapAt(page, testInfo, p) {
   if (isMobile(testInfo)) await page.touchscreen.tap(p.x, p.y);
@@ -199,10 +212,9 @@ test("廊下（005）: 床を押し続けると歩き、離すと止まる。な
   const d0 = await dbg(page);
   const p = await toScreen(page, d0.me.x + 60, d0.floorFar + 30);
   if (isMobile(testInfo)) {
-    const cdp = await page.context().newCDPSession(page);
-    await cdp.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [{ x: Math.round(p.x), y: Math.round(p.y), id: 0 }] });
-    await page.waitForTimeout(900);
-    await cdp.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+    const h = await holdTouch(page, p, 900);
+    console.log("押している間の様子", JSON.stringify((await dbg(page)).gesture), JSON.stringify((await dbg(page)).me));
+    await h.end();
   } else {
     await page.mouse.move(p.x, p.y);
     await page.mouse.down();
@@ -218,8 +230,9 @@ test("廊下（005）: 床を押し続けると歩き、離すと止まる。な
   const a = await toScreen(page, d2.me.x + 10, d2.floorFar + 40);
   if (isMobile(testInfo)) {
     const cdp = await page.context().newCDPSession(page);
-    await cdp.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [{ x: Math.round(a.x + 100), y: Math.round(a.y), id: 0 }] });
-    for (let k = 1; k <= 6; k++) { await cdp.send("Input.dispatchTouchEvent", { type: "touchMove", touchPoints: [{ x: Math.round(a.x + 100 - k * 30), y: Math.round(a.y), id: 0 }] }); await page.waitForTimeout(30); }
+    const pt = (x) => [{ x: Math.round(x), y: Math.round(a.y), id: 0, radiusX: 2, radiusY: 2, force: 1 }];
+    await cdp.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: pt(a.x + 100) });
+    for (let k = 1; k <= 6; k++) { await cdp.send("Input.dispatchTouchEvent", { type: "touchMove", touchPoints: pt(a.x + 100 - k * 30) }); await page.waitForTimeout(30); }
     await cdp.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
   } else {
     await page.mouse.move(a.x + 100, a.y);
@@ -256,15 +269,21 @@ test("廊下: CPU を4倍遅くしても、歩いている間に平均30fps以�
   await cdp.send("Emulation.setCPUThrottlingRate", { rate: 4 });
   const d = await dbg(page);
   const p = await toScreen(page, d.me.x + 80, d.floorFar + 30);
-  await cdp.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [{ x: Math.round(p.x), y: Math.round(p.y), id: 0 }] });
-  await page.waitForTimeout(400);
-  const fps = await page.evaluate(() => new Promise((done) => {
+  const h = await holdTouch(page, p, 400);
+  const fpsP = page.evaluate(() => new Promise((done) => {
     let n = 0; const t0 = performance.now();
     const f = (t) => { n++; if (t - t0 < 3000) requestAnimationFrame(f); else done((n * 1000) / (t - t0)); };
     requestAnimationFrame(f);
   }));
+  // 測っている間も指を置いたまま（ときどき touchMove）
+  const t0 = Date.now();
+  while (Date.now() - t0 < 2900) {
+    await page.waitForTimeout(100);
+    await h.cdp.send("Input.dispatchTouchEvent", { type: "touchMove", touchPoints: [{ x: Math.round(p.x), y: Math.round(p.y), id: 0, radiusX: 2, radiusY: 2, force: 1 }] });
+  }
+  const fps = await fpsP;
   const moved = (await dbg(page)).me.x - d.me.x;
-  await cdp.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+  await h.end();
   await cdp.send("Emulation.setCPUThrottlingRate", { rate: 1 });
   console.log(`FPS ${testInfo.project.name} CPU×4: ${fps.toFixed(1)} fps（歩いた距離 ${moved.toFixed(0)} ドット）`);
   testInfo.annotations.push({ type: "fps", description: fps.toFixed(1) });

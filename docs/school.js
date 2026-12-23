@@ -286,10 +286,12 @@
       el.innerHTML = `<b></b><small></small>`;
       el.querySelector("b").textContent = r.name;
       el.querySelector("small").textContent = r.count < 12 ? "準備中" : `${r.count}組`;
+      // 押した指は #school が受け持つ（なぞりを拾うため）ので、軽く押して離したら gestureUp からも呼ぶ
+      el._act = () => goToDoor(i);
       el.addEventListener("click", (ev) => {
         ev.stopPropagation();
         if (performance.now() - gesture.panned < 400) return; // なぞって見渡した直後は、誤って教室に入らない
-        goToDoor(i);
+        actOnce(el);
       });
       overlay.append(el);
     });
@@ -335,12 +337,16 @@
       const parts = [["small", `今年で${note.age}年`], ["b", `『${note.a.t}』`], ["span", `${nm}・${note.a.y}年`]];
       for (const [tag, text] of parts) { const e = document.createElement(tag); e.textContent = text; nb.append(e); }
       nb.setAttribute("aria-label", `掲示板: 今年で${note.age}年『${note.a.t}』（${nm}、${note.a.y}年）。押すとこの人の黒板へ`);
-      nb.addEventListener("click", (ev) => {
-        ev.stopPropagation();
-        if (performance.now() - gesture.panned < 400 || corridor.entering) return;
+      nb._act = () => {
+        if (corridor.entering || scene !== "corridor") return;
         stop();
         root.hidden = true;
         if (onEnterRoom) onEnterRoom(note.n.rooms[0], note.n.id);
+      };
+      nb.addEventListener("click", (ev) => {
+        ev.stopPropagation();
+        if (performance.now() - gesture.panned < 400) return;
+        actOnce(nb);
       });
       overlay.append(nb);
     }
@@ -352,6 +358,14 @@
     hint.className = "school-hint";
     hint.textContent = "床を押すと歩き、横になぞると先を見渡せます";
     overlay.append(hint);
+  }
+
+  // 名札・掲示板のボタンは、click と指の「軽く押して離す」の両方から呼ばれることがあるので、1回だけ動かす
+  function actOnce(el) {
+    const now = performance.now();
+    if (now - (el._done || 0) < 600) return;
+    el._done = now;
+    el._act();
   }
 
   function goToDoor(i) {
@@ -413,7 +427,8 @@
     gesture.x0 = gesture.x = ev.clientX;
     gesture.y0 = gesture.y = ev.clientY;
     gesture.cam0 = corridor.camX;
-    gesture.onPlate = !!(ev.target.closest && ev.target.closest(".plate-label, .notice-board"));
+    gesture.plate = (ev.target.closest && ev.target.closest(".plate-label, .notice-board")) || null;
+    gesture.onPlate = !!gesture.plate;
     try { root.setPointerCapture(ev.pointerId); } catch (e) { /* 取れなくてもよい */ }
   }
 
@@ -441,8 +456,9 @@
       gesture.panned = performance.now();
       corridor.me.tx = corridor.me.x;
       corridor.me.ty = corridor.me.y;
-    } else if (mode === "tap" && !gesture.onPlate && ev.type === "pointerup") {
-      corridorTap(toVirtual(ev));
+    } else if (mode === "tap" && ev.type === "pointerup") {
+      if (gesture.plate) { if (gesture.plate._act) actOnce(gesture.plate); }
+      else corridorTap(toVirtual(ev));
     }
   }
 
@@ -1939,7 +1955,7 @@
       const r = canvas.getBoundingClientRect();
       const toScreen = (x, y) => ({ x: r.left + (x - cam) * scale, y: r.top + y * scale });
       return {
-        scene, K, scale, VW, camX: cam, worldW: worldW(), part: corridor.part, month: corridor.month,
+        scene, K, scale, VW, camX: cam, worldW: worldW(), part: corridor.part, month: corridor.month, gesture: { id: gesture.id, mode: gesture.mode },
         me: { x: corridor.me.x, y: corridor.me.y, tx: corridor.me.tx, ty: corridor.me.ty, dir: corridor.me.dir, step: corridor.me.step },
         spots: hotspots().map((s) => ({ kind: s.kind, label: s.label, touched: s.t >= 0, gone: !!s.gone,
           x: s.hit[0], w: s.hit[2], screen: toScreen(s.hit[0] + s.hit[2] / 2, s.hit[1] + s.hit[3] / 2) })),
