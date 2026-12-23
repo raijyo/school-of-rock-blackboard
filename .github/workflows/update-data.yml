@@ -3,6 +3,9 @@ name: 黒板のデータ更新
 on:
   schedule:
     - cron: "0 18 * * 0" # 毎週月曜 3:00（日本時間）
+    # 毎日 5:00（日本時間）: MusicBrainz の最初のリリース年のうち、まだ取っていない人の分だけ取る。
+    # 取りきったら collect.py が何もせずに終わる（公開リポジトリなので Actions は無料）
+    - cron: "0 20 * * *"
   workflow_dispatch: # Actions 画面の「Run workflow」で今すぐ実行
     inputs:
       skip:
@@ -45,7 +48,8 @@ jobs:
       - name: オープンデータを集める（Wikidata・ListenBrainz・MusicBrainz）
         if: github.event_name != 'pull_request'
         env:
-          SKIP: ${{ github.event_name == 'push' && 'listenbrainz musicbrainz' || inputs.skip }}
+          SKIP: ${{ github.event_name == 'push' && 'listenbrainz musicbrainz' || github.event.schedule == '0 20 * * *' && 'wikidata listenbrainz' || inputs.skip }}
+          MB_FIRST_ONLY: ${{ github.event.schedule == '0 20 * * *' && '1' || '' }}
         run: python scripts/collect.py ${SKIP:+--skip $SKIP}
 
       - name: アーティストの国を集める（Wikidata）
