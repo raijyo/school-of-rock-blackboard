@@ -449,9 +449,9 @@ button.door:disabled { cursor: default; filter: grayscale(.7) brightness(.7); }
 .speech.teacher::after { top: -8px; bottom: auto; border-top: 0; border-bottom: 6px solid #2b2219; border-left-color: transparent; border-right-color: transparent; }
 @keyframes speech-in-down { from { transform: translate(-50%, -10%); opacity: 0; } }
 /* 黒板に先生がチョークで書く名前（006） */
-.board-name { position: absolute; transform: translate(-50%, -50%); color: #f4f1e6; font-family: var(--font); line-height: 1.12;
-  text-align: center; overflow-wrap: anywhere; pointer-events: none !important; text-shadow: 0 0 1px rgba(244,241,230,.45); }
-.board-name.center { transform: translateX(-50%); }
+.board-name { position: absolute; transform: translateX(-50%); width: max-content; color: #f4f1e6; font-family: var(--font); line-height: 1.12;
+  text-align: center; overflow-wrap: break-word; pointer-events: none !important; text-shadow: 0 0 1px rgba(244,241,230,.45); }
+.board-name .r { visibility: hidden; }
 /* 黒板の右端の日直（縦書き）。タップで名前を変える */
 .duty { position: absolute; display: block; transform: translateX(-100%); writing-mode: vertical-rl; background: none; border: 0;
   padding: 0 2px; margin: 0; color: #f4f1e6; font-family: var(--font); line-height: 1.15; text-align: start; cursor: pointer;

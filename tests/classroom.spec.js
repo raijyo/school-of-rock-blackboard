@@ -32,7 +32,7 @@ async function enter(page, hash, n, speed = 4) {
 // 黒板の名前（書き終わったもの）
 const boardNames = (page) => page.evaluate(() => [...document.querySelectorAll(".board-name")].map((el) => {
   const r = el.getBoundingClientRect();
-  return { id: el.dataset.id, text: el.textContent, full: el.dataset.full, font: parseFloat(getComputedStyle(el).fontSize), x: r.left, y: r.top, w: r.width, h: r.height };
+  return { id: el.dataset.id, text: el.querySelector(".w").textContent, full: el.dataset.full, font: parseFloat(getComputedStyle(el).fontSize), x: r.left, y: r.top, w: r.width, h: r.height };
 }));
 
 for (const [label, hash, n] of [["ロック", "#/", 0], ["ジャズ", "#/", 2], ["クラシック", "#/", 9], ["日本のロック", "#/jp/", 0]]) {
@@ -75,7 +75,7 @@ test("教室（006）: ふきだしと先生が、黒板の名前を隠し続け
       const rects = [...document.querySelectorAll(".speech:not([hidden])")].map((el) => el.getBoundingClientRect());
       const t = window.School._room().teacher;
       if (t) rects.push(t.rect);
-      return [...document.querySelectorAll(".board-name")].filter((el) => el.textContent).map((el) => {
+      return [...document.querySelectorAll(".board-name")].filter((el) => el.querySelector(".w").textContent).map((el) => {
         const r = el.getBoundingClientRect();
         let worst = 0;
         for (const q of rects) {

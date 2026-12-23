@@ -1884,19 +1884,30 @@
     items.sort((p, q) => p.row - q.row || (p.side === "L" ? -1 : 1));
     return { center: n, items, e: 0, total: NAME_S + items.length * (LINE_S + NAME_S), doneT: 0 };
   }
-  // 黒板の中の場所（ドット）。右端は日直の分をあける
+  // 黒板の中の場所（ドット）。右端は日直の分をあける。真ん中の人を上に、その下の左の列に影響を受けた人、右の列に影響を与えた人
+  const boardFont = () => Math.round(Math.max(10, Math.min(14, scale * 3)));
   function boardGeom() {
     const L = room.ox + 33, Rr = room.ox + ROOM_W - 33 - (room.dutyW || 0), W = Rr - L;
-    const f = boardFont(), lh = (f * 1.12) / scale;
-    const cy0 = 15 + 2 * lh + 0.8;
-    return { L, Rr, W, cx: L + W / 2, cy0, rows: [cy0 + lh + 1.5, Math.min(51 - lh - 1, cy0 + 3 * lh + 3.5)], col: W * 0.3, f };
+    return { L, Rr, W, cx: L + W / 2, f: boardFont() };
   }
-  const boardFont = () => Math.round(Math.max(10, Math.min(14, scale * 3)));
+  // 名前の場所（x は真ん中、y は上の端）。高さは書き終えたときの大きさで決める（書いている途中で動かない）
+  function layoutTree(G) {
+    const tr = room.tree;
+    const hc = tr.hc || 5;
+    tr.y0 = 15 + hc + 0.8; // 幹の始まり
+    const rowH = [0, 1].map((r) => Math.max(0, ...tr.items.filter((it) => it.row === r).map((it) => it.h || 5)));
+    const t0 = tr.y0 + 2.2, t1 = t0 + rowH[0] + 1.6;
+    for (const it of tr.items) {
+      it.x = it.side === "L" ? G.L + G.W * 0.23 : G.L + G.W * 0.77;
+      it.y = it.row ? t1 : t0;
+    }
+  }
+  // 枝: 真ん中の人の下から幹をおろし、名前の高さで横へ（左右の列の内側の端まで）
   function branch(G, it) {
-    const x2 = it.side === "L" ? G.L + G.W * 0.31 : G.L + G.W * 0.69;
-    return [G.cx + (it.side === "L" ? -3 : 3), G.cy0, x2, G.rows[it.row]];
+    const sg = it.side === "L" ? -1 : 1, tx = G.cx + sg * 2;
+    const my = it.y + (it.h || 5) / 2, ex = it.x - sg * ((it.w || 10) / 2 + 1);
+    return [[tx, room.tree.y0], [tx, my], [ex, my]];
   }
-  function namePos(G, it) { return it ? { x: it.side === "L" ? G.L + G.W * 0.155 : G.L + G.W * 0.845, y: G.rows[it.row] } : { x: G.cx, y: 15 }; }
   function buildTreeLabels() {
     for (const el of overlay.querySelectorAll(".board-name")) el.remove();
     const tr = room.tree;
@@ -1906,7 +1917,11 @@
       el.className = "board-name" + (center ? " center" : "");
       el.dataset.id = n.id;
       el.dataset.full = boardName(n);
-      el.textContent = "";
+      // 書いた字（w）と、まだ書いていない字（r。見えないが場所はとる）
+      const w = document.createElement("span"), r = document.createElement("span");
+      w.className = "w"; r.className = "r";
+      r.textContent = el.dataset.full;
+      el.append(w, r);
       overlay.append(el);
       return el;
     };
@@ -1917,20 +1932,31 @@
   function updateTreeLabels(G, sweep) {
     const tr = room.tree;
     if (!tr || !tr.el) return;
-    const put = (el, pos, t0, center) => {
-      const full = Array.from(el.dataset.full);
-      const k = Math.max(0, Math.min(full.length, Math.floor(((tr.e - t0) / NAME_S) * full.length + 0.001)));
-      const gone = pos.x < sweep;
-      const text = gone ? "" : full.slice(0, k).join("");
-      if (el.textContent !== text) el.textContent = text;
-      const st = el.style;
+    const all = [{ el: tr.el, center: true, t0: 0 }, ...tr.items.map((it, k) => ({ el: it.el, it, t0: NAME_S + k * (LINE_S + NAME_S) + LINE_S }))];
+    // 1) 大きさを決める → 2) 高さと幅を測る → 3) 場所を決める
+    for (const a of all) {
+      const st = a.el.style;
       st.fontSize = `${G.f}px`;
-      st.width = `${Math.round((center ? G.W * 0.4 : G.col) * scale)}px`;
-      st.left = `${Math.round(pos.x * scale)}px`;
-      st.top = `${Math.round((pos.y + room.oy) * scale)}px`;
-    };
-    put(tr.el, namePos(G, null), 0, true);
-    tr.items.forEach((it, k) => put(it.el, namePos(G, it), NAME_S + k * (LINE_S + NAME_S) + LINE_S, false));
+      st.maxWidth = `${Math.round((a.center ? G.W * 0.92 : G.W * 0.42) * scale)}px`;
+    }
+    for (const a of all) {
+      const h = a.el.offsetHeight / scale, w = a.el.offsetWidth / scale;
+      if (a.center) { tr.hc = h; tr.wc = w; } else { a.it.h = h; a.it.w = w; }
+    }
+    layoutTree(G);
+    for (const a of all) {
+      const x = a.center ? G.cx : a.it.x, y = a.center ? 15 : a.it.y;
+      const full = Array.from(a.el.dataset.full);
+      const k = Math.max(0, Math.min(full.length, Math.floor(((tr.e - a.t0) / NAME_S) * full.length + 0.001)));
+      const gone = x < sweep;
+      const text = gone ? "" : full.slice(0, k).join("");
+      const rest = gone ? a.el.dataset.full : full.slice(k).join("");
+      const [w, r] = a.el.children;
+      if (w.textContent !== text) { w.textContent = text; r.textContent = rest; }
+      a.el.classList.toggle("written", !!text);
+      a.el.style.left = `${Math.round(x * scale)}px`;
+      a.el.style.top = `${Math.round((y + room.oy) * scale)}px`;
+    }
   }
   function nextTree() {
     room.treeK = (room.treeK + 1) % Math.max(1, room.centers.length);
@@ -2139,7 +2165,6 @@
     const dn = room.dutyEl && room.dutyEl.querySelector(".duty-n");
     if (dn) dn.textContent = t;
     placeSeatNames();
-    if (room.tree) for (const el of overlay.querySelectorAll(".board-name")) el.textContent = ""; // 名前の場所が変わるので書き直す
   }
   function openDutyEdit() {
     if (overlay.querySelector(".duty-edit")) return;
@@ -2199,19 +2224,28 @@
       tr.items.forEach((it, k) => {
         const st = NAME_S + k * (LINE_S + NAME_S);
         const part = Math.max(0, Math.min(1, (tr.e - st) / LINE_S));
-        if (part > 0) {
-          const [x1, y1, x2, y2] = branch(G, it);
-          const n = Math.max(1, Math.round(Math.max(Math.abs(x2 - x1), Math.abs(y2 - y1))));
-          const m = Math.round(n * part);
-          for (let i = 0; i <= m; i++) {
-            if (it.kind !== "influence" && i % 3 === 2) continue;
-            const xx = Math.round(x1 + ((x2 - x1) * i) / n), yy = Math.round(y1 + ((y2 - y1) * i) / n);
-            if (xx >= sweep) ctx.fillRect(xx, yy, 1, 1);
+        if (part > 0 && it.y != null) {
+          // 折れ線を、長さの割合だけ引く
+          const pts = branch(G, it);
+          let len = 0;
+          for (let i = 1; i < pts.length; i++) len += Math.abs(pts[i][0] - pts[i - 1][0]) + Math.abs(pts[i][1] - pts[i - 1][1]);
+          let left = len * part, d = 0;
+          for (let i = 1; i < pts.length && left > 0; i++) {
+            const [x1, y1] = pts[i - 1], [x2, y2] = pts[i];
+            const seg = Math.abs(x2 - x1) + Math.abs(y2 - y1);
+            const u = Math.min(1, left / Math.max(0.001, seg));
+            const n = Math.max(1, Math.round(seg * u));
+            for (let j = 0; j <= n; j++, d++) {
+              if (it.kind !== "influence" && d % 3 === 2) continue; // 似ている人・メンバーは点線
+              const xx = Math.round(x1 + ((x2 - x1) * u * j) / n), yy = Math.round(y1 + ((y2 - y1) * u * j) / n);
+              if (xx >= sweep) ctx.fillRect(xx, yy, 1, 1);
+            }
+            if (part < 1) tip = { x: x1 + (x2 - x1) * u };
+            left -= seg;
           }
-          if (part < 1) tip = { x: x1 + ((x2 - x1) * m) / n };
         }
         const ns = st + LINE_S;
-        if (tr.e > ns && tr.e < ns + NAME_S) tip = { x: namePos(G, it).x };
+        if (tr.e > ns && tr.e < ns + NAME_S && it.x != null) tip = { x: it.x };
       });
       if (tr.e < NAME_S) tip = { x: G.cx };
     }
