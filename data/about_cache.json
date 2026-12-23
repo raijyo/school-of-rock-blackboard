@@ -327,6 +327,10 @@
 "at": 1797829649,
 "t": "The Circle Jerks are an American hardcore punk band, formed in 1979 in Los Angeles, California. The group was founded by former Black Flag vocalist Keith Morris and Redd Kross guitarist Greg Hetson. To date, the Circle Jerks have released six studio albums, one compilation, a live album and a live DVD. Their debut album, Group Sex (1980), is considered a landmark of the hardcore genre."
 },
+"https://en.wikipedia.org/api/rest_v1/page/summary/Cockney_Rejects": {
+"at": 1797986881,
+"t": "Cockney Rejects are an English Oi! / Street punk band that formed in Custom House, East London, in 1978. Their 1980 song \"Oi, Oi, Oi\" was the inspiration for the name of the Oi! music genre. The original band members were supporters of West Ham United, and the band pays tribute to the club with their hit cover version of \"I'm Forever Blowing Bubbles\", a song traditionally sung by West Ham supporters."
+},
 "https://en.wikipedia.org/api/rest_v1/page/summary/Code_Orange_(band)": {
 "at": 1797951978,
 "t": "Code Orange is an American metalcore band that formed in Pittsburgh, Pennsylvania, in 2008, while the members of the band were still in high school."
@@ -395,6 +399,10 @@
 "at": 1797951978,
 "t": "Dany Brillant, is a French singer of a Jewish-Tunisian origin."
 },
+"https://en.wikipedia.org/api/rest_v1/page/summary/Darby_Crash": {
+"at": 1797986881,
+"t": "Jan Paul Beahm was an American singer who, along with longtime friend Pat Smear, co-founded the punk rock band the Germs and was best known as their lead vocalist. In 1980, he took his own life by deliberately overdosing on heroin."
+},
 "https://en.wikipedia.org/api/rest_v1/page/summary/Daughter_(band)": {
 "at": 1797829649,
 "t": null
@@ -454,6 +462,10 @@
 "https://en.wikipedia.org/api/rest_v1/page/summary/Diane_Schuur": {
 "at": 1797951978,
 "t": "Diane Joan Schuur, nicknamed \"Deedles\", is an American jazz singer and pianist. As of 2015, Schuur had released 23 albums, and had extended her jazz repertoire to include essences of Latin, gospel, pop and country music. Her most successful album is Diane Schuur & the Count Basie Orchestra, which remained number one on the Billboard Jazz Charts for 33 weeks. She won Grammy Awards for best female jazz vocal performance in both 1986 and 1987 and has had three other Grammy nominations."
+},
+"https://en.wikipedia.org/api/rest_v1/page/summary/Die_Nerven": {
+"at": 1797986881,
+"t": "Die Nerven is a German rock band."
 },
 "https://en.wikipedia.org/api/rest_v1/page/summary/Die_Spitz": {
 "at": 1797951978,
@@ -683,6 +695,10 @@
 "at": 1797951978,
 "t": "Gemma Hayes is an Irish musician, singer-songwriter and composer. Primarily known as a vocalist and guitarist, she is also proficient with a wide range of instruments, including the piano and the harmonica. She is also a member of The Cake Sale, Printer Clips and Trio."
 },
+"https://en.wikipedia.org/api/rest_v1/page/summary/Germs_(band)": {
+"at": 1797986881,
+"t": "The Germs were an American punk rock band from Los Angeles, California, originally active from 1976 to 1980. The band's \"classic\" lineup consisted of singer Darby Crash, guitarist Pat Smear, bassist Lorna Doom and drummer Don Bolles. They released only one album, 1979's (GI), produced by Joan Jett, and were featured in Penelope Spheeris's seminal documentary film The Decline of Western Civilization, which chronicled the Los Angeles punk movement. The Germs disbanded following Crash's suicide in 1980. Their music was influential to many later rock acts, and Smear went on to achieve greater fame performing with Nirvana and Foo Fighters."
+},
 "https://en.wikipedia.org/api/rest_v1/page/summary/Gerson_King_Combo": {
 "at": 1797951978,
 "t": "Gérson Rodrigues Côrtes, known as Gerson King Combo was a Brazilian soul and funk singer-songwriter."
@@ -830,6 +846,10 @@
 "https://en.wikipedia.org/api/rest_v1/page/summary/Izora_Armstead": {
 "at": 1797951978,
 "t": "Izora Margaret Rhodes-Armstead was an American singer. Known for her distinctive alto voice, Armstead first achieved success as one half of the duo Two Tons O' Fun, with Martha Wash, as they sang backup for American disco singer Sylvester. The duo obtained their own record deal as Two Tons O'Fun in 1979. They released three consecutive songs that were hits on the Dance Chart. The duo was renamed The Weather Girls in 1982 after the release of their single \"It's Raining Men\", their most successful single. As a duo, The Weather Girls released five albums and were featured on Sylvester's albums."
+},
+"https://en.wikipedia.org/api/rest_v1/page/summary/Izza_(singer)": {
+"at": 1797986881,
+"t": "Izza Roze, known professionally as Izza, is an American singer-songwriter, rapper, and producer. Her debut EP, I Say This With Love, was released in July 2022. Her second EP, Because I'm Blonde, was released in November 2024."
 },
 "https://en.wikipedia.org/api/rest_v1/page/summary/J%C3%A9r%C3%A9mie_Makiese": {
 "at": 1797829649,
@@ -2042,6 +2062,10 @@
 "https://en.wikipedia.org/api/rest_v1/page/summary/Vision_of_Disorder": {
 "at": 1797951978,
 "t": "Vision of Disorder is an American metalcore band from Long Island, New York. Formed in 1992, the band released three albums before disbanding in 2002. They garnered attention for blending melody and groove into traditional hardcore, but their attempts to pursue an alternative metal direction on their fourth album met limited commercial success. The band reunited in 2008 and has since released two further albums, The Cursed Remain Cursed in 2012 and Razed to the Ground in 2015."
+},
+"https://en.wikipedia.org/api/rest_v1/page/summary/Viv_Albertine": {
+"at": 1797986881,
+"t": "Viviane Katrina Louise Albertine is an Australian-born English musician, singer, songwriter and writer. She is best known as the guitarist for the punk band the Slits from 1977 until 1982, with whom she recorded two studio albums. Prior to joining the Slits, Albertine was a member of the Flowers of Romance."
 },
 "https://en.wikipedia.org/api/rest_v1/page/summary/Volcano_Suns": {
 "at": 1797951978,
@@ -5163,6 +5187,10 @@
 "at": 1797829649,
 "t": "ソール・ハドソン は、スラッシュ（Slash）の名で知られるイングランド出身ロサンゼルス育ちのギタリスト、ソングライター。"
 },
+"https://ja.wikipedia.org/api/rest_v1/page/summary/%E3%82%B9%E3%83%AA%E3%83%83%E3%83%84": {
+"at": 1797986881,
+"t": "スリッツ は、イギリスのパンク・ロック・バンド。主要なメンバーが全員女性という当時としては珍しい編成で、スージー・アンド・ザ・バンシーズやレインコーツ、X-レイ・スペックスらとともに、パンク・ロック・ムーヴメントに女性の進出する大きなきっかけをもたらした。"
+},
 "https://ja.wikipedia.org/api/rest_v1/page/summary/%E3%82%B9%E3%83%AA%E3%83%83%E3%83%97%E3%83%8E%E3%83%83%E3%83%88": {
 "at": 1797829649,
 "t": "スリップノット（Slipknot）は、アメリカ合衆国で結成された9人組ヘヴィメタルバンド。"
@@ -5246,6 +5274,10 @@
 "https://ja.wikipedia.org/api/rest_v1/page/summary/%E3%82%BB%E3%83%AB%E3%82%B8%E3%83%A5%E3%83%BB%E3%82%B2%E3%83%B3%E3%82%B9%E3%83%96%E3%83%BC%E3%83%AB": {
 "at": 1797829649,
 "t": "セルジュ・ゲンスブール は、フランスの作曲家、作詞家、歌手、映画監督、俳優。"
+},
+"https://ja.wikipedia.org/api/rest_v1/page/summary/%E3%82%BB%E3%83%AB%E3%83%86%E3%82%A3%E3%83%83%E3%82%AF%E3%83%BB%E3%83%95%E3%83%AD%E3%82%B9%E3%83%88": {
+"at": 1797986881,
+"t": "セルティック・フロスト は、スイス出身のエクストリームメタル・バンド。"
 },
 "https://ja.wikipedia.org/api/rest_v1/page/summary/%E3%82%BB%E3%83%AC%E3%83%BC%E3%83%8A%E3%83%BB%E3%82%B4%E3%83%A1%E3%82%B9": {
 "at": 1797838365,
