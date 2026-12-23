@@ -232,6 +232,105 @@ def display_name(label: str | None, enwiki: str | None) -> str | None:
     return label
 
 
+def decide_since(q, d, albums, first_release, wd_first, bands_of_person, wd_groups, group_mb, qid_of_mb):
+    """年表に置く年と、その年の種類（release / active / formed / guess）を決める。
+
+    頼成さんの方針は「最初のディスクが出た年が活動開始」。次の順に決める（特定の人の名前や ID では決めない）。
+    1. 最初の公式リリースの年。MusicBrainz（編集盤・ライブなどを除いた公式のアルバム・シングル・EP）と、
+       Wikidata の作品（演奏者がその人のアルバム・シングル・EP の発売日。編集盤・ライブ・リミックス・映像は除く）の
+       2つから取る。食い違うときは早いほうを使う（片方だけ抜けや再発の年になっていることが多いため）。
+       ただし、生まれて10年より前の年は、別人か間違いとして使わない
+       （結成年は Wikidata の値がずれていることがあるので、ここでは使わない）
+    2. 個人は、在籍したバンドの最初のリリースも含める（MusicBrainz のメンバー関係と Wikidata の所属グループ）。
+       本人の活動開始より前に出ていたバンドは、あとから加入したバンドなので使わない
+    3. リリースの年が活動開始年より後のときは、録音が登録されていないだけのことがあるので、次のときだけ使う
+       - 2つの出どころの年が1年以内でそろっている
+       - 片方だけのときは、本人と在籍バンドの分を取り終えていて、活動開始が1950年以降で、10年以内。
+         ただし所属グループをまだ調べていない個人は、バンド時代が抜けているかもしれないので5年以内
+       - 活動開始年が分からないときは、1920年以降に生まれ、生年+35 までに出ている
+    4. 分からない人、1900年より前に生まれた人（レコード以前）は 活動開始年 → 結成年 → 生年+20
+    """
+    birth = d.get("birth")
+    human = bool(d.get("human"))
+    active = d.get("active")
+    formed = None if human else d.get("start")
+    # 10歳より前の活動開始年は子役など音楽以外のことが多いので目安にしない（レコード以前の神童は除く）
+    old_since = active or formed
+    known = old_since if old_since and (not birth or birth < 1900 or old_since > birth + 10) else None
+
+    def ok_year(y):
+        if not y:
+            return False
+        if birth and y < birth + 10:  # 生まれる前や10歳より前は別人・間違い
+            return False
+        return y <= time.gmtime().tm_year
+
+    album_years = [a["y"] for a in albums if ok_year(a["y"])]
+
+    def band_ok(y):  # 本人の活動開始より前に出ていたバンドは、あとから加入したバンド
+        return y >= known - 1 if known else (not birth or y >= birth + 15)
+
+    # 在籍したバンド（MusicBrainz と Wikidata の両方から。QID と MBID の両方で引けるようにする）
+    bands = []
+    for b in bands_of_person.get(d.get("mb"), []):
+        bands.append((qid_of_mb.get(b), b))
+    for g in wd_groups.get(q, []):
+        if all(g != x for x, _ in bands):
+            bands.append((g, group_mb.get(g)))
+    mb_years, wd_years = [], []
+    if not (birth and birth < 1900):
+        own_mb, own_wd = first_release.get(d.get("mb")), wd_first.get(q)
+        if ok_year(own_mb):
+            mb_years.append(own_mb)
+        if ok_year(own_wd):
+            wd_years.append(own_wd)
+        for bq, bm in bands:
+            y = first_release.get(bm) if bm else None
+            if ok_year(y) and band_ok(y):
+                mb_years.append(y)
+            y = wd_first.get(bq) if bq else None
+            if ok_year(y) and band_ok(y):
+                wd_years.append(y)
+    mb_disc = min(mb_years) if mb_years else None
+    wd_disc = min(wd_years) if wd_years else None
+    cands = [y for y in (mb_disc, wd_disc) if y]
+    disc = min(cands) if cands else None
+    agreed = bool(mb_disc and wd_disc and abs(mb_disc - wd_disc) <= 1)
+    guess = known or (birth + 20 if birth else None)
+    if disc and guess and disc > guess and not agreed:
+        # 本人か在籍バンドの分がまだどちらの出どころでも取れていないときは、従来より後ろへは動かさない
+        fetched = lambda mb, wq: (mb in first_release) or (wq in wd_first)
+        complete = fetched(d.get("mb"), q) and all(fetched(bm, bq) for bq, bm in bands)
+        if not complete:
+            use = False
+        elif known:
+            # 個人で、在籍したバンドがまだ分からない（Wikidata の所属グループを調べていない）ときは、
+            # バンド時代が抜けているかもしれないので5年まで
+            limit = 10 if (not human or bands or q in wd_first) else 5
+            use = known >= 1950 and disc - known <= limit
+        else:
+            use = bool(birth) and birth >= 1920 and disc <= birth + 35
+        if not use:
+            disc = None
+    if disc:
+        since, since_by = disc, "release"
+    elif active:
+        since, since_by = active, "active"
+    elif formed:
+        since, since_by = formed, "formed"
+    elif birth:
+        since, since_by = birth + 20, "guess"
+    else:
+        since, since_by = None, None
+    # Wikidata の代表アルバムが、決めた年より古いときはそちらを使う（その人の作品の発売年なのでリリースの年）
+    if album_years and not (birth and birth < 1900) and (not since or min(album_years) < since):
+        since, since_by = min(album_years), "release"
+    # 生年+20 で決めた年が来年以降になる若い人は、今年にする（年表が未来まで伸びないように）
+    if since and since > time.gmtime().tm_year:
+        since = time.gmtime().tm_year
+    return since, since_by
+
+
 def add_wikidata(g: Graph):
     wd = load("wikidata.json", {})
     exclude = load_exclude()
@@ -239,6 +338,12 @@ def add_wikidata(g: Graph):
             if norm(d.get("en") or "") not in exclude and norm(d.get("ja") or "") not in exclude}
     countries = load("countries.json", {})
     first_release = load("mb_releases.json", {}).get("first", {})  # MBID → 最初のリリース年（collect.py が取る）
+    wdr = load("wd_releases.json", {})
+    wd_first = wdr.get("first", {})  # QID → Wikidata の作品のいちばん古い発売年（collect.py が取る）
+    wd_groups = wdr.get("groups", {})  # QID → 在籍したグループの QID（Wikidata の所属グループ）
+    group_mb = wdr.get("group_mb", {})  # グループの QID → MBID
+    qid_of_mb = {d.get("mb"): q for q, d in arts.items() if d.get("mb")}
+    qid_of_mb.update({m: g for g, m in group_mb.items() if m not in qid_of_mb})
     bands_of_person = {}  # メンバーの MBID → 在籍したバンドの MBID
     for band, members in load("musicbrainz.json", {}).get("members", {}).items():
         for m in members:
@@ -256,53 +361,12 @@ def add_wikidata(g: Graph):
         d["en"] = display_name(d.get("en"), d.get("enwiki"))
         nid = d.get("mb") or q
         wiki = d.get("jawiki") or d.get("enwiki")
-        # 年表に置く年は「最初のディスクが出た年」（頼成さんの方針）。MusicBrainz の最初の公式リリースの年で、
-        # バンドのメンバー個人は在籍したバンドの最初のリリースも含める（ソロより先にバンドで出していることが多い）。
-        # Wikidata の代表アルバムは有名な数枚だけで最初の1枚とは限らないので、より古いときだけ使う。
-        # MusicBrainz で分からない人は従来どおり 活動開始年 → 結成年 → 生年+20
-        old_since = d.get("active") or (None if d.get("human") else d.get("start"))
         albums = [{"t": a.get("en") or a.get("ja"), "y": a.get("year")}
                   for a in d.get("albums", []) if a.get("en") or a.get("ja")]
-        ok_year = lambda y: y and (not d.get("birth") or y >= d["birth"] + 10)  # 生まれる前や10歳より前は別人・間違い
-        album_years = [a["y"] for a in albums if ok_year(a["y"])]
-        # 10歳より前の活動開始年は子役など音楽以外のことが多いので目安にしない（レコード以前の神童は除く）
-        known = old_since if old_since and (not d.get("birth") or d["birth"] < 1900 or old_since > d["birth"] + 10) else None
-        own = first_release.get(d.get("mb"))
-        mb_years = [own] if ok_year(own) else []
-        # 在籍したバンドの最初のリリースは、本人の活動開始より前なら後から加入したバンドなので使わない
-        for b in bands_of_person.get(d.get("mb"), []):
-            y = first_release.get(b)
-            if y and (y >= known - 1 if known else (not d.get("birth") or y >= d["birth"] + 15)):
-                mb_years.append(y)
-        disc = min(mb_years) if mb_years else None
-        # 最初のディスクの年を第一にする。ただし MusicBrainz は SP 盤の時代や、メンバーのバンド時代が抜けていることがあり、
-        # 「活動開始よりずっと後」の年は録音が残っていないだけのことが多い。そこで
-        #  - 従来の年より前なら、そのまま使う
-        #  - 活動開始年（Wikidata）があるときは、それより後でも個人は5年・バンドは10年以内で、1950年以降の人だけ使う
-        #  - 活動開始年が分からないとき（生年+20 の目安）は、1920年以降に生まれ、生年+35 までに出ていれば使う
-        #    （クラシックの作曲家などは最初のディスクが死後の録音になるため）
-        guess = known or (d["birth"] + 20 if d.get("birth") else None)
-        # 本人か在籍バンドの分がまだ取れていないときは、従来より後ろへは動かさない（取れたバンドだけで遅い年になるため）
-        complete = all(m in first_release for m in [d.get("mb")] + bands_of_person.get(d.get("mb"), []))
-        if disc and guess and disc > guess:
-            if not complete:
-                use = False
-            elif known:
-                # 個人はバンド時代のあとにソロで出すことが多いので5年、バンドは10年まで
-                use = disc - known <= (5 if d.get("human") else 10) and known >= 1950
-            else:
-                use = bool(d.get("birth")) and d["birth"] >= 1920 and disc <= d["birth"] + 35
-            if not use:
-                disc = None
-        # MusicBrainz で年が取れない人は従来どおり 活動開始年 → 結成年 → 生年+20
-        since = disc or old_since or (d["birth"] + 20 if d.get("birth") else None)
-        if album_years and (not since or min(album_years) < since):
-            since = min(album_years)
-        # 生年+20 で決めた年が来年以降になる若い人は、今年にする（年表が未来まで伸びないように）
-        if since and since > time.gmtime().tm_year:
-            since = time.gmtime().tm_year
+        since, since_by = decide_since(q, d, albums, first_release, wd_first, bands_of_person, wd_groups,
+                                       group_mb, qid_of_mb)
         g.add_node(nid, name=d.get("en") or d.get("ja") or q, ja=d.get("ja"), qid=q, mbid=d.get("mb"),
-                   genres=d.get("genres", []), year=d.get("start") or d.get("birth"), since=since,
+                   genres=d.get("genres", []), year=d.get("start") or d.get("birth"), since=since, since_by=since_by,
                    albums=albums[:4],
                    human=bool(d.get("human")), wiki=wiki, core=bool(d.get("core")), pop=d.get("sitelinks") or d.get("sl"),
                    jp=1 if d.get("japan") else None,
