@@ -237,7 +237,7 @@ button.door:disabled { cursor: default; filter: grayscale(.7) brightness(.7); }
   text-align: center; line-height: 1.35; } /* スマホでも途中で切れないよう、長いときは折り返す */
 /* 校内案内図: 廊下の下に全部の教室を並べる。PC は1列、スマホは5つずつ2段 */
 .school-map { position: absolute; left: 50%; transform: translateX(-50%); bottom: calc(max(8px, env(safe-area-inset-bottom)) + 30px);
-  display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 4px; width: min(96vw, 1100px);
+  display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 4px; width: min(98vw, 1180px);
   background: rgba(43,34,25,.82); border: 2px solid #f4f1e6; border-radius: 10px; padding: 5px; }
 .map-room { font-family: var(--font); font-size: 13px; line-height: 1.15; color: #2b2219; background: #f4f1e6; border: 2px solid #4a321c;
   border-radius: 6px; padding: 4px 2px; cursor: pointer; min-height: 36px; display: flex; flex-direction: column; align-items: center;
@@ -247,6 +247,7 @@ button.door:disabled { cursor: default; filter: grayscale(.7) brightness(.7); }
 .map-room.here::before { content: "いまここ"; font-size: 10px; color: #b0402a; line-height: 1; margin-bottom: 1px; }
 .map-room.closed { color: #8a7a6a; background: #d8d0c0; cursor: default; }
 .map-room small { font-size: 10px; }
+.map-room .w { white-space: nowrap; }
 @media (max-width: 700px) {
   .school-map { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 3px; padding: 4px; }
   .map-room { font-size: 11px; min-height: 34px; }
