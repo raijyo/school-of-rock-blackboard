@@ -1,6 +1,7 @@
 /* 音楽の学校 — ドット絵の廊下と教室
  *
- * 廊下: 生徒（自分）をタップした場所へ歩かせる。教室のドアをタップすると、歩いて行って中へ入る
+ * 廊下: 床を短く押すとそこへ、押し続けると指のほうへ歩く（離すと止まる）。横になぞると景色が動く。
+ *       ドアか下の校内案内図をタップすると、歩いて（遠ければ走って）行って中へ入る
  * 教室: アーティストたちが学生服で座っている。入るとみんながこちらを見て、席に着くと黒板の方を向く。
  *       そのまま黒板に近づいて、黒板の画面（年表）へ切り替わる
  *
@@ -47,6 +48,12 @@
     overlay = document.getElementById("school-overlay");
     ctx = canvas.getContext("2d");
     canvas.addEventListener("pointerdown", onTap);
+    // 廊下の操作（押し続けて歩く・横になぞって見渡す・タップで歩く）は #school 全体で受ける。
+    // 名札（HTML のボタン）の上から始めたなぞりも拾うため
+    root.addEventListener("pointerdown", gestureDown);
+    root.addEventListener("pointermove", gestureMove);
+    root.addEventListener("pointerup", gestureUp);
+    root.addEventListener("pointercancel", gestureUp);
     window.addEventListener("resize", resize);
     window.addEventListener("keydown", (e) => { if (!root.hidden) keysHeld.add(e.key); });
     window.addEventListener("keyup", (e) => keysHeld.delete(e.key));
@@ -214,7 +221,15 @@
     target: null, // 入ろうとしているドア
     entering: 0, // 入っていくアニメーション 0→1
     openDoor: -1,
+    freeCam: false, // なぞって景色を動かしたあと（自分が歩き出すまでカメラを追わせない）
+    here: -1, // 案内図で「いまここ」にしている教室
   };
+  // 押している指（マウス）の様子。mode: "tap"（まだ決まっていない）| "hold"（押し続けて歩く）| "pan"（なぞって見渡す）
+  const gesture = { id: null, mode: null, t0: 0, x0: 0, y0: 0, x: 0, y: 0, cam0: 0, onPlate: false, panned: 0 };
+  const HOLD_MS = 250; // これより長く押すと「押し続けて歩く」
+  const PAN_PX = 12; // これより横に動かすと「なぞって見渡す」
+  const RUN_FROM = 110; // これより遠いドアへは走る（ドット）
+  const RUN_TIME = 2.1; // 遠いドアへは、この秒数で着く速さで走る
 
   function doorX(i) { return 70 + i * DOOR_GAP; }
   function worldW() { return doorX(data.rooms.length - 1) + 90; }
@@ -235,6 +250,9 @@
     corridor.target = null;
     corridor.entering = 0;
     corridor.openDoor = -1;
+    corridor.freeCam = false;
+    corridor.here = -1;
+    gesture.id = null;
     corridor.camX = clampCam(corridor.me.x - VW / 2);
     buildCorridorLabels();
     start();
@@ -251,24 +269,59 @@
       el.innerHTML = `<b></b><small></small>`;
       el.querySelector("b").textContent = r.name;
       el.querySelector("small").textContent = r.count < 12 ? "準備中" : `${r.count}組`;
-      el.addEventListener("click", (ev) => { ev.stopPropagation(); goToDoor(i); });
+      el.addEventListener("click", (ev) => {
+        ev.stopPropagation();
+        if (performance.now() - gesture.panned < 400) return; // なぞって見渡した直後は、誤って教室に入らない
+        goToDoor(i);
+      });
       overlay.append(el);
     });
+    // 校内案内図: 全部の教室を一度に見せ、タップでその教室へ（遠ければ走って）行く
+    const map = document.createElement("nav");
+    map.className = "school-map";
+    map.setAttribute("aria-label", "校内案内図");
+    data.rooms.forEach((r, i) => {
+      const b = document.createElement("button");
+      const closed = r.count < 12;
+      b.className = "map-room" + (closed ? " closed" : "");
+      b.dataset.i = i;
+      b.disabled = closed;
+      // 「・」のあとで改行できるようにする（スマホの狭い幅で「フォーク・／カントリー」のように折り返す）
+      for (const [k, part] of r.name.split("・").entries()) {
+        if (k) { b.append("・"); b.append(document.createElement("wbr")); }
+        b.append(part);
+      }
+      if (closed) {
+        const sm = document.createElement("small");
+        sm.textContent = "準備中";
+        b.append(sm);
+      }
+      b.setAttribute("aria-label", closed ? `${r.name}（準備中）` : `${r.name}の教室へ`);
+      b.addEventListener("click", (ev) => { ev.stopPropagation(); goToDoor(i); });
+      map.append(b);
+    });
+    overlay.append(map);
     const sign = document.createElement("div");
     sign.className = "school-sign" + (data.edition === "jp" ? " jp" : "");
     sign.textContent = data.edition === "jp" ? "日本の学校" : "世界の学校";
     overlay.append(sign);
     const hint = document.createElement("div");
     hint.className = "school-hint";
-    hint.textContent = "床をタップすると歩きます。ドアをタップすると教室に入ります";
+    hint.textContent = "床を押すと歩き、横になぞると先を見渡せます";
     overlay.append(hint);
   }
 
   function goToDoor(i) {
     if (data.rooms[i].count < 12 || corridor.entering) return;
+    const me = corridor.me;
     corridor.target = i;
-    corridor.me.tx = doorX(i);
-    corridor.me.ty = FLOOR_FAR + 4;
+    corridor.freeCam = false;
+    gesture.mode = gesture.mode === "hold" ? null : gesture.mode;
+    me.tx = doorX(i);
+    me.ty = FLOOR_FAR + 4;
+    // 遠い教室へは走る（いちばん遠い教室でも RUN_TIME 秒ほどで着く）
+    const dist = Math.hypot(me.tx - me.x, me.ty - me.y);
+    me.speed = dist > RUN_FROM ? Math.max(SPEED, dist / RUN_TIME) : SPEED;
   }
 
   function corridorTap(p) {
@@ -282,9 +335,70 @@
       }
     }
     // 床をタップ
+    walkTo(wx, p.y);
+  }
+
+  function walkTo(wx, y) {
     corridor.target = null;
+    corridor.freeCam = false;
+    corridor.me.speed = SPEED;
     corridor.me.tx = Math.max(16, Math.min(worldW() - 16, wx));
-    corridor.me.ty = Math.max(FLOOR_FAR, Math.min(FLOOR_NEAR, p.y));
+    corridor.me.ty = Math.max(FLOOR_FAR, Math.min(FLOOR_NEAR, y));
+  }
+
+  // 廊下の指（マウス）の操作。短く押すとそこへ歩く、押し続けると指のほうへ歩き続けて離すと止まる、
+  // 横になぞると景色が動く（自分は動かない）
+  function gestureDown(ev) {
+    if (scene !== "corridor" || gesture.id != null || corridor.entering) return;
+    if (ev.button > 0) return;
+    // 案内図やボタンの上では何もしない（それぞれのボタンが受ける）
+    if (ev.target.closest && ev.target.closest(".school-map, .chip, .school-back, .school-skip")) return;
+    gesture.id = ev.pointerId;
+    gesture.mode = "tap";
+    gesture.t0 = performance.now();
+    gesture.x0 = gesture.x = ev.clientX;
+    gesture.y0 = gesture.y = ev.clientY;
+    gesture.cam0 = corridor.camX;
+    gesture.onPlate = !!(ev.target.closest && ev.target.closest(".plate-label"));
+    try { root.setPointerCapture(ev.pointerId); } catch (e) { /* 取れなくてもよい */ }
+  }
+
+  function gestureMove(ev) {
+    if (ev.pointerId !== gesture.id) return;
+    gesture.x = ev.clientX;
+    gesture.y = ev.clientY;
+    const dx = gesture.x - gesture.x0, dy = gesture.y - gesture.y0;
+    if (gesture.mode === "tap" && Math.abs(dx) > PAN_PX && Math.abs(dx) > Math.abs(dy)) gesture.mode = "pan";
+    if (gesture.mode === "pan") {
+      corridor.freeCam = true;
+      corridor.camX = clampCam(gesture.cam0 - dx / scale);
+      gesture.panned = performance.now();
+    }
+  }
+
+  function gestureUp(ev) {
+    if (ev.pointerId !== gesture.id) return;
+    const mode = gesture.mode;
+    gesture.id = null;
+    gesture.mode = null;
+    if (scene !== "corridor") return;
+    if (mode === "hold") {
+      // 離すと止まる。名札の上で離しても、その教室には入らない
+      gesture.panned = performance.now();
+      corridor.me.tx = corridor.me.x;
+      corridor.me.ty = corridor.me.y;
+    } else if (mode === "tap" && !gesture.onPlate && ev.type === "pointerup") {
+      corridorTap(toVirtual(ev));
+    }
+  }
+
+  // 押し続けている間は、指のほうへ歩き続ける（毎フレーム行き先を指の位置にする）
+  function updateHold() {
+    if (gesture.id == null || corridor.entering) return;
+    if (gesture.mode === "tap" && performance.now() - gesture.t0 > HOLD_MS) gesture.mode = "hold";
+    if (gesture.mode !== "hold") return;
+    const p = toVirtual({ clientX: gesture.x, clientY: gesture.y });
+    walkTo(p.x + corridor.camX, p.y);
   }
 
   function walk(me, dt) {
@@ -292,12 +406,12 @@
     const dy = me.ty - me.y;
     const dist = Math.hypot(dx, dy);
     if (dist < 0.8) { me.x = me.tx; me.y = me.ty; me.step = 0; return true; }
-    const v = Math.min(dist, SPEED * dt);
+    const v = Math.min(dist, (me.speed || SPEED) * dt);
     me.x += (dx / dist) * v;
     me.y += (dy / dist) * v;
     me.dir = Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? "right" : "left") : dy > 0 ? "down" : "up";
     me.stepT += dt;
-    if (me.stepT > 0.14) { me.stepT = 0; me.step++; }
+    if (me.stepT > ((me.speed || SPEED) > SPEED * 1.5 ? 0.07 : 0.14)) { me.stepT = 0; me.step++; } // 走るときは足を速く
     return false;
   }
 
@@ -305,8 +419,11 @@
     const me = corridor.me;
     // キーボードでも歩ける
     const k = (a, b) => keysHeld.has(a) || keysHeld.has(b);
+    updateHold();
     if (!corridor.entering && (k("ArrowLeft", "a") || k("ArrowRight", "d") || k("ArrowUp", "w") || k("ArrowDown", "s"))) {
       corridor.target = null;
+      corridor.freeCam = false;
+      me.speed = SPEED;
       me.tx = me.x + (k("ArrowRight", "d") ? 20 : k("ArrowLeft", "a") ? -20 : 0);
       me.ty = Math.max(FLOOR_FAR, Math.min(FLOOR_NEAR, me.y + (k("ArrowDown", "s") ? 20 : k("ArrowUp", "w") ? -20 : 0)));
       me.tx = Math.max(16, Math.min(worldW() - 16, me.tx));
@@ -332,9 +449,12 @@
         if (i >= 0) goToDoor(i);
       }
     }
-    // カメラ
-    const want = clampCam(me.x - VW / 2);
-    corridor.camX += (want - corridor.camX) * Math.min(1, dt * 5);
+    // カメラ（なぞって見渡している間と、そのあと自分が歩き出すまでは追わない）
+    if (!corridor.freeCam) {
+      const want = clampCam(me.x - VW / 2);
+      // 走っているときは遅れないよう速めに追う
+      corridor.camX += (want - corridor.camX) * Math.min(1, dt * ((me.speed || SPEED) > SPEED * 1.5 ? 9 : 5));
+    }
   }
 
   // 日本の学校は、廊下の色と掲示物を変えて、世界の学校と見分けがつくようにする
@@ -446,6 +566,17 @@
       el.style.fontSize = `${Math.max(10, scale * 4.2)}px`;
       el.style.width = `${40 * scale}px`;
       el.style.height = `${10 * scale}px`;
+    }
+    // 案内図の「いまここ」（自分にいちばん近いドアの教室）
+    let here = 0;
+    for (let i = 1; i < data.rooms.length; i++) if (Math.abs(doorX(i) - me.x) < Math.abs(doorX(here) - me.x)) here = i;
+    if (here !== corridor.here) {
+      corridor.here = here;
+      for (const b of overlay.querySelectorAll(".map-room")) {
+        const on = +b.dataset.i === here;
+        b.classList.toggle("here", on);
+        if (on) b.setAttribute("aria-current", "location"); else b.removeAttribute("aria-current");
+      }
     }
     // 入るときの暗転
     if (corridor.entering > 0.4) {
@@ -897,8 +1028,7 @@
   // ---------------------------------------------------------------- 共通
   function onTap(ev) {
     const p = toVirtual(ev);
-    if (scene === "corridor") corridorTap(p);
-    else if (scene === "classroom") classroomTap(p);
+    if (scene === "classroom") classroomTap(p); // 廊下は gestureDown〜gestureUp で受ける
   }
 
   function frame(now) {
