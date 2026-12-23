@@ -256,7 +256,6 @@ def add_wikidata(g: Graph):
         d["en"] = display_name(d.get("en"), d.get("enwiki"))
         nid = d.get("mb") or q
         wiki = d.get("jawiki") or d.get("enwiki")
-        # 年表に置く年: 活動開始年 → 結成年 → 生年+20（デビューの目安）
         # 年表に置く年は「最初のディスクが出た年」（頼成さんの方針）。MusicBrainz の最初の公式リリースの年で、
         # バンドのメンバー個人は在籍したバンドの最初のリリースも含める（ソロより先にバンドで出していることが多い）。
         # Wikidata の代表アルバムは有名な数枚だけで最初の1枚とは限らないので、より古いときだけ使う。
@@ -266,17 +265,37 @@ def add_wikidata(g: Graph):
                   for a in d.get("albums", []) if a.get("en") or a.get("ja")]
         ok_year = lambda y: y and (not d.get("birth") or y >= d["birth"] + 10)  # 生まれる前や10歳より前は別人・間違い
         album_years = [a["y"] for a in albums if ok_year(a["y"])]
-        mb_years = [first_release.get(m) for m in [d.get("mb")] + bands_of_person.get(d.get("mb"), [])]
-        mb_years = [y for y in mb_years if ok_year(y)]
+        # 10歳より前の活動開始年は子役など音楽以外のことが多いので目安にしない（レコード以前の神童は除く）
+        known = old_since if old_since and (not d.get("birth") or d["birth"] < 1900 or old_since > d["birth"] + 10) else None
+        own = first_release.get(d.get("mb"))
+        mb_years = [own] if ok_year(own) else []
+        # 在籍したバンドの最初のリリースは、本人の活動開始より前なら後から加入したバンドなので使わない
+        for b in bands_of_person.get(d.get("mb"), []):
+            y = first_release.get(b)
+            if y and (y >= known - 1 if known else (not d.get("birth") or y >= d["birth"] + 15)):
+                mb_years.append(y)
         disc = min(mb_years) if mb_years else None
-        # レコード以前の人（クラシックの作曲家など）は最初のディスクが死後の録音になるので、
-        # 生年や活動開始がそれよりはるかに古いときは従来どおりにする
-        pre_record = disc and ((d.get("birth") and disc > d["birth"] + 60) or (old_since and disc > old_since + 30)
-                               or (old_since and old_since < 1890))
-        if disc and not pre_record:
-            since = disc
-        else:
-            since = old_since or (d["birth"] + 20 if d.get("birth") else None)
+        # 最初のディスクの年を第一にする。ただし MusicBrainz は SP 盤の時代や、メンバーのバンド時代が抜けていることがあり、
+        # 「活動開始よりずっと後」の年は録音が残っていないだけのことが多い。そこで
+        #  - 従来の年より前なら、そのまま使う
+        #  - 活動開始年（Wikidata）があるときは、それより後でも個人は5年・バンドは10年以内で、1950年以降の人だけ使う
+        #  - 活動開始年が分からないとき（生年+20 の目安）は、1920年以降に生まれ、生年+35 までに出ていれば使う
+        #    （クラシックの作曲家などは最初のディスクが死後の録音になるため）
+        guess = known or (d["birth"] + 20 if d.get("birth") else None)
+        # 本人か在籍バンドの分がまだ取れていないときは、従来より後ろへは動かさない（取れたバンドだけで遅い年になるため）
+        complete = all(m in first_release for m in [d.get("mb")] + bands_of_person.get(d.get("mb"), []))
+        if disc and guess and disc > guess:
+            if not complete:
+                use = False
+            elif known:
+                # 個人はバンド時代のあとにソロで出すことが多いので5年、バンドは10年まで
+                use = disc - known <= (5 if d.get("human") else 10) and known >= 1950
+            else:
+                use = bool(d.get("birth")) and d["birth"] >= 1920 and disc <= d["birth"] + 35
+            if not use:
+                disc = None
+        # MusicBrainz で年が取れない人は従来どおり 活動開始年 → 結成年 → 生年+20
+        since = disc or old_since or (d["birth"] + 20 if d.get("birth") else None)
         if album_years and (not since or min(album_years) < since):
             since = min(album_years)
         # 生年+20 で決めた年が来年以降になる若い人は、今年にする（年表が未来まで伸びないように）

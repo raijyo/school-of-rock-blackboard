@@ -691,7 +691,7 @@ def collect_listenbrainz(mbids: list[str], per_artist: int, refresh: int = 150):
     mbids = refresh_order(mbids, sim, refresh)
     log(f"  ListenBrainz: {len(mbids)} to fetch")
     for i, mbid in enumerate(mbids):
-        if fails_in_row >= 15:
+        if fails_in_row >= 25:
             log("  ListenBrainz: 失敗が続くので打ち切り（前回のデータを使う）")
             break
         try:
@@ -735,8 +735,8 @@ def collect_musicbrainz(group_mbids: list[str], refresh: int = 100):
             ok += 1
         except Exception as e:  # noqa: BLE001
             log(f"  MusicBrainz skip {mbid}: {e}")
-            if "503" in str(e):
-                time.sleep(5)  # 混んでいるときは少し待つ
+            if "503" in str(e):  # 混んでいる。少しずつ間を空けて待つ
+                time.sleep(min(60, 10 * fails_in_row))  # 混んでいるときは少し待つ
         if i % 50 == 0:
             log(f"  MusicBrainz {i}/{len(group_mbids)}")
         time.sleep(1.5)
@@ -755,7 +755,7 @@ def first_release_year(mbid: str) -> int | None:
     for _ in range(3):  # 300件まで
         data = http_json(f"{MB_API}/release-group", {"artist": mbid, "type": "album|single|ep",
                                                      "release-group-status": "website-default",
-                                                     "limit": 100, "offset": offset, "fmt": "json"}, retries=2)
+                                                     "limit": 100, "offset": offset, "fmt": "json"}, retries=1)
         groups = data.get("release-groups", [])
         for rg in groups:
             if skip_secondary & set(rg.get("secondary-types") or []):
@@ -770,16 +770,17 @@ def first_release_year(mbid: str) -> int | None:
     return min(years) if years else None
 
 
-def collect_first_releases(details: dict, refresh: int = 50):
+def collect_first_releases(details: dict, refresh: int = 50, budget: float = 2700):
     """年表に置く年のため、MusicBrainz から最初のリリース年を取る（1秒1回まで）。
     活動開始年が分からない人を先に取る。1回の実行で使う時間は MB_RELEASE_BUDGET 秒まで（残りは次回）。"""
     cache = load("mb_releases.json", {"first": {}})
     first = cache.get("first", {})
-    arts = [d for d in details.values() if d.get("mb")]
+    # 1900年より前に生まれた人はレコード以前の人なので年表の年に使わない。取らずに時間を節約する
+    arts = [d for d in details.values() if d.get("mb") and not (d.get("birth") and d["birth"] < 1900)]
     no_year = [d["mb"] for d in arts if not (d.get("active") or (d.get("start") and not d.get("human")))]
     rest = [d["mb"] for d in arts if d["mb"] not in set(no_year)]
     order = refresh_order(no_year, first, refresh // 2) + refresh_order(rest, first, refresh // 2)
-    budget = float(os.environ.get("MB_RELEASE_BUDGET", 2700))
+    budget = float(os.environ.get("MB_RELEASE_BUDGET", budget))
     t0 = time.time()
     ok = fails_in_row = 0
     log(f"  MusicBrainz first release: {len(order)} to fetch (no year {sum(1 for m in no_year if m not in first)} new)")
@@ -787,7 +788,7 @@ def collect_first_releases(details: dict, refresh: int = 50):
         if time.time() - t0 > budget:
             log(f"  MusicBrainz first release: 時間切れ（{i} 件で止め、残りは次回）")
             break
-        if fails_in_row >= 15:
+        if fails_in_row >= 25:
             log("  MusicBrainz first release: 失敗が続くので打ち切り（前回のデータを使う）")
             break
         try:
@@ -797,8 +798,8 @@ def collect_first_releases(details: dict, refresh: int = 50):
         except Exception as e:  # noqa: BLE001
             fails_in_row += 1
             log(f"  MusicBrainz first release skip {mbid}: {e}")
-            if "503" in str(e):
-                time.sleep(5)
+            if "503" in str(e):  # 混んでいる。少しずつ間を空けて待つ
+                time.sleep(min(60, 10 * fails_in_row))
         if i % 100 == 0:
             log(f"  MusicBrainz first release {i}/{len(order)}")
             if ok:
@@ -833,7 +834,8 @@ def main():
         log("MusicBrainz: メンバー関係")
         collect_musicbrainz([d["mb"] for d in core if not d.get("human")])
         log("MusicBrainz: 最初のリリース年")
-        collect_first_releases(details)
+        # Wikidata を取らない回は時間に余裕があるので、最初のリリース年を長めに取る（ジョブの上限は150分）
+        collect_first_releases(details, budget=6000 if "wikidata" in args.skip else 2700)
 
 
 if __name__ == "__main__":
