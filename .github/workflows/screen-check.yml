@@ -1,0 +1,51 @@
+name: 画面の自動確認
+
+# 黒板アプリの画面を Playwright で動かし、壊れていたら main に入る前に分かるようにする（指示書 002）
+on:
+  push:
+    branches: ["duet/**"]
+    paths: ["docs/**", "tests/**", ".github/workflows/screen-check.yml"]
+  pull_request:
+    branches: [main]
+    paths: ["docs/**", "tests/**", ".github/workflows/screen-check.yml"]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: screen-check-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  screen:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: tests
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: tests/package-lock.json
+      - name: Playwright を入れる
+        run: |
+          npm ci
+          npx playwright install --with-deps chromium
+      - name: スマホと PC で画面を確かめる
+        env:
+          CI: "1"
+        run: npx playwright test
+      - name: スクリーンショットを残す
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: screens
+          path: |
+            tests/screens/
+            tests/report/
+            tests/test-results/
+          if-no-files-found: ignore
+          retention-days: 14
