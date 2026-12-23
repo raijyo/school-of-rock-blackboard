@@ -68,7 +68,7 @@ async function openMenu(page, testInfo, p) {
 }
 
 const press = (page, testInfo, locator) => (isMobile(testInfo) ? locator.tap() : locator.click());
-const heartsOf = (page) => page.evaluate(() => JSON.parse(localStorage.getItem("hearts") || "[]"));
+const heartsOf = (page) => page.evaluate(() => (JSON.parse(localStorage.getItem("hearts") || "{}").hearts || []));
 const markOf = (page, id) => page.locator(`#nodes g.node[data-id="${id}"] .heart-mark`);
 
 test("メニューと解説のどちらからでもハートを付け外しでき、もう一方にもすぐ出る", async ({ page }, testInfo) => {
@@ -153,6 +153,7 @@ test("書き出した文字を、まっさらな状態で読み込むと同じ�
     const pick = g.nodes.filter((n) => n.rooms && n.rooms.length).slice(0, 3);
     localStorage.setItem("hearts", JSON.stringify(pick.map((n) => ({ id: n.id, name: n.name, ja: n.ja || "" }))));
   });
+  await page.reload(); // 保存したハートを読み直す
   await openRoom(page, "#/room/rock/");
   await press(page, testInfo, page.locator("#hearts-open"));
   await expect(page.locator("#hearts .heart-row")).toHaveCount(3);
@@ -188,6 +189,7 @@ for (const count of [0, 1, 100]) {
       const pick = g.nodes.filter((n) => n.rooms && n.rooms.length).slice(0, count);
       localStorage.setItem("hearts", JSON.stringify(pick.map((n) => ({ id: n.id, name: n.name, ja: n.ja || "" }))));
     }, count);
+    await page.reload(); // 保存したハートを読み直す
     await openRoom(page, "#/room/rock/");
     await press(page, testInfo, page.locator("#hearts-open"));
     await expect(page.locator("#hearts .heart-row")).toHaveCount(count);
