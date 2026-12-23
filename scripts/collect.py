@@ -657,6 +657,98 @@ def collect_wikidata(limit: int, min_sitelinks: int):
     return details
 
 
+# ---------------------------------------------------------------- Wikidata の作品（年表の年の2つ目の出どころ）
+# 演奏者（P175）がその人のアルバム・スタジオアルバム・シングル・EP の発売日（P577）。
+# 編集盤・ライブ・リミックス・映像作品は除く
+WD_WORK_TYPES = "wd:Q482994 wd:Q208569 wd:Q134556 wd:Q169930"
+WD_SKIP_TYPES = "wd:Q222910 wd:Q209939 wd:Q1366112 wd:Q10590726"  # 編集盤・ライブ・リミックス・映像
+
+
+def wikidata_first_works(qids: list[str]) -> dict:
+    """QID → いちばん古い作品の発売年（作品が見つからない人は None）。問い合わせに失敗した分は入れない（次回に取る）"""
+    out = {}
+    for part in chunks(qids, 60):
+        values = " ".join(f"wd:{q}" for q in part)
+        q = f"""
+SELECT ?a (MIN(?date) AS ?first) WHERE {{
+  VALUES ?a {{ {values} }}
+  VALUES ?type {{ {WD_WORK_TYPES} }}
+  ?w wdt:P175 ?a ; wdt:P31 ?type ; wdt:P577 ?date .
+  FILTER NOT EXISTS {{ VALUES ?bad {{ {WD_SKIP_TYPES} }} ?w wdt:P31 ?bad . }}
+}} GROUP BY ?a
+"""
+        try:
+            rows = sparql(q)
+        except Exception as e:  # noqa: BLE001
+            log(f"  Wikidata first works skip: {e}")
+            continue
+        for a in part:
+            out[a] = None
+        for r in rows:
+            v = (r.get("first") or {}).get("value", "")
+            if v[:4].isdigit():
+                out[qid(r["a"]["value"])] = int(v[:4])
+        time.sleep(1)
+    return out
+
+
+def wikidata_member_groups(qids: list[str]) -> tuple[dict, dict]:
+    """QID → 在籍したグループの QID の一覧（所属グループ P463 のうち、MusicBrainz の ID があるもの＝音楽のグループ）。
+    あわせて グループの QID → MBID も返す"""
+    groups: dict[str, list] = {}
+    group_mb: dict[str, str] = {}
+    for part in chunks(qids, 120):
+        values = " ".join(f"wd:{q}" for q in part)
+        q = f"""
+SELECT ?a ?g ?gmb WHERE {{
+  VALUES ?a {{ {values} }}
+  ?a wdt:P463 ?g . ?g wdt:P434 ?gmb .
+}}
+"""
+        try:
+            rows = sparql(q)
+        except Exception as e:  # noqa: BLE001
+            log(f"  Wikidata member groups skip: {e}")
+            continue
+        for r in rows:
+            a, g = qid(r["a"]["value"]), qid(r["g"]["value"])
+            if g not in groups.setdefault(a, []):
+                groups[a].append(g)
+            group_mb.setdefault(g, r["gmb"]["value"])
+        time.sleep(1)
+    return groups, group_mb
+
+
+def collect_wikidata_releases(details: dict):
+    """年表の年の2つ目の出どころとして、Wikidata の作品の発売年と所属グループを全員分まとめて取る（数分で終わる）。
+    1900年より前に生まれた人はレコード以前の人なので取らない"""
+    qids = sorted(q for q, d in details.items() if not (d.get("birth") and d["birth"] < 1900))
+    log(f"Wikidata: 所属グループ {len(qids)} 組")
+    groups, group_mb = wikidata_member_groups(qids)
+    targets = sorted(set(qids) | {g for gs in groups.values() for g in gs})
+    log(f"Wikidata: 作品の発売年 {len(targets)} 組")
+    first = wikidata_first_works(targets)
+    if not first:
+        log("  Wikidata releases: 取れなかったので前回のデータを使う")
+        return
+    old = load("wd_releases.json", {})
+    # 失敗して取れなかった分は前回の値を残す
+    merged = {**old.get("first", {}), **first}
+    log(f"  作品の年が分かった人 {sum(1 for v in first.values() if v)} / {len(first)}、所属グループ {len(groups)} 人")
+    save("wd_releases.json", {"fetched": time.strftime("%Y-%m-%d"), "first": merged,
+                              "groups": groups or old.get("groups", {}), "group_mb": group_mb or old.get("group_mb", {})})
+
+
+def wikidata_releases_stale(days: int = 7) -> bool:
+    fetched = load("wd_releases.json", {}).get("fetched")
+    if not fetched:
+        return True
+    try:
+        return time.time() - time.mktime(time.strptime(fetched, "%Y-%m-%d")) > days * 86400
+    except ValueError:
+        return True
+
+
 # ---------------------------------------------------------------- ListenBrainz
 def find_similar_entries(obj):
     """ListenBrainz Labs の応答は形が変わることがあるので、mbid と score を持つ要素を再帰的に探す。"""
@@ -832,6 +924,12 @@ def main():
     if "listenbrainz" not in args.skip and core:
         log("ListenBrainz: 類似アーティスト")
         collect_listenbrainz([d["mb"] for d in core], args.similar_per_artist)
+    # Wikidata の作品の発売年と所属グループ（全員分を一度に取る）。Wikidata を集めた回と、1週間たった毎日の更新で取る
+    if "wikidata" not in args.skip or wikidata_releases_stale():
+        try:
+            collect_wikidata_releases(details)
+        except Exception as e:  # noqa: BLE001
+            log(f"Wikidata releases failed, keep previous data: {e}")
     if os.environ.get("MB_FIRST_ONLY") and "musicbrainz" not in args.skip:
         # 毎日の更新: まだ取っていない人の最初のリリース年だけを取る。取りきったら何もしない
         cache = load("mb_releases.json", {"first": {}}).get("first", {})
