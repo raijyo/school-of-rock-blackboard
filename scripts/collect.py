@@ -422,6 +422,19 @@ def wikidata_artists(limit: int, min_sitelinks: int):
         log(f"  artists' artists: +{added} (found {len(aa)})")
     except Exception as e:  # noqa: BLE001
         log(f"  artists' artists skip: {e}")
+    # リクエストされた人（data/requests.csv）は、毎週の更新でも必ず集める（指示書 015）
+    try:
+        req = requested_qids()
+        found = wikidata_by_qids(req) if req else {}
+        added = 0
+        for q, c in found.items():
+            if q not in chosen:
+                chosen[q] = c
+                added += 1
+            chosen[q]["request"] = True
+        log(f"  requests: found {len(found)} / {len(req)}, +{added}")
+    except Exception as e:  # noqa: BLE001
+        log(f"  requests skip: {e}")
     # 外部調査（Genspark など）の CSV に出てくる人も、生年・デビュー年・写真が付くように Wikidata から取る
     try:
         ext = external_names()
@@ -507,6 +520,76 @@ def external_names() -> list[str]:
                     if n:
                         names.add(n)
     return sorted(names)
+
+
+def requested_qids() -> list[str]:
+    """リクエストで受け付けた人（data/requests.csv。scripts/artist_requests.py が Issue から足す）。指示書 015"""
+    sys.path.insert(0, str(ROOT / "scripts"))
+    try:
+        import artist_requests  # noqa: PLC0415
+        return [r["qid"] for r in artist_requests.accepted()]
+    except Exception as e:  # noqa: BLE001
+        log(f"  requests skip: {e}")
+        return []
+
+
+def wikidata_by_qids(qids: list[str]) -> dict:
+    """QID → {mbid, sitelinks}。MusicBrainz の ID がある人だけ"""
+    found = {}
+    for part in chunks(qids, 150):
+        vals = " ".join(f"wd:{q}" for q in part)
+        q = f"""
+SELECT ?a (SAMPLE(?mbid) AS ?mb) (MAX(?sl) AS ?links) WHERE {{
+  VALUES ?a {{ {vals} }}
+  ?a wdt:P434 ?mbid ; wikibase:sitelinks ?sl .
+}}
+GROUP BY ?a
+"""
+        for r in sparql(q):
+            found[qid(r["a"]["value"])] = {"mbid": r["mb"]["value"], "sitelinks": int(r["links"]["value"]), "request": True}
+        time.sleep(1)
+    return found
+
+
+def collect_requested(details: dict, per_artist: int = 12) -> dict:
+    """毎日の更新: 新しくリクエストされた人の分だけ、プロフィール・アルバム・影響・似ている人を取って wikidata.json に足す。
+    （最初のリリース年は、このあとの MusicBrainz の毎日の分で取る）"""
+    new = [q for q in requested_qids() if not (details.get(q) or {}).get("core")]
+    if not new:
+        log("リクエスト: 新しく集める人はいない")
+        return details
+    log(f"リクエスト: 新しく {len(new)} 人を集める")
+    core = wikidata_by_qids(new)
+    if not core:
+        return details
+    wd = load("wikidata.json", {"artists": {}, "influences": []})
+    infl = wikidata_influences(list(core))
+    others = {e["from"] for e in infl} | {e["to"] for e in infl}
+    want = sorted(set(core) | {q for q in others if q not in details})
+    det = wikidata_details(want)
+    albums = wikidata_albums(want)
+    japanese = wikidata_japanese(want)
+    for q, d in det.items():
+        if q in albums:
+            d["albums"] = albums[q]
+        if q in japanese:
+            d["japan"] = True
+        if q in details and q not in core:
+            continue  # もういる人はそのまま
+        d["core"] = q in core
+        if q in core:
+            d["sitelinks"] = core[q]["sitelinks"]
+            d["request"] = True
+        details[q] = d
+    known = {(e["from"], e["to"]) for e in wd.get("influences", [])}
+    wd["influences"] = wd.get("influences", []) + [{"from": e["from"], "to": e["to"]} for e in infl if (e["from"], e["to"]) not in known]
+    wd["artists"] = details
+    save("wikidata.json", wd)
+    mbs = [details[q]["mb"] for q in core if details.get(q, {}).get("mb")]
+    if mbs:
+        log("ListenBrainz: リクエストした人の似ている人")
+        collect_listenbrainz(mbs, per_artist, refresh=0)
+    return details
 
 
 def wikidata_influences(qids: list[str]):
@@ -930,6 +1013,12 @@ def main():
             collect_wikidata_releases(details)
         except Exception as e:  # noqa: BLE001
             log(f"Wikidata releases failed, keep previous data: {e}")
+    # 毎日の更新（Wikidata を集めない回）でも、新しくリクエストされた人の分だけは集める（指示書 015）
+    if "wikidata" in args.skip:
+        try:
+            details = collect_requested(details, args.similar_per_artist)
+        except Exception as e:  # noqa: BLE001
+            log(f"リクエストの人を集められなかった（次の回にまた試す）: {e}")
     if os.environ.get("MB_FIRST_ONLY") and "musicbrainz" not in args.skip:
         # 毎日の更新: まだ取っていない人の最初のリリース年だけを取る。取りきったら何もしない
         cache = load("mb_releases.json", {"first": {}}).get("first", {})
