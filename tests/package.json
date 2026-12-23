@@ -1,0 +1,11 @@
+{
+  "name": "blackboard-screen-check",
+  "private": true,
+  "description": "黒板アプリの画面の自動確認（Playwright）",
+  "scripts": {
+    "test": "playwright test"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.66.1"
+  }
+}
