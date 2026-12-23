@@ -160,7 +160,8 @@ test("書き出した文字を、まっさらな状態で読み込むと同じ�
   await press(page, testInfo, page.locator("#hearts-export"));
   const text = await page.locator("#hearts-io").inputValue();
   expect(text.length).toBeGreaterThan(10);
-  const before = await heartsOf(page);
+  const before = JSON.parse(text).hearts; // 書き出した中身
+  expect(before).toHaveLength(3);
   // まっさらにして読み込む
   await page.evaluate(() => localStorage.clear());
   await page.reload();
