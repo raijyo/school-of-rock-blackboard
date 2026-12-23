@@ -140,13 +140,50 @@
       px(-3, top + 7, 2, 2, C.skin);
       px(4, top + 13, 2, 2, C.skin);
     } else {
-      // 背中: 肩の上からネック、体の横からボディがのぞく
-      for (let i = 0; i < 5; i++) px(2 + i, top + 5 - i, 1, 1, C.neck);
-      px(7, top - 1, 2, 2, C.headstock);
-      px(-8, top + 12, 3, 2, C.guitar);
-      px(-9, top + 14, 4, 4, C.guitar);
-      px(-9, top + 17, 4, 1, C.guitarDark);
-      px(-9, top + 14, 1, 2, C.guitarLight);
+      // 背負っている。how: "up"（後ろ姿。体の上に全部見える）| "left" | "right"（横向き。背中側に見える）
+      const b = top + 8; // 胴の上
+      if (how === "up") slungGuitar(px, 6, b + 9, -9, b - 6, 0.5);
+      else { const fl = how === "left" ? -1 : 1; slungGuitar(px, -fl * 6, b + 8, -fl * 8.5, b - 13, 0.5); }
+    }
+  }
+
+  // 背負ったギター1本。(bx, by) はボディの下のふくらみの中心、(tx, ty) はヘッドの先。
+  // ボディ・ネック・ヘッドを同じ1本の線の上に並べて描く（体に隠れても、見えている部分が1本につながって見える）。
+  // fill(x, y, w, h, c) で塗る。z は大きさ（半ドットの絵は 1、ドットの絵は 0.5）
+  function slungGuitar(fill, bx, by, tx, ty, z) {
+    const dx = tx - bx, dy = ty - by, L = Math.hypot(dx, dy) || 1;
+    const ux = dx / L, uy = dy / L; // ネックの向き
+    const S = L / z; // 大きさ 1 のときの長さ
+    const at = (s) => [bx + ux * s * z, by + uy * s * z];
+    const disc = (s, r, c) => {
+      const [cx, cy] = at(s), rr = r * z;
+      for (let yy = Math.floor(cy - rr); yy <= Math.ceil(cy + rr); yy++) {
+        const h = rr * rr - (yy + 0.5 - cy) * (yy + 0.5 - cy);
+        if (h <= 0) continue;
+        const w = Math.sqrt(h), x0 = Math.round(cx - w), x1 = Math.round(cx + w);
+        if (x1 > x0) fill(x0, yy, x1 - x0, 1, c);
+      }
+    };
+    const bar = (s0, s1, hw, c) => {
+      const d = Math.max(1, Math.round(hw * 2 * z));
+      const n = Math.max(1, Math.ceil((s1 - s0) * z * 1.6));
+      for (let i = 0; i <= n; i++) { const [cx, cy] = at(s0 + ((s1 - s0) * i) / n); fill(Math.round(cx - d / 2), Math.round(cy - d / 2), d, d, c); }
+    };
+    const head0 = S - 5;
+    // ふち（黒）→ 中身の順に塗る
+    bar(9, head0, 2.5, C.outline); bar(head0, S, 3, C.outline);
+    disc(0, 7, C.outline); disc(9, 5.5, C.outline);
+    bar(9, head0, 1.5, C.neck); bar(head0, S, 2, C.headstock);
+    disc(0, 6, C.guitar); disc(9, 4.5, C.guitar);
+    // 光（左上）、ピックガード、ブリッジ、ヘッドの糸巻き
+    const [hx, hy] = at(2.5);
+    fill(Math.round(hx - 4 * z), Math.round(hy - 3 * z), Math.max(1, Math.round(2 * z)), Math.max(1, Math.round(3 * z)), C.guitarLight);
+    disc(4, 1.6, C.guitarDark);
+    const [bx2, by2] = at(-2.5), nx = -uy, ny = ux;
+    for (let k = -2; k <= 2; k++) fill(Math.round(bx2 + nx * k * z), Math.round(by2 + ny * k * z), Math.max(1, Math.round(z * 1.5)), Math.max(1, Math.round(z * 1.5)), C.headstock);
+    for (const s of [head0 + 1.2, head0 + 3.6]) {
+      const [px2, py2] = at(s);
+      for (const side of [-1, 1]) fill(Math.round(px2 + nx * side * 3.1 * z), Math.round(py2 + ny * side * 3.6 * z), Math.max(1, Math.round(z * 1.5)), Math.max(1, Math.round(z * 1.5)), C.chalk);
     }
   }
 
@@ -172,8 +209,8 @@
       if (!side && a) px(-4, -7, 3, 1, cloth);
     }
     const top = seated ? -15 : -22;
-    // ギターを背負っている（後ろ姿・横向き）
-    if (player && dir !== "down") drawGuitar(top, "back");
+    // ギターを背負っている（横向きは体の後ろ。後ろ姿は胴を描いたあとに重ねる）
+    if (player && (dir === "left" || dir === "right")) drawGuitar(top, dir);
     // 胴（ふちを暗く、右側に影）
     px(-6, top + 8, 12, 10, C.outline);
     px(-5, top + 8, 10, 9, cloth);
@@ -183,6 +220,7 @@
     if (!coat && dir === "down") { px(0, top + 10, 1, 1, C.button); px(0, top + 13, 1, 1, C.button); px(0, top + 16, 1, 1, C.button); }
     if (dir === "left") px(-2, top + 11, 1, 1, C.button);
     if (dir === "right") px(1, top + 11, 1, 1, C.button);
+    if (player && dir === "up") drawGuitar(top, "up");
     // 腕
     px(-7, top + 9, 2, 6, cloth);
     px(-7, top + 15, 2, 1, C.skin);
@@ -892,22 +930,10 @@
     }
     const top = y - 50 + bob; // 頭のてっぺん
     const by = top + 16; // 胴の上
-    // 背中のギター（後ろ姿・横向きは胴より先に描いて、体の後ろに見せる）
-    if (guitar && dir === "up") {
-      R(g, x - 1, top - 10, 4, 28, out); R(g, x, top - 9, 2, 27, "#6b4a2b"); R(g, x - 2, top - 14, 6, 5, "#2a1d14");
-    }
-    if (guitar && side) {
-      // 斜めに背負ったギター: ネックが肩の上へ、ボディが腰の後ろからはみ出す
-      for (let k = 0; k < 16; k++) R(g, x - fl * (2 + k * 0.55), by - 4 - k, 2, 2, "#6b4a2b");
-      R(g, x - fl * 12 - 3, by - 22, 6, 5, "#2a1d14");
-      R(g, x - fl * 8 - 6, by + 10, 13, 12, out); R(g, x - fl * 8 - 5, by + 11, 11, 10, C.guitar); R(g, x - fl * 8 - 5, by + 11, 2, 6, C.guitarLight);
-    }
-    if (guitar && dir === "down") {
-      // 前から見ると、背中のギターのネックが右肩の上へ、ボディが左の腰の後ろからのぞく
-      for (let k = 0; k < 22; k++) R(g, x + 4 + k * 0.45, by + 10 - k * 1.2, 3, 2, k % 7 ? "#b07a44" : "#f0dcb0");
-      R(g, x + 11, top - 14, 6, 7, out); R(g, x + 12, top - 13, 4, 5, "#2a1d14");
-      R(g, x - 19, by + 8, 12, 16, out); R(g, x - 18, by + 9, 10, 14, C.guitar); R(g, x - 18, by + 9, 3, 6, C.guitarLight); R(g, x - 15, by + 18, 5, 2, C.guitarDark);
-    }
+    // 背中のギター。前向きと横向きは胴より先に描いて体の後ろに見せる（ボディとネックは1本の線の上）。
+    // 前向き: ボディが左の腰からのぞき、ネックとヘッドが右肩の上へ。横向き: 背中に沿って立つ
+    if (guitar && dir === "down") slungGuitar((a, b, w, h, c) => R(g, a, b, w, h, c), x - 12, by + 19, x + 20, by - 13, 1);
+    if (guitar && side) slungGuitar((a, b, w, h, c) => R(g, a, b, w, h, c), x - fl * 12, by + 16, x - fl * 17, by - 24, 1);
     // 胴（詰め襟）
     R(g, x - 10, by, 20, 20, out);
     R(g, x - 9, by + 1, 18, 18, cloth);
@@ -921,12 +947,9 @@
     } else {
       R(g, x + fl * 5, by + 6, 2, 2, C.button);
     }
-    // 背中のギター（後ろ姿はボディを胴の上に重ねる）
+    // 後ろ姿: 背中の上にギター全体が見える（右の腰にボディ、左肩の上へネック）
     if (guitar && dir === "up") {
-      R(g, x - 7, by + 4, 14, 8, out); R(g, x - 6, by + 5, 12, 6, C.guitar);
-      R(g, x - 9, by + 11, 18, 11, out); R(g, x - 8, by + 12, 16, 9, C.guitar);
-      R(g, x - 8, by + 12, 3, 5, C.guitarLight); R(g, x - 2, by + 8, 4, 3, "#1a1a1a"); R(g, x - 4, by + 17, 8, 2, "#2a1d14");
-      R(g, x - 8, by + 1, 2, 4, "#3a2614"); R(g, x + 6, by + 1, 2, 4, "#3a2614"); // ストラップ
+      slungGuitar((a, b, w, h, c) => R(g, a, b, w, h, c), x + 12, by + 19, x - 20, by - 13, 1);
     }
     // 腕（横向きは前後に振る）
     const swing = moving && side ? (f === 0 ? 3 : f === 2 ? -3 : 0) : 0;
@@ -938,12 +961,19 @@
       R(g, x - 13, by + 2 + sw, 4, 15, out); R(g, x - 12, by + 2 + sw, 3, 14, cloth); R(g, x - 12, by + 16 + sw, 3, 3, skin);
       R(g, x + 9, by + 2 - sw, 4, 15, out); R(g, x + 9, by + 2 - sw, 3, 14, clothD); R(g, x + 9, by + 16 - sw, 3, 3, skin);
     }
-    // 前向きは、ストラップを胸にかけ、肩の上にヘッド、腰の横にボディ
+    // 前向きは、ギターと同じ向きのストラップを胸にかける（右肩から左の腰へ）
     if (guitar && dir === "down") {
-      for (let k = 0; k < 18; k++) R(g, x - 8 + k * 0.9, by + 1 + k, 2, 1, "#3a2614");
+      for (let k = 0; k < 17; k++) R(g, x + 7 - k, by + 1 + k, 1, 1, "#4a3220");
     }
     // 持ち物
-    if (carry === "case") { R(g, x + 10, by + 10, 7, 22, out); R(g, x + 11, by + 11, 5, 20, "#3a2a1a"); R(g, x + 12, by + 12, 1, 18, "#5a4430"); }
+    if (carry === "case") {
+      // 楽器のケースを手で下げて持つ（取っ手が手につながる）
+      const hx2 = side ? x + 0.5 + swing * fl : x + 10.5, hy2 = by + 19 + (side ? 0 : -(moving ? (f === 0 ? 1 : f === 2 ? -1 : 0) : 0));
+      R(g, hx2 - 2, hy2 - 1, 4, 3, out); R(g, hx2 - 1, hy2 - 1, 2, 2, "#1a1a1a"); // 取っ手
+      R(g, hx2 - 4, hy2 + 2, 8, 7, out); R(g, hx2 - 3, hy2 + 3, 6, 6, "#3a2a1a");
+      R(g, hx2 - 5, hy2 + 8, 10, 7, out); R(g, hx2 - 4, hy2 + 8, 8, 6, "#3a2a1a");
+      R(g, hx2 - 2, hy2 + 4, 1, 9, "#5a4430");
+    }
     if (carry === "keys") { R(g, x - 18, by + 9, 36, 7, out); R(g, x - 17, by + 10, 34, 5, "#f4f1e6"); for (let k = 0; k < 8; k++) R(g, x - 15 + k * 4, by + 10, 2, 3, "#1a1a1a"); }
     // 頭（16×16）
     const hx = x - 8;
@@ -1555,7 +1585,19 @@
       const ys = room.students.filter((q) => q.r === r).map((q) => q.n.since);
       room.rowYears.push(ys.length ? [Math.min(...ys), Math.max(...ys)] : null);
     }
-    room.talkT = 2.5;
+    room.talkT = 1.6;
+    room.clock = 0; // 教室に入ってからの時間（ふきだしの時間もこれで数える）
+    room.said = new Map(); // 言った文と回数（同じ文は2回まで）
+    room.log = []; // 出たふきだし（確認用）
+    room.talkN = 0;
+    room.types = new Map(); // 話題の種類ごとの回数
+    room.pending = null;
+    room.firstTurn = true;
+    // 黒板の樹形図: 先生から始めて、そのあとは教室の有名な人の順に
+    const order = room.students.map((q) => q.n).sort((a, b) => score(b) - score(a));
+    room.centers = tn ? [tn, ...order] : order;
+    room.treeK = 0;
+    room.tree = room.centers.length ? makeTree(room.centers[0]) : null;
     const H = roomH();
     room.me = { x: room.ox + ROOM_W - 8, y: H - 2, tx: room.ox + ROOM_W - 8, ty: H - 2, dir: "up", step: 0, stepT: 0 };
     room.path = [
@@ -1595,6 +1637,15 @@
       el.style.left = `${(room.ox + 2) * scale}px`;
       el.style.top = `${(seatPos(r, 0).y + room.oy - 14) * scale}px`;
       el.style.fontSize = `${Math.round(Math.min(15, Math.max(11, scale * 3)))}px`;
+    }
+    if (room.dutyEl) {
+      const st = room.dutyEl.style;
+      const f = Math.round(Math.min(15, Math.max(10, scale * 3.2)));
+      st.fontSize = `${f}px`;
+      st.height = `${Math.round(36 * scale)}px`;
+      st.left = `${Math.round((room.ox + ROOM_W - 32) * scale)}px`;
+      st.top = `${Math.round((room.oy + 14) * scale)}px`;
+      room.dutyW = (room.dutyEl.offsetWidth || 0) / scale + 2;
     }
     const t = overlay.querySelector(".board-title");
     if (t) {
@@ -1664,10 +1715,31 @@
       el.textContent = ys[0] === ys[1] ? `${ys[0]}年〜` : `${ys[0]}〜${String(ys[1]).slice(2)}年`;
       overlay.append(el);
     });
-    const speech = document.createElement("div");
-    speech.className = "speech";
-    speech.hidden = true;
-    overlay.append(speech);
+    for (let k = 0; k < 2; k++) {
+      // ふきだしは2つまで同時に出す
+      const speech = document.createElement("div");
+      speech.className = "speech";
+      speech.dataset.slot = k;
+      speech.hidden = true;
+      overlay.append(speech);
+    }
+    room.slots = [...overlay.querySelectorAll(".speech")].map((el) => ({ el, until: -1, who: null }));
+    // 黒板の右端の日直（縦書き）。タップで名前を変えられる
+    const duty = document.createElement("button");
+    duty.className = "duty";
+    duty.type = "button";
+    duty.setAttribute("aria-label", "日直の名前を変える");
+    const dh = document.createElement("span");
+    dh.className = "duty-h";
+    dh.textContent = "日直";
+    const dn = document.createElement("span");
+    dn.className = "duty-n";
+    dn.textContent = dutyName();
+    duty.append(dh, dn);
+    duty.addEventListener("click", (e) => { e.stopPropagation(); openDutyEdit(); });
+    overlay.append(duty);
+    room.dutyEl = duty;
+    buildTreeLabels();
     const sign = document.createElement("div");
     sign.className = "school-sign" + (data.edition === "jp" ? " jp" : "");
     sign.textContent = data.edition === "jp" ? "日本の学校" : "世界の学校";
@@ -1747,6 +1819,7 @@
 
   function updateClassroom(dt) {
     room.t += dt;
+    room.clock += dt;
     const me = room.me;
     if (room.phase === "enter") {
       // ドアから入る → みんながこっちを見る → 席へ歩く
@@ -1768,77 +1841,397 @@
     updateTalk(dt);
   }
 
-  // 先生: 黒板に年表を書き（7秒）、ときどき振り向いて生徒に話す
+  // ---- 黒板の樹形図。先生が、真ん中の人の左に影響を受けた人、右に影響を与えた人を、本物のデータで書く
   const TEACHER_Y = 64;
+  const NAME_S = 0.8, LINE_S = 0.75, ERASE_S = 2.6, KEEP_S = 15; // 名前を書く・線を引く・消す秒数、書き終えてから消すまで
+  const adjCache = new WeakMap(), byIdCache = new WeakMap();
+  function byId() {
+    let m = byIdCache.get(data);
+    if (!m) { m = new Map(data.nodes.map((n) => [n.id, n])); byIdCache.set(data, m); }
+    return m;
+  }
+  // 人ごとのつながり（影響を受けた・与えた、メンバー、似ている）
+  function adjOf() {
+    let A = adjCache.get(data);
+    if (A) return A;
+    A = new Map();
+    const B = byId();
+    const get = (id) => { let a = A.get(id); if (!a) A.set(id, (a = { from: [], to: [], members: [], groups: [], similar: [] })); return a; };
+    for (const e of data.edges || []) {
+      if (e.type === "influence") { get(e.t).from.push(e.s); get(e.s).to.push(e.t); }
+      else if (e.type === "member") {
+        // メンバーの線は向きがそろっていないので、人（human）のほうを人、もう一方をバンドとして読む
+        const ns = B.get(e.s), nt = B.get(e.t);
+        if (!ns || !nt) continue;
+        const ps = ns.human === true, pt = nt.human === true;
+        if (ps === pt) continue;
+        const [person, band] = ps ? [e.s, e.t] : [e.t, e.s];
+        get(band).members.push(person); get(person).groups.push(band);
+      }
+      else if (e.type === "similar") { get(e.s).similar.push(e.t); get(e.t).similar.push(e.s); }
+    }
+    adjCache.set(data, A);
+    return A;
+  }
+  const rel = (id) => adjOf().get(id) || { from: [], to: [], members: [], groups: [], similar: [] };
+  const boardName = (n) => (data.edition === "jp" && n.ja ? n.ja : n.name);
+  const talkName = (n) => n.ja || n.name;
+  // アルバム名の後ろの「(Pink Floyd album)」のような見分け用の言葉は外す
+  const albumTitle = (t) => String(t).replace(/\s*\((?:[^()]*\s)?(?:album|EP|soundtrack|mixtape|アルバム)\)$/i, "");
+  function makeTree(n) {
+    const B = byId(), a = rel(n.id), used = new Set([n.id]);
+    const byPop = (ids) => ids.filter((id) => B.has(id)).sort((p, q) => (B.get(q).pop || 0) - (B.get(p).pop || 0));
+    const take = (ids, kind, side, out) => {
+      for (const id of byPop(ids)) { if (out.length >= 2) break; if (used.has(id)) continue; used.add(id); out.push({ id, n: B.get(id), kind, side }); }
+    };
+    const L = [], Rt = [];
+    take(a.from, "influence", "L", L);
+    take(a.to, "influence", "R", Rt);
+    // 影響のつながりが足りないときは、バンドのメンバー（いたバンド）と、似ている人で補う
+    take([...a.members, ...a.groups], "member", "L", L);
+    take(a.similar, "similar", "L", L);
+    take(a.similar, "similar", "R", Rt);
+    take([...a.members, ...a.groups], "member", "R", Rt);
+    const items = [...L.map((it, i) => ({ ...it, row: i })), ...Rt.map((it, i) => ({ ...it, row: i }))];
+    items.sort((p, q) => p.row - q.row || (p.side === "L" ? -1 : 1));
+    return { center: n, items, e: 0, total: NAME_S + items.length * (LINE_S + NAME_S), doneT: 0 };
+  }
+  // 黒板の中の場所（ドット）。右端は日直の分をあける。真ん中の人を上に、その下の左の列に影響を受けた人、右の列に影響を与えた人
+  const boardFont = () => Math.round(Math.max(10, Math.min(16, scale * 3.6)));
+  function boardGeom() {
+    const L = room.ox + 33, Rr = room.ox + ROOM_W - 33 - (room.dutyW || 0), W = Rr - L;
+    return { L, Rr, W, cx: L + W / 2, f: boardFont() };
+  }
+  // 名前の場所（x は真ん中、y は上の端）。高さは書き終えたときの大きさで決める（書いている途中で動かない）
+  function layoutTree(G) {
+    const tr = room.tree;
+    const hc = tr.hc || 5;
+    tr.y0 = 15 + hc + 0.8; // 幹の始まり
+    const rowH = [0, 1].map((r) => Math.max(0, ...tr.items.filter((it) => it.row === r).map((it) => it.h || 5)));
+    const t0 = tr.y0 + 2.2, t1 = t0 + rowH[0] + 1.6;
+    for (const it of tr.items) {
+      it.x = it.side === "L" ? G.L + G.W * 0.23 : G.L + G.W * 0.77;
+      it.y = it.row ? t1 : t0;
+    }
+  }
+  // 枝: 真ん中の人の下から幹をおろし、名前の高さで横へ（左右の列の内側の端まで）
+  function branch(G, it) {
+    const sg = it.side === "L" ? -1 : 1, tx = G.cx + sg * 2;
+    const my = it.y + (it.h || 5) / 2, ex = it.x - sg * ((it.w || 10) / 2 + 1);
+    return [[tx, room.tree.y0], [tx, my], [ex, my]];
+  }
+  function buildTreeLabels() {
+    for (const el of overlay.querySelectorAll(".board-name")) el.remove();
+    const tr = room.tree;
+    if (!tr) return;
+    const mk = (n, center) => {
+      const el = document.createElement("div");
+      el.className = "board-name" + (center ? " center" : "");
+      el.dataset.id = n.id;
+      el.dataset.full = boardName(n);
+      // 書いた字（w）と、まだ書いていない字（r。見えないが場所はとる）
+      const w = document.createElement("span"), r = document.createElement("span");
+      w.className = "w"; r.className = "r";
+      r.textContent = el.dataset.full;
+      el.append(w, r);
+      overlay.append(el);
+      return el;
+    };
+    tr.el = mk(tr.center, true);
+    for (const it of tr.items) it.el = mk(it.n, false);
+  }
+  // 名前を1文字ずつ書く。消しているときは、黒板消しが通ったところから消える
+  function updateTreeLabels(G, sweep) {
+    const tr = room.tree;
+    if (!tr || !tr.el) return;
+    const all = [{ el: tr.el, center: true, t0: 0 }, ...tr.items.map((it, k) => ({ el: it.el, it, t0: NAME_S + k * (LINE_S + NAME_S) + LINE_S }))];
+    // 1) 大きさを決める → 2) 高さと幅を測る → 3) 場所を決める
+    for (const a of all) {
+      const st = a.el.style;
+      st.fontSize = `${G.f}px`;
+      st.maxWidth = `${Math.round((a.center ? G.W * 0.92 : G.W * 0.42) * scale)}px`;
+    }
+    for (const a of all) {
+      const h = a.el.offsetHeight / scale, w = a.el.offsetWidth / scale;
+      if (a.center) { tr.hc = h; tr.wc = w; } else { a.it.h = h; a.it.w = w; }
+    }
+    layoutTree(G);
+    for (const a of all) {
+      const x = a.center ? G.cx : a.it.x, y = a.center ? 15 : a.it.y;
+      const full = Array.from(a.el.dataset.full);
+      const k = Math.max(0, Math.min(full.length, Math.floor(((tr.e - a.t0) / NAME_S) * full.length + 0.001)));
+      const gone = x < sweep;
+      const text = gone ? "" : full.slice(0, k).join("");
+      const rest = gone ? a.el.dataset.full : full.slice(k).join("");
+      const [w, r] = a.el.children;
+      if (w.textContent !== text) { w.textContent = text; r.textContent = rest; }
+      a.el.classList.toggle("written", !!text);
+      a.el.style.left = `${Math.round(x * scale)}px`;
+      a.el.style.top = `${Math.round((y + room.oy) * scale)}px`;
+    }
+  }
+  function nextTree() {
+    room.treeK = (room.treeK + 1) % Math.max(1, room.centers.length);
+    room.tree = makeTree(room.centers[room.treeK]);
+    buildTreeLabels();
+  }
+
+  // 先生: 樹形図を書き、ときどき振り向いて生徒に話し、しばらくしたら消して別の人の樹形図を書く
   function updateTeacher(dt) {
-    const T = room.teacher;
+    const T = room.teacher, tr = room.tree;
     if (!T) return;
     T.t += dt;
     if (T.mode === "write") {
       T.dir = "up";
-      T.p = Math.min(1, T.p + dt / 7);
-      if (T.p >= 1 && T.t > 7) { T.mode = "turn"; T.t = 0; }
+      if (tr) tr.e = Math.min(tr.total, tr.e + dt);
+      if (!tr || tr.e >= tr.total) { T.mode = "turn"; T.t = 0; }
     } else if (T.mode === "turn") {
       T.dir = "down";
-      if (T.t > 3.2) { T.mode = "pause"; T.t = 0; }
+      if (tr) tr.doneT += dt;
+      if (T.t > 3.2) { T.mode = "pause"; T.t = 0; T.spoke = false; }
     } else if (T.mode === "pause") {
       T.dir = "up";
-      if (T.t > 4) { T.mode = "turn"; T.t = 0; }
+      if (tr) tr.doneT += dt;
+      if (T.t > 4) {
+        T.t = 0;
+        T.mode = tr && tr.doneT > KEEP_S && room.centers.length > 1 ? "erase" : "turn";
+      }
+    } else if (T.mode === "erase") {
+      T.dir = "up";
+      if (T.t > ERASE_S) { nextTree(); T.mode = "write"; T.t = 0; }
     }
-    if (T.mode === "turn" && T.t < dt * 1.5) say(T, teacherLine(T.n));
-  }
-  // 生徒もときどきひとこと
-  function updateTalk(dt) {
-    room.talkT -= dt;
-    const sp = overlay && overlay.querySelector(".speech");
-    if (sp && !sp.hidden && performance.now() > room.speechUntil) sp.hidden = true;
-    if (room.talkT > 0 || room.phase === "zoom") return;
-    room.talkT = 3.5 + Math.random() * 3;
-    if (room.teacher && room.teacher.mode === "turn") return;
-    const s = room.students[Math.floor(Math.random() * room.students.length)];
-    if (s) say(s, studentLine(s.n));
-  }
-  const nameOf = (id) => { const m = data.nodes.find((x) => x.id === id); return m ? m.ja || m.name : null; };
-  function influences(id) {
-    if (!data.edges) return { from: [], to: [] };
-    const from = [], to = [];
-    for (const e of data.edges) {
-      if (e.type !== "influence") continue;
-      if (e.t === id) from.push(e.s);
-      else if (e.s === id) to.push(e.t);
+    if (T.mode === "turn" && !T.spoke) {
+      T.spoke = true;
+      const line = teacherLine();
+      if (line) say(T, line, 3.0);
     }
-    return { from: from.map(nameOf).filter(Boolean), to: to.map(nameOf).filter(Boolean) };
   }
+
+  // ---- 生徒の雑談。中身は graph.json の事実と、だれが言っても害のない学校の話だけ
+  const REGION = { na: "北米", uk: "イギリス", eu: "ヨーロッパ", as: "アジア・オセアニア", la: "中南米・アフリカ" };
+  const SCHOOL_TALK = [
+    ["消しゴム貸して", "いいよ、はい"], ["次、体育だっけ？", "ううん、音楽だよ"], ["宿題やった？", "これからやる"],
+    ["ノート見せて", "いいよ"], ["チャイム、もう鳴った？", "まだだよ"], ["黒板の字、見える？", "うん、見えるよ"],
+    ["放課後、どうする？", "音楽室で練習しよう"], ["今日の給食、なんだろう", "カレーだといいな"],
+    ["このプリント、後ろに回して", "はーい"], ["日直ってだれ？", () => `${dutyName()}だよ`],
+  ];
+  const AGREE = ["へえ、そうなんだ", "そうなんだね", "そうらしいよ", "うん、そうみたい"];
+  const SINGLE_SCHOOL = ["あと何分で休み時間？", "教科書、忘れちゃった", "このあと音楽室だよね", "ペン、インク切れた"];
   const pick = (a) => a[Math.floor(Math.random() * a.length)];
-  function studentLine(n) {
-    const lines = [];
+  const seen = (t) => room.said.get(t) || 0;
+  const fresh = (...ts) => ts.every((t) => seen(t) < 2);
+  // かけ合いの2人。答える人（B）を、たずねる人（A）のすぐ後ろの席から選ぶ。
+  // 答えは短いので、後ろの人のふきだしは前の人のふきだしの下に収まって重ならない
+  function pairOf(pool) {
+    const back = pool.filter((b) => pool.some((a) => a.c === b.c && a.r === b.r - 1));
+    if (back.length) { const B = pick(back); return [pool.find((a) => a.c === B.c && a.r === B.r - 1), B]; }
+    const A = pick(pool);
+    const near = pool.filter((q) => q !== A && Math.abs(q.r - A.r) + Math.abs(q.c - A.c) === 1);
+    return near.length ? [A, pick(near)] : [A, null];
+  }
+  // 2人のかけ合い。B が自分のことを答える（事実だけ）。C は教室のほかの人か先生
+  function pairLines(A, B) {
+    const n = B.n, a = rel(n.id), Bm = byId(), out = [];
+    const others = [room.teacher && room.teacher.n, ...room.students.map((q) => q.n)].filter((x) => x && x !== n && x !== A.n);
+    const C = others.length ? pick(others) : null;
+    const cal = C ? (C.albums || []).filter((x) => x.t && x.y) : [];
+    if (cal.length) { const al = pick(cal); out.push([`${talkName(C)}の『${albumTitle(al.t)}』、聴いたことある？`, `もちろん。${al.y}年のだよね`, "album"]); }
+    if (n.since && n.since_by === "release") out.push([`${talkName(n)}って、最初のレコードは何年？`, `${n.since}年だよ`, "year"]);
+    else if (n.since && (n.since_by === "active" || n.since_by === "formed")) out.push([`${talkName(n)}って、何年から活動してるの？`, `${n.since}年からだよ`, "year"]);
+    const fr = a.from.filter((id) => Bm.has(id));
+    if (fr.length) out.push(["だれに影響を受けたの？", `${talkName(Bm.get(pick(fr)))}だよ`, "from"]);
+    const to = a.to.filter((id) => Bm.has(id));
+    if (to.length) out.push([`${talkName(Bm.get(pick(to)))}って、${talkName(n)}の影響を受けてるんだって`, pick(AGREE), "to"]);
+    const sim = a.similar.filter((id) => Bm.has(id));
+    if (sim.length) out.push([`${talkName(n)}と${talkName(Bm.get(pick(sim)))}って、よく一緒に聴かれるらしいよ`, pick(AGREE), "similar"]);
+    const mem = a.members.filter((id) => Bm.has(id));
+    if (mem.length >= 2) { const [m1, m2] = mem.slice().sort(() => Math.random() - 0.5); out.push([`${talkName(n)}のメンバーってだれ？`, `${talkName(Bm.get(m1))}や${talkName(Bm.get(m2))}だよ`, "member"]); }
+    const grp = a.groups.filter((id) => Bm.has(id));
+    if (grp.length) { const g = talkName(Bm.get(pick(grp))); out.push([`${g}にいたんだっけ？`, `うん、${g}のメンバーだよ`, "member"]); }
+    if (data.edition !== "jp" && REGION[n.area] && (n.human === true || mem.length)) out.push([n.human === true ? "どこの出身？" : `${talkName(n)}って、どこのバンド？`, `${REGION[n.area]}だよ`, "area"]);
+    const tr = room.tree;
+    if (tr && tr.e >= tr.total) {
+      const it = pick(tr.items);
+      if (it && it.kind === "influence") {
+        const cn = talkName(tr.center), on = talkName(it.n);
+        out.push(it.side === "L" ? [`${cn}って、${on}に影響を受けたんだって`, "黒板に書いてあるね", "board"] : [`${on}は、${cn}の影響を受けたんだね`, "黒板に線が引いてあるね", "board"]);
+      }
+    }
+    const st = pick(SCHOOL_TALK);
+    out.push([st[0], typeof st[1] === "function" ? st[1]() : st[1], "school"]);
+    return out;
+  }
+  function studentLine(s) {
+    const n = s.n, lines = [];
     const al = (n.albums || []).filter((a) => a.t);
-    if (al.length) lines.push(`『${pick(al).t}』、聴いたことある？`);
-    if (n.since) lines.push(`${n.since}年から活動してるよ`);
-    const inf = influences(n.id);
-    if (inf.from.length) lines.push(`${pick(inf.from)}に影響を受けたんだ`);
-    if (inf.to.length) lines.push(`${pick(inf.to)}は、うちらの影響を受けてるらしい`);
-    return lines.length ? pick(lines) : "よろしくね";
+    if (al.length) lines.push([`『${albumTitle(pick(al).t)}』、聴いたことある？`, "album"]);
+    if (n.since) lines.push([`${n.since}年から活動してるよ`, "year"]);
+    const a = rel(n.id), Bm = byId();
+    const fr = a.from.filter((id) => Bm.has(id)), to = a.to.filter((id) => Bm.has(id));
+    if (fr.length) lines.push([`${talkName(Bm.get(pick(fr)))}に影響を受けたんだ`, "from"]);
+    if (to.length) lines.push([`${talkName(Bm.get(pick(to)))}は、うちらの影響を受けてるらしい`, "to"]);
+    lines.push([pick(SINGLE_SCHOOL), "school"]);
+    return lines;
   }
-  function teacherLine(n) {
+  function teacherLine() {
     const rn = data.rooms.find((r) => r.id === room.id).name;
-    const inf = influences(n.id);
-    const lines = [`今日は${rn}の歴史を黒板に書くぞ`, "前の席ほど、昔から活動している人だ", "黒板をタップすると年表が見られるぞ"];
-    if (inf.from.length) lines.push(`先生も${pick(inf.from)}に影響を受けたんだ`);
-    return pick(lines);
+    const duty = dutyName();
+    if (room.firstTurn) { room.firstTurn = false; const t = `日直の${duty}、号令！`; if (fresh(t)) return t; }
+    const lines = [`今日は${rn}の歴史を黒板に書くぞ`, "前の席ほど、昔から活動している人だ", "黒板をタップすると年表が見られるぞ",
+      `日直の${duty}、プリントを配ってくれ`, `日直の${duty}、号令！`];
+    const tr = room.tree;
+    if (tr && tr.e >= tr.total) {
+      const cn = talkName(tr.center);
+      const L = tr.items.filter((it) => it.side === "L" && it.kind === "influence"), Rt = tr.items.filter((it) => it.side === "R" && it.kind === "influence");
+      if (L.length) lines.push(`${cn}は、${talkName(pick(L).n)}から影響を受けたんだ`);
+      if (Rt.length) lines.push(`${cn}の影響を受けたのが、${talkName(pick(Rt).n)}だ`);
+      if (tr.items.some((it) => it.kind !== "influence")) lines.push("点線は、似ている人やバンドの仲間だぞ");
+    }
+    const ok = lines.filter((t) => seen(t) < 2);
+    return ok.length ? pick(ok) : null;
   }
-  function say(who, text) {
-    const sp = overlay && overlay.querySelector(".speech");
-    if (!sp) return;
+  // 話題が偏らないように、まだ言っていない文のうち、使った回数の少ない種類から選ぶ
+  function choose(cand, isNew, typeOf) {
+    const pool = cand.filter(isNew).length ? cand.filter(isNew) : cand;
+    const least = Math.min(...pool.map((c) => room.types.get(typeOf(c)) || 0));
+    return pick(pool.filter((c) => (room.types.get(typeOf(c)) || 0) === least));
+  }
+  // ふきだしの出し方: かけ合い（2人）とひとこと（1人）を、この順にくり返す
+  const TALK_PATTERN = ["pair", "one", "pair", "pair", "one"];
+  function updateTalk(dt) {
+    const now = room.clock;
+    for (const sl of room.slots || []) if (!sl.el.hidden && now > sl.until) { sl.el.hidden = true; sl.who = null; }
+    if (room.phase === "zoom") return;
+    if (room.pending && now >= room.pending.at) {
+      const p = room.pending;
+      room.pending = null;
+      say(p.who, p.text, 2.6, true);
+    }
+    room.talkT -= dt;
+    if (room.talkT > 0 || room.pending) return;
+    const free = (room.slots || []).filter((sl) => sl.el.hidden).length;
+    const kind = TALK_PATTERN[room.talkN % TALK_PATTERN.length];
+    if (free < (kind === "pair" ? 2 : 1)) { room.talkT = 0.3; return; }
+    // 先生のふきだしが出ている間は、前の列の人は話さない（ふきだしが重ならないように）
+    const busyT = (room.slots || []).some((sl) => !sl.el.hidden && sl.who === room.teacher);
+    const pool = room.students.filter((q) => !(busyT && q.r === 0));
+    if (!pool.length) { room.talkT = 0.5; return; }
+    room.talkN++;
+    for (let tries = 0; tries < 8; tries++) {
+      if (kind === "pair") {
+        const [A, B] = pairOf(pool);
+        if (!B) continue;
+        const cand = pairLines(A, B).filter(([x, y]) => fresh(x, y));
+        if (!cand.length) continue;
+        const [x, y, ty] = choose(cand, (c) => !seen(c[0]) && !seen(c[1]), (c) => c[2]);
+        room.types.set(ty, (room.types.get(ty) || 0) + 1);
+        say(A, x, 3.0);
+        room.pending = { who: B, text: y, at: now + 1.3 };
+        room.talkT = 3.6 + Math.random() * 1.2;
+        return;
+      }
+      const A = pick(pool);
+      const cand = studentLine(A).filter(([t]) => fresh(t));
+      if (!cand.length) continue;
+      const [t, ty] = choose(cand, (c) => !seen(c[0]), (c) => c[1]);
+      room.types.set(ty, (room.types.get(ty) || 0) + 1);
+      say(A, t, 2.6);
+      room.talkT = 2.4 + Math.random();
+      return;
+    }
+    room.talkT = 1;
+  }
+  function say(who, text, sec, reply = false) {
+    if (!room.slots) return false;
+    const sl = room.slots.find((q) => q.el.hidden);
+    if (!sl) return false;
     const isT = who === room.teacher;
-    const p = isT ? { x: room.teacher.x, y: TEACHER_Y - 26 } : (() => { const q = seatPos(who.r, who.c); return { x: q.x, y: q.y - 22 }; })();
-    sp.textContent = text;
-    sp.hidden = false;
-    sp.classList.toggle("teacher", isT);
+    // 先生のふきだしは黒板の下（黒板の名前を隠さないように）、生徒は頭の上
+    const p = isT ? { x: room.teacher.x, y: 53 } : (() => { const q = seatPos(who.r, who.c); return { x: q.x, y: q.y - 22 }; })();
+    sl.el.textContent = text;
+    sl.el.hidden = false;
+    sl.el.classList.toggle("teacher", isT);
+    sl.until = room.clock + sec;
+    sl.who = who;
     const half = 110;
-    sp.style.left = `${Math.max(half, Math.min(root.clientWidth - half, p.x * scale))}px`;
-    sp.style.top = `${(p.y + room.oy) * scale}px`;
-    room.speechUntil = performance.now() + 2800;
+    sl.el.style.left = `${Math.max(half, Math.min(root.clientWidth - half, p.x * scale))}px`;
+    let top = (p.y + room.oy) * scale;
+    sl.el.style.top = `${top}px`;
+    // もう1つのふきだしと重なるときは、その上に積む
+    const other = room.slots.find((q) => q !== sl && !q.el.hidden);
+    if (other) {
+      const a = sl.el.getBoundingClientRect(), b = other.el.getBoundingClientRect();
+      const ox = Math.min(a.right, b.right) - Math.max(a.left, b.left), oy = Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top);
+      if (ox > 0 && oy > 0) {
+        top -= isT ? 0 : a.bottom - b.top + 4;
+        sl.el.style.top = `${Math.max(a.height + 2, top)}px`;
+      }
+    }
+    room.said.set(text, seen(text) + 1);
+    room.log.push({ t: +room.clock.toFixed(2), who: isT ? "teacher" : who.n.id, text, reply });
+    return true;
+  }
+
+  // ---- 日直。名前はこの端末だけに残す（localStorage）。どこにも送らない
+  const DUTY_KEY = "school.duty";
+  const DUTY_NAMES = [
+    "コードエフ・ムリ", "カポ・ドコイッタ", "アンプ・ツケワスレ", "チューニング・マダ", "ゲンキレ・マシタ", "ピック・ナクシタ",
+    "ドラム・タタキスギ", "ネオキ・デ・ロック", "シールド・ミジカスギ", "メトロノーム・ムシ", "ハモリ・ハズレ", "フルテン・ダイスキ",
+    "スタジオ・チコク", "ソロ・ナガスギ", "ベース・キコエナイ", "カウント・ワスレタ", "リフ・オモイダセナイ", "テンポ・ハシリギミ",
+    "ストラップ・ユルユル", "セットリスト・マダ", "ハウリング・オコシタ", "オンプ・ヨメナイ", "イントロ・ナガイ",
+  ];
+  const DUTY_MAX = 10;
+  const clip = (t) => Array.from(String(t || "").trim()).slice(0, DUTY_MAX).join("");
+  const store = {
+    get() { try { return window.localStorage.getItem(DUTY_KEY); } catch (_) { return null; } },
+    set(v) { try { window.localStorage.setItem(DUTY_KEY, v); } catch (_) { /* 保存できなくても動く */ } },
+  };
+  let dutyMem = null;
+  function dutyName() {
+    if (dutyMem) return dutyMem;
+    const v = clip(store.get());
+    dutyMem = v || pick(DUTY_NAMES);
+    if (!v) store.set(dutyMem);
+    return dutyMem;
+  }
+  function setDuty(v) {
+    const t = clip(v);
+    if (!t) return;
+    dutyMem = t;
+    store.set(t);
+    const dn = room.dutyEl && room.dutyEl.querySelector(".duty-n");
+    if (dn) dn.textContent = t;
+    placeSeatNames();
+  }
+  function openDutyEdit() {
+    if (overlay.querySelector(".duty-edit")) return;
+    const box = document.createElement("div");
+    box.className = "duty-edit";
+    box.setAttribute("role", "dialog");
+    const h = document.createElement("label");
+    h.textContent = `日直の名前（${DUTY_MAX}文字まで）`;
+    const inp = document.createElement("input");
+    inp.type = "text";
+    inp.maxLength = DUTY_MAX;
+    inp.value = dutyName();
+    inp.autocomplete = "off";
+    h.append(inp);
+    const row = document.createElement("div");
+    row.className = "duty-buttons";
+    const mkb = (label, cls, fn) => { const b = document.createElement("button"); b.type = "button"; b.className = cls; b.textContent = label; b.addEventListener("click", (e) => { e.stopPropagation(); fn(); }); row.append(b); return b; };
+    const close = () => box.remove();
+    mkb("おまかせ", "duty-auto", () => { const now = inp.value; const c = DUTY_NAMES.filter((x) => x !== now); inp.value = pick(c); });
+    mkb("やめる", "duty-cancel", close);
+    mkb("決める", "duty-ok", () => { setDuty(inp.value); close(); });
+    inp.addEventListener("keydown", (e) => {
+      e.stopPropagation();
+      if (e.key === "Enter") { setDuty(inp.value); close(); } else if (e.key === "Escape") close();
+    });
+    box.addEventListener("pointerdown", (e) => e.stopPropagation());
+    box.append(h, row);
+    overlay.append(box);
+    inp.focus();
+    inp.select();
   }
 
   function drawClassroom() {
@@ -1857,36 +2250,56 @@
     px(ox + 28, 10, ROOM_W - 56, 44, C.doorFrame);
     px(ox + 31, 13, ROOM_W - 62, 38, C.board);
     px(ox + 31, 13, ROOM_W - 62, 2, C.boardDark);
-    // チョークの樹形図（先生が書いていく）
-    const bx = ox + 40;
-    const kx = (ROOM_W - 80) / 150;
-    const lines = [[0, 34, 20, 26], [20, 26, 44, 20], [20, 26, 44, 32], [44, 20, 70, 16], [44, 20, 70, 24], [44, 32, 70, 34],
-      [70, 16, 100, 14], [70, 24, 100, 22], [70, 34, 100, 30], [100, 22, 130, 20], [100, 30, 130, 34], [130, 20, 150, 18]];
-    const T = room.teacher;
-    const shown = T ? T.p * lines.length : lines.length;
+    // チョークの樹形図（先生が書いていく）。似ている人・メンバーは点線
+    const T = room.teacher, tr = room.tree;
+    const G = boardGeom();
+    const erasing = T && T.mode === "erase";
+    const sweep = erasing ? G.L - 6 + (G.W + 12) * Math.min(1, T.t / ERASE_S) : -1e9;
     let tip = null;
-    ctx.fillStyle = C.chalk;
-    lines.forEach(([x1, y1, x2, y2], li) => {
-      const part = Math.max(0, Math.min(1, shown - li));
-      if (!part) return;
-      const a = x1 * kx, b = x2 * kx;
-      const n = Math.max(Math.abs(b - a), Math.abs(y2 - y1));
-      const m = Math.round(n * part);
-      for (let i = 0; i <= m; i++) ctx.fillRect(Math.round(bx + a + ((b - a) * i) / n), Math.round(y1 + ((y2 - y1) * i) / n), 1, 1);
-      if (part >= 1) px(bx + b - 1, y2 - 1, 3, 3, C.chalk);
-      tip = { x: bx + a + ((b - a) * m) / n, y: y1 + ((y2 - y1) * m) / n };
-    });
-    px(ox + ROOM_W - 60, 51, 14, 3, "#c9b48a"); // 黒板消し
-    // 先生（書いている間はチョークの先へ動く）
+    if (tr) {
+      ctx.fillStyle = C.chalk;
+      tr.items.forEach((it, k) => {
+        const st = NAME_S + k * (LINE_S + NAME_S);
+        const part = Math.max(0, Math.min(1, (tr.e - st) / LINE_S));
+        if (part > 0 && it.y != null) {
+          // 折れ線を、長さの割合だけ引く
+          const pts = branch(G, it);
+          let len = 0;
+          for (let i = 1; i < pts.length; i++) len += Math.abs(pts[i][0] - pts[i - 1][0]) + Math.abs(pts[i][1] - pts[i - 1][1]);
+          let left = len * part, d = 0;
+          for (let i = 1; i < pts.length && left > 0; i++) {
+            const [x1, y1] = pts[i - 1], [x2, y2] = pts[i];
+            const seg = Math.abs(x2 - x1) + Math.abs(y2 - y1);
+            const u = Math.min(1, left / Math.max(0.001, seg));
+            const n = Math.max(1, Math.round(seg * u));
+            for (let j = 0; j <= n; j++, d++) {
+              if (it.kind !== "influence" && d % 3 === 2) continue; // 似ている人・メンバーは点線
+              const xx = Math.round(x1 + ((x2 - x1) * u * j) / n), yy = Math.round(y1 + ((y2 - y1) * u * j) / n);
+              if (xx >= sweep) ctx.fillRect(xx, yy, 1, 1);
+            }
+            if (part < 1) tip = { x: x1 + (x2 - x1) * u };
+            left -= seg;
+          }
+        }
+        const ns = st + LINE_S;
+        if (tr.e > ns && tr.e < ns + NAME_S && it.x != null) tip = { x: it.x };
+      });
+      if (tr.e < NAME_S) tip = { x: G.cx };
+    }
+    updateTreeLabels(G, sweep);
+    // 黒板消し（消している間は先生が持って動かす）
+    if (erasing) px(sweep - 7, 22 + Math.round(Math.sin(T.t * 14) * 6), 14, 4, "#c9b48a");
+    else px(ox + ROOM_W - 60, 51, 14, 3, "#c9b48a");
+    // 先生（書いている間はチョークの先へ、消している間は黒板消しと一緒に動く。話すときは樹形図の真ん中に立つ）
     if (T) {
-      const target = T.mode === "write" && tip ? tip.x - 6 : ox + ROOM_W / 2;
+      const target = erasing ? Math.max(G.L, Math.min(G.Rr, sweep)) : T.mode === "write" && tip ? tip.x - 6 : G.cx;
       T.x = T.x ? T.x + (target - T.x) * 0.12 : target;
       if (T.nameEl) {
         T.nameEl.style.left = `${T.x * scale}px`;
         T.nameEl.style.top = `${(TEACHER_Y + 8 + room.oy) * scale}px`;
         T.nameEl.style.fontSize = `${Math.round(Math.min(14, Math.max(10, scale * 2.9)))}px`;
       }
-      drawPerson(T.x, TEACHER_Y, { dir: T.dir, coat: C.coat, arm: T.mode === "write" ? "up" : null, face: T.face, hair: "#3a3a3a" });
+      drawPerson(T.x, TEACHER_Y, { dir: T.dir, coat: C.coat, arm: T.mode === "write" || erasing ? "up" : null, face: T.face, hair: "#3a3a3a" });
       if (T.faceEl) {
         const show = T.dir === "down";
         if (T.faceEl.hidden === show) T.faceEl.hidden = !show;
@@ -1947,8 +2360,9 @@
     if (scene === "classroom") classroomTap(p); // 廊下は gestureDown〜gestureUp で受ける
   }
 
+  let timeScale = 1; // 確認用（tests/）に時間を速める
   function frame(now) {
-    const dt = Math.min(0.05, (now - last) / 1000 || 0);
+    const dt = Math.min(0.05, (now - last) / 1000 || 0) * timeScale;
     last = now;
     if (scene === "corridor") { updateCorridor(dt); drawCorridor(now); }
     else if (scene === "classroom") { updateClassroom(dt); drawClassroom(); }
@@ -1980,6 +2394,20 @@
     },
     // 確認用: 景色だけをその場所へ動かす（なぞって見渡したのと同じ）／廊下のドット座標 → 画面の座標
     _look(x) { if (scene !== "corridor") return; corridor.freeCam = true; corridor.camX = clampCam(x - VW / 2); },
+    // 確認用: 教室の様子（黒板の樹形図、出たふきだし、先生のいる場所、日直）
+    _room() {
+      if (scene !== "classroom") return { scene };
+      const r = canvas.getBoundingClientRect(), T = room.teacher, tr = room.tree;
+      return {
+        scene, scale, id: room.id, edition: data.edition, phase: room.phase, clock: room.clock, duty: dutyName(), dutyNames: DUTY_NAMES.slice(),
+        teacherId: T ? T.n.id : null,
+        board: { x: r.left + (room.ox + 31) * scale, y: r.top + (room.oy + 13) * scale, w: (ROOM_W - 62) * scale, h: 38 * scale },
+        tree: tr && { center: tr.center.id, done: tr.e >= tr.total, k: room.treeK, items: tr.items.map((it) => ({ id: it.id, kind: it.kind, side: it.side })) },
+        log: room.log.slice(),
+        teacher: T && { mode: T.mode, rect: { x: r.left + (T.x - 7) * scale, y: r.top + (TEACHER_Y - 27 + room.oy) * scale, w: 14 * scale, h: 27 * scale } },
+      };
+    },
+    _speed(k) { timeScale = k; },
     _toScreen(x, y) { const r = canvas.getBoundingClientRect(); return { x: r.left + (x - corridor.camX) * scale, y: r.top + y * scale }; },
   };
 })();
