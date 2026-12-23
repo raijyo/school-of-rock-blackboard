@@ -475,7 +475,10 @@
     }
     document.title = `特別授業 ${L.ja}先生 — 音楽の学校`;
     state.lesson = { L, i: Math.max(0, Math.min(L.albums.length, page)) };
-    $("#lesson-title").textContent = `特別授業 ${L.ja}先生`;
+    { // 名前の途中で折り返さないよう、「特別授業」と「〇〇先生」を別のかたまりにする
+      const h = $("#lesson-title"); h.textContent = "";
+      for (const t of ["特別授業", `${L.ja}先生`]) { const sp = document.createElement("span"); sp.className = "nb"; sp.textContent = t; h.append(sp, " "); }
+    }
     $("#lesson-scope").textContent = `${L.scope}を、発売順に1枚ずつ。`;
     $("#lesson-note").textContent = L.note;
     const tl = $("#lesson-time");

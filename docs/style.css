@@ -576,6 +576,7 @@ button.door:disabled { cursor: default; filter: grayscale(.7) brightness(.7); }
 .lesson-back { flex: none; margin-top: 6px; }
 .lesson-mast { flex: 1; min-width: 0; text-align: center; }
 .lesson-mast h1 { margin: 0; font-size: clamp(24px, 6vw, 36px); font-weight: normal; letter-spacing: .06em; }
+.lesson-mast h1 .nb { display: inline-block; }
 .lesson-mast p { margin: 4px 0 0; font-size: 15px; color: var(--chalk-dim); }
 .lesson-note { max-width: 860px; margin: 4px auto 10px; text-align: center; font-size: 14px; color: #f3d86b; }
 .lesson-time { display: flex; gap: 6px; overflow-x: auto; max-width: 860px; margin: 0 auto 10px; padding: 4px 2px 8px; scrollbar-width: thin; }
