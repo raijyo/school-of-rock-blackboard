@@ -2524,6 +2524,12 @@
       case "hiphop": // コンクリートブロックと落書き
         for (let y = y0; y < y0 + h; y += 16) { R(g, x0, y, w, 1, d); for (let x = x0 + ((y / 16) % 2) * 16; x < x0 + w; x += 32) R(g, x, y, 1, 16, d); }
         for (let k = 0; k < w; k += 3) R(g, x0 + Math.floor(r() * w), y0 + Math.floor(r() * h), 1, 1, l);
+        // 落書き（字ではない、ふくらんだ形と矢印）。黒板の左の壁
+        for (const [bx, byy, c] of [[x0 + 4, y0 + 76, "#9be564"], [x0 + 18, y0 + 80, "#e04ad0"], [x0 + 32, y0 + 75, "#3ae8ff"]]) {
+          R(g, bx - 1, byy - 1, 14, 12, "#1a1a1a"); R(g, bx, byy, 12, 10, c); R(g, bx + 2, byy + 2, 4, 3, "#ffffff80");
+        }
+        for (let k = 0; k < 16; k++) R(g, x0 + 6 + k * 2, y0 + 92 - Math.round(Math.sin(k / 3) * 2), 2, 2, "#f2c230");
+        R(g, x0 + 38, y0 + 89, 4, 4, "#f2c230");
         break;
       case "pop": // 水玉と星
         for (let y = y0 + 6, k = 0; y < y0 + h; y += 12, k++) for (let x = x0 + 6 + (k % 2) * 9; x < x0 + w; x += 18) R(g, x, y, 2, 2, "#ffe4ef");
@@ -2799,11 +2805,12 @@
     R(g, dx, HH - 84, 8, 84, "#4a321c"); R(g, dx + 2, HH - 80, 6, 80, "#7a5230"); R(g, dx + 3, HH - 70, 4, 24, "#bfe6f8"); R(g, dx + 3, HH - 30, 2, 6, "#e2b84a");
     // 置き物と貼り物
     roomProps(g, room.id, X0, WW, jp);
-    // 日本の学校: 腰壁の上に習字（筆の線だけ。字ではない）を2枚
+    // 日本の学校: 腰壁の上に書道の半紙（筆で円を描いたもの。字ではない）を2枚
     if (jp) {
       for (const sx of [X0 + 6, X0 + 30]) {
         R(g, sx, 98, 20, 18, "#f8f6ee"); R(g, sx, 98, 20, 1, "#d8d2c0");
-        R(g, sx + 9, 100, 2, 12, "#1a1a1a"); R(g, sx + 4, 104, 12, 2, "#1a1a1a"); R(g, sx + 5, 110, 4, 2, "#1a1a1a"); R(g, sx + 14, 101, 2, 6, "#1a1a1a");
+        // 円を一筆で描いた形（円相）
+        for (let k = 0; k < 26; k++) { const a = -1.2 + (k / 26) * Math.PI * 1.8, w = k < 20 ? 2 : 1; R(g, sx + 10 + Math.round(Math.cos(a) * 6), 107 + Math.round(Math.sin(a) * 6), w, w, "#1a1a1a"); }
         R(g, sx + 3, 113, 3, 2, "#c0392b");
       }
     }
@@ -2814,14 +2821,15 @@
     for (let rr2 = 0; rr2 < ROWS; rr2++) for (let c = 0; c < COLS; c++) {
       const sp = seatPos(rr2, c), X = sp.x * 2, Y = sp.y * 2;
       g = ch.g; g.setTransform(DOT / 2, 0, 0, DOT / 2, 0, Y0 * DOT / 2);
-      R(g, X - 14, Y - 44, 28, 12, OUT); R(g, X - 13, Y - 43, 26, 10, "#9c6f40"); R(g, X - 13, Y - 43, 26, 2, "#c9975a"); R(g, X - 13, Y - 35, 26, 2, "#7a5230");
-      R(g, X - 13, Y - 33, 2, 20, "#7a7f86"); R(g, X + 11, Y - 33, 2, 20, "#7a7f86");
+      // いすの背もたれ（肩の後ろから両わきがのぞく）と、パイプの脚
+      R(g, X - 18, Y - 36, 36, 12, OUT); R(g, X - 17, Y - 35, 34, 10, "#9c6f40"); R(g, X - 17, Y - 35, 34, 2, "#c9975a"); R(g, X - 17, Y - 27, 34, 2, "#7a5230");
+      R(g, X - 17, Y - 24, 2, 20, "#7a7f86"); R(g, X + 15, Y - 24, 2, 20, "#7a7f86"); R(g, X - 17, Y - 24, 1, 20, "#a0a6ae");
       g = dk.g; g.setTransform(DOT / 2, 0, 0, DOT / 2, 0, Y0 * DOT / 2);
-      R(g, X - 21, Y - 6, 42, 20, OUT);
-      R(g, X - 20, Y - 5, 40, 5, "#d6a56a"); R(g, X - 20, Y - 5, 40, 1, "#e8c08a"); // 天板
-      R(g, X - 20, Y, 40, 9, "#9c6f40"); R(g, X - 16, Y + 2, 32, 4, "#6b4a2b"); R(g, X - 16, Y + 2, 32, 1, "#4a321c"); // 前の板と物入れ
-      R(g, X - 19, Y + 9, 3, 6, "#7a7f86"); R(g, X + 16, Y + 9, 3, 6, "#7a7f86");
-      R(g, X - 20, Y + 13, 40, 2, "rgba(0,0,0,.18)");
+      R(g, X - 21, Y - 2, 42, 14, OUT);
+      R(g, X - 20, Y - 1, 40, 4, "#d6a56a"); R(g, X - 20, Y - 1, 40, 1, "#e8c08a"); // 天板
+      R(g, X - 20, Y + 3, 40, 8, "#9c6f40"); R(g, X - 16, Y + 4, 32, 4, "#6b4a2b"); R(g, X - 16, Y + 4, 32, 1, "#4a321c"); // 前の板と物入れ
+      R(g, X - 19, Y + 11, 3, 5, "#7a7f86"); R(g, X + 16, Y + 11, 3, 5, "#7a7f86");
+      R(g, X - 20, Y + 15, 40, 2, "rgba(0,0,0,.18)");
     }
     // 教卓
     g = dk.g; g.setTransform(DOT / 2, 0, 0, DOT / 2, 0, Y0 * DOT / 2);
@@ -2984,7 +2992,8 @@
     const seated = room.phase !== "enter";
     if (seated) {
       const sp = seatPos(room.seat.r, room.seat.c);
-      drawKid(ctx, sp.x * 2, sp.y * 2, { pose: "seat", dir: "up", look: { hair: "#2a1d14", style: "short", skin: C.skin, outfit: "gaku" } });
+      drawKid(ctx, sp.x * 2, sp.y * 2, { pose: "seat", dir: "up", look: { hair: C.playerHair, style: "short", skin: C.skin, outfit: "gaku" } });
+      slungGuitar((a, b, w, h, c) => R(ctx, a, b, w, h, c), sp.x * 2 + 14, sp.y * 2 - 2, sp.x * 2 - 14, sp.y * 2 - 34, 1); // 背中のギター
     }
     toPx(); ctx.drawImage(Ls.desks, 0, 0); toHalf();
     for (const s of room.students) if (room.picked === s.n.id) {
@@ -3258,7 +3267,7 @@
     // 床（灰色と緑のタイル）
     const fy = STAFF_FLOOR * 2;
     R(g, X0, fy, WW, HH - fy, "#9aa294");
-    for (let y = fy, k = 0; y < HH; y += 12, k++) for (let x = X0 + (k % 2) * 12; x < X0 + WW; x += 24) R(g, x, y, 12, 12, "#8a9284");
+    for (let y = fy, k = 0; y < HH; y += 12, k++) for (let x = X0 + (k % 2) * 12; x < X0 + WW; x += 24) R(g, x, y, Math.min(12, X0 + WW - x), Math.min(12, HH - y), "#8a9284");
     for (let y = fy; y < HH; y += 12) R(g, X0, y, WW, 1, "#7a8274");
     g.fillStyle = SKY[part].pool;
     g.beginPath(); g.moveTo(X0 + 10, fy); g.lineTo(X0 + 90, fy); g.lineTo(X0 + 150, HH); g.lineTo(X0 + 10, HH); g.closePath(); g.fill();
@@ -3300,8 +3309,7 @@
     // いす（先生の後ろ）
     staff.list.forEach((q, k) => {
       const sp = staffSeat(k), X = sp.x * 2, Y = sp.y * 2;
-      R(g, X - 14, Y - 46, 28, 16, OUT); R(g, X - 13, Y - 45, 26, 14, "#2e3a4a"); R(g, X - 13, Y - 45, 26, 2, "#4a5a6a");
-      R(g, X - 2, Y - 31, 4, 14, "#555");
+      R(g, X - 20, Y - 34, 40, 18, OUT); R(g, X - 19, Y - 33, 38, 16, "#2e3a4a"); R(g, X - 19, Y - 33, 38, 2, "#4a5a6a"); R(g, X - 19, Y - 19, 38, 2, "#222a36");
     });
     // 机（先生の前）。灰色の事務机に緑のマット
     g = dk.g; g.setTransform(DOT / 2, 0, 0, DOT / 2, 0, Y0 * DOT / 2);

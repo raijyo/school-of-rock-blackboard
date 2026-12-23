@@ -19,6 +19,7 @@ async function shot(page, testInfo, name) {
 }
 const scene = (page) => page.evaluate(() => window.School && window.School._debug && window.School._debug().scene);
 async function openRoom(page, base, hash, id, speed = 4) {
+  await page.goto("about:blank");
   await page.goto(`${base}${hash}`, { timeout: 30_000 });
   await expect.poll(() => scene(page), { timeout: 30_000 }).toBe("corridor");
   await page.evaluate((r) => window.School.enterClassroom(r), id);
