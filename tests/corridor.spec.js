@@ -227,7 +227,7 @@ test("廊下（005）: 床を押し続けると歩き、離すと止まる。な
   const d2 = await dbg(page);
   expect(Math.abs(d2.me.x - d2.me.tx), "離すと止まる").toBeLessThan(1);
   // なぞって見渡す
-  const a = await toScreen(page, d2.me.x + 10, d2.floorFar + 40);
+  const a = await toScreen(page, d2.camX + d2.VW * 0.75 - 25, d2.floorFar + 40); // a.x+100 から左へなぞる（画面の中）
   if (isMobile(testInfo)) {
     const cdp = await page.context().newCDPSession(page);
     const pt = (x) => [{ x: Math.round(x), y: Math.round(a.y), id: 0, radiusX: 2, radiusY: 2, force: 1 }];
