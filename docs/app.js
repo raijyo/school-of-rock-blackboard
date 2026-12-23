@@ -184,8 +184,9 @@
     try {
       const v = JSON.parse(text);
       const list = Array.isArray(v) ? v : v && Array.isArray(v.hearts) ? v.hearts : null;
-      if (!list) return null;
-      return list.filter((x) => x && typeof x.id === "string" && x.id)
+      // 1件でも形の違うものが混ざっていたら、壊れた文字として扱う（今のハートは変えない）
+      if (!list || !list.every((x) => x && typeof x === "object" && typeof x.id === "string" && x.id)) return null;
+      return list
         .map((x) => ({ id: x.id, name: typeof x.name === "string" ? x.name : "", ja: typeof x.ja === "string" ? x.ja : "" }));
     } catch (_) { return null; }
   }
