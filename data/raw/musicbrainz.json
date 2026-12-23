@@ -3247,6 +3247,78 @@
     "original": false
    }
   ],
+  "0febdcf7-4e1f-4661-9493-b40427de2c13": [
+   {
+    "begin": "1992",
+    "end": "2004-11-13",
+    "mbid": "d50548a0-3cfd-4d7a-964b-0aef6545d819",
+    "name": "Ol’ Dirty Bastard",
+    "original": true
+   },
+   {
+    "begin": "1992",
+    "end": null,
+    "mbid": "3b39abeb-0064-4eed-9ddd-ee47a45c54cb",
+    "name": "Ghostface Killah",
+    "original": true
+   },
+   {
+    "begin": "1992",
+    "end": null,
+    "mbid": "550cb78b-4995-4873-baea-76ef265531f5",
+    "name": "GZA/Genius",
+    "original": true
+   },
+   {
+    "begin": "1992",
+    "end": null,
+    "mbid": "a6b90dc0-e22e-44e1-890b-87900bd9aca6",
+    "name": "Inspectah Deck",
+    "original": true
+   },
+   {
+    "begin": "1992",
+    "end": null,
+    "mbid": "43ffac1a-f46a-4bd0-88f9-7715e104a122",
+    "name": "Masta Killa",
+    "original": true
+   },
+   {
+    "begin": "1992",
+    "end": null,
+    "mbid": "94dbfe2e-ca48-4e08-a5a8-e1e74136c63d",
+    "name": "Method Man",
+    "original": true
+   },
+   {
+    "begin": "1992",
+    "end": null,
+    "mbid": "4e954b02-fae2-4bd7-9547-e055a6ac0527",
+    "name": "Raekwon",
+    "original": true
+   },
+   {
+    "begin": "1992",
+    "end": null,
+    "mbid": "29c28ac3-27c5-4822-8eb6-0af89a3a7240",
+    "name": "RZA",
+    "original": true
+   },
+   {
+    "begin": "1992",
+    "end": null,
+    "mbid": "29edaca5-7e7d-4391-b137-ff1c94a4d262",
+    "name": "U‐God",
+    "original": true
+   },
+   {
+    "begin": "2007",
+    "end": null,
+    "mbid": "20292c32-1fe2-4e5d-82c8-7e04e6b8cf73",
+    "name": "Cappadonna",
+    "original": false
+   }
+  ],
   "1008b912-cbb1-4e4c-bd4d-b9adf6937e8e": [
    {
     "begin": "1999-09-15",
@@ -4210,6 +4282,225 @@
     "end": null,
     "mbid": "4a0dd24b-bd17-44e0-bb0c-90238a71c720",
     "name": "Kathi Wilcox",
+    "original": false
+   }
+  ],
+  "13df2a46-f72f-40e7-aa63-26fcf62c7048": [
+   {
+    "begin": "1981",
+    "end": "1984",
+    "mbid": "754fa1fd-84d6-4f07-b70e-f39df342fe33",
+    "name": "Stephen George",
+    "original": false
+   },
+   {
+    "begin": "1981",
+    "end": null,
+    "mbid": "6c0dadab-266a-4601-8394-5b8e19e90def",
+    "name": "Al Jourgensen",
+    "original": false
+   },
+   {
+    "begin": "1986",
+    "end": "1995-02",
+    "mbid": "f40bf2d1-1da5-4146-96ab-865242554a66",
+    "name": "Bill Rieflin",
+    "original": false
+   },
+   {
+    "begin": "1986",
+    "end": "2004-01",
+    "mbid": "5bec856f-b78b-4216-8af5-1c0c6365bcbe",
+    "name": "Paul Barker",
+    "original": false
+   },
+   {
+    "begin": "1987",
+    "end": "1991",
+    "mbid": "ecb41014-1d7a-4987-a107-df49b2d8d77c",
+    "name": "Chris Connelly",
+    "original": false
+   },
+   {
+    "begin": "1991",
+    "end": "1993",
+    "mbid": "7e557e6e-e9b6-4041-b407-3290224465a0",
+    "name": "Michael Balch",
+    "original": false
+   },
+   {
+    "begin": "1992",
+    "end": "2003",
+    "mbid": "05af9acb-49ef-4c1f-9431-06a4ea3909bf",
+    "name": "Louis Svitek",
+    "original": false
+   },
+   {
+    "begin": "2003",
+    "end": "2004",
+    "mbid": "9acbaf6a-9101-43ce-a749-c137dbfb1127",
+    "name": "Max Brody",
+    "original": false
+   },
+   {
+    "begin": "2004-01",
+    "end": "2004-09",
+    "mbid": "d4df74ef-312c-4302-a768-78140cf1a630",
+    "name": "John Monte",
+    "original": false
+   },
+   {
+    "begin": "2004",
+    "end": "2005",
+    "mbid": "4ad95d38-a326-4f41-953a-63e84de39ab4",
+    "name": "Mark Baker",
+    "original": false
+   },
+   {
+    "begin": "2005",
+    "end": null,
+    "mbid": "56edb00b-c5d5-426a-a756-993f64b6ad2e",
+    "name": "Tommy Victor",
+    "original": false
+   },
+   {
+    "begin": "2006",
+    "end": "2007",
+    "mbid": "ec5f36d7-ebe5-461e-afd6-c2839f0f3325",
+    "name": "Paul Raven",
+    "original": false
+   },
+   {
+    "begin": "2006",
+    "end": null,
+    "mbid": "3b1c8626-31d0-4f1e-97be-99449a411c3c",
+    "name": "Sin Quirin",
+    "original": false
+   },
+   {
+    "begin": "2007",
+    "end": "2008",
+    "mbid": "19183df5-e496-4fe3-b670-b299549ab317",
+    "name": "Tony Campos",
+    "original": false
+   },
+   {
+    "begin": "2007",
+    "end": null,
+    "mbid": "d0ec013f-6b1e-4f9a-b964-dccfe75f294e",
+    "name": "Burton C. Bell",
+    "original": false
+   },
+   {
+    "begin": "2008",
+    "end": "2008",
+    "mbid": "c117e211-c0f0-4062-a86b-7fa7df4bd460",
+    "name": "Aaron Rossi",
+    "original": false
+   },
+   {
+    "begin": "2011",
+    "end": "2013",
+    "mbid": "19183df5-e496-4fe3-b670-b299549ab317",
+    "name": "Tony Campos",
+    "original": false
+   },
+   {
+    "begin": "2014",
+    "end": "2015",
+    "mbid": "19183df5-e496-4fe3-b670-b299549ab317",
+    "name": "Tony Campos",
+    "original": false
+   },
+   {
+    "begin": "2015",
+    "end": null,
+    "mbid": "ceb53e53-8ff1-4328-ae74-09d3a5d7515c",
+    "name": "Cesar Soto",
+    "original": false
+   },
+   {
+    "begin": "2017-09",
+    "end": null,
+    "mbid": "2a512157-d31c-4ebd-bbb4-c965ab8e58b6",
+    "name": "Derek Abrams",
+    "original": false
+   },
+   {
+    "begin": "2017",
+    "end": "2019",
+    "mbid": "19183df5-e496-4fe3-b670-b299549ab317",
+    "name": "Tony Campos",
+    "original": false
+   },
+   {
+    "begin": null,
+    "end": null,
+    "mbid": "a3198035-1a65-4a48-8b48-0dc83e0325a9",
+    "name": "John Bechdel",
+    "original": false
+   },
+   {
+    "begin": null,
+    "end": null,
+    "mbid": "406189b8-6147-4ff5-b1b0-cb59b1c4f9d5",
+    "name": "John Davis",
+    "original": false
+   },
+   {
+    "begin": null,
+    "end": null,
+    "mbid": "e6ecaed1-63f1-45d2-be0d-c5122f971f1c",
+    "name": "Shay Jones",
+    "original": false
+   },
+   {
+    "begin": null,
+    "end": null,
+    "mbid": "302786f8-2c0f-41bb-9b7c-336e3844197c",
+    "name": "Robert Roberts",
+    "original": false
+   },
+   {
+    "begin": null,
+    "end": null,
+    "mbid": "f152f783-eebe-4523-ade3-450508ef461e",
+    "name": "Martin Sorenson",
+    "original": false
+   },
+   {
+    "begin": null,
+    "end": null,
+    "mbid": "9ac3cf69-a8ea-48dd-b281-69d44d2bb6d2",
+    "name": "Tia Sprocket",
+    "original": false
+   },
+   {
+    "begin": null,
+    "end": null,
+    "mbid": "7b505163-5792-47fa-9800-253fad24a8ac",
+    "name": "William Tucker",
+    "original": false
+   },
+   {
+    "begin": null,
+    "end": null,
+    "mbid": "90023d8a-3907-45ec-a2aa-b8da61a6d0bd",
+    "name": "Jeff Ward",
+    "original": false
+   },
+   {
+    "begin": null,
+    "end": null,
+    "mbid": "33b09380-db28-4c9c-9fdd-ab5c20049c61",
+    "name": "Rey Washam",
+    "original": false
+   },
+   {
+    "begin": null,
+    "end": null,
+    "mbid": "44df943b-832d-49f9-89c3-cb592dc0e9a3",
+    "name": "Mike Scaccia",
     "original": false
    }
   ],
@@ -22626,6 +22917,106 @@
     "original": true
    }
   ],
+  "603ba565-3967-4be1-931e-9cb945394e86": [
+   {
+    "begin": "1995",
+    "end": "2002",
+    "mbid": "81f6372b-4cfa-4d8d-b560-c9e4235defaa",
+    "name": "Lance Bass",
+    "original": true
+   },
+   {
+    "begin": "1995",
+    "end": "2002",
+    "mbid": "40316898-fbcf-477e-b019-ccbafd710f46",
+    "name": "JC Chasez",
+    "original": true
+   },
+   {
+    "begin": "1995",
+    "end": "2002",
+    "mbid": "40316898-fbcf-477e-b019-ccbafd710f46",
+    "name": "JC Chasez",
+    "original": true
+   },
+   {
+    "begin": "1995",
+    "end": "2002",
+    "mbid": "d34c1a4b-0cd5-46b9-96a6-fcd817eba299",
+    "name": "Joey Fatone",
+    "original": true
+   },
+   {
+    "begin": "1995",
+    "end": "2002",
+    "mbid": "138f4ce4-57e8-4a5d-bd24-1e9bb508baae",
+    "name": "Chris Kirkpatrick",
+    "original": true
+   },
+   {
+    "begin": "1995",
+    "end": "2002",
+    "mbid": "596ffa74-3d08-44ef-b113-765d43d12738",
+    "name": "Justin Timberlake",
+    "original": true
+   },
+   {
+    "begin": "1995",
+    "end": "2002",
+    "mbid": "596ffa74-3d08-44ef-b113-765d43d12738",
+    "name": "Justin Timberlake",
+    "original": true
+   },
+   {
+    "begin": "2023",
+    "end": null,
+    "mbid": "81f6372b-4cfa-4d8d-b560-c9e4235defaa",
+    "name": "Lance Bass",
+    "original": true
+   },
+   {
+    "begin": "2023",
+    "end": null,
+    "mbid": "40316898-fbcf-477e-b019-ccbafd710f46",
+    "name": "JC Chasez",
+    "original": true
+   },
+   {
+    "begin": "2023",
+    "end": null,
+    "mbid": "40316898-fbcf-477e-b019-ccbafd710f46",
+    "name": "JC Chasez",
+    "original": true
+   },
+   {
+    "begin": "2023",
+    "end": null,
+    "mbid": "d34c1a4b-0cd5-46b9-96a6-fcd817eba299",
+    "name": "Joey Fatone",
+    "original": true
+   },
+   {
+    "begin": "2023",
+    "end": null,
+    "mbid": "138f4ce4-57e8-4a5d-bd24-1e9bb508baae",
+    "name": "Chris Kirkpatrick",
+    "original": true
+   },
+   {
+    "begin": "2023",
+    "end": null,
+    "mbid": "596ffa74-3d08-44ef-b113-765d43d12738",
+    "name": "Justin Timberlake",
+    "original": true
+   },
+   {
+    "begin": "2023",
+    "end": null,
+    "mbid": "596ffa74-3d08-44ef-b113-765d43d12738",
+    "name": "Justin Timberlake",
+    "original": true
+   }
+  ],
   "606bf117-494f-4864-891f-09d63ff6aa4b": [
    {
     "begin": "1999",
@@ -27367,6 +27758,29 @@
     "mbid": "9724aa19-fdf9-49d0-9f9d-944e462e2a5c",
     "name": "Big Boi",
     "original": false
+   }
+  ],
+  "74241690-77b4-4ce7-8237-9f71a14f50b7": [
+   {
+    "begin": "1984",
+    "end": "1988",
+    "mbid": "fb100677-23fc-49a1-a4cb-4c6e338b03f8",
+    "name": "Treku Armendariz",
+    "original": true
+   },
+   {
+    "begin": "1984",
+    "end": "1988",
+    "mbid": "6b37c90e-5077-4097-988f-d64f2eb42f63",
+    "name": "Fermín Muguruza",
+    "original": true
+   },
+   {
+    "begin": "1984",
+    "end": "1988",
+    "mbid": "2ba36c88-a866-4c5f-a467-58c88546cb38",
+    "name": "Iñigo Muguruza",
+    "original": true
    }
   ],
   "7483db08-1e77-4ac6-9a85-702b2a9bd701": [
@@ -67840,6 +68254,29 @@
     "end": null,
     "mbid": "a1fbe35b-26dd-4c46-b298-a3f34cca0a6d",
     "name": "Alexis Nunez",
+    "original": false
+   }
+  ],
+  "f984ebbf-8534-4163-9cb8-295c91535446": [
+   {
+    "begin": null,
+    "end": "2002-03-21",
+    "mbid": "a9378b6c-f7c1-42af-a87b-6f2271fa8430",
+    "name": "西川隆宏",
+    "original": false
+   },
+   {
+    "begin": null,
+    "end": null,
+    "mbid": "ccd52f00-cdd6-4551-984b-e045be63c2f5",
+    "name": "中村正人",
+    "original": false
+   },
+   {
+    "begin": null,
+    "end": null,
+    "mbid": "024f0dcd-6ab3-4b79-90e9-7ed0fff30f10",
+    "name": "吉田美和",
     "original": false
    }
   ],
