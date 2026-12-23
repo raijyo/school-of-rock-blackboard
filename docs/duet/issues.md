@@ -9,6 +9,7 @@ Claude が書く表です。Duet は読むだけで、書き換えません。
 | [87](https://github.com/raijyo/school-of-rock-blackboard/issues/87) | 同じ（正解データ20組） | — | 011 に引き継いだ |
 | [88](https://github.com/raijyo/school-of-rock-blackboard/issues/88) | 同じ（正解データ20組） | — | 011 に引き継いだ |
 | [89](https://github.com/raijyo/school-of-rock-blackboard/issues/89) | 同じ（正解データ20組） | — | 011 に引き継いだ |
+| [94](https://github.com/raijyo/school-of-rock-blackboard/issues/94) | 同じ（正解データ20組） | — | 011 に引き継いだ |
 
 「011 に引き継いだ」ものは、Issue としては進めません。指示書 011 を行ってください。
 
