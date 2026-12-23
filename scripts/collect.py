@@ -830,6 +830,17 @@ def main():
     if "listenbrainz" not in args.skip and core:
         log("ListenBrainz: 類似アーティスト")
         collect_listenbrainz([d["mb"] for d in core], args.similar_per_artist)
+    if os.environ.get("MB_FIRST_ONLY") and "musicbrainz" not in args.skip:
+        # 毎日の更新: まだ取っていない人の最初のリリース年だけを取る。取りきったら何もしない
+        cache = load("mb_releases.json", {"first": {}}).get("first", {})
+        missing = [d for d in details.values() if d.get("mb") and d["mb"] not in cache
+                   and not (d.get("birth") and d["birth"] < 1900)]
+        if not missing:
+            log("MusicBrainz: 最初のリリース年はすべて取ってあるので、毎日の更新では何もしない")
+        else:
+            log(f"MusicBrainz: 最初のリリース年（まだの {len(missing)} 組）")
+            collect_first_releases(details, refresh=0, budget=6000)
+        return
     if "musicbrainz" not in args.skip and core:
         log("MusicBrainz: メンバー関係")
         collect_musicbrainz([d["mb"] for d in core if not d.get("human")])
