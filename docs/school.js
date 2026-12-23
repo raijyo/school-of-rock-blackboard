@@ -1590,6 +1590,7 @@
     room.said = new Map(); // 言った文と回数（同じ文は2回まで）
     room.log = []; // 出たふきだし（確認用）
     room.talkN = 0;
+    room.types = new Map(); // 話題の種類ごとの回数
     room.pending = null;
     room.firstTurn = true;
     // 黒板の樹形図: 先生から始めて、そのあとは教室の有名な人の順に
@@ -1976,7 +1977,7 @@
     } else if (T.mode === "turn") {
       T.dir = "down";
       if (tr) tr.doneT += dt;
-      if (T.t > 3.2) { T.mode = "pause"; T.t = 0; }
+      if (T.t > 3.2) { T.mode = "pause"; T.t = 0; T.spoke = false; }
     } else if (T.mode === "pause") {
       T.dir = "up";
       if (tr) tr.doneT += dt;
@@ -1988,7 +1989,8 @@
       T.dir = "up";
       if (T.t > ERASE_S) { nextTree(); T.mode = "write"; T.t = 0; }
     }
-    if (T.mode === "turn" && T.t < dt * 1.5) {
+    if (T.mode === "turn" && !T.spoke) {
+      T.spoke = true;
       const line = teacherLine();
       if (line) say(T, line, 3.0);
     }
@@ -2022,42 +2024,42 @@
     const others = [room.teacher && room.teacher.n, ...room.students.map((q) => q.n)].filter((x) => x && x !== n && x !== A.n);
     const C = others.length ? pick(others) : null;
     const cal = C ? (C.albums || []).filter((x) => x.t && x.y) : [];
-    if (cal.length) { const al = pick(cal); out.push([`${talkName(C)}の『${al.t}』、聴いたことある？`, `もちろん。${al.y}年のだよね`]); }
-    if (n.since && n.since_by === "release") out.push([`${talkName(n)}って、最初のレコードは何年？`, `${n.since}年だよ`]);
-    else if (n.since && (n.since_by === "active" || n.since_by === "formed")) out.push([`${talkName(n)}って、何年から活動してるの？`, `${n.since}年からだよ`]);
+    if (cal.length) { const al = pick(cal); out.push([`${talkName(C)}の『${al.t}』、聴いたことある？`, `もちろん。${al.y}年のだよね`, "album"]); }
+    if (n.since && n.since_by === "release") out.push([`${talkName(n)}って、最初のレコードは何年？`, `${n.since}年だよ`, "year"]);
+    else if (n.since && (n.since_by === "active" || n.since_by === "formed")) out.push([`${talkName(n)}って、何年から活動してるの？`, `${n.since}年からだよ`, "year"]);
     const fr = a.from.filter((id) => Bm.has(id));
-    if (fr.length) out.push(["だれに影響を受けたの？", `${talkName(Bm.get(pick(fr)))}だよ`]);
+    if (fr.length) out.push(["だれに影響を受けたの？", `${talkName(Bm.get(pick(fr)))}だよ`, "from"]);
     const to = a.to.filter((id) => Bm.has(id));
-    if (to.length) out.push([`${talkName(Bm.get(pick(to)))}って、${talkName(n)}の影響を受けてるんだって`, pick(AGREE)]);
+    if (to.length) out.push([`${talkName(Bm.get(pick(to)))}って、${talkName(n)}の影響を受けてるんだって`, pick(AGREE), "to"]);
     const sim = a.similar.filter((id) => Bm.has(id));
-    if (sim.length) out.push([`${talkName(n)}と${talkName(Bm.get(pick(sim)))}って、よく一緒に聴かれるらしいよ`, pick(AGREE)]);
+    if (sim.length) out.push([`${talkName(n)}と${talkName(Bm.get(pick(sim)))}って、よく一緒に聴かれるらしいよ`, pick(AGREE), "similar"]);
     const mem = a.members.filter((id) => Bm.has(id));
-    if (mem.length >= 2) { const [m1, m2] = mem.slice().sort(() => Math.random() - 0.5); out.push([`${talkName(n)}のメンバーってだれ？`, `${talkName(Bm.get(m1))}や${talkName(Bm.get(m2))}だよ`]); }
+    if (mem.length >= 2) { const [m1, m2] = mem.slice().sort(() => Math.random() - 0.5); out.push([`${talkName(n)}のメンバーってだれ？`, `${talkName(Bm.get(m1))}や${talkName(Bm.get(m2))}だよ`, "member"]); }
     const grp = a.groups.filter((id) => Bm.has(id));
-    if (grp.length) { const g = talkName(Bm.get(pick(grp))); out.push([`${g}にいたんだっけ？`, `うん、${g}のメンバーだよ`]); }
-    if (data.edition !== "jp" && REGION[n.area] && (n.human === true || mem.length)) out.push([n.human === true ? "どこの出身？" : `${talkName(n)}って、どこのバンド？`, `${REGION[n.area]}だよ`]);
+    if (grp.length) { const g = talkName(Bm.get(pick(grp))); out.push([`${g}にいたんだっけ？`, `うん、${g}のメンバーだよ`, "member"]); }
+    if (data.edition !== "jp" && REGION[n.area] && (n.human === true || mem.length)) out.push([n.human === true ? "どこの出身？" : `${talkName(n)}って、どこのバンド？`, `${REGION[n.area]}だよ`, "area"]);
     const tr = room.tree;
     if (tr && tr.e >= tr.total) {
       const it = pick(tr.items);
       if (it && it.kind === "influence") {
         const cn = talkName(tr.center), on = talkName(it.n);
-        out.push(it.side === "L" ? [`${cn}って、${on}に影響を受けたんだって`, "黒板に書いてあるね"] : [`${on}は、${cn}の影響を受けたんだね`, "黒板に線が引いてあるね"]);
+        out.push(it.side === "L" ? [`${cn}って、${on}に影響を受けたんだって`, "黒板に書いてあるね", "board"] : [`${on}は、${cn}の影響を受けたんだね`, "黒板に線が引いてあるね", "board"]);
       }
     }
     const st = pick(SCHOOL_TALK);
-    out.push([st[0], typeof st[1] === "function" ? st[1]() : st[1]]);
+    out.push([st[0], typeof st[1] === "function" ? st[1]() : st[1], "school"]);
     return out;
   }
   function studentLine(s) {
     const n = s.n, lines = [];
     const al = (n.albums || []).filter((a) => a.t);
-    if (al.length) lines.push(`『${pick(al).t}』、聴いたことある？`);
-    if (n.since) lines.push(`${n.since}年から活動してるよ`);
+    if (al.length) lines.push([`『${pick(al).t}』、聴いたことある？`, "album"]);
+    if (n.since) lines.push([`${n.since}年から活動してるよ`, "year"]);
     const a = rel(n.id), Bm = byId();
     const fr = a.from.filter((id) => Bm.has(id)), to = a.to.filter((id) => Bm.has(id));
-    if (fr.length) lines.push(`${talkName(Bm.get(pick(fr)))}に影響を受けたんだ`);
-    if (to.length) lines.push(`${talkName(Bm.get(pick(to)))}は、うちらの影響を受けてるらしい`);
-    lines.push(pick(SINGLE_SCHOOL));
+    if (fr.length) lines.push([`${talkName(Bm.get(pick(fr)))}に影響を受けたんだ`, "from"]);
+    if (to.length) lines.push([`${talkName(Bm.get(pick(to)))}は、うちらの影響を受けてるらしい`, "to"]);
+    lines.push([pick(SINGLE_SCHOOL), "school"]);
     return lines;
   }
   function teacherLine() {
@@ -2076,6 +2078,12 @@
     }
     const ok = lines.filter((t) => seen(t) < 2);
     return ok.length ? pick(ok) : null;
+  }
+  // 話題が偏らないように、まだ言っていない文のうち、使った回数の少ない種類から選ぶ
+  function choose(cand, isNew, typeOf) {
+    const pool = cand.filter(isNew).length ? cand.filter(isNew) : cand;
+    const least = Math.min(...pool.map((c) => room.types.get(typeOf(c)) || 0));
+    return pick(pool.filter((c) => (room.types.get(typeOf(c)) || 0) === least));
   }
   // ふきだしの出し方: かけ合い（2人）とひとこと（1人）を、この順にくり返す
   const TALK_PATTERN = ["pair", "one", "pair", "pair", "one"];
@@ -2104,16 +2112,19 @@
         if (!B) continue;
         const cand = pairLines(A, B).filter(([x, y]) => fresh(x, y));
         if (!cand.length) continue;
-        const [x, y] = cand.find(([u, v]) => !seen(u) && !seen(v)) || pick(cand);
+        const [x, y, ty] = choose(cand, (c) => !seen(c[0]) && !seen(c[1]), (c) => c[2]);
+        room.types.set(ty, (room.types.get(ty) || 0) + 1);
         say(A, x, 3.0);
         room.pending = { who: B, text: y, at: now + 1.3 };
         room.talkT = 3.6 + Math.random() * 1.2;
         return;
       }
       const A = pick(pool);
-      const cand = studentLine(A).filter((t) => fresh(t));
+      const cand = studentLine(A).filter(([t]) => fresh(t));
       if (!cand.length) continue;
-      say(A, cand.find((t) => !seen(t)) || pick(cand), 2.6);
+      const [t, ty] = choose(cand, (c) => !seen(c[0]), (c) => c[1]);
+      room.types.set(ty, (room.types.get(ty) || 0) + 1);
+      say(A, t, 2.6);
       room.talkT = 2.4 + Math.random();
       return;
     }
