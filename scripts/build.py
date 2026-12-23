@@ -232,7 +232,7 @@ def display_name(label: str | None, enwiki: str | None) -> str | None:
     return label
 
 
-def decide_since(q, d, albums, first_release, wd_first, bands_of_person, wd_groups, group_mb, qid_of_mb):
+def decide_since(q, d, albums, first_release, wd_first, bands_of_person, wd_groups, group_mb, qid_of_mb, start_of):
     """年表に置く年と、その年の種類（release / active / formed / guess）を決める。
 
     raijyo さんの方針は「最初のディスクが出た年が活動開始」。次の順に決める（特定の人の名前や ID では決めない）。
@@ -277,25 +277,31 @@ def decide_since(q, d, albums, first_release, wd_first, bands_of_person, wd_grou
     for g in wd_groups.get(q, []):
         if all(g != x for x, _ in bands):
             bands.append((g, group_mb.get(g)))
-    mb_years, wd_years = [], []
+    # 本人と在籍したバンドのそれぞれで、2つの出どころから1つの年を選び、そのうちいちばん古い年を使う。
+    # 1つの人やバンドで2つが食い違うときは MusicBrainz を使う（Wikidata の作品には、カバー曲の元の曲の日付やデモが混じる）。
+    # ただし MusicBrainz の年が活動開始から10年以上あと（抜けや再発の年）のときは、Wikidata の早いほうを使う
+    def choose(mb, wd, start):
+        if mb and wd and abs(mb - wd) > 1:
+            return (wd if (start and mb - start > 10 and wd < mb) else mb), False
+        ys = [y for y in (mb, wd) if y]
+        return (min(ys) if ys else None), bool(mb and wd)
+
+    # Wikidata の年は、活動開始（グループは結成）の2年前より古ければ使わない（Pearl Jam の 1961 など、元の曲の日付）
+    def wd_ok(y, start):
+        return ok_year(y) and (not start or y >= start - 2)
+
+    picks = []  # (年, 2つの出どころがそろっているか)
     if not (birth and birth < 1900):
         own_mb, own_wd = first_release.get(d.get("mb")), wd_first.get(q)
-        if ok_year(own_mb):
-            mb_years.append(own_mb)
-        if ok_year(own_wd):
-            wd_years.append(own_wd)
+        picks.append(choose(own_mb if ok_year(own_mb) else None, own_wd if wd_ok(own_wd, known) else None, known))
         for bq, bm in bands:
-            y = first_release.get(bm) if bm else None
-            if ok_year(y) and band_ok(y):
-                mb_years.append(y)
-            y = wd_first.get(bq) if bq else None
-            if ok_year(y) and band_ok(y):
-                wd_years.append(y)
-    mb_disc = min(mb_years) if mb_years else None
-    wd_disc = min(wd_years) if wd_years else None
-    cands = [y for y in (mb_disc, wd_disc) if y]
-    disc = min(cands) if cands else None
-    agreed = bool(mb_disc and wd_disc and abs(mb_disc - wd_disc) <= 1)
+            y_mb = first_release.get(bm) if bm else None
+            y_wd = wd_first.get(bq) if bq else None
+            picks.append(choose(y_mb if ok_year(y_mb) and band_ok(y_mb) else None,
+                                y_wd if wd_ok(y_wd, start_of.get(bq)) and band_ok(y_wd) else None, start_of.get(bq)))
+    picks = [p for p in picks if p[0]]
+    disc = min(p[0] for p in picks) if picks else None
+    agreed = any(p[0] == disc and p[1] for p in picks)
     guess = known or (birth + 20 if birth else None)
     if disc and guess and disc > guess and not agreed:
         # 本人か在籍バンドの分がまだどちらの出どころでも取れていないときは、従来より後ろへは動かさない
@@ -344,6 +350,7 @@ def add_wikidata(g: Graph):
     group_mb = wdr.get("group_mb", {})  # グループの QID → MBID
     qid_of_mb = {d.get("mb"): q for q, d in arts.items() if d.get("mb")}
     qid_of_mb.update({m: g for g, m in group_mb.items() if m not in qid_of_mb})
+    start_of = {q: d.get("active") or d.get("start") for q, d in arts.items()}  # 活動開始（なければ結成）
     bands_of_person = {}  # メンバーの MBID → 在籍したバンドの MBID
     for band, members in load("musicbrainz.json", {}).get("members", {}).items():
         for m in members:
@@ -364,7 +371,7 @@ def add_wikidata(g: Graph):
         albums = [{"t": a.get("en") or a.get("ja"), "y": a.get("year")}
                   for a in d.get("albums", []) if a.get("en") or a.get("ja")]
         since, since_by = decide_since(q, d, albums, first_release, wd_first, bands_of_person, wd_groups,
-                                       group_mb, qid_of_mb)
+                                       group_mb, qid_of_mb, start_of)
         g.add_node(nid, name=d.get("en") or d.get("ja") or q, ja=d.get("ja"), qid=q, mbid=d.get("mb"),
                    genres=d.get("genres", []), year=d.get("start") or d.get("birth"), since=since, since_by=since_by,
                    albums=albums[:4],
