@@ -735,8 +735,8 @@ def collect_musicbrainz(group_mbids: list[str], refresh: int = 100):
             ok += 1
         except Exception as e:  # noqa: BLE001
             log(f"  MusicBrainz skip {mbid}: {e}")
-            if "503" in str(e):  # 混んでいる。少しずつ間を空けて待つ
-                time.sleep(min(60, 10 * fails_in_row))  # 混んでいるときは少し待つ
+            if "503" in str(e):
+                time.sleep(5)  # 混んでいるときは少し待つ
         if i % 50 == 0:
             log(f"  MusicBrainz {i}/{len(group_mbids)}")
         time.sleep(1.5)
