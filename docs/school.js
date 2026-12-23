@@ -3433,6 +3433,36 @@
     },
     // 確認用: 教室の先生の ID（教室に入らずに、職員室と見比べる）
     _teacherOf(roomId) { const n = data && teacherFor(roomId); return n ? n.id : null; },
+    // 確認用: 人の絵の見本（髪型・制服・向き・歩くコマ・座る・手を上げる）。半ドットを k 画素で描いた画像の data URL
+    _peopleSheet(k = 4) {
+      const cols = 12, cw = 30, chh = 64, rows = 5;
+      const cv = document.createElement("canvas");
+      cv.width = cols * cw * k; cv.height = rows * chh * k;
+      const g = cv.getContext("2d");
+      g.imageSmoothingEnabled = false;
+      g.fillStyle = "#c9975a"; g.fillRect(0, 0, cv.width, cv.height);
+      g.setTransform(k, 0, 0, k, 0, 0);
+      const looks = HAIR_STYLES.map((st, i) => ({ hair: HAIR_COLORS[(i * 2) % HAIR_COLORS.length], style: st, skin: SKINS[i % SKINS.length], outfit: OUTFITS[i % OUTFITS.length] }));
+      const cell = (c, r, o) => drawKid(g, c * cw + cw / 2, r * chh + (o.pose === "seat" ? 40 : 58), o);
+      // 1行目: 7つの髪型（前向き）と、6つの制服（座って前向き）の一部
+      looks.forEach((L, i) => cell(i, 0, { dir: "down", look: L }));
+      OUTFITS.slice(1).forEach((o, i) => cell(7 + i, 0, { pose: "seat", dir: "down", look: { ...looks[0], outfit: o } }));
+      // 2行目: 7つの髪型（後ろ向き）と、横向き
+      looks.forEach((L, i) => cell(i, 1, { dir: "up", look: L }));
+      looks.slice(0, 5).forEach((L, i) => cell(7 + i, 1, { dir: i % 2 ? "left" : "right", look: L }));
+      // 3行目: 歩く4コマ（前・横）
+      for (let f = 0; f < 4; f++) { cell(f, 2, { dir: "down", moving: true, frame: f, look: looks[3] }); cell(4 + f, 2, { dir: "right", moving: true, frame: f, look: looks[3] }); }
+      for (let f = 0; f < 4; f++) cell(8 + f, 2, { dir: "left", moving: true, frame: f, look: looks[2] });
+      // 4行目: 座る（前・後ろ・振り向く途中）、手を上げる、先生（書く・前）
+      cell(0, 3, { pose: "seat", dir: "down", look: looks[1] }); cell(1, 3, { pose: "seat", dir: "up", look: looks[1] }); cell(2, 3, { pose: "seat", dir: "right", look: looks[1] });
+      cell(3, 3, { pose: "seat", dir: "down", arm: "up", look: looks[4] }); cell(4, 3, { pose: "seat", dir: "up", arm: "up", look: looks[4] });
+      const tl = { hair: "#3a3a3a", style: "part", skin: SKINS[0], outfit: "teacher", coat: "#5b4a3a" };
+      cell(5, 3, { dir: "up", arm: "up", look: tl }); cell(6, 3, { dir: "down", look: tl }); cell(7, 3, { dir: "down", look: { ...tl, coat: "#2e5a3a", style: "short" } });
+      for (let f = 0; f < 4; f++) cell(8 + f, 3, { dir: "up", moving: true, frame: f, arm: "up", look: tl });
+      // 5行目: 制服6種（立って前・後ろ）
+      OUTFITS.forEach((o, i) => { cell(i * 2, 4, { dir: "down", look: { ...looks[i], outfit: o } }); cell(i * 2 + 1, 4, { dir: "up", look: { ...looks[i], outfit: o } }); });
+      return cv.toDataURL("image/png");
+    },
     _toScreen(x, y) { const r = canvas.getBoundingClientRect(); return { x: r.left + (x - corridor.camX) * scale, y: r.top + y * scale }; },
   };
 })();

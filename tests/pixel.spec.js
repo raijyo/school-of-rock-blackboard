@@ -120,3 +120,18 @@ test("10の教室（007）: 名札を隠した絵", async ({ page }, testInfo) =
     await shot(page, testInfo, `名札なし_${id}`);
   }
 });
+
+test("人の絵（007）: 見本を描く", async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== "PC", "PC で1回だけ");
+  await page.goto("index.html#/");
+  await expect.poll(() => scene(page), { timeout: 30_000 }).toBe("corridor");
+  const url = await page.evaluate(() => window.School._peopleSheet(4));
+  const buf = Buffer.from(url.split(",")[1], "base64");
+  const dir = path.join(__dirname, "screens", "007");
+  fs.mkdirSync(dir, { recursive: true });
+  fs.writeFileSync(path.join(dir, "人の見本.png"), buf);
+  if (process.env.CI) {
+    const b64 = buf.toString("base64"), size = 6000, n = Math.ceil(b64.length / size);
+    for (let i = 0; i < n; i++) console.log(`SHOT 人の見本 ${i + 1}/${n} ${b64.slice(i * size, (i + 1) * size)}`);
+  }
+});
