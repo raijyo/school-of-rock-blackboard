@@ -69,6 +69,13 @@
   async function load() {
     const res = await fetch("data/graph.json", { cache: "no-cache" });
     state.full = await res.json();
+    // 先生（teachers.json）と、特別授業がある先生（lessons/index.json）。なくても動くように
+    const [tch, les] = await Promise.all([
+      fetch("data/teachers.json", { cache: "no-cache" }).then((r) => (r.ok ? r.json() : null)).catch(() => null),
+      fetch("data/lessons/index.json", { cache: "no-cache" }).then((r) => (r.ok ? r.json() : null)).catch(() => null),
+    ]);
+    state.full.teachers = tch;
+    state.full.lessons = (les && les.ids) || [];
     applyEdition(editionOf(location.hash));
     // 写真はなくても動くように
     try {
@@ -309,9 +316,12 @@
     $("#classroom").hidden = true;
     $("#hallway").hidden = true;
     $("#news").hidden = true;
+    $("#lesson").hidden = true;
     document.title = "音楽の学校 — 音楽の系譜を黒板で";
     if (window.School && !state.listMode) {
       window.School.showCorridor(state.data, state.faces, state.lastRoom, (room, center) => go(room, center, false));
+      // 職員室の「教室へ行く」から来たときは、その教室にすぐ入る
+      if (state.enterRoom) { window.School.enterClassroom(state.enterRoom); state.enterRoom = null; }
       return;
     }
     showList();
@@ -320,6 +330,7 @@
   function showList() {
     if (window.School) window.School.hide();
     $("#news").hidden = true;
+    $("#lesson").hidden = true;
     $("#hallway").hidden = false;
     document.title = "音楽の学校 — 音楽の系譜を黒板で";
     const doors = $("#doors");
@@ -361,6 +372,7 @@
     if (window.School) window.School.hide();
     $("#classroom").hidden = true;
     $("#hallway").hidden = true;
+    $("#lesson").hidden = true;
     $("#news").hidden = false;
     document.title = "校内News — 来日公演のお知らせ";
     if (!state.news) {
@@ -427,6 +439,164 @@
     }
   }
 
+  // ---------------------------------------------------------------- 職員室と特別授業（指示書 014）
+  function showStaff() {
+    $("#classroom").hidden = true;
+    $("#hallway").hidden = true;
+    $("#news").hidden = true;
+    $("#lesson").hidden = true;
+    document.title = `${state.edition === "jp" ? "日本の学校の" : ""}職員室 — 音楽の学校`;
+    if (window.School) window.School.showStaffRoom(state.data, state.faces);
+  }
+  // 特別授業: 1枚を1ページにして、左右になぞるかボタンで進む。年表から好きな1枚へ飛べる。最後にまとめ
+  async function showLesson(id, page) {
+    if (window.School) window.School.hide();
+    $("#classroom").hidden = true;
+    $("#hallway").hidden = true;
+    $("#news").hidden = true;
+    $("#lesson").hidden = false;
+    state.lessonCache = state.lessonCache || {};
+    if (!(id in state.lessonCache)) {
+      try {
+        const r = await fetch(`data/lessons/${encodeURIComponent(id)}.json`, { cache: "no-cache" });
+        state.lessonCache[id] = r.ok ? await r.json() : null;
+      } catch (_) { state.lessonCache[id] = null; }
+    }
+    const L = state.lessonCache[id];
+    $("#lesson-back").onclick = () => { location.hash = state.lessonBack || H("/staff/"); };
+    if (!L) {
+      $("#lesson-title").textContent = "特別授業";
+      $("#lesson-scope").textContent = "";
+      $("#lesson-note").textContent = "";
+      $("#lesson-time").replaceChildren();
+      $("#lesson-count").textContent = "";
+      $("#lesson-card").replaceChildren(h("p", { class: "lesson-empty" }, "この先生の特別授業は、まだありません。"));
+      return;
+    }
+    document.title = `特別授業 ${L.ja}先生 — 音楽の学校`;
+    state.lesson = { L, i: Math.max(0, Math.min(L.albums.length, page)) };
+    $("#lesson-title").textContent = `特別授業 ${L.ja}先生`;
+    $("#lesson-scope").textContent = `${L.scope}を、発売順に1枚ずつ。`;
+    $("#lesson-note").textContent = L.note;
+    const tl = $("#lesson-time");
+    tl.replaceChildren();
+    L.albums.forEach((a, i) => tl.append(h("button", { class: "lesson-chip", "data-i": i, onclick: () => lessonGo(i) }, h("small", {}, a.release.slice(0, 4)), a.title_ja.replace(/（.*）$/, ""))));
+    tl.append(h("button", { class: "lesson-chip summary", "data-i": L.albums.length, onclick: () => lessonGo(L.albums.length) }, h("small", {}, "まとめ"), "全体のまとめ"));
+    $("#lesson-prev").onclick = () => lessonGo(state.lesson.i - 1);
+    $("#lesson-next").onclick = () => lessonGo(state.lesson.i + 1);
+    setupLessonSwipe();
+    renderLesson();
+  }
+  function lessonGo(i) {
+    const s = state.lesson;
+    if (!s) return;
+    const ni = Math.max(0, Math.min(s.L.albums.length, i));
+    if (ni === s.i) return;
+    s.i = ni;
+    // ページの番号はアドレスに書くが、履歴は増やさない（端末の戻るボタンで、授業の前の画面へ戻れるように）
+    history.replaceState(null, "", `#/lesson/${encodeURIComponent(s.L.id)}/${ni}`);
+    state.curHash = location.hash;
+    renderLesson();
+    window.scrollTo({ top: 0 });
+  }
+  function setupLessonSwipe() {
+    const card = $("#lesson-card");
+    if (card._swipe) return;
+    card._swipe = true;
+    let x0 = null, y0 = 0;
+    card.addEventListener("pointerdown", (e) => { x0 = e.clientX; y0 = e.clientY; });
+    card.addEventListener("pointerup", (e) => {
+      if (x0 == null) return;
+      const dx = e.clientX - x0, dy = e.clientY - y0;
+      x0 = null;
+      if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.5) lessonGo(state.lesson.i + (dx < 0 ? 1 : -1));
+    });
+    window.addEventListener("keydown", (e) => {
+      if ($("#lesson").hidden || e.target.closest("input, textarea, select")) return;
+      if (e.key === "ArrowRight") lessonGo(state.lesson.i + 1);
+      if (e.key === "ArrowLeft") lessonGo(state.lesson.i - 1);
+    });
+  }
+  // 影響の人: 黒板にいる人なら、押すとその人の黒板へ
+  function lessonPeople(list) {
+    if (!state.fullById) state.fullById = new Map(state.full.nodes.map((n) => [n.id, n]));
+    return list.map((p) => {
+      const n = p.id && state.fullById.get(p.id);
+      if (!n) return h("span", { class: "lesson-person" }, p.name);
+      return h("button", { class: "lesson-person link", type: "button", onclick: () => { state.pendingSelect = true; location.hash = `#/room/${n.rooms[0]}/${encodeURIComponent(n.id)}`; } }, p.name);
+    });
+  }
+  function lessonDate(s) { const [y, m, d] = s.split("-").map(Number); return `${y}年${m}月${d}日`; }
+  const host = (u) => { try { return new URL(u).hostname.replace(/^www\./, ""); } catch (_) { return u; } };
+  function lessonSources(list) {
+    return h("div", { class: "lesson-sources" }, h("b", {}, "出典"), h("ul", {}, list.map((u) => h("li", {}, h("a", { href: u, target: "_blank", rel: "noopener" }, `${host(u)}: ${decodeURIComponent(u.split("/").pop() || u)}`)))));
+  }
+  function renderLesson() {
+    const { L, i } = state.lesson;
+    const N = L.albums.length;
+    $("#lesson-count").textContent = i < N ? `${i + 1} / ${N}枚目` : "まとめ";
+    $("#lesson-prev").disabled = i === 0;
+    $("#lesson-next").disabled = i === N;
+    for (const b of $("#lesson-time").children) b.classList.toggle("on", +b.dataset.i === i);
+    const cur = $("#lesson-time").children[i];
+    if (cur && cur.scrollIntoView) cur.scrollIntoView({ block: "nearest", inline: "center" });
+    const card = $("#lesson-card");
+    card.replaceChildren();
+    if (i === N) {
+      const s = L.summary;
+      card.append(h("h2", { class: "lesson-album" }, s.title), chalkArt("summary"), h("p", { class: "lesson-text" }, s.text));
+      if (L.others && L.others.length) {
+        card.append(h("h3", {}, "このほかのアルバム（編集盤・ライブ盤・アメリカ盤など）"),
+          h("ul", { class: "lesson-others" }, L.others.map((o) => h("li", {}, h("span", { class: "y" }, `${o.year}年`), ` ${o.title}`, h("small", {}, `（${o.kind}）`)))));
+      }
+      card.append(lessonSources([...s.sources, ...(L.others_sources || [])].filter((u, k, a) => a.indexOf(u) === k)), h("p", { class: "lesson-foot" }, L.note));
+      return;
+    }
+    const a = L.albums[i];
+    card.append(
+      h("p", { class: "lesson-no" }, `${i + 1}枚目`),
+      h("h2", { class: "lesson-album" }, a.title_ja, h("small", {}, a.title)),
+      h("p", { class: "lesson-date" }, `${lessonDate(a.release)}発売・${a.label}`),
+    );
+    if (a.release_note) card.append(h("p", { class: "lesson-date-note" }, a.release_note));
+    card.append(chalkArt(a.chalk));
+    const sec = (title, text, cls = "") => h("section", { class: `lesson-sec ${cls}` }, h("h3", {}, title), h("p", { class: "lesson-text" }, text));
+    card.append(sec("そのころ", a.period), sec("前の作品から変わったこと", a.change), sec("この1枚", a.about));
+    if (a.comment) card.append(sec("解説者のひとこと（感想）", a.comment, "comment"));
+    card.append(h("section", { class: "lesson-sec" }, h("h3", {}, "聴きどころの曲"),
+      h("ul", { class: "lesson-picks" }, a.picks.map((p) => h("li", {}, h("b", {}, p.title), h("span", {}, p.note))))));
+    const inf = h("section", { class: "lesson-sec" }, h("h3", {}, "影響"));
+    if (a.influenced_by && a.influenced_by.length) inf.append(h("div", { class: "lesson-inf" }, h("span", { class: "k" }, "受けた"), lessonPeople(a.influenced_by)));
+    if (a.influenced && a.influenced.length) inf.append(h("div", { class: "lesson-inf" }, h("span", { class: "k" }, "与えた"), lessonPeople(a.influenced)));
+    if (inf.children.length > 1) card.append(inf);
+    card.append(lessonSources(a.sources), h("p", { class: "lesson-foot" }, L.note));
+  }
+  // チョークの絵（自作の線の絵。ジャケットの画像は使わない）
+  const CHALK = {
+    mic: "M60 8a8 8 0 1 1-.1 0zM60 24v20M48 44h24M52 18a8 10 0 0 0 16 0",
+    face: "M22 30a10 10 0 1 0 20 0a10 10 0 1 0-20 0M46 30a10 10 0 1 0 20 0a10 10 0 1 0-20 0M70 30a10 10 0 1 0 20 0a10 10 0 1 0-20 0M94 30a10 10 0 1 0 20 0a10 10 0 1 0-20 0M17 30h100",
+    film: "M10 12h100v36H10zM10 18h100M10 42h100M22 12v6M34 12v6M46 12v6M58 12v6M70 12v6M82 12v6M94 12v6M22 42v6M34 42v6M46 42v6M58 42v6M70 42v6M82 42v6M94 42v6M38 24l10 6-10 6z",
+    road: "M10 52L50 10M110 52L70 10M60 50v-6M60 38v-6M60 26v-6M60 14v-4",
+    sitar: "M30 44a14 10 0 1 0 28 0a14 10 0 1 0-28 0M56 40L104 12M100 10l8 6M66 34l2 4M76 28l2 4M86 22l2 4",
+    tape: "M24 30a14 14 0 1 0 28 0a14 14 0 1 0-28 0M68 30a14 14 0 1 0 28 0a14 14 0 1 0-28 0M38 44h44M38 30h.1M82 30h.1",
+    band: "M36 30a24 16 0 1 0 48 0a24 16 0 1 0-48 0M36 30v14a24 10 0 0 0 48 0V30M48 30h24M60 22v16",
+    bus: "M14 16h86l8 14v14H14zM20 22h14v8H20zM40 22h14v8H40zM60 22h14v8H60zM80 22h14v8H80zM30 44a5 5 0 1 0 10 0M86 44a5 5 0 1 0 10 0",
+    white: "M30 8h60v44H30zM78 44h8",
+    sub: "M14 34c0-10 20-14 46-14s46 4 46 14-20 12-46 12S14 44 14 34zM50 20v-8h16v8M40 30a4 4 0 1 0 8 0M56 30a4 4 0 1 0 8 0M72 30a4 4 0 1 0 8 0",
+    crossing: "M10 48h100M18 48l4-10M34 48l4-10M50 48l4-10M66 48l4-10M82 48l4-10M98 48l4-10M28 30v-10M28 16a3 3 0 1 0 .1 0M48 30v-10M48 16a3 3 0 1 0 .1 0M68 30v-10M68 16a3 3 0 1 0 .1 0M88 30v-10M88 16a3 3 0 1 0 .1 0",
+    roof: "M8 40L36 22h48l28 18M8 40h104M40 22v-8M40 10a3 3 0 1 0 .1 0M54 22v-8M54 10a3 3 0 1 0 .1 0M68 22v-8M68 10a3 3 0 1 0 .1 0M82 22v-8M82 10a3 3 0 1 0 .1 0",
+    summary: "M10 46h100M16 46V34M28 46V28M40 46V30M52 46V22M64 46V18M76 46V14M88 46V24M100 46V30",
+  };
+  function chalkArt(key) {
+    const d = CHALK[key] || CHALK.summary;
+    const svg = document.createElementNS(SVGNS, "svg");
+    svg.setAttribute("viewBox", "0 0 120 56");
+    svg.setAttribute("class", "lesson-chalk");
+    svg.setAttribute("aria-hidden", "true");
+    el("path", { d, fill: "none", stroke: "#f4f1e6", "stroke-width": 2.2, "stroke-linecap": "round", "stroke-linejoin": "round" }, svg);
+    return svg;
+  }
+
   // ---------------------------------------------------------------- 教室
   function defaultCenter(room) {
     // その教室が「本籍」の人を優先（ロックの教室の真ん中がポップの人にならないように）
@@ -456,6 +626,14 @@
       return showNews();
     }
     $("#news").hidden = true;
+    // 職員室と特別授業（指示書 014）
+    if (/^#\/staff\/?$/.test(hash)) return showStaff();
+    const lm = hash.match(/^#\/lesson\/([^/]+)\/?(\d*)$/);
+    if (lm) {
+      if (prev && !/#\/lesson\//.test(prev)) state.lessonBack = prev;
+      return showLesson(decodeURIComponent(lm[1]), lm[2] ? +lm[2] : 0);
+    }
+    $("#lesson").hidden = true;
     const m = hash.match(/^#\/room\/([^/]+)\/?(.*)$/);
     if (!m || !state.data.rooms.some((r) => r.id === m[1])) return showHallway();
     const room = m[1];
@@ -1819,6 +1997,13 @@
     }
     $("#school-list").onclick = () => { state.listMode = true; showList(); };
     $("#school-news").onclick = () => { location.hash = "#/news"; };
+    if (window.School && window.School.setHandlers) window.School.setHandlers({
+      // 職員室の戸（id）と「← 廊下」（null）
+      special: (id) => { if (id) location.hash = H(`/${id}/`); else { state.lastRoom = "staff"; location.hash = H("/"); } },
+      classroom: (room) => { state.lastRoom = room; state.enterRoom = room; location.hash = H("/"); },
+      board: (room, id) => go(room, id),
+      lesson: (id) => { location.hash = `#/lesson/${encodeURIComponent(id)}`; },
+    });
     $("#panel-close").onclick = () => { $("#panel").hidden = true; $("#panel").classList.remove("full"); };
     const more = $("#panel-more");
     if (more) more.onclick = () => {
