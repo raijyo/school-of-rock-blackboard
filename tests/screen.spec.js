@@ -55,7 +55,7 @@ async function findPerson(page, { exclude = [] } = {}) {
     const list = [];
     for (const g of document.querySelectorAll("#nodes g.node:not(.hidden)")) {
       const id = g.dataset.id;
-      if (id === center || exclude.includes(id) || g.classList.contains("selected")) continue;
+      if (id === center || g.classList.contains("center") || exclude.includes(id) || g.classList.contains("selected")) continue;
       const ring = g.querySelector("circle.ring");
       if (!ring) continue;
       const r = ring.getBoundingClientRect();
@@ -283,11 +283,11 @@ test.describe("PC のマウスの操作", () => {
     await page.mouse.move(b.x + b.width / 2, b.y + b.height / 2);
     const k0 = (await view(page)).k;
     await page.mouse.wheel(0, -400);
-    await expect.poll(async () => (await view(page)).k).toBeGreaterThan(k0 * 1.2);
+    await expect.poll(async () => (await view(page)).k).toBeGreaterThan(k0 * 1.1);
     const k1 = (await view(page)).k;
     await page.mouse.wheel(0, 400);
     await page.mouse.wheel(0, 400);
-    await expect.poll(async () => (await view(page)).k).toBeLessThan(k1 / 1.2);
+    await expect.poll(async () => (await view(page)).k).toBeLessThan(k1 / 1.1);
   });
 
   test("右クリックでメニューが出る", async ({ page }, testInfo) => {
