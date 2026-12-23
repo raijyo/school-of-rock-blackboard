@@ -1885,7 +1885,7 @@
     return { center: n, items, e: 0, total: NAME_S + items.length * (LINE_S + NAME_S), doneT: 0 };
   }
   // 黒板の中の場所（ドット）。右端は日直の分をあける。真ん中の人を上に、その下の左の列に影響を受けた人、右の列に影響を与えた人
-  const boardFont = () => Math.round(Math.max(10, Math.min(14, scale * 3)));
+  const boardFont = () => Math.round(Math.max(10, Math.min(16, scale * 3.6)));
   function boardGeom() {
     const L = room.ox + 33, Rr = room.ox + ROOM_W - 33 - (room.dutyW || 0), W = Rr - L;
     return { L, Rr, W, cx: L + W / 2, f: boardFont() };
@@ -2007,8 +2007,10 @@
   const pick = (a) => a[Math.floor(Math.random() * a.length)];
   const seen = (t) => room.said.get(t) || 0;
   const fresh = (...ts) => ts.every((t) => seen(t) < 2);
-  // 席が隣（左右か前後）の人
+  // 席が隣の人。前後の人を先に選ぶ（ふきだしが横に並んで重ならないように）
   function neighbor(s) {
+    const fb = room.students.filter((q) => q.c === s.c && Math.abs(q.r - s.r) === 1);
+    if (fb.length) return pick(fb);
     const near = room.students.filter((q) => q !== s && Math.abs(q.r - s.r) + Math.abs(q.c - s.c) === 1);
     return near.length ? pick(near) : null;
   }
@@ -2129,7 +2131,18 @@
     sl.who = who;
     const half = 110;
     sl.el.style.left = `${Math.max(half, Math.min(root.clientWidth - half, p.x * scale))}px`;
-    sl.el.style.top = `${(p.y + room.oy) * scale}px`;
+    let top = (p.y + room.oy) * scale;
+    sl.el.style.top = `${top}px`;
+    // もう1つのふきだしと重なるときは、その上に積む
+    const other = room.slots.find((q) => q !== sl && !q.el.hidden);
+    if (other) {
+      const a = sl.el.getBoundingClientRect(), b = other.el.getBoundingClientRect();
+      const ox = Math.min(a.right, b.right) - Math.max(a.left, b.left), oy = Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top);
+      if (ox > 0 && oy > 0) {
+        top -= isT ? 0 : a.bottom - b.top + 4;
+        sl.el.style.top = `${Math.max(a.height + 2, top)}px`;
+      }
+    }
     room.said.set(text, seen(text) + 1);
     room.log.push({ t: +room.clock.toFixed(2), who: isT ? "teacher" : who.n.id, text, reply });
     return true;
