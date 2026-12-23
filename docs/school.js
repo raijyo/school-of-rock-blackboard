@@ -537,6 +537,7 @@
   let H2 = VH * U; // 画面の高さ（半ドット）
   let stat = null; // { cv, key } 動かない絵
   let fb = null, fctx = null; // 画面1枚分の下書き（半ドット）
+  let mid = null, mctx = null; // 触れるものと人の板（夕方と夜に暗くするため）
   const reduceMotion = () => !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
 
   // 決まった並びの乱数（毎回同じ木目・傷・ステッカーになるように）
@@ -564,7 +565,7 @@
     morning: { bands: ["#f3b7a0", "#f8d2b4", "#fbe6c8", "#d7ecf4"], sun: "#ffe7a0", hill: "#8fa7a0", far: "#b6c3c8", pool: "rgba(255,214,150,.20)", dark: 0, lamp: 0.12 },
     day: { bands: ["#5aa9e6", "#73bbec", "#8fd0f0", "#bfe6f8"], sun: "#fff7d0", hill: "#6f9a6a", far: "#9bb8c8", pool: "rgba(255,255,236,.16)", dark: 0, lamp: 0.08 },
     evening: { bands: ["#4a3f7a", "#a05a78", "#e6845c", "#f6b56a"], sun: "#ffd27a", hill: "#4a3a4e", far: "#7a5a6a", pool: "rgba(255,160,90,.22)", dark: 0.12, lamp: 0.35 },
-    night: { bands: ["#0b1230", "#121c44", "#1b2a58", "#26386a"], sun: "#f2eed0", hill: "#0e1424", far: "#1a2238", pool: "rgba(150,180,255,.10)", dark: 0.38, lamp: 0.85 },
+    night: { bands: ["#0b1230", "#121c44", "#1b2a58", "#26386a"], sun: "#f2eed0", hill: "#0e1424", far: "#1a2238", pool: "rgba(150,180,255,.10)", dark: 0.45, lamp: 0.9 },
   };
 
   // 特別教室（職員室・音楽室など）のドアは、ここに { id, at: "start" | "middle" | "end" } を足すと、
@@ -1416,19 +1417,31 @@
     g.drawImage(stat.cv, cam, 0, fw, fh, 0, 0, fw, fh);
     drawSkyLive(g, cam, t, still);
     drawDoorsLive(g, cam, t, still);
-    drawSpots(g, cam, t, still);
+    // 触れるものと人は別の板に描き、夕方と夜はそれだけを暗くしてから重ねる（壁と床はもう暗くしてある）
+    if (!mid || mid.width !== fw || mid.height !== fh) { mid = document.createElement("canvas"); mid.width = fw; mid.height = fh; mctx = mid.getContext("2d"); }
+    const dark = SKY[part].dark;
+    const m = dark ? mctx : g;
+    if (dark) mctx.clearRect(0, 0, fw, fh);
+    drawSpots(m, cam, t, still);
     // 人（奥にいる人から）
     const me = corridor.me;
     const people = corridor.npcs.map((n) => ({ y: n.y, draw: () => {
-      drawHD(g, n.x * U - cam, n.y * U, { dir: n.dir, frame: n.step, moving: n.walk && !n.look && !(n.pause > 0), hair: n.hair, skin: n.skin, carry: n.carry });
+      drawHD(m, n.x * U - cam, n.y * U, { dir: n.dir, frame: n.step, moving: n.walk && !n.look && !(n.pause > 0), hair: n.hair, skin: n.skin, carry: n.carry });
       if (n.chat && !n.look && !still && Math.floor(t / 1400 + n.chat) % 3 === 0) {
         const bx = n.x * U - cam + (n.chat === 1 ? 4 : -16), by = n.y * U - 66;
-        R(g, bx, by, 12, 7, "#f8f6ee"); for (let k = 0; k < 3; k++) R(g, bx + 2 + k * 3, by + 3, 2, 1, "#555");
+        R(m, bx, by, 12, 7, "#f8f6ee"); for (let k = 0; k < 3; k++) R(m, bx + 2 + k * 3, by + 3, 2, 1, "#555");
       }
-      if (n.look && !still) R(g, n.x * U - cam - 1, n.y * U - 62, 2, 4, "#f3d86b"); // 気づいた印
+      if (n.look && !still) R(m, n.x * U - cam - 1, n.y * U - 62, 2, 4, "#f3d86b"); // 気づいた印
     } }));
-    people.push({ y: me.y, draw: () => drawHD(g, me.x * U - cam, me.y * U, { dir: me.dir, frame: me.step, moving: Math.abs(me.tx - me.x) > 0.8 || Math.abs(me.ty - me.y) > 0.8, guitar: true, alpha: me.a }) });
+    people.push({ y: me.y, draw: () => drawHD(m, me.x * U - cam, me.y * U, { dir: me.dir, frame: me.step, moving: Math.abs(me.tx - me.x) > 0.8 || Math.abs(me.ty - me.y) > 0.8, guitar: true, alpha: me.a }) });
     people.sort((a, b) => a.y - b.y).forEach((p) => p.draw());
+    if (dark) {
+      mctx.globalCompositeOperation = "source-atop";
+      mctx.fillStyle = `rgba(12,16,40,${dark * 0.8})`;
+      mctx.fillRect(0, 0, fw, fh);
+      mctx.globalCompositeOperation = "source-over";
+      g.drawImage(mid, 0, 0);
+    }
     // 行き先の印
     if (!corridor.entering && (Math.abs(me.tx - me.x) > 2 || Math.abs(me.ty - me.y) > 2)) {
       const mx = Math.round(me.tx * U - cam), my = Math.round(me.ty * U);

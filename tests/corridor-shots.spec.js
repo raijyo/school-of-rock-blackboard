@@ -26,7 +26,19 @@ for (const c of cases) {
     }
     await expect(page.locator("#school")).toBeVisible({ timeout: 30_000 });
     await expect.poll(() => page.locator("#school-overlay .plate-label").count(), { timeout: 30_000 }).toBeGreaterThan(5);
-    await page.waitForTimeout(1500);
+    await page.waitForTimeout(1200);
+    // スマホは最初の画面に窓が入らないので、前も後も同じだけ横になぞって、ブルースの教室と窓のあたりを撮る
+    if (testInfo.project.name === "スマホ") {
+      const cdp = await page.context().newCDPSession(page);
+      const pt = (x) => [{ x, y: 500, id: 0, radiusX: 2, radiusY: 2, force: 1 }];
+      for (let n = 0; n < 2; n++) {
+        await cdp.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: pt(340) });
+        for (let x = 320; x >= 60; x -= 20) { await cdp.send("Input.dispatchTouchEvent", { type: "touchMove", touchPoints: pt(x) }); await page.waitForTimeout(16); }
+        await cdp.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+        await page.waitForTimeout(150);
+      }
+    }
+    await page.waitForTimeout(600);
     const name = `${testInfo.project.name}_${c.school}_${c.time}_${c.when}`;
     const dir = path.join(__dirname, "screens", "廊下の前後");
     fs.mkdirSync(dir, { recursive: true });
