@@ -2769,6 +2769,7 @@
           x: s.hit[0], w: s.hit[2], screen: toScreen(s.hit[0] + s.hit[2] / 2, s.hit[1] + s.hit[3] / 2) })),
         npcs: corridor.npcs.map((n) => ({ x: n.x, y: n.y, dir: n.dir, look: !!n.look, walk: !!n.walk, chat: !!n.chat, carry: n.carry || null })),
         doors: data.rooms.map((rm, i) => ({ id: rm.id, x: doorX(i), ajar: corridor.ajar[i] || 0, open: rm.count >= 12 })),
+        specials: SPECIAL_DOORS.map((sp) => ({ id: sp.id, x: specialX(sp) })), // 職員室など（入れるドア）
         windows: data.rooms.slice(0, -1).map((_, i) => (doorX(i) + doorX(i + 1)) / 2).filter((_, i) => i !== 0),
         floorFar: FLOOR_FAR, wallBase: WALL_BASE,
       };

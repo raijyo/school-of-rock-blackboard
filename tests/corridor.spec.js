@@ -101,6 +101,7 @@ test("廊下: どこに立っても、画面の中に動くものか触れるも
   const d = await dbg(page);
   const things = [
     ...d.doors.filter((x) => x.open).map((x) => [x.x - 15, x.x + 15]),
+    ...(d.specials || []).map((x) => [x.x - 15, x.x + 15]), // 職員室のドア（014）
     ...d.windows.map((x) => [x - 14, x + 14]),
     ...d.spots.map((s) => [s.x, s.x + s.w]),
     ...d.npcs.map((n) => [n.x - 5, n.x + 5]),
