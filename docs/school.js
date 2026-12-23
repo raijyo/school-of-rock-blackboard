@@ -2007,12 +2007,14 @@
   const pick = (a) => a[Math.floor(Math.random() * a.length)];
   const seen = (t) => room.said.get(t) || 0;
   const fresh = (...ts) => ts.every((t) => seen(t) < 2);
-  // 席が隣の人。前後の人を先に選ぶ（ふきだしが横に並んで重ならないように）
-  function neighbor(s) {
-    const fb = room.students.filter((q) => q.c === s.c && Math.abs(q.r - s.r) === 1);
-    if (fb.length) return pick(fb);
-    const near = room.students.filter((q) => q !== s && Math.abs(q.r - s.r) + Math.abs(q.c - s.c) === 1);
-    return near.length ? pick(near) : null;
+  // かけ合いの2人。答える人（B）を、たずねる人（A）のすぐ後ろの席から選ぶ。
+  // 答えは短いので、後ろの人のふきだしは前の人のふきだしの下に収まって重ならない
+  function pairOf(pool) {
+    const back = pool.filter((b) => pool.some((a) => a.c === b.c && a.r === b.r - 1));
+    if (back.length) { const B = pick(back); return [pool.find((a) => a.c === B.c && a.r === B.r - 1), B]; }
+    const A = pick(pool);
+    const near = pool.filter((q) => q !== A && Math.abs(q.r - A.r) + Math.abs(q.c - A.c) === 1);
+    return near.length ? [A, pick(near)] : [A, null];
   }
   // 2人のかけ合い。B が自分のことを答える（事実だけ）。C は教室のほかの人か先生
   function pairLines(A, B) {
@@ -2097,10 +2099,9 @@
     if (!pool.length) { room.talkT = 0.5; return; }
     room.talkN++;
     for (let tries = 0; tries < 8; tries++) {
-      const A = pick(pool);
       if (kind === "pair") {
-        const B = neighbor(A);
-        if (!B || (busyT && B.r === 0)) continue;
+        const [A, B] = pairOf(pool);
+        if (!B) continue;
         const cand = pairLines(A, B).filter(([x, y]) => fresh(x, y));
         if (!cand.length) continue;
         const [x, y] = cand.find(([u, v]) => !seen(u) && !seen(v)) || pick(cand);
@@ -2109,6 +2110,7 @@
         room.talkT = 3.6 + Math.random() * 1.2;
         return;
       }
+      const A = pick(pool);
       const cand = studentLine(A).filter((t) => fresh(t));
       if (!cand.length) continue;
       say(A, cand.find((t) => !seen(t)) || pick(cand), 2.6);
