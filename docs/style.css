@@ -232,9 +232,26 @@ button.door:disabled { cursor: default; filter: grayscale(.7) brightness(.7); }
 .plate-label b { font-weight: normal; white-space: nowrap; }
 .plate-label small { font-size: .62em; color: #6b4a2b; }
 .plate-label.closed { color: #8a7a6a; cursor: default; }
-.school-hint { position: absolute; left: 50%; bottom: 10px; transform: translateX(-50%); background: rgba(0,0,0,.55); color: #f4f1e6;
-  padding: 5px 12px; border-radius: 14px; font-size: 13px; white-space: nowrap; pointer-events: none !important; max-width: 94vw;
-  overflow: hidden; text-overflow: ellipsis; }
+.school-hint { position: absolute; left: 50%; bottom: max(8px, env(safe-area-inset-bottom)); transform: translateX(-50%); background: rgba(0,0,0,.55); color: #f4f1e6;
+  padding: 4px 12px; border-radius: 14px; font-size: 13px; pointer-events: none !important; max-width: 94vw; width: max-content;
+  text-align: center; line-height: 1.35; } /* スマホでも途中で切れないよう、長いときは折り返す */
+/* 校内案内図: 廊下の下に全部の教室を並べる。PC は1列、スマホは5つずつ2段 */
+.school-map { position: absolute; left: 50%; transform: translateX(-50%); bottom: calc(max(8px, env(safe-area-inset-bottom)) + 30px);
+  display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 4px; width: min(98vw, 1180px);
+  background: rgba(43,34,25,.82); border: 2px solid #f4f1e6; border-radius: 10px; padding: 5px; }
+.map-room { font-family: var(--font); font-size: 13px; line-height: 1.15; color: #2b2219; background: #f4f1e6; border: 2px solid #4a321c;
+  border-radius: 6px; padding: 4px 2px; cursor: pointer; min-height: 36px; display: flex; flex-direction: column; align-items: center;
+  justify-content: center; text-align: center; overflow-wrap: anywhere; }
+.map-room:hover:not(:disabled) { background: #fff6d8; }
+.map-room.here { background: #ffd95a; border-color: #b0402a; box-shadow: 0 0 0 2px #ffd95a; }
+.map-room.here::before { content: "いまここ"; font-size: 10px; color: #b0402a; line-height: 1; margin-bottom: 1px; }
+.map-room.closed { color: #8a7a6a; background: #d8d0c0; cursor: default; }
+.map-room small { font-size: 10px; }
+.map-room .w { white-space: nowrap; }
+@media (max-width: 700px) {
+  .school-map { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 3px; padding: 4px; }
+  .map-room { font-size: 11px; min-height: 34px; }
+}
 .school-list { position: absolute; right: 10px; top: max(10px, env(safe-area-inset-top)); z-index: 2;
   background: rgba(43,34,25,.88); border-color: #f4f1e6; color: #f4f1e6; } /* 明るい壁の上でも読めるように */
 .school-list:hover { background: rgba(43,34,25,.96); }
@@ -248,6 +265,9 @@ button.door:disabled { cursor: default; filter: grayscale(.7) brightness(.7); }
   background: rgba(0,0,0,.45); color: #f4f1e6; border-radius: 18px; padding: 5px 12px; font-family: var(--font); font-size: 15px; cursor: pointer; }
 .school-skip { right: 10px; top: auto; bottom: 48px; background: rgba(20,40,28,.9); font-size: 16px; padding: 8px 16px; }
 .school-back { left: 10px; }
+/* 教室では「← 廊下」が左上に来るので、学校の札はその下へ（重なって戻るボタンが隠れないように） */
+#school[data-scene="classroom"] .school-sign { top: calc(max(10px, env(safe-area-inset-top)) + 42px); font-size: 13px; padding: 2px 8px; }
+#school[data-scene="classroom"] .school-back { z-index: 2; }
 .board-title { position: absolute; transform: translateX(-50%); color: #4a321c; font-family: var(--font); white-space: nowrap;
   pointer-events: none !important; line-height: 1.5; }
 .name-tag { position: absolute; transform: translate(-50%, -100%); background: rgba(20,40,28,.95); border: 2px solid #f4f1e6;
@@ -417,3 +437,35 @@ button.door:disabled { cursor: default; filter: grayscale(.7) brightness(.7); }
 .speech[hidden] { display: none; }
 @keyframes speech-in { from { transform: translate(-50%, -90%); opacity: 0; } }
 .teacher-name { background: rgba(74,50,28,.85); color: #f3d86b; }
+
+/* ---------- ハート（008） ---------- */
+.node .heart-mark { fill: #ff6f8f; stroke: rgba(23,48,31,.85); stroke-width: 3px; paint-order: stroke; pointer-events: none; }
+.hearts-open { color: #ff8fa6; font-size: 16px; }
+.hearts-open span:not(:empty) { margin-left: 3px; font-size: 13px; color: var(--chalk); }
+.nm-btn.heart.on, .btn.heart.on { color: #ff8fa6; border-color: #ff8fa6; }
+.hearts { position: absolute; right: 8px; top: 52px; z-index: 30; width: min(360px, calc(100vw - 16px)); max-height: calc(100% - 64px);
+  display: flex; flex-direction: column; background: rgba(23,48,31,.97); border: 2px solid var(--chalk); border-radius: 10px;
+  padding: 10px; box-shadow: 0 6px 24px rgba(0,0,0,.5); box-sizing: border-box; }
+.hearts[hidden] { display: none; }
+.hearts-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 6px; }
+.hearts-head b { font-weight: normal; font-size: 16px; color: #ff8fa6; }
+.hearts-close { background: none; border: 0; color: var(--chalk); font-size: 22px; line-height: 1; cursor: pointer; padding: 0 4px; }
+.hearts-list { overflow-y: auto; min-height: 40px; flex: 1 1 auto; display: flex; flex-direction: column; gap: 4px; }
+.hearts-none { margin: 4px 0; font-size: 13px; opacity: .85; line-height: 1.5; }
+.heart-row { display: flex; align-items: stretch; gap: 4px; }
+.heart-go { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; align-items: flex-start; text-align: left;
+  background: rgba(255,255,255,.06); border: 1px solid rgba(244,241,230,.35); border-radius: 6px; color: var(--chalk);
+  font-family: var(--font); padding: 5px 8px; cursor: pointer; }
+.heart-go b { font-weight: normal; font-size: 15px; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.heart-go small { font-size: 11px; opacity: .75; }
+.heart-go.missing { cursor: default; opacity: .6; }
+.heart-del { flex: none; width: 34px; background: none; border: 1px solid rgba(244,241,230,.35); border-radius: 6px; color: var(--chalk);
+  font-size: 18px; cursor: pointer; }
+.hearts-msg { margin: 6px 0 4px; font-size: 12px; min-height: 1em; color: #f3d86b; }
+.hearts-msg:empty { display: none; }
+.hearts-io-row { display: flex; gap: 6px; margin-top: 6px; }
+.hearts-io-row .btn { flex: 1 1 0; }
+.hearts-io { margin-top: 6px; width: 100%; box-sizing: border-box; font-size: 12px; background: rgba(0,0,0,.25); color: var(--chalk);
+  border: 1px solid rgba(244,241,230,.35); border-radius: 6px; padding: 6px; resize: vertical; }
+.hearts-note { margin: 6px 0 0; font-size: 11px; opacity: .7; }
+.peek-head .pk-heart { padding: 6px 10px; font-size: 16px; line-height: 1; }
