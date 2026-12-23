@@ -613,10 +613,10 @@
         R(g, x0 + 4, y0 + 40, DW - 8, 3, "#3e2a18"); R(g, x0 + 4, y0 + 80, DW - 8, 3, "#3e2a18");
       },
       props(g, x0, y0) {
-        // 天井からつるした青い裸電球（光は動く絵で描く）
-        const bx = x0 + DW / 2;
-        R(g, bx, 20, 1, y0 - 40, "#222");
-        R(g, bx - 2, y0 - 20, 5, 3, "#444");
+        // 天井からつるした青い裸電球（ドアの左。光は動く絵で描く）
+        const bx = x0 - 17;
+        R(g, bx, 20, 1, 78, "#222");
+        R(g, bx - 2, 98, 5, 3, "#444");
         // 木の箱といす
         const base = y0 + DH;
         R(g, x0 - 26, base - 16, 18, 16, "#8a6a3a"); R(g, x0 - 26, base - 16, 18, 2, "#a8844c");
@@ -885,6 +885,12 @@
       R(g, x - fl * 12 - 3, by - 22, 6, 5, "#2a1d14");
       R(g, x - fl * 8 - 6, by + 10, 13, 12, out); R(g, x - fl * 8 - 5, by + 11, 11, 10, C.guitar); R(g, x - fl * 8 - 5, by + 11, 2, 6, C.guitarLight);
     }
+    if (guitar && dir === "down") {
+      // 前から見ると、背中のギターのネックが右肩の上へ、ボディが左の腰の後ろからのぞく
+      for (let k = 0; k < 22; k++) R(g, x + 4 + k * 0.45, by + 10 - k * 1.2, 3, 2, k % 7 ? "#6b4a2b" : "#c9b48a");
+      R(g, x + 11, top - 14, 6, 7, out); R(g, x + 12, top - 13, 4, 5, "#2a1d14");
+      R(g, x - 19, by + 8, 12, 16, out); R(g, x - 18, by + 9, 10, 14, C.guitar); R(g, x - 18, by + 9, 3, 6, C.guitarLight); R(g, x - 15, by + 18, 5, 2, C.guitarDark);
+    }
     // 胴（詰め襟）
     R(g, x - 10, by, 20, 20, out);
     R(g, x - 9, by + 1, 18, 18, cloth);
@@ -918,8 +924,6 @@
     // 前向きは、ストラップを胸にかけ、肩の上にヘッド、腰の横にボディ
     if (guitar && dir === "down") {
       for (let k = 0; k < 18; k++) R(g, x - 8 + k * 0.9, by + 1 + k, 2, 1, "#3a2614");
-      R(g, x + 8, top - 4, 2, 20, "#6b4a2b"); R(g, x + 7, top - 8, 5, 5, "#2a1d14");
-      R(g, x - 17, by + 10, 8, 12, out); R(g, x - 16, by + 11, 6, 10, C.guitar); R(g, x - 16, by + 11, 2, 5, C.guitarLight);
     }
     // 持ち物
     if (carry === "case") { R(g, x + 10, by + 10, 7, 22, out); R(g, x + 11, by + 11, 5, 20, "#3a2a1a"); R(g, x + 12, by + 12, 1, 18, "#5a4430"); }
@@ -992,14 +996,16 @@
     R(g, 0, WB, W, 3, P.wainD);
     // 夜と夕方は、全体を少し暗くする（あとで電灯の下だけ明るくする）
     if (sky.dark) { g.fillStyle = `rgba(12,16,40,${sky.dark})`; g.fillRect(0, TOP, W, H2 - TOP); }
-    // 電灯の明かり（壁と床）
+    // 電灯の明かり（壁は上から下へ薄く広がり、床にはだ円の明かりとつや）
     for (const x of lamps) {
-      for (let k = 0; k < 4; k++) {
-        g.fillStyle = `rgba(255,244,210,${(sky.lamp * (4 - k)) / 10})`;
-        g.fillRect(x - k * 10, TOP, 48 + k * 20, 14 + k * 8);
-        g.fillRect(x - 10 - k * 14, WB + 6 + k * 6, 68 + k * 28, 10 - k);
+      const cx = x + 24;
+      for (let y = TOP; y < TOP + 40; y += 2) {
+        const f = (y - TOP) / 40, w = 40 + f * 60;
+        g.fillStyle = `rgba(255,244,210,${sky.lamp * 0.22 * (1 - f)})`; g.fillRect(Math.round(cx - w / 2), y, Math.round(w), 2);
       }
-      g.fillStyle = `rgba(255,255,255,${0.1 + sky.lamp * 0.12})`; g.fillRect(x + 6, WB + 8, 36, 2); // 床のつや
+      ellipse(g, cx, WB + 26, 70, 14, `rgba(255,244,210,${0.05 + sky.lamp * 0.12})`);
+      ellipse(g, cx, WB + 26, 40, 8, `rgba(255,248,225,${0.04 + sky.lamp * 0.1})`);
+      g.fillStyle = `rgba(255,255,255,${0.08 + sky.lamp * 0.1})`; g.fillRect(cx - 14, WB + 25, 28, 1); // 床のつや
     }
     // 窓（ドアの間）
     const nGap = slotCount() - 1;
@@ -1081,6 +1087,12 @@
     // 廊下の端の壁（奥へ続く暗がり）
     R(g, 0, TOP, 4, WB - TOP, "#00000022"); R(g, W - 4, TOP, 4, WB - TOP, "#00000022");
     stat = { cv, key };
+  }
+
+  // だ円（半ドットの横線を重ねる）
+  function ellipse(g, cx, cy, rx, ry, c) {
+    g.fillStyle = c;
+    for (let y = -ry; y <= ry; y += 1) { const w = Math.round(rx * Math.sqrt(1 - (y / ry) ** 2)); g.fillRect(Math.round(cx - w), Math.round(cy + y), w * 2, 1); }
   }
 
   // 戸の窓（半ドットの矩形の一覧）
@@ -1315,8 +1327,9 @@
       if (rm.id === "blues") {
         // 青い裸電球（少しゆらぐ）
         const fl = still ? 1 : 0.85 + 0.15 * Math.sin(ts * 7) * Math.sin(ts * 3.1);
-        g.globalAlpha = 0.25 * fl; R(g, dxw - 16, y0 - 34, 32, 26, "#4a7cff"); g.globalAlpha = 0.45 * fl; R(g, dxw - 7, y0 - 26, 14, 12, "#6a9cff"); g.globalAlpha = 1;
-        R(g, dxw - 3, y0 - 17, 7, 7, "#9ec0ff"); R(g, dxw - 1, y0 - 16, 2, 2, "#ffffff");
+        const bx = x0 - 17, by = 104;
+        g.globalAlpha = 0.22 * fl; ellipse(g, bx, by, 16, 14, "#4a7cff"); g.globalAlpha = 0.4 * fl; ellipse(g, bx, by, 8, 7, "#6a9cff"); g.globalAlpha = 1;
+        R(g, bx - 3, by - 3, 7, 7, "#9ec0ff"); R(g, bx - 1, by - 2, 2, 2, "#ffffff");
       }
     });
   }
