@@ -29,6 +29,12 @@
     faces: null,
   };
 
+  // 端末への保存（localStorage）。使えない端末やプライベートモードでも黒板が止まらないよう、失敗は黙って無視する
+  const store = {
+    get(k) { try { return window.localStorage.getItem(k); } catch (_) { return null; } },
+    set(k, v) { try { window.localStorage.setItem(k, v); return true; } catch (_) { return false; } },
+    del(k) { try { window.localStorage.removeItem(k); } catch (_) { /* ignore */ } },
+  };
   const $ = (s) => document.querySelector(s);
   const el = (tag, attrs = {}, parent) => {
     const e = document.createElementNS(SVGNS, tag);
@@ -154,7 +160,147 @@
       state.importance.set(n.id, v);
     }
   }
-  const importance = (id) => (state.importance && state.importance.get(id)) || 0;
+  // ハートを付けた人は、引いて見たときも残りやすいように重要度を上げる
+  const importance = (id) => ((state.importance && state.importance.get(id)) || 0) * (isHearted(id) ? 4 : 1);
+
+  // ---------------------------------------------------------------- ハート
+  // 気に入った人に付ける印。端末の中だけ（localStorage）に、人の ID と名前を一緒に残す。
+  // データの更新で ID が変わったら、名前で探し直す。世界の学校と日本の学校で同じものを使う
+  const HEART_KEY = "hearts";
+  state.hearts = []; // [{ id, name, ja }]（付けた順）
+  state.heartIds = new Set(); // 今のデータで見つかった人の ID
+  function isHearted(id) { return state.heartIds.has(id); }
+  // 保存してある1件を、今のデータの人に結び付ける（ID → 英語名 → 日本語名の順に探す）
+  function resolveHeart(hrt) {
+    const all = (state.full && state.full.nodes) || [];
+    if (!state.fullById) state.fullById = new Map(all.map((n) => [n.id, n]));
+    if (state.fullById.has(hrt.id)) return state.fullById.get(hrt.id);
+    const norm = (x) => (x || "").trim().toLowerCase();
+    return all.find((n) => hrt.name && norm(n.name) === norm(hrt.name))
+      || all.find((n) => hrt.ja && norm(n.ja) === norm(hrt.ja)) || null;
+  }
+  // 書き出し・読み込み・保存に使う形。壊れたものは null
+  function parseHearts(text) {
+    try {
+      const v = JSON.parse(text);
+      const list = Array.isArray(v) ? v : v && Array.isArray(v.hearts) ? v.hearts : null;
+      if (!list) return null;
+      return list.filter((x) => x && typeof x.id === "string" && x.id)
+        .map((x) => ({ id: x.id, name: typeof x.name === "string" ? x.name : "", ja: typeof x.ja === "string" ? x.ja : "" }));
+    } catch (_) { return null; }
+  }
+  const heartsText = () => JSON.stringify({ v: 1, hearts: state.hearts });
+  function loadHearts() {
+    const list = parseHearts(store.get(HEART_KEY) || "[]") || [];
+    state.hearts = [];
+    for (const x of list) addHeartEntry(x);
+    refreshHeartIds();
+  }
+  function addHeartEntry(x) {
+    const n = resolveHeart(x);
+    // ID が変わっていたら、今の ID と名前に直して残す
+    const entry = n ? { id: n.id, name: n.name || x.name, ja: n.ja || x.ja || "" } : x;
+    if (!state.hearts.some((y) => y.id === entry.id)) state.hearts.push(entry);
+  }
+  function refreshHeartIds() {
+    state.heartIds = new Set(state.hearts.map((x) => (resolveHeart(x) || {}).id).filter(Boolean));
+  }
+  function saveHearts() { store.set(HEART_KEY, heartsText()); }
+  function toggleHeart(id) {
+    if (isHearted(id)) state.hearts = state.hearts.filter((x) => (resolveHeart(x) || {}).id !== id);
+    else {
+      const n = (state.fullById && state.fullById.get(id)) || state.byId.get(id);
+      if (!n) return;
+      state.hearts.push({ id: n.id, name: n.name || "", ja: n.ja || "" });
+    }
+    saveHearts();
+    refreshHeartIds();
+    heartsChanged();
+  }
+  // ハートが変わったら、写真の印・メニューと解説のボタン・一覧・人数をすぐそろえる
+  function heartsChanged() {
+    const nodes = $("#nodes");
+    if (nodes) for (const g of nodes.children) if (g._t) updateNode(g, g._t);
+    for (const b of document.querySelectorAll(".heart-toggle")) setHeartButton(b, b.dataset.id);
+    const c = $("#hearts-count");
+    if (c) c.textContent = state.heartIds.size ? String(state.heartIds.size) : "";
+    if (!$("#hearts").hidden) fillHearts();
+    state.packKey = null; // 引いて見たときに残る人を選び直す
+    if (!$("#classroom").hidden) updateDetail();
+  }
+  function setHeartButton(b, id) {
+    const on = isHearted(id);
+    b.classList.toggle("on", on);
+    b.setAttribute("aria-pressed", on ? "true" : "false");
+    const compact = b.classList.contains("compact");
+    b.textContent = compact ? (on ? "♥" : "♡") : on ? "♥ ハートを外す" : "♡ ハートを付ける";
+    if (compact) b.setAttribute("aria-label", on ? "ハートを外す" : "ハートを付ける");
+  }
+  function heartButton(id, cls) {
+    const b = h("button", { class: `${cls} heart-toggle`, onclick: (ev) => { ev.stopPropagation(); toggleHeart(id); } });
+    b.dataset.id = id;
+    setHeartButton(b, id);
+    return b;
+  }
+  // 一覧から人へ移る（日本の学校にいない人は世界の学校で開く）
+  function goHeart(n) {
+    $("#hearts").hidden = true;
+    if (state.byId.has(n.id)) return go(inRoom(n) ? state.room : n.rooms[0], n.id);
+    state.pendingSelect = true;
+    location.hash = `#/room/${n.rooms[0]}/${encodeURIComponent(n.id)}`;
+  }
+  function fillHearts(message) {
+    const box = $("#hearts-list");
+    box.replaceChildren();
+    if (!state.hearts.length) box.append(h("p", { class: "hearts-none" }, "まだありません。人を長押し（PC は右クリック）するか、解説の画面で「♡ ハートを付ける」を押すと、ここに並びます。"));
+    for (const x of state.hearts) {
+      const n = resolveHeart(x);
+      const row = h("div", { class: "heart-row" });
+      if (n) {
+        const where = state.byId.has(n.id) ? roomName(n.rooms[0]) : `世界の学校・${roomName(n.rooms[0])}`;
+        row.append(h("button", { class: "heart-go", onclick: () => goHeart(n) }, h("b", {}, dispName(n)), h("small", {}, where)));
+      } else {
+        row.append(h("span", { class: "heart-go missing" }, h("b", {}, x.ja || x.name || x.id), h("small", {}, "今のデータに見つかりません")));
+      }
+      row.append(h("button", { class: "heart-del", title: "ハートを外す", "aria-label": `${x.ja || x.name}のハートを外す`,
+        onclick: () => { state.hearts = state.hearts.filter((y) => y !== x); saveHearts(); refreshHeartIds(); heartsChanged(); } }, "×"));
+      box.append(row);
+    }
+    $("#hearts-title").textContent = `♥ ハートを付けた人（${state.hearts.length}）`;
+    const msg = $("#hearts-msg");
+    msg.textContent = message || "";
+  }
+  function setupHearts() {
+    loadHearts();
+    const open = $("#hearts-open");
+    const panel = $("#hearts");
+    open.onclick = () => {
+      panel.hidden = !panel.hidden;
+      if (!panel.hidden) { $("#hearts-io").value = ""; fillHearts(); }
+    };
+    $("#hearts-close").onclick = () => (panel.hidden = true);
+    $("#hearts-export").onclick = async () => {
+      const io = $("#hearts-io");
+      io.value = heartsText();
+      io.select();
+      let ok = false;
+      try { if (navigator.clipboard) { await navigator.clipboard.writeText(io.value); ok = true; } } catch (_) { /* 貼り付け用に表示だけ */ }
+      fillHearts(ok ? "コピーしました。もう一方の端末で「読み込む」に貼り付けてください" : "下の文字をコピーして、もう一方の端末で「読み込む」に貼り付けてください");
+    };
+    $("#hearts-import").onclick = () => {
+      const io = $("#hearts-io");
+      const list = parseHearts(io.value);
+      if (!list) return fillHearts("読み込めませんでした。書き出した文字をそのまま貼り付けてください（今のハートはそのままです）");
+      const before = state.hearts.length;
+      for (const x of list) addHeartEntry(x);
+      saveHearts();
+      refreshHeartIds();
+      heartsChanged();
+      io.value = "";
+      fillHearts(`${state.hearts.length - before}人を足しました`);
+    };
+    heartsChanged();
+  }
 
   // ---------------------------------------------------------------- 廊下
   // 廊下はドット絵の学校。一覧で選ぶこともできる
@@ -327,7 +473,7 @@
   // スマホ（縦長）は上が古く下が新しい。PC（横長）は左が古く右が新しい
   // 縦横は画面の形で決める。「横向き」を選んでいれば、スマホでも左が古く右が新しい横の年表にする
   const isVertical = () => {
-    if (localStorage.getItem("orient") === "h") return false;
+    if (store.get("orient") === "h") return false;
     const r = svg().getBoundingClientRect();
     return r.height > r.width * 1.05;
   };
@@ -687,7 +833,7 @@
   function updateNode(g, t) {
     const n = state.byId.get(t.id);
     const door = !inRoom(n);
-    const key = `${t.depth === 0}|${state.vertical}|${door}`;
+    const key = `${t.depth === 0}|${state.vertical}|${door}|${isHearted(t.id)}`;
     g.classList.toggle("center", t.depth === 0);
     g.classList.toggle("door", door);
     g.classList.toggle("selected", state.selected === t.id);
@@ -705,6 +851,11 @@
     if (n.aa) {
       const star = el("text", { class: "aa-mark", x: r * 0.62, y: -r * 0.55, "font-size": big ? 22 : 18, "text-anchor": "middle" }, g);
       star.textContent = "★";
+    }
+    // ハートを付けた人の印
+    if (isHearted(t.id)) {
+      const heart = el("text", { class: "heart-mark", x: -r * 0.66, y: -r * 0.52, "font-size": big ? 20 : 16, "text-anchor": "middle" }, g);
+      heart.textContent = "♥";
     }
     const album = (n.albums || []).find((a) => a.t);
     const sub = door ? `🚪${roomName(n.rooms[0])}の教室へ`
@@ -1062,20 +1213,20 @@
     // 時間の幅のスライダーはなくした（ピンチ・ホイールと 全体/50年/10年 のボタンで足りるため）
     const om = $("#orient-h");
     if (om) {
-      om.checked = localStorage.getItem("orient") === "h";
+      om.checked = store.get("orient") === "h";
       om.addEventListener("change", () => {
-        if (om.checked) localStorage.setItem("orient", "h"); else localStorage.removeItem("orient");
+        if (om.checked) store.set("orient", "h"); else store.del("orient");
         state.packKey = null;
         render(true);
       });
     }
     const rf = $("#region-filter");
     if (rf) {
-      state.regionFilter = localStorage.getItem("regionFilter") || "";
+      state.regionFilter = store.get("regionFilter") || "";
       rf.value = state.regionFilter;
       rf.addEventListener("change", () => {
         state.regionFilter = rf.value;
-        if (rf.value) localStorage.setItem("regionFilter", rf.value); else localStorage.removeItem("regionFilter");
+        if (rf.value) store.set("regionFilter", rf.value); else store.del("regionFilter");
         applyView();
       });
     }
@@ -1180,6 +1331,7 @@
     const items = [
       h("a", { class: "nm-btn play", href: ytMusic(n), target: "_blank", rel: "noopener" }, "▶ 聴く"),
       h("button", { class: "nm-btn", onclick: () => { hideSides(); select(id); hideMenu(); } }, "📖 解説"),
+      heartButton(id, "nm-btn heart"),
     ];
     if (!inRoom(n)) items.push(h("button", { class: "nm-btn door", onclick: () => go(n.rooms[0], id) }, `🚪 ${roomName(n.rooms[0])}へ`));
     box.replaceChildren(h("div", { class: "nm-name" }, dispName(n)), h("div", { class: "nm-row" }, items));
@@ -1422,6 +1574,7 @@
     // スマホの小さい表示用: 写真・名前・聴くボタンを1行に
     const peekHead = h("div", { class: "peek-head" }, miniFace(n, 52),
       h("div", { class: "pk-name" }, dispName(n), h("small", {}, year)),
+      heartButton(id, "btn heart pk-heart compact"),
       h("a", { class: "btn primary pk-play", href: ytMusic(n), target: "_blank", rel: "noopener" }, "▶ 聴く"));
     body.replaceChildren(...[
       peekHead,
@@ -1432,6 +1585,7 @@
       h("div", { class: "listen" },
         h("a", { class: "btn primary", href: ytMusic(n), target: "_blank", rel: "noopener" }, "▶ YouTube Music"),
         h("a", { class: "btn", href: youtube(n), target: "_blank", rel: "noopener" }, "YouTube で探す"),
+        heartButton(id, "btn heart"),
         ...actions),
       triviaBlock(n),
       nextBlock(id),
@@ -1560,6 +1714,7 @@
     }
     setupLegend();
     setupPanZoom();
+    setupHearts();
     $("#to-hallway").onclick = () => (location.hash = H("/"));
     const edBtn = $("#school-edition");
     if (edBtn) {
