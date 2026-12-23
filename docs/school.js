@@ -614,7 +614,7 @@
       },
       props(g, x0, y0) {
         // 天井からつるした青い裸電球（ドアの左。光は動く絵で描く）
-        const bx = x0 - 17;
+        const bx = x0 - 12;
         R(g, bx, 20, 1, 78, "#222");
         R(g, bx - 2, 98, 5, 3, "#444");
         // 木の箱といす
@@ -703,7 +703,7 @@
         R(g, x0 + DW + 4, base - 18, 22, 18, "#1e2430"); R(g, x0 + DW + 4, base - 18, 22, 2, "#3a4458");
         for (let k = 0; k < 4; k++) R(g, x0 + DW + 7 + k * 5, base - 12, 3, 3, "#0c0f14");
         R(g, x0 - 22, base - 6, 18, 6, "#1e2430"); R(g, x0 - 22, base - 6, 18, 1, "#3a4458");
-        for (let x = x0 - 22; x < x0; x += 2) R(g, x, base - 30 + ((x / 2) % 3), 1, 24, "#111");
+        for (const [cx, h] of [[x0 - 20, 22], [x0 - 15, 28], [x0 - 9, 18]]) { R(g, cx, base - 6 - h, 2, h, "#111"); R(g, cx - 1, base - 8 - h, 4, 3, "#2a3a5e"); }
       },
       knobs: true,
     },
@@ -788,10 +788,10 @@
       { kind: "board", x: gap(0), hit: [gap(0) - 19, 18, 38, 30], label: "掲示板" },
       { kind: "cowbell", x: d(1) + 22, hit: [d(1) + 19.5, 55, 9, 17], label: "非常ベル" },
       { kind: "clock", x: d(2), hit: [d(2) - 8, 12, 16, 16], label: "時計" },
-      { kind: "trophy", x: d(5) - 22, hit: [d(5) - 30, 50, 11, 46], label: "トロフィー棚" },
+      { kind: "trophy", x: d(5) - 28, hit: [d(5) - 35, 50, 13, 46], label: "トロフィー棚" },
       { kind: "pick", x: d(5) + 16, hit: [d(5) + 9, 110, 15, 16], label: "ピック" },
       { kind: "plant", x: d(3) - 22, hit: [d(3) - 28, 62, 9, 34], label: "鉢植え" },
-      { kind: "vending", x: gap(7), hit: [gap(7) - 10, 58, 20, 38], label: "自動販売機" },
+      { kind: "vending", x: gap(7) - 4, hit: [gap(7) - 14, 58, 20, 38], label: "自動販売機" },
       { kind: "metronome", x: d(9) - 23, hit: [d(9) - 31, 58, 11, 38], label: "メトロノーム" },
     ];
     for (const s of list) s.t = -10; // 触ってからの秒数（-10 は触っていない）
@@ -887,7 +887,7 @@
     }
     if (guitar && dir === "down") {
       // 前から見ると、背中のギターのネックが右肩の上へ、ボディが左の腰の後ろからのぞく
-      for (let k = 0; k < 22; k++) R(g, x + 4 + k * 0.45, by + 10 - k * 1.2, 3, 2, k % 7 ? "#6b4a2b" : "#c9b48a");
+      for (let k = 0; k < 22; k++) R(g, x + 4 + k * 0.45, by + 10 - k * 1.2, 3, 2, k % 7 ? "#b07a44" : "#f0dcb0");
       R(g, x + 11, top - 14, 6, 7, out); R(g, x + 12, top - 13, 4, 5, "#2a1d14");
       R(g, x - 19, by + 8, 12, 16, out); R(g, x - 18, by + 9, 10, 14, C.guitar); R(g, x - 18, by + 9, 3, 6, C.guitarLight); R(g, x - 15, by + 18, 5, 2, C.guitarDark);
     }
@@ -1003,8 +1003,7 @@
         const f = (y - TOP) / 40, w = 40 + f * 60;
         g.fillStyle = `rgba(255,244,210,${sky.lamp * 0.22 * (1 - f)})`; g.fillRect(Math.round(cx - w / 2), y, Math.round(w), 2);
       }
-      ellipse(g, cx, WB + 26, 70, 14, `rgba(255,244,210,${0.05 + sky.lamp * 0.12})`);
-      ellipse(g, cx, WB + 26, 40, 8, `rgba(255,248,225,${0.04 + sky.lamp * 0.1})`);
+      ellipse(g, cx, WB + 26, 56, 10, `rgba(255,244,210,${0.03 + sky.lamp * 0.1})`);
       g.fillStyle = `rgba(255,255,255,${0.08 + sky.lamp * 0.1})`; g.fillRect(cx - 14, WB + 25, 28, 1); // 床のつや
     }
     // 窓（ドアの間）
@@ -1197,10 +1196,10 @@
           break;
         }
         case "trophy": {
-          const x0 = sx - 14, y0 = WB - 88;
-          R(g, x0 - 2, y0 - 2, 34, 90, "#5a3a20"); R(g, x0, y0, 30, 86, "#c8e0e8"); R(g, x0, y0, 30, 86, "#ffffff30");
-          for (let k = 0; k < 3; k++) R(g, x0, y0 + 26 + k * 28, 30, 2, "#5a3a20");
-          const cups = [[6, 12], [18, 14], [8, 40], [20, 40], [12, 68]];
+          const x0 = sx - 13, y0 = WB - 88;
+          R(g, x0 - 2, y0 - 2, 30, 90, "#5a3a20"); R(g, x0, y0, 26, 86, "#c8e0e8"); R(g, x0, y0, 26, 86, "#ffffff30");
+          for (let k = 0; k < 3; k++) R(g, x0, y0 + 26 + k * 28, 26, 2, "#5a3a20");
+          const cups = [[6, 12], [17, 14], [7, 40], [18, 40], [12, 68]];
           cups.forEach(([a, b], k) => {
             const jump = !still && age >= 0 && age < 1.5 && k === s.n % cups.length ? -Math.round(Math.abs(Math.sin(age * 8)) * 6) : 0;
             R(g, x0 + a - 3, y0 + b + jump, 8, 5, "#e2b84a"); R(g, x0 + a - 1, y0 + b + 5 + jump, 4, 4, "#c99a2a"); R(g, x0 + a - 3, y0 + b + 9 + jump, 8, 2, "#8a6a2a"); R(g, x0 + a - 2, y0 + b + 1 + jump, 2, 2, "#fff3c0");
@@ -1327,7 +1326,7 @@
       if (rm.id === "blues") {
         // 青い裸電球（少しゆらぐ）
         const fl = still ? 1 : 0.85 + 0.15 * Math.sin(ts * 7) * Math.sin(ts * 3.1);
-        const bx = x0 - 17, by = 104;
+        const bx = x0 - 12, by = 104;
         g.globalAlpha = 0.22 * fl; ellipse(g, bx, by, 16, 14, "#4a7cff"); g.globalAlpha = 0.4 * fl; ellipse(g, bx, by, 8, 7, "#6a9cff"); g.globalAlpha = 1;
         R(g, bx - 3, by - 3, 7, 7, "#9ec0ff"); R(g, bx - 1, by - 2, 2, 2, "#ffffff");
       }
