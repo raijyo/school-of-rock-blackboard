@@ -444,6 +444,30 @@ button.door:disabled { cursor: default; filter: grayscale(.7) brightness(.7); }
 .speech[hidden] { display: none; }
 @keyframes speech-in { from { transform: translate(-50%, -90%); opacity: 0; } }
 .teacher-name { background: rgba(74,50,28,.85); color: #f3d86b; }
+/* 先生のふきだしは黒板の下に出す（黒板の名前を隠さないように）。しっぽは上の先生へ */
+.speech.teacher { transform: translate(-50%, 0); animation-name: speech-in-down; }
+.speech.teacher::after { top: -8px; bottom: auto; border-top: 0; border-bottom: 6px solid #2b2219; border-left-color: transparent; border-right-color: transparent; }
+@keyframes speech-in-down { from { transform: translate(-50%, -10%); opacity: 0; } }
+/* 黒板に先生がチョークで書く名前（006） */
+.board-name { position: absolute; transform: translate(-50%, -50%); color: #f4f1e6; font-family: var(--font); line-height: 1.12;
+  text-align: center; overflow-wrap: anywhere; pointer-events: none !important; text-shadow: 0 0 1px rgba(244,241,230,.45); }
+.board-name.center { transform: translateX(-50%); }
+/* 黒板の右端の日直（縦書き）。タップで名前を変える */
+.duty { position: absolute; display: block; transform: translateX(-100%); writing-mode: vertical-rl; background: none; border: 0;
+  padding: 0 2px; margin: 0; color: #f4f1e6; font-family: var(--font); line-height: 1.15; text-align: start; cursor: pointer;
+  white-space: normal; overflow: hidden; }
+.duty span { display: block; }
+.duty-h { border-left: 1px solid rgba(244,241,230,.6); padding-left: 2px; margin-left: 3px; }
+.duty:focus-visible { outline: 2px solid #f3d86b; }
+.duty-edit { position: absolute; left: 50%; top: 18%; transform: translateX(-50%); width: min(300px, 90vw); box-sizing: border-box;
+  background: rgba(20,40,28,.97); border: 2px solid #f4f1e6; border-radius: 10px; padding: 12px; color: #f4f1e6;
+  font-family: var(--font); z-index: 5; display: flex; flex-direction: column; gap: 10px; }
+.duty-edit label { display: flex; flex-direction: column; gap: 6px; font-size: 15px; }
+.duty-edit input { font-family: inherit; font-size: 18px; padding: 6px 8px; border: 0; border-radius: 6px; background: #f4f1e6; color: #1d3527; }
+.duty-buttons { display: flex; gap: 8px; justify-content: flex-end; flex-wrap: wrap; }
+.duty-buttons button { background: #f4f1e6; color: #1d3527; border: 0; border-radius: 8px; padding: 6px 12px; font-family: var(--font);
+  font-size: 15px; cursor: pointer; }
+.duty-buttons .duty-ok { background: #f3d86b; }
 
 /* ---------- ハート（008） ---------- */
 .node .heart-mark { fill: #ff6f8f; stroke: rgba(23,48,31,.85); stroke-width: 3px; paint-order: stroke; pointer-events: none; }
