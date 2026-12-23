@@ -210,17 +210,10 @@ test("廊下: 視差効果を減らす設定では、光と飾りが止まる", 
 test("廊下（005）: 床を押し続けると歩き、離すと止まる。なぞると景色だけ動く", async ({ page }, testInfo) => {
   await openCorridor(page);
   const d0 = await dbg(page);
-  const p = await toScreen(page, d0.me.x + 60, d0.floorFar + 30);
+  // 画面の右寄りの床（画面の外を押さないように）
+  const p = await toScreen(page, d0.camX + d0.VW * 0.8, d0.floorFar + 30);
   if (isMobile(testInfo)) {
-    await page.evaluate(() => {
-      window.__ev = [];
-      const t0 = performance.now();
-      for (const k of ["pointerdown", "pointermove", "pointerup", "pointercancel", "touchstart", "touchend", "touchcancel", "contextmenu", "lostpointercapture"])
-        window.addEventListener(k, (e) => window.__ev.push(`${k}@${Math.round(performance.now() - t0)}:${e.target && (e.target.id || e.target.className)}`), true);
-    });
     const h = await holdTouch(page, p, 900);
-    console.log("出来事", (await page.evaluate(() => window.__ev.filter((x) => !x.startsWith("pointermove")).join(" "))));
-    console.log("押している間の様子", JSON.stringify((await dbg(page)).gesture), JSON.stringify((await dbg(page)).me));
     await h.end();
   } else {
     await page.mouse.move(p.x, p.y);
@@ -275,7 +268,7 @@ test("廊下: CPU を4倍遅くしても、歩いている間に平均30fps以�
   const cdp = await page.context().newCDPSession(page);
   await cdp.send("Emulation.setCPUThrottlingRate", { rate: 4 });
   const d = await dbg(page);
-  const p = await toScreen(page, d.me.x + 80, d.floorFar + 30);
+  const p = await toScreen(page, d.camX + d.VW - 6, d.floorFar + 30);
   const h = await holdTouch(page, p, 400);
   const fpsP = page.evaluate(() => new Promise((done) => {
     let n = 0; const t0 = performance.now();
