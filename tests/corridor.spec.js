@@ -212,7 +212,14 @@ test("廊下（005）: 床を押し続けると歩き、離すと止まる。な
   const d0 = await dbg(page);
   const p = await toScreen(page, d0.me.x + 60, d0.floorFar + 30);
   if (isMobile(testInfo)) {
+    await page.evaluate(() => {
+      window.__ev = [];
+      const t0 = performance.now();
+      for (const k of ["pointerdown", "pointermove", "pointerup", "pointercancel", "touchstart", "touchend", "touchcancel", "contextmenu", "lostpointercapture"])
+        window.addEventListener(k, (e) => window.__ev.push(`${k}@${Math.round(performance.now() - t0)}:${e.target && (e.target.id || e.target.className)}`), true);
+    });
     const h = await holdTouch(page, p, 900);
+    console.log("出来事", (await page.evaluate(() => window.__ev.filter((x) => !x.startsWith("pointermove")).join(" "))));
     console.log("押している間の様子", JSON.stringify((await dbg(page)).gesture), JSON.stringify((await dbg(page)).me));
     await h.end();
   } else {
