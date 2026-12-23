@@ -615,3 +615,28 @@ button.door:disabled { cursor: default; filter: grayscale(.7) brightness(.7); }
 .lesson-others .y { color: #f3d86b; }
 .lesson-others small { color: var(--chalk-dim); }
 .lesson-empty { text-align: center; font-size: 18px; }
+
+/* ---------- アーティストのリクエスト（015） ---------- */
+.requests-open { color: #f3d86b; }
+.requests-open[hidden] { display: none; }
+.search-sheet { position: fixed; left: 50%; top: 56px; transform: translateX(-50%); z-index: 40; width: min(440px, calc(100vw - 16px));
+  box-sizing: border-box; background: rgba(23,48,31,.97); border: 2px solid var(--chalk); border-radius: 10px; padding: 10px 36px 10px 12px;
+  box-shadow: 0 6px 24px rgba(0,0,0,.5); color: var(--chalk); font-family: var(--font); font-size: 15px; }
+.search-sheet[hidden] { display: none; }
+.sheet-close { position: absolute; right: 6px; top: 4px; background: none; border: 0; color: var(--chalk); font-size: 22px; line-height: 1; cursor: pointer; padding: 2px 6px; }
+.sheet-line { margin: 0 0 6px; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.sheet-msg { margin: 4px 0 0; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; color: #f3d86b; }
+.sheet-go, .sheet-undo { font-size: 14px; }
+.sheet-cands { display: flex; flex-direction: column; gap: 4px; margin-top: 8px; }
+.sheet-cand { display: flex; flex-direction: column; align-items: flex-start; text-align: left; background: rgba(255,255,255,.06);
+  border: 1px solid rgba(244,241,230,.35); border-radius: 6px; color: var(--chalk); font-family: var(--font); padding: 6px 8px; cursor: pointer; }
+.sheet-cand b { font-weight: normal; font-size: 15px; }
+.sheet-cand small { font-size: 12px; opacity: .8; }
+.requests { position: fixed; }
+.requests-send { display: flex; flex-direction: column; gap: 6px; margin-top: 6px; }
+.requests-batch { display: flex; gap: 6px; }
+.requests-batch .btn { flex: 1 1 0; text-align: center; text-decoration: none; }
+.request-notice { position: fixed; left: 50%; bottom: 20px; transform: translateX(-50%); z-index: 45; display: flex; align-items: center; gap: 8px;
+  background: rgba(23,48,31,.97); border: 2px solid #f3d86b; border-radius: 10px; padding: 8px 36px 8px 12px; color: var(--chalk); font-family: var(--font);
+  max-width: calc(100vw - 24px); box-sizing: border-box; }
+.request-notice .sheet-close { top: 2px; }

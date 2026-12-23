@@ -619,6 +619,15 @@
 
   function route() {
     // 校内News の「戻る」で、開く前の画面へ戻れるように
+    // リクエスト係の端末にする・やめる（画面には書かない。指示書 015）
+    if (/^#\/request-(on|off)\/?$/.test(location.hash)) {
+      const on = location.hash.includes("-on");
+      if (window.Requests) window.Requests.setOn(on);
+      toast(on ? "この端末でリクエストできるようにしました" : "この端末のリクエストをやめました");
+      location.replace(`${location.pathname}${location.search}#/`);
+      return;
+    }
+    if (window.Requests) window.Requests.closeSheet();
     const prev = state.curHash;
     state.curHash = location.hash;
     const ed = editionOf(location.hash);
@@ -2020,13 +2029,21 @@
       const q = $("#search-input").value;
       // Enter では change と submit が続けて届く。1回目で見つけて空にした後の2回目は黙って無視する
       if (!q.trim()) return;
-      const n = findByText(q);
-      if (!n) return toast("見つかりませんでした");
-      $("#search-input").value = "";
-      $("#search-input").blur();
-      go(inRoom(n) ? state.room : n.rooms[0], n.id);
+      state.lastSubmitAt = Date.now();
+      // 黒板の中を探し（表記のゆれ・打ち間違いは「もしかして」）、いなければ公開データベースで調べる（request.js。指示書 015）
+      if (!window.Requests) { const n = findByText(q); if (!n) return toast("見つかりませんでした"); return goNode(n); }
+      window.Requests.search(q).then((r) => {
+        if (r && (r.went || r.added)) { $("#search-input").value = ""; $("#search-input").blur(); }
+      });
     });
-    $("#search-input").addEventListener("change", () => $("#search").requestSubmit());
+    // 候補の一覧から選んだとき（入力の途中では探さない）
+    $("#search-input").addEventListener("change", () => {
+      const v = $("#search-input").value;
+      if (![...$("#artist-list").options].some((o) => o.value === v)) return;
+      // Enter のときは change のすぐあとに submit も届くので、少し待って、まだ探していなければ探す
+      setTimeout(() => { if (Date.now() - (state.lastSubmitAt || 0) > 300 && $("#search-input").value === v) $("#search").requestSubmit(); }, 60);
+    });
+    if (window.Requests) window.Requests.init({ data: () => state.data, full: () => state.full, importance, dispName, goNode });
     window.addEventListener("hashchange", route);
     let rt;
     window.addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(() => !$("#classroom").hidden && render(true), 250); });
@@ -2035,6 +2052,12 @@
     route();
   }
 
+  // 検索・リクエストの案内から人へ移る（今の学校にいなければ世界の学校へ）
+  function goNode(n) {
+    if (state.byId.has(n.id)) return go(inRoom(n) ? state.room : n.rooms[0], n.id);
+    state.pendingSelect = true;
+    location.hash = `#/room/${n.rooms[0]}/${encodeURIComponent(n.id)}`;
+  }
   function toast(msg) {
     const t = h("div", { class: "toast" }, msg);
     document.body.append(t);
