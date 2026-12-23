@@ -120,7 +120,7 @@ test("リクエスト（015）: 日本の学校で探して世界の学校にい
   await mockDB(page);
   await openRoom(page, "#/jp/room/rock/");
   await find(page, "Queen");
-  const go = page.locator("#search-sheet .sheet-go", { hasText: "Queen" });
+  const go = page.locator("#search-sheet .sheet-go", { hasText: "クイーン" }); // 日本の学校では日本語の名前で出す
   await expect(go).toBeVisible();
   await expect(page.locator("#search-sheet")).toContainText("世界の学校にいます");
   await go.click();
