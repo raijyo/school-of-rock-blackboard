@@ -235,11 +235,7 @@ def display_name(label: str | None, enwiki: str | None) -> str | None:
 def decide_since(q, d, albums, first_release, wd_first, bands_of_person, wd_groups, group_mb, qid_of_mb):
     """年表に置く年と、その年の種類（release / active / formed / guess）を決める。
 
-<<<<<<< HEAD
-    頼成さんの方針は「最初のディスクが出た年が活動開始」。次の順に決める（特定の人の名前や ID では決めない）。
-=======
     raijyo さんの方針は「最初のディスクが出た年が活動開始」。次の順に決める（特定の人の名前や ID では決めない）。
->>>>>>> origin/main
     1. 最初の公式リリースの年。MusicBrainz（編集盤・ライブなどを除いた公式のアルバム・シングル・EP）と、
        Wikidata の作品（演奏者がその人のアルバム・シングル・EP の発売日。編集盤・ライブ・リミックス・映像は除く）の
        2つから取る。食い違うときは早いほうを使う（片方だけ抜けや再発の年になっていることが多いため）。
