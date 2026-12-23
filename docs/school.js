@@ -2049,11 +2049,15 @@
     }
     if (T.mode === "turn" && !T.spoke) {
       T.spoke = true;
-      // 先生が振り向くと、だれか1人が手を上げる
-      const q = room.students[Math.floor(Math.random() * room.students.length)];
-      if (q) q.hand = 1.8;
       const line = teacherLine();
-      if (line) say(T, line, 3.0);
+      // ふきだしが2つともふさがっていたら、振り向いている間に言い直す（最初の「号令！」を落とさない）
+      if (line && !say(T, line, 3.0)) T.spoke = false;
+      else {
+        if (line && room.firstTurn) room.firstTurn = false;
+        // 先生が話すと、だれか1人が手を上げる
+        const q = room.students[Math.floor(Math.random() * room.students.length)];
+        if (q) q.hand = 1.8;
+      }
     }
   }
 
@@ -2126,7 +2130,7 @@
   function teacherLine() {
     const rn = data.rooms.find((r) => r.id === room.id).name;
     const duty = dutyName();
-    if (room.firstTurn) { room.firstTurn = false; const t = `日直の${duty}、号令！`; if (fresh(t)) return t; }
+    if (room.firstTurn) { const t = `日直の${duty}、号令！`; if (fresh(t)) return t; room.firstTurn = false; }
     const lines = [`今日は${rn}の歴史を黒板に書くぞ`, "前の席ほど、昔から活動している人だ", "黒板をタップすると年表が見られるぞ",
       `日直の${duty}、プリントを配ってくれ`, `日直の${duty}、号令！`];
     const tr = room.tree;
