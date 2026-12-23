@@ -1922,23 +1922,21 @@
     const B = byId(), a = rel(n.id), used = new Set([n.id]), max = treeMax();
     const inRoom = (m) => (m.rooms || []).includes(room.id) ? 1 : 0;
     const t0 = n.since || n.year || 0;
-    const order = (side) => (p, q) => {
-      const ap = side === "L" ? ((p.since || 9999) < t0 ? 1 : 0) : ((p.since || 0) > t0 ? 1 : 0);
-      const aq = side === "L" ? ((q.since || 9999) < t0 ? 1 : 0) : ((q.since || 0) > t0 ? 1 : 0);
-      return inRoom(q) - inRoom(p) || aq - ap || importanceOf(q.id) - importanceOf(p.id);
+    const age = (side, m) => (side === "L" ? ((m.since || 9999) < t0 ? 1 : 0) : ((m.since || 0) > t0 ? 1 : 0));
+    // 候補: 影響の線（実線）と、メンバー・似ている人（点線）。同じ教室 → 実線 → 年の順 → 重要度
+    const cands = (side) => {
+      const out = new Map();
+      const add = (ids, kind) => { for (const id of ids) if (B.has(id) && !out.has(id)) out.set(id, kind); };
+      add(side === "L" ? a.from : a.to, "influence");
+      if (side === "L") { add([...a.members, ...a.groups], "member"); add(a.similar, "similar"); }
+      else { add(a.similar, "similar"); add([...a.members, ...a.groups], "member"); }
+      return [...out].map(([id, kind]) => ({ id, kind, n: B.get(id) }))
+        .sort((p, q) => inRoom(q.n) - inRoom(p.n) || (p.kind === "influence" ? 0 : 1) - (q.kind === "influence" ? 0 : 1) || age(side, q.n) - age(side, p.n) || importanceOf(q.id) - importanceOf(p.id));
     };
-    const take = (ids, kind, side, out) => {
-      const list = [...new Set(ids)].filter((id) => B.has(id) && !used.has(id)).map((id) => B.get(id)).sort(order(side));
-      for (const m of list) { if (out.length >= max) break; used.add(m.id); out.push({ id: m.id, n: m, kind, side }); }
-    };
+    const take = (side, out) => { for (const c of cands(side)) { if (out.length >= max) break; if (used.has(c.id)) continue; used.add(c.id); out.push({ id: c.id, n: c.n, kind: c.kind, side }); } };
     const L = [], Rt = [];
-    take(a.from, "influence", "L", L);
-    take(a.to, "influence", "R", Rt);
-    // 影響のつながりが足りないときは、バンドのメンバー（いたバンド）と、似ている人で補う
-    take([...a.members, ...a.groups], "member", "L", L);
-    take(a.similar, "similar", "L", L);
-    take(a.similar, "similar", "R", Rt);
-    take([...a.members, ...a.groups], "member", "R", Rt);
+    take("L", L);
+    take("R", Rt);
     const items = [...L.map((it, i) => ({ ...it, row: i })), ...Rt.map((it, i) => ({ ...it, row: i }))];
     items.sort((p, q) => p.row - q.row || (p.side === "L" ? -1 : 1));
     return { center: n, items, e: 0, total: NAME_S + items.length * (LINE_S + NAME_S), doneT: 0 };
