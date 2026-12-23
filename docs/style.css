@@ -437,3 +437,35 @@ button.door:disabled { cursor: default; filter: grayscale(.7) brightness(.7); }
 .speech[hidden] { display: none; }
 @keyframes speech-in { from { transform: translate(-50%, -90%); opacity: 0; } }
 .teacher-name { background: rgba(74,50,28,.85); color: #f3d86b; }
+
+/* ---------- ハート（008） ---------- */
+.node .heart-mark { fill: #ff6f8f; stroke: rgba(23,48,31,.85); stroke-width: 3px; paint-order: stroke; pointer-events: none; }
+.hearts-open { color: #ff8fa6; font-size: 16px; }
+.hearts-open span:not(:empty) { margin-left: 3px; font-size: 13px; color: var(--chalk); }
+.nm-btn.heart.on, .btn.heart.on { color: #ff8fa6; border-color: #ff8fa6; }
+.hearts { position: absolute; right: 8px; top: 52px; z-index: 30; width: min(360px, calc(100vw - 16px)); max-height: calc(100% - 64px);
+  display: flex; flex-direction: column; background: rgba(23,48,31,.97); border: 2px solid var(--chalk); border-radius: 10px;
+  padding: 10px; box-shadow: 0 6px 24px rgba(0,0,0,.5); box-sizing: border-box; }
+.hearts[hidden] { display: none; }
+.hearts-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 6px; }
+.hearts-head b { font-weight: normal; font-size: 16px; color: #ff8fa6; }
+.hearts-close { background: none; border: 0; color: var(--chalk); font-size: 22px; line-height: 1; cursor: pointer; padding: 0 4px; }
+.hearts-list { overflow-y: auto; min-height: 40px; flex: 1 1 auto; display: flex; flex-direction: column; gap: 4px; }
+.hearts-none { margin: 4px 0; font-size: 13px; opacity: .85; line-height: 1.5; }
+.heart-row { display: flex; align-items: stretch; gap: 4px; }
+.heart-go { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; align-items: flex-start; text-align: left;
+  background: rgba(255,255,255,.06); border: 1px solid rgba(244,241,230,.35); border-radius: 6px; color: var(--chalk);
+  font-family: var(--font); padding: 5px 8px; cursor: pointer; }
+.heart-go b { font-weight: normal; font-size: 15px; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.heart-go small { font-size: 11px; opacity: .75; }
+.heart-go.missing { cursor: default; opacity: .6; }
+.heart-del { flex: none; width: 34px; background: none; border: 1px solid rgba(244,241,230,.35); border-radius: 6px; color: var(--chalk);
+  font-size: 18px; cursor: pointer; }
+.hearts-msg { margin: 6px 0 4px; font-size: 12px; min-height: 1em; color: #f3d86b; }
+.hearts-msg:empty { display: none; }
+.hearts-io-row { display: flex; gap: 6px; margin-top: 6px; }
+.hearts-io-row .btn { flex: 1 1 0; }
+.hearts-io { margin-top: 6px; width: 100%; box-sizing: border-box; font-size: 12px; background: rgba(0,0,0,.25); color: var(--chalk);
+  border: 1px solid rgba(244,241,230,.35); border-radius: 6px; padding: 6px; resize: vertical; }
+.hearts-note { margin: 6px 0 0; font-size: 11px; opacity: .7; }
+.peek-head .pk-heart { padding: 6px 10px; font-size: 16px; line-height: 1; }

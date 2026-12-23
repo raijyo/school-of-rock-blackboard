@@ -49,7 +49,19 @@
         <input id="search-input" list="artist-list" placeholder="名前で探す" aria-label="アーティストを探す">
         <datalist id="artist-list"></datalist>
       </form>
+      <button id="hearts-open" class="chip hearts-open" title="ハートを付けた人" aria-label="ハートを付けた人の一覧">♥<span id="hearts-count"></span></button>
     </header>
+    <div id="hearts" class="hearts" hidden>
+      <div class="hearts-head"><b id="hearts-title">♥ ハートを付けた人</b><button id="hearts-close" class="hearts-close" aria-label="閉じる">×</button></div>
+      <div id="hearts-list" class="hearts-list"></div>
+      <p id="hearts-msg" class="hearts-msg" aria-live="polite"></p>
+      <div class="hearts-io-row">
+        <button id="hearts-export" class="btn">書き出す（コピー）</button>
+        <button id="hearts-import" class="btn">読み込む</button>
+      </div>
+      <textarea id="hearts-io" class="hearts-io" rows="3" placeholder="別の端末で書き出した文字をここに貼り付けて「読み込む」" aria-label="書き出し・読み込みの文字"></textarea>
+      <p class="hearts-note">ハートはこの端末の中だけに保存します。どこにも送りません。</p>
+    </div>
     <div class="board-wrap">
       <svg id="board" role="img" aria-label="アーティストの関係図">
         <defs>
