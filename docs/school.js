@@ -247,6 +247,8 @@
     // 教室から戻ってきたら、そのドアの前に立つ
     corridor.me = { x: doorX(i), y: FLOOR_FAR + 14, tx: doorX(i), ty: FLOOR_FAR + 14, dir: "down", step: 0, stepT: 0, s: 1, a: 1 };
     if (!fromRoom) { corridor.me.x = corridor.me.tx = doorX(0) - 30; corridor.me.y = corridor.me.ty = 150; }
+    buildCorridorLabels();
+    corridor.me.y = corridor.me.ty = Math.min(corridor.me.y, floorNear()); // 案内図に隠れないところに立つ
     corridor.target = null;
     corridor.entering = 0;
     corridor.openDoor = -1;
@@ -350,7 +352,15 @@
     corridor.freeCam = false;
     corridor.me.speed = SPEED;
     corridor.me.tx = Math.max(16, Math.min(worldW() - 16, wx));
-    corridor.me.ty = Math.max(FLOOR_FAR, Math.min(FLOOR_NEAR, y));
+    corridor.me.ty = Math.max(FLOOR_FAR, Math.min(floorNear(), y));
+  }
+
+  // 歩ける手前の端。校内案内図に隠れるところへは行かない
+  function floorNear() {
+    const map = overlay && overlay.querySelector(".school-map");
+    if (!map) return FLOOR_NEAR;
+    const top = (map.getBoundingClientRect().top - canvas.getBoundingClientRect().top) / scale - 2;
+    return Math.max(FLOOR_FAR + 20, Math.min(FLOOR_NEAR, top));
   }
 
   // 廊下の指（マウス）の操作。短く押すとそこへ歩く、押し続けると指のほうへ歩き続けて離すと止まる、
@@ -432,7 +442,7 @@
       corridor.freeCam = false;
       me.speed = SPEED;
       me.tx = me.x + (k("ArrowRight", "d") ? 20 : k("ArrowLeft", "a") ? -20 : 0);
-      me.ty = Math.max(FLOOR_FAR, Math.min(FLOOR_NEAR, me.y + (k("ArrowDown", "s") ? 20 : k("ArrowUp", "w") ? -20 : 0)));
+      me.ty = Math.max(FLOOR_FAR, Math.min(floorNear(), me.y + (k("ArrowDown", "s") ? 20 : k("ArrowUp", "w") ? -20 : 0)));
       me.tx = Math.max(16, Math.min(worldW() - 16, me.tx));
     }
     if (corridor.entering) {
