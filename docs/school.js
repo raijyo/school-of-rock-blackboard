@@ -70,6 +70,10 @@
       layoutRoom(w < h);
       scale = Math.max(1, Math.min(w / ROOM_W, (h - 44) / roomH()));
       vh = Math.ceil(h / scale);
+    } else if (scene === "staff") {
+      staffLayout(w < h);
+      scale = Math.max(1, Math.min(w / staff.W, (h - 44) / staffH()));
+      vh = Math.ceil(h / scale);
     } else {
       // 廊下は半ドットを画面の整数個の画素で描く（ドットの大きさがそろい、にじまない）。余った下の部分は床が続く
       const dpr = window.devicePixelRatio || 1;
@@ -95,6 +99,11 @@
       room.ox = Math.round((VW - ROOM_W) / 2);
       room.oy = Math.max(0, Math.round((vh - 44 / scale - roomH()) / 2));
       placeSeatNames();
+    }
+    if (scene === "staff") {
+      staff.ox = Math.round((VW - staff.W) / 2);
+      staff.oy = Math.max(0, Math.round((vh - 44 / scale - staffH()) / 2));
+      placeStaffLabels();
     }
   }
 
@@ -294,8 +303,10 @@
     root.dataset.scene = scene;
     resize();
     const i = Math.max(0, data.rooms.findIndex((r) => r.id === fromRoom));
+    const spFrom = SPECIAL_DOORS.find((q) => q.id === fromRoom);
+    const fx = spFrom ? specialX(spFrom) : doorX(i);
     // 教室から戻ってきたら、そのドアの前に立つ
-    corridor.me = { x: doorX(i), y: FLOOR_FAR + 14, tx: doorX(i), ty: FLOOR_FAR + 14, dir: "down", step: 0, stepT: 0, s: 1, a: 1 };
+    corridor.me = { x: fx, y: FLOOR_FAR + 14, tx: fx, ty: FLOOR_FAR + 14, dir: "down", step: 0, stepT: 0, s: 1, a: 1 };
     if (!fromRoom) { corridor.me.x = corridor.me.tx = doorX(0) - 30; corridor.me.y = corridor.me.ty = 150; }
     buildCorridorLabels();
     corridor.me.y = corridor.me.ty = Math.min(corridor.me.y, floorNear()); // 案内図に隠れないところに立つ
@@ -333,6 +344,21 @@
       });
       overlay.append(el);
     });
+    for (const sp of SPECIAL_DOORS) {
+      const el = document.createElement("button");
+      el.className = "plate-label special";
+      el.dataset.special = sp.id;
+      el.innerHTML = `<b></b><small></small>`;
+      el.querySelector("b").textContent = sp.name;
+      el.querySelector("small").textContent = sp.sub;
+      el._act = () => goToSpecial(sp);
+      el.addEventListener("click", (ev) => {
+        ev.stopPropagation();
+        if (performance.now() - gesture.panned < 400) return;
+        actOnce(el);
+      });
+      overlay.append(el);
+    }
     // 校内案内図: 全部の教室を一度に見せ、タップでその教室へ（遠ければ走って）行く
     const map = document.createElement("nav");
     map.className = "school-map";
@@ -364,6 +390,17 @@
       b.addEventListener("click", (ev) => { ev.stopPropagation(); goToDoor(i); });
       map.append(b);
     });
+    for (const sp of SPECIAL_DOORS) {
+      const b = document.createElement("button");
+      b.className = "map-room special";
+      b.dataset.special = sp.id;
+      const nm = document.createElement("span");
+      nm.textContent = sp.name;
+      b.append(nm);
+      b.setAttribute("aria-label", `${sp.name}へ`);
+      b.addEventListener("click", (ev) => { ev.stopPropagation(); goToSpecial(sp); });
+      map.append(b);
+    }
     overlay.append(map);
     // 掲示板の貼り紙（graph.json のアルバムから。押すとその人の黒板へ）
     const note = pickNotice();
@@ -406,6 +443,18 @@
     el._act();
   }
 
+  // 特別教室のドアへ歩いて入る
+  function goToSpecial(sp) {
+    if (corridor.entering) return;
+    const me = corridor.me;
+    corridor.target = sp;
+    corridor.freeCam = false;
+    gesture.mode = gesture.mode === "hold" ? null : gesture.mode;
+    me.tx = specialX(sp);
+    me.ty = FLOOR_FAR + 4;
+    const dist = Math.hypot(me.tx - me.x, me.ty - me.y);
+    me.speed = dist > RUN_FROM ? Math.max(SPEED, dist / RUN_TIME) : SPEED;
+  }
   function goToDoor(i) {
     if (data.rooms[i].count < 12 || corridor.entering) return;
     const me = corridor.me;
@@ -431,6 +480,10 @@
       if (wx > dx - DOOR_W / 2 - 4 && wx < dx + DOOR_W / 2 + 4 && p.y > WALL_BASE - DOOR_H - 14 && p.y < WALL_BASE + 6) {
         return goToDoor(i);
       }
+    }
+    for (const sp of SPECIAL_DOORS) {
+      const dx = specialX(sp);
+      if (wx > dx - DOOR_W / 2 - 4 && wx < dx + DOOR_W / 2 + 4 && p.y > WALL_BASE - DOOR_H - 14 && p.y < WALL_BASE + 6) return goToSpecial(sp);
     }
     // 床をタップ
     walkTo(wx, p.y);
@@ -543,15 +596,23 @@
       me.y -= dt * 18;
       me.a = Math.max(0, 1 - corridor.entering * 1.4);
       if (corridor.entering >= 1) {
-        const room = data.rooms[corridor.target].id;
         corridor.entering = 0;
+        if (typeof corridor.target === "object") {
+          // 特別教室（職員室など）は、画面のアドレスを変えて開く（戻るボタンで戻れるように）
+          const sp = corridor.target;
+          stop();
+          root.hidden = true;
+          if (handlers.special) handlers.special(sp.id);
+          return;
+        }
+        const room = data.rooms[corridor.target].id;
         showClassroom(room);
       }
     } else {
       const arrived = walk(me, dt);
-      if (arrived && corridor.target != null && Math.abs(me.x - doorX(corridor.target)) < 1) {
+      if (arrived && corridor.target != null && Math.abs(me.x - targetX(corridor.target)) < 1) {
         me.dir = "up";
-        corridor.openDoor = corridor.target;
+        corridor.openDoor = typeof corridor.target === "object" ? -1 : corridor.target;
         corridor.entering = 0.001;
       } else if (arrived && keysHeld.has("Enter")) {
         const i = data.rooms.findIndex((r, j) => Math.abs(doorX(j) - me.x) < DOOR_W);
@@ -607,8 +668,16 @@
   };
 
   // 特別教室（職員室・音楽室など）のドアは、ここに { id, at: "start" | "middle" | "end" } を足すと、
-  // 教室のドアと同じ間隔で廊下に並ぶ（まだないので空。ドアや「準備中」の札は出さない）
-  const SPECIAL_DOORS = [];
+  // 教室のドアと同じ間隔で廊下に並ぶ。職員室は廊下のいちばん奥（指示書 014）
+  const SPECIAL_DOORS = [{ id: "staff", at: "end", name: "職員室", sub: "先生たち" }];
+  function slotOfSpecial(sp) {
+    const st = SPECIAL_DOORS.filter((q) => q.at === "start"), mid = SPECIAL_DOORS.filter((q) => q.at === "middle"), end = SPECIAL_DOORS.filter((q) => q.at === "end");
+    if (sp.at === "start") return st.indexOf(sp);
+    if (sp.at === "middle") return st.length + Math.ceil(data.rooms.length / 2) + mid.indexOf(sp);
+    return st.length + mid.length + data.rooms.length + end.indexOf(sp);
+  }
+  function specialX(sp) { return 70 + slotOfSpecial(sp) * DOOR_GAP; }
+  const targetX = (t) => (typeof t === "object" && t ? specialX(t) : doorX(t));
   // 廊下に並ぶドアの順番（教室のドアの番号 i → 並びの何番目か）
   function slotOfRoom(i) {
     const n = data.rooms.length, half = Math.ceil(n / 2);
@@ -1130,6 +1199,26 @@
       // 名札の板
       R(g, dx - 40, y0 - 30, 80, 20, "#f4f1e6"); R(g, dx - 40, y0 - 12, 80, 2, "#cfc6ae"); R(g, dx - 40, y0 - 30, 80, 1, "#ffffff");
     });
+    // 特別教室のドア（職員室: 灰緑色の引き戸に、すりガラスの窓。横に先生の「在室」の札）
+    for (const sp of SPECIAL_DOORS) {
+      const dx = specialX(sp) * U, x0 = dx - DW / 2, y0 = WB - DH;
+      R(g, x0 - 6, y0 - 6, DW + 12, DH + 6, "#3a3e38"); R(g, x0 - 4, y0 - 4, DW + 8, 1, "#5a6058");
+      R(g, x0, y0, DW, DH, "#7d8c7e"); R(g, x0 + DW / 2 - 1, y0, 2, DH, "#4a554c");
+      R(g, x0 + 2, y0 + 2, DW - 4, 2, "#9fae9f");
+      for (const lx of [x0 + 5, x0 + DW / 2 + 4]) {
+        R(g, lx - 1, y0 + 9, DW / 2 - 8, 34, "#3a3e38"); R(g, lx, y0 + 10, DW / 2 - 10, 32, "#dfe9e4");
+        for (let k = 0; k < 8; k++) R(g, lx + (k * 5) % (DW / 2 - 12), y0 + 12 + k * 4, 2, 1, "#c4d2cc"); // すりガラスの模様
+        R(g, lx + 2, y0 + 58, 6, 2, "#2e322c"); // 引き手
+      }
+      // 在室の札（先生ごとの磁石）
+      const bx = x0 + DW + 12;
+      R(g, bx - 1, y0 + 9, 30, 46, "#5a4030"); R(g, bx, y0 + 10, 28, 44, "#f8f6ee");
+      R(g, bx + 3, y0 + 13, 22, 3, "#2e6a4a");
+      const mags = ["#d8402e", "#2f6fd0", "#e2b84a", "#3aa05a", "#8a4ad0"];
+      for (let k = 0; k < 10; k++) { R(g, bx + 3 + (k % 2) * 12, y0 + 20 + Math.floor(k / 2) * 6, 9, 3, "#cfc6ae"); R(g, bx + 3 + (k % 2) * 12 + (k % 3) * 2, y0 + 19 + Math.floor(k / 2) * 6, 3, 4, mags[k % 5]); }
+      // 名札の板
+      R(g, dx - 40, y0 - 30, 80, 20, "#f4f1e6"); R(g, dx - 40, y0 - 12, 80, 2, "#cfc6ae"); R(g, dx - 40, y0 - 30, 80, 1, "#ffffff");
+    }
     // 廊下の端の壁（奥へ続く暗がり）
     R(g, 0, TOP, 4, WB - TOP, "#00000022"); R(g, W - 4, TOP, 4, WB - TOP, "#00000022");
     stat = { cv, key };
@@ -1489,8 +1578,9 @@
   function placeCorridorLabels(me) {
     const cam = corridor.camX;
     for (const el of overlay.querySelectorAll(".plate-label")) {
-      const i = +el.dataset.i;
-      el.style.transform = `translate(${(doorX(i) - cam) * scale}px, ${(WALL_BASE - DOOR_H - 15) * scale}px) translateX(-50%)`;
+      const sp = el.dataset.special && SPECIAL_DOORS.find((q) => q.id === el.dataset.special);
+      const x = sp ? specialX(sp) : doorX(+el.dataset.i);
+      el.style.transform = `translate(${(x - cam) * scale}px, ${(WALL_BASE - DOOR_H - 15) * scale}px) translateX(-50%)`;
       el.style.fontSize = `${Math.max(10, scale * 4.2)}px`;
       el.style.width = `${40 * scale}px`;
       el.style.height = `${10 * scale}px`;
@@ -1546,6 +1636,20 @@
 
   function seatPos(r, c) { return { x: room.ox + 30 + c * DESK_DX + 12, y: DESK_TOP + r * DESK_DY + 18 }; }
 
+  // その教室で有名な順の人（写真のある人を先に）
+  const score = (n) => (n.pop || 0) * Math.log2(2 + (n.deg || 0));
+  const faceOf = (n) => { const f = n && faces && faces.faces[n.id]; return f ? { sheet: f[0], i: f[1] } : null; };
+  function roomPeople(roomId) {
+    return data.nodes.filter((n) => n.rooms[0] === roomId && n.since)
+      .sort((a, b) => ((faces && faces.faces[b.id]) ? 1 : 0) - ((faces && faces.faces[a.id]) ? 1 : 0) || score(b) - score(a));
+  }
+  // 教室の先生。世界の学校は docs/data/teachers.json の人（データが更新されても入れ替わらない）。
+  // 日本の学校と、書いてある人が graph.json にいないときは、教室でいちばん有名な人
+  function teacherFor(roomId) {
+    const fixed = data.edition !== "jp" && data.teachers && data.teachers.world && data.teachers.world[roomId];
+    if (fixed && byId().has(fixed)) return byId().get(fixed);
+    return roomPeople(roomId)[0] || null;
+  }
   function showClassroom(roomId) {
     scene = "classroom";
     root.dataset.scene = scene; // 教室の中では廊下のボタン（一覧・日本の学校へ）を隠す
@@ -1559,12 +1663,9 @@
     canvas.style.transform = "";
     // その教室でいちばん有名な人が先生（教壇で黒板に年表を書いている）。
     // 生徒は次に有名な人たちで、前の席ほどデビューが古い人（黒板の年表と同じく、前が昔）
-    const score = (n) => (n.pop || 0) * Math.log2(2 + (n.deg || 0));
-    const people = data.nodes.filter((n) => n.rooms[0] === room.id && n.since)
-      .sort((a, b) => ((faces && faces.faces[b.id]) ? 1 : 0) - ((faces && faces.faces[a.id]) ? 1 : 0) || score(b) - score(a))
-      .slice(0, ROWS * COLS);
-    const faceOf = (n) => { const f = n && faces && faces.faces[n.id]; return f ? { sheet: f[0], i: f[1] } : null; };
-    const tn = people.shift();
+    // 先生は teacherFor で決める（職員室と同じ人。指示書 014）
+    const tn = teacherFor(room.id);
+    const people = roomPeople(room.id).filter((n) => n !== tn).slice(0, ROWS * COLS - 1);
     room.teacher = tn ? { n: tn, face: faceOf(tn), x: 0, dir: "up", mode: "write", t: 0, p: 0 } : null;
     people.sort((a, b) => a.since - b.since);
     room.seat = { r: ROWS - 1, c: COLS - 1 };
@@ -2354,10 +2455,285 @@
     ctx.restore();
   }
 
+  // ---------------------------------------------------------------- 職員室（指示書 014）
+  // 先生だけがいる部屋。先生は自分の机に座っている。押すと「教室へ行く」「黒板で見る」「特別授業」
+  let handlers = {}; // app.js から: special(id), classroom(room), board(room, id), lesson(id)
+  const staff = { list: [], cols: 5, rows: 2, W: 260, ox: 0, oy: 0, slots: null, log: [], said: new Map(), talkT: 2, clock: 0, pending: null, ring: 0, picked: null };
+  const STAFF_DX = 50, STAFF_DY = 46, STAFF_TOP = 74;
+  const COATS = { rock: "#5b4a3a", blues: "#2e3a5a", jazz: "#3a2e4a", soul: "#6a3030", hiphop: "#2a2a2a", pop: "#7a3a5a",
+    electronic: "#2e4a4a", folk: "#5a5030", reggae: "#2e5a3a", classical: "#1e1e24" };
+  function staffLayout(portrait) {
+    staff.cols = portrait ? 2 : 5;
+    staff.rows = Math.ceil(Math.max(1, staff.list.length) / staff.cols);
+    staff.W = 36 + staff.cols * STAFF_DX + 14;
+  }
+  const staffH = () => STAFF_TOP + staff.rows * STAFF_DY + 6;
+  function staffSeat(k) { const c = k % staff.cols, r = Math.floor(k / staff.cols); return { x: staff.ox + 36 + c * STAFF_DX + STAFF_DX / 2 - 4, y: STAFF_TOP + r * STAFF_DY + 18 }; }
+  function showStaffRoom(d, f) {
+    data = d;
+    setup();
+    if (f && f !== faces) loadFaces(f);
+    root.hidden = false;
+    scene = "staff";
+    root.dataset.scene = "classroom"; // 廊下のボタンを隠す（教室と同じ）
+    canvas.style.transform = "";
+    root.classList.remove("zooming");
+    // 開いている教室の先生だけ（教室の先生と同じ人）
+    staff.list = data.rooms.filter((r) => r.count >= 12).map((r) => ({ room: r, n: teacherFor(r.id) })).filter((q) => q.n)
+      .map((q) => ({ ...q, face: faceOf(q.n), wave: 0 }));
+    staff.log = []; staff.said = new Map(); staff.types = new Map(); staff.talkT = 1.4; staff.clock = 0; staff.pending = null; staff.ring = 0; staff.picked = null; staff.talkN = 0;
+    resize();
+    buildStaffLabels();
+    placeStaffLabels();
+    start();
+  }
+  function buildStaffLabels() {
+    overlay.replaceChildren();
+    const title = document.createElement("div");
+    title.className = "board-title";
+    title.textContent = `${data.edition === "jp" ? "日本の学校の" : ""}職員室`;
+    overlay.append(title);
+    const back = document.createElement("button");
+    back.className = "school-back";
+    back.textContent = "← 廊下";
+    back.addEventListener("click", (e) => { e.stopPropagation(); if (handlers.special) handlers.special(null); });
+    overlay.append(back);
+    staff.list.forEach((q, k) => {
+      const el = document.createElement("div");
+      el.className = "seat-name staff-name";
+      el.dataset.k = k;
+      const b = document.createElement("b");
+      b.textContent = q.n.ja || q.n.name;
+      const sm = document.createElement("small");
+      sm.textContent = `${q.room.name}の先生`;
+      el.append(b, sm);
+      overlay.append(el);
+      if (q.face) {
+        const fe = document.createElement("div");
+        fe.className = "seat-face";
+        fe.style.backgroundImage = `url(${sheetUrl(q.face.sheet)})`;
+        overlay.append(fe);
+        q.faceEl = fe;
+      }
+    });
+    for (let k = 0; k < 2; k++) {
+      const sp = document.createElement("div");
+      sp.className = "speech";
+      sp.hidden = true;
+      overlay.append(sp);
+    }
+    staff.slots = [...overlay.querySelectorAll(".speech")].map((el) => ({ el, until: -1, who: null }));
+    const menu = document.createElement("div");
+    menu.className = "staff-menu";
+    menu.hidden = true;
+    menu.addEventListener("pointerdown", (e) => e.stopPropagation());
+    overlay.append(menu);
+    const sign = document.createElement("div");
+    sign.className = "school-sign" + (data.edition === "jp" ? " jp" : "");
+    sign.textContent = data.edition === "jp" ? "日本の学校" : "世界の学校";
+    overlay.append(sign);
+    const hint = document.createElement("div");
+    hint.className = "school-hint";
+    hint.textContent = "先生を押すと、教室・黒板・特別授業へ行けます";
+    overlay.append(hint);
+  }
+  function placeStaffLabels() {
+    if (!overlay || scene !== "staff") return;
+    const cols = faces ? faces.cols : 16;
+    for (const el of overlay.querySelectorAll(".staff-name")) {
+      const sp = staffSeat(+el.dataset.k);
+      el.style.left = `${sp.x * scale}px`;
+      el.style.top = `${(sp.y + staff.oy + 9) * scale}px`;
+      el.style.maxWidth = `${(STAFF_DX - 2) * scale}px`;
+      el.style.fontSize = `${Math.round(Math.min(14, Math.max(10, scale * 2.9)))}px`;
+    }
+    staff.list.forEach((q, k) => {
+      if (!q.faceEl) return;
+      const sp = staffSeat(k), size = Math.round(13 * scale), st = q.faceEl.style;
+      st.width = st.height = `${size}px`;
+      st.left = `${Math.round((sp.x - 6.5) * scale)}px`;
+      st.top = `${Math.round((sp.y + staff.oy - 19.5 + (q.wave ? Math.round(Math.sin(q.wave * 20)) : 0)) * scale)}px`;
+      st.backgroundSize = `${cols * size}px auto`;
+      st.backgroundPosition = `-${(q.face.i % cols) * size}px -${Math.floor(q.face.i / cols) * size}px`;
+    });
+    const t = overlay.querySelector(".board-title");
+    if (t) {
+      t.style.left = `${(staff.ox + staff.W / 2) * scale}px`;
+      t.style.top = `${(staff.oy + 1) * scale}px`;
+      t.style.fontSize = `${Math.round(Math.min(26, scale * 6.5))}px`;
+    }
+  }
+  // 先生を押したときの選択肢
+  function staffTap(p) {
+    p = { x: p.x, y: p.y - staff.oy };
+    let best = null;
+    staff.list.forEach((q, k) => {
+      const sp = staffSeat(k);
+      const dd = Math.hypot(p.x - sp.x, p.y - (sp.y - 8));
+      if (dd < 18 && (!best || dd < best.d)) best = { q, k, d: dd };
+    });
+    const menu = overlay.querySelector(".staff-menu");
+    if (!best) { menu.hidden = true; staff.picked = null; return; }
+    openStaffMenu(best.q, best.k);
+  }
+  function openStaffMenu(q, k) {
+    const menu = overlay.querySelector(".staff-menu");
+    staff.picked = q.n.id;
+    q.wave = 1;
+    menu.replaceChildren();
+    const b = document.createElement("b");
+    b.textContent = q.n.ja || q.n.name;
+    const sm = document.createElement("small");
+    sm.textContent = `${q.room.name}の教室の先生`;
+    menu.append(b, sm);
+    const mk = (label, cls, fn) => { const x = document.createElement("button"); x.type = "button"; x.className = cls; x.textContent = label; x.addEventListener("click", (e) => { e.stopPropagation(); fn(); }); menu.append(x); };
+    mk("教室へ行く", "to-room", () => handlers.classroom && handlers.classroom(q.room.id));
+    mk("黒板で見る", "to-board", () => handlers.board && handlers.board(q.room.id, q.n.id));
+    if (data.lessons && data.lessons.includes(q.n.id)) mk("特別授業", "to-lesson", () => handlers.lesson && handlers.lesson(q.n.id));
+    mk("閉じる", "close", () => { menu.hidden = true; staff.picked = null; });
+    menu.hidden = false;
+    const sp = staffSeat(k);
+    const half = 120;
+    menu.style.left = `${Math.max(half, Math.min(root.clientWidth - half, sp.x * scale))}px`;
+    menu.style.top = `${(sp.y + staff.oy - 21) * scale}px`;
+  }
+  // 先生同士の会話。006 の雑談と同じ決まり（graph.json の事実と、だれが言っても害のない職員室の話だけ）
+  const STAFF_TALK = [["お茶、いれましょうか", "ありがとうございます"], ["電話、鳴ってますよ", "あ、出ます"], ["出席簿、どこでしたっけ", "机の上ですよ"],
+    ["プリント、刷っておきますね", "助かります"], ["次の授業、何時間目でしたっけ", "3時間目です"], ["今日の日直、だれでしたっけ", () => `${dutyName()}ですよ`]];
+  const sseen = (t) => staff.said.get(t) || 0;
+  function staffPair(A, B) {
+    const out = [], a = rel(A.n.id), nmA = talkName(A.n), nmB = talkName(B.n);
+    if (a.from.includes(B.n.id)) out.push([`${nmA}は、${nmB}先生から影響を受けたんですよ`, "黒板にも線が引いてありますね", "inf"]);
+    if (a.to.includes(B.n.id)) out.push([`${nmB}先生は、${nmA}の影響を受けたそうですね`, "ええ、そう書いてあります", "inf"]);
+    if (a.similar.includes(B.n.id)) out.push([`${nmA}と${nmB}先生、よく一緒に聴かれるらしいですよ`, "そうみたいですね", "sim"]);
+    const al = (B.n.albums || []).filter((x) => x.t && x.y);
+    if (al.length) { const x = pick(al); out.push([`${nmB}先生の『${albumTitle(x.t)}』は、${x.y}年でしたね`, `ええ、${x.y}年です`, "album"]); }
+    out.push([`${nmB}先生の教室は、何組でしたっけ`, `${B.room.count}組です`, "room"]);
+    if (B.n.since) out.push([`${nmB}先生は、何年からでしたっけ`, `${B.n.since}年からです`, "year"]);
+    const st = pick(STAFF_TALK);
+    out.push([st[0], typeof st[1] === "function" ? st[1]() : st[1], "school"]);
+    return out.filter(([x, y]) => sseen(x) < 2 && sseen(y) < 2);
+  }
+  function staffSay(q, text, sec, reply = false) {
+    const sl = staff.slots && staff.slots.find((x) => x.el.hidden);
+    if (!sl) return false;
+    const k = staff.list.indexOf(q), sp = staffSeat(k);
+    sl.el.textContent = text;
+    sl.el.hidden = false;
+    sl.el.classList.remove("teacher");
+    sl.until = staff.clock + sec;
+    sl.who = q;
+    const half = 110;
+    sl.el.style.left = `${Math.max(half, Math.min(root.clientWidth - half, sp.x * scale))}px`;
+    let top = (sp.y - 22 + staff.oy) * scale;
+    sl.el.style.top = `${top}px`;
+    const other = staff.slots.find((x) => x !== sl && !x.el.hidden);
+    if (other) {
+      const a = sl.el.getBoundingClientRect(), b = other.el.getBoundingClientRect();
+      if (Math.min(a.right, b.right) > Math.max(a.left, b.left) && Math.min(a.bottom, b.bottom) > Math.max(a.top, b.top)) {
+        top -= a.bottom - b.top + 4;
+        sl.el.style.top = `${Math.max(a.height + 2, top)}px`;
+      }
+    }
+    staff.said.set(text, sseen(text) + 1);
+    staff.log.push({ t: +staff.clock.toFixed(2), who: q.n.id, text, reply });
+    return true;
+  }
+  function updateStaff(dt) {
+    staff.clock += dt;
+    for (const q of staff.list) if (q.wave) q.wave = Math.max(0, q.wave - dt);
+    // 黒電話は、ときどき鳴りっぱなしになる
+    staff.ring = (staff.clock % 14) < 3 ? 1 : 0;
+    for (const sl of staff.slots || []) if (!sl.el.hidden && staff.clock > sl.until) { sl.el.hidden = true; sl.who = null; }
+    if (staff.pending && staff.clock >= staff.pending.at) { const p = staff.pending; staff.pending = null; staffSay(p.who, p.text, 2.6, true); }
+    staff.talkT -= dt;
+    if (staff.talkT > 0 || staff.pending || staff.list.length < 2) return;
+    if ((staff.slots || []).filter((x) => x.el.hidden).length < 2) { staff.talkT = 0.3; return; }
+    for (let tries = 0; tries < 8; tries++) {
+      const k = Math.floor(Math.random() * staff.list.length);
+      // 隣の机の先生と話す（右か下、なければ左か上）
+      const nb = [k + 1, k + staff.cols, k - 1, k - staff.cols].filter((j) => j >= 0 && j < staff.list.length && (j === k + staff.cols || j === k - staff.cols || Math.floor(j / staff.cols) === Math.floor(k / staff.cols)));
+      if (!nb.length) continue;
+      const A = staff.list[k], B = staff.list[pick(nb)];
+      const cand = staffPair(A, B);
+      if (!cand.length) continue;
+      const fresh2 = cand.filter(([x, y]) => !sseen(x) && !sseen(y));
+      const pool = fresh2.length ? fresh2 : cand;
+      const least = Math.min(...pool.map((c) => staff.types.get(c[2]) || 0));
+      const [x, y, ty] = pick(pool.filter((c) => (staff.types.get(c[2]) || 0) === least));
+      staff.types.set(ty, (staff.types.get(ty) || 0) + 1);
+      staffSay(A, x, 3.0);
+      staff.pending = { who: B, text: y, at: staff.clock + 1.3 };
+      staff.talkT = 3.4 + Math.random() * 1.4;
+      return;
+    }
+    staff.talkT = 1;
+  }
+  // 机の上の、ジャンルに合う散らかり方
+  function deskClutter(id, x, y, t) {
+    const L = x - 16, Rx = x + 6; // 机の左と右のあたり
+    switch (id) {
+      case "rock": px(Rx, y - 9, 2, 8, "#6b4a2b"); px(Rx - 2, y - 4, 6, 4, C.guitar); px(Rx + 1, y - 11, 2, 2, "#2a1d14"); px(L + 2, y - 1, 2, 1, "#e2b84a"); px(L + 5, y - 1, 2, 1, "#d8402e"); break;
+      case "blues": px(Rx, y - 2, 7, 2, "#9aa0a8"); px(Rx, y - 2, 7, 1, "#c8ccd2"); px(L + 2, y - 4, 2, 4, "#c9b48a"); break;
+      case "jazz": px(Rx - 1, y - 3, 8, 2, "#e2b84a"); px(Rx + 6, y - 5, 3, 5, "#e2b84a"); px(Rx + 1, y - 5, 1, 2, "#b8902a"); px(L + 1, y - 2, 6, 2, "#f4f1e6"); break;
+      case "soul": px(Rx - 1, y - 2, 9, 2, "#111"); px(Rx + 2, y - 2, 3, 1, "#d8402e"); px(L + 1, y - 2, 6, 2, "#c9a25a"); break;
+      case "hiphop": px(Rx, y - 3, 8, 3, "#333"); px(Rx + 2, y - 3, 4, 1, "#111"); px(Rx + 3, y - 2, 2, 1, "#ddd"); px(L + 1, y - 5, 6, 1, "#222"); px(L + 1, y - 5, 1, 4, "#222"); px(L + 6, y - 5, 1, 4, "#222"); break;
+      case "pop": px(Rx + 2, y - 9, 2, 8, "#444"); px(Rx + 1, y - 11, 4, 3, "#bbb"); px(L + 1, y - 2, 5, 2, "#ff7ac0"); break;
+      case "electronic": px(Rx - 2, y - 3, 11, 3, "#2a2a2a"); for (let k = 0; k < 5; k++) px(Rx - 1 + k * 2, y - 2, 1, 2, "#f4f1e6"); px(Rx + 7, y - 3, 1, 1, ((t / 400) | 0) % 2 ? "#ff4040" : "#40ff60"); break;
+      case "folk": px(Rx, y - 2, 6, 2, "#9aa0a8"); px(L, y - 6, 6, 6, "#c08a4a"); px(L + 2, y - 4, 2, 2, "#2a1d14"); break;
+      case "reggae": px(Rx, y - 6, 6, 6, "#3a7a3a"); px(Rx, y - 6, 6, 2, "#e2b84a"); px(Rx, y - 2, 6, 2, "#d8402e"); px(L + 1, y - 2, 6, 2, "#2e7a3a"); break;
+      case "classical": px(L, y - 2, 8, 2, "#f4f1e6"); for (let k = 0; k < 4; k++) px(L + 1 + k * 2, y - 2, 1, 1, "#222"); px(Rx + 2, y - 7, 5, 7, "#5a3a20"); px(Rx + 4, y - 7 + (((t / 500) | 0) % 2), 1, 5, "#e2b84a"); break;
+      default: px(L + 1, y - 2, 6, 2, "#f4f1e6");
+    }
+    // どの机にも: 湯のみ（湯気つき）と出席簿
+    px(x - 2, y - 3, 3, 3, "#5d7757"); px(x - 2, y - 3, 3, 1, "#7d9a77");
+    if (((t / 600) | 0) % 2) px(x - 1, y - 5, 1, 1, "#ffffff88");
+    px(x + 1, y - 1, 5, 1, "#2e4a8a");
+  }
+  function drawStaff(now) {
+    const ox = staff.ox, H = staffH();
+    px(0, 0, VW, canvas.height, "#2b2219");
+    ctx.save();
+    ctx.translate(0, staff.oy);
+    // 壁、窓、予定表、時計、床
+    px(ox, 0, staff.W, 60, C.wall);
+    px(ox, 56, staff.W, 4, C.wainscot);
+    px(ox, 60, staff.W, H - 60, "#a8865a");
+    let gap = 5;
+    for (let y = 62; y < H; y += gap) { px(ox, y, staff.W, 1, "#8f7048"); gap += 0.6; }
+    px(ox + 10, 12, 40, 30, "#f4f1e6"); px(ox + 12, 14, 36, 26, C.sky); px(ox + 29, 14, 2, 26, "#f4f1e6"); px(ox + 12, 26, 36, 2, "#f4f1e6"); // 窓
+    const bw = Math.min(110, staff.W - 110);
+    px(ox + staff.W / 2 - bw / 2, 12, bw, 32, "#9a9a9a"); px(ox + staff.W / 2 - bw / 2 + 2, 14, bw - 4, 28, "#fbfbf6"); // 予定表（白板）
+    for (let k = 0; k < 4; k++) px(ox + staff.W / 2 - bw / 2 + 6, 18 + k * 6, bw - 12, 1, "#9ab0d0");
+    px(ox + staff.W - 28, 14, 12, 12, "#3a2716"); px(ox + staff.W - 27, 15, 10, 10, "#f8f6ee"); px(ox + staff.W - 22, 16, 1, 5, "#222"); px(ox + staff.W - 22, 20, 3, 1, "#222"); // 時計
+    // 戸棚と黒電話とポット（左の壁ぎわ）
+    px(ox + 4, 62, 24, 12, "#7a5230"); px(ox + 4, 62, 24, 2, "#9c6f40");
+    const shake = staff.ring ? (((now / 60) | 0) % 2 ? 1 : -1) : 0;
+    px(ox + 7 + shake, 56, 10, 6, "#111"); px(ox + 8 + shake, 55, 8, 2, "#222"); px(ox + 10 + shake, 58, 4, 3, "#e0e0e0");
+    if (staff.ring) { px(ox + 4, 52, 2, 1, "#222"); px(ox + 18, 52, 2, 1, "#222"); px(ox + 3, 55, 1, 2, "#222"); px(ox + 20, 55, 1, 2, "#222"); }
+    px(ox + 20, 55, 6, 7, "#d0d0c8"); px(ox + 21, 54, 4, 1, "#888");
+    // 先生と机
+    staff.list.forEach((q, k) => {
+      const sp = staffSeat(k);
+      px(sp.x - 6, sp.y - 20, 12, 4, C.chair);
+      const bob = q.wave ? Math.round(Math.sin(q.wave * 20)) : 0;
+      drawPerson(sp.x, sp.y + bob, { seated: true, dir: "down", face: q.face, coat: COATS[q.room.id] || C.coat, hair: "#3a3a3a" });
+      px(sp.x - 20, sp.y - 1, 40, 7, C.deskDark);
+      px(sp.x - 20, sp.y - 1, 40, 2, C.desk);
+      deskClutter(q.room.id, sp.x, sp.y - 1, now);
+      if (staff.picked === q.n.id) { ctx.strokeStyle = "#f3d86b"; ctx.strokeRect(sp.x - 7.5, sp.y - 20.5, 15, 21); }
+    });
+    // 入口（右下）
+    px(ox + staff.W - 4, H - 40, 4, 40, C.doorFrame);
+    ctx.restore();
+    placeStaffLabels();
+  }
+
   // ---------------------------------------------------------------- 共通
   function onTap(ev) {
     const p = toVirtual(ev);
     if (scene === "classroom") classroomTap(p); // 廊下は gestureDown〜gestureUp で受ける
+    else if (scene === "staff") staffTap(p);
   }
 
   let timeScale = 1; // 確認用（tests/）に時間を速める
@@ -2366,6 +2742,7 @@
     last = now;
     if (scene === "corridor") { updateCorridor(dt); drawCorridor(now); }
     else if (scene === "classroom") { updateClassroom(dt); drawClassroom(); }
+    else if (scene === "staff") { updateStaff(dt); drawStaff(now); }
     raf = requestAnimationFrame(frame);
   }
 
@@ -2374,6 +2751,10 @@
 
   window.School = {
     showCorridor,
+    showStaffRoom,
+    setHandlers(h) { handlers = h || {}; },
+    // 職員室の「教室へ行く」: 廊下を開いてから、その教室にすぐ入る
+    enterClassroom(roomId) { if (scene === "corridor" && data.rooms.some((r) => r.id === roomId && r.count >= 12)) showClassroom(roomId); },
     hide() { stop(); if (root) root.hidden = true; },
     // 画面の自動確認（tests/）が廊下の様子を読むためのもの
     _debug() {
@@ -2388,6 +2769,7 @@
           x: s.hit[0], w: s.hit[2], screen: toScreen(s.hit[0] + s.hit[2] / 2, s.hit[1] + s.hit[3] / 2) })),
         npcs: corridor.npcs.map((n) => ({ x: n.x, y: n.y, dir: n.dir, look: !!n.look, walk: !!n.walk, chat: !!n.chat, carry: n.carry || null })),
         doors: data.rooms.map((rm, i) => ({ id: rm.id, x: doorX(i), ajar: corridor.ajar[i] || 0, open: rm.count >= 12 })),
+        specials: SPECIAL_DOORS.map((sp) => ({ id: sp.id, x: specialX(sp) })), // 職員室など（入れるドア）
         windows: data.rooms.slice(0, -1).map((_, i) => (doorX(i) + doorX(i + 1)) / 2).filter((_, i) => i !== 0),
         floorFar: FLOOR_FAR, wallBase: WALL_BASE,
       };
@@ -2408,6 +2790,14 @@
       };
     },
     _speed(k) { timeScale = k; },
+    // 確認用: 職員室の様子
+    _staff() {
+      if (scene !== "staff") return { scene };
+      return { scene, edition: data.edition, teachers: staff.list.map((q) => ({ room: q.room.id, id: q.n.id })), log: staff.log.slice(),
+        lessons: data.lessons || [], screen: staff.list.map((q, k) => { const r = canvas.getBoundingClientRect(), sp = staffSeat(k); return { x: r.left + sp.x * scale, y: r.top + (sp.y - 8 + staff.oy) * scale }; }) };
+    },
+    // 確認用: 教室の先生の ID（教室に入らずに、職員室と見比べる）
+    _teacherOf(roomId) { const n = data && teacherFor(roomId); return n ? n.id : null; },
     _toScreen(x, y) { const r = canvas.getBoundingClientRect(); return { x: r.left + (x - corridor.camX) * scale, y: r.top + y * scale }; },
   };
 })();
