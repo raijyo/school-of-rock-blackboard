@@ -42,6 +42,25 @@
     <p class="foot" id="hallway-foot"></p>
   </section>
 
+  <!-- 特別授業（先生の全アルバム解説。指示書 014） -->
+  <section id="lesson" class="view" hidden>
+    <header class="lesson-head">
+      <button id="lesson-back" class="chip lesson-back">← 戻る</button>
+      <div class="lesson-mast">
+        <h1 id="lesson-title">特別授業</h1>
+        <p id="lesson-scope"></p>
+      </div>
+    </header>
+    <p class="lesson-note" id="lesson-note"></p>
+    <nav id="lesson-time" class="lesson-time" aria-label="アルバムの年表"></nav>
+    <div class="lesson-nav">
+      <button id="lesson-prev" class="chip" aria-label="前の1枚">← 前</button>
+      <span id="lesson-count" class="lesson-count"></span>
+      <button id="lesson-next" class="chip" aria-label="次の1枚">次 →</button>
+    </div>
+    <article id="lesson-card" class="lesson-card" aria-live="polite"></article>
+  </section>
+
   <!-- 校内News（来日公演のお知らせ。指示書 009） -->
   <section id="news" class="view" hidden>
     <header class="news-head">

@@ -1,0 +1,4 @@
+{
+ "_": "特別授業がある先生の ID（scripts/lessons.py --check が、このファイルと lessons/*.json が合っているかを確かめる）",
+ "ids": ["b10bbbfc-cf9e-42e0-be17-e2c3e1d2600d"]
+}

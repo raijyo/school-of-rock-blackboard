@@ -1,0 +1,15 @@
+{
+ "_": "教室と職員室の先生（指示書 014）。世界の学校だけを書く。書いてある人が graph.json にいないときと、日本の学校は、教室で自動に選ぶ",
+ "world": {
+  "rock": "b10bbbfc-cf9e-42e0-be17-e2c3e1d2600d",
+  "blues": "dcb03ce3-67a5-4eb3-b2d1-2a12d93a38f3",
+  "jazz": "eea8a864-fcda-4602-9569-38ab446decd6",
+  "soul": "f27ec8db-af05-4f36-916e-3d57f91ecf5e",
+  "hiphop": "b95ce3ff-3d05-4e87-9e01-c97b66af13d4",
+  "pop": "79239441-bfd5-4981-a70c-55c3f15c1287",
+  "electronic": "5700dcd4-c139-4f31-aa3e-6382b9af9032",
+  "folk": "72c536dc-7137-4477-a521-567eeb840fa8",
+  "reggae": "ed2ac1e9-d51d-4eff-a2c2-85e81abd6360",
+  "classical": "b972f589-fb0e-474e-b64a-803b0364fa75"
+ }
+}
