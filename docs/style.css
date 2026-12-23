@@ -500,3 +500,54 @@ button.door:disabled { cursor: default; filter: grayscale(.7) brightness(.7); }
   border: 1px solid rgba(244,241,230,.35); border-radius: 6px; padding: 6px; resize: vertical; }
 .hearts-note { margin: 6px 0 0; font-size: 11px; opacity: .7; }
 .peek-head .pk-heart { padding: 6px 10px; font-size: 16px; line-height: 1; }
+
+/* ---------- 校内News（来日公演のお知らせ。009） ---------- */
+/* 学校の掲示板（コルク）に、学級新聞のような紙を貼った見た目 */
+#news { min-height: 100%; padding: max(12px, env(safe-area-inset-top)) 14px 40px; color: #2b2219; overflow-x: hidden;
+  background: radial-gradient(circle at 20% 30%, rgba(255,255,255,.06) 0 2px, transparent 3px) 0 0 / 23px 23px,
+    radial-gradient(circle at 70% 60%, rgba(0,0,0,.08) 0 2px, transparent 3px) 0 0 / 31px 31px, #b98a55;
+  box-shadow: inset 0 0 0 10px #6b4a2b; }
+.news-head { display: flex; align-items: flex-start; gap: 10px; max-width: 1100px; margin: 8px auto 10px; }
+.news-back { flex: none; background: rgba(43,34,25,.88); color: #f4f1e6; border-color: #f4f1e6; margin-top: 6px; }
+.news-mast { flex: 1; min-width: 0; background: #fbf7ea; border: 2px solid #2b2219; border-radius: 2px; padding: 6px 12px 8px; text-align: center;
+  box-shadow: 0 2px 0 rgba(0,0,0,.25); }
+.news-mast h1 { margin: 0; font-size: clamp(26px, 7vw, 40px); letter-spacing: .12em; color: #c0392b; border-bottom: 3px double #2b2219; }
+.news-mast p { margin: 4px 0 0; font-size: 15px; }
+.news-filters { display: flex; flex-wrap: wrap; gap: 8px 14px; justify-content: center; max-width: 1100px; margin: 0 auto 8px;
+  background: rgba(251,247,234,.92); border-radius: 6px; padding: 8px 10px; font-size: 15px; }
+.news-filters label { display: flex; align-items: center; gap: 6px; }
+.news-filters select { font-family: inherit; font-size: 15px; padding: 3px 4px; border-radius: 4px; border: 1px solid #6b4a2b; background: #fff; color: #2b2219; max-width: 46vw; }
+.news-heart input { width: 18px; height: 18px; }
+.news-note { max-width: 1100px; margin: 0 auto 12px; text-align: center; font-size: 13px; color: #2b2219; background: rgba(251,247,234,.75);
+  border-radius: 6px; padding: 4px 8px; }
+.news-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 16px 14px; max-width: 1100px; margin: 0 auto; }
+@media (max-width: 400px) { .news-list { grid-template-columns: 1fr; } }
+.news-item { position: relative; background: #fbf7ea; border-radius: 2px; padding: 14px 12px 10px; box-shadow: 0 3px 6px rgba(0,0,0,.3);
+  display: flex; flex-direction: column; gap: 6px; min-width: 0; overflow-wrap: anywhere; transform: rotate(-.4deg); }
+.news-item:nth-child(even) { transform: rotate(.5deg); }
+.news-item::before { content: ""; position: absolute; top: -6px; left: 50%; width: 14px; height: 14px; margin-left: -7px; border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #ff8b7a, #c0392b); box-shadow: 0 2px 2px rgba(0,0,0,.35); } /* 画びょう */
+.news-item.hearted { box-shadow: 0 0 0 3px #ff8fa6, 0 3px 6px rgba(0,0,0,.3); }
+.news-item.cancel { background: #e9e4d6; color: #6b6358; }
+.news-item.cancel .news-artist, .news-item.cancel .news-date { text-decoration: line-through; }
+.news-date { font-size: 16px; color: #c0392b; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.news-badge { font-size: 13px; color: #fff; border-radius: 4px; padding: 1px 8px; text-decoration: none; display: inline-block; }
+.news-badge.cancel { background: #6b6358; }
+.news-badge.change { background: #d4801f; }
+.news-who { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.news-who .mini-face { flex: none; border-radius: 50%; background-repeat: no-repeat; background-color: #d6c7a5; display: inline-flex;
+  align-items: center; justify-content: center; color: #2b2219; box-shadow: 0 0 0 2px #2b2219; }
+.news-names { display: flex; flex-direction: column; min-width: 0; }
+.news-artist { font-size: 18px; font-weight: normal; line-height: 1.25; }
+.news-names small { font-size: 13px; color: #5a4a3a; }
+.news-hearted { color: #ff6f8f; font-size: 18px; margin-left: auto; }
+.news-place { font-size: 15px; }
+.news-title { font-size: 13px; color: #5a4a3a; }
+.news-links { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-top: 2px; }
+.news-links a { color: #1d5e8a; font-size: 15px; }
+.news-board { font-family: inherit; font-size: 14px; background: #234a36; color: #f4f1e6; border: 0; border-radius: 14px; padding: 4px 12px; cursor: pointer; }
+.news-checked { font-size: 12px; color: #7a6a58; }
+.news-empty { text-align: center; font-size: 18px; background: #fbf7ea; padding: 24px; border-radius: 4px; grid-column: 1 / -1; }
+.news-link-wrap { margin: -12px 0 22px; }
+.news-link { display: inline-block; text-decoration: none; color: var(--chalk); }
+.school-news { top: calc(max(10px, env(safe-area-inset-top)) + 88px); }

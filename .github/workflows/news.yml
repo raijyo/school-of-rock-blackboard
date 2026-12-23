@@ -1,0 +1,29 @@
+name: 校内Newsのデータ確認
+
+# 来日情報（data/news/visits.csv）が変わったら、書き方（日付・URL・ID・重なり）を確かめ、
+# docs/data/news.json が CSV から作り直したものになっているかを見る（指示書 009）。
+# CSV を変えた人は python scripts/news.py で news.json を作り直して一緒に入れる
+on:
+  push:
+    branches: [main, "duet/**"]
+    paths: ["data/news/**", "scripts/news.py", "tests/test_news.py", "docs/data/news.json", ".github/workflows/news.yml"]
+  pull_request:
+    branches: [main]
+    paths: ["data/news/**", "scripts/news.py", "tests/test_news.py", "docs/data/news.json", ".github/workflows/news.yml"]
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: visits.csv を確かめ、news.json が最新かを見る
+        run: python scripts/news.py --json-is-current
+      - name: 確かめる仕組みの確認
+        run: python -m unittest tests/test_news.py -v

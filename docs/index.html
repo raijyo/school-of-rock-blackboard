@@ -30,14 +30,34 @@
     <div id="school-overlay"></div>
     <button id="school-list" class="chip school-list">一覧で選ぶ</button>
     <button id="school-edition" class="chip school-list school-edition">🗾 日本の学校へ</button>
+    <button id="school-news" class="chip school-list school-news">📰 校内News</button>
   </section>
 
   <!-- 廊下（教室えらびの一覧） -->
   <section id="hallway" class="view" hidden>
     <h1 class="chalk-title">音楽の学校</h1>
     <p class="lead">教室に入ると、黒板にアーティストのつながりが描いてあります。<br>古いほど上（パソコンでは左）。線は「影響」「似ている」「同じバンド」。<br>名前をタップすると聴けます。</p>
+    <p class="news-link-wrap"><a class="chip news-link" href="#/news">📰 校内News（来日公演のお知らせ）</a></p>
     <div id="doors" class="doors"></div>
     <p class="foot" id="hallway-foot"></p>
+  </section>
+
+  <!-- 校内News（来日公演のお知らせ。指示書 009） -->
+  <section id="news" class="view" hidden>
+    <header class="news-head">
+      <button id="news-back" class="chip news-back">← 戻る</button>
+      <div class="news-mast">
+        <h1>校内News</h1>
+        <p>来日公演のお知らせ</p>
+      </div>
+    </header>
+    <div class="news-filters">
+      <label>月<select id="news-month" aria-label="月で絞る"><option value="">すべて</option></select></label>
+      <label>都市<select id="news-city" aria-label="都市で絞る"><option value="">すべて</option></select></label>
+      <label class="news-heart"><input id="news-hearted" type="checkbox">♥を付けた人を上に</label>
+    </div>
+    <p class="news-note"><span id="news-checked"></span>日程は変わることがあります。公式ページで確かめてください。</p>
+    <div id="news-list" class="news-list" aria-live="polite"></div>
   </section>
 
   <!-- 教室（黒板） -->
