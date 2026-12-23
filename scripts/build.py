@@ -347,6 +347,28 @@ def add_musicbrainz(g: Graph):
             if m.get("mbid"):
                 bands_of.setdefault(m["mbid"], []).append((band, m))
                 names[m["mbid"]] = m.get("name")
+    # Wikidata 側の MBID が古い（MusicBrainz で統合された）と、同じ人が2人に分かれる（Sting、Bunny Wailer など）。
+    # メンバーとして MusicBrainz に出てこない ID を持つ、同じ名前の Wikidata の人がいればその人にまとめる
+    member_ids = {m.get("mbid") for ms in mb.get("members", {}).values() for m in ms}
+    same_name = {}
+    for nid, a in g.nodes.items():
+        if a.get("human") and a.get("qid") and nid not in member_ids:
+            same_name.setdefault((a.get("name") or "").lower(), []).append(nid)
+    # 「Hiro」のように同じ名前の別人が何人もメンバーにいる名前はまとめない
+    member_names = {}
+    for ms in mb.get("members", {}).values():
+        for m in ms:
+            if m.get("mbid"):
+                member_names.setdefault((m.get("name") or "").lower(), set()).add(m["mbid"])
+    merged = {}
+    for person in list(bands_of):
+        if person in g.nodes:
+            continue
+        cand = same_name.get((names.get(person) or "").lower(), [])
+        if len(cand) == 1 and len(member_names.get((names.get(person) or "").lower(), ())) == 1:
+            merged[person] = cand[0]
+    for old, new in merged.items():
+        bands_of.setdefault(new, []).extend(bands_of.pop(old))
     n = 0
     for person, bands in bands_of.items():
         # 黒板に載っている人か、2つ以上のバンドをつなぐ人だけ載せる（線が多すぎないように）
@@ -362,7 +384,7 @@ def add_musicbrainz(g: Graph):
                        {"label": "MusicBrainz", "url": f"https://musicbrainz.org/artist/{band}"},
                        note=f"在籍 {years}" if years else None)
             n += 1
-    log(f"MusicBrainz: {n} member edges")
+    log(f"MusicBrainz: {n} member edges（同じ人にまとめた {len(merged)} 人）")
 
 
 def read_external(check_only=False):
