@@ -1,0 +1,26 @@
+name: リクエストの取り込みの確認
+
+# アーティストのリクエスト（指示書 015）の取り込み（scripts/artist_requests.py）と、
+# リクエストした人が毎日・毎週の更新のあとも黒板に残るかを、固定のデータで確かめる。ネットワークは使わない
+on:
+  push:
+    branches: [main, "duet/**"]
+    paths: ["scripts/artist_requests.py", "scripts/collect.py", "scripts/build.py", "tests/test_artist_requests.py", "data/requests.csv", ".github/workflows/requests.yml"]
+  pull_request:
+    branches: [main]
+    paths: ["scripts/artist_requests.py", "scripts/collect.py", "scripts/build.py", "tests/test_artist_requests.py", "data/requests.csv", ".github/workflows/requests.yml"]
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: 取り込みと、黒板に残るかの確認
+        run: python -m unittest tests/test_artist_requests.py -v

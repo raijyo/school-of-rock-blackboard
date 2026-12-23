@@ -44,6 +44,13 @@ jobs:
       - name: 外部調査 CSV の書き方を確認
         run: python scripts/build.py --check
 
+      # アーティストのリクエスト（指示書 015）: raijyo が作った「[リクエスト]」の Issue を公開の API で読み、
+      # data/requests.csv に足す。Issue には書き込まない。読めなくても更新は止めない
+      - name: リクエストを取り込む
+        if: github.event_name != 'pull_request'
+        continue-on-error: true
+        run: python scripts/artist_requests.py
+
       # 外部調査 CSV が push されたときも、新しく出てきた人の年代・写真を取るため Wikidata だけ集め直す（約5分）
       - name: オープンデータを集める（Wikidata・ListenBrainz・MusicBrainz）
         if: github.event_name != 'pull_request'
@@ -59,6 +66,11 @@ jobs:
       - name: 黒板のデータを作る
         if: ${{ !cancelled() }}
         run: python scripts/build.py
+
+      - name: リクエストした人が黒板にいるか書く
+        if: ${{ !cancelled() && github.event_name != 'pull_request' }}
+        continue-on-error: true
+        run: python scripts/artist_requests.py --status
 
       # 年表の年を、出典で確かめた正解データと比べて data/year_check.md に書く。違いがあっても更新は止めない
       - name: 年表の年を確かめる
