@@ -1,6 +1,6 @@
 {
  "checked_at": "2026-12-24",
- "count": 173,
+ "count": 172,
  "visits": [
   {
    "artist": "The Stylistics",
@@ -77,19 +77,6 @@
    "title": "KPMG presents ウィーン・リング・アンサンブル ニューイヤー・コンサート2027",
    "official_url": "https://www.kajimotomusic.com/concerts/2027-wre/",
    "source_url": "https://www.kajimotomusic.com/concerts/",
-   "checked_at": "2026-12-24",
-   "status": ""
-  },
-  {
-   "artist": "Gaetano d'Espinosa",
-   "artist_id": "",
-   "start_date": "2027-01-08",
-   "end_date": "2027-01-08",
-   "city": "東京",
-   "venue": "東京オペラシティ コンサートホール",
-   "title": "大西宇宙 バリトン・リサイタル with オーケストラ",
-   "official_url": "https://www.japanarts.co.jp/concert/p2251/",
-   "source_url": "https://www.japanarts.co.jp/concert/",
    "checked_at": "2026-12-24",
    "status": ""
   },
