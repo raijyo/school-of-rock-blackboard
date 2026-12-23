@@ -60,6 +60,12 @@ jobs:
         if: ${{ !cancelled() }}
         run: python scripts/build.py
 
+      # 年表の年を、出典で確かめた正解データと比べて data/year_check.md に書く。違いがあっても更新は止めない
+      - name: 年表の年を確かめる
+        if: ${{ !cancelled() }}
+        continue-on-error: true
+        run: python scripts/check_years.py
+
       - name: 写真をまとめる（Wikimedia Commons）
         if: ${{ !cancelled() && github.event_name != 'pull_request' }}
         run: |
