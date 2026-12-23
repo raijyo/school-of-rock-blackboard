@@ -297,7 +297,7 @@
   async function search(q) {
     const my = ++seq;
     const res = localSearch(q, ctx.data(), ctx.full(), ctx.importance);
-    if (res.exact) { closeSheet(); return { went: res.exact }; }
+    if (res.exact) { closeSheet(); ctx.goNode(res.exact); return { went: res.exact }; }
     const s = sheet();
     sheetHead(s);
     maybeRow(s, res);

@@ -69,6 +69,7 @@ test.afterEach(async ({}, testInfo) => {
 });
 
 async function openRoom(page, hash = "#/room/rock/") {
+  await page.goto("about:blank"); // 開き直す（同じページの # だけを変えると読み込み直さない）
   await page.goto(`index.html${hash}`);
   await expect(page.locator("#classroom")).toBeVisible({ timeout: 30_000 });
 }
