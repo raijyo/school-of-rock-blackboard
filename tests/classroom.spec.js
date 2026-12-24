@@ -213,7 +213,7 @@ test("教室（021）: いちばん長い名前の日直でも、途中で切れ
     const out = [];
     for (const r of window.School._dutyPlan(400, "2027-01-01")) for (const d of r.days) if (!d.satire) out.push({ ...d, room: r.id });
     out.sort((a, b) => [...b.name].length - [...a.name].length);
-    const ids = window.School._debug().doors.map((x) => x.id);
+    const ids = ["rock", "blues", "jazz", "soul", "hiphop", "pop", "electronic", "folk", "reggae", "classical"]; // 案内図の順
     return { ...out[0], n: ids.indexOf(out[0].room) };
   });
   console.log(`いちばん長い日直: ${day.day} ${day.room} ${day.name}（${[...day.name].length}文字）`);
