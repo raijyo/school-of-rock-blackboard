@@ -568,9 +568,8 @@
     }
     setWho();
     const names = seeds.map((s) => ctx.dispName(s)).join("と");
-    say(line("hello", { s: names }));
     $("#career-result").replaceChildren();
-    setTimeout(() => step(null), 0);
+    step(line("hello", { s: names })); // あいさつのあとに、最初の質問
   }
   function step(prevLine) {
     setLeft(); paintRoom();
