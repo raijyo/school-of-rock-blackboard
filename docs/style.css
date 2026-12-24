@@ -502,52 +502,112 @@ button.door:disabled { cursor: default; filter: grayscale(.7) brightness(.7); }
 .hearts-note { margin: 6px 0 0; font-size: 11px; opacity: .7; }
 .peek-head .pk-heart { padding: 6px 10px; font-size: 16px; line-height: 1; }
 
-/* ---------- 校内News（来日公演のお知らせ。009） ---------- */
-/* 学校の掲示板（コルク）に、学級新聞のような紙を貼った見た目 */
-#news { min-height: 100%; padding: max(12px, env(safe-area-inset-top)) 14px 40px; color: #2b2219; overflow-x: hidden;
+/* ---------- 校内News（新聞。009・016） ---------- */
+/* 学校の掲示板（コルク）に貼った学級新聞。紙の色、罫線、段組み、大きさの違う見出し、少しかすれた印刷 */
+#news { min-height: 100%; padding: max(12px, env(safe-area-inset-top)) 14px 40px; color: #2b2219; overflow-x: hidden; overflow-x: clip;
   background: radial-gradient(circle at 20% 30%, rgba(255,255,255,.06) 0 2px, transparent 3px) 0 0 / 23px 23px,
     radial-gradient(circle at 70% 60%, rgba(0,0,0,.08) 0 2px, transparent 3px) 0 0 / 31px 31px, #b98a55;
-  box-shadow: inset 0 0 0 10px #6b4a2b; }
-.news-head { display: flex; align-items: flex-start; gap: 10px; max-width: 1100px; margin: 8px auto 10px; }
-.news-back { flex: none; background: rgba(43,34,25,.88); color: #f4f1e6; border-color: #f4f1e6; margin-top: 6px; }
-.news-mast { flex: 1; min-width: 0; background: #fbf7ea; border: 2px solid #2b2219; border-radius: 2px; padding: 6px 12px 8px; text-align: center;
-  box-shadow: 0 2px 0 rgba(0,0,0,.25); }
-.news-mast h1 { margin: 0; font-size: clamp(26px, 7vw, 40px); letter-spacing: .12em; color: #c0392b; border-bottom: 3px double #2b2219; }
-.news-mast p { margin: 4px 0 0; font-size: 15px; }
-.news-filters { display: flex; flex-wrap: wrap; gap: 8px 14px; justify-content: center; max-width: 1100px; margin: 0 auto 8px;
-  background: rgba(251,247,234,.92); border-radius: 6px; padding: 8px 10px; font-size: 15px; }
-.news-filters label { display: flex; align-items: center; gap: 6px; }
-.news-filters select { font-family: inherit; font-size: 15px; padding: 3px 4px; border-radius: 4px; border: 1px solid #6b4a2b; background: #fff; color: #2b2219; max-width: 46vw; }
-.news-heart input { width: 18px; height: 18px; }
-.news-note { max-width: 1100px; margin: 0 auto 12px; text-align: center; font-size: 13px; color: #2b2219; background: rgba(251,247,234,.75);
-  border-radius: 6px; padding: 4px 8px; }
-.news-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 16px 14px; max-width: 1100px; margin: 0 auto; }
-@media (max-width: 400px) { .news-list { grid-template-columns: 1fr; } }
+  box-shadow: inset 0 0 0 10px #6b4a2b; font-family: "Hiragino Mincho ProN", "Yu Mincho", "Noto Serif JP", serif; }
+#news button, #news select, #news input { font-family: var(--font); }
+.news-head { display: flex; align-items: flex-start; gap: 10px; max-width: 1100px; margin: 8px auto 8px; }
+.news-back { flex: none; background: rgba(43,34,25,.88); color: #f4f1e6; border-color: #f4f1e6; margin-top: 6px; min-height: 44px; }
+.news-mast { position: relative; flex: 1; min-width: 0; background: #fbf7ea; border: 2px solid #2b2219; padding: 6px 12px 8px; text-align: center;
+  box-shadow: 0 3px 6px rgba(0,0,0,.3); }
+.news-mast::before { content: ""; position: absolute; top: -7px; left: 50%; width: 14px; height: 14px; margin-left: -7px; border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #ff8a8a, #c0392b 60%, #7a1f16); box-shadow: 0 1px 2px rgba(0,0,0,.5); }
+.news-mast h1 { margin: 0; font-size: clamp(30px, 8vw, 48px); letter-spacing: .14em; color: #c0392b; border-bottom: 4px double #2b2219; line-height: 1.25;
+  text-shadow: .5px .5px 0 rgba(192,57,43,.35); }
+.news-issue { margin: 4px 0 0; font-size: 15px; border-bottom: 1px solid #2b2219; padding-bottom: 3px; }
+.news-band { display: flex; gap: 4px; overflow-x: auto; max-width: 1100px; margin: 0 auto 6px; padding: 4px 2px 6px; scrollbar-width: thin; }
+.news-tab { flex: none; display: inline-flex; align-items: center; min-height: 44px; padding: 0 12px; background: #fbf7ea; color: #2b2219; border: 2px solid #2b2219;
+  text-decoration: none; font-size: 16px; font-family: var(--font); }
+.news-tab.on { background: #2b2219; color: #fbf7ea; }
+.news-tools { display: flex; justify-content: center; max-width: 1100px; margin: 0 auto 6px; }
+.news-tools label, .news-filters { background: rgba(251,247,234,.9); border-radius: 4px; padding: 4px 10px; font-size: 16px; font-family: var(--font); }
+.news-filters { display: flex; flex-wrap: wrap; gap: 8px 14px; justify-content: center; max-width: 1100px; margin: 0 auto 8px; }
+.news-filters[hidden] { display: none; }
+.news-filters label, .news-heart { display: flex; align-items: center; gap: 6px; min-height: 40px; }
+.news-filters select { font-size: 16px; padding: 3px 4px; border-radius: 4px; border: 1px solid #6b4a2b; background: #fff; color: #2b2219; max-width: 46vw; }
+.news-heart input { width: 20px; height: 20px; }
+.news-note { max-width: 1100px; margin: 0 auto 12px; text-align: center; font-size: 15px; color: #2b2219; background: rgba(251,247,234,.75); padding: 4px 8px; border-radius: 4px; }
+.news-list { max-width: 1100px; margin: 0 auto; display: flex; flex-direction: column; gap: 18px; }
+.news-list.page-live { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 16px 14px; }
+@media (max-width: 400px) { .news-list.page-live { grid-template-columns: 1fr; } }
+/* 紙面（一面・ジャンル面・月ごとの記事） */
+.news-front, .news-page, .news-month { position: relative; background: #fbf7ea; border: 1px solid #8a7a62; padding: 10px 14px 14px; box-shadow: 0 4px 8px rgba(0,0,0,.3);
+  background-image: radial-gradient(rgba(0,0,0,.035) 1px, transparent 1px); background-size: 4px 4px; }
+.news-page-name { margin: 0 0 8px; font-size: 22px; font-weight: bold; border-bottom: 3px double #2b2219; letter-spacing: .08em; }
+.news-front > .news-page-name { color: #c0392b; }
+.news-front { display: grid; grid-template-columns: 2fr 1fr; grid-template-areas: "name name" "lead mids" "smalls smalls"; gap: 10px 18px; }
+.news-front > .news-page-name { grid-area: name; }
+.news-lead { grid-area: lead; }
+.news-mids { grid-area: mids; display: flex; flex-direction: column; gap: 10px; border-left: 1px solid #2b2219; padding-left: 14px; }
+.news-smalls { grid-area: smalls; border-top: 2px solid #2b2219; padding-top: 6px; columns: 2; column-gap: 24px; column-rule: 1px solid #8a7a62; }
+.news-smalls > .news-col-name { column-span: all; }
+@media (max-width: 700px) {
+  .news-front { grid-template-columns: 1fr; grid-template-areas: "name" "lead" "mids" "smalls"; }
+  .news-mids { border-left: 0; padding-left: 0; border-top: 1px solid #2b2219; padding-top: 8px; }
+  .news-smalls { columns: 1; }
+}
+.news-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 0 18px; }
+.news-col + .news-col { border-left: 1px solid #2b2219; padding-left: 18px; }
+@media (max-width: 700px) { .news-cols { grid-template-columns: 1fr; } .news-col + .news-col { border-left: 0; padding-left: 0; border-top: 1px solid #2b2219; margin-top: 10px; padding-top: 6px; } }
+.news-col-name { margin: 4px 0 6px; font-size: 17px; font-weight: bold; background: #2b2219; color: #fbf7ea; display: inline-block; padding: 1px 10px; }
+.news-none { margin: 4px 0 10px; font-size: 15px; color: #7a6a58; }
+/* 記事 */
+.news-art, .news-tour { position: relative; padding: 8px 0 10px; border-bottom: 1px solid #b5a68c; break-inside: avoid; }
+.news-art:last-child, .news-tour:last-child { border-bottom: 0; }
+.news-kick { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 15px; font-family: var(--font); }
+.news-mark { display: inline-block; padding: 0 7px; border: 1.5px solid currentColor; font-size: 15px; line-height: 1.5; }
+.news-mark.k-live { color: #c0392b; } .news-mark.k-rel { color: #1d5e8a; } .news-mark.k-award { color: #9a6a00; } .news-mark.k-tour { color: #2e6b3f; }
+.news-mark.k-talk { color: #6b3fa0; } .news-mark.k-band { color: #a0522d; } .news-mark.k-etc { color: #5a4a3a; } .news-mark.k-gossip { color: #b04a7a; }
+.news-mark.k-obit { color: #2b2219; } .news-mark.ja { color: #fbf7ea; background: #1d5e8a; border-color: #1d5e8a; }
+.news-when { color: #5a4a3a; }
+.news-headline { margin: 4px 0 4px; font-weight: bold; line-height: 1.35; font-size: 19px; }
+.size-l .news-headline { font-size: clamp(24px, 6vw, 34px); line-height: 1.3; }
+.size-s .news-headline { font-size: 17px; }
+.size-l .news-summary { font-size: 18px; }
+.news-summary { margin: 4px 0; font-size: 16px; line-height: 1.75; }
+.news-art.k-obit { background: #f1efe9; border: 1px solid #2b2219; padding: 8px 10px; }
+.news-art.k-obit .news-headline { font-weight: normal; }
+.news-art.hearted, .news-tour.hearted { box-shadow: inset 4px 0 0 #ff8fa6; padding-left: 10px; }
+.news-gossip { margin-top: 10px; border: 2px dashed #b04a7a; padding: 4px 10px; background: #fff6fa; }
+.news-gossip h4 { margin: 2px 0; font-size: 16px; color: #b04a7a; }
+.news-why { display: block; font-size: 15px; color: #7a6a58; font-family: var(--font); }
+.news-shows { list-style: none; margin: 4px 0; padding: 0; }
+.news-show { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; padding: 3px 0; border-top: 1px dotted #b5a68c; font-size: 16px; }
+.news-show[hidden] { display: none; }
+.news-show.cancel { color: #7a6a58; }
+.news-show.cancel .news-date { text-decoration: line-through; }
+.news-show a { color: #1d5e8a; font-size: 15px; }
+.news-more { min-height: 40px; padding: 0 14px; font-size: 15px; background: #fbf7ea; border: 1.5px solid #2b2219; border-radius: 20px; cursor: pointer; color: #2b2219; }
+/* 来日公演だけの面（009 の紙。画びょうで留めた紙） */
 .news-item { position: relative; background: #fbf7ea; border-radius: 2px; padding: 14px 12px 10px; box-shadow: 0 3px 6px rgba(0,0,0,.3);
-  display: flex; flex-direction: column; gap: 6px; min-width: 0; overflow-wrap: anywhere; transform: rotate(-.4deg); }
-.news-item:nth-child(even) { transform: rotate(.5deg); }
-.news-item::before { content: ""; position: absolute; top: -6px; left: 50%; width: 14px; height: 14px; margin-left: -7px; border-radius: 50%;
-  background: radial-gradient(circle at 35% 35%, #ff8b7a, #c0392b); box-shadow: 0 2px 2px rgba(0,0,0,.35); } /* 画びょう */
-.news-item.hearted { box-shadow: 0 0 0 3px #ff8fa6, 0 3px 6px rgba(0,0,0,.3); }
-.news-item.cancel { background: #e9e4d6; color: #6b6358; }
-.news-item.cancel .news-artist, .news-item.cancel .news-date { text-decoration: line-through; }
-.news-date { font-size: 16px; color: #c0392b; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-.news-badge { font-size: 13px; color: #fff; border-radius: 4px; padding: 1px 8px; text-decoration: none; display: inline-block; }
+  display: flex; flex-direction: column; gap: 6px; transform: rotate(-.5deg); }
+.page-live .news-item:nth-child(even) { transform: rotate(.5deg); }
+.page-live .news-item::before { content: ""; position: absolute; top: -6px; left: 50%; width: 14px; height: 14px; margin-left: -7px; border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #ff8a8a, #c0392b 60%, #7a1f16); box-shadow: 0 1px 2px rgba(0,0,0,.5); }
+.news-tour.news-item { background: transparent; box-shadow: none; transform: none; padding: 8px 0 10px; border-radius: 0; gap: 2px; }
+.news-item.hearted:not(.news-tour) { box-shadow: 0 0 0 3px #ff8fa6, 0 3px 6px rgba(0,0,0,.3); }
+.news-item.cancel:not(.news-tour) { background: #e9e4d6; color: #6b6358; }
+.news-item.cancel .news-artist, .page-live .news-item.cancel .news-date { text-decoration: line-through; }
+.news-date { font-size: 16px; color: #c0392b; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-family: var(--font); }
+.news-badge { font-size: 15px; color: #fff; border-radius: 4px; padding: 0 8px; text-decoration: none; display: inline-block; font-family: var(--font); }
 .news-badge.cancel { background: #6b6358; }
 .news-badge.change { background: #d4801f; }
-.news-who { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.news-who { display: flex; align-items: center; gap: 10px; min-width: 0; margin: 4px 0; }
 .news-who .mini-face { flex: none; border-radius: 50%; background-repeat: no-repeat; background-color: #d6c7a5; display: inline-flex;
-  align-items: center; justify-content: center; color: #2b2219; box-shadow: 0 0 0 2px #2b2219; }
+  align-items: center; justify-content: center; color: #2b2219; font-size: 18px; filter: grayscale(.35) contrast(1.05); }
 .news-names { display: flex; flex-direction: column; min-width: 0; }
-.news-artist { font-size: 18px; font-weight: normal; line-height: 1.25; }
-.news-names small { font-size: 13px; color: #5a4a3a; }
+.news-artist { font-size: 18px; font-weight: bold; line-height: 1.25; }
+.news-names small { font-size: 15px; color: #5a4a3a; }
 .news-hearted { color: #ff6f8f; font-size: 18px; margin-left: auto; }
-.news-place { font-size: 15px; }
-.news-title { font-size: 13px; color: #5a4a3a; }
-.news-links { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-top: 2px; }
-.news-links a { color: #1d5e8a; font-size: 15px; }
-.news-board { font-family: inherit; font-size: 14px; background: #234a36; color: #f4f1e6; border: 0; border-radius: 14px; padding: 4px 12px; cursor: pointer; }
-.news-checked { font-size: 12px; color: #7a6a58; }
+.news-place { font-size: 16px; }
+.news-title { font-size: 15px; color: #5a4a3a; }
+.news-links { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-top: 4px; font-family: var(--font); }
+.news-links a { color: #1d5e8a; font-size: 15px; overflow-wrap: anywhere; }
+.news-board { font-size: 15px; background: #234a36; color: #f4f1e6; border: 0; border-radius: 20px; padding: 0 14px; min-height: 40px; cursor: pointer; }
+.news-checked { font-size: 15px; color: #7a6a58; font-family: var(--font); }
 .news-empty { text-align: center; font-size: 18px; background: #fbf7ea; padding: 24px; border-radius: 4px; grid-column: 1 / -1; }
 .news-link-wrap { margin: -12px 0 22px; }
 .news-link { display: inline-block; text-decoration: none; color: var(--chalk); }
@@ -812,4 +872,10 @@ body.hall-searching .search-sheet { top: calc(max(6px, env(safe-area-inset-top))
 .bar.searching .search { flex: 1 1 auto; max-width: none; }
 @media (max-width: 640px) {
   .bar.searching .room-title, .bar.searching .requests-open, .bar.searching .hearts-open { display: none; }
+}
+/* スマホでは「戻る」と「探す」を題字の上の段に置き、題字を横いっぱいにする（指示書 016） */
+@media (max-width: 600px) {
+  .news-head { flex-wrap: wrap; justify-content: space-between; }
+  .news-mast { order: 3; flex-basis: 100%; margin-top: 4px; }
+  .news-back { margin-top: 0; }
 }

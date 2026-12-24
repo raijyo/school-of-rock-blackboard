@@ -128,5 +128,72 @@ class NewsCheck(unittest.TestCase):
         self.assertEqual(len(load(self.visits)), 2)
 
 
+# 指示書 016: 来日以外のニュース（articles.csv）の確認
+A_COLS = ["id", "date", "kind", "artist", "artist_id", "room", "headline", "summary",
+          "source_name", "source_url", "source_url2", "checked_at", "lang"]
+
+
+def art(**kw):
+    r = {c: "" for c in A_COLS}
+    r.update(id="t-1", date="2026-12-20", kind="新譜", artist="Test Band", room="rock", headline="テスト・バンドが新しいアルバムを出す",
+             summary="テスト・バンドが、新しいアルバムを2027年1月に出すと発表した。前の作品から3年ぶりで、10曲が入る。先に1曲を公開した。" * 1,
+             source_name="Test Media", source_url="https://example.com/news/1", checked_at="2026-12-24")
+    r.update(kw)
+    return r
+
+
+class ArticlesCheck(unittest.TestCase):
+    def setUp(self):
+        self.dir = tempfile.TemporaryDirectory()
+        self.visits = Path(self.dir.name) / "visits.csv"
+        save(self.visits, [row()])
+        self.arts = Path(self.dir.name) / "articles.csv"
+
+    def tearDown(self):
+        self.dir.cleanup()
+
+    def check(self, rows):
+        with open(self.arts, "w", encoding="utf-8", newline="") as f:
+            w = csv.DictWriter(f, fieldnames=A_COLS, lineterminator="\n")
+            w.writeheader()
+            w.writerows(rows)
+        return run("--check", "--file", str(self.visits))
+
+    def test_good(self):
+        p = self.check([art(), art(id="t-2", kind="訃報", artist="Old Singer", source_url2="https://example.org/2"),
+                        art(id="t-3", kind="ゴシップ", artist="Gossip Band", source_name="Test Media",
+                            summary="Test Media が、テスト・バンドの2人が一緒に料理番組に出ると報じた。本人たちはSNSで、番組の収録を楽しんだと書いている。")])
+        self.assertEqual(p.returncode, 0, p.stdout + p.stderr)
+
+    def test_empty_url_fails(self):
+        p = self.check([art(source_url="")])
+        self.assertNotEqual(p.returncode, 0)
+        self.assertIn("source_url", p.stdout)
+
+    def test_obituary_with_one_source_fails(self):
+        p = self.check([art(kind="訃報")])
+        self.assertNotEqual(p.returncode, 0)
+        self.assertIn("別々の出典2つ", p.stdout)
+        # 公式の発表なら1つでよい
+        self.assertEqual(self.check([art(kind="訃報", source_name="公式サイト")]).returncode, 0)
+
+    def test_gossip_without_media_fails(self):
+        p = self.check([art(kind="ゴシップ", source_name="Test Media")])
+        self.assertNotEqual(p.returncode, 0)
+        self.assertIn("媒体名", p.stdout)
+
+    def test_31_char_headline_fails(self):
+        p = self.check([art(headline="あ" * 31)])
+        self.assertNotEqual(p.returncode, 0)
+        self.assertIn("見出しが 31 字", p.stdout)
+        self.assertEqual(self.check([art(headline="あ" * 30)]).returncode, 0)
+
+    def test_short_summary_and_bad_room_fail(self):
+        p = self.check([art(summary="短い"), art(id="t-2", room="metal")])
+        self.assertNotEqual(p.returncode, 0)
+        self.assertIn("本文が 2 字", p.stdout)
+        self.assertIn("room は", p.stdout)
+
+
 if __name__ == "__main__":
     unittest.main()
