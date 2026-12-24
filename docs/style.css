@@ -1144,5 +1144,6 @@ button.items-card { cursor: pointer; }
 .touch-layer > .tap-say.rumor { font-size: 15px; background: #e8f2ff; font-style: italic; }
 .tap-mark.ready { outline: 2px dashed #ffd95a; outline-offset: 2px; }
 
-/* 音楽室: ジャンルの選びの右に「持ち物」のボタンを置けるよう、選びの幅を少し狭める（指示書 041） */
-#music-genre { max-width: calc(100vw - 210px); }
+/* 音楽室では、部屋の絵の下に（ページの流れの中に）置く（指示書 041） */
+.items-slot { display: flex; justify-content: flex-end; margin: 8px 0 0; }
+.items-open.inline { position: static; }

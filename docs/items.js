@@ -161,6 +161,18 @@
     if (btn.hidden) return;
     const help = school && school.querySelector("#school-overlay > .tap-help");
     btn.style.left = btn.style.top = btn.style.right = btn.style.bottom = "";
+    // 音楽室の部屋の絵の下では、ページの流れの中に置く（下の写真の上に重ねない）。ほかでは画面に固定
+    const room = ctx === "music" && vis("#music-room");
+    if (room) {
+      let slot = doc.getElementById("items-slot-music");
+      if (!slot) { slot = el("div", "items-slot"); slot.id = "items-slot-music"; }
+      if (slot.previousElementSibling !== room) room.after(slot);
+      if (btn.parentNode !== slot) slot.append(btn);
+      btn.classList.add("inline");
+      return;
+    }
+    if (btn.parentNode !== doc.body) doc.body.append(btn);
+    btn.classList.remove("inline");
     if (help && (ctx === "corridor" || ctx === "staff")) {
       const r = help.getBoundingClientRect();
       if (r.width) { btn.style.left = `${Math.round(r.left)}px`; btn.style.top = `${Math.round(r.bottom + 8)}px`; return; }
@@ -168,18 +180,6 @@
     if (help && ctx === "classroom") {
       const r = help.getBoundingClientRect();
       if (r.width) { btn.style.left = `${Math.round(r.right + 8)}px`; btn.style.top = `${Math.round(r.top + r.height / 2 - 20)}px`; return; }
-    }
-    if (ctx === "music") {
-      // 音楽室は、年表の上の「ジャンル」の段の右に置く（年表の顔の上に重ねない）
-      const sel = vis("#music-genre");
-      const r = sel && sel.getBoundingClientRect();
-      if (r && r.width) {
-        const h = btn.offsetHeight || 40;
-        btn.style.left = `${Math.round(r.right + 8)}px`;
-        btn.style.top = `${Math.round(r.top + r.height / 2 - h / 2)}px`;
-        return;
-      }
-      btn.style.right = "8px"; btn.style.bottom = "52px"; return;
     }
     btn.style.right = "10px"; btn.style.bottom = "max(10px, env(safe-area-inset-bottom))";
   }
