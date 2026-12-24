@@ -1670,8 +1670,8 @@
 
   // ---------------------------------------------------------------- ズームと移動
   const svg = () => $("#board");
-  // 引いたときのカードのいちばん小さい倍率。名前の字（スマホ 17px、PC 19px）が画面で 11px 以上になるように（指示書 003）
-  const CARD_MIN = 0.66;
+  // 引いたときのカードのいちばん小さい倍率。名前（スマホ 17px、PC 19px）が画面で 11px 以上、年・アルバム（スマホ 12.5px）が 9px 以上になるように（指示書 003）
+  const CARD_MIN = 0.73;
   const K_MIN = 0.03, K_MAX = 10; // クラシックの何百年ぶんから、最近の音楽の1〜2年ぶんまで
   const kToSlider = (k) => Math.round((100 * Math.log(k / K_MIN)) / Math.log(K_MAX / K_MIN));
   const sliderToK = (v) => K_MIN * Math.pow(K_MAX / K_MIN, v / 100);
