@@ -1766,8 +1766,8 @@
       const sx = p.x * k + vx, sy = p.y * k + vy;
       return sx > -mm && sx < r.width + mm && sy > -mm && sy < r.height + mm;
     };
-    // 写真は、画面の中か、そのすぐ外（画面の半分まで）にいる人の分だけ読む。黒板を動かすと、近づいた人の分を読む（指示書 004）
-    const near = Math.max(r.width, r.height) / 2;
+    // 写真は、画面の中か、そのすぐ外（80px まで）にいる人の分だけ読む。黒板を動かすと、近づいた人の分を読む（指示書 004）
+    const near = 80;
     for (const g of $("#nodes").children) {
       const show = visible.has(g.dataset.id);
       g.classList.toggle("hidden", !show);
