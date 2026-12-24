@@ -25,6 +25,7 @@ TEXT_PARTS = ("period", "change", "about", "comment")  # 解説の字数に数�
 MIN_CHARS, MAX_CHARS = 300, 500
 DEEP_MIN, DEEP_MAX = 800, 1500        # 全曲紹介（tracks）のある1枚（指示書 018）
 NOTE_MIN, NOTE_MAX = 80, 200          # 1曲の紹介文
+SCORE_NOTE_MIN = 40                   # 演奏だけの映画音楽の面の紹介文（指示書 020）
 TRACK_KEYS = ("side", "no", "title", "title_ja", "length", "writers", "vocal", "note")
 
 
@@ -128,8 +129,10 @@ def check_tracks(w, a, tracks, nodes, notes_seen):
         if not re.fullmatch(r"\d{1,2}:\d{2}", str(t.get("length") or "")):
             errs.append(f"{tw}: length は 2:52 の形で書く")
         note = t.get("note") or ""
-        if not NOTE_MIN <= len(note) <= NOTE_MAX:
-            errs.append(f"{tw}: 紹介文が {len(note)} 字（{NOTE_MIN}〜{NOTE_MAX}字にする）")
+        # 演奏だけの映画音楽の面（『イエロー・サブマリン』のB面、score_side）は40字からでよい（指示書 020）
+        lo = SCORE_NOTE_MIN if a.get("score_side") and side == a.get("score_side") else NOTE_MIN
+        if not lo <= len(note) <= NOTE_MAX:
+            errs.append(f"{tw}: 紹介文が {len(note)} 字（{lo}〜{NOTE_MAX}字にする）")
         if note in notes_seen:
             errs.append(f"{tw}: 紹介文が {notes_seen[note]} と同じ")
         notes_seen.setdefault(note, tw)
