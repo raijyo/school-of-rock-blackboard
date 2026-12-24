@@ -337,11 +337,8 @@ test("押せるもの（023）: 年表のボタンは、長押し（PCはマウ�
     await page.mouse.move(b.x + b.width / 2, b.y + b.height / 2);
     await expect(page.locator(".tap-tip")).toContainText("全体", { timeout: 2000 });
   }
-  // 押せないとき（動き続けているとき）の手がかり
-  const boxes = [];
-  for (let i = 0; i < 5; i++) { boxes.push(await fit.evaluate((e) => { const r = e.getBoundingClientRect(); return `${r.x.toFixed(1)},${r.y.toFixed(1)},${r.width.toFixed(1)}`; })); await page.waitForTimeout(100); }
-  const anim = await fit.evaluate((e) => [e, e.parentElement, e.parentElement && e.parentElement.parentElement].filter(Boolean).flatMap((x) => x.getAnimations().map((a) => `${x.id || x.className}:${a.animationName || a.transitionProperty || "?"}`)));
-  if (new Set(boxes).size > 1 || anim.length) console.log(`FITBOX ${testInfo.project.name} ${boxes.join(" | ")} anim=${anim.join(",")}`);
+  // ズームの部品は、使い終わって6秒たつと閉じる（指示書 003）。確認の機械が遅くて閉じていたら、もう一度出してから押す
+  if (!(await fit.isVisible())) await page.locator("#zoom-toggle").click();
   await fit.click();
   await expect(page.locator(".tap-note")).toContainText("全体を表示しました");
   await page.locator("#zoom-home").click();
