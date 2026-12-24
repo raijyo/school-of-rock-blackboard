@@ -431,7 +431,13 @@
   function corridorTap(p) {
     if (corridor.entering) return;
     // 押せるもの（登録したもの。指示書 023）。触ると反応するものは、反応しながら、いつもどおりそこへ歩く
-    const t = touchAtPx(p.x * scale, p.y * scale);
+    let t = touchAtPx(p.x * scale, p.y * scale);
+    // 指が触れたときに生徒がいたら、離すまでに少し動いても、その生徒に話しかける
+    const d = touch.downNpc;
+    touch.downNpc = null;
+    if (d && performance.now() - d.at < 1000 && Math.hypot(d.x - p.x * scale, d.y - p.y * scale) < 14 && (!t || !t.id.startsWith("npc-"))) {
+      t = touchables().find((q) => q.id === d.id) || t;
+    }
     if (t) {
       fireTouch(t);
       if (t.spot) walkTo(p.x + corridor.camX, p.y);
@@ -4011,7 +4017,12 @@
     const btn = tgt.closest && tgt.closest(".plate-label, .notice-board, .duty");
     const hit = !btn && tgt === canvas ? touchAtPx(x, y) : null;
     // 廊下の生徒は、指が触れた瞬間に立ち止まる（指を離すまでに歩いて行ってしまわないように。指示書 039）
-    if (hit && hit.id.startsWith("npc-")) { const n = corridor.npcs[+hit.id.slice(4)]; if (n) n.talk = Math.max(n.talk || 0, 1.5); }
+    touch.downNpc = null;
+    if (hit && hit.id.startsWith("npc-")) {
+      const n = corridor.npcs[+hit.id.slice(4)];
+      if (n) n.talk = Math.max(n.talk || 0, 1.5);
+      touch.downNpc = { id: hit.id, x, y, at: performance.now() };
+    }
     if (btn || hit) TC().press(overlay, x, y);
   }
   // PC: マウスを乗せたものに札を出し、カーソルを指の形にする
