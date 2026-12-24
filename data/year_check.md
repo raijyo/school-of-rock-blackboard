@@ -9,11 +9,11 @@
 
 | 年の種類 | 人数 |
 |---|---:|
-| 最初のリリース（`release`） | 2384 |
-| 活動開始（`active`） | 402 |
+| 最初のリリース（`release`） | 2420 |
+| 活動開始（`active`） | 432 |
 | 結成（`formed`） | 26 |
-| 生年+20 の目安（`guess`） | 109 |
-| 年なし | 1371 |
+| 生年+20 の目安（`guess`） | 120 |
+| 年なし | 1366 |
 
 ## 正解データと違う人（29 組）
 
@@ -53,35 +53,6 @@
 
 The Fall、The B-52's
 
-## 前回から年が変わった人（28 組）
+## 前回から年が変わった人（0 組）
 
-| 名前 | 前 | 後 | 年の種類 |
-|---|---:|---:|---|
-| Steve Coleman | 1987 | 1986 | release |
-| Ace Frehley | 1974 | — | — |
-| Al Jackson, Jr. | 1962 | — | — |
-| Bernie Worrell | 1970 | — | — |
-| Bill Bruford | 1969 | — | — |
-| Bill Ward | 1966 | — | — |
-| Booker T. Jones | 1962 | — | — |
-| Bootsy Collins | 1970 | — | — |
-| Dave Lombardo | 1983 | — | — |
-| Dimebag Darrell | 1983 | — | — |
-| Donald “Duck” Dunn | 1962 | — | — |
-| Geezer Butler | 1967 | — | — |
-| Jack Bruce | 1965 | — | — |
-| Johnny Marr | 1979 | — | — |
-| Jonny Greenwood | 1988 | — | — |
-| Kevin Shields | 1985 | — | — |
-| Kim Gordon | 1982 | — | — |
-| Mike Portnoy | 1989 | — | — |
-| Peter Hook | 1978 | — | — |
-| Pino Palladino | 1988 | — | — |
-| Rick Wakeman | 1968 | — | — |
-| Steve Cropper | 1961 | — | — |
-| Stewart Copeland | 1977 | — | — |
-| TAIJI | 1981 | — | — |
-| Tal Wilkenfeld | 2007 | — | — |
-| Thurston Moore | 1982 | — | — |
-| Tony Levin | 1969 | — | — |
-| 亀田誠治 | 1988 | — | — |
+なし
