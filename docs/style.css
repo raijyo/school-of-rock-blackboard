@@ -1147,3 +1147,78 @@ button.items-card { cursor: pointer; }
 /* 音楽室では、部屋の絵の下に（ページの流れの中に）置く（指示書 041） */
 .items-slot { display: flex; justify-content: flex-end; margin: 8px 0 0; }
 .items-open.inline { position: static; }
+
+/* ---- 謎解き 第1章（指示書 042）。仕掛けの画面、文書、校長室。押すものは44px以上、文字は15px以上 */
+.mys-panel { position: fixed; z-index: 40; inset: max(10px, env(safe-area-inset-top)) 10px max(10px, env(safe-area-inset-bottom)); max-width: 640px; margin: 0 auto;
+  background: #2a1f34; color: #f4f1e6; border: 2px solid #e2b84a; border-radius: 12px; display: flex; flex-direction: column; font: 15px/1.55 var(--font, sans-serif); box-shadow: 0 6px 24px rgba(0,0,0,.6); }
+.mys-panel.office { max-width: 760px; }
+.mys-head { display: flex; align-items: center; gap: 8px; padding: 8px 10px; border-bottom: 1px solid rgba(244,241,230,.3); }
+.mys-head h2 { flex: 1; margin: 0; font-size: 17px; }
+.mys-body { overflow: auto; padding: 10px; flex: 1; display: flex; flex-direction: column; gap: 10px; }
+.mys-panel button, .mys-record button, .mys-items button, .mys-hintsec button, .mys-reset button { font: 15px var(--font, sans-serif); min-height: 44px; min-width: 44px; padding: 6px 12px; border-radius: 8px; border: 0; cursor: pointer;
+  background: #f4f1e6; color: #2a1f34; }
+.mys-close { background: rgba(244,241,230,.15) !important; color: #f4f1e6 !important; }
+.mys-note { margin: 0; opacity: .9; }
+.mys-say { margin: 0; padding: 8px 10px; border-radius: 8px; background: rgba(255,217,90,.15); border: 1px solid #ffd95a; }
+.mys-say.ok { background: rgba(120,200,120,.2); border-color: #8fd08f; }
+.mys-doc { border-radius: 8px; padding: 8px 10px; background: #f4f1e6; color: #2b2219; }
+.mys-doc b { display: block; }
+.mys-doc p { margin: 4px 0; }
+.mys-doc.story { background: #efe4c8; }
+.mys-kind, .mys-src { display: block; font-size: 15px; opacity: .8; color: inherit; }
+.mys-panel .mys-src, .mys-explain .mys-src { color: #ffd95a; }
+.mys-doc .mys-src { color: #2d5a9a; }
+.mys-hints { display: flex; flex-direction: column; gap: 6px; }
+.mys-hint { margin: 0; padding: 6px 10px; border-left: 3px solid #ffd95a; background: rgba(255,217,90,.08); }
+.mys-slots { display: flex; gap: 10px; justify-content: center; }
+.mys-slot { width: 84px; min-height: 84px; border-radius: 50%; background: #1a1208; border: 3px solid #5a2e14; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
+.mys-slot.on { border-color: #e2b84a; }
+.mys-slot small { font-size: 15px; line-height: 1.2; }
+.mys-name { display: flex; gap: 8px; flex-wrap: wrap; }
+.mys-name-in { flex: 1; min-width: 160px; min-height: 44px; font: 16px var(--font, sans-serif); padding: 6px 10px; border-radius: 8px; border: 2px solid #e2b84a; }
+.mys-box { padding: 14px; border-radius: 10px; background: #6e4626; border: 3px solid #3a2010; text-align: center; transition: transform .3s; }
+.mys-box.flipped { transform: rotateX(180deg); }
+.mys-box.flipped p { transform: rotateX(180deg); }
+.mys-box p { margin: 0; }
+.mys-seq { margin: 0; font-size: 17px; }
+.mys-keys { display: flex; flex-direction: column; gap: 6px; }
+.mys-black, .mys-white { display: flex; gap: 4px; justify-content: center; flex-wrap: wrap; }
+.mys-panel .mys-key { min-width: 44px; min-height: 56px; padding: 4px; background: #f8f6ee; color: #1d1d1d; border: 2px solid #1d1d1d; }
+.mys-panel .mys-key.black { background: #1d1d1d; color: #f8f6ee; min-height: 48px; }
+.mys-dials { display: flex; gap: 10px; justify-content: center; }
+.mys-dial { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.mys-digit { font-size: 28px; min-width: 44px; text-align: center; background: #111; color: #ffd95a; border-radius: 6px; padding: 2px 6px; }
+.mys-frames { display: flex; align-items: center; gap: 2px; justify-content: center; flex-wrap: nowrap; }
+.mys-panel .mys-frame { width: 58px; min-height: 92px; padding: 4px 2px; display: flex; flex-direction: column; align-items: center; gap: 2px; background: #d8cfb4; color: #2b2219; border: 3px solid #8a5a2a; }
+.mys-frame small { font-size: 15px; line-height: 1.15; word-break: break-word; }
+.mys-frame.sel { border-color: #ffd95a; box-shadow: 0 0 0 3px #ffd95a; }
+.mys-frame.empty { background: rgba(244,241,230,.15); color: #f4f1e6; border-style: dashed; }
+.mys-light { width: 10px; text-align: center; color: #5a4a3a; font-size: 15px; }
+.mys-light.on { color: #ffd95a; text-shadow: 0 0 6px #ffd95a; }
+.mys-big { display: flex; justify-content: center; align-items: center; min-height: 160px; border-radius: 10px; background: rgba(244,241,230,.08); padding: 10px; }
+.mys-big p { margin: 0; font-size: 17px; }
+.mys-explain { padding: 8px 10px; border-radius: 8px; background: rgba(244,241,230,.08); }
+.mys-explain b { display: block; }
+.mys-explain p { margin: 4px 0; }
+.mys-stage { position: relative; }
+.mys-room { width: 100%; height: auto; image-rendering: pixelated; border-radius: 8px; display: block; }
+.mys-principal { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-top: 6px; }
+.mys-away { margin: 0; padding: 6px 10px; border-radius: 8px; background: #f4f1e6; color: #2b2219; }
+.mys-reveal h3, .mys-explains h3, .mys-golden h3 { margin: 6px 0; font-size: 17px; }
+.mys-reveal p { margin: 4px 0; }
+.mys-tracks { margin: 0; padding-left: 24px; display: flex; flex-direction: column; gap: 6px; }
+.mys-track b { display: block; font-weight: normal; }
+.mys-track small { display: block; font-size: 15px; opacity: .85; }
+.mys-track-acts { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 2px; }
+.mys-listen { display: inline-flex; align-items: center; min-height: 44px; padding: 0 12px; border-radius: 8px; background: #e2b84a; color: #2a1f34; text-decoration: none; }
+.mys-date { margin: 8px 0 0; font-size: 15px; opacity: .7; text-align: right; }
+.mys-record h3, .mys-items h3, .mys-docs h3, .mys-hintsec h3 { margin: 8px 0 4px; font-size: 16px; }
+.mys-progress { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 4px; }
+.mys-progress li.done { color: #8fd08f; }
+.mys-card-acts { display: flex; gap: 4px; flex-wrap: wrap; justify-content: center; }
+.mys-docs .mys-doc { margin-bottom: 6px; }
+.mys-hintrow { margin-bottom: 8px; }
+.mys-reset { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-top: 10px; padding-top: 8px; border-top: 1px solid rgba(244,241,230,.3); }
+.music-mbox { position: absolute; padding: 0; border: 2px solid #2b2219; border-radius: 3px; background: #8a5a32; cursor: pointer; }
+.music-mbox::after { content: ""; position: absolute; left: 40%; top: 35%; width: 20%; height: 30%; background: #e2b84a; }
+.music-mbox.open { background: #3a2010; }

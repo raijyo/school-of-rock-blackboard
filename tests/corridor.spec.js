@@ -117,7 +117,7 @@ test("廊下: しかけは触ると動く（038 で外した4つは、041 で拾
   await openCorridor(page);
   let d = await dbg(page);
   const QUIET = [];
-  const kinds = d.spots.map((s) => s.kind).filter((k) => k !== "board");
+  const kinds = d.spots.filter((s) => s.shown).map((s) => s.kind).filter((k) => k !== "board"); // 謎解きの額の壁は、始めるまで出ない（指示書 042）
   expect(kinds.filter((k) => !QUIET.includes(k)).length, "中身のあるしかけ（ロッカー・時計・トロフィー棚・自動販売機）").toBeGreaterThanOrEqual(4);
   for (const q of ["cowbell", "pick", "plant", "metronome"]) expect(kinds, `${q} がある`).toContain(q);
   for (const kind of kinds) {

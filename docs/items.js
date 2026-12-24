@@ -215,7 +215,11 @@
     panel.replaceChildren();
     const head = el("div", "items-head");
     const tabs = el("div", "items-tabs");
-    for (const [k, label] of [["items", "持ち物"], ["book", `トリビア帳 ${heardCount()} / ${total()}`]]) {
+    const M = window.Mystery, mys = !!(M && M.started());
+    if (tab === "mystery" && !mys) tab = "items";
+    const tabList = [["items", "持ち物"], ["book", `トリビア帳 ${heardCount()} / ${total()}`]];
+    if (mys) tabList.push(["mystery", "謎解き"]); // 謎解き（指示書 042）を始めたら出る
+    for (const [k, label] of tabList) {
       const b = el("button", `items-tab${tab === k ? " on" : ""}`, label);
       b.type = "button";
       b.dataset.tab = k;
@@ -229,6 +233,7 @@
     const body = el("div", "items-body");
     panel.append(head, body);
     if (!D) { body.append(el("p", "items-note", "読み込み中…")); return; }
+    if (tab === "mystery") { M.renderTab(body, render); return; } // 謎解きは自分の「最初から」を持つ（041 とは別に消す）
     if (tab === "items") renderItems(body); else renderBook(body);
     const foot = el("div", "items-foot");
     if (!confirmReset) {
@@ -298,6 +303,9 @@
       body.append(sec);
     }
   }
+
+  // 謎解きの記録が変わったら、開いている持ち物も描き直す（mystery.js はこのあとに読み込まれる）
+  setTimeout(function hook() { if (window.Mystery) window.Mystery.onChange(() => { if (panel && !panel.hidden && tab === "mystery") render(); }); else setTimeout(hook, 300); }, 0);
 
   window.Items = {
     ready, whenReady, item, target, has, give, select, sel: () => mem.sel, have: () => mem.have.slice(), itemsFor, targetsOf, triviaFor, plan,
