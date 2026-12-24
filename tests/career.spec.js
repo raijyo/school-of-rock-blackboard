@@ -92,6 +92,7 @@ test("進路相談室（024）: 職員室の先生のメニューと、年表の
   await expect(page.locator("#classroom")).toBeVisible({ timeout: 30_000 });
   await expect.poll(async () => page.locator("#nodes g.node").count(), { timeout: 30_000 }).toBeGreaterThan(3);
   await page.evaluate((id) => window.__board.select(id), QUEEN);
+  if (!(await page.locator("#panel .career-btn").isVisible())) await page.locator("#panel-more").click(); // スマホは「詳しく」で広げる
   await page.locator("#panel .career-btn").click();
   await expect.poll(() => page.evaluate(() => decodeURIComponent(location.hash))).toBe(`#/career/${QUEEN}`);
   await expect(page.locator("#career-who")).toContainText("ロック");
@@ -118,7 +119,7 @@ test("進路相談室（024）: 名前を入れて質問に答え、第一志望
   await answerAll(page, testInfo, "first", "024_質問の途中");
   await expect(page.locator("#career-result .career-card.first .career-rank")).toHaveText("第一志望");
   await expect(page.locator("#career-result .career-card .career-path").first()).toBeVisible();
-  await expect(page.locator("#career-result .career-card .career-why").first()).toContainText("クイーン");
+  await expect(page.locator("#career-result .career-card .career-why").first()).toContainText("Queen");
   await shot(page, testInfo, "024_結果");
   const first = await cardIds(page);
   // もう持っている → その1枚が入れかわる
@@ -177,10 +178,10 @@ function thirty() {
   const by = (f) => graph.nodes.filter(f).sort((a, b) => pop(b) - pop(a));
   const out = [], seen = new Set();
   const take = (list, k, kind) => { for (const n of list) { if (k <= 0) break; if (seen.has(n.id)) continue; seen.add(n.id); out.push({ id: n.id, kind }); k--; } };
-  take(by((n) => has(n) && n.area !== "jp" && n.rooms[0] !== "classical"), 8, "有名");
-  take(by((n) => has(n) && pop(n) > 0 && pop(n) < 15 && (deg.get(n.id) || 0) >= 4 && n.area !== "jp"), 6, "あまり知られていない");
+  take(by((n) => has(n) && !n.jp && n.rooms[0] !== "classical"), 8, "有名");
+  take(by((n) => has(n) && pop(n) > 0 && pop(n) < 15 && (deg.get(n.id) || 0) >= 4 && !n.jp), 6, "あまり知られていない");
   take(by((n) => has(n) && (deg.get(n.id) || 0) <= 2), 5, "線が2本以下");
-  take(by((n) => has(n) && n.area === "jp"), 6, "日本");
+  take(by((n) => has(n) && n.jp), 6, "日本");
   take(by((n) => n.rooms && n.rooms[0] === "classical"), 5, "クラシック");
   return out;
 }

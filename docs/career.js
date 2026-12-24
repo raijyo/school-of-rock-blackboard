@@ -27,10 +27,10 @@
   const STOP_AT = 4; // 残りがこの人数以下になったら結果へ
   const MAX_Q = 5, MIN_POOL = 30;
   // 質問の種類の好み（分け方が同じくらいなら、話として面白いほうを先に）
-  const PREFER = { year: -0.1, dir: 0.35, pair: 0.3, era: 0.25, near: 0.15, hop: 0.05, area: 0.05, kind: 0, fame: -0.15 };
+  const PREFER = { jp: 0.1, year: -0.1, dir: 0.35, pair: 0.3, era: 0.25, near: 0.15, hop: 0.05, area: 0.05, kind: 0, fame: -0.15 };
   const TYPES = ["influence", "similar", "member"];
 
-  const AREA = { us: "アメリカ", uk: "イギリス", jp: "日本", eu: "ヨーロッパ", ca: "カナダ", au: "オーストラリア", latam: "中南米", africa: "アフリカ", asia: "アジア" };
+  const AREA = { na: "北米", uk: "イギリス", eu: "ヨーロッパ", as: "アジア・オセアニア", la: "中南米・アフリカ" }; // 年表の「地域」と同じ分け方
 
   // ---------------------------------------------------------------- 候補を集める
   // G: { nodes, byId(Map), adj(Map id → [{ to, e }]), imp(id) → 数 }
@@ -164,6 +164,14 @@
     ], answers: [
       { key: "home", label: `${AREA[s.area] || "同じ地域"}${eg((x) => x.n.area === s.area)}`, said: `${AREA[s.area] || "同じ地域"}の人がいい`, test: (x) => x.n.area === s.area },
       { key: "away", label: `ほかの国${eg((x) => x.n.area && x.n.area !== s.area)}`, said: "ほかの国の人がいい", test: (x) => !!x.n.area && x.n.area !== s.area },
+    ] });
+    qs.push({ type: "jp", text: [
+      "日本の人と、世界の人。どちらから選びましょうか。",
+      `${sn}の次は、日本の人にする？ それとも海外の人？`,
+      "国内で探すか、世界で探すか。どちらにしますか？",
+    ], answers: [
+      { key: "jp", label: `日本の人${eg((x) => !!x.n.jp)}`, said: "日本の人がいい", test: (x) => !!x.n.jp },
+      { key: "world", label: `世界の人${eg((x) => !x.n.jp)}`, said: "世界の人がいい", test: (x) => !x.n.jp },
     ] });
     qs.push({ type: "kind", text: [
       "バンドと、ひとりの人。聴きたいのはどちら？",
