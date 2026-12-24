@@ -1,6 +1,8 @@
 // 黒板アプリの画面の自動確認。docs/ を http.server で開き、スマホと PC の両方で動かす
 const { defineConfig } = require("@playwright/test");
 
+const SPEED = /CPU を4倍遅くしても/;
+
 module.exports = defineConfig({
   testDir: ".",
   testMatch: "*.spec.js",
@@ -17,14 +19,25 @@ module.exports = defineConfig({
     trace: "retain-on-failure",
     screenshot: "only-on-failure",
   },
+  // 描画の速さ（CPU を4倍遅くして測るもの）は、ほかの確認がすべて終わってから、ひとりで流す。
+  // 3つ並べて流している間に測ると、ほかの確認に CPU を取られて、遅く出てしまうため（指示書 040）
   projects: [
     {
       name: "スマホ",
+      grepInvert: SPEED,
       use: { browserName: "chromium", viewport: { width: 360, height: 740 }, hasTouch: true, isMobile: true, deviceScaleFactor: 2 },
     },
     {
       name: "PC",
+      grepInvert: SPEED,
       use: { browserName: "chromium", viewport: { width: 1280, height: 800 }, hasTouch: false, isMobile: false },
+    },
+    {
+      name: "スマホ（速さ）",
+      grep: SPEED,
+      dependencies: ["スマホ", "PC"],
+      fullyParallel: false,
+      use: { browserName: "chromium", viewport: { width: 360, height: 740 }, hasTouch: true, isMobile: true, deviceScaleFactor: 2 },
     },
   ],
   webServer: {
