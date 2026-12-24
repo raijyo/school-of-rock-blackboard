@@ -2313,7 +2313,8 @@
     const { bands } = memberMap();
     const B = byId();
     const out = [], seen = new Set();
-    const push = (x) => { if (!x.name || seen.has(x.name)) return; seen.add(x.name); out.push(x); };
+    // 黒板の縦書きで読めない右から左の文字（ヘブライ文字・アラビア文字）だけの名前は使わない
+    const push = (x) => { if (!x.name || seen.has(x.name) || /[\u0590-\u08ff]/.test(x.name)) return; seen.add(x.name); out.push(x); };
     // その教室が本籍（最初の教室）のバンドを先に。次に、その教室が2番目のバンド（ブルースの教室のローリング・ストーンズなど）
     const home = (n) => ((n.rooms || [])[0] === roomId ? 0 : 1);
     const list = data.nodes.filter((n) => !n.human && bands.has(n.id) && (n.rooms || []).slice(0, 2).includes(roomId))
