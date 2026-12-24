@@ -87,7 +87,7 @@ GENRE_ROOM_FIX = {"new jack swing": "soul", "classical crossover": "pop", "chipm
 # 重くするのは、その人のジャンルの並び（つながった相手と共有する順）で前の2つに入っているときだけ
 # （ポップの歌手の4つめに「film score」があっても、映画音楽の作曲家にはしない）。
 # Neue Deutsche Welle は共有する人が少なく軽く数えられるので、重さを大きめにしてある（ニナ・ハーゲン）
-GENRE_WEIGHT = {"flamenco": 2.5, "film score": 1.5, "contemporary classical music": 1.5, "neue deutsche welle": 4,
+GENRE_WEIGHT = {"flamenco": 2.5, "film score": 2, "contemporary classical music": 1.5, "neue deutsche welle": 4,
                 "video game music": 1.5}  # ゲーム音楽の作曲家はポップのまま（近藤浩治がジャズに入っていた）
 
 # ジャンルが空か、明らかに外れている映画音楽の作曲家だけ、QID で教室を決める（指示書 001。ジャンルの言葉の規則で直せない人だけ）
