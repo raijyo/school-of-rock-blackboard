@@ -1672,7 +1672,7 @@
   const svg = () => $("#board");
   // 引いたときのカードのいちばん小さい倍率（指示書 003）。縦の年表（スマホ）は、名前（17px）が 11px 以上、年・アルバム（12.5px）が 9px 以上に。
   // 横の年表（PC）は名前（19px）が 11px 以上に（PC は横に名札が長く、大きくしすぎると隣の名札に重なるため）。年・アルバムが 9px を下回るときは出さない
-  const cardMin = () => (state.vertical ? 0.73 : 0.6);
+  const cardMin = () => (state.vertical ? 0.73 : 0.58);
   const K_MIN = 0.03, K_MAX = 10; // クラシックの何百年ぶんから、最近の音楽の1〜2年ぶんまで
   const kToSlider = (k) => Math.round((100 * Math.log(k / K_MIN)) / Math.log(K_MAX / K_MIN));
   const sliderToK = (v) => K_MIN * Math.pow(K_MAX / K_MIN, v / 100);
