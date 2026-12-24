@@ -271,7 +271,11 @@ test("押せるもの（023）: 年表のボタンは、長押し（PCはマウ�
   await seenTour(page);
   await page.goto("about:blank");
   await page.goto("index.html#/room/rock/");
-  await expect(page.locator("#zoom-fit")).toBeVisible({ timeout: 30_000 });
+  // ズームの部品は「🔍 ズーム」で出す（指示書 003）
+  await expect(page.locator("#zoom-toggle")).toBeVisible({ timeout: 30_000 });
+  await page.locator("#zoom-toggle").click();
+  await expect(page.locator(".tap-note")).toContainText("ズームのボタンを出しました");
+  await expect(page.locator("#zoom-fit")).toBeVisible();
   await page.waitForTimeout(800);
   const fit = page.locator("#zoom-fit");
   const b = await fit.boundingBox();

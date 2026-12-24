@@ -69,21 +69,35 @@ for (const [label, hash] of ROOMS) {
     const f = await fontSizes(page);
     const minName = Math.min(...f.name.map((x) => x.px)), minSub = f.sub.length ? Math.min(...f.sub.map((x) => x.px)) : null;
     console.log(`LAYOUT ${testInfo.project.name} ${label} names=${f.name.length} minName=${minName} subs=${f.sub.length} minSub=${minSub}`);
-    const zoom = await boxes(page, ".zoom");
+    expect(minName, "いちばん小さい名前").toBeGreaterThanOrEqual(11);
+    if (minSub != null) expect(minSub, "いちばん小さい年・アルバム").toBeGreaterThanOrEqual(9);
+    // ズームの部品は、開いた直後はしまってあり、「🔍 ズーム」のボタンだけ（指示書 003）
+    await expect(page.locator(".zoom")).toBeHidden();
+    await expect(page.locator("#zoom-toggle")).toBeVisible();
     const ruler = await boxes(page, "#ruler > *, #decades text");
+    const tg = (await boxes(page, "#zoom-toggle"))[0];
+    expect(ruler.filter((x) => x.text && hit(tg, x)).map((x) => x.text), "ズームのボタンが年の目盛りに重ならない").toEqual([]);
+    // 開いたズームの部品も、年の目盛りに重ならない
+    await page.locator("#zoom-toggle").click();
+    await expect(page.locator(".zoom")).toBeVisible();
+    const zoom = await boxes(page, ".zoom");
     const zr = zoom[0];
     const overRuler = zr ? ruler.filter((x) => x.text && hit(zr, x)).map((x) => x.text) : [];
+    expect(overRuler, "開いたズームの部品が年の目盛りに重ならない").toEqual([]);
     const faces = await page.evaluate(() => [...document.querySelectorAll("#nodes g.node:not(.hidden) circle.ring")].map((c) => {
       const r = c.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2, id: c.closest(".node").dataset.id };
     }));
     const under = zr ? faces.filter((p) => p.x > zr.l && p.x < zr.r && p.y > zr.t && p.y < zr.b).length : 0;
     console.log(`LAYOUT ${testInfo.project.name} ${label} zoom=${JSON.stringify(zr)} overRuler=${JSON.stringify(overRuler)} facesUnderZoom=${under}`);
-    if (label === "rock" || label === "classical" || label === "jp_rock") await shot(page, testInfo, `003_${label}`);
+    if (label === "rock" || label === "classical" || label === "jp_rock") await shot(page, testInfo, `003_${label}_ズームを開いた`);
+    // 6秒たつと、ひとりでにしまう
+    await expect(page.locator(".zoom")).toBeHidden({ timeout: 9000 });
+    if (label === "rock" || label === "classical" || label === "jazz" || label === "jp_rock") await shot(page, testInfo, `003_${label}`);
   });
 }
 
 for (const [label, name, hash] of [["beatles", "The Beatles", "#/room/rock/"], ["armstrong", "Louis Armstrong", "#/room/jazz/"],
-  ["mozart", "Wolfgang Amadeus Mozart", "#/room/classical/"], ["akfg", "ASIAN KUNG-FU GENERATION", "#/jp/room/rock/"]]) {
+  ["mozart", "Wolfgang Amadeus Mozart", "#/room/classical/"], ["akfg", "Asian Kung-Fu Generation", "#/jp/room/rock/"]]) {
   test(`表示（003）: ${label} を選んだとき、左右の列が写真と名前に重ならない`, async ({ page }, testInfo) => {
     const id = idOf(name);
     expect(id, name).toBeTruthy();
@@ -102,6 +116,7 @@ for (const [label, name, hash] of [["beatles", "The Beatles", "#/room/rock/"], [
     const sides = await boxes(page, "#sides .side");
     const cover = sides.filter((s) => hit(s, me.face) || (me.name && hit(s, me.name)));
     console.log(`LAYOUT ${testInfo.project.name} select-${label} face=${JSON.stringify(me.face)} name=${JSON.stringify(me.name)} sides=${JSON.stringify(sides)} cover=${cover.length}`);
+    expect(cover.length, "左右の列が、選んだ人の写真と名前に重ならない").toBe(0);
     await shot(page, testInfo, `003_選んだ_${label}`);
   });
 }

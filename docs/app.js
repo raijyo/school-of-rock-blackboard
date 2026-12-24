@@ -1670,6 +1670,8 @@
 
   // ---------------------------------------------------------------- ズームと移動
   const svg = () => $("#board");
+  // 引いたときのカードのいちばん小さい倍率。名前の字（スマホ 17px、PC 19px）が画面で 11px 以上になるように（指示書 003）
+  const CARD_MIN = 0.66;
   const K_MIN = 0.03, K_MAX = 10; // クラシックの何百年ぶんから、最近の音楽の1〜2年ぶんまで
   const kToSlider = (k) => Math.round((100 * Math.log(k / K_MIN)) / Math.log(K_MAX / K_MIN));
   const sliderToK = (v) => K_MIN * Math.pow(K_MAX / K_MIN, v / 100);
@@ -1696,8 +1698,10 @@
     const k = state.view.k;
     // カードと文字は、ズームしても画面上で同じ大きさ（寄ると詳しくなるだけ。raijyo さんの希望）
     // ただし引いたとき（k < 1）は、カードも少し小さくする（ピンチで縮めても見た目が変わらないとズームアウトに見えないため）
-    // うんと引いたとき（クラシックの何百年ぶん）も、カードが読めないほど小さくならないよう、画面上で 0.5 倍より小さくしない
-    const sc = Math.min(30, Math.max(1 / K_MAX, k < 1 ? Math.max(Math.pow(k, -0.75), 0.5 / k) : 1 / k));
+    // うんと引いたとき（クラシックの何百年ぶん）も、名前が 11px を下回らないよう、画面上で CARD_MIN 倍より小さくしない（指示書 003）
+    const sc = Math.min(30, Math.max(1 / K_MAX, k < 1 ? Math.max(Math.pow(k, -0.75), CARD_MIN / k) : 1 / k));
+    // 年・アルバムの字が 9px を下回るほど小さいときは、年・アルバムを出さない（名前だけにする。指示書 003）
+    { const b = $("#board"); if (b) b.classList.toggle("no-sub", sc * k * (isMobile() ? 12.5 : 13.5) < 9); }
     const r = svg().getBoundingClientRect();
     const cross = state.vertical ? r.width : r.height;
     const W = (state.vertical ? 150 : 92) * sc * k;
@@ -2007,6 +2011,33 @@
       if (b) b.onclick = () => { zoomToYears(y); note(`${y}年ぶんが画面に入る大きさにしました`); };
     }
     $("#zoom-home").onclick = () => { if (currentTree) { focusCenter(currentTree); note("真ん中の人へ戻りました"); } };
+    // ズームの部品は、要るときだけ出す（いつも出ていると、年の目盛りや人の写真に重なるため。指示書 003）。
+    // 「ズーム」のボタンで開き、使い終わって6秒たつか、黒板の何もないところを押すと閉じる。ピンチ・ホイールのズームはいつでも使える
+    const zoomBox = $(".zoom");
+    let zt = $("#zoom-toggle");
+    if (zoomBox && !zt) {
+      zt = h("button", { id: "zoom-toggle", class: "chip zoom-toggle", "aria-expanded": "false", "aria-controls": "zoom-box" });
+      zoomBox.id = zoomBox.id || "zoom-box";
+      zoomBox.after(zt);
+    }
+    if (zoomBox && zt) {
+      let timer = 0;
+      const setOpen = (open, quiet) => {
+        zoomBox.classList.toggle("closed", !open);
+        zt.setAttribute("aria-expanded", open ? "true" : "false");
+        zt.textContent = open ? "× ズーム" : "🔍 ズーム";
+        zt.dataset.tip = open ? "ズームのボタンをしまう" : "ズームのボタン（全体・100年・10年・2年・中心）を出す";
+        clearTimeout(timer);
+        if (open) timer = setTimeout(() => setOpen(false, true), 6000);
+        if (!quiet) note(open ? "ズームのボタンを出しました" : "ズームのボタンをしまいました");
+      };
+      setOpen(false, true);
+      zt.addEventListener("click", (ev) => { ev.stopPropagation(); setOpen(zoomBox.classList.contains("closed")); });
+      zoomBox.addEventListener("pointerdown", () => { clearTimeout(timer); timer = setTimeout(() => setOpen(false, true), 6000); });
+      zoomBox.addEventListener("input", () => { clearTimeout(timer); timer = setTimeout(() => setOpen(false, true), 6000); });
+      s.addEventListener("pointerdown", (ev) => { if (!zoomBox.classList.contains("closed") && !ev.target.closest(".node")) setOpen(false, true); });
+      state.zoomOpen = (open) => setOpen(open, true);
+    }
   }
 
   // ---------------------------------------------------------------- 詳細パネル
@@ -2017,7 +2048,7 @@
   // 人や線をタップすると、その人へカメラがすっと動き、その人のつながりが黒板に描き足される
   // ---- 選んだ人の顔と名前を、出ているパネル・メニュー・ボタンで隠さない（指示書 017）
   // 黒板の上に重なって出る部品。選んだ人の顔と名前は、このどれにも重ならない所へ運ぶ
-  const COVERS = ["#legend", ".zoom", "#trail", ".scale", "#sides .side", "#panel", "#node-menu", "#search-sheet", ".request-notice"];
+  const COVERS = ["#legend", ".zoom:not(.closed)", "#zoom-toggle", "#trail", ".scale", "#sides .side", "#panel", "#node-menu", "#search-sheet", ".request-notice"];
   function coverRects(except = []) {
     const out = [];
     for (const sel of COVERS) for (const e of document.querySelectorAll(sel)) {
