@@ -4,7 +4,7 @@
   python scripts/quotes.py --check
 
 確かめること: 空の欄、URL、字数、同じ言葉、1人3つまで、同じ URL は2つまで、id が graph.json にいるか、
-教室ごとの数（世界は10の教室に12以上、日本の学校は30以上、合わせて150以上）。
+教室ごとの数（世界は10の教室に8以上、日本の学校は20以上。指示書 046）。
 直すところがあれば、日本語で出して 1 で終わる。
 """
 import argparse
@@ -22,9 +22,9 @@ ROOMS = ["rock", "pop", "jazz", "blues", "soul", "hiphop", "electronic", "folk",
 MAX_LEN = 200
 PER_PERSON = 3
 PER_URL = 2
-MIN_ROOM = 12
-MIN_JP = 30
-MIN_ALL = 150
+MIN_ROOM = 8
+MIN_JP = 20
+MIN_ALL = 100
 
 
 def norm(s):
