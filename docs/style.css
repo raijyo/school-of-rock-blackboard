@@ -280,6 +280,7 @@ button.door:disabled { cursor: default; filter: grayscale(.7) brightness(.7); }
 .name-tag { position: absolute; transform: translate(-50%, -100%); background: rgba(20,40,28,.95); border: 2px solid #f4f1e6;
   border-radius: 10px; padding: 8px 10px; color: #f4f1e6; display: flex; flex-direction: column; gap: 4px; align-items: center;
   font-family: var(--font); min-width: 160px; max-width: 230px; text-align: center; z-index: 3; }
+.name-tag.below { transform: translate(-50%, 0); }
 .tag-face { width: 96px; height: 96px; border-radius: 8px; border: 2px solid #f4f1e6; background-repeat: no-repeat; }
 .name-tag b { font-size: 17px; font-weight: normal; }
 .name-tag small { font-size: 12px; opacity: .8; }
@@ -684,3 +685,64 @@ button.door:disabled { cursor: default; filter: grayscale(.7) brightness(.7); }
   font-family: var(--font); z-index: 5; display: flex; flex-direction: column; gap: 6px; }
 .duty-info-name { font-size: 20px; font-weight: normal; }
 .duty-info-sub { font-size: 14px; color: rgba(244,241,230,.8); margin-bottom: 4px; }
+
+/* ---------- 押せるものの決まり（指示書 023。docs/touch.js と組で使う） ----------
+   目印は2種類: 「→」の丸（黄）はどこかへ移る・画面が開くもの、「!」の角丸（橙）はその場で何か起きるもの */
+#school-canvas { cursor: default; }
+#school.tap-hover #school-canvas { cursor: pointer; }
+#school-overlay > .touch-layer { position: absolute; inset: 0; pointer-events: none; z-index: 4; }
+.touch-layer > * { pointer-events: none; }
+.tap-mark { position: absolute; left: 0; top: 0; width: 16px; height: 16px; display: flex; align-items: center; justify-content: center;
+  font: 700 11px/1 system-ui, sans-serif; color: #2b2219; box-shadow: 0 0 0 2px rgba(43,34,25,.85), 0 1px 4px rgba(0,0,0,.5); }
+.tap-mark.go { background: #ffd95a; border-radius: 50%; }
+.tap-mark.act { background: #ff9d6a; border-radius: 4px; }
+.tap-mark.far { opacity: .7; scale: .8; }
+.tap-mark.near { animation: tap-bob 1.4s ease-in-out infinite; }
+.tap-mark.glow { opacity: 1; scale: 1.15; animation: tap-glow .9s ease-in-out 3 both; }
+@keyframes tap-bob { 0%, 100% { translate: 0 0; } 50% { translate: 0 -4px; } }
+@keyframes tap-glow { 0% { box-shadow: 0 0 0 2px rgba(43,34,25,.85); } 50% { box-shadow: 0 0 0 2px #fff, 0 0 14px 6px rgba(255,230,120,.95); } 100% { box-shadow: 0 0 0 2px rgba(43,34,25,.85), 0 0 8px 3px rgba(255,230,120,.7); } }
+.tap-tag { position: absolute; left: 0; top: 0; z-index: 1; background: rgba(20,24,30,.9); color: #fff; border: 2px solid #ffd95a; border-radius: 8px;
+  padding: 2px 8px; font: 13px/1.35 var(--font, sans-serif); white-space: nowrap; }
+.tap-tag.act { border-color: #ff9d6a; }
+.tap-ripple { position: absolute; width: 56px; height: 56px; margin: -28px 0 0 -28px; border-radius: 50%; border: 3px solid #fff;
+  box-shadow: 0 0 0 2px rgba(43,34,25,.6); animation: tap-ripple .6s ease-out forwards; }
+@keyframes tap-ripple { from { transform: scale(.35); opacity: 1; } to { transform: scale(1.5); opacity: 0; } }
+.tap-pulse { position: absolute; border: 3px solid #ff9d6a; border-radius: 8px; box-shadow: 0 0 10px rgba(255,157,106,.8);
+  animation: tap-pulse 1.6s ease-out forwards; }
+@keyframes tap-pulse { 0% { transform: scale(1); opacity: 1; } 60% { transform: scale(1.35); opacity: .9; } 100% { transform: scale(1.4); opacity: 0; } }
+.touch-layer > .tap-say { position: absolute; max-width: min(300px, 86vw); background: #fffbea; color: #2b2219; border: 2px solid #2b2219;
+  border-radius: 10px; padding: 6px 10px; font: 14px/1.45 var(--font, sans-serif); box-shadow: 0 3px 10px rgba(0,0,0,.45);
+  animation: tap-in .15s ease-out; z-index: 2; }
+.touch-layer > .tap-say.has-buttons { pointer-events: auto; }
+.tap-say-b { display: flex; gap: 6px; margin-top: 6px; justify-content: flex-end; }
+.tap-say-b button { background: #1d3527; color: #f4f1e6; border: 0; border-radius: 8px; padding: 5px 10px; font: 13px var(--font, sans-serif); cursor: pointer; }
+@keyframes tap-in { from { transform: translateY(6px) scale(.92); opacity: 0; } to { transform: none; opacity: 1; } }
+.tap-going { position: absolute; transform: translate(-50%, -100%); background: #ffd95a; color: #2b2219; border: 2px solid #2b2219;
+  border-radius: 12px; padding: 2px 9px; font: 13px/1.3 var(--font, sans-serif); white-space: nowrap; animation: tap-bob 1s ease-in-out infinite; }
+.tap-banner { position: absolute; left: 50%; top: 22%; transform: translateX(-50%); background: rgba(20,24,30,.9); color: #fff;
+  border: 2px solid #ffd95a; border-radius: 12px; padding: 8px 14px; font: 15px/1.4 var(--font, sans-serif); text-align: center;
+  max-width: 88vw; width: max-content; }
+#school-overlay > .tap-help { position: absolute; left: 10px; top: calc(max(10px, env(safe-area-inset-top)) + 44px); z-index: 3;
+  width: 36px; height: 36px; border-radius: 50%; border: 2px solid #f4f1e6; background: rgba(43,34,25,.88); color: #ffd95a;
+  font: 700 18px/1 var(--font, sans-serif); cursor: pointer; display: flex; align-items: center; justify-content: center; padding: 0; }
+#school[data-scene="classroom"] #school-overlay > .tap-help { top: auto; bottom: 48px; }
+.tap-tip { position: fixed; z-index: 60; background: rgba(20,24,30,.95); color: #fff; border-radius: 8px; padding: 4px 9px;
+  font: 13px/1.35 var(--font, sans-serif); pointer-events: none; max-width: 70vw; }
+.tap-tip[hidden] { display: none; }
+.tap-note { position: fixed; left: 50%; bottom: calc(max(12px, env(safe-area-inset-bottom)) + 56px); transform: translateX(-50%); z-index: 60;
+  background: rgba(20,24,30,.92); color: #fff; border: 2px solid #ffd95a; border-radius: 12px; padding: 5px 12px;
+  font: 14px/1.4 var(--font, sans-serif); pointer-events: none; max-width: 88vw; width: max-content; text-align: center; }
+.tap-note[hidden] { display: none; }
+.tap-note.show { animation: tap-in .15s ease-out; }
+.tap-loading { position: fixed; left: 50%; top: 40%; transform: translateX(-50%); z-index: 70; background: rgba(20,24,30,.92); color: #fff;
+  border-radius: 12px; padding: 8px 16px; font: 15px var(--font, sans-serif); }
+/* 押した瞬間に沈む（どのボタンでも） */
+.tap-pressed { scale: .95; filter: brightness(.9); transition: scale .05s, filter .05s; }
+.plate-label.tap-pressed, .notice-board.tap-pressed { scale: 1; filter: brightness(1.25); }
+/* 動きを減らす設定: 弾む・光る・広がる動きを止め、ふちと札だけで分かるようにする */
+@media (prefers-reduced-motion: reduce) {
+  .tap-mark.near, .tap-mark.glow, .tap-going, .tap-say, .tap-note.show { animation: none; }
+  .tap-mark.glow { box-shadow: 0 0 0 3px #fff; }
+  .tap-ripple { animation: none; opacity: .8; transform: scale(.8); }
+  .tap-pulse { animation: none; transform: none; }
+}

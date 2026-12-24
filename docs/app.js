@@ -36,6 +36,8 @@
     del(k) { try { window.localStorage.removeItem(k); } catch (_) { /* ignore */ } },
   };
   const $ = (s) => document.querySelector(s);
+  // 押した結果を言葉でも出す（指示書 023。docs/touch.js）
+  const note = (t, sec) => { if (window.Touch) window.Touch.note(t, sec); };
   const el = (tag, attrs = {}, parent) => {
     const e = document.createElementNS(SVGNS, tag);
     for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, v);
@@ -225,6 +227,8 @@
     saveHearts();
     refreshHeartIds();
     heartsChanged();
+    const n = (state.fullById && state.fullById.get(id)) || state.byId.get(id);
+    note(`${isHearted(id) ? "♥ を付けました" : "♡ ハートを外しました"}${n ? `: ${n.ja || n.name}` : ""}`);
   }
   // ハートが変わったら、写真の印・メニューと解説のボタン・一覧・人数をすぐそろえる
   function heartsChanged() {
@@ -378,7 +382,9 @@
     document.title = "校内News — 来日公演のお知らせ";
     if (!state.news) {
       try {
-        const r = await fetch("data/news.json", { cache: "no-cache" });
+        const p = fetch("data/news.json", { cache: "no-cache" });
+        if (window.Touch) window.Touch.loading(p);
+        const r = await p;
         state.news = r.ok ? await r.json() : { visits: [] };
       } catch (_) { state.news = { visits: [] }; }
       if (!Array.isArray(state.news.visits)) state.news.visits = [];
@@ -459,7 +465,9 @@
     state.lessonCache = state.lessonCache || {};
     if (!(id in state.lessonCache)) {
       try {
-        const r = await fetch(`data/lessons/${encodeURIComponent(id)}.json`, { cache: "no-cache" });
+        const p = fetch(`data/lessons/${encodeURIComponent(id)}.json`, { cache: "no-cache" });
+        if (window.Touch) window.Touch.loading(p); // 0.3秒以上かかったら「読み込み中」
+        const r = await p;
         state.lessonCache[id] = r.ok ? await r.json() : null;
       } catch (_) { state.lessonCache[id] = null; }
     }
@@ -1522,14 +1530,14 @@
     $("#zoom-out").onclick = () => zoomAt(1 / 1.3, ...mid());
     // 縦のスライダーでもズーム（マウスだけで操作できるように）
     $("#zoom-slider").addEventListener("input", (ev) => zoomAt(sliderToK(+ev.target.value) / state.view.k, ...mid()));
-    $("#zoom-fit").onclick = () => currentTree && fitView(currentTree);
+    $("#zoom-fit").onclick = () => { if (currentTree) { fitView(currentTree); note("黒板の全体を表示しました"); } };
     // 決まった倍率へ一度で: 画面の時間の向きに 50年ぶん・10年ぶんが入るように
     // （index.html だけ古い控えが出たときもほかの操作が止まらないよう、ボタンがあるときだけ）
     for (const y of [100, 50, 10, 2]) {
       const b = $(`#zoom-${y}`);
-      if (b) b.onclick = () => zoomToYears(y);
+      if (b) b.onclick = () => { zoomToYears(y); note(`${y}年ぶんが画面に入る大きさにしました`); };
     }
-    $("#zoom-home").onclick = () => currentTree && focusCenter(currentTree);
+    $("#zoom-home").onclick = () => { if (currentTree) { focusCenter(currentTree); note("真ん中の人へ戻りました"); } };
   }
 
   // ---------------------------------------------------------------- 詳細パネル
@@ -1632,6 +1640,8 @@
     hideArrows();
     hideMenu();
     if (navigator.vibrate) { try { navigator.vibrate(12); } catch (_) { /* ignore */ } }
+    // 初めて人をタップしたときだけ、長押しで出るものが違うことを短く教える（指示書 023）
+    if (window.Touch && !window.Touch.tourDone("board")) { window.Touch.markTour("board"); note("長押し（PCは右クリック）すると、解説・聴く・♥ が出ます", 3.5); }
     if (!inRoom(n)) return go(n.rooms[0], id);
     if (id !== state.center) return go(state.room, id);
     // すでに真ん中の人なら、その人へカメラを戻すだけ
@@ -2068,7 +2078,14 @@
   // ---------------------------------------------------------------- 凡例
   function setupLegend() {
     const lg = $("#legend");
-    const toggle = h("button", { class: "legend-toggle", onclick: () => lg.classList.toggle("collapsed") }, "線の種類 ▾");
+    // 開いているか閉じているかを、矢印の向きと言葉でも出す（指示書 023）
+    const toggle = h("button", { class: "legend-toggle", onclick: () => { lg.classList.toggle("collapsed"); syncToggle(); } }, "線の種類 ▾");
+    const syncToggle = () => {
+      const open = !lg.classList.contains("collapsed");
+      toggle.textContent = open ? "線の種類 ▴ 閉じる" : "線の種類 ▾";
+      toggle.dataset.tip = open ? "線の種類の説明を閉じる" : "線の種類の説明を開く";
+      toggle.setAttribute("aria-expanded", open ? "true" : "false");
+    };
     lg.append(toggle);
     // 最初は畳んでおく（開いたままだと左の「影響を受けた」の列や黒板の左上を覆うため）
     lg.classList.add("collapsed");
@@ -2077,6 +2094,7 @@
       cb.addEventListener("change", () => {
         if (cb.checked) state.types.add(type); else state.types.delete(type);
         render(false);
+        note(`${cfg.label}の線を${cb.checked ? "出しました" : "消しました"}`);
       });
       const sw = document.createElementNS(SVGNS, "svg");
       el("line", { x1: 2, y1: 5, x2: 36, y2: 5, stroke: cfg.color, "stroke-width": 3, "stroke-dasharray": cfg.dash, "stroke-linecap": "round" }, sw);
@@ -2084,6 +2102,7 @@
     }
     lg.append(h("div", { class: "hint" }, "だれも選んでいないときは影響（白）の線だけ。人を選ぶとほかの線も出ます。人を長押し（PCは右クリック）すると解説・聴く。★は通好み（アーティスト's アーティスト）。線が太いほど関係が深い・橙色は別の教室の人"));
     if (isMobile()) lg.classList.add("collapsed");
+    syncToggle();
   }
 
   // ---------------------------------------------------------------- 起動
