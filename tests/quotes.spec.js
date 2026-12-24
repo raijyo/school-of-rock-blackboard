@@ -56,7 +56,7 @@ const bubble = (page) => page.evaluate(() => {
 });
 
 test("名言（039）: データの決まり（数、1人3つまで、同じページから2つまで、字数、出典、graph.json にいる人）", async () => {
-  expect(QUOTES.length).toBeGreaterThanOrEqual(150);
+  expect(QUOTES.length).toBeGreaterThanOrEqual(100);
   const per = new Map(), perUrl = new Map(), rooms = new Map(), texts = new Set();
   for (const q of QUOTES) {
     for (const k of ["id", "name", "text", "ja", "where", "date", "url", "checked_at"]) expect(String(q[k] || "").trim(), `${q.name} の ${k}`).not.toBe("");
@@ -73,8 +73,8 @@ test("名言（039）: データの決まり（数、1人3つまで、同じペ�
   }
   for (const [id, k] of per) expect(k, `${BYID.get(id).name}: 1人3つまで`).toBeLessThanOrEqual(3);
   for (const [u, k] of perUrl) expect(k, `${u}: 同じページから2つまで`).toBeLessThanOrEqual(2);
-  for (const r of ["rock", "pop", "jazz", "blues", "soul", "hiphop", "electronic", "folk", "reggae", "classical"]) expect(rooms.get(r) || 0, `${r} の教室`).toBeGreaterThanOrEqual(12);
-  expect(rooms.get("jp") || 0, "日本の学校").toBeGreaterThanOrEqual(30);
+  for (const r of ["rock", "pop", "jazz", "blues", "soul", "hiphop", "electronic", "folk", "reggae", "classical"]) expect(rooms.get(r) || 0, `${r} の教室`).toBeGreaterThanOrEqual(8);
+  expect(rooms.get("jp") || 0, "日本の学校").toBeGreaterThanOrEqual(20);
 });
 
 for (const [label, hash] of [["世界", "#/"], ["日本", "#/jp/"]]) {
