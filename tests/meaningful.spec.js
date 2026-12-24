@@ -151,6 +151,13 @@ test("相談室（038）: 教室だけ分かる人（いいえ）・何も分か
   await page.goto("index.html#/");
   await openCareer(page);
   expect(await listOf(page)).toEqual([]);
+  // 係の端末でも、通信が切れたときは止まらずに言い、一覧は増えない
+  await page.unrouteAll({ behavior: "ignoreErrors" });
+  await mockDB(page, { offline: true });
+  await ask(page, "Glasswing Orchestra");
+  await expect(page.locator("#career-talk")).toContainText("いま調べられません");
+  await expect(page.locator("#career-ask button", { hasText: "もう一度入れる" })).toBeVisible();
+  expect(await listOf(page)).toEqual([]);
 });
 
 test("相談室（038）: 係でない端末では、最後の質問が出ない。通信が切れたときは止まらずに言う", async ({ page }) => {
