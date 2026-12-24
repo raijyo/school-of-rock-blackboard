@@ -2,7 +2,7 @@
 // 005 の操作（床の長押しで歩く、なぞって見渡す、ドアに入る、案内図）も、ここで今も動くことを確かめる。
 const { test, expect } = require("@playwright/test");
 
-const isMobile = (testInfo) => testInfo.project.name === "スマホ";
+const isMobile = (testInfo) => testInfo.project.name.startsWith("スマホ"); // 「スマホ（速さ）」も（指示書 040）
 
 test.beforeEach(async ({ page }, testInfo) => {
   testInfo.jsErrors = [];
