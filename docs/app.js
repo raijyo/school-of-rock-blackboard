@@ -1670,8 +1670,9 @@
 
   // ---------------------------------------------------------------- ズームと移動
   const svg = () => $("#board");
-  // 引いたときのカードのいちばん小さい倍率。名前（スマホ 17px、PC 19px）が画面で 11px 以上、年・アルバム（スマホ 12.5px）が 9px 以上になるように（指示書 003）
-  const CARD_MIN = 0.73;
+  // 引いたときのカードのいちばん小さい倍率（指示書 003）。縦の年表（スマホ）は、名前（17px）が 11px 以上、年・アルバム（12.5px）が 9px 以上に。
+  // 横の年表（PC）は名前（19px）が 11px 以上に（PC は横に名札が長く、大きくしすぎると隣の名札に重なるため）。年・アルバムが 9px を下回るときは出さない
+  const cardMin = () => (state.vertical ? 0.73 : 0.6);
   const K_MIN = 0.03, K_MAX = 10; // クラシックの何百年ぶんから、最近の音楽の1〜2年ぶんまで
   const kToSlider = (k) => Math.round((100 * Math.log(k / K_MIN)) / Math.log(K_MAX / K_MIN));
   const sliderToK = (v) => K_MIN * Math.pow(K_MAX / K_MIN, v / 100);
@@ -1698,8 +1699,8 @@
     const k = state.view.k;
     // カードと文字は、ズームしても画面上で同じ大きさ（寄ると詳しくなるだけ。raijyo さんの希望）
     // ただし引いたとき（k < 1）は、カードも少し小さくする（ピンチで縮めても見た目が変わらないとズームアウトに見えないため）
-    // うんと引いたとき（クラシックの何百年ぶん）も、名前が 11px を下回らないよう、画面上で CARD_MIN 倍より小さくしない（指示書 003）
-    const sc = Math.min(30, Math.max(1 / K_MAX, k < 1 ? Math.max(Math.pow(k, -0.75), CARD_MIN / k) : 1 / k));
+    // うんと引いたとき（クラシックの何百年ぶん）も、名前が 11px を下回らないよう、画面上で cardMin() 倍より小さくしない（指示書 003）
+    const sc = Math.min(30, Math.max(1 / K_MAX, k < 1 ? Math.max(Math.pow(k, -0.75), cardMin() / k) : 1 / k));
     // 年・アルバムの字が 9px を下回るほど小さいときは、年・アルバムを出さない（名前だけにする。指示書 003）
     { const b = $("#board"); if (b) b.classList.toggle("no-sub", sc * k * (isMobile() ? 12.5 : 13.5) < 9); }
     const r = svg().getBoundingClientRect();
@@ -2048,7 +2049,7 @@
   // 人や線をタップすると、その人へカメラがすっと動き、その人のつながりが黒板に描き足される
   // ---- 選んだ人の顔と名前を、出ているパネル・メニュー・ボタンで隠さない（指示書 017）
   // 黒板の上に重なって出る部品。選んだ人の顔と名前は、このどれにも重ならない所へ運ぶ
-  const COVERS = ["#legend", ".zoom:not(.closed)", "#zoom-toggle", "#trail", ".scale", "#sides .side", "#panel", "#node-menu", "#search-sheet", ".request-notice"];
+  const COVERS = ["#legend", ".zoom:not(.closed)", "#trail", ".scale", "#sides .side", "#panel", "#node-menu", "#search-sheet", ".request-notice"];
   function coverRects(except = []) {
     const out = [];
     for (const sel of COVERS) for (const e of document.querySelectorAll(sel)) {
