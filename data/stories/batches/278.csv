@@ -1,11 +1,11 @@
 id,name,ja,qid,year,genres,albums,influenced_by,influenced,rooms,tier,wiki
-cb15675b-24a4-4092-8554-61f03b6017d8,Cookin' Soul,,Q5167122,2005,hip-hop / mashup,,James Brown,,hiphop,C,https://en.wikipedia.org/wiki/Cookin%27_Soul
-bc081354-0bd5-4944-ac5c-640680de16ee,Benny de Weille,,Q818080,1935,jazz,,Benny Goodman,,jazz,C,https://en.wikipedia.org/wiki/Benny_de_Weille
-af3ec750-88ec-4943-be9d-d14a740cf54d,Elmer Food Beat,,Q3051556,1986,rock music,,The Beatles,,rock,C,https://en.wikipedia.org/wiki/Elmer_Food_Beat
-a2207a17-39e1-44a7-b573-098e50b388f8,Doughboys,,Q5301098,1990,alternative rock,Crush (1993); Happy Accidents (1990),,Simple Plan,rock,C,https://en.wikipedia.org/wiki/Doughboys_(Canadian_band)
-987bb1be-2043-48fa-8f16-02ffd54d15c1,Ducks Deluxe,,Q4037666,1972,rock music,,,The Damned,rock,C,https://en.wikipedia.org/wiki/Ducks_Deluxe
-8ee6d8c5-e629-4943-9a30-4067595de0fc,Yodelin' Slim Clark,,Q8054272,1937,country music,,Jimmie Rodgers,,folk,C,https://en.wikipedia.org/wiki/Yodelin%27_Slim_Clark
-81471477-55c9-4779-8ef7-3241c8e71eaf,Bökkers,,Q25935346,2019,blues rock / rock and roll / dialect music,Leaven In De Brouweri-je (2019),Normaal,,rock / blues,C,
-8047d2f0-0f23-4c02-9cee-084439fec5a8,Crime,クライム,Q3697152,1976,hardcore punk / new wave,San Francisco's Doomed,,Black Flag,rock,C,https://ja.wikipedia.org/wiki/%E3%82%AF%E3%83%A9%E3%82%A4%E3%83%A0
-6a04cbce-082d-4947-8cb7-826b9f7ab240,The Hudson Brothers,,Q5928589,1965,pop music,,,Jonas Brothers,pop,C,https://en.wikipedia.org/wiki/The_Hudson_Brothers
-5f895285-0598-4a03-a10f-ac171746ef45,Pylon,,Q4047683,1980,new wave,Chomp (1983); Chain (1990); Gyrate (1980); Pylon Box (2020),,Pixies,rock,C,https://en.wikipedia.org/wiki/Pylon_(band)
+cb15675b-24a4-4092-8554-61f03b6017d8,Cookin' Soul,,Q5167122,2005,hip-hop / mashup,,[ジェームス・ブラウン](id:20ff3303-4fe2-4a47-a1b6-291e26aa3438),,hiphop,C,https://en.wikipedia.org/wiki/Cookin%27_Soul
+bc081354-0bd5-4944-ac5c-640680de16ee,Benny de Weille,,Q818080,1935,jazz,,[ベニー・グッドマン](id:b09ae88f-4156-4caa-b129-1cacb5e1632e),,jazz,C,https://en.wikipedia.org/wiki/Benny_de_Weille
+af3ec750-88ec-4943-be9d-d14a740cf54d,Elmer Food Beat,,Q3051556,1986,rock music,,[ビートルズ](id:b10bbbfc-cf9e-42e0-be17-e2c3e1d2600d),,rock,C,https://en.wikipedia.org/wiki/Elmer_Food_Beat
+a2207a17-39e1-44a7-b573-098e50b388f8,Doughboys,,Q5301098,1990,alternative rock,Crush (1993); Happy Accidents (1990),,[シンプル・プラン](id:b345af35-205e-4eca-8006-029e5c20127e),rock,C,https://en.wikipedia.org/wiki/Doughboys_(Canadian_band)
+987bb1be-2043-48fa-8f16-02ffd54d15c1,Ducks Deluxe,,Q4037666,1972,rock music,,,[ザ・ダムド](id:77d21c13-846f-4f48-9546-873949eff6ae),rock,C,https://en.wikipedia.org/wiki/Ducks_Deluxe
+8ee6d8c5-e629-4943-9a30-4067595de0fc,Yodelin' Slim Clark,,Q8054272,1937,country music,,[ジミー・ロジャーズ](id:394492c0-cecf-40a8-b676-0e5706317fab),,folk,C,https://en.wikipedia.org/wiki/Yodelin%27_Slim_Clark
+81471477-55c9-4779-8ef7-3241c8e71eaf,Bökkers,,Q25935346,2019,blues rock / rock and roll / dialect music,Leaven In De Brouweri-je (2019),[Normaal](id:0096e98d-7dc7-437a-957a-6719ff1a0f20),,rock / blues,C,
+8047d2f0-0f23-4c02-9cee-084439fec5a8,Crime,クライム,Q3697152,1976,hardcore punk / new wave,San Francisco's Doomed,,[ブラック・フラッグ](id:9941a936-196a-4a62-ae53-a69cbc33f20e),rock,C,https://ja.wikipedia.org/wiki/%E3%82%AF%E3%83%A9%E3%82%A4%E3%83%A0
+6a04cbce-082d-4947-8cb7-826b9f7ab240,The Hudson Brothers,,Q5928589,1965,pop music,,,[ジョナス・ブラザーズ](id:6e019bc6-5c23-4935-94f0-4a896631d846),pop,C,https://en.wikipedia.org/wiki/The_Hudson_Brothers
+5f895285-0598-4a03-a10f-ac171746ef45,Pylon,,Q4047683,1980,new wave,Chomp (1983); Chain (1990); Gyrate (1980); Pylon Box (2020),,[ピクシーズ](id:b6b2bb8d-54a9-491f-9607-7b546023b433),rock,C,https://en.wikipedia.org/wiki/Pylon_(band)
