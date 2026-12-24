@@ -1796,7 +1796,9 @@
     sm.textContent = [s.n.since ? `${s.n.since}年〜` : "", al ? `『${al.t}』` : ""].filter(Boolean).join(" ");
     const go = document.createElement("button");
     go.textContent = "この人を中心に黒板を見る";
-    go.addEventListener("click", (e) => { e.stopPropagation(); finishToBoard(s.n.id); });
+    // 名札が指の下に開いたとき、指を離した「クリック」で黒板へ飛ばない（開いてすぐの押しは受けない）
+    const openedAt = performance.now();
+    go.addEventListener("click", (e) => { e.stopPropagation(); if (performance.now() - openedAt < 450) return; finishToBoard(s.n.id); });
     if (s.face) {
       // 名札には写真をそのまま（ドットにしない）
       const { tile, cols } = faces, f = s.face;
@@ -1809,7 +1811,9 @@
     tag.append(b, sm, go);
     const half = 120;
     tag.style.left = `${Math.max(half, Math.min(root.clientWidth - half, sp.x * scale))}px`;
-    tag.style.top = `${(sp.y + room.oy - 21) * scale}px`;
+    // 先生の名札は先生の下に出す（上に出すと先生を覆い、指を離した所が名札のボタンになるため）
+    tag.classList.toggle("below", !!teacher);
+    tag.style.top = `${(teacher ? TEACHER_Y + 2 + room.oy : sp.y + room.oy - 21) * scale}px`;
   }
 
   function finishToBoard(centerId) {
@@ -3128,7 +3132,7 @@
       if (T.mode === "write" || erasing) R(ctx, Math.round(T.x * 2) + 10, TEACHER_Y * 2 - 61, 1, 2, C.chalk); // チョーク
       if (T.faceEl) {
         const show = T.dir === "down";
-        if (T.faceEl.hidden === show) T.faceEl.hidden = !show;
+        if (T.faceEl.hidden === show) { T.faceEl.hidden = !show; touch.syncAt = 0; } // 顔が出たら、目印と札をすぐよけ直す
         if (show) {
           const size = Math.round(13 * scale);
           const cols = faces ? faces.cols : 16;
@@ -3150,7 +3154,7 @@
       drawKid(ctx, sp.x * 2, sp.y * 2, { pose: "seat", dir: shown, look: s.look, arm: s.wave > 0 || s.hand > 0 ? "up" : null });
       if (s.faceEl) {
         const show = shown === "down";
-        if (s.faceEl.hidden === show) s.faceEl.hidden = !show;
+        if (s.faceEl.hidden === show) { s.faceEl.hidden = !show; touch.syncAt = 0; }
         if (s.faceEl.style.transform) s.faceEl.style.transform = "";
       }
     }

@@ -209,12 +209,14 @@ for (const [label, open] of [["廊下", (p) => corridor(p)], ["教室", (p) => c
     await open(page);
     if (label === "教室") await page.evaluate(() => window.School._holdTeacher(true));
     await page.waitForTimeout(800);
-    const a = await overlaps(page);
+    // 先生の顔が出たり引っこんだりした直後は、次の置き直し（0.12秒ごと）までずれることがあるので、少し待って見直す
+    const settled = async () => { let o = await overlaps(page); for (let i = 0; i < 4 && o.out.length; i++) { await page.waitForTimeout(150); o = await overlaps(page); } return o; };
+    const a = await settled();
     expect(a.marks, "目印が出ている").toBeGreaterThan(0);
     expect(a.out, "ふだん").toEqual([]);
     await page.locator("#school-overlay .tap-help").click();
     await page.waitForTimeout(500);
-    const b = await overlaps(page);
+    const b = await settled();
     expect(b.out, "「？」を押したとき").toEqual([]);
     expect(await page.locator("#school-overlay .tap-mark.glow").count(), "「？」で全部が光る").toBeGreaterThan(0);
     expect(await page.locator("#school-overlay .tap-tag").count(), "「？」で名前が出る").toBeGreaterThan(0);

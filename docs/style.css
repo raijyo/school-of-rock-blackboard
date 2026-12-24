@@ -280,6 +280,7 @@ button.door:disabled { cursor: default; filter: grayscale(.7) brightness(.7); }
 .name-tag { position: absolute; transform: translate(-50%, -100%); background: rgba(20,40,28,.95); border: 2px solid #f4f1e6;
   border-radius: 10px; padding: 8px 10px; color: #f4f1e6; display: flex; flex-direction: column; gap: 4px; align-items: center;
   font-family: var(--font); min-width: 160px; max-width: 230px; text-align: center; z-index: 3; }
+.name-tag.below { transform: translate(-50%, 0); }
 .tag-face { width: 96px; height: 96px; border-radius: 8px; border: 2px solid #f4f1e6; background-repeat: no-repeat; }
 .name-tag b { font-size: 17px; font-weight: normal; }
 .name-tag small { font-size: 12px; opacity: .8; }
