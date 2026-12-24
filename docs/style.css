@@ -1091,3 +1091,12 @@ body.deep-on { overflow: hidden; }
 .requests-open.opened::after { content: "確認中"; margin-left: 4px; padding: 0 4px; border-radius: 6px; background: #8a6d1f; color: #fff; font-size: 11px; line-height: 1.5; }
 .req-unsent { color: #ffb4a8; }
 .req-opened { color: #f3d86b; }
+
+/* 名言（指示書 039）: 廊下の生徒の吹き出しと、名札・先生のメニューの「この人の言葉」。文字は15px以上 */
+.touch-layer > .tap-say.quote { font-size: 15px; line-height: 1.5; white-space: pre-line; max-width: min(320px, 90vw); }
+.touch-layer > .tap-say.quote .tap-say-b button { font-size: 15px; }
+.own-quote { border-top: 1px solid rgba(244,241,230,.35); padding-top: 6px; margin-top: 2px; text-align: left; width: 100%; }
+.own-quote p { margin: 2px 0; font-size: 15px; line-height: 1.45; }
+.name-tag .own-quote small, .staff-menu .own-quote small { font-size: 15px; opacity: .85; }
+.own-quote a { color: #f3d86b; }
+.name-tag:has(.own-quote), .staff-menu:has(.own-quote) { max-width: min(280px, 88vw); }

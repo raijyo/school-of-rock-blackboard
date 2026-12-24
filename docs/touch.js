@@ -137,10 +137,11 @@
     return r;
   }
   // 起きたことを短い言葉で（buttons: [{ label, act }]）。前の言葉は消す
-  function say(host, x, y, text, { buttons = [], sec = 3.2, id = "" } = {}) {
+  function say(host, x, y, text, { buttons = [], sec = 3.2, id = "", cls = "" } = {}) {
     const L = layer(host);
     for (const o of L.querySelectorAll(".tap-say")) o.remove();
     const b = div("tap-say");
+    if (cls) b.classList.add(cls);
     b.dataset.id = id;
     b.setAttribute("role", "status");
     const p = div("tap-say-t", text);
