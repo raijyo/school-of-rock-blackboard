@@ -1118,7 +1118,8 @@
     $("#classroom").hidden = false;
     const jpPrefix = state.edition === "jp" ? "日本の" : "";
     const title = state.edition === "music" ? `音楽室: ${roomName(room)}の名手` : `${jpPrefix}${roomName(room)}の教室`;
-    $("#room-title").textContent = title;
+    // スマホでは上のバーが狭いので、音楽室は「ギターの名手」だけにする（「← 音楽室」で音楽室だと分かる）
+    $("#room-title").textContent = state.edition === "music" && isMobile() ? `${roomName(room)}の名手` : title;
     document.title = `${title} — ${state.byId.get(center).name}`;
     $("#to-hallway").textContent = state.edition === "music" ? "← 音楽室" : "← 廊下";
     $("#to-hallway").title = state.edition === "music" ? "音楽室へ戻る" : "廊下へ戻る";
@@ -1621,7 +1622,7 @@
       heart.textContent = "♥";
     }
     const album = (n.albums || []).find((a) => a.t);
-    const sub = door ? `🚪${roomName(n.rooms[0])}の教室へ`
+    const sub = door ? (state.edition === "music" ? `🚪${roomName(n.rooms[0])}の年表へ` : `🚪${roomName(n.rooms[0])}の教室へ`)
       : [sinceLabel(n), album ? `『${clip(album.t, state.vertical ? 8 : 18)}』` : ""].filter(Boolean).join(" ");
     const name = el("text", { class: "name" }, g);
     const subT = el("text", { class: "sub" }, g);

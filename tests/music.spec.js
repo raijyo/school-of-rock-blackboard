@@ -79,12 +79,18 @@ test("音楽室（010）: 廊下の案内図から入り、楽器を押すと名
   await expect(page.locator("#music .music-btn.wait")).toHaveCount(0);
   await expect(page.locator("#music .music-person").first()).toBeVisible();
   await page.waitForTimeout(500);
+  // 楽器の名札どうしが重ならない
+  const plates = await page.locator("#music .music-plate").evaluateAll((els) => els.map((e) => { const r = e.getBoundingClientRect(); return [r.left, r.top, r.right, r.bottom]; }));
+  for (let i = 0; i < plates.length; i++) for (let j = i + 1; j < plates.length; j++) {
+    const [a, b] = [plates[i], plates[j]];
+    expect(a[0] < b[2] && b[0] < a[2] && a[1] < b[3] && b[1] < a[3], `名札 ${i} と ${j} が重なる`).toBe(false);
+  }
   await shot(page, testInfo, "010_音楽室");
   // 6つの楽器それぞれに30人以上（試しのデータ）
   await page.locator('#music .music-spot[data-inst="guitar"]').click();
   await expect.poll(() => page.evaluate(() => location.hash)).toMatch(/^#\/music\/guitar\//);
   await expect(page.locator("#classroom")).toBeVisible();
-  await expect(page.locator("#room-title")).toHaveText("音楽室: ギターの名手");
+  await expect(page.locator("#room-title")).toHaveText(testInfo.project.name === "スマホ" ? "ギターの名手" : "音楽室: ギターの名手");
   await expect(page.locator("#music-bar .music-inst-chip")).toHaveCount(6);
   await expect(page.locator("#nodes .node").first()).toBeVisible();
   await page.waitForTimeout(800);
@@ -96,7 +102,7 @@ test("音楽室（010）: 廊下の案内図から入り、楽器を押すと名
   // 楽器の切り替え
   await page.locator('#music-bar .music-inst-chip[data-inst="bass"]').click();
   await expect.poll(() => page.evaluate(() => location.hash)).toMatch(/^#\/music\/bass\//);
-  await expect(page.locator("#room-title")).toHaveText("音楽室: ベースの名手");
+  await expect(page.locator("#room-title")).toHaveText(testInfo.project.name === "スマホ" ? "ベースの名手" : "音楽室: ベースの名手");
   // ジャンルで絞る
   await page.selectOption("#music-genre", "jazz");
   await expect.poll(() => page.evaluate(() => window.__board.info().nodes)).toBeLessThan(info.nodes);

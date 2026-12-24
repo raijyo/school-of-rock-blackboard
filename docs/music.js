@@ -25,14 +25,15 @@
 
   // ---------------------------------------------------------------- 部屋の絵（半ドット。1目 = 2px）
   const W = 240, HH = 150, S = 2;
-  // 楽器の置き場所（絵の目で x, y, 幅, 高さ）。押せる枠もここに置く
+  // 楽器の置き場所（絵の目で x, y, 幅, 高さ, 名札を上下のどちらに付けるか）。押せる枠もここに置く。
+  // 右の4つは間が狭いので、名札を上と下に互い違いに付けて重ならないようにする
   const SPOTS = {
-    keys: [6, 62, 76, 66],
-    drums: [88, 56, 64, 64],
-    vocal: [152, 52, 20, 80],
-    guitar: [173, 58, 18, 70],
-    bass: [192, 50, 18, 78],
-    wind: [212, 40, 26, 64],
+    keys: [6, 62, 76, 66, "down"],
+    drums: [88, 56, 64, 64, "down"],
+    vocal: [152, 52, 20, 80, "up"],
+    guitar: [173, 58, 18, 70, "down"],
+    bass: [192, 50, 18, 78, "up"],
+    wind: [212, 40, 26, 64, "down"],
   };
   // 壁の写真の額（6つ。楽器ごとにいちばん大事な人を1人）
   const FRAMES = [[8, 10], [34, 10], [60, 10], [160, 10], [186, 10], [212, 10]];
@@ -139,11 +140,11 @@
     for (const e of room.querySelectorAll(".music-spot, .music-frame")) e.remove();
     // 絵の上の楽器
     for (const [id, name] of ctx.insts) {
-      const [x, y, w, hh] = SPOTS[id];
+      const [x, y, w, hh, side] = SPOTS[id];
       const n = counts[id] || 0;
       const b = h("button", { class: `music-spot${n ? "" : " wait"}`, "data-inst": id, "aria-label": n ? `${name}の名手の年表を開く（${n}人）` : `${name}（準備中）`,
         "data-tip": n ? `${name}: 名手の年表を開く` : `${name}: 準備中`, onclick: () => open(id) },
-        h("span", { class: "music-plate" }, n ? `${name} →` : `${name} 準備中`));
+        h("span", { class: `music-plate ${side}` }, name)); // 準備中は名札を点線にする（字は下のボタンに）
       b.style.left = pct(x, W); b.style.top = pct(y, HH); b.style.width = pct(w, W); b.style.height = pct(hh, HH);
       room.append(b);
     }
@@ -196,7 +197,7 @@
     const rb = room.getBoundingClientRect();
     const items = [...room.querySelectorAll(".music-spot:not(.wait)")].map((b) => {
       const r = b.getBoundingClientRect();
-      return { id: b.dataset.inst, kind: "go", name: b.querySelector(".music-plate").textContent.replace(" →", ""), verb: "名手の年表を開く",
+      return { id: b.dataset.inst, kind: "go", name: b.querySelector(".music-plate").textContent, verb: "名手の年表を開く",
         box: { x: r.left - rb.left, y: r.top - rb.top, w: r.width, h: r.height } };
     });
     const avoid = [...room.querySelectorAll(".music-plate, .music-frame")].map((b) => {

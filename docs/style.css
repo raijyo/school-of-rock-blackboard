@@ -995,6 +995,14 @@ body.hall-searching .search-sheet { top: calc(max(6px, env(safe-area-inset-top))
 /* 絵の上の楽器（押すと年表）。押せることが分かるように、点線の枠と名札を付ける */
 .music-spot { position: absolute; padding: 0; margin: 0; border: 2px dashed rgba(255,255,255,.0); background: transparent; border-radius: 8px; cursor: pointer; }
 .music-spot:hover, .music-spot:focus-visible { border-color: var(--yellow); background: rgba(243,216,107,.12); outline: none; }
+.music-spot .music-plate.up { bottom: auto; top: -4px; transform: translate(-50%, -100%); }
+/* マイクとベースの名札は間が狭いので、少し左右へずらす */
+.music-spot[data-inst="vocal"] .music-plate { left: 15%; }
+.music-spot[data-inst="bass"] .music-plate { left: 80%; }
+@media (max-width: 639px) { .music-spot .music-plate { font-size: 12px; padding: 1px 5px; } }
+.music-room > .touch-layer { position: absolute; inset: 0; pointer-events: none; z-index: 4; line-height: normal; }
+.music-room > .tap-help { position: absolute; right: 6px; bottom: 6px; z-index: 3; width: 34px; height: 34px; border-radius: 50%; border: 2px solid #f4f1e6;
+  background: rgba(43,34,25,.88); color: #ffd95a; font: 700 18px/1 var(--font, sans-serif); cursor: pointer; display: flex; align-items: center; justify-content: center; padding: 0; }
 .music-spot .music-plate { position: absolute; left: 50%; bottom: -4px; transform: translate(-50%, 100%); white-space: nowrap; line-height: 1.2; font-size: 13px;
   font-family: var(--font); background: #2b2219; color: var(--chalk); border: 2px solid var(--yellow); border-radius: 10px; padding: 1px 6px; pointer-events: none; }
 .music-spot.wait { cursor: default; }
