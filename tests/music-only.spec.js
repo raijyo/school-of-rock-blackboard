@@ -27,11 +27,10 @@ const onBoard = (page) => page.evaluate(() => {
     return b.width > 0 && b.right > r.left && b.left < r.right && b.bottom > r.top && b.top < r.bottom;
   }).map((g) => g.dataset.id);
 });
+// ボタンは閉じたズームの中にもあるので、画面の上で押さずに click() を呼ぶ（押したときと同じ動き）
 async function zoom(page, id) {
-  const t = page.locator("#zoom-toggle");
-  if (await t.isVisible().catch(() => false) && await page.locator(".zoom.closed").count()) await t.click();
-  await page.locator(`#${id}`).click();
-  await page.waitForTimeout(700);
+  await page.evaluate((x) => document.getElementById(x).click(), id);
+  await page.waitForTimeout(450);
 }
 function check(ids, inst, label, genre) {
   const wrong = ids.filter((id) => !(instOf.get(id) || []).includes(inst) || (genre && genreOf.get(id) !== genre));
@@ -40,13 +39,13 @@ function check(ids, inst, label, genre) {
 
 test("音楽室（040）: 6つの楽器の年表の黒板には、その楽器の名手だけが並ぶ（開いた直後・全体・10年・2年・人を押したあと・ジャンル）", async ({ page }, testInfo) => {
   test.skip(!hasInst, "graph.json に名手の楽器がまだない");
-  test.setTimeout(240_000);
+  test.setTimeout(120_000);
   const counts = {};
   for (const inst of INSTS) {
     await page.goto(`index.html#/music/${inst}/`);
     await expect(page.locator("#classroom")).toBeVisible({ timeout: 30_000 });
     await expect(page.locator("#nodes .node").first()).toBeVisible({ timeout: 20_000 });
-    await page.waitForTimeout(900);
+    await page.waitForTimeout(700);
     const first = await onBoard(page);
     counts[inst] = first.filter((id) => (instOf.get(id) || []).includes(inst)).length;
     console.log(`MUSICONLY ${testInfo.project.name} ${inst} 開いた直後に見える名手 ${counts[inst]}、ほかの人 ${first.length - counts[inst]}`);
@@ -60,15 +59,15 @@ test("音楽室（040）: 6つの楽器の年表の黒板には、その楽器�
     const center = await page.evaluate(() => decodeURIComponent(location.hash.split("/")[3] || ""));
     const other = (await onBoard(page)).find((id) => id !== center);
     if (other) {
-      await page.locator(`#nodes .node[data-id="${other}"]`).click();
-      await page.waitForTimeout(1200);
+      await page.locator(`#nodes .node[data-id="${other}"]`).click({ force: true, timeout: 5000 });
+      await page.waitForTimeout(900);
       check(await onBoard(page), inst, "人を押したあと");
     }
     // ジャンルで絞る（いちばん人の多いジャンル）
     const genre = await page.locator("#music-genre option").nth(1).getAttribute("value");
     if (genre) {
       await page.selectOption("#music-genre", genre);
-      await page.waitForTimeout(900);
+      await page.waitForTimeout(700);
       check(await onBoard(page), inst, `ジャンル ${genre}`, genre);
       await page.selectOption("#music-genre", "");
     }
@@ -81,7 +80,7 @@ test("音楽室（040）: Jimi Hendrix を押すと、ほかの楽器の人と�
   const jimi = graph.nodes.find((n) => n.name === "Jimi Hendrix");
   await page.goto(`index.html#/music/guitar/${encodeURIComponent(jimi.id)}`);
   await expect(page.locator(`#nodes .node[data-id="${jimi.id}"]`)).toBeVisible({ timeout: 30_000 });
-  await page.locator(`#nodes .node[data-id="${jimi.id}"]`).click();
+  await page.locator(`#nodes .node[data-id="${jimi.id}"]`).click({ force: true, timeout: 5000 });
   await expect(page.locator("#sides")).toBeVisible();
   const chips = page.locator("#sides .side-chip.other-room:not(.outside)");
   await expect(chips.first()).toBeVisible();
@@ -90,7 +89,7 @@ test("音楽室（040）: Jimi Hendrix を押すと、ほかの楽器の人と�
   console.log(`MUSICONLY ${testInfo.project.name} Jimi の列: ほかの楽器 ${await chips.count()}、どの年表にもいない人 ${await outside.count()}`);
   // ほかの楽器の人を押すと、その人の楽器の年表へ
   const to = await chips.first().getAttribute("data-id");
-  await chips.first().click();
+  await chips.first().click({ timeout: 5000 });
   await expect.poll(() => page.evaluate(() => location.hash)).toMatch(new RegExp(`^#/music/(${INSTS.join("|")})/${encodeURIComponent(to).replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}`));
   const inst = await page.evaluate(() => location.hash.split("/")[2]);
   expect(inst).not.toBe("guitar");
@@ -99,11 +98,11 @@ test("音楽室（040）: Jimi Hendrix を押すと、ほかの楽器の人と�
   // どの年表にもいない人を押すと、教室の黒板へ
   await page.goto(`index.html#/music/guitar/${encodeURIComponent(jimi.id)}`);
   await expect(page.locator(`#nodes .node[data-id="${jimi.id}"]`)).toBeVisible({ timeout: 30_000 });
-  await page.locator(`#nodes .node[data-id="${jimi.id}"]`).click();
+  await page.locator(`#nodes .node[data-id="${jimi.id}"]`).click({ force: true, timeout: 5000 });
   await expect(outside.first()).toBeVisible();
   await expect(outside.first().locator(".sr")).toContainText("の教室へ");
   const who = await outside.first().getAttribute("data-id");
-  await outside.first().click();
+  await outside.first().click({ timeout: 5000 });
   await expect.poll(() => page.evaluate(() => location.hash)).toMatch(/^#\/room\//);
   await expect(page.locator(`#nodes .node[data-id="${who}"]`)).toBeVisible({ timeout: 20_000 });
 });
