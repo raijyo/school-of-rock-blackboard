@@ -1110,3 +1110,50 @@ body.deep-on { overflow: hidden; }
 .deep-player { margin: 0 0 .4em; background: #13283b; color: #e3eef7; border-color: #6fa8c9; }
 .lesson-deep { margin-top: 1em; }
 .deep-open.small { margin-top: 6px; font-size: 14px; padding: 4px 10px; }
+
+/* 持ち物とトリビア帳（指示書 041）。文字は15px以上 */
+.items-open { position: fixed; z-index: 6; height: 40px; padding: 0 12px; border-radius: 20px; border: 2px solid #2b2219; background: #fffbea; color: #2b2219;
+  font: 15px var(--font, sans-serif); box-shadow: 0 2px 8px rgba(0,0,0,.4); cursor: pointer; max-width: 46vw; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.items-open.has-sel { background: #ffd95a; }
+.items-panel { position: fixed; z-index: 30; inset: max(10px, env(safe-area-inset-top)) 10px max(10px, env(safe-area-inset-bottom)); max-width: 640px; margin: 0 auto;
+  background: #1d3527; color: #f4f1e6; border: 2px solid #f4f1e6; border-radius: 12px; display: flex; flex-direction: column; font: 15px/1.55 var(--font, sans-serif); box-shadow: 0 6px 24px rgba(0,0,0,.6); }
+.items-head { display: flex; gap: 8px; align-items: center; padding: 8px; border-bottom: 1px solid rgba(244,241,230,.3); }
+.items-tabs { display: flex; gap: 6px; flex: 1; flex-wrap: wrap; }
+.items-tab, .items-close, .items-reset, .items-reset-yes, .items-reset-no, .book-board { font: 15px var(--font, sans-serif); border-radius: 8px; border: 0; padding: 6px 10px; cursor: pointer; }
+.items-tab { background: rgba(244,241,230,.15); color: #f4f1e6; }
+.items-tab.on { background: #f4f1e6; color: #1d3527; }
+.items-close { background: transparent; color: #f4f1e6; border: 1px solid rgba(244,241,230,.5); }
+.items-body { overflow: auto; padding: 10px; flex: 1; }
+.items-note { margin: 0 0 8px; opacity: .9; }
+.items-complete { color: #f3d86b; }
+.items-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 8px; }
+.items-card { position: relative; display: flex; flex-direction: column; align-items: center; gap: 4px; text-align: center; padding: 8px; border-radius: 10px;
+  background: rgba(244,241,230,.08); border: 2px solid rgba(244,241,230,.25); color: inherit; font: inherit; }
+button.items-card { cursor: pointer; }
+.items-card.sel { border-color: #ffd95a; background: rgba(255,217,90,.15); }
+.items-card.missing { opacity: .7; }
+.items-card small { font-size: 15px; opacity: .85; }
+.item-art { image-rendering: pixelated; }
+.item-art.shadow { filter: brightness(0) opacity(.45); }
+.item-art.small { vertical-align: -3px; }
+.items-done, .items-selmark { font-size: 15px; color: #1d3527; background: #f3d86b; border-radius: 6px; padding: 0 6px; }
+.book-sec h3 { font-size: 16px; font-weight: normal; margin: 10px 0 4px; }
+.book-row { border-top: 1px solid rgba(244,241,230,.2); padding: 6px 0; }
+.book-row.unknown { opacity: .6; }
+.book-row b { display: block; }
+.book-row p { margin: 2px 0; }
+.book-meta { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+.book-meta small { font-size: 15px; opacity: .85; }
+.book-meta a { color: #f3d86b; }
+.book-board { background: #f4f1e6; color: #1d3527; }
+.items-foot { padding: 8px; border-top: 1px solid rgba(244,241,230,.3); display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.items-reset { background: transparent; color: #f4f1e6; border: 1px solid rgba(244,241,230,.5); }
+.items-reset-yes { background: #d8463c; color: #fff; }
+.items-reset-no { background: #f4f1e6; color: #1d3527; }
+.tap-say-img { display: block; margin: 0 auto 4px; image-rendering: pixelated; width: 60px; height: 60px; }
+.touch-layer > .tap-say.rumor { font-size: 15px; background: #e8f2ff; font-style: italic; }
+.tap-mark.ready { outline: 2px dashed #ffd95a; outline-offset: 2px; }
+
+/* 音楽室では、部屋の絵の下に（ページの流れの中に）置く（指示書 041） */
+.items-slot { display: flex; justify-content: flex-end; margin: 8px 0 0; }
+.items-open.inline { position: static; }
