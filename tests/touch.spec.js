@@ -310,3 +310,65 @@ for (const [label, open] of [["廊下", (p, base) => corridor(p, base)], ["ロ�
     }
   });
 }
+
+// 指示書 018 の「023 の小さな直し」
+test("押せるもの（018 で直した）: 初めの案内の文の上に、札や目印が重ならない", async ({ page }, testInfo) => {
+  await freshOnce(page);
+  await page.goto("about:blank");
+  await page.goto("index.html#/");
+  await expect.poll(() => scene(page), { timeout: 30_000 }).toBe("corridor");
+  await expect(page.locator("#school-overlay .tap-banner")).toBeVisible({ timeout: 4000 });
+  let worst = [];
+  for (let k = 0; k < 10; k++) {
+    await page.waitForTimeout(200);
+    const o = await page.evaluate(() => {
+      const b = document.querySelector("#school-overlay .tap-banner");
+      if (!b) return null;
+      const br = b.getBoundingClientRect();
+      return [...document.querySelectorAll("#school-overlay .tap-tag, #school-overlay .tap-mark")].map((el) => ({ el, r: el.getBoundingClientRect() }))
+        .filter(({ r }) => Math.min(r.right, br.right) - Math.max(r.left, br.left) > 1 && Math.min(r.bottom, br.bottom) - Math.max(r.top, br.top) > 1)
+        .map(({ el }) => el.textContent);
+    });
+    if (o === null) break;
+    if (k >= 1 && o.length) worst = o; // 出た直後の 0.2 秒は、次の並べ直しを待つ
+    if (k === 2) await shot(page, testInfo, "018_023_案内と札");
+  }
+  expect(worst, "案内の文に重なった札・目印").toEqual([]);
+});
+
+test("押せるもの（018 で直した）: 職員室の黒電話・ポット・戸棚の目印が離れていて、どれがどれのものか分かる", async ({ page }, testInfo) => {
+  await seenTour(page);
+  await staffRoom(page);
+  const ids = ["s-phone", "s-pot", "s-cupboard"];
+  const all = await touchables(page);
+  const items = ids.map((id) => all.find((t) => t.id === id));
+  const marks = await page.evaluate((ids) => ids.map((id) => {
+    const m = document.querySelector(`#school-overlay .tap-mark[data-id="${id}"]`);
+    if (!m) return null;
+    const r = m.getBoundingClientRect();
+    return { id, x: r.left + r.width / 2, y: r.top + r.height / 2, l: r.left, t: r.top, r: r.right, b: r.bottom };
+  }), ids);
+  console.log(`MARKS 職員室 ${testInfo.project.name}: ${JSON.stringify(marks)} / ${JSON.stringify(items.map((t) => [t.id, Math.round(t.x), Math.round(t.y), t.w, t.h]))}`);
+  for (const m of marks) expect(m, "目印がある").not.toBeNull();
+  // 目印どうしが 4px 以上離れている
+  for (let i = 0; i < 3; i++) for (let j = i + 1; j < 3; j++) {
+    const a = marks[i], b = marks[j];
+    const gx = Math.max(a.l, b.l) - Math.min(a.r, b.r), gy = Math.max(a.t, b.t) - Math.min(a.b, b.b);
+    expect(Math.max(gx, gy), `${a.id} と ${b.id} の目印のすき間`).toBeGreaterThanOrEqual(4);
+  }
+  // それぞれの目印にいちばん近い物は、その目印の物
+  const d = (m, t) => Math.hypot(Math.max(Math.abs(m.x - t.x) - t.w / 2, 0), Math.max(Math.abs(m.y - t.y) - t.h / 2, 0));
+  for (const m of marks) {
+    const near = [...items].sort((p, q) => d(m, p) - d(m, q))[0];
+    expect(near.id, `${m.id} の目印にいちばん近い物`).toBe(m.id);
+  }
+  await shot(page, testInfo, "018_023_職員室の目印");
+  // 物を押すと、その物が反応する
+  for (const t of items) {
+    const before = (await page.evaluate(() => window.School._touchLog())).length;
+    await tap(page, testInfo, t.x, t.y);
+    await expect.poll(async () => (await page.evaluate(() => window.School._touchLog())).slice(before).map((x) => x.id)[0], { timeout: 3000 }).toBe(t.id);
+    await page.evaluate(() => window.School._resetTouch());
+    await page.waitForTimeout(150);
+  }
+});

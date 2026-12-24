@@ -26,17 +26,25 @@
 
   // 目印を置ける場所を、角の順に試す（よける四角と、ほかの目印に重ならない所）
   const MARK = 16;
-  function placeMark(box, avoid, used, W, H) {
+  // 目印どうしは GAP だけ離す（小さな物が並ぶ所で、どの目印がどの物のものか分かるように。指示書 018 の 023 の直し）
+  const GAP = 6;
+  const grow = (a, g) => ({ x: a.x - g, y: a.y - g, w: a.w + 2 * g, h: a.h + 2 * g });
+  function placeMark(box, avoid, used, W, H, others = []) {
     const c = [
       [box.x + box.w - MARK / 2, box.y - MARK / 2], [box.x - MARK / 2, box.y - MARK / 2],
       [box.x + box.w + 2, box.y + box.h / 2 - MARK / 2], [box.x - MARK - 2, box.y + box.h / 2 - MARK / 2],
       [box.x + box.w - MARK / 2, box.y + box.h - MARK / 2], [box.x + box.w / 2 - MARK / 2, box.y - MARK - 2],
+      [box.x + box.w / 2 - MARK / 2, box.y + box.h + 2], [box.x - MARK / 2, box.y + box.h - MARK / 2],
     ];
-    for (const [x, y] of c) {
-      const r = { x, y, w: MARK, h: MARK };
-      if (x < 0 || y < 0 || x + MARK > W || y + MARK > H) continue;
-      if (avoid.some((a) => hit(r, a)) || used.some((a) => hit(r, a))) continue;
-      return r;
+    // まずは、ほかの押せる物の上にもかからない所。なければ、かかってもよい所
+    for (const strict of [true, false]) {
+      for (const [x, y] of c) {
+        const r = { x, y, w: MARK, h: MARK };
+        if (x < 0 || y < 0 || x + MARK > W || y + MARK > H) continue;
+        if (avoid.some((a) => hit(r, a)) || used.some((a) => hit(r, grow(a, GAP)))) continue;
+        if (strict && others.some((a) => hit(r, a))) continue;
+        return r;
+      }
     }
     return null;
   }
@@ -62,6 +70,12 @@
   function sync(host, items, { focus, avoid = [], tagIds = [], glow = false, seq = false } = {}) {
     const L = layer(host);
     const W = host.clientWidth, H = host.clientHeight;
+    // 初めの案内の文（tap-banner）の上には、目印も札も置かない（指示書 018 の 023 の直し）
+    const hb = host.getBoundingClientRect();
+    avoid = [...avoid, ...[...L.querySelectorAll(".tap-banner")].map((b) => {
+      const a = b.getBoundingClientRect();
+      return { x: a.left - hb.left - 4, y: a.top - hb.top - 4, w: a.width + 8, h: a.height + 8 };
+    })];
     const marks = new Map([...L.querySelectorAll(".tap-mark")].map((e) => [e.dataset.id, e]));
     const tags = new Map([...L.querySelectorAll(".tap-tag")].map((e) => [e.dataset.id, e]));
     const dist = (it) => (focus ? Math.hypot(it.box.x + it.box.w / 2 - focus.x, it.box.y + it.box.h / 2 - focus.y) : 0);
@@ -71,7 +85,7 @@
     const keep = new Set();
     let k = 0;
     for (const it of shown) {
-      const r = placeMark(it.box, avoid, used, W, H);
+      const r = placeMark(it.box, avoid, used, W, H, shown.filter((o) => o !== it && !o.person && o.id !== "board").map((o) => o.box));
       if (!r) continue;
       used.push(r);
       keep.add(it.id);

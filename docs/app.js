@@ -571,17 +571,98 @@
       h("p", { class: "lesson-date" }, `${lessonDate(a.release)}発売・${a.label}`),
     );
     if (a.release_note) card.append(h("p", { class: "lesson-date-note" }, a.release_note));
-    card.append(chalkArt(a.chalk));
+    card.append(lessonJacket(a));
+    // 小さな目次（長くなったので、1枚の中の場所へ飛べるように）
+    const toc = [["解説", "lesson-s-text"], ["全曲", "lesson-s-tracks"], ["影響", "lesson-s-inf"], ["出典", "lesson-s-src"]];
+    card.append(h("nav", { class: "lesson-toc", "aria-label": "この1枚の目次" }, toc.map(([t, id]) =>
+      h("button", { type: "button", class: "lesson-toc-b", "data-tip": `${t}へ移る`, onclick: () => lessonJump(id) }, t))));
     const sec = (title, text, cls = "") => h("section", { class: `lesson-sec ${cls}` }, h("h3", {}, title), h("p", { class: "lesson-text" }, text));
-    card.append(sec("そのころ", a.period), sec("前の作品から変わったこと", a.change), sec("この1枚", a.about));
+    const s1 = sec("そのころ", a.period); s1.id = "lesson-s-text";
+    card.append(s1, sec("前の作品から変わったこと", a.change), sec("この1枚", a.about));
     if (a.comment) card.append(sec("解説者のひとこと（感想）", a.comment, "comment"));
     card.append(h("section", { class: "lesson-sec" }, h("h3", {}, "聴きどころの曲"),
       h("ul", { class: "lesson-picks" }, a.picks.map((p) => h("li", {}, h("b", {}, p.title), h("span", {}, p.note))))));
-    const inf = h("section", { class: "lesson-sec" }, h("h3", {}, "影響"));
+    card.append(lessonTracks(a));
+    const inf = h("section", { class: "lesson-sec", id: "lesson-s-inf" }, h("h3", {}, "影響"));
     if (a.influenced_by && a.influenced_by.length) inf.append(h("div", { class: "lesson-inf" }, h("span", { class: "k" }, "受けた"), lessonPeople(a.influenced_by)));
     if (a.influenced && a.influenced.length) inf.append(h("div", { class: "lesson-inf" }, h("span", { class: "k" }, "与えた"), lessonPeople(a.influenced)));
     if (inf.children.length > 1) card.append(inf);
-    card.append(lessonSources(a.sources), h("p", { class: "lesson-foot" }, L.note));
+    const src = lessonSources(a.sources); src.id = "lesson-s-src";
+    card.append(src, h("p", { class: "lesson-foot" }, L.note));
+  }
+  // 目次から1枚の中の場所へ（上に残る目次の高さの分だけ下げる）
+  function lessonJump(id) {
+    const el = document.getElementById(id);
+    if (!el) return;
+    const toc = document.querySelector(".lesson-toc");
+    const off = (toc ? toc.getBoundingClientRect().height : 0) + 8;
+    window.scrollTo({ top: Math.max(0, el.getBoundingClientRect().top + window.scrollY - off), behavior: "auto" });
+  }
+  // ジャケット（指示書 018）: 画像は持たず、Spotify の公式の埋め込みプレーヤーの中に出す。
+  // 読み込むのは開いている1枚の分だけ。つながらないときは、チョークの絵とアルバムのページへのリンクが残る
+  function lessonJacket(a) {
+    const box = h("div", { class: "lesson-jacket" });
+    const chalk = chalkArt(a.chalk);
+    const msg = h("p", { class: "lesson-jacket-msg", role: "status" });
+    if (!a.spotify) { box.append(chalk); return box; }
+    const page = `https://open.spotify.com/album/${a.spotify}`;
+    const stage = h("div", { class: "lesson-jacket-stage loading" }, chalk, msg);
+    box.append(stage, h("a", { class: "lesson-jacket-link", href: page, target: "_blank", rel: "noopener" }, "Spotify でアルバムのページを開く ↗"));
+    msg.textContent = "プレーヤーを読み込み中…";
+    const embed = `https://open.spotify.com/embed/album/${a.spotify}`;
+    const fail = () => { if (!stage.isConnected || stage.classList.contains("ready")) return; stage.classList.remove("loading"); stage.classList.add("off"); msg.textContent = "プレーヤーを開けませんでした（電波がないか、サービスが止まっています）。チョークの絵と、上のリンクを使ってください。"; };
+    // つながるかを先に確かめる。つながらないと、枠の中に読み込み失敗の画面が出てしまうため
+    const timer = setTimeout(fail, 8000);
+    const probe = navigator.onLine === false ? Promise.reject(new Error("offline")) : fetch(embed, { mode: "no-cors", cache: "no-store" });
+    probe.then(() => {
+      if (!stage.isConnected) return;
+      const f = h("iframe", { class: "lesson-player", src: embed, title: `Spotify のプレーヤー: ${a.title_ja}（${a.title}）`, loading: "lazy",
+        allow: "autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture", allowfullscreen: "", width: "100%", height: "352" });
+      f.addEventListener("load", () => { clearTimeout(timer); stage.classList.remove("loading"); stage.classList.add("ready"); msg.textContent = ""; });
+      stage.append(f);
+    }, () => { clearTimeout(timer); fail(); });
+    return box;
+  }
+  // 全曲紹介（指示書 018）: A面・B面に分けた折りたたみの一覧。曲名を押すと紹介が開く
+  function lessonTracks(a) {
+    const box = h("section", { class: "lesson-sec lesson-tracks", id: "lesson-s-tracks" }, h("h3", {}, "全曲"));
+    const T = a.tracks || [];
+    if (!T.length) { box.append(h("p", { class: "lesson-text lesson-soon" }, "全曲紹介は準備中です。")); return box; }
+    const all = h("button", { type: "button", class: "chip lesson-allopen", "aria-pressed": "false" }, "全部開く");
+    const list = h("div", { class: "lesson-tracklist" });
+    const sync = () => {
+      const ds = [...list.querySelectorAll("details")];
+      const open = ds.length && ds.every((d) => d.open);
+      all.textContent = open ? "全部閉じる" : "全部開く";
+      all.setAttribute("aria-pressed", String(open));
+    };
+    all.onclick = () => { const open = all.getAttribute("aria-pressed") !== "true"; for (const d of list.querySelectorAll("details")) d.open = open; sync(); };
+    box.append(h("div", { class: "lesson-tracks-head" }, h("span", {}, `${T.length}曲。曲名を押すと紹介が開きます。★は聴きどころ`), all), list);
+    let side = "";
+    T.forEach((t) => {
+      if (t.side !== side) { side = t.side; list.append(h("h4", { class: "lesson-side" }, `${side}面`)); }
+      const meta = [["作者", t.writers], ["歌", t.vocal], ["録音", t.recorded], ["演奏", t.players]].filter(([, v]) => v)
+        .map(([k, v]) => h("div", { class: "lesson-meta" }, h("span", { class: "k" }, k), h("span", {}, v)));
+      if (t.original) {
+        meta.push(h("div", { class: "lesson-meta" }, h("span", { class: "k" }, "元の歌"), lessonPeople([t.original])[0]));
+      }
+      const q = encodeURIComponent(`The Beatles ${t.title}`);
+      const d = h("details", { class: "lesson-track" + (t.pick ? " pick" : "") },
+        h("summary", { class: "tap" },
+          h("span", { class: "no" }, `${t.side}${t.no}`),
+          h("span", { class: "tt" }, h("b", {}, t.title_ja), h("small", {}, t.title)),
+          t.pick ? h("span", { class: "star", "aria-label": "聴きどころ" }, "★") : "",
+          h("span", { class: "len" }, t.length)),
+        h("div", { class: "lesson-track-body" },
+          h("p", { class: "lesson-text" }, t.note),
+          ...meta,
+          h("p", { class: "lesson-track-links" },
+            h("a", { class: "lesson-listen", href: `https://music.youtube.com/search?q=${q}`, target: "_blank", rel: "noopener", "data-tip": "YouTube Music で、この曲を探す" }, "▶ 聴く"),
+            ...(t.sources || []).map((u) => h("a", { class: "lesson-tsrc", href: u, target: "_blank", rel: "noopener" }, `出典: ${host(u)}`)))));
+      d.addEventListener("toggle", sync);
+      list.append(d);
+    });
+    return box;
   }
   // チョークの絵（自作の線の絵。ジャケットの画像は使わない）
   const CHALK = {
