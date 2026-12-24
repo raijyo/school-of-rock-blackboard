@@ -3545,7 +3545,7 @@
   // 新しく押せるものを足すときは、ここに登録する（目印・札・反応・自動の確認が、それだけで付く）
   const touch = { log: [], n: new Map(), focus: null, hover: null, glowUntil: 0, tour: null, syncAt: 0, lastScene: null };
   const TC = () => window.Touch;
-  const nm = (n) => (data.edition === "jp" && n.ja ? n.ja : n.name);
+  const nm = (n) => n.ja || n.name; // 学校の名札と同じく、日本語の名前があればそれ
   const inRect = (r, x, y) => x >= r[0] && x <= r[0] + r[2] && y >= r[1] && y <= r[1] + r[3];
   const firstAlbum = (n) => (n.albums || []).find((a) => a.t && a.y);
   function hm() {
