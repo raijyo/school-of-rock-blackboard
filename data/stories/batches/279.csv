@@ -1,11 +1,11 @@
 id,name,ja,qid,year,genres,albums,influenced_by,influenced,rooms,tier,wiki
-56ae3d67-a5dc-41c2-99a3-b120b4d01a19,Axel Tony,,Q2874760,2011,contemporary R&B,,Boyz II Men,,soul,C,https://en.wikipedia.org/wiki/Axel_Tony
-545dd21c-b1ed-407b-a880-0f48810dac03,Stéphan Rizon,,Q7629957,2011,pop music,,Nina Simone,,pop,C,https://en.wikipedia.org/wiki/St%C3%A9phan_Rizon
-4bf2530f-cb42-45a1-8bb3-64f03eb58b7e,Rene Lopez,レネ・ロペス,Q18715499,1980,funk / disco / Latin soul,,Prince,,soul,C,https://ja.wikipedia.org/wiki/%E3%83%AC%E3%83%8D%E3%83%BB%E3%83%AD%E3%83%9A%E3%82%B9
-43685a0f-0d88-433e-a9e3-0ec6126fe1cb,Lionel Belmondo,,Q1827225,1997,jazz / crossover jazz,,John Coltrane,,jazz,C,
-40098a24-4a01-4e09-ac9f-b43b0715b655,Deadsquad,,Q5245712,2009,death metal / technical death metal,Horror Vision (2009); Profanatik (2013); Tyranation (2016); Catharsis (2022),Cannibal Corpse,,rock,C,https://en.wikipedia.org/wiki/Deadsquad
-327c7245-c0b7-4690-95bc-18d99e0aa16d,Gael Faure,,Q16638761,2014,chanson,,Coldplay,,pop,C,https://en.wikipedia.org/wiki/Ga%C3%ABl_Faure
-29362d1e-8931-4226-befb-4f7484cc235f,Frank Bennett,,Q5485287,1979,jazz,,Frank Sinatra,,jazz,C,https://en.wikipedia.org/wiki/Frank_Bennett_(singer)
-12dda4a1-87ce-4447-823b-3f6a60e9d1af,Cathy Davey,,Q2942190,2004,alternative rock,Something Ilk (2004); Tales of Silversleeve (2007); The Nameless (2010),PJ Harvey,,rock,C,https://en.wikipedia.org/wiki/Cathy_Davey
-0805f934-4170-4292-b74f-901bdb316374,Skyzoo,,Q3486476,2006,hip-hop,A Dream Deferred (2012); Cloud 9: The 3 Day High (2006); Live from the Tape Deck (2010); The Salvation (2009),The Notorious B.I.G.,,hiphop,C,https://en.wikipedia.org/wiki/Skyzoo
-7dea80e3-0861-4c9c-86df-eec42fc2c5a8,T.M. Revolution,T.M.Revolution,Q14438405,1996,J-pop / pop rock,1000000000000 (2006); coordinate (2003); Progress (T.M.Revolution album) (2000); Restoration Level➝3 (1997),,Takuro,pop / rock,C,https://ja.wikipedia.org/wiki/T.M.Revolution
+56ae3d67-a5dc-41c2-99a3-b120b4d01a19,Axel Tony,,Q2874760,2011,contemporary R&B,,[ボーイズIIメン](id:b42eca0f-9381-43db-badb-1cba080a7dc2),,soul,C,https://en.wikipedia.org/wiki/Axel_Tony
+545dd21c-b1ed-407b-a880-0f48810dac03,Stéphan Rizon,,Q7629957,2011,pop music,,[ニーナ・シモン](id:2944824d-4c26-476f-a981-be849081942f),,pop,C,https://en.wikipedia.org/wiki/St%C3%A9phan_Rizon
+4bf2530f-cb42-45a1-8bb3-64f03eb58b7e,Rene Lopez,レネ・ロペス,Q18715499,1980,funk / disco / Latin soul,,[プリンス](id:070d193a-845c-479f-980e-bef15710653e),,soul,C,https://ja.wikipedia.org/wiki/%E3%83%AC%E3%83%8D%E3%83%BB%E3%83%AD%E3%83%9A%E3%82%B9
+43685a0f-0d88-433e-a9e3-0ec6126fe1cb,Lionel Belmondo,,Q1827225,1997,jazz / crossover jazz,,[ジョン・コルトレーン](id:b625448e-bf4a-41c3-a421-72ad46cdb831),,jazz,C,
+40098a24-4a01-4e09-ac9f-b43b0715b655,Deadsquad,,Q5245712,2009,death metal / technical death metal,Horror Vision (2009); Profanatik (2013); Tyranation (2016); Catharsis (2022),[カンニバル・コープス](id:af8e4cc5-ef54-458d-a194-7b210acf638f),,rock,C,https://en.wikipedia.org/wiki/Deadsquad
+327c7245-c0b7-4690-95bc-18d99e0aa16d,Gael Faure,,Q16638761,2014,chanson,,[コールドプレイ](id:cc197bad-dc9c-440d-a5b5-d52ba2e14234),,pop,C,https://en.wikipedia.org/wiki/Ga%C3%ABl_Faure
+29362d1e-8931-4226-befb-4f7484cc235f,Frank Bennett,,Q5485287,1979,jazz,,[フランク・シナトラ](id:197450cd-0124-4164-b723-3c22dd16494d),,jazz,C,https://en.wikipedia.org/wiki/Frank_Bennett_(singer)
+12dda4a1-87ce-4447-823b-3f6a60e9d1af,Cathy Davey,,Q2942190,2004,alternative rock,Something Ilk (2004); Tales of Silversleeve (2007); The Nameless (2010),[PJ ハーヴェイ](id:e795e03d-b5d5-4a5f-834d-162cfb308a2c),,rock,C,https://en.wikipedia.org/wiki/Cathy_Davey
+0805f934-4170-4292-b74f-901bdb316374,Skyzoo,,Q3486476,2006,hip-hop,A Dream Deferred (2012); Cloud 9: The 3 Day High (2006); Live from the Tape Deck (2010); The Salvation (2009),[ノトーリアス・B.I.G.](id:d5d97b2b-b83b-4976-814a-056d9076c8c3),,hiphop,C,https://en.wikipedia.org/wiki/Skyzoo
+7dea80e3-0861-4c9c-86df-eec42fc2c5a8,T.M. Revolution,T.M.Revolution,Q14438405,1996,J-pop / pop rock,1000000000000 (2006); coordinate (2003); Progress (T.M.Revolution album) (2000); Restoration Level➝3 (1997),,[TAKURO](id:70fadb20-61fe-4155-923e-d304ece220b5),pop / rock,C,https://ja.wikipedia.org/wiki/T.M.Revolution

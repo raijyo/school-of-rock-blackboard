@@ -1,11 +1,11 @@
 id,name,ja,qid,year,genres,albums,influenced_by,influenced,rooms,tier,wiki
-7c592551-e053-4e16-bf6b-1d0467fc17ba,Bojo,,Q4938685,2006,rock music,,Guns N' Roses / Queen,,rock,C,
-71face87-4262-4c75-8464-00bc6611a961,Kin$uyi,,Q138827307,2025,reggaeton / electronic music / urban contemporary / Latin music,,Justin Bieber / Bad Bunny,,pop / electronic,C,
-6600a2f6-2b0e-4746-9511-c3ce65d4befd,TheVeilers,,Q138858342,2025,alternative rock / baroque pop / British rock,,Radiohead / Gorillaz,,rock / pop / classical,C,
-65dfce0a-b0ec-4f42-81b6-52f1bc1d138d,Munnycat,,Q65079531,2016,hip-hop / indie pop / noise pop / indietronica / breakbeat,,Beastie Boys / Spice Girls,,pop / hiphop,C,https://en.wikipedia.org/wiki/Munnycat
-466f7c53-2077-4a43-aa55-d55135f6873f,All the Pretty Horses,,Q139553797,1995,glam punk,,David Bowie / Sex Pistols,,rock,C,https://en.wikipedia.org/wiki/All_the_Pretty_Horses_(band)
-2d9cf524-0753-4143-b247-681e1db2884f,Jame$,,Q64005347,2016,alternative hip-hop,,"Chief Keef / Tyler, the Creator",,hiphop,C,
-1723c184-dc8a-459a-a72c-6b1ec716bc3e,Plowshare,,Q11942096,2002,heavy metal music,,Iron Maiden / Megadeth,,rock,C,
-0bfcb062-d7c1-4446-a537-7f40c6f764e8,Sarah Carlier,,Q3473327,2008,soul / folk music,,Nina Simone / Tracy Chapman,,soul / folk,C,
-ff5ac0f3-c668-4f3f-8c5d-e18cd083ddb8,Elie Guillou,,Q3050960,2012,folk music,,Bob Dylan,,folk,C,
-fcd7f43e-47a2-4fa5-bf6d-43bc3a757b13,Budellam,,Q124003407,1991,hardcore punk,,L'Odi Social,,rock,C,
+7c592551-e053-4e16-bf6b-1d0467fc17ba,Bojo,,Q4938685,2006,rock music,,[ガンズ・アンド・ローゼズ](id:eeb1195b-f213-4ce1-b28c-8565211f8e43) / [クイーン](id:0383dadf-2a4e-4d10-a46a-e9e041da8eb3),,rock,C,
+71face87-4262-4c75-8464-00bc6611a961,Kin$uyi,,Q138827307,2025,reggaeton / electronic music / urban contemporary / Latin music,,[ジャスティン・ビーバー](id:e0140a67-e4d1-4f13-8a01-364355bee46e) / [バッド・バニー](id:89aa5ecb-59ad-46f5-b3eb-2d424e941f19),,pop / electronic,C,
+6600a2f6-2b0e-4746-9511-c3ce65d4befd,TheVeilers,,Q138858342,2025,alternative rock / baroque pop / British rock,,[レディオヘッド](id:a74b1b7f-71a5-4011-9441-d0b5e4122711) / [ゴリラズ](id:e21857d5-3256-4547-afb3-4b6ded592596),,rock / pop / classical,C,
+65dfce0a-b0ec-4f42-81b6-52f1bc1d138d,Munnycat,,Q65079531,2016,hip-hop / indie pop / noise pop / indietronica / breakbeat,,[ビースティ・ボーイズ](id:9beb62b2-88db-4cea-801e-162cd344ee53) / [スパイス・ガールズ](id:bf0caafc-2b20-4e07-ab85-87e14ff430ce),,pop / hiphop,C,https://en.wikipedia.org/wiki/Munnycat
+466f7c53-2077-4a43-aa55-d55135f6873f,All the Pretty Horses,,Q139553797,1995,glam punk,,[デヴィッド・ボウイ](id:5441c29d-3602-4898-b1a1-b77fa23b8e50) / [セックス・ピストルズ](id:e5db18cb-4b1f-496d-a308-548b611090d3),,rock,C,https://en.wikipedia.org/wiki/All_the_Pretty_Horses_(band)
+2d9cf524-0753-4143-b247-681e1db2884f,Jame$,,Q64005347,2016,alternative hip-hop,,[チーフ・キーフ](id:9118f524-be76-4eaf-875c-ccf15e2a2ad6) / [タイラー・ザ・クリエイター](id:f6beac20-5dfe-4d1f-ae02-0b0a740aafd6),,hiphop,C,
+1723c184-dc8a-459a-a72c-6b1ec716bc3e,Plowshare,,Q11942096,2002,heavy metal music,,[アイアン・メイデン](id:ca891d65-d9b0-4258-89f7-e6ba29d83767) / [メガデス](id:a9044915-8be3-4c7e-b11f-9e2d2ea0a91e),,rock,C,
+0bfcb062-d7c1-4446-a537-7f40c6f764e8,Sarah Carlier,,Q3473327,2008,soul / folk music,,[ニーナ・シモン](id:2944824d-4c26-476f-a981-be849081942f) / [トレイシー・チャップマン](id:1129817c-488a-4096-80c1-77fc1b107c93),,soul / folk,C,
+ff5ac0f3-c668-4f3f-8c5d-e18cd083ddb8,Elie Guillou,,Q3050960,2012,folk music,,[ボブ・ディラン](id:72c536dc-7137-4477-a521-567eeb840fa8),,folk,C,
+fcd7f43e-47a2-4fa5-bf6d-43bc3a757b13,Budellam,,Q124003407,1991,hardcore punk,,[L'Odi Social](id:8fb8893f-a1a5-448e-a704-43d5e4f6c9ef),,rock,C,

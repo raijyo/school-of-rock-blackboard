@@ -1,11 +1,11 @@
 id,name,ja,qid,year,genres,albums,influenced_by,influenced,rooms,tier,wiki
-74a9fd54-13de-4aed-aada-31b992745865,Cassiano,,Q16337100,1971,soul / funk,Cuban Soul – 18 Kilates (1976),Stevie Wonder / Otis Redding,,soul,C,https://en.wikipedia.org/wiki/Cassiano_(singer)
-fe66e257-b4bd-483e-b1b5-e4cef38d484f,Molly O'Day,,Q6896651,1940,country music / folk music,,,Dolly Parton,folk,C,https://en.wikipedia.org/wiki/Molly_O%27Day_(singer)
-face7935-dfc7-4534-83d0-4e2bcfba7031,Sven de Caluwé,,Q3506226,1997,death metal,,Carcass,,rock,C,
-f6c6cb0b-3419-4076-b27b-786f3aaa862b,Rovo,ROVO,Q7371740,1996,jazz / ロック,,,Supercar,rock / jazz,C,https://ja.wikipedia.org/wiki/ROVO
-f2394946-07cc-4af7-8d77-58fea451dd59,Suuns,,Q14159627,2015,indie rock,Suuns and Jerusalem in My Heart (2015); Hold/Still (2016); Felt; The Witness (2021),,Idles,rock,C,https://en.wikipedia.org/wiki/Suuns
-ecb5dec2-d9dd-428a-884d-74c9dd7c113a,Smoking Popes,,Q7546039,1992,pop-punk,Born to Quit (1995); It's Been a Long Day (2010); Destination Failure (1997); Get Fired (1993),,Fall Out Boy,rock / pop,C,https://en.wikipedia.org/wiki/Smoking_Popes
-e61590ce-9528-4844-9a9e-b0f40bbe71c4,Odezenne,,Q3349220,2008,hip-hop,,Radiohead,,hiphop,C,https://en.wikipedia.org/wiki/Odezenne
-dadede5c-55ad-4d02-bd9d-3544c3438948,Kanka,,Q5757516,2003,dub music,,"Lee ""Scratch"" Perry",,reggae,C,
-d94b57fc-2797-4b9f-96a1-2653c4e3fa55,Tyran' Pace,,Q3546264,1984,heavy metal music,Eye to Eye (1984); Long Live Metal (1985); Watching You (1986),Judas Priest,,rock,C,
-d30381e1-27bd-4596-a9c8-d28d6fdceb83,24-7 Spyz,,Q924413,1989,funk metal,Gumbo Millennium (1990); Can You Hear the Sound?; Face the Day (2006); Harder Than You (1989),,Rage Against the Machine,rock / soul,C,https://en.wikipedia.org/wiki/24-7_Spyz
+74a9fd54-13de-4aed-aada-31b992745865,Cassiano,,Q16337100,1971,soul / funk,Cuban Soul – 18 Kilates (1976),[スティーヴィー・ワンダー](id:1ee18fb3-18a6-4c7f-8ba0-bc41cdd0462e) / [オーティス・レディング](id:82b1f5fd-cd31-41a9-b5d4-7e33f0eb9751),,soul,C,https://en.wikipedia.org/wiki/Cassiano_(singer)
+fe66e257-b4bd-483e-b1b5-e4cef38d484f,Molly O'Day,,Q6896651,1940,country music / folk music,,,[ドリー・パートン](id:1d543e07-d0d2-4834-a8db-d65c50c2a856),folk,C,https://en.wikipedia.org/wiki/Molly_O%27Day_(singer)
+face7935-dfc7-4534-83d0-4e2bcfba7031,Sven de Caluwé,,Q3506226,1997,death metal,,[カーカス](id:d50a4b89-ff1f-4659-9fde-f76f8d5b3c89),,rock,C,
+f6c6cb0b-3419-4076-b27b-786f3aaa862b,Rovo,ROVO,Q7371740,1996,jazz / ロック,,,[SUPERCAR](id:371d6599-6292-4f3f-94d2-5b2fd19b089c),rock / jazz,C,https://ja.wikipedia.org/wiki/ROVO
+f2394946-07cc-4af7-8d77-58fea451dd59,Suuns,,Q14159627,2015,indie rock,Suuns and Jerusalem in My Heart (2015); Hold/Still (2016); Felt; The Witness (2021),,[アイドルズ](id:be465d4f-c28d-4ba1-94ab-ebaada7db8af),rock,C,https://en.wikipedia.org/wiki/Suuns
+ecb5dec2-d9dd-428a-884d-74c9dd7c113a,Smoking Popes,,Q7546039,1992,pop-punk,Born to Quit (1995); It's Been a Long Day (2010); Destination Failure (1997); Get Fired (1993),,[フォール・アウト・ボーイ](id:516cef4d-0718-4007-9939-f9b38af3f784),rock / pop,C,https://en.wikipedia.org/wiki/Smoking_Popes
+e61590ce-9528-4844-9a9e-b0f40bbe71c4,Odezenne,,Q3349220,2008,hip-hop,,[レディオヘッド](id:a74b1b7f-71a5-4011-9441-d0b5e4122711),,hiphop,C,https://en.wikipedia.org/wiki/Odezenne
+dadede5c-55ad-4d02-bd9d-3544c3438948,Kanka,,Q5757516,2003,dub music,,[リー・スクラッチ・ペリー](id:af75ebe4-3ab1-423d-a499-2a6f9d011ce2),,reggae,C,
+d94b57fc-2797-4b9f-96a1-2653c4e3fa55,Tyran' Pace,,Q3546264,1984,heavy metal music,Eye to Eye (1984); Long Live Metal (1985); Watching You (1986),[ジューダス・プリースト](id:6b335658-22c8-485d-93de-0bc29a1d0349),,rock,C,
+d30381e1-27bd-4596-a9c8-d28d6fdceb83,24-7 Spyz,,Q924413,1989,funk metal,Gumbo Millennium (1990); Can You Hear the Sound?; Face the Day (2006); Harder Than You (1989),,[レイジ・アゲインスト・ザ・マシーン](id:3798b104-01cb-484c-a3b0-56adc6399b80),rock / soul,C,https://en.wikipedia.org/wiki/24-7_Spyz

@@ -1,11 +1,11 @@
 id,name,ja,qid,year,genres,albums,influenced_by,influenced,rooms,tier,wiki
-4cc23f20-0e93-4994-a382-11a4c9d4de04,Judy and The Jerks,,Q112584337,2017,hardcore punk,,Debbie Harry / Negative Approach / Gorilla Biscuits,,rock,C,
-32545f41-0a3d-4e62-af0e-f30186ab9e4b,Arckid,,Q4787402,2005,glam rock,,David Bowie / Queen / T. Rex,,rock,C,https://en.wikipedia.org/wiki/Arckid
-2e04120a-2507-4fbb-ad8e-a480760bcec9,Inlander,,Q25471282,2001,hardcore punk / heavy metal music / metalcore / D-beat,,Ramones / Sex Pistols / Misfits,,rock,C,
-1ef0b164-c869-4474-9953-421363049d22,An Der Beat,,Q107559790,1997,breakbeat / disco-funk / ghetto house / tech house,,Daft Punk / Public Enemy / Beastie Boys,,electronic / soul,C,
-123cc6ee-28c1-4789-bd34-972ce3cc4326,ZephyrMusic,ゼファーミュージック,Q124608071,2022,pop music / contemporary R&B / rock music / soul / classical music / film score / chanson / folk-pop,,Ariana Grande / Ed Sheeran / Bruno Mars,,pop / soul / classical / rock / folk / reggae,C,
-f7efcc65-6fc8-4548-be6b-e53acf2175b9,Drew Louis,,Q106383180,2020,pop music,,Ariana Grande / Charlie Puth,,pop,C,https://en.wikipedia.org/wiki/Drew_Louis
-e2a9256a-d96a-4347-b480-aacf5a3495d6,Emmy & The Emmys,,Q63546531,1980,post-punk,,The Police / The Pretenders,,rock,C,
+4cc23f20-0e93-4994-a382-11a4c9d4de04,Judy and The Jerks,,Q112584337,2017,hardcore punk,,[デボラ・ハリー](id:2e229823-0fc2-438b-aacb-5de02bd0b9b7) / [Negative Approach](id:286e4fb9-4d6a-40de-ac50-01eff6a3c13e) / [ゴリラ・ビスケッツ](id:0320a32e-b781-40df-bf48-5cb5ee842762),,rock,C,
+32545f41-0a3d-4e62-af0e-f30186ab9e4b,Arckid,,Q4787402,2005,glam rock,,[デヴィッド・ボウイ](id:5441c29d-3602-4898-b1a1-b77fa23b8e50) / [クイーン](id:0383dadf-2a4e-4d10-a46a-e9e041da8eb3) / [T・レックス](id:c842d29f-a297-48cd-bb71-4f77fd672b16),,rock,C,https://en.wikipedia.org/wiki/Arckid
+2e04120a-2507-4fbb-ad8e-a480760bcec9,Inlander,,Q25471282,2001,hardcore punk / heavy metal music / metalcore / D-beat,,[ラモーンズ](id:d6ed7887-a401-47a8-893c-34b967444d26) / [セックス・ピストルズ](id:e5db18cb-4b1f-496d-a308-548b611090d3) / [ミスフィッツ](id:936addc3-91aa-49de-8ec0-0dc186de151f),,rock,C,
+1ef0b164-c869-4474-9953-421363049d22,An Der Beat,,Q107559790,1997,breakbeat / disco-funk / ghetto house / tech house,,[ダフト・パンク](id:056e4f3e-d505-4dad-8ec1-d04f521cbb56) / [パブリック・エナミー](id:bf2e15d0-4b77-469e-bfb4-f8414415baca) / [ビースティ・ボーイズ](id:9beb62b2-88db-4cea-801e-162cd344ee53),,electronic / soul,C,
+123cc6ee-28c1-4789-bd34-972ce3cc4326,ZephyrMusic,ゼファーミュージック,Q124608071,2022,pop music / contemporary R&B / rock music / soul / classical music / film score / chanson / folk-pop,,[アリアナ・グランデ](id:f4fdbb4c-e4b7-47a0-b83b-d91bbfcfa387) / [エド・シーラン](id:b8a7c51f-362c-4dcb-a259-bc6e0095f0a6) / [ブルーノ・マーズ](id:afb680f2-b6eb-4cd7-a70b-a63b25c763d5),,pop / soul / classical / rock / folk / reggae,C,
+f7efcc65-6fc8-4548-be6b-e53acf2175b9,Drew Louis,,Q106383180,2020,pop music,,[アリアナ・グランデ](id:f4fdbb4c-e4b7-47a0-b83b-d91bbfcfa387) / [チャーリー・プース](id:525f1f1c-03f0-4bc8-8dfd-e7521f87631b),,pop,C,https://en.wikipedia.org/wiki/Drew_Louis
+e2a9256a-d96a-4347-b480-aacf5a3495d6,Emmy & The Emmys,,Q63546531,1980,post-punk,,[ザ・ポリス](id:9e0e2b01-41db-4008-bd8b-988977d6019a) / [プリテンダーズ](id:e9c832b0-384b-4ee6-aec0-111372784aac),,rock,C,
 d30c0de6-fb86-4d60-a322-20ff148c4ff7,Eghe Nimose,,Q96279937,2020,reggae / dancehall / dub music / Congolese rumba,,,,reggae,C,
-9758673e-9094-4169-bc93-618e2093edcd,The Capaces,,Q21569166,1999,garage rock,,The Stooges / MC5,,rock,C,
-829d6d29-8857-486e-b9ca-b68a32a41808,Patrick Lamb,,Q139083631,1990,jazz / rhythm and blues / soul / funk / smooth jazz / contemporary jazz,,Stan Getz / Wayne Shorter,,soul / jazz,C,
+9758673e-9094-4169-bc93-618e2093edcd,The Capaces,,Q21569166,1999,garage rock,,[ザ・ストゥージズ](id:794c6bf2-3241-416f-9b8f-24e2d84a1c4b) / [MC5](id:08b736bb-1c82-40b4-8b0b-49e2182a067a),,rock,C,
+829d6d29-8857-486e-b9ca-b68a32a41808,Patrick Lamb,,Q139083631,1990,jazz / rhythm and blues / soul / funk / smooth jazz / contemporary jazz,,[スタン・ゲッツ](id:8f2422ab-0ec6-4c92-80c4-afe9622fab32) / [ウェイン・ショーター](id:2379937f-6e0d-46a2-b8ff-633fafd72002),,soul / jazz,C,

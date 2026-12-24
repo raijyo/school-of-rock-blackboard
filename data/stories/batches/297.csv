@@ -1,11 +1,11 @@
 id,name,ja,qid,year,genres,albums,influenced_by,influenced,rooms,tier,wiki
-701e298e-9227-493c-bebd-1aab8e56f87f,Síntesis,,Q18747269,1978,progressive rock,,Genesis,,rock,C,
-6fe8ce48-d24a-4325-8578-ad50e21d2eb1,Yung Rajola,,Q104899640,2021,trap music / alternative pop,,Black Eyed Peas,,hiphop / pop,C,
-67c6a5a0-6d6c-4c0b-a073-5f4f834a8c2a,Looking for an Answer,,Q10319684,2000,death metal / grindcore / thrash metal / crust punk,,Napalm Death,,rock,C,
-63b9b3e3-4fe3-45dd-ac38-9fcc2ba47677,Saint Avangeline,,Q132272890,2022,dream pop / alternative music / ethereal wave / independent music,,Lana Del Rey,,pop / rock,C,https://en.wikipedia.org/wiki/Saint_Avangeline
-61318329-05d3-48e9-9129-b7bbb003a378,Paolo Radoni,,Q17350835,1969,jazz,,Louis Armstrong,,jazz,C,
-5fa64800-81e4-49b4-8e68-bebe14ec07e3,Pompay,,Q60041850,2015,hip-hop / rapping,,Eminem,,hiphop,C,
-5c310245-4090-48d2-b690-19bb3f20a690,My Excuse,,Q16733086,2003,alternative rock,,Kings of Leon,,rock,C,https://en.wikipedia.org/wiki/My_Excuse
-5b1e519a-09d5-4db4-8ae5-d5328c5f7f69,Martyn Bates,,Q28741232,1981,pop music / post-punk,,Nick Drake,,rock / pop,C,https://en.wikipedia.org/wiki/Martyn_Bates
-59a1dad6-4100-4bdd-b245-821f6eb56e04,Molly Grace,,Q127310755,2021,pop music / funk / disco / pop soul,,Taylor Swift,,soul / pop,C,https://en.wikipedia.org/wiki/Molly_Grace
-56fd0f1e-0c83-450d-8a65-14074f15c138,No Pressure,,Q141284580,2020,pop-punk / skate punk,,Blink-182,,rock / pop / reggae,C,https://en.wikipedia.org/wiki/No_Pressure_(band)
+701e298e-9227-493c-bebd-1aab8e56f87f,Síntesis,,Q18747269,1978,progressive rock,,[ジェネシス](id:8e3fcd7d-bda1-4ca0-b987-b8528d2ee74e),,rock,C,
+6fe8ce48-d24a-4325-8578-ad50e21d2eb1,Yung Rajola,,Q104899640,2021,trap music / alternative pop,,[ブラック・アイド・ピーズ](id:d5be5333-4171-427e-8e12-732087c6b78e),,hiphop / pop,C,
+67c6a5a0-6d6c-4c0b-a073-5f4f834a8c2a,Looking for an Answer,,Q10319684,2000,death metal / grindcore / thrash metal / crust punk,,[ナパーム・デス](id:ce7bba8b-026b-4aa6-bddb-f98ed6d595e4),,rock,C,
+63b9b3e3-4fe3-45dd-ac38-9fcc2ba47677,Saint Avangeline,,Q132272890,2022,dream pop / alternative music / ethereal wave / independent music,,[ラナ・デル・レイ](id:b7539c32-53e7-4908-bda3-81449c367da6),,pop / rock,C,https://en.wikipedia.org/wiki/Saint_Avangeline
+61318329-05d3-48e9-9129-b7bbb003a378,Paolo Radoni,,Q17350835,1969,jazz,,[ルイ・アームストロング](id:eea8a864-fcda-4602-9569-38ab446decd6),,jazz,C,
+5fa64800-81e4-49b4-8e68-bebe14ec07e3,Pompay,,Q60041850,2015,hip-hop / rapping,,[エミネム](id:b95ce3ff-3d05-4e87-9e01-c97b66af13d4),,hiphop,C,
+5c310245-4090-48d2-b690-19bb3f20a690,My Excuse,,Q16733086,2003,alternative rock,,[キングス・オブ・レオン](id:6ffb8ea9-2370-44d8-b678-e9237bbd347b),,rock,C,https://en.wikipedia.org/wiki/My_Excuse
+5b1e519a-09d5-4db4-8ae5-d5328c5f7f69,Martyn Bates,,Q28741232,1981,pop music / post-punk,,[ニック・ドレイク](id:99ea432a-e3d8-42cb-9d5e-db316a6a8458),,rock / pop,C,https://en.wikipedia.org/wiki/Martyn_Bates
+59a1dad6-4100-4bdd-b245-821f6eb56e04,Molly Grace,,Q127310755,2021,pop music / funk / disco / pop soul,,[テイラー・スウィフト](id:20244d07-534f-4eff-b4d4-930878889970),,soul / pop,C,https://en.wikipedia.org/wiki/Molly_Grace
+56fd0f1e-0c83-450d-8a65-14074f15c138,No Pressure,,Q141284580,2020,pop-punk / skate punk,,[ブリンク 182](id:0743b15a-3c32-48c8-ad58-cb325350befa),,rock / pop / reggae,C,https://en.wikipedia.org/wiki/No_Pressure_(band)
