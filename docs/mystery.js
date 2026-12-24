@@ -294,7 +294,7 @@
       let t = "開かない。ジャズの先生が生まれた年を、ジャズの教室で確かめよう";
       if (s === P.trap) t = P.trapSay;
       else if (n && String(n.since) === s) t = "開かない。それはその人が活動を始めた年。生まれた年は？";
-      else if (Math.abs(+s - +P.answer) <= 5) t = "開かない。近いけれど、ちがう。黒板（名札）の生まれた年を見よう";
+      else if (Math.abs(+s - +P.answer) <= 5) t = "開かない。近いけれど、ちがう。黒板で先生を押すと、生まれた年が出る";
       say(body, t);
     }));
     body.append(hintBlock("lock"));
