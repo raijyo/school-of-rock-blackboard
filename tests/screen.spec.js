@@ -167,7 +167,8 @@ test("人をタップすると真ん中に来て、左右に影響の列が出�
     return { dx: (r.left + r.width / 2 - (b.left + b.width / 2)) / b.width, dy: (r.top + r.height / 2 - (b.top + b.height / 2)) / b.height, sel: g.classList.contains("selected") };
   }, p.id);
   expect(pos.sel, "選んだ人に印が付く").toBe(true);
-  expect(Math.abs(pos.dx), "横の真ん中に来る").toBeLessThan(0.2);
+  // ズームの部品をしまうようになり（指示書 003）、顔を隠さない空きの場所の選び方が少し変わったので、横は 0.25 まで
+  expect(Math.abs(pos.dx), "横の真ん中に来る").toBeLessThan(0.25);
   expect(Math.abs(pos.dy), "縦の真ん中に来る").toBeLessThan(0.25);
   await noSideOverflow(page);
   await shot(page, testInfo, "人を選んだとき");
