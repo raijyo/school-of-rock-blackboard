@@ -1,5 +1,5 @@
 id,name,ja,qid,year,genres,albums,influenced_by,influenced,rooms,tier,wiki
-bded4d70-f13f-41ee-86b9-8c4514086acf,Dimebag Darrell,,,,groove metal,,Ace Frehley,,rock,A,
+bded4d70-f13f-41ee-86b9-8c4514086acf,Dimebag Darrell,,,,groove metal,,[Ace Frehley](id:33d700ce-064f-44f6-ab9e-60f9eed0fca1),,rock,A,
 b5f0d80b-d773-44dc-b136-36163e526589,Mike Portnoy,,,,progressive rock / progressive metal,,,,rock,A,
 b0ee191c-7b75-445e-8416-b8f9918d3b6b,Booker T. Jones,,,,jazz / soul,,,,jazz / soul,A,
 9082aea0-ee30-4175-8795-6540a8fd3605,Bill Ward,,,,hard rock / heavy metal music / traditional heavy metal / doom metal,,,,rock,A,
@@ -8,4 +8,4 @@ b0ee191c-7b75-445e-8416-b8f9918d3b6b,Booker T. Jones,,,,jazz / soul,,,,jazz / so
 66742cdb-d1c2-4546-8204-3ff36db12da9,Moe Tucker,,,,alternative rock / rock music / art rock / blues rock / psychedelic rock / folk rock / experimental rock / proto-punk,,,,rock / pop / blues / folk,A,
 4d146ed9-2cb9-46bc-9f87-264c1c596e8d,Tal Wilkenfeld,,,,alternative rock / funk metal,,,,rock / soul,A,
 49b34ba3-46a2-40af-b6c0-6f1fab93af8b,Kevin Shields,,,,experimental rock / gothic rock / dream pop / shoegaze / noise pop,,,,rock / pop,A,
-4387a8ed-8a80-453c-a863-73dc0b23900c,Steve Cropper,,,,jazz / soul,,,Viv Albertine,jazz / soul,A,
+4387a8ed-8a80-453c-a863-73dc0b23900c,Steve Cropper,,,,jazz / soul,,,[ヴィヴ・アルバーティン](id:abb91956-daec-46e2-9a72-115f7e01f461),jazz / soul,A,

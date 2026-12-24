@@ -307,7 +307,8 @@ def ordered_people(g):
 
 
 def row_of(n, g, by, teachers, rel):
-    names = lambda ids: " / ".join(by[i]["name"] for i in ids[:5] if i in by)
+    # 本文にそのまま写せるリンクの形で出す（id を別に調べなくてよいように）
+    names = lambda ids: " / ".join(f"[{by[i].get('ja') or by[i]['name']}](id:{i})" for i in ids[:8] if i in by)
     al = "; ".join(f"{a.get('t')} ({a.get('y')})" if a.get("y") else str(a.get("t")) for a in (n.get("albums") or [])[:5] if a.get("t"))
     return {"id": n["id"], "name": n["name"], "ja": n.get("ja") or "", "qid": n.get("qid") or "", "year": n.get("since") or n.get("year") or "",
             "genres": " / ".join(n.get("genres") or []), "albums": al, "influenced_by": names(rel["in"].get(n["id"], [])),

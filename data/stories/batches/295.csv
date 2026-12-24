@@ -1,11 +1,11 @@
 id,name,ja,qid,year,genres,albums,influenced_by,influenced,rooms,tier,wiki
-fb3028c3-af19-4b76-97ed-bc00f7377a75,Judicator,,Q65065254,2012,power metal / traditional heavy metal,,Blind Guardian,,rock,C,https://en.wikipedia.org/wiki/Judicator_(band)
-f58b85d3-bf65-4141-a0a0-edbb91fbc699,Carlos Higes,,Q115129889,2020,Latin pop / urbano music,,Justin Bieber,,pop,C,
-f36216ac-f756-4c4a-aa8f-83179f5ea7b1,Jesus Volt,,Q16645748,2000,rock music,,Motörhead,,rock,C,
-eef8c35d-a387-4868-bc9c-7b89d15c1add,Anana Harouna,,Q24578987,2010,rock music,,Led Zeppelin,,rock,C,
-d7416a30-a39c-4bb1-9d25-6e31105180e7,Olga Pershin,,Q4359466,1975,folk rock,,The Beatles,,rock / folk,C,
-cfe5c750-0cbe-494f-bac7-eb48045beae0,Komando Moriles,,Q106937897,1994,ska / 2 tone,,The Specials,,reggae,C,
-b0c1d5d9-d5fa-47a4-9ae2-62c0873ec0cd,The Suicide of Western Culture,,Q21087582,2010,electronic music / techno / experimental music / lo-fi music / shoegaze / noise music / alternative electronic,Hope Only Brings Pain (2013),Aphex Twin,,electronic / rock,C,
-ad9bb573-d943-4ed4-99ec-8de66e1677a6,Cry Babies,,Q3005697,1991,rock music,,The Who,,rock,C,
-a9af97d6-21cd-4bfd-b564-e2bd5a1a18ae,Pionieris,,Q16349310,1998,hip-hop,"Kaut mēs uzvarētu tās cīņas, par kurām nerunājam (2022)",Tupac Shakur,,hiphop,C,
-a69483d3-14a4-4d9b-a59b-ff8ef4d2df9c,Fabrice Mauss,,Q3063907,1998,rock music,,Noir Désir,,rock,C,
+fb3028c3-af19-4b76-97ed-bc00f7377a75,Judicator,,Q65065254,2012,power metal / traditional heavy metal,,[ブラインド・ガーディアン](id:7fa7fc04-1011-4876-8095-ecd232edea87),,rock,C,https://en.wikipedia.org/wiki/Judicator_(band)
+f58b85d3-bf65-4141-a0a0-edbb91fbc699,Carlos Higes,,Q115129889,2020,Latin pop / urbano music,,[ジャスティン・ビーバー](id:e0140a67-e4d1-4f13-8a01-364355bee46e),,pop,C,
+f36216ac-f756-4c4a-aa8f-83179f5ea7b1,Jesus Volt,,Q16645748,2000,rock music,,[モーターヘッド](id:57961a97-3796-4bf7-9f02-a985a8979ae9),,rock,C,
+eef8c35d-a387-4868-bc9c-7b89d15c1add,Anana Harouna,,Q24578987,2010,rock music,,[レッド・ツェッペリン](id:678d88b2-87b0-403b-b63d-5da7465aecc3),,rock,C,
+d7416a30-a39c-4bb1-9d25-6e31105180e7,Olga Pershin,,Q4359466,1975,folk rock,,[ビートルズ](id:b10bbbfc-cf9e-42e0-be17-e2c3e1d2600d),,rock / folk,C,
+cfe5c750-0cbe-494f-bac7-eb48045beae0,Komando Moriles,,Q106937897,1994,ska / 2 tone,,[ザ・スペシャルズ](id:07eb40a2-2914-439c-a01d-15a685b84ddf),,reggae,C,
+b0c1d5d9-d5fa-47a4-9ae2-62c0873ec0cd,The Suicide of Western Culture,,Q21087582,2010,electronic music / techno / experimental music / lo-fi music / shoegaze / noise music / alternative electronic,Hope Only Brings Pain (2013),[エイフェックス・ツイン](id:f3def1b0-565b-44f5-81c5-d079dda8e65f),,electronic / rock,C,
+ad9bb573-d943-4ed4-99ec-8de66e1677a6,Cry Babies,,Q3005697,1991,rock music,,[ザ・フー](id:9fdaa16b-a6c4-4831-b87c-bc9ca8ce7eaa),,rock,C,
+a9af97d6-21cd-4bfd-b564-e2bd5a1a18ae,Pionieris,,Q16349310,1998,hip-hop,"Kaut mēs uzvarētu tās cīņas, par kurām nerunājam (2022)",[トゥパック・シャクール](id:382f1005-e9ab-4684-afd4-0bdae4ee37f2),,hiphop,C,
+a69483d3-14a4-4d9b-a59b-ff8ef4d2df9c,Fabrice Mauss,,Q3063907,1998,rock music,,[ノワール・デジール](id:e6358374-5eea-4205-be22-382ed6df493c),,rock,C,
