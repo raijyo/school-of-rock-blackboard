@@ -191,13 +191,18 @@
     body.append(form, hintBlock("name"));
     if (mem.lastSay && view.keepSay) say(body, mem.lastSay);
   }
+  // 名前の比べ方（指示書 047）: 全角と半角、大文字と小文字、「・」「･」「.」、空白、ハイフンのあるなしで不正解にしない。先頭の the も見ない
+  const nameKey = (x) => String(x || "").normalize("NFKC").toLowerCase().replace(/^the\s+/, "")
+    .replace(/[\s・･.\-‐－−ー＝=&＆'’"]/g, "").replace(/ー/g, "");
   function findNodes(text) {
     const q = String(text || "").trim().toLowerCase().replace(/\s+/g, " ");
     if (!q) return [];
     const nodes = ctx.nodes() || [];
     const exact = nodes.filter((n) => [n.name, n.ja, ctx.name(n)].some((x) => x && String(x).toLowerCase() === q));
     if (exact.length) return exact;
-    return nodes.filter((n) => [n.name, n.ja].some((x) => x && String(x).toLowerCase().replace(/^the /, "") === q.replace(/^the /, "")));
+    const k = nameKey(q);
+    if (!k) return [];
+    return nodes.filter((n) => [n.name, n.ja, ctx.name(n)].some((x) => x && nameKey(x) === k));
   }
   function answerName(text, body) {
     const P = D.puzzles.name;
@@ -333,7 +338,7 @@
       if (id) {
         const n = nodeById(id);
         if (n && ctx.face) { const im = ctx.face(n, 44); if (im) f.append(im); }
-        f.append(el("small", "", n ? ctx.name(n) : "？"));
+        f.append(el("small", "", n ? n.ja || ctx.name(n) : "？")); // ほかの画面と同じ日本語の名前（指示書 047）
       } else f.append(el("small", "", "額がない"));
       f.addEventListener("click", (e) => {
         e.stopPropagation();

@@ -441,10 +441,25 @@
     if (t) {
       fireTouch(t);
       if (t.spot) walkTo(p.x + corridor.camX, p.y);
+      keepView();
       return;
     }
     // 床をタップ
     walkTo(p.x + corridor.camX, p.y);
+  }
+
+  // 押した物を画面に残す（指示書 047）。廊下で物を押したら、画面はその場所に止めたままにする。
+  // 自分の生徒が画面の外にいて、そこへ歩くときは、画面の外の道のりを省き、画面の端のすぐ外から歩いて入ってくる
+  function keepView() {
+    if (scene !== "corridor" || corridor.entering) return;
+    const me = corridor.me, L = corridor.camX, R = corridor.camX + VW;
+    corridor.freeCam = true;
+    const walking = Math.hypot(me.tx - me.x, me.ty - me.y) > 1;
+    if (!walking || (me.x >= L - 2 && me.x <= R + 2)) return;
+    me.x = me.x < L ? L - 12 : R + 12;
+    me.y = Math.max(FLOOR_FAR, Math.min(floorNear(), me.y));
+    const dist = Math.hypot(me.tx - me.x, me.ty - me.y);
+    me.speed = dist > RUN_FROM ? Math.max(SPEED, dist / RUN_TIME) : SPEED;
   }
 
   function walkTo(wx, y) {
@@ -4188,11 +4203,12 @@
     const n = (touch.n.get(t.id) || 0) + 1;
     touch.n.set(t.id, n);
     const r = t.act(n) || {};
+    keepView();
     const result = r.result || (r.text ? "say" : "go");
     const box = touchBox(t);
     if (box && window.Touch && scene) {
       if (t.kind === "act") TC().pulse(overlay, box);
-      if (r.text) TC().say(overlay, box.x + box.w / 2, box.y, r.text, { buttons: r.buttons || [], id: t.id, cls: r.cls || (r.img ? "quote" : ""), sec: r.sec || (r.img || (r.buttons && r.buttons.length) ? 5 : 3.2), img: r.img || "" });
+      if (r.text) TC().say(overlay, box.x + box.w / 2, box.y, r.text, { buttons: r.buttons || [], id: t.id, cls: r.cls || (r.img ? "quote" : ""), sec: Math.max(r.sec || (r.img || (r.buttons && r.buttons.length) ? 5 : 3.2), r.text.length / 8), img: r.img || "" });
     }
     touch.log.push({ id: t.id, result, text: r.text || "", at: performance.now() });
     if (touch.log.length > 200) touch.log.shift();
