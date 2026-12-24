@@ -1,0 +1,1510 @@
+{
+ "fetched": "2026-12-24",
+ "instruments": {
+  "Q1028601": [
+   "bass guitar"
+  ],
+  "Q103767": [
+   "alto saxophone",
+   "saxophone"
+  ],
+  "Q1041749": [
+   "guitar",
+   "voice"
+  ],
+  "Q104326": [
+   "bass guitar",
+   "electronic keyboard",
+   "guitar",
+   "laser harp",
+   "organ",
+   "piano",
+   "piano accordion",
+   "synthesizer",
+   "theremin"
+  ],
+  "Q1043430": [
+   "drum kit"
+  ],
+  "Q104358": [
+   "voice"
+  ],
+  "Q1053076": [
+   "steel-string acoustic guitar"
+  ],
+  "Q105349": [
+   "percussion instrument",
+   "piano",
+   "voice"
+  ],
+  "Q105875": [
+   "ARP Chroma",
+   "electric piano",
+   "electronic keyboard",
+   "flute",
+   "keytar",
+   "musical keyboard",
+   "piano",
+   "synthesizer"
+  ],
+  "Q106193": [
+   "drum kit"
+  ],
+  "Q1062591": [
+   "bass guitar",
+   "guitar"
+  ],
+  "Q1065624": [
+   "guitar",
+   "keyboard instrument",
+   "voice"
+  ],
+  "Q107432": [
+   "cello",
+   "double bass",
+   "piano",
+   "trombone"
+  ],
+  "Q108912": [
+   "Hammond organ",
+   "keyboard bass",
+   "organ",
+   "piano"
+  ],
+  "Q1095533": [
+   "guitar",
+   "mandolin",
+   "voice"
+  ],
+  "Q109612": [
+   "piano"
+  ],
+  "Q110477": [
+   "alto saxophone",
+   "saxophone"
+  ],
+  "Q110714": [
+   "clarinet",
+   "saxophone",
+   "tenor saxophone"
+  ],
+  "Q1110560": [
+   "voice"
+  ],
+  "Q11286968": [
+   "saxophone"
+  ],
+  "Q11477946": [
+   "drum kit"
+  ],
+  "Q11522868": [
+   "drum kit"
+  ],
+  "Q11668651": [
+   "bass guitar",
+   "guitar"
+  ],
+  "Q118116": [
+   "saxophone",
+   "tenor saxophone"
+  ],
+  "Q1197175": [
+   "guitar"
+  ],
+  "Q122232": [
+   "drum kit"
+  ],
+  "Q124890": [
+   "piano"
+  ],
+  "Q1250861": [
+   "drum kit",
+   "voice"
+  ],
+  "Q125121": [
+   "piano",
+   "voice"
+  ],
+  "Q126677": [
+   "piano"
+  ],
+  "Q1276598": [
+   "guitar",
+   "voice"
+  ],
+  "Q128297": [
+   "voice"
+  ],
+  "Q131725": [
+   "guitar",
+   "voice"
+  ],
+  "Q131861": [
+   "piano"
+  ],
+  "Q132232": [
+   "piano"
+  ],
+  "Q1345099": [
+   "saxophone",
+   "voice"
+  ],
+  "Q1345739": [
+   "guitar",
+   "voice"
+  ],
+  "Q1345802": [
+   "drum kit"
+  ],
+  "Q1349079": [
+   "piano"
+  ],
+  "Q1371393": [
+   "drum kit",
+   "voice"
+  ],
+  "Q1382495": [
+   "guitar",
+   "voice"
+  ],
+  "Q1390373": [
+   "guitar",
+   "voice"
+  ],
+  "Q1396833": [
+   "guitar"
+  ],
+  "Q1399605": [
+   "piano"
+  ],
+  "Q147811": [
+   "voice"
+  ],
+  "Q15285290": [
+   "bass guitar",
+   "bass instrument",
+   "guitar"
+  ],
+  "Q153300": [
+   "guitar"
+  ],
+  "Q156810": [
+   "piano"
+  ],
+  "Q1570092": [
+   "drum kit"
+  ],
+  "Q15869": [
+   "Hammond organ",
+   "guitar",
+   "keyboard instrument",
+   "piano",
+   "voice"
+  ],
+  "Q15873": [
+   "bass guitar",
+   "guitar",
+   "keyboard instrument",
+   "piano",
+   "voice"
+  ],
+  "Q160371": [
+   "Western concert flute"
+  ],
+  "Q16231562": [
+   "guitar"
+  ],
+  "Q163211": [
+   "guitar",
+   "voice"
+  ],
+  "Q164757": [
+   "guitar",
+   "voice"
+  ],
+  "Q165467": [
+   "ARP 2500",
+   "Fender Stratocaster",
+   "Fender Telecaster",
+   "Gibson EDS-1275",
+   "Gibson Les Paul",
+   "guitar",
+   "mandolin"
+  ],
+  "Q1689413": [
+   "guitar"
+  ],
+  "Q1710284": [
+   "saxophone"
+  ],
+  "Q174957": [
+   "piano",
+   "voice"
+  ],
+  "Q1750532": [
+   "drum kit",
+   "electric guitar",
+   "piano",
+   "voice"
+  ],
+  "Q175899": [
+   "drum kit"
+  ],
+  "Q1768": [
+   "piano",
+   "voice"
+  ],
+  "Q1779": [
+   "cornet",
+   "trumpet",
+   "voice"
+  ],
+  "Q178517": [
+   "bass guitar",
+   "drum kit",
+   "guitar",
+   "saxophone"
+  ],
+  "Q180453": [
+   "autoharp",
+   "banjo",
+   "guitar",
+   "voice"
+  ],
+  "Q1824699": [
+   "acoustic guitar",
+   "bass guitar",
+   "bass instrument",
+   "guitar",
+   "voice"
+  ],
+  "Q182725": [
+   "guitar",
+   "voice"
+  ],
+  "Q183182": [
+   "piano"
+  ],
+  "Q186359": [
+   "flute"
+  ],
+  "Q188973": [
+   "bass guitar"
+  ],
+  "Q188980": [
+   "ARP 2500",
+   "guitar",
+   "voice"
+  ],
+  "Q189599": [
+   "guitar"
+  ],
+  "Q189758": [
+   "voice"
+  ],
+  "Q190243": [
+   "bass guitar",
+   "keyboard instrument",
+   "mandolin"
+  ],
+  "Q190251": [
+   "electronic keyboard",
+   "guitar",
+   "organ",
+   "piano",
+   "saxophone",
+   "synthesizer",
+   "trombone",
+   "voice"
+  ],
+  "Q192094": [
+   "bass guitar",
+   "keyboard instrument"
+  ],
+  "Q192114": [
+   "Hammond organ",
+   "electronic keyboard",
+   "musical keyboard",
+   "organ",
+   "piano",
+   "pipe organ",
+   "synthesizer",
+   "voice"
+  ],
+  "Q192133": [
+   "guitar",
+   "voice"
+  ],
+  "Q192183": [
+   "guitar"
+  ],
+  "Q192260": [
+   "guitar"
+  ],
+  "Q192465": [
+   "drum kit",
+   "musical keyboard",
+   "organ",
+   "piano"
+  ],
+  "Q192474": [
+   "guitar",
+   "voice"
+  ],
+  "Q192506": [
+   "piano"
+  ],
+  "Q192529": [
+   "classical guitar"
+  ],
+  "Q193397": [
+   "guitar"
+  ],
+  "Q194287": [
+   "acoustic guitar",
+   "banjo",
+   "bass guitar",
+   "electric guitar",
+   "guitar",
+   "harmonica",
+   "voice"
+  ],
+  "Q202733": [
+   "guitar"
+  ],
+  "Q202859": [
+   "bass guitar",
+   "voice"
+  ],
+  "Q203185": [
+   "guitar"
+  ],
+  "Q2036170": [
+   "piano"
+  ],
+  "Q205721": [
+   "Appalachian dulcimer",
+   "guitar",
+   "piano",
+   "voice"
+  ],
+  "Q206181": [
+   "guitar",
+   "voice"
+  ],
+  "Q206466": [
+   "voice"
+  ],
+  "Q207034": [
+   "organ",
+   "piano",
+   "saxophone"
+  ],
+  "Q208205": [
+   "piano"
+  ],
+  "Q208797": [
+   "alto saxophone",
+   "jazz violin",
+   "saxophone",
+   "trumpet",
+   "violin"
+  ],
+  "Q211136": [
+   "bass guitar"
+  ],
+  "Q211696": [
+   "drum kit",
+   "voice"
+  ],
+  "Q213887": [
+   "Pikasso guitar",
+   "acoustic guitar",
+   "drum kit",
+   "electric guitar",
+   "guitar",
+   "guitar synthesizer",
+   "synthesizer"
+  ],
+  "Q215835": [
+   "bass guitar",
+   "guitar",
+   "harmonica",
+   "horn",
+   "trombone",
+   "trumpet",
+   "upright piano",
+   "voice"
+  ],
+  "Q215855": [
+   "Appalachian dulcimer",
+   "guitar",
+   "harmonica",
+   "saxophone",
+   "sitar",
+   "voice"
+  ],
+  "Q216051": [
+   "drum kit"
+  ],
+  "Q216100": [
+   "guitar",
+   "recorder",
+   "transverse flute",
+   "voice"
+  ],
+  "Q216450": [
+   "voice"
+  ],
+  "Q2165958": [
+   "drum kit"
+  ],
+  "Q216924": [
+   "piano"
+  ],
+  "Q216986": [
+   "Chapman Stick",
+   "bass guitar",
+   "bass instrument",
+   "double bass",
+   "guitar"
+  ],
+  "Q217812": [
+   "saxophone"
+  ],
+  "Q217839": [
+   "piano",
+   "voice"
+  ],
+  "Q221468": [
+   "drum kit"
+  ],
+  "Q2274": [
+   "flugelhorn",
+   "trumpet",
+   "voice"
+  ],
+  "Q231106": [
+   "guitar",
+   "voice"
+  ],
+  "Q23215": [
+   "guitar",
+   "voice"
+  ],
+  "Q233453": [
+   "piano"
+  ],
+  "Q233721": [
+   "Hammond organ",
+   "piano"
+  ],
+  "Q234598": [
+   "guitar",
+   "piano",
+   "voice"
+  ],
+  "Q234693": [
+   "guitar",
+   "voice"
+  ],
+  "Q238243": [
+   "harp",
+   "organ",
+   "piano"
+  ],
+  "Q238290": [
+   "piano"
+  ],
+  "Q238705": [
+   "bass guitar",
+   "bass instrument",
+   "double bass",
+   "guitar",
+   "voice"
+  ],
+  "Q238795": [
+   "bass guitar",
+   "guitar",
+   "keyboard instrument",
+   "voice"
+  ],
+  "Q239471": [
+   "alto saxophone",
+   "saxophone",
+   "voice"
+  ],
+  "Q240509": [
+   "bass guitar",
+   "guitar",
+   "voice"
+  ],
+  "Q240570": [
+   "bass guitar",
+   "bass instrument",
+   "guitar",
+   "voice"
+  ],
+  "Q246594": [
+   "flugelhorn",
+   "saxophone",
+   "trumpet",
+   "voice"
+  ],
+  "Q250905": [
+   "percussion instrument",
+   "voice"
+  ],
+  "Q2514322": [
+   "alto saxophone",
+   "flute",
+   "soprano saxophone"
+  ],
+  "Q2527502": [
+   "guitar"
+  ],
+  "Q255355": [
+   "guitar"
+  ],
+  "Q258718": [
+   "bass guitar",
+   "voice"
+  ],
+  "Q2599": [
+   "bass guitar",
+   "cello",
+   "double bass",
+   "guitar",
+   "keyboard instrument",
+   "mandolin",
+   "melodica",
+   "percussion instrument",
+   "piano",
+   "recorder",
+   "sitar",
+   "trumpet",
+   "ukulele",
+   "violin"
+  ],
+  "Q263024": [
+   "drum kit"
+  ],
+  "Q2632": [
+   "drum",
+   "drum kit",
+   "guitar",
+   "percussion instrument",
+   "voice"
+  ],
+  "Q263349": [
+   "basset clarinet",
+   "basset horn",
+   "clarinet"
+  ],
+  "Q264404": [
+   "cornet",
+   "trumpet"
+  ],
+  "Q26933": [
+   "ARP 2500",
+   "ARP 2600",
+   "guitar",
+   "mandolin",
+   "voice"
+  ],
+  "Q269532": [
+   "piano",
+   "voice"
+  ],
+  "Q2705919": [
+   "guitar"
+  ],
+  "Q272012": [
+   "guitar",
+   "keyboard instrument"
+  ],
+  "Q272031": [
+   "drum kit",
+   "guitar",
+   "mandolin",
+   "musical keyboard",
+   "piano",
+   "voice"
+  ],
+  "Q273080": [
+   "voice"
+  ],
+  "Q274146": [
+   "trombone"
+  ],
+  "Q280734": [
+   "Chapman Stick",
+   "bass guitar",
+   "guitar"
+  ],
+  "Q2808": [
+   "guitar",
+   "piano",
+   "voice"
+  ],
+  "Q2831": [
+   "drum kit",
+   "electronic keyboard",
+   "guitar",
+   "percussion instrument",
+   "piano",
+   "voice"
+  ],
+  "Q28348": [
+   "bass guitar",
+   "mellotron",
+   "organ",
+   "piano",
+   "pipe organ",
+   "voice"
+  ],
+  "Q286410": [
+   "Ondes Martenot",
+   "banjo",
+   "guitar",
+   "harmonica",
+   "percussion instrument",
+   "pipe organ",
+   "upright piano",
+   "violin"
+  ],
+  "Q292261": [
+   "MIDI guitar",
+   "guitar",
+   "voice"
+  ],
+  "Q2940239": [
+   "guitar",
+   "voice"
+  ],
+  "Q295919": [
+   "upright piano",
+   "voice"
+  ],
+  "Q297552": [
+   "guitar",
+   "voice"
+  ],
+  "Q298601": [
+   "guitar"
+  ],
+  "Q299073": [
+   "Indian harmonium",
+   "voice"
+  ],
+  "Q299208": [
+   "soprano saxophone",
+   "tenor saxophone"
+  ],
+  "Q303": [
+   "bass guitar",
+   "guitar",
+   "piano",
+   "voice"
+  ],
+  "Q3030305": [
+   "guitar"
+  ],
+  "Q304885": [
+   "bass guitar"
+  ],
+  "Q30587": [
+   "saxophone",
+   "tenor saxophone"
+  ],
+  "Q306277": [
+   "bass guitar",
+   "guitar",
+   "voice"
+  ],
+  "Q309926": [
+   "bass guitar",
+   "voice"
+  ],
+  "Q310752": [
+   "bass guitar",
+   "bass instrument"
+  ],
+  "Q311050": [
+   "guitar"
+  ],
+  "Q311193": [
+   "ARP 2500",
+   "drum kit",
+   "guitar",
+   "keyboard instrument",
+   "piano"
+  ],
+  "Q311450": [
+   "Hammond organ",
+   "accordion",
+   "electric piano",
+   "guitar",
+   "piano",
+   "synthesizer"
+  ],
+  "Q311715": [
+   "drum kit"
+  ],
+  "Q312053": [
+   "Hammond organ",
+   "Minimoog",
+   "harpsichord",
+   "mellotron",
+   "piano",
+   "pipe organ",
+   "synthesizer"
+  ],
+  "Q312276": [
+   "guitar"
+  ],
+  "Q312336": [
+   "drum kit"
+  ],
+  "Q312692": [
+   "piano"
+  ],
+  "Q312797": [
+   "drum kit"
+  ],
+  "Q313519": [
+   "clarinet",
+   "saxophone"
+  ],
+  "Q313668": [
+   "drum kit"
+  ],
+  "Q313683": [
+   "bass guitar",
+   "bass instrument",
+   "double bass",
+   "guitar",
+   "harmonica",
+   "voice"
+  ],
+  "Q313699": [
+   "drum kit"
+  ],
+  "Q314208": [
+   "guitar",
+   "voice"
+  ],
+  "Q315225": [
+   "drum kit"
+  ],
+  "Q317122": [
+   "timbales",
+   "timpani",
+   "vibraphone",
+   "voice"
+  ],
+  "Q317161": [
+   "alto saxophone",
+   "saxophone",
+   "soprano saxophone",
+   "tenor saxophone"
+  ],
+  "Q317262": [
+   "guitar"
+  ],
+  "Q317742": [
+   "guitar",
+   "voice"
+  ],
+  "Q318339": [
+   "drum kit"
+  ],
+  "Q318619": [
+   "piano"
+  ],
+  "Q318948": [
+   "Hammond organ",
+   "guitar",
+   "organ",
+   "voice"
+  ],
+  "Q319283": [
+   "acoustic bass guitar",
+   "bass instrument",
+   "double bass"
+  ],
+  "Q319751": [
+   "Hammond organ",
+   "Minimoog",
+   "accordion",
+   "celesta",
+   "clavinet",
+   "harpsichord",
+   "modular synthesizer",
+   "piano",
+   "pipe organ",
+   "vocoder"
+  ],
+  "Q319980": [
+   "drum kit"
+  ],
+  "Q320883": [
+   "guitar"
+  ],
+  "Q320895": [
+   "bass guitar",
+   "guitar",
+   "keyboard instrument",
+   "piano",
+   "voice"
+  ],
+  "Q321332": [
+   "keyboard instrument"
+  ],
+  "Q323467": [
+   "The peak instrument, Bass.",
+   "baritone saxophone",
+   "bass clarinet",
+   "bass guitar",
+   "bass instrument",
+   "clarinet",
+   "double bass",
+   "guitar",
+   "musical keyboard",
+   "phonograph",
+   "saxophone",
+   "sintir",
+   "soprano saxophone",
+   "voice"
+  ],
+  "Q329588": [
+   "alto saxophone",
+   "clarinet",
+   "flute",
+   "saxophone",
+   "sopranino saxophone",
+   "soprano saxophone"
+  ],
+  "Q334947": [
+   "guitar",
+   "voice"
+  ],
+  "Q34166": [
+   "guitar"
+  ],
+  "Q34389": [
+   "voice"
+  ],
+  "Q345494": [
+   "electronic keyboard"
+  ],
+  "Q345501": [
+   "flugelhorn",
+   "percussion instrument",
+   "piano",
+   "trombone",
+   "trumpet",
+   "voice"
+  ],
+  "Q346762": [
+   "flugelhorn",
+   "flute",
+   "trumpet"
+  ],
+  "Q347023": [
+   "EWI",
+   "alto saxophone",
+   "drum kit",
+   "flute",
+   "piano",
+   "saxophone",
+   "tenor saxophone"
+  ],
+  "Q348177": [
+   "backing vocalist",
+   "guitar"
+  ],
+  "Q348277": [
+   "bongo",
+   "conga",
+   "drum kit",
+   "glockenspiel",
+   "hammered dulcimer",
+   "marimba",
+   "mark tree",
+   "rototom",
+   "tam-tam",
+   "tambourine",
+   "timbales",
+   "timpani",
+   "tubular bell"
+  ],
+  "Q348459": [
+   "guitar",
+   "voice"
+  ],
+  "Q349146": [
+   "drum kit",
+   "melodica",
+   "percussion instrument",
+   "piano"
+  ],
+  "Q354490": [
+   "guitar",
+   "trumpet"
+  ],
+  "Q354542": [
+   "bass instrument",
+   "cello",
+   "double bass",
+   "trumpet"
+  ],
+  "Q355512": [
+   "bass guitar",
+   "bass instrument",
+   "guitar"
+  ],
+  "Q356490": [
+   "guitar"
+  ],
+  "Q356598": [
+   "guitar",
+   "voice"
+  ],
+  "Q356747": [
+   "bass guitar",
+   "bass instrument",
+   "guitar"
+  ],
+  "Q357179": [
+   "drum kit"
+  ],
+  "Q358538": [
+   "drum kit",
+   "guitar",
+   "mandolin",
+   "organ",
+   "piano",
+   "voice"
+  ],
+  "Q362564": [
+   "trumpet"
+  ],
+  "Q367508": [
+   "alto saxophone",
+   "bass clarinet",
+   "clarinet",
+   "flute"
+  ],
+  "Q379341": [
+   "bass guitar",
+   "bass instrument",
+   "guitar"
+  ],
+  "Q380261": [
+   "guitar",
+   "harmonica",
+   "voice"
+  ],
+  "Q382962": [
+   "guitar",
+   "voice"
+  ],
+  "Q392": [
+   "Richter-tuned harmonica",
+   "guitar",
+   "harmonica",
+   "nyckelharpa",
+   "piano",
+   "voice"
+  ],
+  "Q3979220": [
+   "guitar",
+   "voice"
+  ],
+  "Q4030": [
+   "piano"
+  ],
+  "Q40912": [
+   "castanets",
+   "friction drum",
+   "triangle",
+   "ukulele"
+  ],
+  "Q409259": [
+   "berimbau",
+   "drum kit",
+   "percussion instrument",
+   "voice"
+  ],
+  "Q41076": [
+   "voice"
+  ],
+  "Q41309": [
+   "organ",
+   "piano"
+  ],
+  "Q41694032": [
+   "banjo",
+   "guitar",
+   "mandolin",
+   "voice"
+  ],
+  "Q418729": [
+   "drum kit"
+  ],
+  "Q431244": [
+   "bass guitar",
+   "electronic drum",
+   "keyboard instrument",
+   "voice"
+  ],
+  "Q433054": [
+   "guitar"
+  ],
+  "Q433273": [
+   "bass guitar",
+   "guitar"
+  ],
+  "Q434593": [
+   "bass instrument",
+   "cello",
+   "double bass",
+   "guitar"
+  ],
+  "Q435552": [
+   "guitar",
+   "voice"
+  ],
+  "Q436209": [
+   "guitar",
+   "voice"
+  ],
+  "Q438106": [
+   "electric guitar",
+   "guitar",
+   "voice"
+  ],
+  "Q438635": [
+   "The peak instrument, Bass.",
+   "guitar",
+   "voice"
+  ],
+  "Q43932": [
+   "Gibson SG"
+  ],
+  "Q44122": [
+   "banjo",
+   "guitar",
+   "violin"
+  ],
+  "Q442398": [
+   "autoharp",
+   "banjo",
+   "guitar",
+   "voice"
+  ],
+  "Q44315": [
+   "guitar",
+   "voice"
+  ],
+  "Q445648": [
+   "acoustic guitar",
+   "drum kit",
+   "electric guitar",
+   "guitar",
+   "lap steel guitar",
+   "piano",
+   "ukulele",
+   "voice"
+  ],
+  "Q445829": [
+   "Hammond organ",
+   "alto saxophone",
+   "baritone saxophone",
+   "guitar",
+   "piano",
+   "soprano saxophone",
+   "tenor saxophone",
+   "vibraphone",
+   "voice"
+  ],
+  "Q44767": [
+   "ARP Chroma",
+   "musical keyboard",
+   "piano",
+   "voice"
+  ],
+  "Q447698": [
+   "drum kit"
+  ],
+  "Q44809": [
+   "guitar",
+   "voice"
+  ],
+  "Q448235": [
+   "drum kit"
+  ],
+  "Q449535": [
+   "guitar"
+  ],
+  "Q451849": [
+   "trumpet"
+  ],
+  "Q452411": [
+   "bass instrument",
+   "voice"
+  ],
+  "Q453406": [
+   "The peak instrument, Bass.",
+   "bass guitar",
+   "bass instrument",
+   "double bass",
+   "guitar",
+   "organ",
+   "piano",
+   "voice"
+  ],
+  "Q453583": [
+   "classical guitar",
+   "lute"
+  ],
+  "Q453604": [
+   "drum kit"
+  ],
+  "Q454031": [
+   "drum kit"
+  ],
+  "Q454320": [
+   "banjo",
+   "guitar",
+   "voice"
+  ],
+  "Q454692": [
+   "harmonica",
+   "voice"
+  ],
+  "Q455018": [
+   "flute",
+   "piano",
+   "saxophone",
+   "voice"
+  ],
+  "Q458229": [
+   "electric piano",
+   "grand piano",
+   "guitar",
+   "piano",
+   "synthesizer",
+   "voice"
+  ],
+  "Q4636": [
+   "voice"
+  ],
+  "Q464728": [
+   "guitar",
+   "voice"
+  ],
+  "Q464993": [
+   "guitar",
+   "voice"
+  ],
+  "Q465311": [
+   "piano"
+  ],
+  "Q465636": [
+   "banjo",
+   "guitar",
+   "harmonica",
+   "voice"
+  ],
+  "Q466966": [
+   "drum kit",
+   "percussion guitare",
+   "voice"
+  ],
+  "Q46755": [
+   "clarinet"
+  ],
+  "Q467690": [
+   "voice"
+  ],
+  "Q471032": [
+   "bass instrument",
+   "guitar",
+   "voice"
+  ],
+  "Q471811": [
+   "guitar"
+  ],
+  "Q472644": [
+   "conga"
+  ],
+  "Q474045": [
+   "voice"
+  ],
+  "Q48187": [
+   "guitar",
+   "keyboard instrument",
+   "voice"
+  ],
+  "Q484030": [
+   "guitar"
+  ],
+  "Q485490": [
+   "drum kit"
+  ],
+  "Q49575": [
+   "Jew's harp",
+   "trumpet",
+   "voice"
+  ],
+  "Q497759": [
+   "guitar",
+   "voice"
+  ],
+  "Q504671": [
+   "acoustic bass guitar",
+   "bass instrument",
+   "double bass"
+  ],
+  "Q504915": [
+   "drum kit",
+   "trombone"
+  ],
+  "Q505677": [
+   "bass instrument",
+   "guitar",
+   "voice"
+  ],
+  "Q5137024": [
+   "drum",
+   "drum kit"
+  ],
+  "Q513985": [
+   "alto saxophone",
+   "saxophone",
+   "soprano saxophone",
+   "voice"
+  ],
+  "Q514985": [
+   "bass guitar",
+   "double bass",
+   "voice"
+  ],
+  "Q527853": [
+   "alto saxophone",
+   "clarinet",
+   "flute",
+   "saxophone",
+   "soprano saxophone"
+  ],
+  "Q530377": [
+   "drum kit"
+  ],
+  "Q533935": [
+   "trumpet"
+  ],
+  "Q5349215": [
+   "clarinet"
+  ],
+  "Q5383": [
+   "ARP 2500",
+   "drum kit",
+   "guitar",
+   "keyboard instrument",
+   "musical keyboard",
+   "piano",
+   "saxophone",
+   "voice"
+  ],
+  "Q544387": [
+   "piano",
+   "voice"
+  ],
+  "Q546956": [
+   "bass guitar",
+   "double bass",
+   "guitar"
+  ],
+  "Q553921": [
+   "clarinet",
+   "cor anglais",
+   "flute",
+   "keyboard instrument",
+   "manzello",
+   "percussion instrument",
+   "saxophone"
+  ],
+  "Q557": [
+   "clarinet",
+   "guitar",
+   "voice"
+  ],
+  "Q557299": [
+   "bass guitar",
+   "voice"
+  ],
+  "Q585984": [
+   "trombone",
+   "voice"
+  ],
+  "Q5921": [
+   "Fender Stratocaster",
+   "Fender Telecaster",
+   "Gibson ES-335",
+   "guitar",
+   "voice"
+  ],
+  "Q5928": [
+   "glockenspiel",
+   "guitar",
+   "kazoo",
+   "voice"
+  ],
+  "Q601427": [
+   "guitar"
+  ],
+  "Q68543": [
+   "saxophone"
+  ],
+  "Q699757": [
+   "guitar"
+  ],
+  "Q703767": [
+   "Hammond organ",
+   "guitar",
+   "musical keyboard",
+   "oboe",
+   "organ",
+   "piano",
+   "saxophone",
+   "trombone",
+   "voice"
+  ],
+  "Q705221": [
+   "bass guitar",
+   "electronic keyboard",
+   "guitar"
+  ],
+  "Q707857": [
+   "double bass"
+  ],
+  "Q709698": [
+   "bass guitar",
+   "electronic keyboard",
+   "guitar",
+   "percussion instrument"
+  ],
+  "Q710357": [
+   "drum kit"
+  ],
+  "Q714": [
+   "Marcodi",
+   "harmonica",
+   "musical keyboard",
+   "percussion instrument",
+   "piano",
+   "voice"
+  ],
+  "Q714845": [
+   "guitar",
+   "voice"
+  ],
+  "Q72096": [
+   "guitar",
+   "violin"
+  ],
+  "Q72720": [
+   "bass guitar",
+   "bass instrument",
+   "guitar",
+   "musical keyboard",
+   "voice"
+  ],
+  "Q729933": [
+   "guitar"
+  ],
+  "Q731254": [
+   "drum kit",
+   "harmonica",
+   "voice"
+  ],
+  "Q732319": [
+   "bass instrument",
+   "double bass",
+   "guitar"
+  ],
+  "Q7346": [
+   "alto saxophone",
+   "baritone saxophone",
+   "clarinet",
+   "soprano saxophone",
+   "tenor saxophone"
+  ],
+  "Q739681": [
+   "guitar",
+   "voice"
+  ],
+  "Q741119": [
+   "guitar",
+   "voice"
+  ],
+  "Q7542": [
+   "Linn LM-1",
+   "acoustic bass guitar",
+   "bass guitar",
+   "drum kit",
+   "drum machine",
+   "guitar",
+   "musical keyboard",
+   "percussion instrument",
+   "piano",
+   "voice"
+  ],
+  "Q765416": [
+   "drum kit"
+  ],
+  "Q818041": [
+   "drum kit"
+  ],
+  "Q826598": [
+   "electronic keyboard",
+   "musical keyboard",
+   "synthesizer",
+   "voice"
+  ],
+  "Q84148": [
+   "piano"
+  ],
+  "Q8446": [
+   "guitar",
+   "voice"
+  ],
+  "Q918447": [
+   "piano",
+   "voice"
+  ],
+  "Q922252": [
+   "bass guitar"
+  ],
+  "Q93341": [
+   "flugelhorn",
+   "organ",
+   "synthesizer",
+   "trumpet"
+  ],
+  "Q93349": [
+   "voice"
+  ],
+  "Q939947": [
+   "double bass"
+  ],
+  "Q948561": [
+   "guitar"
+  ],
+  "Q971465": [
+   "bass guitar"
+  ]
+ }
+}
