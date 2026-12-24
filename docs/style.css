@@ -86,7 +86,7 @@ button.door:disabled { cursor: default; filter: grayscale(.7) brightness(.7); }
 /* 線 */
 .edge { fill: none; stroke-linecap: round; pointer-events: none; } /* 線は押せない。下の人のタップをじゃましない */
 /* だれも選んでいないときは影響（白）の線だけ。選ぶと、その人のほかの種類の線も出る */
-#board:not(.focus) .edge:not(.influence) { display: none; }
+#board:not(.focus) .edge:not(.influence):not(.via) { display: none; }
 .edge.influence { stroke: var(--chalk); }
 .edge.similar { stroke: var(--yellow); stroke-dasharray: 10 7; }
 .edge.member { stroke: var(--pink); stroke-dasharray: 2 6; }
@@ -951,3 +951,71 @@ body.hall-searching .search-sheet { top: calc(max(6px, env(safe-area-inset-top))
 .career-note { margin-top: 16px; font-size: 14px; color: var(--chalk-dim); line-height: 1.6; }
 .career-empty { font-size: 16px; }
 .staff-menu .to-career { background: #f4c48a; }
+
+/* ---------- 音楽室（指示書 010） ---------- */
+.edge.via { stroke: #b9b4a4; stroke-dasharray: 3 5; opacity: .55; }
+#classroom:not(.music) .legend-music { display: none; }
+/* 年表の上: 楽器の切り替えとジャンル */
+.music-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; padding: 6px 12px; background: var(--wood-dark); border: 10px solid var(--wood); border-top: 0; border-bottom: 0; }
+.music-insts { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; max-width: 100%; }
+.music-insts::-webkit-scrollbar { display: none; }
+.music-inst-chip { flex: none; font-size: 15px; padding: 4px 12px; }
+.music-inst-chip.on { background: var(--chalk); color: #2b2219; border-color: var(--chalk); }
+.music-inst-chip.wait { opacity: .5; border-style: dashed; }
+.music-genre { display: flex; align-items: center; gap: 6px; font-size: 15px; }
+.music-genre select { font: inherit; font-size: 15px; border-radius: 14px; padding: 2px 8px; background: #f4f1e6; color: #2b2219; border: 2px solid var(--wood); }
+.music-genre-legend { display: flex; flex-wrap: wrap; gap: 2px 10px; font-size: 13px; color: var(--chalk-dim); }
+.gdot::before { content: ""; display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 4px; background: var(--gc, #f4f1e6); vertical-align: 0; }
+@media (max-width: 639px) {
+  .music-bar { border-width: 5px; padding: 5px 8px; gap: 5px 8px; }
+  .music-inst-chip { font-size: 14px; padding: 3px 10px; }
+  .music-genre-legend { display: none; }
+}
+/* ジャンルの色（顔の輪と凡例）。別の楽器の人（ドア）は点線の輪 */
+[data-genre="rock"] { --gc: #ef7a6a; } [data-genre="blues"] { --gc: #7f9cff; } [data-genre="jazz"] { --gc: #5fd0e8; }
+[data-genre="soul"] { --gc: #f4a7d0; } [data-genre="hiphop"] { --gc: #c9a0ff; } [data-genre="pop"] { --gc: #ffe08a; }
+[data-genre="electronic"] { --gc: #8ef0b0; } [data-genre="folk"] { --gc: #d9b37a; } [data-genre="reggae"] { --gc: #9be564; }
+[data-genre="classical"] { --gc: #ffffff; }
+#classroom.music .node[data-genre] .ring { stroke: var(--gc); }
+#classroom.music .node.door .ring { stroke-dasharray: 4 4; }
+#classroom.music .node.selected .ring, #classroom.music .node.lit .ring { stroke: var(--yellow); stroke-dasharray: none; }
+.panel .music-info p { margin: 0 0 8px; font-size: 15px; line-height: 1.6; }
+
+/* 音楽室の部屋 */
+#music { min-height: 100vh; min-height: 100dvh; box-sizing: border-box; padding: max(12px, env(safe-area-inset-top)) 14px 40px; overflow-x: hidden; overflow-x: clip;
+  background: radial-gradient(ellipse at 30% 20%, rgba(255,255,255,.06), transparent 55%), linear-gradient(160deg, var(--board), var(--board-dark)); }
+#music > * { max-width: 760px; margin-left: auto; margin-right: auto; }
+.music-head { display: flex; align-items: flex-start; gap: 10px; margin: 6px auto 8px; }
+.music-back { flex: none; margin-top: 6px; }
+.music-mast { flex: 1; min-width: 0; text-align: center; }
+.music-mast h1 { margin: 0; font-size: clamp(24px, 6vw, 34px); font-weight: normal; letter-spacing: .08em; }
+.music-mast p { margin: 2px 0 0; font-size: 15px; color: var(--chalk-dim); }
+.music-room { max-width: 640px !important; position: relative; border: 8px solid var(--wood); border-radius: 4px; background: #e9e1c8; line-height: 0; }
+#music-canvas { display: block; width: 100%; height: auto; image-rendering: pixelated; }
+/* 絵の上の楽器（押すと年表）。押せることが分かるように、点線の枠と名札を付ける */
+.music-spot { position: absolute; padding: 0; margin: 0; border: 2px dashed rgba(255,255,255,.0); background: transparent; border-radius: 8px; cursor: pointer; }
+.music-spot:hover, .music-spot:focus-visible { border-color: var(--yellow); background: rgba(243,216,107,.12); outline: none; }
+.music-spot .music-plate { position: absolute; left: 50%; bottom: -4px; transform: translate(-50%, 100%); white-space: nowrap; line-height: 1.2; font-size: 13px;
+  font-family: var(--font); background: #2b2219; color: var(--chalk); border: 2px solid var(--yellow); border-radius: 10px; padding: 1px 6px; pointer-events: none; }
+.music-spot.wait { cursor: default; }
+.music-spot.wait .music-plate { border-color: rgba(244,241,230,.5); border-style: dashed; color: var(--chalk-dim); }
+.music-frame { position: absolute; padding: 0; border: 0; background: none; cursor: pointer; line-height: 0; }
+.music-frame .mini-face { border-radius: 2px; box-sizing: border-box; }
+.music-frame:focus-visible { outline: 2px solid var(--yellow); }
+.music-notice { margin: 10px auto 0; padding: 6px 12px; border-radius: 12px; background: rgba(0,0,0,.3); font-size: 15px; line-height: 1.5; }
+.music-notice:empty { display: none; }
+/* 楽器のボタン（絵の下にも並べる） */
+.music-list { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 14px; }
+.music-btn { font: inherit; font-size: 17px; line-height: 1.3; padding: 8px 6px; border-radius: 12px; border: 2px solid var(--chalk); background: rgba(0,0,0,.25); color: var(--chalk); cursor: pointer; }
+.music-btn small { display: block; font-size: 13px; color: var(--chalk-dim); }
+.music-btn.wait { border-style: dashed; border-color: var(--chalk-dim); color: var(--chalk-dim); cursor: default; }
+@media (min-width: 640px) { .music-list { grid-template-columns: repeat(6, minmax(0, 1fr)); } }
+/* 壁の写真（名手） */
+.music-wall h2 { font-size: 20px; font-weight: normal; margin: 20px 0 4px; }
+.music-wall .music-wall-note { margin: 0 0 8px; font-size: 14px; color: var(--chalk-dim); }
+.music-wall h3 { font-size: 17px; font-weight: normal; margin: 12px 0 6px; }
+.music-row { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px; scrollbar-width: thin; }
+.music-person { flex: none; width: 74px; font: inherit; font-size: 12px; line-height: 1.25; background: rgba(0,0,0,.2); color: var(--chalk); border: 2px solid var(--wood);
+  border-radius: 8px; padding: 6px 4px; cursor: pointer; text-align: center; }
+.music-person .mini-face { display: block; margin: 0 auto 4px; border-radius: 4px; border: 3px solid #c99a4a; box-sizing: border-box; }
+.music-person span { display: block; overflow: hidden; text-overflow: ellipsis; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
