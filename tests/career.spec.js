@@ -27,7 +27,7 @@ async function shot(page, testInfo, name) {
   }
 }
 const scene = (page) => page.evaluate(() => window.School && window.School._debug && window.School._debug().scene);
-const graph = JSON.parse(fs.readFileSync(path.join(__dirname, "..", "docs", "data", "graph.json"), "utf8"));
+const graph = require("./graph-data").loadGraph(); // 形 2 でも元の形でも読める（指示書 004）
 const QUEEN = "0383dadf-2a4e-4d10-a46a-e9e041da8eb3";
 const BEATLES = "b10bbbfc-cf9e-42e0-be17-e2c3e1d2600d";
 

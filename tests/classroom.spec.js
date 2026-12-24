@@ -48,7 +48,8 @@ for (const [label, hash, n] of [["ロック", "#/", 0], ["ジャズ", "#/", 2], 
     expect(ok.length, "読める名前（10px 以上、書き終わり、画面の中）").toBeGreaterThanOrEqual(5);
     expect(ok.some((m) => m.id === r.teacherId), "先生の名前がある").toBe(true);
     // 線は graph.json のつながりと一致する（左: 影響を受けた人、右: 影響を与えた人。点線はメンバーと似ている人）
-    const g = await page.evaluate(async () => (await (await fetch("data/graph.json")).json()).edges);
+    // graph.json は形 2 のこともあるので、黒板が読み込んで元の形に戻したものを使う（指示書 004）
+    const g = await page.evaluate(() => window.__board.graph().edges);
     const has = (type, s, t) => g.some((e) => e.type === type && e.s === s && e.t === t);
     for (const it of r.tree.items) {
       const c = r.tree.center;

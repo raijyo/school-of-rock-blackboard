@@ -66,7 +66,7 @@ test("職員室（014）: 日本の学校は、開いている教室の先生だ
   const s = await staff(page);
   expect(s.edition).toBe("jp");
   const open = await page.evaluate(async () => {
-    const g = await (await fetch("data/graph.json")).json();
+    const g = window.__board.graph(); // graph.json は形 2 のこともあるので、黒板が元の形に戻したもの（指示書 004）
     const jp = new Set(g.nodes.filter((n) => n.jp).map((n) => n.id));
     const edges = g.edges.filter((e) => jp.has(e.s) && jp.has(e.t));
     const deg = new Map();

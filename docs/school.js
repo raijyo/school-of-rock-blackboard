@@ -148,15 +148,15 @@
 
   // 写真のシートのアドレス。app.js が faces.json から作った版番号を付ける（古いシートを使わないように）
   const sheetUrl = (i) => `img/faces-${i}.jpg${faces && faces.v ? `?v=${faces.v}` : ""}`;
+  // シートは、そのシートの顔を描くときに初めて読み込む（10枚とも最初に読むと重いため。指示書 004）
   function loadFaces(f) {
     faces = f;
-    if (!f) return;
     faceImgs = [];
-    for (let i = 0; i < f.sheets; i++) {
-      const img = new Image();
-      img.src = sheetUrl(i);
-      faceImgs.push(img);
-    }
+  }
+  function sheetImg(i) {
+    if (!faces) return null;
+    if (!faceImgs[i]) { const img = new Image(); img.src = sheetUrl(i); faceImgs[i] = img; }
+    return faceImgs[i];
   }
 
   // 画面のドット座標 → 仮想ドット座標
@@ -3590,10 +3590,10 @@
       if (!q.look) q.look = { ...lookOf(q.n.id), outfit: "teacher", coat: COATS[q.room.id] || C.coat, hair: "#3a3a3a" };
       const bob = q.wave ? Math.round(Math.sin(q.wave * 20)) : 0;
       drawKid(ctx, sp.x * 2, sp.y * 2 + bob, { pose: "seat", dir: "down", look: q.look, arm: q.wave > 0 ? "up" : null });
-      if (q.face && faceImgs[q.face.sheet] && faceImgs[q.face.sheet].complete) {
+      if (q.face && sheetImg(q.face.sheet) && sheetImg(q.face.sheet).complete) {
         const { tile, cols } = faces, hs = 24, hx = sp.x * 2 - 12, hy = sp.y * 2 - 38 + bob;
         R(ctx, hx - 2, hy - 2, hs + 4, hs + 4, OUT);
-        ctx.drawImage(faceImgs[q.face.sheet], (q.face.i % cols) * tile, Math.floor(q.face.i / cols) * tile, tile, tile, hx, hy, hs, hs);
+        ctx.drawImage(sheetImg(q.face.sheet), (q.face.i % cols) * tile, Math.floor(q.face.i / cols) * tile, tile, tile, hx, hy, hs, hs);
       }
     });
     toPx(); ctx.drawImage(Ls.desks, 0, 0); toHalf();
