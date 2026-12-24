@@ -641,3 +641,22 @@ button.door:disabled { cursor: default; filter: grayscale(.7) brightness(.7); }
   max-width: calc(100vw - 24px); box-sizing: border-box; }
 .request-notice .sheet-close { top: 2px; }
 .requests .hearts-head b { color: #f3d86b; }
+
+/* 017 選んだ人の顔を隠さない */
+/* 縦長の画面: 左右の列は画面の下側に、左「影響を受けた」・右「影響を与えた」の2列で（高さは画面の45%まで、中はスクロール） */
+@media (orientation: portrait) {
+  .side { top: auto; bottom: 48px; transform: none; max-height: 45%; width: auto; }
+  .side.in { left: 62px; right: calc(50% - 27px); }
+  .side.out { left: calc(50% + 35px); right: 6px; }
+  .side-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(62px, 1fr)); align-content: start; }
+  .side-chip { flex-direction: column; gap: 2px; font-size: 11px; padding: 2px; text-align: center; }
+  .side-chip .sn { white-space: normal; line-height: 1.15; max-height: 2.3em; width: 100%; }
+}
+@media (orientation: portrait) and (min-width: 641px) {
+  .side.in { left: 88px; }
+  .side-chip { font-size: 13px; }
+}
+/* 解説の小さい表示: 名前を1段目に、ボタンを2段目に（名前が1文字で切れていたため） */
+.peek-head { flex-wrap: wrap; row-gap: 4px; }
+.peek-head .pk-name { flex: 1 1 0; }
+.peek-head .pk-btns { display: flex; gap: 8px; align-items: center; flex: 1 0 100%; padding-left: 62px; }

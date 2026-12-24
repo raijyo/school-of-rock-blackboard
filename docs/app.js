@@ -670,7 +670,7 @@
     $("#panel").hidden = true;
     const sel = state.pendingSelect;
     state.pendingSelect = false;
-    if (sel) { markSelected(center); showSides(center); } else { markSelected(null); hideSides(); }
+    if (sel) { markSelected(center); showSides(center); glideTo(center); } else { markSelected(null); hideSides(); }
     trailPush(center);
   }
 
@@ -1537,16 +1537,62 @@
 
   // ---------------------------------------------------------------- 渡り歩く
   // 人や線をタップすると、その人へカメラがすっと動き、その人のつながりが黒板に描き足される
+  // ---- 選んだ人の顔と名前を、出ているパネル・メニュー・ボタンで隠さない（指示書 017）
+  // 黒板の上に重なって出る部品。選んだ人の顔と名前は、このどれにも重ならない所へ運ぶ
+  const COVERS = ["#legend", ".zoom", "#trail", ".scale", "#sides .side", "#panel", "#node-menu", "#search-sheet", ".request-notice"];
+  function coverRects(except = []) {
+    const out = [];
+    for (const sel of COVERS) for (const e of document.querySelectorAll(sel)) {
+      if (except.includes(e) || e.hidden || e.closest("[hidden]")) continue;
+      if (e.id === "panel" && e.classList.contains("full") && isMobile()) continue; // 「詳しく」で広げたときは隠れてよい
+      const r = e.getBoundingClientRect();
+      if (r.width >= 1 && r.height >= 1) out.push(r);
+    }
+    return out;
+  }
+  // 今出ているものを除いた、黒板の空き（画面の座標の四角）。
+  // 部品ごとに上・下・左・右のどこで切るかを全部試し、いちばん広く残る切り方を選ぶ
+  function freeRect(except = []) {
+    const B = svg().getBoundingClientRect();
+    const hit = (o, F) => o.right > F.left && o.left < F.right && o.bottom > F.top && o.top < F.bottom;
+    const obs = coverRects(except).filter((o) => hit(o, B)).slice(0, 9);
+    const gap = 6;
+    let best = null;
+    const rec = (F, i) => {
+      if (F.right - F.left < 60 || F.bottom - F.top < 60) return;
+      if (i === obs.length) {
+        const a = (F.right - F.left) * (F.bottom - F.top);
+        if (!best || a > best.a) best = { ...F, a };
+        return;
+      }
+      const o = obs[i];
+      if (!hit(o, F)) return rec(F, i + 1);
+      rec({ ...F, top: o.bottom + gap }, i + 1);
+      rec({ ...F, bottom: o.top - gap }, i + 1);
+      rec({ ...F, left: o.right + gap }, i + 1);
+      rec({ ...F, right: o.left - gap }, i + 1);
+    };
+    rec({ left: B.left, top: B.top, right: B.right, bottom: B.bottom }, 0);
+    return best;
+  }
+  // その人の顔（写真の丸）と名前の四角（画面の座標）。final なら、並べ直しの動きが終わった位置で
+  function nodeBox(id, final = false) {
+    const g = [...$("#nodes").children].find((x) => x.dataset.id === id);
+    if (!g) return null;
+    const parts = [g.querySelector("circle.ring"), g.querySelector("text.name")].filter(Boolean).map((e) => e.getBoundingClientRect());
+    if (!parts.length) return null;
+    const box = { left: Math.min(...parts.map((r) => r.left)), right: Math.max(...parts.map((r) => r.right)),
+      top: Math.min(...parts.map((r) => r.top)), bottom: Math.max(...parts.map((r) => r.bottom)) };
+    const p = state.pos.get(id), t = currentTree && currentTree.get(id);
+    if (final && p && t) {
+      const k = state.view.k, dx = (t.x - p.x) * k, dy = (t.y - p.y) * k;
+      box.left += dx; box.right += dx; box.top += dy; box.bottom += dy;
+    }
+    return box;
+  }
   let glideAnim = null;
-  function glideTo(id, dur = 420) {
-    const t = currentTree && currentTree.get(id);
-    if (!t) return;
-    const r = svg().getBoundingClientRect();
+  function glideView(tx, ty, dur = 420) {
     const { k } = state.view;
-    const width = r.width - panelWidth();
-    const peek = isMobile() && !$("#panel").hidden ? Math.min(230, r.height * 0.35) : 0;
-    const tx = state.vertical ? width / 2 - t.x * k : width * 0.42 - t.x * k;
-    const ty = state.vertical ? (r.height - peek) * 0.42 - t.y * k : r.height / 2 - t.y * k;
     const from = { ...state.view };
     const t0 = performance.now();
     cancelAnimationFrame(glideAnim);
@@ -1558,6 +1604,24 @@
       if (p < 1) glideAnim = requestAnimationFrame(step);
     };
     glideAnim = requestAnimationFrame(step);
+  }
+  // その人を、出ているもの（左右の列・解説・メニューなど）を除いた空きの真ん中へ運ぶ
+  function glideTo(id, dur = 420) {
+    const t = currentTree && currentTree.get(id);
+    if (!t) return;
+    const r = svg().getBoundingClientRect();
+    const { k } = state.view;
+    const box = nodeBox(id, true);
+    const F = box && freeRect();
+    if (F) {
+      const dx = (F.left + F.right) / 2 - (box.left + box.right) / 2;
+      const dy = (F.top + F.bottom) / 2 - (box.top + box.bottom) / 2;
+      return glideView(state.view.x + dx, state.view.y + dy, dur);
+    }
+    const width = r.width - panelWidth();
+    const tx = state.vertical ? width / 2 - t.x * k : width * 0.42 - t.x * k;
+    const ty = state.vertical ? r.height * 0.42 - t.y * k : r.height / 2 - t.y * k;
+    glideView(tx, ty, dur);
   }
 
   // 人をタップ: その人を黒板の真ん中にする（よその教室の人は、その教室へ）
@@ -1622,7 +1686,7 @@
     if (!inRoom(n)) items.push(h("button", { class: "nm-btn door", onclick: () => go(n.rooms[0], id) }, `🚪 ${roomName(n.rooms[0])}へ`));
     box.replaceChildren(h("div", { class: "nm-name" }, dispName(n)), h("div", { class: "nm-row" }, items));
     box.hidden = false;
-    placeOverlays();
+    fitMenu(box);
   }
   function hideMenu() { const b = $("#node-menu"); if (b) b.hidden = true; }
 
@@ -1692,15 +1756,7 @@
   // メニューと矢印を、その人の画面上の位置に合わせる（動かしている間も）
   function placeOverlays() {
     const menu = $("#node-menu");
-    if (menu && !menu.hidden) {
-      const c = nodeScreen(menu.dataset.id);
-      if (c) {
-        const r = svg().getBoundingClientRect();
-        const w = menu.offsetWidth || 260;
-        menu.style.left = `${Math.max(6, Math.min(r.width - w - 6, c.x - w / 2))}px`;
-        menu.style.top = `${Math.min(r.height - 90, c.y + 58)}px`;
-      }
-    }
+    if (menu && !menu.hidden) placeMenu(menu);
     const ar = $("#arrows");
     if (ar && !ar.hidden) {
       const c = nodeScreen(ar.dataset.id);
@@ -1710,6 +1766,41 @@
         b.style.top = `${c.y + Math.sin(b._a) * R}px`;
       }
     }
+  }
+
+  // メニューはその人の下に。下に入らなければ顔の上に。どちらにも入らなければ false（呼んだ側が黒板を動かす）
+  function placeMenu(menu) {
+    const box = nodeBox(menu.dataset.id);
+    if (!box) return true;
+    const B = svg().getBoundingClientRect();
+    const A = state.menuArea || B;
+    const w = menu.offsetWidth || 260, hgt = menu.offsetHeight || 70, gap = 6;
+    menu.style.left = `${Math.max(6, Math.min(B.width - w - 6, (box.left + box.right) / 2 - B.left - w / 2))}px`;
+    const below = box.bottom + gap, above = box.top - gap - hgt;
+    let top, fits = true;
+    if (below + hgt <= A.bottom) top = below;
+    else if (above >= A.top) top = above;
+    else { top = Math.min(below, B.bottom - hgt - 4); fits = false; }
+    menu.style.top = `${top - B.top}px`;
+    menu.dataset.place = top === above ? "above" : "below";
+    return fits;
+  }
+  // メニューを出したとき、メニューかその人が何かに隠れるなら、入るところまで黒板を動かす（出したときの1回だけ）
+  function fitMenu(menu) {
+    state.menuArea = freeRect([menu]);
+    const fits = placeMenu(menu);
+    const box = nodeBox(menu.dataset.id);
+    const A = state.menuArea;
+    if (!box || !A) return;
+    const covered = coverRects([menu]).some((o) => o.right > box.left && o.left < box.right && o.bottom > box.top && o.top < box.bottom);
+    if (fits && !covered && box.left >= A.left && box.right <= A.right) return;
+    const hgt = (menu.offsetHeight || 70) + 6;
+    // その人とメニューをひとまとめにして、空きの中に入れる
+    const want = { left: box.left, right: box.right, top: box.top, bottom: box.bottom + hgt };
+    const shift = (lo, hi, a, b) => (b - a > hi - lo ? (lo + hi) / 2 - (a + b) / 2 : a < lo ? lo - a : b > hi ? hi - b : 0);
+    const dx = shift(A.left, A.right, want.left, want.right);
+    const dy = covered || !fits ? (A.top + A.bottom) / 2 - (want.top + want.bottom) / 2 : shift(A.top, A.bottom, want.top, want.bottom);
+    if (Math.abs(dx) > 0.5 || Math.abs(dy) > 0.5) glideView(state.view.x + dx, state.view.y + dy, 300);
   }
 
   // 線のタップ: 指の近くの線を探し、選んでいる人の反対側（なければ近い方の端）の人へ
@@ -1860,8 +1951,10 @@
     // スマホの小さい表示用: 写真・名前・聴くボタンを1行に
     const peekHead = h("div", { class: "peek-head" }, miniFace(n, 52),
       h("div", { class: "pk-name" }, dispName(n), h("small", {}, year)),
-      heartButton(id, "btn heart pk-heart compact"),
-      h("a", { class: "btn primary pk-play", href: ytMusic(n), target: "_blank", rel: "noopener" }, "▶ 聴く"));
+      // ボタンは2段目に（1段目に並べると、名前が「T」のように1文字で切れていたため）
+      h("div", { class: "pk-btns" },
+        heartButton(id, "btn heart pk-heart compact"),
+        h("a", { class: "btn primary pk-play", href: ytMusic(n), target: "_blank", rel: "noopener" }, "▶ 聴く")));
     body.replaceChildren(...[
       peekHead,
       panelFace(n),
@@ -1890,6 +1983,7 @@
     if (panel.hidden || !panel.classList.contains("full")) panel.classList.add("peek");
     panel.hidden = false;
     panel.scrollTop = 0;
+    glideTo(id); // 開いたら、選んだ人をパネルの上の空きの真ん中へ
   }
 
   function panelFace(n) {
