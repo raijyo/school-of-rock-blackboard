@@ -879,3 +879,5 @@ body.hall-searching .search-sheet { top: calc(max(6px, env(safe-area-inset-top))
   .news-mast { order: 3; flex-basis: 100%; margin-top: 4px; }
   .news-back { margin-top: 0; }
 }
+/* 年表の年が何の年か（指示書 012） */
+.panel .since-note { font-size: 15px; color: var(--chalk-dim); margin: -6px 0 12px; line-height: 1.6; }
