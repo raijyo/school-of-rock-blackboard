@@ -9,11 +9,11 @@
 
 | 年の種類 | 人数 |
 |---|---:|
-| 最初のリリース（`release`） | 2321 |
+| 最初のリリース（`release`） | 2322 |
 | 活動開始（`active`） | 384 |
 | 結成（`formed`） | 26 |
-| 生年+20 の目安（`guess`） | 100 |
-| 年なし | 1369 |
+| 生年+20 の目安（`guess`） | 99 |
+| 年なし | 1374 |
 
 ## 正解データと違う人（29 組）
 
@@ -53,68 +53,6 @@
 
 The Fall、The B-52's
 
-## 前回から年が変わった人（61 組）
+## 前回から年が変わった人（0 組）
 
-| 名前 | 前 | 後 | 年の種類 |
-|---|---:|---:|---|
-| Judy Garland | 1924 | 1939 | release |
-| Adele | 2006 | 2007 | release |
-| Jimi Hendrix | 1965 | 1966 | release |
-| Christina Aguilera | 1990 | 1997 | release |
-| Valery Leontiev | 1972 | 1980 | release |
-| Nicki Minaj | 2007 | 2009 | release |
-| Enya | 1985 | 1984 | release |
-| Alla Pugacheva | 1975 | 1968 | release |
-| Ichirō Mizuki | 1971 | 1975 | release |
-| R. Kelly | 1992 | 1991 | release |
-| Akon | 2004 | 2003 | release |
-| Jessica Simpson | 1999 | 1997 | release |
-| Jacques Brel | 1954 | 1953 | release |
-| Judas Priest | 1974 | 1971 | release |
-| Eagles | 1969 | 1972 | release |
-| Eartha Kitt | 1943 | 1953 | release |
-| Donna Summer | 1974 | 1969 | release |
-| Pussy Riot | 2011 | 2012 | release |
-| David Duchovny | 1988 | 2015 | release |
-| John Williams | 1952 | 1955 | release |
-| Loreen | 2011 | 2005 | release |
-| Ramones | 1974 | 1976 | release |
-| Robert Plant | 1969 | 1967 | release |
-| Sean Combs | 1997 | 1996 | release |
-| Jennifer Love Hewitt | 1992 | 1990 | release |
-| Paul Simon | 1963 | 1964 | release |
-| Calvin Harris | 2006 | 2002 | release |
-| Charli XCX | 2012 | 2008 | release |
-| Little Richard | 1955 | 1951 | release |
-| José Carreras | 1977 | 1975 | release |
-| Stromae | 2009 | 2007 | release |
-| Tony Bennett | 1945 | 1950 | release |
-| Alice in Chains | 1988 | 1990 | release |
-| Dream Theater | 1986 | 1989 | release |
-| Willie Nelson | 1957 | 1962 | release |
-| Kris Kristofferson | 1959 | 1970 | release |
-| Woody Guthrie | 1930 | 1940 | release |
-| Chris Rea | 1978 | 1974 | release |
-| Post Malone | 2012 | 2014 | release |
-| Charlie Puth | 2015 | 2009 | release |
-| Mark Knopfler | 1965 | 1978 | release |
-| Def Leppard | 1979 | 1978 | release |
-| Meghan Trainor | 2011 | 2009 | release |
-| CeeLo Green | 2002 | 1997 | release |
-| HIM | 1995 | 1996 | release |
-| Henry Mancini | 1946 | 1958 | release |
-| Jaden Smith | 2012 | 2010 | release |
-| Patty Duke | 1950 | 1965 | release |
-| Robert Johnson | 1929 | 1936 | release |
-| Mary J. Blige | 1990 | 1992 | release |
-| Israel Kamakawiwoʻole | 1976 | 1990 | release |
-| Within Temptation | 1997 | 1996 | release |
-| Zoë Kravitz | 2007 | 2016 | release |
-| Joe Hisaishi | 1974 | 1983 | release |
-| John Paul Jones | 1969 | 1964 | release |
-| Anthrax | 1980 | 1983 | release |
-| Bullet for My Valentine | 2002 | 2004 | release |
-| Giorgio Moroder | 1966 | 1965 | release |
-| Bridgit Mendler | 2004 | 2011 | release |
-| Tom Morello | 1979 | 1992 | release |
-| Mike Inez | 1988 | 1990 | release |
+なし
