@@ -356,6 +356,31 @@ def select_artists(cands: dict, profiles: dict, limit: int, japan_quota: int, re
     return {q: cands[q] for q in chosen}
 
 
+def player_names() -> list[str]:
+    """音楽室の名手（data/canon_players.csv の artist 欄。指示書 010）"""
+    p = ROOT / "data" / "canon_players.csv"
+    if not p.exists():
+        return []
+    import csv
+    with p.open(encoding="utf-8") as f:
+        return sorted({r["artist"].strip() for r in csv.DictReader(f) if (r.get("artist") or "").strip()})
+
+
+def wikidata_instruments(qids: list[str]) -> dict:
+    """QID → 演奏する楽器（P1303）の英語名。音楽室の名手の楽器を確かめるのに使う（指示書 010）"""
+    out = {}
+    for part in chunks(qids, 150):
+        values = " ".join(f"wd:{q}" for q in part)
+        try:
+            for r in sparql(f"""SELECT ?a ?iLabel WHERE {{ VALUES ?a {{ {values} }} ?a wdt:P1303 ?i .
+  ?i rdfs:label ?iLabel FILTER(LANG(?iLabel) = "en") }}"""):
+                out.setdefault(qid(r["a"]["value"]), []).append(r["iLabel"]["value"])
+        except Exception as e:  # noqa: BLE001
+            log(f"  instruments skip: {e}")
+        time.sleep(1)
+    return {q: sorted(set(v)) for q, v in out.items()}
+
+
 def wikidata_artists(limit: int, min_sitelinks: int):
     def names_in(fname):
         p = ROOT / "data" / fname
@@ -447,6 +472,21 @@ def wikidata_artists(limit: int, min_sitelinks: int):
         log(f"  external csv: found {len(found)} / {len(ext)} names, +{added}")
     except Exception as e:  # noqa: BLE001
         log(f"  external csv skip: {e}")
+    # 音楽室の名手（data/canon_players.csv、指示書 010）は必ず集める。ほかの理由で選ばれていない人には（ほかのどの選び方よりあとに見る）
+    # player_only の印を付け、build.py が世界と日本の学校には出さないようにする
+    try:
+        names = player_names()
+        found = wikidata_canon(names, rock_only=False, canon=False)
+        added = 0
+        for q, c in found.items():
+            if q not in chosen:
+                chosen[q] = c
+                c["player_only"] = True
+                added += 1
+            chosen[q]["player"] = True
+        log(f"  music room players: found {len(found)} / {len(names)} names, +{added}")
+    except Exception as e:  # noqa: BLE001
+        log(f"  music room players skip: {e}")
     return chosen
 
 
@@ -554,7 +594,9 @@ GROUP BY ?a
 def collect_requested(details: dict, per_artist: int = 12) -> dict:
     """毎日の更新: 新しくリクエストされた人の分だけ、プロフィール・アルバム・影響・似ている人を取って wikidata.json に足す。
     （最初のリリース年は、このあとの MusicBrainz の毎日の分で取る）"""
-    new = [q for q in requested_qids() if not (details.get(q) or {}).get("core")]
+    # 音楽室のためだけに集めた名手がリクエストされたら、学校の人として集め直す（指示書 010）
+    new = [q for q in requested_qids() if not (details.get(q) or {}).get("core")
+           or (details.get(q) or {}).get("player_only") or (details.get(q) or {}).get("music_only")]
     if not new:
         log("リクエスト: 新しく集める人はいない")
         return details
@@ -711,7 +753,18 @@ def collect_wikidata(limit: int, min_sitelinks: int):
     core = wikidata_artists(limit, min_sitelinks)
     log(f"  {len(core)} artists")
     log("Wikidata: 影響関係")
-    infl = wikidata_influences(list(core))
+    # 学校（世界・日本）の人の影響関係と、音楽室のためだけに集めた名手の影響関係を分けて取る。
+    # 名手のためだけに増えた人と線には music_only の印を付け、build.py が学校には出さない（指示書 010）
+    school_core = [q for q in core if not core[q].get("player_only")]
+    infl = wikidata_influences(school_core)
+    school_q = set(school_core) | {e["from"] for e in infl} | {e["to"] for e in infl}
+    known = {(e["from"], e["to"]) for e in infl}
+    player_q = [q for q in core if core[q].get("player_only")]
+    if player_q:
+        more = [e for e in wikidata_influences(player_q) if (e["from"], e["to"]) not in known]
+        for e in more:
+            e["music_only"] = True
+        infl += more
     log(f"  {len(infl)} edges")
     all_q = sorted(set(core) | {e["from"] for e in infl} | {e["to"] for e in infl})
     log(f"Wikidata: 詳細 {len(all_q)} 件")
@@ -728,14 +781,26 @@ def collect_wikidata(limit: int, min_sitelinks: int):
         if q in japanese:
             d["japan"] = True
         d["core"] = q in core
+        if q not in school_q:
+            d["music_only"] = True
         if q in core:
             d["sitelinks"] = core[q]["sitelinks"]
             if core[q].get("japan"):
                 d["japan"] = True
+            if core[q].get("player"):
+                d["player"] = True
+            if core[q].get("player_only"):
+                d["player_only"] = True
+    # 音楽室の名手が演奏する楽器（P1303）。build.py が data/canon_players.csv と食い違う人を一覧にする
+    players = [q for q in core if core[q].get("player")]
+    if players:
+        log(f"Wikidata: 名手の楽器 {len(players)} 人")
+        save("instruments.json", {"fetched": time.strftime("%Y-%m-%d"), "instruments": wikidata_instruments(players)})
     save("wikidata.json", {
         "fetched": time.strftime("%Y-%m-%d"),
         "artists": details,
-        "influences": [{"from": e["from"], "to": e["to"]} for e in infl],
+        "influences": [{"from": e["from"], "to": e["to"], **({"music_only": True} if e.get("music_only") else {})}
+                       for e in infl],
     })
     return details
 

@@ -358,11 +358,18 @@ def decide_since(q, d, albums, first_release, wd_first, bands_of_person, wd_grou
     return since, since_by
 
 
-def add_wikidata(g: Graph):
+def add_wikidata(g: Graph, school: bool = True):
+    """school=True のときは、音楽室のためだけに集めた名手（player_only）を、集める前と同じ扱いにする
+    （ほかの人とのつながりで出てくる分だけ残し、名手のために増えた線は入れない。指示書 010）"""
     wd = load("wikidata.json", {})
     exclude = load_exclude()
-    arts = {q: d for q, d in wd.get("artists", {}).items()
+    arts = {q: dict(d) for q, d in wd.get("artists", {}).items()
             if norm(d.get("en") or "") not in exclude and norm(d.get("ja") or "") not in exclude}
+    if school:
+        for d in arts.values():
+            if d.get("player_only"):
+                d["core"] = False
+                d.pop("sitelinks", None)
     countries = load("countries.json", {})
     first_release = load("mb_releases.json", {}).get("first", {})  # MBID → 最初のリリース年（collect.py が取る）
     wdr = load("wd_releases.json", {})
@@ -404,17 +411,20 @@ def add_wikidata(g: Graph):
         a, b = arts.get(e["from"]), arts.get(e["to"])
         if not a or not b or (a.get("mb") or e["from"]) not in g.nodes or (b.get("mb") or e["to"]) not in g.nodes:
             continue
+        # 名手を集める前にはなかった線（どちらの端も、学校の選んだ人ではない）は入れない
+        if school and (a.get("player_only") or b.get("player_only")) and not (a.get("core") or b.get("core")):
+            continue
         g.add_edge("influence", a.get("mb") or e["from"], b.get("mb") or e["to"], 0.8,
                    {"label": "Wikidata", "url": f"https://www.wikidata.org/wiki/{e['to']}#P737"}, directed=True)
         n += 1
     log(f"Wikidata: {len(arts) - skipped} artists ({skipped} obscure without year skipped), {n} influence edges")
 
 
-def add_listenbrainz(g: Graph):
+def add_listenbrainz(g: Graph, skip: set | None = None):
     lb = load("listenbrainz.json", {})
     n = 0
     for mbid, sims in lb.get("similar", {}).items():
-        if mbid not in g.nodes or not sims:
+        if mbid not in g.nodes or not sims or (skip and mbid in skip):
             continue
         top = max(float(s["score"]) for s in sims) or 1
         for s in sims:
@@ -428,12 +438,12 @@ def add_listenbrainz(g: Graph):
     log(f"ListenBrainz: {n} similar edges")
 
 
-def add_musicbrainz(g: Graph):
+def add_musicbrainz(g: Graph, skip: set | None = None):
     mb = load("musicbrainz.json", {})
     bands_of: dict[str, list] = {}
     names = {}
     for band, members in mb.get("members", {}).items():
-        if band not in g.nodes:
+        if band not in g.nodes or (skip and band in skip):
             continue
         for m in members:
             if m.get("mbid"):
@@ -656,6 +666,77 @@ def finish(g: Graph):
     return nodes, edges, rooms
 
 
+# ---------------------------------------------------------------- 音楽室の名手（指示書 010）
+INSTRUMENTS = ["guitar", "bass", "drums", "keys", "vocal", "wind"]
+# Wikidata の楽器（P1303）の英語名に、この言葉が入っていれば、その楽器とみなす（食い違いの一覧に使う）
+INST_WORDS = {
+    "guitar": ["guitar"],
+    "bass": ["bass guitar", "double bass", "electric bass", "bass"],
+    "drums": ["drum", "percussion", "timbales", "conga"],
+    "keys": ["piano", "keyboard", "organ", "synthesizer", "harpsichord", "clavinet"],
+    "vocal": ["voice", "vocals", "singing"],
+    "wind": ["saxophone", "trumpet", "trombone", "clarinet", "flute", "harmonica", "cornet", "horn", "flugelhorn", "oboe", "bassoon"],
+}
+
+
+def load_players():
+    """data/canon_players.csv → {正規化した名前: [楽器]}"""
+    p = ROOT / "data" / "canon_players.csv"
+    out = {}
+    if not p.exists():
+        return out
+    with p.open(encoding="utf-8") as f:
+        for r in csv.DictReader(f):
+            name, inst = (r.get("artist") or "").strip(), (r.get("instrument") or "").strip()
+            if name and inst in INSTRUMENTS:
+                out.setdefault(norm(name), set()).add(inst)
+    return {k: sorted(v, key=INSTRUMENTS.index) for k, v in out.items()}
+
+
+def player_only_ids() -> set:
+    """音楽室のためだけに集めた名手の node id（collect.py が player_only の印を付ける）"""
+    arts = load("wikidata.json", {}).get("artists", {})
+    return {d.get("mb") or q for q, d in arts.items() if d.get("player_only")}
+
+
+def mark_players(nodes):
+    """名手に inst（楽器）を付け、見つからない人と、Wikidata の楽器と食い違う人を data/players_check.md に書く"""
+    players = load_players()
+    if not players:
+        return
+    found = set()
+    for n in nodes:
+        for key in (norm(n.get("name") or ""), norm(n.get("ja") or "")):
+            if key and key in players:
+                n["inst"] = players[key]
+                found.add(key)
+                break
+    inst = load("instruments.json", {}).get("instruments", {})
+    lines = ["# 音楽室の名手の点検（scripts/build.py が作る）", "",
+             "data/canon_players.csv の名手のうち、黒板のデータにいない人と、Wikidata の楽器（P1303）と食い違う人。", ""]
+    counts = {i: sum(1 for n in nodes if i in (n.get("inst") or [])) for i in INSTRUMENTS}
+    lines.append("- 楽器ごとの人数: " + "、".join(f"{i} {c}" for i, c in counts.items()))
+    names = {}
+    p = ROOT / "data" / "canon_players.csv"
+    with p.open(encoding="utf-8") as f:
+        for r in csv.DictReader(f):
+            names.setdefault(norm(r["artist"]), r["artist"])
+    missing = sorted(names[k] for k in players if k not in found)
+    lines += ["", f"## 黒板のデータにいない人（{len(missing)}人）", "", *(f"- {x}" for x in missing)]
+    diff = []
+    for n in nodes:
+        got = inst.get(n.get("qid") or "")
+        if not n.get("inst") or not got:
+            continue
+        for i in n["inst"]:
+            if not any(w in g.lower() for g in got for w in INST_WORDS[i]):
+                diff.append(f"- {n['name']}: 名手の一覧では {i}、Wikidata の楽器は {'、'.join(got)}")
+    lines += ["", f"## Wikidata の楽器と食い違う人（{len(diff)}人）", "",
+              *(diff or ["- （Wikidata の楽器がまだ集まっていないか、食い違いはない）"])]
+    (ROOT / "data" / "players_check.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
+    log(f"音楽室の名手: " + "、".join(f"{i} {c}" for i, c in counts.items()) + f"（いない人 {len(missing)}）")
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--check", action="store_true", help="CSV の確認だけする")
@@ -668,12 +749,33 @@ def main():
         print(f"{len(rows)} 行 OK, {len(errors)} 件のエラー")
         sys.exit(1 if errors else 0)
 
+    # 世界と日本の学校（音楽室のためだけに集めた名手は、集める前と同じ扱い）
+    only = player_only_ids()
     g = Graph()
-    add_wikidata(g)
-    add_listenbrainz(g)
-    add_musicbrainz(g)
+    add_wikidata(g, school=True)
+    add_listenbrainz(g, skip=only)
+    add_musicbrainz(g, skip=only)
     add_external(g, rows)
     nodes, edges, rooms = finish(g)
+    # 音楽室（指示書 010）: 名手も入れて作り直し、増えた人と線にだけ music_only の印を付けて足す。
+    # 学校の人と線は、上で作ったものをそのまま使う（人数・つながり・並びを変えない）
+    if only:
+        g2 = Graph()
+        add_wikidata(g2, school=False)
+        add_listenbrainz(g2)
+        add_musicbrainz(g2)
+        add_external(g2, rows)
+        nodes2, edges2, _ = finish(g2)
+        have = {n["id"] for n in nodes}
+        extra = [dict(n, music_only=1) for n in nodes2 if n["id"] not in have]
+        ids = have | {n["id"] for n in extra}
+        known = {(e["s"], e["t"], e["type"]) for e in edges}
+        more = [dict(e, music_only=1) for e in edges2
+                if (e["s"], e["t"], e["type"]) not in known and e["s"] in ids and e["t"] in ids]
+        log(f"音楽室だけの人: {len(extra)}、線: {len(more)}")
+        nodes += extra
+        edges += more
+    mark_players(nodes)
     nodes.sort(key=lambda n: (-(n.get("pop") or 0), -n["deg"], n["name"]))
     raw_dates = {k: load(f"{k}.json", {}).get("fetched") for k in ("wikidata", "listenbrainz", "musicbrainz")}
     out = {
