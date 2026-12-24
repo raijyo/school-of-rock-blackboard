@@ -599,7 +599,8 @@
   // 特別教室（職員室・音楽室など）のドアは、ここに { id, at: "start" | "middle" | "end" } を足すと、
   // 教室のドアと同じ間隔で廊下に並ぶ。職員室は廊下のいちばん奥（指示書 014）
   // 進路相談室（指示書 024）は職員室のとなり
-  const SPECIAL_DOORS = [{ id: "career", at: "end", name: "進路相談室", sub: "次の1枚" }, { id: "staff", at: "end", name: "職員室", sub: "先生たち" }];
+  // 音楽室（指示書 010）は、教室のドアのすぐあと
+  const SPECIAL_DOORS = [{ id: "music", at: "end", name: "音楽室", sub: "楽器の名手" }, { id: "career", at: "end", name: "進路相談室", sub: "次の1枚" }, { id: "staff", at: "end", name: "職員室", sub: "先生たち" }];
   function slotOfSpecial(sp) {
     const st = SPECIAL_DOORS.filter((q) => q.at === "start"), mid = SPECIAL_DOORS.filter((q) => q.at === "middle"), end = SPECIAL_DOORS.filter((q) => q.at === "end");
     if (sp.at === "start") return st.indexOf(sp);
@@ -1132,6 +1133,24 @@
     // 特別教室のドア（職員室: 灰緑色の引き戸に、すりガラスの窓。横に先生の「在室」の札）
     for (const sp of SPECIAL_DOORS) {
       const dx = specialX(sp) * U, x0 = dx - DW / 2, y0 = WB - DH;
+      if (sp.id === "music") {
+        // 音楽室: 防音の厚い両開きの戸に、丸い窓と音符。横に、譜面台と小さなドラム
+        R(g, x0 - 6, y0 - 6, DW + 12, DH + 6, "#2a2a30"); R(g, x0 - 4, y0 - 4, DW + 8, 1, "#4a4a55");
+        R(g, x0, y0, DW, DH, "#5a4a7a"); R(g, x0 + DW / 2 - 1, y0, 2, DH, "#3a2e52");
+        R(g, x0 + 2, y0 + 2, DW - 4, 2, "#7a6aa0");
+        for (const cx of [x0 + DW / 4, x0 + (DW * 3) / 4]) {
+          ellipse(g, cx, y0 + 26, 9, 9, "#2a2240"); ellipse(g, cx, y0 + 26, 7, 7, "#f3d86b");
+          R(g, cx - 1, y0 + 20, 1, 9, "#2a2240"); R(g, cx - 4, y0 + 28, 4, 3, "#2a2240"); // 音符
+          for (let k = 0; k < 5; k++) R(g, cx - 6, y0 + 44 + k * 6, 12, 2, "#4a3c66"); // 防音のふくらみ
+        }
+        R(g, x0 + DW / 2 - 6, y0 + 58, 4, 8, "#c9c9c9"); R(g, x0 + DW / 2 + 2, y0 + 58, 4, 8, "#c9c9c9"); // 取っ手
+        const bx = x0 + DW + 12;
+        R(g, bx + 12, y0 + 30, 2, 40, "#4a4a4a"); R(g, bx + 2, y0 + 26, 22, 14, "#2b2b2b"); R(g, bx + 4, y0 + 28, 18, 10, "#f4f1e6");
+        for (let k = 0; k < 3; k++) R(g, bx + 6, y0 + 30 + k * 3, 14, 1, "#9a9a8a");
+        ellipse(g, bx + 12, y0 + DH - 8, 12, 7, "#c0392b"); ellipse(g, bx + 12, y0 + DH - 10, 10, 3, "#f4f1e6");
+        R(g, dx - 40, y0 - 30, 80, 20, "#f4f1e6"); R(g, dx - 40, y0 - 12, 80, 2, "#cfc6ae"); R(g, dx - 40, y0 - 30, 80, 1, "#ffffff");
+        continue;
+      }
       if (sp.id === "career") {
         // 進路相談室: 木の開き戸に「進路相談」の貼り紙。横に、レコードの入った小さな本棚
         R(g, x0 - 6, y0 - 6, DW + 12, DH + 6, "#4a3020"); R(g, x0 - 4, y0 - 4, DW + 8, 1, "#6a4a30");
