@@ -216,8 +216,8 @@ test("教室（021）: いちばん長い名前の日直でも、途中で切れ
     return people[0];
   });
   console.log(`いちばん長い日直: ${day.day} ${day.name}（${[...day.name].length}文字）`);
-  await page.evaluate((k) => window.School._dutyDay(k), day.day);
-  // 教室に入り直して、樹形図を書き終わるまで
+  // 教室に入り直して、樹形図を書き終わるまで（同じ URL への goto は開き直さないので、いったん空のページへ）
+  await page.goto("about:blank");
   await page.goto("index.html#/");
   await expect.poll(() => page.evaluate(() => window.School && window.School._debug && window.School._debug().scene), { timeout: 30_000 }).toBe("corridor");
   await page.evaluate((k) => window.School._dutyDay(k), day.day);
