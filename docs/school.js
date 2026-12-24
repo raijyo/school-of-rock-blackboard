@@ -2306,7 +2306,7 @@
   }
   const jname = (n) => n.ja || n.name;
   const dutyCandCache = new Map();
-  // その教室の日直の候補: その教室が主な教室（最初の2つ）のバンドを、本籍のバンドから重要な順に並べ、そのメンバーを30人まで
+  // その教室の日直の候補: その教室が本籍（最初の教室）のバンドを重要な順に並べ、そのメンバーを30人まで
   function dutyCands(roomId, borrow = true) {
     const key = `${data.edition}|${roomId}|${borrow}|${dutyExtra ? dutyExtra.length : -1}`;
     if (dutyCandCache.has(key)) return dutyCandCache.get(key);
@@ -2315,14 +2315,14 @@
     const out = [], seen = new Set();
     // 黒板の縦書きで読めない右から左の文字（ヘブライ文字・アラビア文字）だけの名前は使わない
     const push = (x) => { if (!x.name || seen.has(x.name) || /[\u0590-\u08ff]/.test(x.name)) return; seen.add(x.name); out.push(x); };
-    // その教室が本籍（最初の教室）のバンドを先に。次に、その教室が2番目のバンド（ブルースの教室のローリング・ストーンズなど）
-    const home = (n) => ((n.rooms || [])[0] === roomId ? 0 : 1);
-    const list = data.nodes.filter((n) => !n.human && bands.has(n.id) && (n.rooms || []).slice(0, 2).includes(roomId))
-      .sort((p, q) => home(p) - home(q) || importanceOf(q.id) - importanceOf(p.id));
+    // その教室が本籍（最初の教室）のバンドだけ。2番目の教室まで広げると、クラシックの教室にロックのレインボー、
+    // 日本のソウル・ファンクの教室にポップの嵐が入るなど、ジャンルの合わない人が日直になったため
+    const list = data.nodes.filter((n) => !n.human && bands.has(n.id) && (n.rooms || [])[0] === roomId)
+      .sort((p, q) => importanceOf(q.id) - importanceOf(p.id));
     for (const band of list) {
       for (const p of bands.get(band.id)) {
         if (out.length >= DUTY_CANDS) break;
-        push({ name: jname(p), group: jname(band), id: B.has(p.id) ? p.id : null, room: B.has(p.id) ? (B.get(p.id).rooms || [])[0] : null });
+        push({ name: jname(p), group: jname(band), bandRoom: (band.rooms || [])[0], id: B.has(p.id) ? p.id : null, room: B.has(p.id) ? (B.get(p.id).rooms || [])[0] : null });
       }
       if (out.length >= DUTY_CANDS) break;
     }
@@ -3589,7 +3589,7 @@
     _dutyDay(key) { dutyDayOverride = key || null; refreshDuty(); },
     _dutyPlan(days = 30, from = todayJST()) {
       const d0 = dayNo(from), open = data.rooms.filter((r) => r.count >= 12);
-      return open.map((r) => ({ id: r.id, name: r.name, cands: dutyCands(r.id).map((x) => `${x.name}（${x.group}）${x.extra ? "＊" : ""}${x.borrowed ? "＋" : ""}`), satire: satireList(r.id),
+      return open.map((r) => ({ id: r.id, name: r.name, cands: dutyCands(r.id).map((x) => `${x.name}（${x.group}）${x.extra ? "＊" : ""}${x.borrowed ? "＋" : ""}`), bandRooms: dutyCands(r.id).map((x) => (x.extra ? "extra" : x.borrowed ? "borrowed" : x.bandRoom)), satire: satireList(r.id),
         days: Array.from({ length: days }, (_, i) => { const k = dayKey(d0 + i), x = dutyOn(r.id, k); return { day: k, name: x.name, group: x.group || null, satire: x.satire }; }) }));
     },
     _dutyReady() { return dutyExtra !== null; },

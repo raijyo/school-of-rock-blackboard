@@ -1,5 +1,5 @@
 {
- "note": "日直の候補が8人より少ない教室に足す、実在のグループのメンバー（指示書 021）。source は確かめた出典",
+ "note": "日直の候補（その教室が本籍のバンドのメンバー）が8人より少ない教室に足す、実在のグループのメンバー（指示書 021）。source は確かめた出典",
  "members": [
   {
    "edition": "jp",
@@ -243,6 +243,339 @@
    "group": "Amadeus Quartet",
    "group_ja": null,
    "source": "https://en.wikipedia.org/wiki/Amadeus_Quartet"
+  },
+  {
+   "edition": "world",
+   "room": "blues",
+   "name": "Paul Butterfield",
+   "ja": null,
+   "group": "The Paul Butterfield Blues Band",
+   "group_ja": null,
+   "source": "https://en.wikipedia.org/wiki/The_Paul_Butterfield_Blues_Band"
+  },
+  {
+   "edition": "world",
+   "room": "blues",
+   "name": "Elvin Bishop",
+   "ja": null,
+   "group": "The Paul Butterfield Blues Band",
+   "group_ja": null,
+   "source": "https://en.wikipedia.org/wiki/The_Paul_Butterfield_Blues_Band"
+  },
+  {
+   "edition": "world",
+   "room": "blues",
+   "name": "Jerome Arnold",
+   "ja": null,
+   "group": "The Paul Butterfield Blues Band",
+   "group_ja": null,
+   "source": "https://en.wikipedia.org/wiki/The_Paul_Butterfield_Blues_Band"
+  },
+  {
+   "edition": "world",
+   "room": "blues",
+   "name": "Sam Lay",
+   "ja": null,
+   "group": "The Paul Butterfield Blues Band",
+   "group_ja": null,
+   "source": "https://en.wikipedia.org/wiki/The_Paul_Butterfield_Blues_Band"
+  },
+  {
+   "edition": "world",
+   "room": "blues",
+   "name": "Mike Bloomfield",
+   "ja": null,
+   "group": "The Paul Butterfield Blues Band",
+   "group_ja": null,
+   "source": "https://en.wikipedia.org/wiki/The_Paul_Butterfield_Blues_Band"
+  },
+  {
+   "edition": "world",
+   "room": "blues",
+   "name": "Mark Naftalin",
+   "ja": null,
+   "group": "The Paul Butterfield Blues Band",
+   "group_ja": null,
+   "source": "https://en.wikipedia.org/wiki/The_Paul_Butterfield_Blues_Band"
+  },
+  {
+   "edition": "world",
+   "room": "blues",
+   "name": "Brownie McGhee",
+   "ja": null,
+   "group": "Sonny Terry & Brownie McGhee",
+   "group_ja": null,
+   "source": "https://en.wikipedia.org/wiki/Brownie_McGhee"
+  },
+  {
+   "edition": "world",
+   "room": "blues",
+   "name": "Sonny Terry",
+   "ja": null,
+   "group": "Sonny Terry & Brownie McGhee",
+   "group_ja": null,
+   "source": "https://en.wikipedia.org/wiki/Brownie_McGhee"
+  },
+  {
+   "edition": "world",
+   "room": "jazz",
+   "name": "John Lewis",
+   "ja": null,
+   "group": "Modern Jazz Quartet",
+   "group_ja": null,
+   "source": "https://en.wikipedia.org/wiki/Modern_Jazz_Quartet"
+  },
+  {
+   "edition": "world",
+   "room": "jazz",
+   "name": "Milt Jackson",
+   "ja": null,
+   "group": "Modern Jazz Quartet",
+   "group_ja": null,
+   "source": "https://en.wikipedia.org/wiki/Modern_Jazz_Quartet"
+  },
+  {
+   "edition": "world",
+   "room": "jazz",
+   "name": "Percy Heath",
+   "ja": null,
+   "group": "Modern Jazz Quartet",
+   "group_ja": null,
+   "source": "https://en.wikipedia.org/wiki/Modern_Jazz_Quartet"
+  },
+  {
+   "edition": "world",
+   "room": "jazz",
+   "name": "Kenny Clarke",
+   "ja": null,
+   "group": "Modern Jazz Quartet",
+   "group_ja": null,
+   "source": "https://en.wikipedia.org/wiki/Modern_Jazz_Quartet"
+  },
+  {
+   "edition": "world",
+   "room": "jazz",
+   "name": "Connie Kay",
+   "ja": null,
+   "group": "Modern Jazz Quartet",
+   "group_ja": null,
+   "source": "https://en.wikipedia.org/wiki/Modern_Jazz_Quartet"
+  },
+  {
+   "edition": "world",
+   "room": "jazz",
+   "name": "Dave Brubeck",
+   "ja": null,
+   "group": "The Dave Brubeck Quartet",
+   "group_ja": null,
+   "source": "https://en.wikipedia.org/wiki/Dave_Brubeck"
+  },
+  {
+   "edition": "world",
+   "room": "jazz",
+   "name": "Paul Desmond",
+   "ja": null,
+   "group": "The Dave Brubeck Quartet",
+   "group_ja": null,
+   "source": "https://en.wikipedia.org/wiki/Dave_Brubeck"
+  },
+  {
+   "edition": "world",
+   "room": "jazz",
+   "name": "Eugene Wright",
+   "ja": null,
+   "group": "The Dave Brubeck Quartet",
+   "group_ja": null,
+   "source": "https://en.wikipedia.org/wiki/Dave_Brubeck"
+  },
+  {
+   "edition": "world",
+   "room": "jazz",
+   "name": "Joe Morello",
+   "ja": null,
+   "group": "The Dave Brubeck Quartet",
+   "group_ja": null,
+   "source": "https://en.wikipedia.org/wiki/Dave_Brubeck"
+  },
+  {
+   "edition": "world",
+   "room": "folk",
+   "name": "Peter Yarrow",
+   "ja": null,
+   "group": "Peter, Paul and Mary",
+   "group_ja": null,
+   "source": "https://en.wikipedia.org/wiki/Peter,_Paul_and_Mary"
+  },
+  {
+   "edition": "world",
+   "room": "folk",
+   "name": "Paul Stookey",
+   "ja": null,
+   "group": "Peter, Paul and Mary",
+   "group_ja": null,
+   "source": "https://en.wikipedia.org/wiki/Peter,_Paul_and_Mary"
+  },
+  {
+   "edition": "world",
+   "room": "folk",
+   "name": "Mary Travers",
+   "ja": null,
+   "group": "Peter, Paul and Mary",
+   "group_ja": null,
+   "source": "https://en.wikipedia.org/wiki/Peter,_Paul_and_Mary"
+  },
+  {
+   "edition": "world",
+   "room": "folk",
+   "name": "A. P. Carter",
+   "ja": null,
+   "group": "The Carter Family",
+   "group_ja": null,
+   "source": "https://en.wikipedia.org/wiki/Carter_Family"
+  },
+  {
+   "edition": "world",
+   "room": "folk",
+   "name": "Sara Carter",
+   "ja": null,
+   "group": "The Carter Family",
+   "group_ja": null,
+   "source": "https://en.wikipedia.org/wiki/Carter_Family"
+  },
+  {
+   "edition": "world",
+   "room": "folk",
+   "name": "Maybelle Carter",
+   "ja": null,
+   "group": "The Carter Family",
+   "group_ja": null,
+   "source": "https://en.wikipedia.org/wiki/Carter_Family"
+  },
+  {
+   "edition": "jp",
+   "room": "jazz",
+   "name": "鳴瀬喜博",
+   "ja": "鳴瀬喜博",
+   "group": "カシオペア",
+   "group_ja": "カシオペア",
+   "source": "https://ja.wikipedia.org/wiki/%E3%82%AB%E3%82%B7%E3%82%AA%E3%83%9A%E3%82%A2_(%E3%83%90%E3%83%B3%E3%83%89)"
+  },
+  {
+   "edition": "jp",
+   "room": "jazz",
+   "name": "大高清美",
+   "ja": "大高清美",
+   "group": "カシオペア",
+   "group_ja": "カシオペア",
+   "source": "https://ja.wikipedia.org/wiki/%E3%82%AB%E3%82%B7%E3%82%AA%E3%83%9A%E3%82%A2_(%E3%83%90%E3%83%B3%E3%83%89)"
+  },
+  {
+   "edition": "jp",
+   "room": "jazz",
+   "name": "佐々木隆",
+   "ja": "佐々木隆",
+   "group": "カシオペア",
+   "group_ja": "カシオペア",
+   "source": "https://ja.wikipedia.org/wiki/%E3%82%AB%E3%82%B7%E3%82%AA%E3%83%9A%E3%82%A2_(%E3%83%90%E3%83%B3%E3%83%89)"
+  },
+  {
+   "edition": "jp",
+   "room": "jazz",
+   "name": "安藤正容",
+   "ja": "安藤正容",
+   "group": "T-SQUARE",
+   "group_ja": "T-SQUARE",
+   "source": "https://ja.wikipedia.org/wiki/%E5%AE%89%E8%97%A4%E6%AD%A3%E5%AE%B9"
+  },
+  {
+   "edition": "jp",
+   "room": "soul",
+   "name": "福島“ピート”幹夫",
+   "ja": "福島“ピート”幹夫",
+   "group": "在日ファンク",
+   "group_ja": "在日ファンク",
+   "source": "https://ja.wikipedia.org/wiki/%E5%9C%A8%E6%97%A5%E3%83%95%E3%82%A1%E3%83%B3%E3%82%AF"
+  },
+  {
+   "edition": "jp",
+   "room": "soul",
+   "name": "後関好宏",
+   "ja": "後関好宏",
+   "group": "在日ファンク",
+   "group_ja": "在日ファンク",
+   "source": "https://ja.wikipedia.org/wiki/%E5%9C%A8%E6%97%A5%E3%83%95%E3%82%A1%E3%83%B3%E3%82%AF"
+  },
+  {
+   "edition": "jp",
+   "room": "soul",
+   "name": "仰木亮彦",
+   "ja": "仰木亮彦",
+   "group": "在日ファンク",
+   "group_ja": "在日ファンク",
+   "source": "https://ja.wikipedia.org/wiki/%E5%9C%A8%E6%97%A5%E3%83%95%E3%82%A1%E3%83%B3%E3%82%AF"
+  },
+  {
+   "edition": "jp",
+   "room": "soul",
+   "name": "橋本“KIDS”剛秀",
+   "ja": "橋本“KIDS”剛秀",
+   "group": "在日ファンク",
+   "group_ja": "在日ファンク",
+   "source": "https://ja.wikipedia.org/wiki/%E5%9C%A8%E6%97%A5%E3%83%95%E3%82%A1%E3%83%B3%E3%82%AF"
+  },
+  {
+   "edition": "jp",
+   "room": "soul",
+   "name": "小金丸慧",
+   "ja": "小金丸慧",
+   "group": "在日ファンク",
+   "group_ja": "在日ファンク",
+   "source": "https://ja.wikipedia.org/wiki/%E5%9C%A8%E6%97%A5%E3%83%95%E3%82%A1%E3%83%B3%E3%82%AF"
+  },
+  {
+   "edition": "jp",
+   "room": "electronic",
+   "name": "石野卓球",
+   "ja": "石野卓球",
+   "group": "電気グルーヴ",
+   "group_ja": "電気グルーヴ",
+   "source": "https://ja.wikipedia.org/wiki/%E9%9B%BB%E6%B0%97%E3%82%B0%E3%83%AB%E3%83%BC%E3%83%B4"
+  },
+  {
+   "edition": "jp",
+   "room": "electronic",
+   "name": "砂原良徳",
+   "ja": "砂原良徳",
+   "group": "電気グルーヴ",
+   "group_ja": "電気グルーヴ",
+   "source": "https://ja.wikipedia.org/wiki/%E9%9B%BB%E6%B0%97%E3%82%B0%E3%83%AB%E3%83%BC%E3%83%B4"
+  },
+  {
+   "edition": "jp",
+   "room": "folk",
+   "name": "加藤和彦",
+   "ja": "加藤和彦",
+   "group": "ザ・フォーク・クルセダーズ",
+   "group_ja": "ザ・フォーク・クルセダーズ",
+   "source": "https://ja.wikipedia.org/wiki/%E3%82%B6%E3%83%BB%E3%83%95%E3%82%A9%E3%83%BC%E3%82%AF%E3%83%BB%E3%82%AF%E3%83%AB%E3%82%BB%E3%83%80%E3%83%BC%E3%82%BA"
+  },
+  {
+   "edition": "jp",
+   "room": "folk",
+   "name": "北山修",
+   "ja": "北山修",
+   "group": "ザ・フォーク・クルセダーズ",
+   "group_ja": "ザ・フォーク・クルセダーズ",
+   "source": "https://ja.wikipedia.org/wiki/%E3%82%B6%E3%83%BB%E3%83%95%E3%82%A9%E3%83%BC%E3%82%AF%E3%83%BB%E3%82%AF%E3%83%AB%E3%82%BB%E3%83%80%E3%83%BC%E3%82%BA"
+  },
+  {
+   "edition": "jp",
+   "room": "folk",
+   "name": "はしだのりひこ",
+   "ja": "はしだのりひこ",
+   "group": "ザ・フォーク・クルセダーズ",
+   "group_ja": "ザ・フォーク・クルセダーズ",
+   "source": "https://ja.wikipedia.org/wiki/%E3%82%B6%E3%83%BB%E3%83%95%E3%82%A9%E3%83%BC%E3%82%AF%E3%83%BB%E3%82%AF%E3%83%AB%E3%82%BB%E3%83%80%E3%83%BC%E3%82%BA"
   }
  ]
 }

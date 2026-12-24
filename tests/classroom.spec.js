@@ -190,6 +190,8 @@ for (const [label, hash] of [["世界", "#/"], ["日本", "#/jp/"]]) {
     expect(plan.length).toBeGreaterThanOrEqual(5);
     for (const r of plan) {
       expect(r.cands.length, `${r.name}の候補の人数`).toBeGreaterThanOrEqual(8);
+      // 候補は、その教室が本籍（最初の教室）のバンドのメンバーか、duty.json で足した人だけ（ジャンルの合わないバンドを入れない）
+      r.bandRooms.forEach((b, i) => expect(b === r.id || b === "extra" || b === "borrowed", `${r.name}: ${r.cands[i]}`).toBe(true));
       expect(new Set(r.satire).size, `${r.name}のあるあるの名前`).toBeGreaterThanOrEqual(8);
       for (const x of r.satire) expect([...x].length, x).toBeLessThanOrEqual(10);
       const sat = r.days.filter((d) => d.satire).length / r.days.length;
@@ -201,7 +203,7 @@ for (const [label, hash] of [["世界", "#/"], ["日本", "#/jp/"]]) {
     }
     // 全部の教室が同じ日にそろって、あるあるの名前にならない
     for (let i = 0; i < 30; i++) expect(plan.every((r) => r.days[i].satire), `${plan[0].days[i].day}`).toBe(false);
-    if (testInfo.project.name === "PC") console.log(`DUTYPLAN ${label} ${JSON.stringify(plan.map((r) => ({ name: r.name, cands: r.cands, satire: r.satire, days: r.days.slice(0, 14).map((d) => `${d.day.slice(5)} ${d.name}${d.group ? `（${d.group}）` : ""}`) })))}`);
+    if (testInfo.project.name === "PC") console.log(`DUTYPLAN ${label} ${JSON.stringify(plan.map((r) => ({ name: r.name, cands: r.cands, bandRooms: r.bandRooms, satire: r.satire, days: r.days.slice(0, 14).map((d) => `${d.day.slice(5)} ${d.name}${d.group ? `（${d.group}）` : ""}`) })))}`);
   });
 }
 
