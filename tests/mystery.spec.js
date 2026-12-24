@@ -1,0 +1,310 @@
+// 指示書 042 の確認: 謎解き 第1章。何もない状態から、画面の操作だけで校長室に入って種明かしを見るまで。
+// 3つの謎はどの順でも解ける。間違い・足りないもの・合わない組み合わせには、手がかりになる返事が出る。
+const { test, expect } = require("@playwright/test");
+const fs = require("fs");
+const path = require("path");
+
+const M = JSON.parse(fs.readFileSync(path.join(__dirname, "..", "docs", "data", "mystery.json"), "utf8"));
+const GRAPH = require("./graph-data").loadGraph();
+const BYID = new Map(GRAPH.nodes.map((n) => [n.id, n]));
+
+test.beforeEach(async ({ page }, testInfo) => {
+  testInfo.jsErrors = [];
+  page.on("pageerror", (e) => testInfo.jsErrors.push(String(e)));
+});
+test.afterEach(async ({}, testInfo) => {
+  expect(testInfo.jsErrors, "JavaScript のエラー").toEqual([]);
+});
+const fresh = (page) => page.addInitScript(() => {
+  try {
+    if (!sessionStorage.getItem("m042")) { localStorage.clear(); sessionStorage.setItem("m042", "1"); }
+    for (const k of ["corridor", "classroom", "staff", "board", "music"]) localStorage.setItem(`touch.tour.${k}`, "1");
+  } catch (_) { /* 使えなくてもよい */ }
+});
+async function shot(page, testInfo, name) {
+  const dir = path.join(__dirname, "screens", testInfo.project.name);
+  fs.mkdirSync(dir, { recursive: true });
+  const buf = await page.screenshot({ path: path.join(dir, `${name}.png`), scale: "css" });
+  if (process.env.CI) {
+    const b64 = buf.toString("base64"), size = 6000, n = Math.ceil(b64.length / size);
+    for (let i = 0; i < n; i++) console.log(`SHOT ${testInfo.project.name}_${name} ${i + 1}/${n} ${b64.slice(i * size, (i + 1) * size)}`);
+  }
+}
+const dbg = (page) => page.evaluate(() => window.School && window.School._debug && window.School._debug());
+const mem = (page) => page.evaluate(() => window.Mystery._mem());
+const ready = (page) => page.evaluate(() => !!(window.Mystery && window.Mystery.ready() && window.Items && window.Items.ready()));
+async function corridor(page, hash = "#/") {
+  await page.goto("about:blank");
+  await page.goto(`index.html${hash}`);
+  await expect.poll(async () => ((await dbg(page)) || {}).scene, { timeout: 30_000 }).toBe("corridor");
+  await expect.poll(() => ready(page), { timeout: 10_000 }).toBe(true);
+  await page.waitForTimeout(300);
+}
+async function classroom(page, roomId) {
+  await corridor(page);
+  await page.evaluate((r) => window.School.enterClassroom(r), roomId);
+  await expect.poll(async () => (await page.evaluate(() => window.School._room())).scene, { timeout: 15_000 }).toBe("classroom");
+  await page.evaluate(() => window.School._speed(4));
+  await expect.poll(async () => (await page.evaluate(() => window.School._room())).phase, { timeout: 20_000 }).toBe("seated");
+}
+async function staffRoom(page) {
+  await page.goto("about:blank");
+  await page.goto("index.html#/staff/");
+  await expect.poll(async () => page.evaluate(() => window.School && window.School._staff && window.School._staff().scene), { timeout: 30_000 }).toBe("staff");
+  await expect.poll(() => ready(page), { timeout: 10_000 }).toBe(true);
+  await page.waitForTimeout(300);
+}
+async function musicRoom(page) {
+  await page.goto("about:blank");
+  await page.goto("index.html#/music/");
+  await expect(page.locator("#music-room")).toBeVisible({ timeout: 30_000 });
+  await expect.poll(() => ready(page), { timeout: 10_000 }).toBe(true);
+}
+// 押せるものを押す（廊下では見える所まで寄ってから）。吹き出しの言葉とボタンを返す
+async function press(page, id) {
+  const t = (await page.evaluate(() => window.School._touchables())).find((q) => q.id === id);
+  expect(t, `${id} が押せる`).toBeTruthy();
+  if (t.world != null) { await page.evaluate((x) => window.School._look(x), t.world); await page.waitForTimeout(250); }
+  await page.evaluate(() => { for (const x of document.querySelectorAll("#school-overlay .tap-say")) x.remove(); });
+  return page.evaluate((x) => window.School._fire(x), id);
+}
+const sayBtn = (page, label) => page.locator("#school-overlay .tap-say button", { hasText: label }).click();
+const panel = (page) => page.locator(".mys-panel:not([hidden])");
+const closePanel = (page) => panel(page).locator(".mys-close").click();
+async function openMysteryTab(page) {
+  await page.locator("#items-open").click();
+  await page.locator(".items-tab[data-tab=mystery]").click();
+  await expect(page.locator(".mys-record")).toBeVisible();
+}
+
+// ---- 謎ごとの手順（画面の操作だけ）
+async function solveBox(page, wrongFirst) {
+  await classroom(page, "classical");
+  expect((await press(page, "prop-left")).text).toContain("破れた紙（左）");
+  expect((await press(page, "prop-right")).text).toContain("破れた紙（右）");
+  await openMysteryTab(page);
+  if (wrongFirst && (await page.locator("[data-mitem=m-frame-rj]").count())) {
+    await page.locator("[data-mitem=m-paper-a] .mys-combine").click();
+    await page.locator("[data-mitem=m-frame-rj] .mys-combine").click();
+    await expect(page.locator(".mys-items .mys-say"), "合わない組み合わせ").toContainText("組み合わせられない");
+  }
+  await page.locator("[data-mitem=m-paper-a] .mys-combine").click();
+  await page.locator("[data-mitem=m-paper-b] .mys-combine").click();
+  await expect(page.locator(".mys-items .mys-say")).toContainText("ぴったり");
+  await expect(page.locator("[data-mitem=m-paper]")).toBeVisible();
+  await page.locator(".items-close").click();
+  await musicRoom(page);
+  await page.locator(".music-mbox").click();
+  await expect(panel(page)).toBeVisible();
+  await panel(page).locator(".mys-flip").click();
+  await expect(panel(page).locator(".mys-box")).toContainText(String(M.puzzles.box.year));
+  const key = (j) => panel(page).getByRole("button", { name: j, exact: true }).click();
+  if (wrongFirst) {
+    for (const j of ["ド", "レ", "ミ", "ファ"]) await key(j);
+    await expect(panel(page).locator(".mys-say"), "間違いの返事").toContainText("開かない");
+  }
+  for (const j of ["シ♭", "ラ", "ド", "シ"]) await key(j);
+  await expect(panel(page).locator(".mys-say.ok")).toContainText("バッハ");
+  await closePanel(page);
+}
+async function solveLock(page, wrongFirst) {
+  await classroom(page, "jazz");
+  expect((await press(page, "prop-left")).text).toContain("切り抜き");
+  await staffRoom(page);
+  const r = await press(page, "s-drawer");
+  expect(r.text).toContain("ジャズの先生");
+  await sayBtn(page, "番号を回す");
+  await expect(panel(page)).toBeVisible();
+  // 初めは 1900。そのまま開けると、手がかりの返事
+  await panel(page).locator(".mys-open").click();
+  await expect(panel(page).locator(".mys-say"), "1900 のときの返事").toContainText(M.puzzles.lock.trapSay.slice(0, 8));
+  if (wrongFirst) {
+    await panel(page).locator(".mys-up").nth(3).click();
+    await panel(page).locator(".mys-up").nth(3).click();
+    await panel(page).locator(".mys-open").click();
+    await expect(panel(page).locator(".mys-say")).toContainText("開かない");
+    await panel(page).locator(".mys-down").nth(3).click();
+  } else await panel(page).locator(".mys-up").nth(3).click();
+  await panel(page).locator(".mys-open").click();
+  await expect(panel(page).locator(".mys-say.ok")).toContainText("ルイ・アームストロング");
+  await closePanel(page);
+}
+async function solveFrames(page) {
+  await classroom(page, "blues");
+  expect((await press(page, "prop-right")).text).toContain("額");
+  await classroom(page, "rock");
+  expect((await press(page, "prop-left")).text).toContain("額");
+  await corridor(page);
+  await press(page, "spot-frames");
+  await sayBtn(page, "額を並べ替える");
+  await expect(panel(page)).toBeVisible();
+  await expect(panel(page).locator(".mys-frame.empty")).toHaveCount(0);
+  // 2つ押して入れかえる（引きずらない）。答えの順になるまで
+  const order = M.puzzles.frames.order;
+  for (let i = 0; i < 5; i++) {
+    const cur = (await mem(page)).frames;
+    if (cur[i] === order[i]) continue;
+    const j = cur.indexOf(order[i]);
+    await panel(page).locator(`.mys-frame[data-i="${i}"]`).click();
+    await panel(page).locator(`.mys-frame[data-i="${j}"]`).click();
+  }
+  await expect(panel(page).locator(".mys-say.ok")).toContainText("ブラインド・ウィリー・ジョンソン");
+  await closePanel(page);
+}
+async function solveDoor(page, testInfo) {
+  await corridor(page);
+  const r = await press(page, "spot-principal");
+  await sayBtn(page, "扉を調べる");
+  await expect(panel(page).locator(".mys-slot.on")).toHaveCount(3);
+  const inp = panel(page).locator(".mys-name-in");
+  await inp.fill(BYID.get(M.puzzles.name.three[0]).name);
+  await panel(page).locator(".mys-answer").click();
+  await expect(panel(page).locator(".mys-say"), "違う人の返事").toBeVisible();
+  await inp.fill(BYID.get(M.puzzles.name.answer).name);
+  await panel(page).locator(".mys-answer").click();
+  await expect(page.locator(".mys-panel.office")).toBeVisible();
+  await expect(page.locator(".mys-panel.office .mys-reveal")).toContainText("ゴールデンレコード");
+  await expect(page.locator(".mys-track")).toHaveCount(27);
+  if (testInfo) await shot(page, testInfo, "042_校長室");
+  return r;
+}
+
+test("謎解き（042）: データの決まり（謎4つ、ヒント3段、文書は100字まで、ゴールデンレコード27曲、出てくる人が graph.json にいる）", async () => {
+  expect(Object.keys(M.puzzles).sort()).toEqual(["box", "frames", "lock", "name"]);
+  for (const p of Object.values(M.puzzles)) expect(p.hints.length).toBe(3);
+  for (const d of Object.values(M.docs)) expect(d.text.length).toBeLessThanOrEqual(100);
+  expect(M.golden.length).toBe(27);
+  for (const t of M.golden) for (const id of t.ids || []) expect(BYID.get(id), `ゴールデンレコード ${t.n}`).toBeTruthy();
+  for (const id of [M.puzzles.box.person, M.puzzles.lock.person, M.puzzles.name.answer, ...M.puzzles.name.three, ...M.puzzles.frames.order]) expect(BYID.get(id), id).toBeTruthy();
+  expect(String(BYID.get(M.puzzles.lock.person).year)).toBe(M.puzzles.lock.answer);
+});
+
+test("謎解き（042）: 始めるまでは何も増えない。校長室の扉と日誌のほかに押せるものは出ず、職員室の引き出しもない", async ({ page }) => {
+  await fresh(page);
+  await corridor(page);
+  const ids = (await page.evaluate(() => window.School._touchables())).map((t) => t.id);
+  expect(ids).toContain("spot-principal");
+  expect(ids).toContain("spot-diary");
+  expect(ids).not.toContain("spot-frames");
+  expect((await mem(page)).started).toBe(false);
+  await staffRoom(page);
+  expect((await page.evaluate(() => window.School._touchables())).map((t) => t.id)).not.toContain("s-drawer");
+  await musicRoom(page);
+  await expect(page.locator(".music-mbox")).toHaveCount(0);
+});
+
+test("謎解き（042）: 何もない状態から、画面の操作だけで校長室に入って種明かしを見るまで行ける。間違い・足りないもの・合わない組み合わせにも返事が出る。開き直しても続きから", async ({ page }, testInfo) => {
+  test.setTimeout(240_000);
+  await fresh(page);
+  await corridor(page);
+  // 落ちている日誌を押すと始まる
+  const d = await press(page, "spot-diary");
+  expect(d.text).toContain("校長の日誌 1");
+  await shot(page, testInfo, "042_廊下の端");
+  expect((await mem(page)).started).toBe(true);
+  // レコードが足りないときの扉
+  const door = await press(page, "spot-principal");
+  expect(door.text, "足りないとき").toContain("0 / 3");
+  await sayBtn(page, "扉を調べる");
+  await expect(panel(page)).toContainText("はめたレコード 0 / 3");
+  await expect(panel(page).locator(".mys-next")).toBeVisible();
+  await shot(page, testInfo, "042_扉");
+  await closePanel(page);
+  // 額が足りないときの額の壁
+  await press(page, "spot-frames");
+  await sayBtn(page, "額を並べ替える");
+  await expect(panel(page).locator(".mys-say")).toContainText("足りない");
+  await closePanel(page);
+  await solveFrames(page);
+  // 開き直しても続きから
+  await page.reload();
+  await expect.poll(() => ready(page), { timeout: 20_000 }).toBe(true);
+  expect((await mem(page)).solved.frames, "開き直しても残る").toBe(true);
+  await solveBox(page, true);
+  await solveLock(page, true);
+  // 持ち物の「謎解き」に、記録・文書・ヒント
+  await openMysteryTab(page);
+  await expect(page.locator(".mys-progress li.done")).toHaveCount(3);
+  await expect(page.locator(".mys-docs .mys-doc").first()).toBeVisible();
+  await shot(page, testInfo, "042_持ち物の謎解き");
+  await page.locator(".items-close").click();
+  await solveDoor(page, testInfo);
+  await expect(page.locator(".mys-away"), "校長はまだ決まっていない").toContainText("外出中");
+  // 開いたあとはいつでも入れる
+  await closePanel(page);
+  const again = await press(page, "spot-principal");
+  expect(again.buttons).toContain("校長室に入る");
+});
+
+test("謎解き（042）: 3つの謎は、6通りの順番のどれで解いても詰まない", async ({ page }) => {
+  test.skip(test.info().project.name !== "PC", "順番を全部試すのは PC だけ（スマホは上の確認で最後まで行く）");
+  test.setTimeout(600_000);
+  const orders = [["box", "lock", "frames"], ["box", "frames", "lock"], ["lock", "box", "frames"], ["lock", "frames", "box"], ["frames", "box", "lock"], ["frames", "lock", "box"]];
+  const f = { box: (p) => solveBox(p, false), lock: (p) => solveLock(p, false), frames: (p) => solveFrames(p) };
+  for (const o of orders) {
+    await page.goto("about:blank");
+    await page.goto("index.html#/");
+    await page.evaluate(() => { localStorage.clear(); for (const k of ["corridor", "classroom", "staff", "board", "music"]) localStorage.setItem(`touch.tour.${k}`, "1"); });
+    await corridor(page);
+    await press(page, "spot-principal"); // 扉を押しても始まる
+    expect((await mem(page)).started, o.join("→")).toBe(true);
+    for (const k of o) await f[k](page);
+    await solveDoor(page, null);
+    expect((await mem(page)).solved, o.join("→")).toEqual({ box: true, lock: true, frames: true, name: true });
+  }
+});
+
+test("謎解き（042）: 校長の id を変えると部屋の人が変わる（空なら「外出中」）", async ({ page }) => {
+  test.setTimeout(120_000);
+  const pid = M.puzzles.lock.person;
+  await page.route("**/data/mystery.json*", async (route) => {
+    const res = await route.fetch();
+    const j = await res.json();
+    j.principal.id = pid;
+    await route.fulfill({ response: res, body: JSON.stringify(j) });
+  });
+  await fresh(page);
+  await corridor(page);
+  // 解き終えた状態を作ってから、扉を開ける
+  await page.evaluate(() => { const m = window.Mystery.peek(); m.started = true; m.solved = { box: true, lock: true, frames: true, name: true }; m.doneAt = "2026-12-25"; });
+  await press(page, "spot-principal");
+  await sayBtn(page, "校長室に入る");
+  await expect(page.locator(".mys-panel.office .mys-pname")).toContainText(BYID.get(pid).name);
+  await expect(page.locator(".mys-panel.office .mys-principal .mys-board")).toBeVisible();
+  await expect(page.locator(".mys-date")).toContainText("2026年12月25日");
+});
+
+test("謎解き（042）: localStorage が使えなくてもエラーにならず、その場では始められる", async ({ page }) => {
+  await page.addInitScript(() => {
+    const bad = () => { throw new Error("blocked"); };
+    Object.defineProperty(window, "localStorage", { get: bad, configurable: true });
+  });
+  await corridor(page);
+  const r = await press(page, "spot-diary");
+  expect(r.text).toContain("校長の日誌 1");
+  expect((await mem(page)).started).toBe(true);
+});
+
+test("謎解き（042）: 仕掛けの画面のボタンは44px以上、文字は15px以上。持ち物の「謎解きを最初から」は 041 の持ち物を残して消す", async ({ page }) => {
+  await fresh(page);
+  await corridor(page);
+  await press(page, "spot-locker"); // 041 のアイテム（ドラムのスティック）
+  await press(page, "spot-diary");
+  await musicRoom(page);
+  await page.locator(".music-mbox").click();
+  const r = await panel(page).evaluate((p) => [...p.querySelectorAll("button")].filter((b) => b.offsetParent).map((b) => {
+    const x = b.getBoundingClientRect();
+    return { t: b.textContent.trim(), w: x.width, h: x.height, fs: parseFloat(getComputedStyle(b).fontSize) };
+  }));
+  for (const b of r) {
+    expect(b.h, `「${b.t}」の高さ`).toBeGreaterThanOrEqual(44);
+    expect(b.w, `「${b.t}」の幅`).toBeGreaterThanOrEqual(44);
+    expect(b.fs, `「${b.t}」の文字`).toBeGreaterThanOrEqual(15);
+  }
+  await closePanel(page);
+  await openMysteryTab(page);
+  await page.locator(".mys-reset-btn").click();
+  await page.locator(".mys-reset-yes").click();
+  expect((await mem(page)).started).toBe(false);
+  expect(await page.evaluate(() => window.Items.has("sticks")), "041 の持ち物は残る").toBe(true);
+});

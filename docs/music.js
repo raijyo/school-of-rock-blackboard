@@ -36,6 +36,7 @@
     wind: [212, 40, 26, 64, "down"],
   };
   // 壁の写真の額（6つ。楽器ごとにいちばん大事な人を1人）
+  const BOX = [62, 128, 22, 18]; // 謎解きの小さな箱（指示書 042）
   const FRAMES = [[8, 10], [34, 10], [60, 10], [160, 10], [186, 10], [212, 10]];
   const FR = 20;
 
@@ -165,6 +166,15 @@
         if (s > 0) { const nf = ctx.miniFace(p, s); f.replaceChildren(nf); }
       });
     });
+    // 謎解き（指示書 042）: ピアノの足もとの、鍵のかかった小さな箱（謎解きを始めてから出る）
+    for (const e of room.querySelectorAll(".music-mbox")) e.remove();
+    const M = window.Mystery;
+    if (M && M.spotLive("music:box")) {
+      const b = h("button", { class: `music-mbox${M.solved("box") ? " open" : ""}`, "aria-label": "鍵のかかった小さな箱を調べる", "data-tip": "小さな箱: 調べる", onclick: (e) => { e.stopPropagation(); M.open("box"); } });
+      const [x, y, w, hh] = BOX;
+      b.style.left = pct(x, W); b.style.top = pct(y, HH); b.style.width = pct(w, W); b.style.height = pct(hh, HH);
+      room.append(b);
+    }
     // 下のボタン
     const list = doc.getElementById("music-list");
     list.replaceChildren(...ctx.insts.map(([id, name]) => {
@@ -200,6 +210,8 @@
       return { id: b.dataset.inst, kind: "go", name: b.querySelector(".music-plate").textContent, verb: "名手の年表を開く",
         box: { x: r.left - rb.left, y: r.top - rb.top, w: r.width, h: r.height } };
     });
+    const mb = room.querySelector(".music-mbox");
+    if (mb) { const r = mb.getBoundingClientRect(); items.push({ id: "mbox", kind: "go", name: "小さな箱", verb: "調べる", box: { x: r.left - rb.left, y: r.top - rb.top, w: r.width, h: r.height } }); }
     const avoid = [...room.querySelectorAll(".music-plate, .music-frame")].map((b) => {
       const r = b.getBoundingClientRect();
       return { x: r.left - rb.left, y: r.top - rb.top, w: r.width, h: r.height };
@@ -210,6 +222,7 @@
   window.Music = {
     init(c) {
       ctx = c;
+      if (window.Mystery) window.Mystery.onChange(() => { const r = doc.getElementById("music"); if (r && !r.hidden && built) fill(); });
       window.addEventListener("resize", () => { const r = doc.getElementById("music"); if (r && !r.hidden) syncMarks(); });
     },
     show({ waiting } = {}) {
