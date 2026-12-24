@@ -100,7 +100,7 @@ test("リクエスト（015）: 係の端末で、黒板にいない3組（日�
   for (const [q, name] of [["春風テストバンド", "春風テストバンド"], ["Glasswing Orchestra", "Glasswing Orchestra"], ["Mira Testwood", "Mira Testwood"]]) {
     await find(page, q);
     await expect(page.locator("#search-sheet .sheet-msg")).toContainText(`${name}`);
-    await expect(page.locator("#search-sheet .sheet-msg")).toContainText("をリクエストに入れました");
+    await expect(page.locator("#search-sheet .sheet-msg")).toContainText("は、まだ黒板にいません。足す候補に入れました");
   }
   await shot(page, testInfo, "リクエスト_入れた");
   expect((await listOf(page)).map((x) => x.qid)).toEqual(["Q9000001", "Q9000002", "Q9000003"]);
@@ -109,10 +109,10 @@ test("リクエスト（015）: 係の端末で、黒板にいない3組（日�
   await page.locator("#search-sheet .sheet-undo").click();
   expect((await listOf(page)).map((x) => x.qid)).toEqual(["Q9000001", "Q9000002"]);
   await find(page, "Mira Testwood");
-  await expect(page.locator("#search-sheet .sheet-msg")).toContainText("をリクエストに入れました");
+  await expect(page.locator("#search-sheet .sheet-msg")).toContainText("は、まだ黒板にいません。足す候補に入れました");
   // 同じ人を2回検索しても1人分
   await find(page, "Mira Testwood");
-  await expect(page.locator("#search-sheet .sheet-msg")).toHaveText("Mira Testwoodは、もうリクエストに入っています"); // 「null」が付かない（022）
+  await expect(page.locator("#search-sheet .sheet-msg")).toHaveText("Mira Testwoodは、まだ黒板にいません。足す候補に入れてあります"); // 「null」が付かない（022）
   expect((await listOf(page)).length).toBe(3);
   // 開き直しても残る
   await page.reload();
@@ -120,7 +120,7 @@ test("リクエスト（015）: 係の端末で、黒板にいない3組（日�
   // 一覧と「まとめて送る」（実際には送らない）
   await page.locator("#classroom .requests-open").click();
   await expect(page.locator("#requests")).toBeVisible();
-  await expect(page.locator("#requests .requests-title")).toHaveText("リクエスト（未送信 3人）");
+  await expect(page.locator("#requests .requests-title")).toHaveText("リクエスト（まだ送っていない人 3人）");
   const href = await page.locator("#requests a.requests-go").getAttribute("href");
   await expect(page.locator("#requests a.requests-go")).toHaveCount(1);
   const u = new URL(href);
@@ -133,7 +133,7 @@ test("リクエスト（015）: 係の端末で、黒板にいない3組（日�
   await shot(page, testInfo, "リクエスト_一覧");
   // 1人ずつ消せる
   await page.locator("#requests .heart-del").first().click();
-  await expect(page.locator("#requests .requests-title")).toHaveText("リクエスト（未送信 2人）");
+  await expect(page.locator("#requests .requests-title")).toHaveText("リクエスト（まだ送っていない人 2人）");
   // 廊下の一覧の画面にも数が出る
   await page.goto("index.html#/");
   await page.locator("#school-menu-open").click(); // 一覧はメニューの中（指示書 022）
@@ -169,7 +169,7 @@ test("リクエスト（015）: 同じ名前が複数なら選んだ人だけ、
   // 似た名前の人（Queen）が黒板にいても、同じ名前の別のバンド「Quen」がいればリクエストに入れ、もしかしても出す
   await find(page, "Quen");
   await expect(page.locator("#search-sheet .sheet-go", { hasText: "Queen" })).toBeVisible();
-  await expect(page.locator("#search-sheet .sheet-msg")).toContainText("Quen（ポーランドのロックバンド）をリクエストに入れました");
+  await expect(page.locator("#search-sheet .sheet-msg")).toContainText("Quen（ポーランドのロックバンド）は、まだ黒板にいません。足す候補に入れました");
   // 別の名前ですでに黒板にいる人は、入れずにその人へ移る
   await find(page, "The Queen Band");
   await expect(page).toHaveTitle(/— Queen$/, { timeout: 10_000 });
@@ -193,7 +193,7 @@ test("リクエスト（015）: 送信済みの判定は、raijyo が作った [
   // 開いたときに確かめる（係の端末だけ）
   await expect.poll(async () => (await listOf(page)).map((x) => [x.qid, x.sent])).toEqual([["Q9000001", true], ["Q9000002", true], ["Q9000003", false]]);
   await page.locator("#classroom .requests-open").click();
-  await expect(page.locator("#requests .requests-title")).toHaveText("リクエスト（未送信 1人）");
+  await expect(page.locator("#requests .requests-title")).toHaveText("リクエスト（まだ送っていない人 1人）");
   expect(calls.gh).toBeGreaterThan(0);
   // 判定に使う関数そのものも確かめる
   const ids = await page.evaluate((iss) => [...window.Requests.sentIds(iss)], issues);

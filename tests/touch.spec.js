@@ -3,10 +3,17 @@
 // 0.1秒以内に押した場所が反応し（輪が出る）、起きたことの言葉か画面の変化が出ることを確かめる。
 // あとで押せるものを足しても、登録すればここで自動で確かめられる。
 const { test, expect } = require("@playwright/test");
+const { enterByMap } = require("./school-helpers");
 const fs = require("fs");
 const path = require("path");
 
 const PUBLIC = "https://raijyo.github.io/school-of-rock-blackboard/index.html";
+// 押したあとに出る言葉に、実在の人（graph.json の名前）が入っているか（指示書 038 の決まり）
+const NAMES = [...new Set(require("./graph-data").loadGraph().nodes.flatMap((n) => [n.name, n.ja]).filter((x) => x && x.length >= 2))];
+const hasRealName = (text) => NAMES.some((nm) => text.includes(nm));
+function realRule(done, where) {
+  for (const d of done) if (d.kind === "act" && d.result === "say") expect(hasRealName(d.text), `${where}の${d.name}: 押したあとに実在の人・作品の名前が出る（「${d.text}」）`).toBe(true);
+}
 
 test.beforeEach(async ({ page }, testInfo) => {
   testInfo.jsErrors = [];
@@ -38,7 +45,7 @@ async function corridor(page, base = "index.html", hash = "#/") {
 }
 async function classroom(page, base = "index.html", n = 0) {
   await corridor(page, base);
-  await page.locator(".school-map .map-room").nth(n).click();
+  await enterByMap(page, page.locator(".school-map .map-room").nth(n));
   await expect.poll(async () => (await page.evaluate(() => window.School._room())).scene, { timeout: 15_000 }).toBe("classroom");
   if (base === "index.html") await page.evaluate(() => window.School._speed(4));
   await expect.poll(async () => (await page.evaluate(() => window.School._room())).phase, { timeout: 15_000 }).toBe("seated");
@@ -151,6 +158,7 @@ test("押せるもの（023）: 廊下の押せるものを全部押すと、0.1
   }
   console.log(`TOUCH 廊下 ${testInfo.project.name}: ${done.map((d) => `${d.name}=${d.result}${d.text ? `「${d.text}」` : ""}(${(d.delay * 1000).toFixed(0)}ms)`).join(" / ")}`);
   expect(done.length).toBe(list.length);
+  realRule(done, "廊下");
 });
 
 test("押せるもの（023）: 教室（ロック）の押せるものを全部押すと、0.1秒以内に反応し、結果が出る", async ({ page }, testInfo) => {
@@ -159,7 +167,8 @@ test("押せるもの（023）: 教室（ロック）の押せるものを全部
   await classroom(page);
   await page.evaluate(() => window.School._holdTeacher(true));
   const list = (await touchables(page)).sort((a, b) => order(a) - order(b));
-  expect(list.some((t) => t.id === "window") && list.some((t) => t.id === "poster") && list.some((t) => t.id === "prop-left"), "窓・ポスター・楽器が押せる").toBe(true);
+  expect(list.some((t) => t.id === "poster") && list.some((t) => t.id === "prop-left") && list.some((t) => t.id === "clock"), "ポスター・楽器・時計が押せる").toBe(true);
+  expect(list.some((t) => t.id === "window"), "窓は押せるものから外した（指示書 038）").toBe(false);
   const done = [];
   for (const t0 of list) {
     const t = (await touchables(page)).find((q) => q.id === t0.id);
@@ -170,6 +179,7 @@ test("押せるもの（023）: 教室（ロック）の押せるものを全部
   }
   console.log(`TOUCH 教室 ${testInfo.project.name}: ${done.map((d) => `${d.name}=${d.result}${d.text ? `「${d.text}」` : ""}(${(d.delay * 1000).toFixed(0)}ms)`).join(" / ")}`);
   expect(done.length).toBe(list.length);
+  realRule(done, "教室");
 });
 
 test("押せるもの（023）: 職員室の押せるものを全部押すと、0.1秒以内に反応し、結果が出る", async ({ page }, testInfo) => {
@@ -177,7 +187,8 @@ test("押せるもの（023）: 職員室の押せるものを全部押すと、
   await seenTour(page);
   await staffRoom(page);
   const list = (await touchables(page)).sort((a, b) => order(a) - order(b));
-  expect(list.some((t) => t.id === "s-phone") && list.some((t) => t.id === "s-whiteboard"), "黒電話と予定表が押せる").toBe(true);
+  expect(list.some((t) => t.id === "s-calendar") && list.some((t) => t.id === "s-whiteboard"), "カレンダーと予定表が押せる").toBe(true);
+  for (const id of ["s-phone", "s-pot", "s-cupboard", "s-plant", "s-window", "s-shelf"]) expect(list.some((t) => t.id === id), `${id} は押せるものから外した（指示書 038）`).toBe(false);
   const done = [];
   for (const t0 of list) {
     const t = (await touchables(page)).find((q) => q.id === t0.id);
@@ -187,6 +198,7 @@ test("押せるもの（023）: 職員室の押せるものを全部押すと、
   }
   console.log(`TOUCH 職員室 ${testInfo.project.name}: ${done.map((d) => `${d.name}=${d.result}${d.text ? `「${d.text}」` : ""}(${(d.delay * 1000).toFixed(0)}ms)`).join(" / ")}`);
   expect(done.length).toBe(list.length);
+  realRule(done, "職員室");
 });
 
 test("押せるもの（023）: 同じものを何度も押すと、違う反応が返る", async ({ page }, testInfo) => {
@@ -194,7 +206,7 @@ test("押せるもの（023）: 同じものを何度も押すと、違う反応
   await staffRoom(page);
   const texts = [];
   for (let i = 0; i < 3; i++) {
-    const t = (await touchables(page)).find((q) => q.id === "s-pot");
+    const t = (await touchables(page)).find((q) => q.id === "s-whiteboard");
     await pressOne(page, testInfo, t);
     texts.push((await page.evaluate(() => window.School._touchLog())).pop().text);
     await page.evaluate(() => window.School._resetTouch());
@@ -258,9 +270,9 @@ test("押せるもの（023）: PC でマウスを乗せると、名前と起き
   test.skip(testInfo.project.name !== "PC", "マウスは PC だけ");
   await seenTour(page);
   await staffRoom(page);
-  const t = (await touchables(page)).find((q) => q.id === "s-phone");
+  const t = (await touchables(page)).find((q) => q.id === "s-whiteboard");
   await page.mouse.move(t.x, t.y);
-  await expect(page.locator("#school-overlay .tap-tag", { hasText: "黒電話: 出てみる" })).toBeVisible({ timeout: 2000 });
+  await expect(page.locator("#school-overlay .tap-tag", { hasText: "予定表: 読む" })).toBeVisible({ timeout: 2000 });
   expect(await page.evaluate(() => getComputedStyle(document.getElementById("school-canvas")).cursor)).toBe("pointer");
   await page.mouse.move(5, 400);
   await page.waitForTimeout(300);
@@ -341,39 +353,18 @@ test("押せるもの（018 で直した）: 初めの案内の文の上に、�
   expect(worst, "案内の文に重なった札・目印").toEqual([]);
 });
 
-test("押せるもの（018 で直した）: 職員室の黒電話・ポット・戸棚の目印が離れていて、どれがどれのものか分かる", async ({ page }, testInfo) => {
+test("押せるもの（038）: 動くだけのしかけ（黒電話・ポット・戸棚など）は、絵は残り、目印も札も出ず、押しても反応しない", async ({ page }, testInfo) => {
   await seenTour(page);
   await staffRoom(page);
-  const ids = ["s-phone", "s-pot", "s-cupboard"];
+  const ids = ["s-phone", "s-pot", "s-cupboard", "s-plant", "s-window"];
   const all = await touchables(page);
-  const items = ids.map((id) => all.find((t) => t.id === id));
-  const marks = await page.evaluate((ids) => ids.map((id) => {
-    const m = document.querySelector(`#school-overlay .tap-mark[data-id="${id}"]`);
-    if (!m) return null;
-    const r = m.getBoundingClientRect();
-    return { id, x: r.left + r.width / 2, y: r.top + r.height / 2, l: r.left, t: r.top, r: r.right, b: r.bottom };
-  }), ids);
-  console.log(`MARKS 職員室 ${testInfo.project.name}: ${JSON.stringify(marks)} / ${JSON.stringify(items.map((t) => [t.id, Math.round(t.x), Math.round(t.y), t.w, t.h]))}`);
-  for (const m of marks) expect(m, "目印がある").not.toBeNull();
-  // 目印どうしが 4px 以上離れている
-  for (let i = 0; i < 3; i++) for (let j = i + 1; j < 3; j++) {
-    const a = marks[i], b = marks[j];
-    const gx = Math.max(a.l, b.l) - Math.min(a.r, b.r), gy = Math.max(a.t, b.t) - Math.min(a.b, b.b);
-    expect(Math.max(gx, gy), `${a.id} と ${b.id} の目印のすき間`).toBeGreaterThanOrEqual(4);
+  for (const id of ids) expect(all.find((t) => t.id === id), `${id} は登録しない`).toBeUndefined();
+  // 「？」で全部光らせても、外したものの目印と札は出ない
+  await page.locator("#school-overlay .tap-help").click();
+  await page.waitForTimeout(500);
+  for (const id of ids) {
+    await expect(page.locator(`#school-overlay .tap-mark[data-id="${id}"]`)).toHaveCount(0);
+    await expect(page.locator(`#school-overlay .tap-tag[data-id="${id}"]`)).toHaveCount(0);
   }
-  // それぞれの目印にいちばん近い物は、その目印の物
-  const d = (m, t) => Math.hypot(Math.max(Math.abs(m.x - t.x) - t.w / 2, 0), Math.max(Math.abs(m.y - t.y) - t.h / 2, 0));
-  for (const m of marks) {
-    const near = [...items].sort((p, q) => d(m, p) - d(m, q))[0];
-    expect(near.id, `${m.id} の目印にいちばん近い物`).toBe(m.id);
-  }
-  await shot(page, testInfo, "018_023_職員室の目印");
-  // 物を押すと、その物が反応する
-  for (const t of items) {
-    const before = (await page.evaluate(() => window.School._touchLog())).length;
-    await tap(page, testInfo, t.x, t.y);
-    await expect.poll(async () => (await page.evaluate(() => window.School._touchLog())).slice(before).map((x) => x.id)[0], { timeout: 3000 }).toBe(t.id);
-    await page.evaluate(() => window.School._resetTouch());
-    await page.waitForTimeout(150);
-  }
+  await shot(page, testInfo, "038_職員室_外したしかけ");
 });

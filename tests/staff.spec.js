@@ -1,5 +1,6 @@
 // 職員室と特別授業（指示書 014）の確認。スマホ（360×740・タッチ）と PC（1280×800・マウス）で動かす
 const { test, expect } = require("@playwright/test");
+const { enterByMap } = require("./school-helpers");
 const fs = require("fs");
 const path = require("path");
 
@@ -36,7 +37,7 @@ async function shot(page, testInfo, name) {
 
 test("職員室（014）: 案内図から入れ、世界は10人の先生がいて、廊下へ戻れる", async ({ page }, testInfo) => {
   await corridor(page);
-  await page.locator(".school-map .map-room.special[data-special=\"staff\"]").click();
+  await enterByMap(page, page.locator(".school-map .map-room.special[data-special=\"staff\"]"));
   await expect.poll(() => page.evaluate(() => location.hash), { timeout: 15_000 }).toBe("#/staff/");
   await expect.poll(async () => (await staff(page)).scene).toBe("staff");
   const s = await staff(page);
@@ -88,7 +89,7 @@ test("職員室（014）: 教室の先生と職員室の先生が、すべて同
     // 実際に教室に入って、先生を見る（ロックの教室）
     await page.evaluate((h) => { location.hash = h; }, hash);
     await expect.poll(() => scene(page), { timeout: 15_000 }).toBe("corridor");
-    await page.locator(".school-map .map-room").nth(0).click();
+    await enterByMap(page, page.locator(".school-map .map-room").nth(0));
     await expect.poll(async () => (await page.evaluate(() => window.School._room())).scene, { timeout: 15_000 }).toBe("classroom");
     const r = await page.evaluate(() => window.School._room());
     expect(r.teacherId).toBe(want.find((x) => x[0] === r.id)[1]);

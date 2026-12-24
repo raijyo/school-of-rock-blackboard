@@ -3,6 +3,7 @@
 // そこで、data/canon_players.csv の名前で inst を手で付けた「試しのデータ」を graph.json の代わりに返して確かめる。
 // 試しのデータでは、楽器ごとに30人を超えるよう、足りない分を有名な人で埋める（本当の名手ではない。画面の確認だけに使う）
 const { test, expect } = require("@playwright/test");
+const { enterByMap } = require("./school-helpers");
 const fs = require("fs");
 const path = require("path");
 
@@ -71,7 +72,7 @@ test("音楽室（010）: 廊下の案内図から入り、楽器を押すと名
   await useTrial(page);
   await page.goto("index.html#/");
   await expect.poll(() => scene(page), { timeout: 30_000 }).toBe("corridor");
-  await page.locator('.school-map .map-room.special[data-special="music"]').click();
+  await enterByMap(page, page.locator('.school-map .map-room.special[data-special="music"]'));
   await expect.poll(() => page.evaluate(() => location.hash), { timeout: 20_000 }).toBe("#/music/");
   await expect(page.locator("#music")).toBeVisible();
   await expect(page.locator("#music .music-spot")).toHaveCount(6);

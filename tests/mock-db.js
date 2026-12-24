@@ -18,6 +18,12 @@ const SEARCH = {
 };
 // 別名で当たったとき（Wikidata は match に当たった別名を返す）
 const ALIAS = { "the queen band": { Q15862: "The Queen Band" } };
+// 進路相談室で使うつながり（指示書 038）: qid → { links: [[相手, 向き]], genres: [英語のジャンル名] }
+const REL = {
+  Q9000002: { links: [["Q15862", "in"]], genres: ["rock music"] }, // Glasswing Orchestra は Queen から影響を受けた
+  Q9000003: { links: [], genres: ["pop music"] }, // Mira Testwood: つながりはなく、ジャンルだけ
+  Q9000001: { links: [], genres: [] }, // 春風テストバンド: 何も分からない
+};
 const json = (route, body, status = 200) => route.fulfill({ status, contentType: "application/json", headers: { "Access-Control-Allow-Origin": "*" }, body: JSON.stringify(body) });
 
 async function mockDB(page, opt = {}) {
@@ -36,6 +42,13 @@ async function mockDB(page, opt = {}) {
     calls.sparql++;
     const query = new URL(route.request().url()).searchParams.get("query") || "";
     const ids = [...query.matchAll(/wd:(Q\d+)/g)].map((m) => m[1]);
+    if (/P737/.test(query)) { // つながりの問い合わせ
+      if (opt.relOffline) return route.abort("internetdisconnected");
+      const r = REL[ids[0]] || { links: [], genres: [] };
+      const bindings = [...r.links.map(([q, rel]) => ({ rel: { value: rel }, other: { value: `http://www.wikidata.org/entity/${q}` }, ...(DB[q] && DB[q].mb ? { mb: { value: DB[q].mb } } : {}) })),
+        ...r.genres.map((g) => ({ rel: { value: "genre" }, gl: { value: g } }))];
+      return json(route, { results: { bindings } });
+    }
     const bindings = ids.filter((id) => DB[id] && DB[id].mb).map((id) => {
       const d = DB[id], b = { item: { value: `http://www.wikidata.org/entity/${id}` }, mb: { value: d.mb } };
       if (d.start) b.start = { value: `${d.start}-01-01T00:00:00Z` };
@@ -56,4 +69,4 @@ async function mockDB(page, opt = {}) {
   return calls;
 }
 
-module.exports = { mb, DB, mockDB };
+module.exports = { mb, DB, REL, mockDB };

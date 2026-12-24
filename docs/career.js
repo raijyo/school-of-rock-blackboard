@@ -534,7 +534,7 @@
   // 1. 好きなアーティストは？
   function askName() {
     st = null; teacher = adding ? teacher : null;
-    if (!adding) seeds = [];
+    if (!adding) { seeds = []; entry = null; }
     setWho(); setLeft();
     $("#career-result").replaceChildren();
     say(adding ? `もう1人足しますか？（あと${3 - seeds.length}人まで）` : "好きなアーティストは？ 名前を入れてください。", "guide");
@@ -554,14 +554,127 @@
       dl.dataset.ed = String(ctx.data().edition);
     }
   }
+  // ---- 黒板にいない人を入れたとき（指示書 038）: 名前を入れただけではリクエストに入れない。
+  // 先生が受け止め、Wikidata のつながり（影響・バンド）で黒板にいる人を探す。いなければジャンルから教室を決めて、その教室の人から
+  const REL_SAY = {
+    in: (a, b) => `${a}が影響を受けた${b}`, out: (a, b) => `${a}が影響を与えた${b}`,
+    memberOf: (a, b) => `${a}が在籍した${b}`, hasMember: (a, b) => `${a}にいた${b}`,
+  };
+  // Wikidata のジャンルの英語名 → 教室（前に書いたものほど先に見る）
+  const GENRE_ROOM = [["classical", /classical|opera|baroque|symphon|romantic music|chamber/], ["jazz", /jazz|swing|bebop/], ["blues", /blues/],
+    ["reggae", /reggae|ska|dub|dancehall/], ["hiphop", /hip[ -]?hop|rap|trap/], ["electronic", /electronic|techno|house|trance|ambient|synth|edm|drum and bass|dubstep/],
+    ["soul", /soul|funk|r&b|rhythm and blues|disco|gospel/], ["folk", /folk|country|bluegrass|americana/], ["rock", /rock|punk|metal|grunge|indie|alternative/], ["pop", /pop|idol/]];
+  function roomOfGenres(genres) {
+    const rooms = new Set((ctx.data().rooms || []).map((r) => r.id));
+    for (const g of genres) for (const [id, re] of GENRE_ROOM) if (re.test(g.toLowerCase()) && rooms.has(id)) return id;
+    return null;
+  }
+  const topOfRoom = (room, k = 3) => ctx.data().nodes.filter((n) => n.rooms && n.rooms[0] === room && (n.albums || []).length)
+    .sort((a, b) => ctx.imp(b.id) - ctx.imp(a.id)).slice(0, k);
+  function chips(list) { return h("div", { class: "career-chips career-near" }, list); }
   async function find(q) {
     if (!q.trim()) return;
-    if (window.Requests) {
-      await window.Requests.search(q, { goNode: (n) => { if (window.Requests) window.Requests.closeSheet(); choose(n); } });
+    const R = window.Requests;
+    if (!R) return;
+    const res = R.localSearch(q, ctx.data(), ctx.full ? ctx.full() : null, ctx.imp);
+    if (res.exact) return choose(res.exact);
+    if (res.world) return choose(res.world);
+    const box = $("#career-ask");
+    const maybe = res.maybe.length ? h("div", {}, h("p", { class: "career-sub" }, "黒板にいる、似た名前の人:"),
+      chips(res.maybe.map((n) => h("button", { class: "chip career-pick", type: "button", onclick: () => choose(n) }, ctx.dispName(n))))) : null;
+    say("ちょっと調べてみますね…");
+    box.replaceChildren(h("p", { class: "career-sub career-wait" }, "調べています…"));
+    const tm = R.withTimeout(R.TIMEOUT);
+    let r;
+    try { r = await R.lookup(q, tm.signal); } catch (_) { r = { ok: false }; } finally { tm.done(); }
+    if (!r.ok) {
+      say("いま調べられません。通信を確かめて、もう一度入れてください。");
+      box.replaceChildren(...[maybe, h("div", { class: "career-tools" }, h("button", { class: "chip", type: "button", onclick: () => askName() }, "もう一度入れる"))].filter(Boolean));
       return;
     }
+    const full = ctx.full ? ctx.full() : ctx.data();
+    const exact = r.items.filter((it) => it.exact);
+    // 名前が合う人が1人だけで、別の名前で黒板にいる → その人で始める
+    if (exact.length === 1) { const n = R.findNode(full, exact[0]); if (n) return choose(n); }
+    if (!r.items.length) return unknownStart(q, null, maybe);
+    if (exact.length === 1) return outsider(exact[0]);
+    // 同じ名前の人が何人かいるか、名前が少し違う: どの人かを選んでもらう（選んでもリクエストには入れない）
+    const cands = (exact.length ? exact : r.items).slice(0, 5);
+    say(exact.length > 1 ? "同じ名前の人が何人かいます。どの人ですか？" : "この中にいますか？");
+    box.replaceChildren(...[h("div", { class: "career-cands" }, cands.map((it) => h("button", { class: "btn career-cand", type: "button", "data-qid": it.qid,
+      onclick: () => { const n = R.findNode(full, it); if (n) choose(n); else outsider(it); } },
+      h("b", {}, it.ja || it.name), h("small", {}, [it.desc, it.start ? `${it.start}年〜` : it.birth ? `${it.birth}年生まれ` : ""].filter(Boolean).join("・"))))),
+      maybe, h("div", { class: "career-tools" }, h("button", { class: "chip", type: "button", onclick: () => askName() }, "入れ直す"))].filter(Boolean));
   }
-  function choose(n) {
+  // 黒板にいない人で相談を続ける
+  async function outsider(it) {
+    const R = window.Requests, box = $("#career-ask");
+    const name = it.ja || it.name;
+    say(`${name}か。その人のことは、まだよく知らないんだ。近い人から一緒に探そう。`);
+    box.replaceChildren(h("p", { class: "career-sub career-wait" }, "つながりを調べています…"));
+    const tm = R.withTimeout(R.TIMEOUT);
+    let rel;
+    try { rel = await R.relations(it.qid, tm.signal); } catch (_) { rel = { ok: false }; } finally { tm.done(); }
+    if (!rel.ok) {
+      say(`${name}か。その人のことは、まだよく知らないんだ。いまはつながりを調べられないので、教室を選んで、そこから一緒に探そう。`);
+      return roomChoice(it);
+    }
+    const byQ = new Map(ctx.data().nodes.filter((n) => n.qid).map((n) => [n.qid, n]));
+    const byMb = new Map(ctx.data().nodes.filter((n) => n.mbid).map((n) => [n.mbid, n]));
+    const found = [], seen = new Set();
+    for (const l of rel.links) {
+      const n = byQ.get(l.qid) || (l.mbid && byMb.get(l.mbid));
+      if (!n || seen.has(n.id)) continue;
+      seen.add(n.id);
+      found.push({ n, rel: l.rel });
+    }
+    found.sort((a, b) => ctx.imp(b.n.id) - ctx.imp(a.n.id));
+    if (found.length) {
+      const top = found.slice(0, 3);
+      say(`${name}か。その人のことは、まだよく知らないんだ。${REL_SAY[top[0].rel](name, ctx.dispName(top[0].n))}から探しましょうか。`);
+      box.replaceChildren(h("p", { class: "career-sub" }, "Wikidata のつながりで、黒板にいる人を見つけました:"),
+        chips(top.map((x) => h("button", { class: "chip career-pick career-near-pick", type: "button", "data-id": x.n.id,
+          onclick: () => choose(x.n, { it, rel: x.rel, via: x.n }) }, `${REL_SAY[x.rel](name, ctx.dispName(x.n))}`))),
+        h("div", { class: "career-tools" }, h("button", { class: "chip", type: "button", onclick: () => askName() }, "入れ直す")));
+      return;
+    }
+    const room = roomOfGenres(rel.genres);
+    if (room) {
+      const ppl = topOfRoom(room);
+      say(`${name}か。その人のことは、まだよく知らないんだ。つながりは見つからなかったけれど、${ctx.roomName(room)}の人のようだから、似た教室の人から探そう。`);
+      box.replaceChildren(h("p", { class: "career-sub" }, `似た教室の人（${ctx.roomName(room)}の教室。${name}と直接のつながりはありません）:`),
+        chips(ppl.map((n) => h("button", { class: "chip career-pick career-near-pick", type: "button", "data-id": n.id,
+          onclick: () => choose(n, { it, rel: "room", room, via: n }) }, ctx.dispName(n)))),
+        h("div", { class: "career-tools" }, h("button", { class: "chip", type: "button", onclick: () => roomChoice(it) }, "ほかの教室から選ぶ")));
+      return;
+    }
+    say(`${name}か。その人のことは、まだよく知らないんだ。どんな音楽に近いか、教室を選んでくれれば、そこから一緒に探そう。`);
+    roomChoice(it);
+  }
+  // 何も分からないとき: 教室を選び、その教室の人から始める
+  function roomChoice(it) {
+    const box = $("#career-ask");
+    const rooms = (ctx.data().rooms || []).filter((r) => r.count >= 12);
+    box.replaceChildren(h("p", { class: "career-sub" }, "近いと思う教室:"),
+      chips(rooms.map((r) => h("button", { class: "chip career-room", type: "button", "data-room": r.id, onclick: () => {
+        const ppl = topOfRoom(r.id);
+        box.replaceChildren(h("p", { class: "career-sub" }, `${r.name}の教室の人（${it.ja || it.name}と直接のつながりはありません）:`),
+          chips(ppl.map((n) => h("button", { class: "chip career-pick career-near-pick", type: "button", "data-id": n.id,
+            onclick: () => choose(n, { it, rel: "pick", room: r.id, via: n }) }, ctx.dispName(n)))),
+          h("div", { class: "career-tools" }, h("button", { class: "chip", type: "button", onclick: () => roomChoice(it) }, "教室を選び直す")));
+      } }, r.name))),
+      h("div", { class: "career-tools" }, h("button", { class: "chip", type: "button", onclick: () => askName() }, "入れ直す")));
+  }
+  function unknownStart(q, _it, maybe) {
+    say(`「${q}」という人は、調べても見つかりませんでした。つづりを確かめるか、近い教室を選んで、そこから一緒に探しましょう。`);
+    const box = $("#career-ask");
+    const pseudo = { qid: null, name: q.trim(), ja: null };
+    roomChoice(pseudo);
+    if (maybe) box.prepend(maybe);
+  }
+  let entry = null; // 黒板にいない、入れた人（{ it, rel, room, via }）。相談の道すじの最初に出す
+  function choose(n, from) {
+    entry = from || null;
     if (!ctx.byId().has(n.id)) { location.hash = `#/career/${encodeURIComponent(n.id)}`; return; } // 世界の学校の人
     if (!seeds.includes(n)) seeds.push(n);
     seeds = seeds.slice(0, 3);
@@ -610,6 +723,17 @@
   function pathView(x) {
     const G = graph();
     const box = h("div", { class: "career-path", "aria-label": "好きな人からこの1枚までの道すじ" });
+    // 黒板にいない人を入れたとき: その人と、最初の人へのつながり（Wikidata か、教室で選んだか）を先に書く（指示書 038）
+    if (entry && x.path[0] && x.path[0].id === entry.via.id) {
+      const nm = entry.it.ja || entry.it.name;
+      box.append(h("div", { class: "career-node career-entry" }, h("span", { class: "mini-face" }, nm.slice(0, 1)), h("span", {}, nm), h("small", {}, "まだ黒板にいない人")));
+      const text = REL_SAY[entry.rel] ? `${REL_SAY[entry.rel](nm, ctx.dispName(entry.via))}（黒板のデータではなく、Wikidata のつながり）`
+        : entry.rel === "room" ? `${ctx.dispName(entry.via)}は、${nm}のジャンル（Wikidata）から選んだ${ctx.roomName(entry.room)}の教室の人（直接のつながりはありません）`
+          : `${ctx.dispName(entry.via)}は、選んだ${ctx.roomName(entry.room)}の教室の人（${nm}との直接のつながりはありません）`;
+      const src = entry.it.qid && REL_SAY[entry.rel] ? `https://www.wikidata.org/wiki/${entry.it.qid}` : null;
+      box.append(h("div", { class: `career-line ${REL_SAY[entry.rel] ? "influence" : "none"} wikidata` }, h("span", {}, text),
+        src ? h("a", { href: src, target: "_blank", rel: "noopener" }, "出典: Wikidata ↗") : null));
+    }
     x.path.forEach((p, i) => {
       const n = G.byId.get(p.id);
       if (i > 0) {
@@ -715,6 +839,20 @@
     const res = $("#career-result");
     if (!st.results.length) { res.replaceChildren(h("p", { class: "career-empty" }, "この人から薦められるレコードが見つかりませんでした。")); return; }
     res.replaceChildren(h("div", { class: "career-cards" }, st.results.map(card)), sheetView());
+    askAdd();
+  }
+  // 相談が終わっておすすめを出したあと、1回だけ小さく聞く。係の端末だけ。もう一覧にある人には聞かない（指示書 038）
+  function askAdd() {
+    const R = window.Requests;
+    if (!entry || entry.asked || !entry.it.qid || !R || !R.isOn()) return;
+    if (R.list().some((x) => x.qid === entry.it.qid)) { entry.asked = true; return; }
+    entry.asked = true;
+    const it = entry.it, nm = it.ja || it.name;
+    const q = h("div", { class: "career-addq", role: "group", "aria-label": `${nm}を黒板に加えてほしいか` },
+      h("p", {}, `${nm}を黒板に加えてほしい？`),
+      h("button", { class: "chip career-add-yes", type: "button", onclick: () => { R.add(it); q.replaceChildren(h("p", {}, "加えてほしい人の一覧に入れたよ")); } }, "はい"),
+      h("button", { class: "chip career-add-no", type: "button", onclick: () => q.remove() }, "いいえ"));
+    $("#career-ask").append(q);
   }
 
   // ---- 入口

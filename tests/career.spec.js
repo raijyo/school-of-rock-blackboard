@@ -1,5 +1,6 @@
 // 進路相談室（指示書 024）の確認。スマホ（360×740・タッチ）と PC（1280×800・マウス）で動かす
 const { test, expect } = require("@playwright/test");
+const { enterByMap } = require("./school-helpers");
 const fs = require("fs");
 const path = require("path");
 
@@ -52,7 +53,7 @@ const cardIds = (page) => page.locator("#career-result .career-card").evaluateAl
 test("進路相談室（024）: 廊下のドア・案内図・URL から入れ、戻るで廊下のドアの前へ戻る", async ({ page }, testInfo) => {
   await page.goto("index.html#/");
   await expect.poll(() => scene(page), { timeout: 30_000 }).toBe("corridor");
-  await page.locator('.school-map .map-room.special[data-special="career"]').click();
+  await enterByMap(page, page.locator('.school-map .map-room.special[data-special="career"]'));
   await expect.poll(() => page.evaluate(() => location.hash), { timeout: 20_000 }).toBe("#/career/");
   await expect(page.locator("#career")).toBeVisible();
   await expect(page.locator("#career-input")).toBeVisible();

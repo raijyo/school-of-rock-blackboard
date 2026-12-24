@@ -189,6 +189,33 @@
     return ids.filter((id) => out.has(id)).map((id) => out.get(id));
   }
 
+  // 黒板にいない人のつながり（進路相談室で使う。指示書 038）: 影響を受けた人・与えた人・在籍したバンド・バンドにいた人と、ジャンルの名前
+  // 返す: { ok, links: [{ qid, mbid, rel: "in"|"out"|"memberOf"|"hasMember" }], genres: [英語の名前] }
+  async function relations(qid, signal) {
+    if (!/^Q\d+$/.test(qid || "")) return { ok: false };
+    const q = `wd:${qid}`;
+    const query = `SELECT ?rel ?other ?mb ?gl WHERE {
+  { ${q} wdt:P737 ?other . BIND("in" AS ?rel) } UNION { ?other wdt:P737 ${q} . BIND("out" AS ?rel) }
+  UNION { ${q} wdt:P463 ?other . BIND("memberOf" AS ?rel) } UNION { ?other wdt:P463 ${q} . BIND("hasMember" AS ?rel) }
+  UNION { ${q} wdt:P527 ?other . BIND("hasMember" AS ?rel) } UNION { ?other wdt:P527 ${q} . BIND("memberOf" AS ?rel) }
+  UNION { ${q} wdt:P136 ?g . ?g rdfs:label ?gl FILTER(LANG(?gl) = "en") BIND("genre" AS ?rel) }
+  OPTIONAL { ?other wdt:P434 ?mb }
+} LIMIT 300`;
+    const r = await getJSON(API.sparql, { query, format: "json" }, signal);
+    const links = [], genres = [], seen = new Set();
+    for (const b of (r && r.results && r.results.bindings) || []) {
+      const rel = b.rel && b.rel.value;
+      if (rel === "genre") { if (b.gl && !genres.includes(b.gl.value)) genres.push(b.gl.value); continue; }
+      if (!b.other) continue;
+      const id = b.other.value.replace(/^.*\//, "");
+      const k = `${rel}|${id}`;
+      if (seen.has(k)) continue;
+      seen.add(k);
+      links.push({ qid: id, mbid: b.mb ? b.mb.value : null, rel });
+    }
+    return { ok: true, links, genres };
+  }
+
   // ---------------------------------------------------------------- リクエスト一覧（端末の中）
   const isOn = () => store.get(KEY_ON) === "1";
   function setOn(v) { if (v) store.set(KEY_ON, "1"); else { store.del(KEY_ON); } changed(); }
@@ -242,6 +269,8 @@
       return { ok: false };
     } finally { tm.done(); }
   }
+  // 送る画面（Issue の作成画面）を開いた人。本当に送ったかは画面から分からないので「送信済み」にはしない（指示書 038）
+  function markOpened(qids) { const q = new Set(qids); save(list().map((x) => (q.has(x.qid) && !x.sent ? { ...x, opened: true } : x))); }
   function markAllSent() { save(list().map((x) => ({ ...x, sent: true }))); }
   // 黒板に来た人（ID で比べる）。来た人は一覧から消して知らせる
   function arrivals() {
@@ -261,11 +290,15 @@
   // ---------------------------------------------------------------- 画面
   let ctx = null;
   function changed() {
-    const on = isOn(), n = unsent().length;
+    const on = isOn(), n = unsent().length, notYet = unsent().filter((x) => !x.opened).length;
     for (const b of document.querySelectorAll(".requests-open")) {
       b.hidden = !on;
       const c = b.querySelector(".requests-count");
       if (c) c.textContent = n ? ` ${n}` : "";
+      // まだ GitHub へ送っていない人がいれば印を付ける。送る画面を開いただけの人は別の印（指示書 038）
+      b.classList.toggle("unsent", notYet > 0);
+      b.classList.toggle("opened", !notYet && n > 0);
+      b.title = notYet ? `リクエストの一覧（まだ送っていない人が${notYet}人）` : n ? `リクエストの一覧（送る画面を開いた人が${n}人）` : "リクエストの一覧";
     }
     const panel = $("#requests");
     if (panel && !on) panel.hidden = true;
@@ -331,9 +364,10 @@
     const done = (it) => {
       const added = add(it);
       // 入れなかったときは文だけ（replaceChildren に null を渡すと「null」と出るため。指示書 022）
+      // 2回目でも「リクエスト済み」で終わらせず、黒板にいないことと、候補に入っていることを言う（指示書 038）
       msg.replaceChildren(...[
-        added ? `${label(it)}${it.desc ? `（${it.desc}）` : ""}をリクエストに入れました` : `${label(it)}は、もうリクエストに入っています`,
-        added ? h("button", { class: "chip sheet-undo", onclick: () => { remove(it.qid); msg.textContent = `${label(it)}をリクエストから外しました`; } }, "取り消す") : null,
+        added ? `${label(it)}${it.desc ? `（${it.desc}）` : ""}は、まだ黒板にいません。足す候補に入れました` : `${label(it)}は、まだ黒板にいません。足す候補に入れてあります`,
+        added ? h("button", { class: "chip sheet-undo", onclick: () => { remove(it.qid); msg.textContent = `${label(it)}を足す候補から外しました`; } }, "取り消す") : null,
       ].filter(Boolean));
       return added;
     };
@@ -343,7 +377,7 @@
     if (!exactNew.length && res.maybe.length) { msg.textContent = similar; return { found: false }; }
     // 同じ名前の人が複数いるか、名前が少し違うとき: 何の人かと時期を付けて5人まで。選んだ人だけを入れる
     const cands = (exactNew.length ? exactNew : r.items).slice(0, 5);
-    msg.textContent = exactNew.length > 1 ? "同じ名前の人が何人かいます。リクエストする人を選んでください" : "この中にいますか？ 選ぶとリクエストに入れます";
+    msg.textContent = exactNew.length > 1 ? "同じ名前の人が何人かいます。足す候補に入れる人を選んでください" : "この中にいますか？ 選ぶと足す候補に入れます";
     const box = h("div", { class: "sheet-cands" });
     for (const it of cands) {
       box.append(h("button", { class: "sheet-cand", "data-qid": it.qid, onclick: () => {
@@ -366,17 +400,18 @@
     if (!xs.length) box.append(h("p", { class: "hearts-none" }, "まだありません。黒板にいない人を検索すると、ここに入ります。"));
     for (const x of xs) {
       box.append(h("div", { class: "heart-row" },
-        h("span", { class: "heart-go" }, h("b", {}, x.ja || x.name), h("small", {}, [x.desc, x.sent ? "送信済み" : "未送信"].filter(Boolean).join("・"))),
+        h("span", { class: "heart-go" }, h("b", {}, x.ja || x.name), h("small", { class: x.sent ? "req-sent" : x.opened ? "req-opened" : "req-unsent" },
+          [x.desc, x.sent ? "送信済み" : x.opened ? "送る画面を開いた（送ったかは分かりません）" : "まだ送っていません"].filter(Boolean).join("・"))),
         h("button", { class: "heart-del", title: "消す", "aria-label": `${x.ja || x.name}を消す`, onclick: () => remove(x.qid) }, "×")));
     }
-    const n = unsent().length;
-    p.querySelector(".requests-title").textContent = `リクエスト（未送信 ${n}人）`;
+    const n = unsent().length, notYet = unsent().filter((x) => !x.opened).length;
+    p.querySelector(".requests-title").textContent = notYet ? `リクエスト（まだ送っていない人 ${notYet}人）` : n ? `リクエスト（送る画面を開いた人 ${n}人）` : "リクエスト";
     const send = p.querySelector(".requests-send");
     send.replaceChildren();
     for (const [i, b] of batches().entries()) {
       const k = batches().length > 1 ? `（${i + 1}）` : "";
       send.append(h("div", { class: "requests-batch" },
-        h("a", { class: "btn requests-go", href: b.url, target: "_blank", rel: "noopener" }, `まとめて送る${k}（${b.qids.length}人）`),
+        h("a", { class: "btn requests-go", href: b.url, target: "_blank", rel: "noopener", onclick: () => { markOpened(b.qids); } }, `まとめて送る${k}（${b.qids.length}人）`),
         h("button", { class: "btn requests-copy", onclick: () => copy(`${b.title}\n\n${b.body}`, b) }, "題と本文をコピー")));
     }
     if (n) send.append(h("button", { class: "btn requests-mark", onclick: () => { markAllSent(); fillPanel("送信済みにしました"); } }, "送った（手で送信済みにする）"));
@@ -429,5 +464,5 @@
     }
   }
 
-  window.Requests = { init, search, closeSheet, isOn, setOn, list, add, remove, batches, sentIds, syncSent, norm, lev, localSearch, lookup, arrivals, API, _changed: changed };
+  window.Requests = { init, search, closeSheet, isOn, setOn, list, add, remove, batches, sentIds, syncSent, norm, lev, localSearch, lookup, relations, findNode, withTimeout, TIMEOUT, arrivals, API, _changed: changed };
 })();

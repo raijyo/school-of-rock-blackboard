@@ -118,17 +118,17 @@ test("廊下の検索（022）: 係の端末では、廊下だけで「検索 �
   await expect(req).toBeVisible();
   await hallFind(page, "#school .school-top .search-open", "Glasswing Orchestra");
   await expect(page.locator("#search-sheet .sheet-msg")).toContainText("Glasswing Orchestra");
-  await expect(page.locator("#search-sheet .sheet-msg")).toContainText("をリクエストに入れました");
+  await expect(page.locator("#search-sheet .sheet-msg")).toContainText("は、まだ黒板にいません。足す候補に入れました");
   await shot(page, testInfo, "022_廊下_リクエストに入れた");
   // 同じ人をもう一度: 「null」が付かない（015 で見つけた直し）
   await hallFind(page, "#school .school-top .search-open", "Glasswing Orchestra");
-  await expect(page.locator("#search-sheet .sheet-msg")).toHaveText("Glasswing Orchestraは、もうリクエストに入っています");
+  await expect(page.locator("#search-sheet .sheet-msg")).toHaveText("Glasswing Orchestraは、まだ黒板にいません。足す候補に入れてあります");
   await expect(req.locator(".requests-count")).toHaveText(" 1");
   await page.locator(".hall-search-close").click();
   await expect(page.locator("#hall-search")).toBeHidden();
   await req.click();
   await expect(page.locator("#requests")).toBeVisible();
-  await expect(page.locator("#requests .requests-title")).toHaveText("リクエスト（未送信 1人）");
+  await expect(page.locator("#requests .requests-title")).toHaveText("リクエスト（まだ送っていない人 1人）");
   const href = await page.locator("#requests a.requests-go").getAttribute("href");
   expect(href).toContain("github.com/raijyo/school-of-rock-blackboard/issues/new");
   await shot(page, testInfo, "022_廊下_リクエストの一覧");
