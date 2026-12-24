@@ -9,11 +9,11 @@
 
 | 年の種類 | 人数 |
 |---|---:|
-| 最初のリリース（`release`） | 2322 |
-| 活動開始（`active`） | 384 |
+| 最初のリリース（`release`） | 2407 |
+| 活動開始（`active`） | 404 |
 | 結成（`formed`） | 26 |
-| 生年+20 の目安（`guess`） | 99 |
-| 年なし | 1374 |
+| 生年+20 の目安（`guess`） | 109 |
+| 年なし | 1338 |
 
 ## 正解データと違う人（29 組）
 
@@ -53,6 +53,35 @@
 
 The Fall、The B-52's
 
-## 前回から年が変わった人（0 組）
+## 前回から年が変わった人（28 組）
 
-なし
+| 名前 | 前 | 後 | 年の種類 |
+|---|---:|---:|---|
+| Geezer Butler | — | 1967 | active |
+| Mike Portnoy | — | 1989 | release |
+| Jonny Greenwood | — | 1988 | release |
+| Jack Bruce | — | 1965 | release |
+| Thurston Moore | — | 1982 | release |
+| Ace Frehley | — | 1974 | release |
+| Bill Ward | — | 1966 | active |
+| Dimebag Darrell | — | 1983 | release |
+| Tony Levin | — | 1969 | release |
+| Kim Gordon | — | 1982 | release |
+| Rick Wakeman | — | 1968 | release |
+| Johnny Marr | — | 1979 | release |
+| Dave Lombardo | — | 1983 | release |
+| Stewart Copeland | — | 1977 | release |
+| Bill Bruford | — | 1969 | release |
+| Peter Hook | — | 1978 | release |
+| Steve Cropper | — | 1961 | release |
+| Donald "Duck" Dunn | — | 1962 | release |
+| Bootsy Collins | — | 1970 | release |
+| Booker T. Jones | — | 1962 | release |
+| Kevin Shields | — | 1985 | release |
+| Pino Palladino | — | 1988 | release |
+| Bernie Worrell | — | 1970 | release |
+| Tal Wilkenfeld | — | 2007 | release |
+| Steve Coleman | 1986 | 1987 | release |
+| Taiji | — | 1981 | release |
+| Al Jackson Jr. | — | 1962 | release |
+| Seiji Kameda | — | 1988 | active |

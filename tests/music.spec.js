@@ -150,15 +150,17 @@ test("音楽室（010）: 音楽室のためだけの人と線は、世界と日
   await expect.poll(() => scene(page), { timeout: 30_000 }).toBe("corridor");
   const world = await page.evaluate(() => window.__board.info());
   expect(world.edition).toBe("world");
-  expect(world.nodes).toBe(graph.nodes.length);
-  expect(world.edges).toBe(graph.edges.length);
+  // 今の graph.json にも音楽室だけの人と線（music_only）があるので、それを除いた数と比べる
+  const school = { nodes: graph.nodes.filter((n) => !n.music_only), edges: graph.edges.filter((e) => !e.music_only) };
+  expect(world.nodes).toBe(school.nodes.length);
+  expect(world.edges).toBe(school.edges.length);
   expect(world.rooms).toEqual(graph.rooms.map((r) => [r.id, r.count]));
   // 日本の学校も、試しのデータなしのときと同じ
   await page.goto("index.html#/jp/");
   await expect.poll(() => page.evaluate(() => window.__board.info().edition), { timeout: 30_000 }).toBe("jp");
   const jp = await page.evaluate(() => window.__board.info());
-  const ids = new Set(graph.nodes.filter((n) => n.jp).map((n) => n.id));
-  const edges = graph.edges.filter((e) => ids.has(e.s) && ids.has(e.t));
+  const ids = new Set(school.nodes.filter((n) => n.jp).map((n) => n.id));
+  const edges = school.edges.filter((e) => ids.has(e.s) && ids.has(e.t));
   const used = new Set(edges.flatMap((e) => [e.s, e.t]));
   expect(jp.edges).toBe(edges.length);
   expect(jp.nodes).toBe(used.size);
