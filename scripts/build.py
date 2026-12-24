@@ -366,6 +366,8 @@ def add_wikidata(g: Graph, school: bool = True):
     arts = {q: dict(d) for q, d in wd.get("artists", {}).items()
             if norm(d.get("en") or "") not in exclude and norm(d.get("ja") or "") not in exclude}
     if school:
+        # 名手のためだけに集めた人（collect.py の music_only）は入れず、ほかの理由でもいる名手（player_only）は、集める前と同じ扱い
+        arts = {q: d for q, d in arts.items() if not d.get("music_only")}
         for d in arts.values():
             if d.get("player_only"):
                 d["core"] = False
@@ -411,8 +413,8 @@ def add_wikidata(g: Graph, school: bool = True):
         a, b = arts.get(e["from"]), arts.get(e["to"])
         if not a or not b or (a.get("mb") or e["from"]) not in g.nodes or (b.get("mb") or e["to"]) not in g.nodes:
             continue
-        # 名手を集める前にはなかった線（どちらの端も、学校の選んだ人ではない）は入れない
-        if school and (a.get("player_only") or b.get("player_only")) and not (a.get("core") or b.get("core")):
+        # 名手を集めたために増えた線（collect.py の music_only）は、学校には入れない
+        if school and e.get("music_only"):
             continue
         g.add_edge("influence", a.get("mb") or e["from"], b.get("mb") or e["to"], 0.8,
                    {"label": "Wikidata", "url": f"https://www.wikidata.org/wiki/{e['to']}#P737"}, directed=True)
@@ -694,9 +696,9 @@ def load_players():
 
 
 def player_only_ids() -> set:
-    """音楽室のためだけに集めた名手の node id（collect.py が player_only の印を付ける）"""
+    """音楽室のためだけに増えた人の node id（collect.py が music_only の印を付ける）"""
     arts = load("wikidata.json", {}).get("artists", {})
-    return {d.get("mb") or q for q, d in arts.items() if d.get("player_only")}
+    return {d.get("mb") or q for q, d in arts.items() if d.get("music_only")}
 
 
 def mark_players(nodes):
@@ -806,7 +808,7 @@ def main():
     nodes, edges, rooms = finish(g)
     # 音楽室（指示書 010）: 名手も入れて作り直し、増えた人と線にだけ music_only の印を付けて足す。
     # 学校の人と線は、上で作ったものをそのまま使う（人数・つながり・並びを変えない）
-    if only:
+    if only or any(d.get("player_only") for d in load("wikidata.json", {}).get("artists", {}).values()):
         g2 = Graph()
         add_wikidata(g2, school=False)
         add_listenbrainz(g2)
