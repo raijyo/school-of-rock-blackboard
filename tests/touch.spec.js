@@ -13,6 +13,9 @@ const NAMES = [...new Set(require("./graph-data").loadGraph().nodes.flatMap((n) 
 const hasRealName = (text) => NAMES.some((nm) => text.includes(nm));
 // 指示書 041 からは、アイテムが手に入る・使える（どこで見つかるかを言う）ことも、押したあとの中身になる
 const ITEM_NAMES = JSON.parse(fs.readFileSync(path.join(__dirname, "..", "docs", "data", "trivia.json"), "utf8")).items.map((x) => x.name);
+// 指示書 042 の謎解き: 文書（日誌など）とアイテムが手に入る、仕掛けの画面へ進める
+const MYS = JSON.parse(fs.readFileSync(path.join(__dirname, "..", "docs", "data", "mystery.json"), "utf8"));
+ITEM_NAMES.push(...MYS.items.map((x) => x.name), ...Object.values(MYS.docs).map((x) => x.title), "校長室");
 const aboutItem = (text) => ITEM_NAMES.some((nm) => text.includes(nm));
 function realRule(done, where) {
   for (const d of done) if (d.kind === "act" && d.result === "say") expect(hasRealName(d.text) || aboutItem(d.text), `${where}の${d.name}: 押したあとに実在の人・作品の名前か、アイテムのことが出る（「${d.text}」）`).toBe(true);

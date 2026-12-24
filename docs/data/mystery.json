@@ -1,0 +1,468 @@
+{
+ "_": "謎解き 第1章「開かずの校長室」（指示書 042）。答えと条件をここにまとめ、scripts/mystery.py --check で graph.json と照らす。お話（校長の日誌、隠したレコード）は作り話。事実は sources の出典で確かめたもの",
+ "chapter": 1,
+ "title": "開かずの校長室",
+ "principal": {
+  "id": "",
+  "away": "校長は外出中。机の上に「よく見つけたね」と書いた紙がある"
+ },
+ "items": [
+  {
+   "id": "m-paper-a",
+   "name": "破れた紙（左）",
+   "art": "paperA",
+   "hint": "もう1枚と合わせると読めそう",
+   "doc": "paper-a",
+   "where": "クラシックの教室の譜面台"
+  },
+  {
+   "id": "m-paper-b",
+   "name": "破れた紙（右）",
+   "art": "paperB",
+   "hint": "もう1枚と合わせると読めそう",
+   "doc": "paper-b",
+   "where": "クラシックの教室のチェロ"
+  },
+  {
+   "id": "m-paper",
+   "name": "ドイツの音の名前の紙",
+   "art": "paperAB",
+   "hint": "音楽室の箱の鍵盤で使えそう",
+   "doc": "paper",
+   "where": "破れた紙を2枚合わせる"
+  },
+  {
+   "id": "m-frame-rj",
+   "name": "額（ギターを抱えた人）",
+   "art": "frame",
+   "hint": "廊下の額の壁に掛けられそう",
+   "back": "裏に「ロバート・ジョンソン」",
+   "where": "ブルースの教室のアコースティックギター"
+  },
+  {
+   "id": "m-frame-ae",
+   "name": "額（5人のバンド）",
+   "art": "frame",
+   "hint": "廊下の額の壁に掛けられそう",
+   "back": "裏に「エアロスミス」",
+   "where": "ロックの教室のアンプ"
+  },
+  {
+   "id": "m-rec-bach",
+   "name": "レコード「バッハ」",
+   "art": "recBach",
+   "hint": "校長室の扉のくぼみに合いそう",
+   "back": "ラベルの裏に小さく「1977」",
+   "where": "音楽室の小さな箱"
+  },
+  {
+   "id": "m-rec-armstrong",
+   "name": "レコード「ルイ・アームストロング」",
+   "art": "recArm",
+   "hint": "校長室の扉のくぼみに合いそう",
+   "back": "ラベルの裏に小さく「1977」",
+   "where": "職員室の引き出し"
+  },
+  {
+   "id": "m-rec-bwj",
+   "name": "レコード「ブラインド・ウィリー・ジョンソン」",
+   "art": "recBwj",
+   "hint": "校長室の扉のくぼみに合いそう",
+   "back": "ラベルの裏に小さく「1977」",
+   "where": "廊下の額の壁"
+  }
+ ],
+ "combine": [
+  {
+   "a": "m-paper-a",
+   "b": "m-paper-b",
+   "make": "m-paper",
+   "say": "2枚がぴったり合った。ドイツの音の名前が読める"
+  }
+ ],
+ "docs": {
+  "diary1": {
+   "title": "校長の日誌 1",
+   "kind": "お話",
+   "text": "大事なレコードを4枚、校内に隠した。3枚を校長室の扉にはめた生徒にだけ、4枚目を見せる。音楽室の箱、職員室の引き出し、廊下の額の壁を探しなさい。"
+  },
+  "diary2": {
+   "title": "校長の日誌 2",
+   "kind": "お話",
+   "text": "人の記憶は、ときどきずれる。本人の言葉より、黒板を見ろ。"
+  },
+  "box-note": {
+   "title": "箱のふたの文字",
+   "kind": "お話",
+   "text": "作った人の名前を弾け。"
+  },
+  "drawer-note": {
+   "title": "引き出しの札",
+   "kind": "お話",
+   "text": "番号は、ジャズの先生が生まれた年。"
+  },
+  "clipping": {
+   "title": "新聞の切り抜き",
+   "kind": "事実",
+   "text": "ルイ・アームストロングは、自分は1900年7月4日の生まれだと信じていた。今も多くの本に、この日が書かれている。",
+   "src": "armstrong"
+  },
+  "frames-note": {
+   "title": "額の下の文字",
+   "kind": "お話",
+   "text": "教えた者から、教わった者へ。"
+  },
+  "paper-a": {
+   "title": "破れた紙（左）",
+   "kind": "お話",
+   "text": "ドイツでは、音を文字で呼ぶ。ラは A、ドは C……（ここで破れている）"
+  },
+  "paper-b": {
+   "title": "破れた紙（右）",
+   "kind": "お話",
+   "text": "……シ♭は B、シは H。だから、名前を音で書ける人がいる。"
+  },
+  "paper": {
+   "title": "ドイツの音の名前",
+   "kind": "事実",
+   "text": "ドイツでは、ラを A、シ♭を B、ドを C、シを H と呼ぶ。名前の文字を音にして弾ける人がいる。",
+   "src": "bach"
+  },
+  "door-note": {
+   "title": "校長室の扉",
+   "kind": "お話",
+   "text": "レコードの形のくぼみが3つ。はめると何かが起きそうだ。"
+  },
+  "window-note": {
+   "title": "扉の小窓の中",
+   "kind": "お話",
+   "text": "ラベルのはがれたレコード。「ビートルズ、ジミ・ヘンドリックス、AC/DC。3組とも、この人から影響を受けた」"
+  }
+ },
+ "puzzles": {
+  "box": {
+   "name": "音楽室の小さな箱",
+   "place": "音楽室",
+   "reward": "m-rec-bach",
+   "back": "箱の底に「1685」。そして小さく「4文字。音で書ける名前」",
+   "answer": [
+    "Bb",
+    "A",
+    "C",
+    "H"
+   ],
+   "year": 1685,
+   "person": "24f1766e-9635-4d58-a4d4-9413f9f98a4c",
+   "hints": [
+    "クラシックの教室に、破れた紙が2枚ある。箱の底も見てみよう（裏返す）",
+    "1685年に生まれた作曲家を、クラシックの黒板で探す（人を押すと「○年生まれ」と出る）。その名前の4文字を、ドイツの音の名前で音にする",
+    "B・A・C・H。シ♭、ラ、ド、シの順に弾く"
+   ],
+   "solved": "箱が開いた。中には、レコード「バッハ」"
+  },
+  "lock": {
+   "name": "職員室の引き出し",
+   "place": "職員室",
+   "reward": "m-rec-armstrong",
+   "answer": "1901",
+   "trap": "1900",
+   "person": "eea8a864-fcda-4602-9569-38ab446decd6",
+   "trapSay": "開かない。本人もそう思っていた。でも教会の記録は違うらしい",
+   "hints": [
+    "ジャズの教室に、新聞の切り抜きがある。ジャズの先生は、教室の前で黒板に年表を書いている人",
+    "本人が信じていた年は、記録とずれている。日誌 2 のとおり、ジャズの黒板で先生を押したときに出る「○年生まれ」を使う",
+    "ジャズの黒板で先生を押すと出る、生まれた年。1901"
+   ],
+   "solved": "引き出しが開いた。中には、レコード「ルイ・アームストロング」"
+  },
+  "frames": {
+   "name": "廊下の額の壁",
+   "place": "廊下",
+   "reward": "m-rec-bwj",
+   "order": [
+    "8a14c00b-4779-44e4-9b2e-4cc9dcd92e9b",
+    "8a8bbba6-72f7-4900-a306-c40b94f2631b",
+    "678d88b2-87b0-403b-b63d-5da7465aecc3",
+    "3d2b98e5-556f-4451-a3ff-c50ea18d57cb",
+    "eeb1195b-f213-4ce1-b28c-8565211f8e43"
+   ],
+   "missing": {
+    "8a8bbba6-72f7-4900-a306-c40b94f2631b": "m-frame-rj",
+    "3d2b98e5-556f-4451-a3ff-c50ea18d57cb": "m-frame-ae"
+   },
+   "start": [
+    "eeb1195b-f213-4ce1-b28c-8565211f8e43",
+    "8a8bbba6-72f7-4900-a306-c40b94f2631b",
+    "3d2b98e5-556f-4451-a3ff-c50ea18d57cb",
+    "8a14c00b-4779-44e4-9b2e-4cc9dcd92e9b",
+    "678d88b2-87b0-403b-b63d-5da7465aecc3"
+   ],
+   "hints": [
+    "額は5つ掛かる。足りない2つは、ブルースの教室とロックの教室にある",
+    "黒板の影響の線をたどる。となりどうしの額が「教えた者から、教わった者へ」の線でつながる順にする。合っているところには明かりがつく",
+    "いちばん古いブルースの人から始めて、ロバート・ジョンソン、レッド・ツェッペリン、エアロスミス、ガンズ・アンド・ローゼズ"
+   ],
+   "solved": "額のうしろの壁が開いた。中には、レコード「ブラインド・ウィリー・ジョンソン」"
+  },
+  "name": {
+   "name": "校長室の扉の小窓",
+   "place": "廊下の端",
+   "answer": "592a3b6d-c42b-4567-99c9-ecf63bd66499",
+   "three": [
+    "b10bbbfc-cf9e-42e0-be17-e2c3e1d2600d",
+    "06fb1c8b-566e-4cb2-985b-b467c90781d4",
+    "66c662b6-6e2f-4930-8610-912e24c63ed1"
+   ],
+   "hints": [
+    "3組の黒板で、影響を受けた人（線の元）を見比べる",
+    "3組のどれにも影響の線がある人は1人だけ。ロックンロールの始まりのころの人",
+    "チャック・ベリー"
+   ],
+   "solved": "扉が開いた。校長室に入れる"
+  }
+ },
+ "reveal": {
+  "title": "4枚のレコードの秘密",
+  "text": "バッハ、ルイ・アームストロング、ブラインド・ウィリー・ジョンソン、チャック・ベリー。4人の音楽は、1977年に打ち上げられた探査機ボイジャーの「ゴールデンレコード」に入っている。宇宙のどこかにいるかもしれないだれかへ、地球の音と音楽を届けるレコード。",
+  "src": [
+   "nasa2",
+   "nasa"
+  ]
+ },
+ "explain": {
+  "box": {
+   "text": "B・A・C・H は、シ♭・ラ・ド・シの4つの音で弾ける。バッハ自身も、フーガの主題などにこの4つの音を使った。",
+   "src": "bach"
+  },
+  "lock": {
+   "text": "ルイ・アームストロングは1900年7月4日の生まれだと信じていたが、1980年代に教会で洗礼の記録が見つかり、1901年8月4日の生まれと分かった。",
+   "src": "armstrong"
+  },
+  "frames": {
+   "text": "黒板の影響の線では、ブラインド・ウィリー・ジョンソン → ロバート・ジョンソン → レッド・ツェッペリン → エアロスミス → ガンズ・アンド・ローゼズの順に、となりどうしが全部つながる。",
+   "src": "board"
+  },
+  "name": {
+   "text": "黒板のデータで、ビートルズ、ジミ・ヘンドリックス、AC/DC の3組すべてに影響の線がある人は、チャック・ベリーだけ。",
+   "src": "board"
+  }
+ },
+ "sources": {
+  "nasa": {
+   "name": "NASA「Golden Record Contents: Music」",
+   "url": "https://science.nasa.gov/mission/voyager/golden-record-contents/sounds/"
+  },
+  "bach": {
+   "name": "Wikipedia「BACH motif」",
+   "url": "https://en.wikipedia.org/wiki/BACH_motif"
+  },
+  "armstrong": {
+   "name": "ルイ・アームストロング・ハウス博物館「When is Louis Armstrong's birthday?」",
+   "url": "https://louisarmstronghouse.org/faq/when-is-louis-armstrongs-birthday"
+  },
+  "board": {
+   "name": "この黒板の影響の線（graph.json）",
+   "url": ""
+  },
+  "nasa2": {
+   "name": "NASA「Golden Record Contents」",
+   "url": "https://science.nasa.gov/mission/voyager/golden-record-contents/"
+  }
+ },
+ "golden": [
+  {
+   "n": 1,
+   "origin": "ドイツ",
+   "work": "Bach, Brandenburg Concerto No. 2 in F. First Movement",
+   "by": "Munich Bach Orchestra, Karl Richter, conductor",
+   "ids": [
+    "24f1766e-9635-4d58-a4d4-9413f9f98a4c"
+   ]
+  },
+  {
+   "n": 2,
+   "origin": "ジャワ",
+   "work": "court gamelan, \"Kinds of Flowers\"",
+   "by": "recorded by Robert Brown"
+  },
+  {
+   "n": 3,
+   "origin": "セネガル",
+   "work": "percussion",
+   "by": "recorded by Charles Duvelle"
+  },
+  {
+   "n": 4,
+   "origin": "ザイール",
+   "work": "Pygmy girls' initiation song",
+   "by": "recorded by Colin Turnbull"
+  },
+  {
+   "n": 5,
+   "origin": "オーストラリア",
+   "work": "Aborigine songs, \"Morning Star\" and \"Devil Bird\"",
+   "by": "recorded by Sandra LeBrun Holmes"
+  },
+  {
+   "n": 6,
+   "origin": "メキシコ",
+   "work": "\"El Cascabel\"",
+   "by": "performed by Lorenzo Barcelata and the Mariachi México"
+  },
+  {
+   "n": 7,
+   "origin": "アメリカ",
+   "work": "\"Johnny B. Goode\"",
+   "by": "written and performed by Chuck Berry",
+   "ids": [
+    "592a3b6d-c42b-4567-99c9-ecf63bd66499"
+   ]
+  },
+  {
+   "n": 8,
+   "origin": "ニューギニア",
+   "work": "men's house song",
+   "by": "recorded by Robert MacLennan"
+  },
+  {
+   "n": 9,
+   "origin": "日本",
+   "work": "shakuhachi, \"Tsuru No Sugomori\" (\"Crane's Nest\")",
+   "by": "performed by Goro Yamaguchi"
+  },
+  {
+   "n": 10,
+   "origin": "ドイツ",
+   "work": "Bach, \"Gavotte en rondeaux\" from the Partita No. 3 in E major for Violin",
+   "by": "performed by Arthur Grumiaux",
+   "ids": [
+    "24f1766e-9635-4d58-a4d4-9413f9f98a4c"
+   ]
+  },
+  {
+   "n": 11,
+   "origin": "オーストリア",
+   "work": "Mozart, The Magic Flute, Queen of the Night aria, no. 14",
+   "by": "Edda Moser, soprano. Bavarian State Opera, Munich, Wolfgang Sawallisch, conductor",
+   "ids": [
+    "b972f589-fb0e-474e-b64a-803b0364fa75"
+   ]
+  },
+  {
+   "n": 12,
+   "origin": "ジョージア",
+   "work": "Georgian S.S.R., chorus, \"Tchakrulo\"",
+   "by": "collected by Radio Moscow"
+  },
+  {
+   "n": 13,
+   "origin": "ペルー",
+   "work": "panpipes and drum",
+   "by": "collected by Casa de la Cultura, Lima"
+  },
+  {
+   "n": 14,
+   "origin": "アメリカ",
+   "work": "\"Melancholy Blues\"",
+   "by": "performed by Louis Armstrong and his Hot Seven",
+   "ids": [
+    "eea8a864-fcda-4602-9569-38ab446decd6"
+   ]
+  },
+  {
+   "n": 15,
+   "origin": "アゼルバイジャン",
+   "work": "Azerbaijan S.S.R., bagpipes",
+   "by": "recorded by Radio Moscow"
+  },
+  {
+   "n": 16,
+   "origin": "ロシア",
+   "work": "Stravinsky, Rite of Spring, Sacrificial Dance",
+   "by": "Columbia Symphony Orchestra, Igor Stravinsky, conductor",
+   "ids": [
+    "c278de2c-9696-4fdf-a919-0781cd945e2c"
+   ]
+  },
+  {
+   "n": 17,
+   "origin": "ドイツ",
+   "work": "Bach, The Well-Tempered Clavier, Book 2, Prelude and Fugue in C, No.1.",
+   "by": "Glenn Gould, piano",
+   "ids": [
+    "24f1766e-9635-4d58-a4d4-9413f9f98a4c",
+    "7002bf88-1269-4965-a772-4ba1e7a91eaa"
+   ]
+  },
+  {
+   "n": 18,
+   "origin": "ドイツ",
+   "work": "Beethoven, Fifth Symphony, First Movement",
+   "by": "the Philharmonia Orchestra, Otto Klemperer, conductor",
+   "ids": [
+    "1f9df192-a621-4f54-8850-2c5373b7eac9"
+   ]
+  },
+  {
+   "n": 19,
+   "origin": "ブルガリア",
+   "work": "\"Izlel je Delyo Hagdutin\"",
+   "by": "sung by Valya Balkanska"
+  },
+  {
+   "n": 20,
+   "origin": "アメリカ",
+   "work": "Navajo Indians, Night Chant",
+   "by": "recorded by Willard Rhodes"
+  },
+  {
+   "n": 21,
+   "origin": "イギリス",
+   "work": "Holborne, Paueans, Galliards, Almains and Other Short Aeirs, \"The Fairie Round\"",
+   "by": "performed by David Munrow and the Early Music Consort of London"
+  },
+  {
+   "n": 22,
+   "origin": "ソロモン諸島",
+   "work": "panpipes",
+   "by": "collected by the Solomon Islands Broadcasting Service"
+  },
+  {
+   "n": 23,
+   "origin": "ペルー",
+   "work": "wedding song",
+   "by": "recorded by John Cohen"
+  },
+  {
+   "n": 24,
+   "origin": "中国",
+   "work": "ch'in, \"Flowing Streams\"",
+   "by": "performed by Kuan P'ing-hu"
+  },
+  {
+   "n": 25,
+   "origin": "インド",
+   "work": "raga, \"Jaat Kahan Ho\"",
+   "by": "sung by Surshri Kesar Bai Kerkar"
+  },
+  {
+   "n": 26,
+   "origin": "アメリカ",
+   "work": "\"Dark Was the Night\"",
+   "by": "written and performed by Blind Willie Johnson",
+   "ids": [
+    "8a14c00b-4779-44e4-9b2e-4cc9dcd92e9b"
+   ]
+  },
+  {
+   "n": 27,
+   "origin": "ドイツ",
+   "work": "Beethoven, String Quartet No. 13 in B flat, Opus 130, Cavatina",
+   "by": "performed by Budapest String Quartet",
+   "ids": [
+    "1f9df192-a621-4f54-8850-2c5373b7eac9"
+   ]
+  }
+ ],
+ "checked_at": "2026-12-25"
+}

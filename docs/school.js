@@ -884,6 +884,10 @@
       { kind: "plant", x: d(3) - 22, hit: [d(3) - 28, 62, 9, 34], label: "鉢植え" },
       { kind: "vending", x: gap(7) - 4, hit: [gap(7) - 14, 58, 20, 38], label: "自動販売機" },
       { kind: "metronome", x: d(9) - 23, hit: [d(9) - 31, 58, 11, 38], label: "メトロノーム" },
+      // 謎解き（指示書 042）: 廊下の端の校長室の扉と、足もとの日誌。額の壁は謎解きを始めてから出る
+      { kind: "diary", x: worldW() - 66, hit: [worldW() - 74, 106, 16, 14], label: "日誌", mystery: "corridor:diary" },
+      { kind: "principal", x: worldW() - 40, hit: [worldW() - 40 - DOOR_W / 2 - 4, WALL_BASE - DOOR_H - 15, DOOR_W + 8, DOOR_H + 21], label: "校長室の扉", mystery: "corridor:door" },
+      { kind: "frames", x: gap(6), hit: [gap(6) - 26, 20, 52, 26], label: "額の壁", mystery: "corridor:frames" },
     ];
     for (const s of list) s.t = -10; // 触ってからの秒数（-10 は触っていない）
     // 前に拾ったピックは、床にない（持ち物に残っている。指示書 041）
@@ -892,6 +896,9 @@
     corridor.spots = { n: data.rooms.length, list };
     return list;
   }
+  // 謎解きのしかけは、その時に出ているものだけ（始める前は扉と日誌だけ。指示書 042）
+  const MY = () => window.Mystery;
+  const spotShown = (s) => !s.mystery || !!(MY() && MY().ready() && MY().spotLive(s.mystery));
   function spotAt(wx, y) {
     return hotspots().find((s) => wx >= s.hit[0] && wx <= s.hit[0] + s.hit[2] && y >= s.hit[1] && y <= s.hit[1] + s.hit[3]);
   }
@@ -1310,6 +1317,46 @@
               R(g, x, y, p.rot ? 8 : 6, p.rot ? 6 : 8, "#f8f6ee"); R(g, x + 1, y + 2, 5, 1, "#555"); R(g, x + 1, y + 4, 4, 1, "#555");
               g.globalAlpha = 1;
             }
+          }
+          break;
+        }
+        case "principal": { // 校長室の重い扉（指示書 042）。はめたレコードの数だけ、くぼみが光る
+          if (!spotShown(s)) break;
+          const x0 = sx - DW / 2, y0 = WB - DH, M = MY(), mm = M && M.ready() ? M.peek() : null, open = !!(M && M.opened());
+          R(g, x0 - 8, y0 - 10, DW + 16, DH + 10, "#2a1608"); R(g, x0 - 4, y0 - 6, DW + 8, 6, "#c9a24a");
+          if (open) { R(g, x0, y0, DW, DH, "#120a06"); R(g, x0 + DW - 10, y0, 10, DH, "#5a2e14"); }
+          else {
+            R(g, x0, y0, DW, DH, "#5a2e14"); R(g, x0 + DW / 2 - 1, y0, 2, DH, "#2a1608");
+            for (const lx of [x0 + 4, x0 + DW / 2 + 4]) { R(g, lx, y0 + 6, DW / 2 - 8, 36, "#6e3a1a"); R(g, lx, y0 + 50, DW / 2 - 8, 40, "#6e3a1a"); }
+            R(g, x0 + DW / 2 - 6, y0 + 52, 3, 8, "#e2b84a"); R(g, x0 + DW / 2 + 3, y0 + 52, 3, 8, "#e2b84a");
+            const placed = mm ? mm.placed.length : 0;
+            for (let k = 0; k < 3; k++) {
+              const cx = x0 + 12 + k * 18, cy = y0 + 26;
+              R(g, cx - 5, cy - 5, 10, 10, "#2a1608"); R(g, cx - 4, cy - 4, 8, 8, k < placed ? "#e2b84a" : "#3a1f0c");
+            }
+          }
+          // 札「校長室」
+          R(g, x0 + 8, y0 - 22, DW - 16, 12, "#e9e1c8"); R(g, x0 + 8, y0 - 22, DW - 16, 1, "#c9a24a");
+          g.fillStyle = "#2b2219"; g.font = "bold 9px sans-serif"; g.textAlign = "center"; g.textBaseline = "middle";
+          g.fillText("校長室", x0 + DW / 2, y0 - 16);
+          g.textAlign = "left"; g.textBaseline = "alphabetic";
+          break;
+        }
+        case "diary": {
+          if (!spotShown(s)) break;
+          const x0 = sx - 8, y0 = 216 + shake;
+          R(g, x0, y0, 16, 11, "#5a1a1a"); R(g, x0 + 1, y0 + 1, 14, 9, "#8a2a2a"); R(g, x0 + 2, y0 + 9, 13, 2, "#f4f1e6");
+          if (!still && Math.floor(t / 700) % 3 === 0) R(g, x0 + 12, y0 - 2, 2, 2, "#ffffff");
+          break;
+        }
+        case "frames": { // 額の壁（謎解きを始めてから。指示書 042）
+          if (!spotShown(s)) break;
+          const M = MY(), mm = M && M.peek(), ids = mm && Array.isArray(mm.frames) ? mm.frames : [1, 1, null, 1, null];
+          for (let k = 0; k < 5; k++) {
+            const fx = sx - 50 + k * 21, fy = 44;
+            R(g, fx, fy - 4, 1, 4, "#5a4a3a");
+            if (!ids[k]) { R(g, fx - 2, fy, 5, 2, "#5a4a3a"); continue; }
+            R(g, fx - 8, fy, 17, 20, "#8a5a2a"); R(g, fx - 6, fy + 2, 13, 16, M && M.solved("frames") ? "#f3d86b" : "#d8cfb4"); R(g, fx - 3, fy + 5, 7, 7, "#7a6a5a");
           }
           break;
         }
@@ -3658,6 +3705,12 @@
     R(ctx, rpx, rpy + 6, 32, 10, OUT); R(ctx, rpx + 1, rpy + 7, 30, 8, "#8a5a32"); R(ctx, rpx + 1, rpy + 7, 30, 2, "#a8743f");
     ellipse(ctx, rpx + 12, rpy + 6, 9, 3, "#1d1d1d"); ellipse(ctx, rpx + 12, rpy + 6, 3, 1, "#d8463c");
     R(ctx, rpx + 25, rpy, 2, 7, "#c9ccd1"); R(ctx, rpx + 20, rpy, 6, 2, "#c9ccd1");
+    // 鍵のかかった引き出し（謎解き。指示書 042。始めてから出る）
+    if (MY() && MY().started()) {
+      const dx = rpx, dy = fy + 6, op = MY().solved("lock");
+      R(ctx, dx, dy, 32, 18, OUT); R(ctx, dx + 1, dy + 1, 30, 16, "#6e4626"); R(ctx, dx + 3, dy + 3, 26, 12, op ? "#2a1a0c" : "#8a5a32");
+      R(ctx, dx + 13, dy + 7, 6, 3, "#e2b84a"); if (!op) R(ctx, dx + 24, dy + 6, 3, 5, "#c9ccd1");
+    }
     if (staff.ring) { R(ctx, X0 + 8, fy - 18, 4, 2, "#222"); R(ctx, X0 + 38, fy - 18, 4, 2, "#222"); R(ctx, X0 + 6, fy - 12, 2, 4, "#222"); R(ctx, X0 + 42, fy - 12, 2, 4, "#222"); }
     // 先生（机に座ってこちらを向く。顔は写真）
     staff.list.forEach((q, k) => {
@@ -3733,7 +3786,7 @@
   const PART_JA = { morning: "朝", day: "昼", evening: "夕方", night: "夜" };
 
   // ---- 廊下
-  const SPOT_VERB = { locker: "開けてみる", board: "見る", cowbell: "スティックで叩く", clock: "今の時刻", trophy: "いちばんの人", pick: "拾う",
+  const SPOT_VERB = { diary: "拾う", principal: "調べる", frames: "並べ替える", locker: "開けてみる", board: "見る", cowbell: "スティックで叩く", clock: "今の時刻", trophy: "いちばんの人", pick: "拾う",
     plant: "かげを見る", vending: "1枚出てくる", metronome: "ネジを巻く" };
   const SPOT_TARGET = { cowbell: "cowbell", metronome: "metronome" }; // 使い先（指示書 041）
   // 押したあとに実在の人・曲・作品が1つ分からない、動くだけのしかけ（指示書 038）。絵と置き場所は残す
@@ -3751,6 +3804,10 @@
         return withItem(x ? { text: `楽譜がなだれ落ちた！ 間にはさまっていたのは${albumLine(x)}`, buttons: toBoardBtn(x.n) } : { text: "楽譜がなだれ落ちた！" }, "sticks");
       }
       case "cowbell": return useTarget("cowbell"); // スティックで叩くとトリビア（指示書 041）
+      case "diary": case "principal": case "frames": { // 謎解き（指示書 042）
+        const r = MY() && MY().spot(s.mystery);
+        return r || { text: s.kind === "principal" ? "校長室の扉。いまは開かない" : "" };
+      }
       case "clock": {
         const x = albumYearsAgo(null);
         return x ? { text: `今は${hm()}。${x.age}年前の今年、${albumLine(x)}が出た`, buttons: toBoardBtn(x.n) } : { text: `今は${hm()}` };
@@ -3951,6 +4008,7 @@
     for (const s of hotspots()) {
       if (s.kind === "board" && nb) continue; // 貼り紙（ボタン）が受け持つ
       if (QUIET_SPOTS.has(s.kind)) continue; // 動くだけのしかけは、押せるものにしない（指示書 038。絵は残し、041 で使う）
+      if (!spotShown(s)) continue; // 謎解きのしかけは、出ているときだけ（指示書 042）
       list.push({ id: `spot-${s.kind}`, kind: "act", name: s.label, verb: s.kind === "pick" && s.gone ? "拾った" : SPOT_VERB[s.kind] || "さわる",
         rect: s.hit, spot: s, target: SPOT_TARGET[s.kind] || null, act: (n) => spotReact(s, n) });
     }
@@ -3995,9 +4053,11 @@
     // 拾う場所か使い先（指示書 041）なら、今までの1枚に、アイテムの言葉かトリビアを添える
     const at = roomItemAt(side);
     const base = propBase(side, n);
-    if (at.target) return useTarget(at.target, base);
-    if (at.item) return withItem(base, at.item);
-    return base;
+    let r = at.target ? useTarget(at.target, base) : at.item ? withItem(base, at.item) : base;
+    // 謎解き（指示書 042）を始めていれば、ここで見つかるもの（破れた紙、額、切り抜き）を添える
+    const m = MY() && MY().spot(`classroom:${room.id}:${side}`);
+    if (m) r = { ...r, text: [r.text, m.text].filter(Boolean).join("\n"), img: m.img || r.img };
+    return r;
   }
   function propBase(side, n) {
     const [name, sound] = (PROPS[room.id] || [["置き物", "ことん"], ["置き物", "ことん"]])[side];
@@ -4014,6 +4074,7 @@
   // 置き物の札: 使い先なら使い方、拾う場所なら「調べる」（指示書 041）
   function propVerb(side) {
     const at = roomItemAt(side);
+    if (MY() && MY().pending && MY().pending(`classroom:${room.id}:${side}`)) return "調べる"; // 謎解きで見つかるものがある（指示書 042）
     if (at.target) return targetVerb(at.target, "鳴らしてみる");
     if (at.item && !(window.Items && window.Items.has(at.item))) return "調べる";
     return "鳴らしてみる";
@@ -4081,6 +4142,8 @@
       { id: "s-phone", kind: "act", name: "黒電話", verb: targetVerb("phone", "電話をかける"), target: "phone", rect: [ox + 6, fy - 8 + oy, 12, 10], act: () => useTarget("phone") },
       { id: "s-player", kind: "act", name: "レコードプレーヤー", verb: targetVerb("record-player", "針を落とす"), target: "record-player", rect: [ox + W - 36, fy - 7 + oy, 16, 9], act: () => useTarget("record-player") },
     );
+    // 謎解き（指示書 042）: レコードプレーヤーの下の、鍵のかかった引き出し
+    if (MY() && MY().spotLive("staff:drawer")) list.push({ id: "s-drawer", kind: "act", name: "引き出し", verb: "番号を回す", rect: [ox + W - 36, fy + 3 + oy, 16, 9], act: () => MY().spot("staff:drawer") || { text: "" } });
     staff.list.forEach((q, k) => {
       const sp = staffSeat(k);
       list.push({ id: `t-${q.room.id}`, kind: "go", name: `${nm(q.n)}先生`, verb: "教室・黒板・特別授業へ", rect: [sp.x - 8, sp.y - 20 + oy, 16, 22], person: true,
@@ -4280,7 +4343,7 @@
       return {
         scene, K, scale, VW, camX: cam, worldW: worldW(), part: corridor.part, month: corridor.month, gesture: { id: gesture.id, mode: gesture.mode },
         me: { x: corridor.me.x, y: corridor.me.y, tx: corridor.me.tx, ty: corridor.me.ty, dir: corridor.me.dir, step: corridor.me.step },
-        spots: hotspots().map((s) => ({ kind: s.kind, label: s.label, touched: s.t >= 0, gone: !!s.gone,
+        spots: hotspots().map((s) => ({ kind: s.kind, label: s.label, touched: s.t >= 0, gone: !!s.gone, shown: spotShown(s),
           x: s.hit[0], w: s.hit[2], screen: toScreen(s.hit[0] + s.hit[2] / 2, s.hit[1] + s.hit[3] / 2) })),
         npcs: corridor.npcs.map((n) => ({ x: n.x, y: n.y, dir: n.dir, look: !!n.look, walk: !!n.walk, chat: !!n.chat, carry: n.carry || null,
           talk: n.talk > 0, screen: toScreen(n.x, n.y - 14) })),

@@ -3078,10 +3078,13 @@
       back: () => { const b = state.careerBack; if (!b || /^#(\/jp)?\/?$/.test(b)) state.lastRoom = "career"; location.hash = b || H("/"); }, // 廊下へ戻るときは、進路相談室のドアの前
     });
     // トリビア帳の「この人の黒板へ」（指示書 041）。世界と日本の両方の人がいるので、全部のデータから探す
-    if (window.Items) window.Items.setBoard((id) => {
+    const boardOf = (id) => {
       const n = (state.full.nodes || []).find((x) => x.id === id);
       if (n && n.rooms && n.rooms.length) location.hash = `${n.jp && state.edition === "jp" ? "#/jp" : "#"}/room/${n.rooms[0]}/${encodeURIComponent(n.id)}`;
-    });
+    };
+    if (window.Items) window.Items.setBoard(boardOf);
+    // 謎解き（指示書 042）: 黒板の人と影響の線、顔写真、名前の出し方を渡す
+    if (window.Mystery) window.Mystery.init({ board: boardOf, nodes: () => state.full.nodes || [], edges: () => state.full.edges || [], face: (n, size) => miniFace(n, size), name: (n) => dispName(n) });
     if (window.Music) window.Music.init({
       insts: INSTS, miniFace, dispName, genreName,
       counts: () => Object.fromEntries(INSTS.map(([id]) => [id, (state.all.nodes || []).filter((n) => (n.inst || []).includes(id)).length])),
