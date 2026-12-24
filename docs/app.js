@@ -2118,9 +2118,13 @@
       };
       setOpen(false, true);
       zt.addEventListener("click", (ev) => { ev.stopPropagation(); setOpen(zoomBox.classList.contains("closed")); });
-      zoomBox.addEventListener("pointerdown", () => { clearTimeout(timer); timer = setTimeout(() => setOpen(false, true), 6000); });
+      // 指やマウスを乗せている間（長押しで説明を読んでいる間など）は閉じない。離してから6秒で閉じる
+      let held = false;
+      const later = () => { clearTimeout(timer); timer = setTimeout(() => { if (held) later(); else setOpen(false, true); }, 6000); };
+      zoomBox.addEventListener("pointerdown", () => { held = true; later(); });
+      for (const t of ["pointerup", "pointercancel"]) window.addEventListener(t, () => { if (held) { held = false; if (!zoomBox.classList.contains("closed")) later(); } });
       zoomBox.addEventListener("input", () => { clearTimeout(timer); timer = setTimeout(() => setOpen(false, true), 6000); });
-      s.addEventListener("pointerdown", (ev) => { if (!zoomBox.classList.contains("closed") && !ev.target.closest(".node")) setOpen(false, true); });
+      s.addEventListener("pointerdown", (ev) => { if (!zoomBox.classList.contains("closed") && !ev.target.closest(".node") && !zoomBox.contains(ev.target)) setOpen(false, true); });
       state.zoomOpen = (open) => setOpen(open, true);
     }
   }
@@ -2793,7 +2797,6 @@
       h("p", { class: "deep-kicker" }, `${DEEP_NAME}・特別授業${L ? `・${L.ja}先生` : ""}`),
       h("h2", { class: "deep-title" }, s.title || where),
       h("p", { class: "deep-meta" }, `${where ? `${where}　` : ""}およそ${Math.max(1, Math.round(chars / 500))}分で読めます`),
-      h("button", { class: "btn deep-player", type: "button", onclick: toPlayer }, "♪ プレーヤーへ戻る"),
       deepToc(kids, sc),
       ...kids,
       s.sources.length ? h("div", { class: "deep-sources" }, h("h3", {}, "出典"),
@@ -2801,15 +2804,24 @@
       s.checked_at ? h("p", { class: "deep-meta" }, `出典を確かめた日: ${s.checked_at}`) : null,
       h("p", { class: "deep-meta" }, "深い解説は、この学校の語り手が書いた読みものです。事実は出典で確かめ、語り手の気持ちはそれと分かるように書いています。本人の言葉ではありません。"),
       h("button", { class: "btn deep-close-end", type: "button", onclick: closeDeep }, "特別授業に戻る"));
+    // 「プレーヤーへ戻る」は、読みながらいつでも押せるよう、閉じるボタンと同じく上に浮かせておく
+    let pb = v.querySelector(":scope > .deep-player");
+    if (!pb) { pb = h("button", { class: "deep-player", type: "button" }, "♪ プレーヤーへ戻る"); v.append(pb); }
+    pb.onclick = toPlayer;
+    pb.hidden = false;
     sc.scrollTop = at;
     state.deepLoading = false;
     sc.dispatchEvent(new Event("scroll"));
+    // 字の形が決まる前で届かなかったときは、次の描画でもう一度
+    requestAnimationFrame(() => { if (state.deepId === k && at > 0 && sc.scrollTop < at - 4) { sc.scrollTop = at; sc.dispatchEvent(new Event("scroll")); } });
     v.querySelector(".deep-close").focus({ preventScroll: true });
   }
   async function showDeep(k, prev) {
     const LK = lessonDeepKey(k);
     if (LK) return showLessonDeep(k, LK, prev);
     state.deepLesson = null;
+    const pb = document.querySelector("#deep > .deep-player");
+    if (pb) pb.hidden = true;
     const all = state.allById || (state.allById = new Map(state.all.nodes.map((x) => [x.id, x])));
     await loadStories();
     const n = all.get(k) || state.all.nodes.find((x) => storyKey(x) === k);
@@ -2865,6 +2877,11 @@
   }
   function hideDeep() {
     const v = $("#deep");
+    // 閉じる前に、読んでいた所を残す（続きから読めるように）
+    if (v && !v.hidden && state.deepId && !state.deepLoading) {
+      const sc = v.querySelector(".deep-scroll");
+      try { if (sc) localStorage.setItem(`deep.pos.${state.deepId}`, String(Math.round(sc.scrollTop))); } catch (_) { /* 保存できなくても読める */ }
+    }
     if (v) v.hidden = true;
     document.body.classList.remove("deep-on");
     state.deepId = null;
