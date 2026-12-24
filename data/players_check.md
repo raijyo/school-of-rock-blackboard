@@ -2,9 +2,9 @@
 
 data/canon_players.csv の名手のうち、黒板のデータにいない人と、Wikidata の楽器（P1303）と食い違う人。
 
-- 楽器ごとの人数: guitar 71、bass 39、drums 31、keys 35、vocal 47、wind 30
+- 楽器ごとの人数: guitar 73、bass 38、drums 31、keys 35、vocal 47、wind 30
 
-## 黒板のデータにいない人（97人）
+## 黒板のデータにいない人（98人）
 
 - Agustín Barrios
 - Akira Jimbo
@@ -25,6 +25,7 @@ data/canon_players.csv の名手のうち、黒板のデータにいない人と
 - Clarence Clemons
 - Clyde Stubblefield
 - Doc Watson
+- Donald "Duck" Dunn
 - Earl Palmer
 - Eiji Kitamura
 - Elizabeth Cotten
@@ -86,6 +87,7 @@ data/canon_players.csv の名手のうち、黒板のデータにいない人と
 - Sabicas
 - Sabine Meyer
 - Sadao Watanabe
+- Seiji Kameda
 - Senri Kawaguchi
 - Sheila E.
 - Shuichi Murakami
@@ -101,7 +103,6 @@ data/canon_players.csv の名手のうち、黒板のデータにいない人と
 - Vi Redd
 - Victor Wooten
 - Yuja Wang
-- Yvette Young
 - Zigaboo Modeliste
 
 ## Wikidata の楽器と食い違う人（5人）
