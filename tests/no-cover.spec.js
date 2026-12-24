@@ -94,12 +94,15 @@ const selectedId = (page) => page.evaluate(() => (document.querySelector("#nodes
 
 // 黒板に出ている人のうち、顔を押せる人を、上・下・左・右の端とよその教室から1人ずつ
 const edgePeople = (page) => page.evaluate(() => {
+  const board = document.getElementById("board").getBoundingClientRect();
   const list = [];
   for (const g of document.querySelectorAll("#nodes g.node:not(.hidden)")) {
     if (g.classList.contains("center")) continue;
     const ring = g.querySelector("circle.ring");
     const r = ring.getBoundingClientRect();
     const x = r.left + r.width / 2, y = r.top + r.height / 2;
+    // 顔の丸が黒板の中に全部見えている人だけ（画面の縁で半分切れている人は押さない）
+    if (r.left < board.left || r.right > board.right || r.top < board.top || r.bottom > board.bottom) continue;
     const hit = document.elementFromPoint(x, y);
     if (!hit || hit.closest("g.node") !== g) continue;
     list.push({ id: g.dataset.id, x, y, door: g.classList.contains("door") });
