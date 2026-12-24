@@ -1,11 +1,11 @@
 id,name,ja,qid,year,genres,albums,influenced_by,influenced,rooms,tier,wiki
-f3a5b77c-f01e-4398-b336-15d3234c62d3,Etsaiak,,Q12257343,1992,hardcore punk / hardcore,Apurtu arte (album) (2008); Bukaeraren hasiera (2016); Amen (2003); Kaos (2001),Rich Kids on LSD,,rock,C,
-d51e6149-5fcc-40f3-ac15-256751893a06,Darenn Mbadinga,,Q112573290,2021,pop music / contemporary R&B,,The Weeknd / Frank Ocean,,soul / pop,C,
-a108169e-225f-4b75-8f8c-d3099af0b712,Falç de Metzinera,,Q116115723,2019,doom metal / rock music / folk music,,Jethro Tull / Black Sabbath,,rock / folk,C,
-995ba32e-e887-4479-a951-28b2a2556d2f,Ràbia Positiva,,Q20108759,1993,hardcore punk,,The Clash / Kortatu,,rock,C,
-93a87e74-922b-43c4-a7a6-6a77e7c5c730,Las Ninyas del Corro,,Q109322864,2018,hip-hop,,Wu-Tang Clan / Nas,,hiphop,C,
-8857296f-891d-44dd-8279-1690744562c5,Southern Backtones,,Q17091884,1998,rock and roll,,Elvis Presley / David Bowie,,rock,C,https://en.wikipedia.org/wiki/Southern_Backtones
-84a36bfa-c247-4c67-b68e-a2f80e0d79a6,Rustic Overtones,,Q7382487,1994,rock music,Long Division (1995); ¡Viva Nueva! (2001); Light at the End (2007); My Dirt,"Earth, Wind & Fire / Tom Waits",,rock,C,https://en.wikipedia.org/wiki/Rustic_Overtones
-828da785-d033-4617-a382-eedf14645ee7,Eddy Doorenbos,,Q2059700,1941,jazz,,Frank Sinatra / Nat King Cole,,jazz,C,
-6f7c478c-5da4-4a16-b150-d7ecb0f506e0,Nikko T.,,Q109647493,2020,pop music / dance music,,ABBA / Lady Gaga,,pop,C,
-274059f0-c3e1-49f8-8fb3-c5ab924dda6c,Cláudio Zoli,,Q15121143,1986,soul / música popular brasileira,,Stevie Wonder / Marvin Gaye,,soul / pop,C,
+f3a5b77c-f01e-4398-b336-15d3234c62d3,Etsaiak,,Q12257343,1992,hardcore punk / hardcore,Apurtu arte (album) (2008); Bukaeraren hasiera (2016); Amen (2003); Kaos (2001),[Rich Kids on LSD](id:18e9b336-485d-45d8-8cc0-791ec57c1f7e),,rock,C,
+d51e6149-5fcc-40f3-ac15-256751893a06,Darenn Mbadinga,,Q112573290,2021,pop music / contemporary R&B,,[ザ・ウィークエンド](id:c8b03190-306c-4120-bb0b-6f2ebfc06ea9) / [フランク・オーシャン](id:6df08c91-b91d-4b59-95fe-b51a2e1b06d3),,soul / pop,C,
+a108169e-225f-4b75-8f8c-d3099af0b712,Falç de Metzinera,,Q116115723,2019,doom metal / rock music / folk music,,[ジェスロ・タル](id:ece57992-dc2e-4f67-a269-fa43626c1a3d) / [ブラック・サバス](id:5182c1d9-c7d2-4dad-afa0-ccfeada921a8),,rock / folk,C,
+995ba32e-e887-4479-a951-28b2a2556d2f,Ràbia Positiva,,Q20108759,1993,hardcore punk,,[ザ・クラッシュ](id:8f92558c-2baa-4758-8c38-615519e9deda) / [コルタトゥ](id:74241690-77b4-4ce7-8237-9f71a14f50b7),,rock,C,
+93a87e74-922b-43c4-a7a6-6a77e7c5c730,Las Ninyas del Corro,,Q109322864,2018,hip-hop,,[ウータン・クラン](id:0febdcf7-4e1f-4661-9493-b40427de2c13) / [ナズ](id:cfbc0924-0035-4d6c-8197-f024653af823),,hiphop,C,
+8857296f-891d-44dd-8279-1690744562c5,Southern Backtones,,Q17091884,1998,rock and roll,,[エルヴィス・プレスリー](id:01809552-4f87-45b0-afff-2c6f0730a3be) / [デヴィッド・ボウイ](id:5441c29d-3602-4898-b1a1-b77fa23b8e50),,rock,C,https://en.wikipedia.org/wiki/Southern_Backtones
+84a36bfa-c247-4c67-b68e-a2f80e0d79a6,Rustic Overtones,,Q7382487,1994,rock music,Long Division (1995); ¡Viva Nueva! (2001); Light at the End (2007); My Dirt,[アース・ウィンド・アンド・ファイアー](id:535afeda-2538-435d-9dd1-5e10be586774) / [トム・ウェイツ](id:c3aeb863-7b26-4388-94e8-5a240f2be21b),,rock,C,https://en.wikipedia.org/wiki/Rustic_Overtones
+828da785-d033-4617-a382-eedf14645ee7,Eddy Doorenbos,,Q2059700,1941,jazz,,[フランク・シナトラ](id:197450cd-0124-4164-b723-3c22dd16494d) / [ナット・キング・コール](id:fbe054ec-a143-4101-9e9e-64abc5ff5ac9),,jazz,C,
+6f7c478c-5da4-4a16-b150-d7ecb0f506e0,Nikko T.,,Q109647493,2020,pop music / dance music,,[アバ](id:d87e52c5-bb8d-4da8-b941-9f4928627dc8) / [レディー・ガガ](id:650e7db6-b795-4eb5-a702-5ea2fc46c848),,pop,C,
+274059f0-c3e1-49f8-8fb3-c5ab924dda6c,Cláudio Zoli,,Q15121143,1986,soul / música popular brasileira,,[スティーヴィー・ワンダー](id:1ee18fb3-18a6-4c7f-8ba0-bc41cdd0462e) / [マーヴィン・ゲイ](id:afdb7919-059d-43c1-b668-ba1d265e7e42),,soul / pop,C,

@@ -171,7 +171,15 @@ test("押せるもの（023）: 廊下の押せるものを全部押すと、0.1
         const el = document.elementFromPoint(q.x, q.y);
         return { ...q, at: el ? `${el.tagName}.${typeof el.className === "string" ? el.className : ""}` : "none" };
       }));
-      await expect.poll(async () => (await free()).some((q) => q.at.startsWith("CANVAS")), { timeout: 15_000, message: "上に何もない生徒がいる" }).toBe(true);
+      // 生徒は歩いて画面の外へ行くので、1人ずつ見に行く
+      let k = 0;
+      await expect.poll(async () => {
+        const list = await free();
+        if (list.some((q) => q.at.startsWith("CANVAS"))) return true;
+        const q = list[k++ % list.length];
+        if (q && q.world != null) { await page.evaluate((x) => window.School._look(x), q.world); await page.waitForTimeout(300); }
+        return (await free()).some((x) => x.at.startsWith("CANVAS"));
+      }, { timeout: 20_000, message: "上に何もない生徒がいる" }).toBe(true);
       const all = await free();
       console.log(`NPCAT ${testInfo.project.name} ${all.map((q) => `${q.id}:${q.at}`).join(" ")}`);
       t = all.find((q) => q.at.startsWith("CANVAS"));
