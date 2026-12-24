@@ -891,7 +891,7 @@ body.hall-searching .search-sheet { top: calc(max(6px, env(safe-area-inset-top))
 .career-mast { flex: 1; min-width: 0; text-align: center; }
 .career-mast h1 { margin: 0; font-size: clamp(24px, 6vw, 34px); font-weight: normal; letter-spacing: .08em; }
 .career-mast p { margin: 2px 0 0; font-size: 15px; color: var(--chalk-dim); }
-.career-room { position: relative; border: 8px solid var(--wood); border-radius: 4px; background: #c9c2a8; line-height: 0; }
+.career-room { max-width: 560px !important; position: relative; border: 8px solid var(--wood); border-radius: 4px; background: #c9c2a8; line-height: 0; }
 #career-canvas { display: block; width: 100%; height: auto; image-rendering: pixelated; }
 .career-face { position: absolute; line-height: 0; }
 .career-face .mini-face { border-radius: 50%; border: 2px solid #3a2a1a; box-sizing: border-box; }
