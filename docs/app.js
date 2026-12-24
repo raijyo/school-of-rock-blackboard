@@ -2663,7 +2663,7 @@
       const max = sc.scrollHeight - sc.clientHeight;
       const p = max > 0 ? sc.scrollTop / max : 0;
       v.querySelector(".deep-progress span").style.width = `${(p * 100).toFixed(1)}%`;
-      if (state.deepId) { try { localStorage.setItem(`deep.pos.${state.deepId}`, String(Math.round(sc.scrollTop))); } catch (_) { /* 保存できなくても読める */ } }
+      if (state.deepId && !state.deepLoading) { try { localStorage.setItem(`deep.pos.${state.deepId}`, String(Math.round(sc.scrollTop))); } catch (_) { /* 保存できなくても読める */ } }
     }, { passive: true });
     v.addEventListener("keydown", (ev) => { if (ev.key === "Escape") closeDeep(); });
     return v;
@@ -2683,6 +2683,10 @@
     }
     const v = deepView();
     const art = v.querySelector(".deep-article");
+    // 読んでいた所は、中身を入れ替える前に読む（入れ替えで位置が0に戻り、それが保存されないように）
+    let at = 0;
+    try { at = +localStorage.getItem(`deep.pos.${k}`) || 0; } catch (_) { at = 0; }
+    state.deepLoading = true;
     state.deepId = k;
     state.deepFor = n ? n.id : null;
     art.replaceChildren(h("p", { class: "deep-loading" }, "読み込み中…"));
@@ -2691,7 +2695,7 @@
     let text = null;
     try { const r = await fetch(`data/stories/${encodeURIComponent(k)}.md`, { cache: "no-cache" }); if (r.ok) text = await r.text(); } catch (_) { /* 下で知らせる */ }
     if (state.deepId !== k) return;
-    if (!text) { art.replaceChildren(h("p", { class: "deep-loading" }, `${DEEP_NAME}を読み込めませんでした。`)); return; }
+    if (!text) { state.deepLoading = false; art.replaceChildren(h("p", { class: "deep-loading" }, `${DEEP_NAME}を読み込めませんでした。`)); return; }
     const s = parseStory(text);
     const chars = s.body.replace(/^#.*$/gm, "").replace(/\[([^\]]*)\]\(id:[^)]*\)/g, "$1").replace(/\s/g, "").length;
     const blocks = s.body.split(/\n\s*\n/).map((b) => b.trim()).filter(Boolean);
@@ -2713,9 +2717,8 @@
       h("button", { class: "btn deep-close-end", type: "button", onclick: closeDeep }, n ? `${name}の解説に戻る` : "閉じる"));
     // 読んでいた所から続きを
     const sc = v.querySelector(".deep-scroll");
-    let at = 0;
-    try { at = +localStorage.getItem(`deep.pos.${k}`) || 0; } catch (_) { at = 0; }
     sc.scrollTop = at;
+    state.deepLoading = false;
     sc.dispatchEvent(new Event("scroll"));
     v.querySelector(".deep-close").focus({ preventScroll: true });
   }
@@ -2724,6 +2727,7 @@
     if (v) v.hidden = true;
     document.body.classList.remove("deep-on");
     state.deepId = null;
+    state.deepLoading = false;
   }
   function closeDeep() {
     const back = state.deepFor;
