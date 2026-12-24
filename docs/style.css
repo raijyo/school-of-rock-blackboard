@@ -1063,7 +1063,7 @@ body.deep-on { overflow: hidden; }
 .deep-close { position: absolute; right: max(10px, env(safe-area-inset-right)); top: max(10px, env(safe-area-inset-top)); z-index: 3;
   min-height: 44px; padding: 0 14px; border-radius: 22px; border: 1px solid rgba(219,229,239,.5); background: rgba(5,10,18,.75); color: #dbe5ef; font: 15px var(--font, sans-serif); cursor: pointer; }
 .deep-scroll { position: absolute; inset: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; }
-.deep-article { box-sizing: border-box; max-width: calc(40em + 40px); margin: 0 auto; padding: 64px 20px 80px; font-size: 17px; line-height: 1.85; }
+.deep-article { box-sizing: border-box; max-width: calc(40em + 40px); margin: 0 auto; padding: 64px 20px 80px; font-size: 17px; line-height: 1.9; }
 .deep-article p { margin: 0 0 1.1em; }
 .deep-article h3 { margin: 2em 0 .7em; font-size: 19px; line-height: 1.5; color: #b9e1f2; letter-spacing: .03em; }
 .deep-kicker { font-size: 13px !important; letter-spacing: .12em; color: #8fb3cc; margin-bottom: .4em !important; }
@@ -1100,6 +1100,18 @@ body.deep-on { overflow: hidden; }
 .name-tag .own-quote small, .staff-menu .own-quote small { font-size: 15px; opacity: .85; }
 .own-quote a { color: #f3d86b; }
 .name-tag:has(.own-quote), .staff-menu:has(.own-quote) { max-width: min(280px, 88vw); }
+
+/* 特別授業の深い解説（指示書 043）: 目次、文の中の「▶ 聴く」、プレーヤーへ戻るボタン、授業の中の入口 */
+.deep-toc { margin: 1.2em 0 1.6em; padding: 10px 12px; border: 1px solid rgba(219,229,239,.25); border-radius: 10px; font-size: 15px; line-height: 1.5; }
+.deep-toc b { display: block; margin-bottom: 4px; color: #8fb3cc; font-size: 13px; letter-spacing: .1em; }
+.deep-toc ol { margin: 0; padding-left: 1.4em; }
+.deep-toc-b { background: none; border: 0; padding: 6px 0; min-height: 32px; font: inherit; color: #9fd6f0; text-align: left; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
+.deep-listen { display: inline-block; margin: 0 .2em; padding: 1px 10px; border-radius: 14px; background: #13283b; border: 1px solid #6fa8c9; color: #e3eef7; text-decoration: none; font-size: 15px; white-space: nowrap; }
+.deep-player { position: absolute; left: max(10px, env(safe-area-inset-left)); top: max(10px, env(safe-area-inset-top)); z-index: 3;
+  min-height: 44px; padding: 0 14px; border-radius: 22px; border: 1px solid #6fa8c9; background: rgba(19,40,59,.92); color: #e3eef7; font: 15px var(--font, sans-serif); cursor: pointer; }
+.deep-player[hidden] { display: none; }
+.lesson-deep { margin-top: 1em; }
+.deep-open.small { margin-top: 6px; font-size: 14px; padding: 4px 10px; }
 
 /* 持ち物とトリビア帳（指示書 041）。文字は15px以上 */
 .items-open { position: fixed; z-index: 6; height: 40px; padding: 0 12px; border-radius: 20px; border: 2px solid #2b2219; background: #fffbea; color: #2b2219;

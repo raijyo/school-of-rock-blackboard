@@ -831,6 +831,12 @@
       } catch (_) { state.lessonCache[id] = null; }
     }
     const L = state.lessonCache[id];
+    // 深い解説の題と書き出し（指示書 043。data/lessons/deep/<id>/index.json）。なくても今の授業はそのまま
+    state.lessonDeep = state.lessonDeep || {};
+    if (L && !(id in state.lessonDeep)) {
+      try { const r = await fetch(`data/lessons/deep/${encodeURIComponent(id)}/index.json`, { cache: "no-cache" }); state.lessonDeep[id] = r.ok ? ((await r.json()).files || {}) : {}; }
+      catch (_) { state.lessonDeep[id] = {}; }
+    }
     $("#lesson-back").onclick = () => { location.hash = state.lessonBack || H("/staff/"); };
     if (!L) {
       $("#lesson-title").textContent = "特別授業";
@@ -939,15 +945,33 @@
     const s1 = sec("そのころ", a.period); s1.id = "lesson-s-text";
     card.append(s1, sec("前の作品から変わったこと", a.change), sec("この1枚", a.about));
     if (a.comment) card.append(sec("解説者のひとこと（感想）", a.comment, "comment"));
+    const de = lessonDeepEntry(L, i, a.deep, "この1枚を深く読む");
+    if (de) card.append(de);
+    const pickDeep = (title) => { const t = (a.tracks || []).find((x) => x.pick && x.deep && x.title.toLowerCase() === String(title).toLowerCase()); return t ? lessonDeepButton(L, i, t.deep) : null; };
     card.append(h("section", { class: "lesson-sec" }, h("h3", {}, "聴きどころの曲"),
-      h("ul", { class: "lesson-picks" }, a.picks.map((p) => h("li", {}, h("b", {}, p.title), h("span", {}, p.note))))));
-    card.append(lessonTracks(a));
+      h("ul", { class: "lesson-picks" }, a.picks.map((p) => h("li", {}, h("b", {}, p.title), h("span", {}, p.note), pickDeep(p.title))))));
+    card.append(lessonTracks(a, (t) => (t.deep ? lessonDeepButton(L, i, t.deep) : null)));
     const inf = h("section", { class: "lesson-sec", id: "lesson-s-inf" }, h("h3", {}, "影響"));
     if (a.influenced_by && a.influenced_by.length) inf.append(h("div", { class: "lesson-inf" }, h("span", { class: "k" }, "受けた"), lessonPeople(a.influenced_by)));
     if (a.influenced && a.influenced.length) inf.append(h("div", { class: "lesson-inf" }, h("span", { class: "k" }, "与えた"), lessonPeople(a.influenced)));
     if (inf.children.length > 1) card.append(inf);
     const src = lessonSources(a.sources); src.id = "lesson-s-src";
     card.append(src, h("p", { class: "lesson-foot" }, L.note));
+  }
+  // 深い解説の入口（指示書 043）: 今の解説の下に、題と書き出しと「深く読む」。深い解説がある1枚と曲にだけ出す
+  function lessonDeepEntry(L, i, file, label) {
+    const D = (state.lessonDeep || {})[L.id] || {};
+    if (!file || !D[file]) return null;
+    const x = D[file];
+    return h("section", { class: "lesson-sec deep-entry lesson-deep" }, h("h3", {}, DEEP_NAME),
+      h("p", { class: "deep-entry-title" }, x.title || ""),
+      x.lead ? h("p", { class: "deep-entry-lead" }, x.lead) : null,
+      h("button", { class: "btn deep-open", type: "button", onclick: () => { state.deepFromApp = true; location.hash = lessonDeepHash(L.id, i, file); } }, `${label}（およそ${Math.max(1, Math.round((x.chars || 0) / 500))}分）`));
+  }
+  function lessonDeepButton(L, i, file) {
+    const D = (state.lessonDeep || {})[L.id] || {};
+    if (!file || !D[file]) return null;
+    return h("button", { class: "btn deep-open small", type: "button", "data-deep": file, onclick: (ev) => { ev.stopPropagation(); state.deepFromApp = true; location.hash = lessonDeepHash(L.id, i, file); } }, "この曲を深く読む");
   }
   // 目次から1枚の中の場所へ（上に残る目次の高さの分だけ下げる）
   function lessonJump(id) {
@@ -983,7 +1007,7 @@
     return box;
   }
   // 全曲紹介（指示書 018）: A面・B面に分けた折りたたみの一覧。曲名を押すと紹介が開く
-  function lessonTracks(a) {
+  function lessonTracks(a, deepBtn) {
     const box = h("section", { class: "lesson-sec lesson-tracks", id: "lesson-s-tracks" }, h("h3", {}, "全曲"));
     const T = a.tracks || [];
     if (!T.length) { box.append(h("p", { class: "lesson-text lesson-soon" }, "全曲紹介は準備中です。")); return box; }
@@ -1014,6 +1038,7 @@
           h("span", { class: "len" }, t.length)),
         h("div", { class: "lesson-track-body" },
           h("p", { class: "lesson-text" }, t.note),
+          deepBtn ? deepBtn(t) : null,
           ...meta,
           h("p", { class: "lesson-track-links" },
             h("a", { class: "lesson-listen", href: `https://music.youtube.com/search?q=${q}`, target: "_blank", rel: "noopener", "data-tip": "YouTube Music で、この曲を探す" }, "▶ 聴く"),
@@ -2093,9 +2118,13 @@
       };
       setOpen(false, true);
       zt.addEventListener("click", (ev) => { ev.stopPropagation(); setOpen(zoomBox.classList.contains("closed")); });
-      zoomBox.addEventListener("pointerdown", () => { clearTimeout(timer); timer = setTimeout(() => setOpen(false, true), 6000); });
+      // 指やマウスを乗せている間（長押しで説明を読んでいる間など）は閉じない。離してから6秒で閉じる
+      let held = false;
+      const later = () => { clearTimeout(timer); timer = setTimeout(() => { if (held) later(); else setOpen(false, true); }, 6000); };
+      zoomBox.addEventListener("pointerdown", () => { held = true; later(); });
+      for (const t of ["pointerup", "pointercancel"]) window.addEventListener(t, () => { if (held) { held = false; if (!zoomBox.classList.contains("closed")) later(); } });
       zoomBox.addEventListener("input", () => { clearTimeout(timer); timer = setTimeout(() => setOpen(false, true), 6000); });
-      s.addEventListener("pointerdown", (ev) => { if (!zoomBox.classList.contains("closed") && !ev.target.closest(".node")) setOpen(false, true); });
+      s.addEventListener("pointerdown", (ev) => { if (!zoomBox.classList.contains("closed") && !ev.target.closest(".node") && !zoomBox.contains(ev.target)) setOpen(false, true); });
       state.zoomOpen = (open) => setOpen(open, true);
     }
   }
@@ -2667,15 +2696,21 @@
     return out;
   }
   // 文の中の [名前](id:…) だけを押せる名前にする。ほかは全部ただの字（HTML もリンクも、中身を信用しない）
-  function deepInline(text) {
+  // 特別授業の深い解説（指示書 043）では、[▶ 聴く: 曲名](listen:曲名) も、その曲を探す「▶ 聴く」にする（曲名は字のまま使う）
+  function deepInline(text, artist) {
     const out = [];
-    const re = /\[([^\]\n]+)\]\(id:([^)\s]+)\)/g;
+    const re = /\[([^\]\n]+)\]\((id|listen):([^)\n]*(?:\([^)\n]*\)[^)\n]*)*)\)/g;
     let last = 0, m;
     const all = state.allById || (state.allById = new Map(state.all.nodes.map((x) => [x.id, x])));
     while ((m = re.exec(text))) {
       out.push(text.slice(last, m.index));
-      const n = all.get(m[2]);
-      out.push(n ? h("button", { class: "deep-person", type: "button", "data-id": n.id, onclick: () => deepGo(n) }, m[1]) : m[1]);
+      if (m[2] === "listen") {
+        const q = encodeURIComponent(`${artist || ""} ${m[3]}`.trim());
+        out.push(h("a", { class: "deep-listen", href: `https://music.youtube.com/search?q=${q}`, target: "_blank", rel: "noopener", "data-tip": "YouTube Music で、この曲を探す" }, m[1]));
+      } else {
+        const n = all.get(m[3]);
+        out.push(n ? h("button", { class: "deep-person", type: "button", "data-id": n.id, onclick: () => deepGo(n) }, m[1]) : m[1]);
+      }
       last = re.lastIndex;
     }
     out.push(text.slice(last));
@@ -2705,7 +2740,88 @@
     v.addEventListener("keydown", (ev) => { if (ev.key === "Escape") closeDeep(); });
     return v;
   }
+  // 特別授業の深い解説（指示書 043）: #/deep/lesson~<先生のid>~<何枚目>~<ファイル>。data/lessons/deep/<先生のid>/<ファイル>.md
+  const lessonDeepKey = (k) => { const m = /^lesson~([^~]+)~(\d+)~([a-z0-9-]+)$/.exec(k || ""); return m ? { lid: m[1], i: +m[2], file: m[3] } : null; };
+  const lessonDeepHash = (lid, i, file) => `#/deep/${encodeURIComponent(`lesson~${lid}~${i}~${file}`)}`;
+  // 章の見出しの目次（押すとその章へ）
+  function deepToc(kids, sc) {
+    const hs = kids.filter((x) => x.tagName === "H3");
+    if (hs.length < 2) return null;
+    hs.forEach((x, j) => { x.id = `deep-c${j}`; });
+    return h("nav", { class: "deep-toc", "aria-label": "目次" }, h("b", {}, "目次"),
+      h("ol", {}, hs.map((x) => h("li", {}, h("button", { type: "button", class: "deep-toc-b", onclick: () => { sc.scrollTop = Math.max(0, x.offsetTop - 56); } }, x.textContent)))));
+  }
+  async function showLessonDeep(k, LK, prev) {
+    // URL で直接開いたとき: 下にその特別授業のその1枚を開いておく（閉じると、そこに戻れるように）
+    if (!prev && $("#lesson").hidden) {
+      const target = location.hash;
+      history.replaceState(null, "", `#/lesson/${encodeURIComponent(LK.lid)}/${LK.i}`);
+      route();
+      history.pushState(null, "", target);
+      state.curHash = target;
+      state.deepFromApp = true;
+    }
+    const v = deepView();
+    const art = v.querySelector(".deep-article");
+    let at = 0;
+    try { at = +localStorage.getItem(`deep.pos.${k}`) || 0; } catch (_) { at = 0; }
+    state.deepLoading = true;
+    state.deepId = k;
+    state.deepFor = null;
+    state.deepLesson = LK;
+    art.replaceChildren(h("p", { class: "deep-loading" }, "読み込み中…"));
+    v.hidden = false;
+    document.body.classList.add("deep-on");
+    let text = null;
+    try { const r = await fetch(`data/lessons/deep/${encodeURIComponent(LK.lid)}/${LK.file}.md`, { cache: "no-cache" }); if (r.ok) text = await r.text(); } catch (_) { /* 下で知らせる */ }
+    if (state.deepId !== k) return;
+    if (!text) { state.deepLoading = false; art.replaceChildren(h("p", { class: "deep-loading" }, `${DEEP_NAME}を読み込めませんでした。`)); return; }
+    const s = parseStory(text);
+    const L = state.lessonCache && state.lessonCache[LK.lid];
+    const a = L && L.albums[LK.i];
+    const artist = (L && L.name) || s.name || "";
+    const chars = s.body.replace(/^#.*$/gm, "").replace(/\[([^\]]*)\]\((?:id|listen):[^)]*\)/g, "").replace(/\s/g, "").length;
+    const blocks = s.body.split(/\n\s*\n/).map((b) => b.trim()).filter(Boolean);
+    const kids = [];
+    for (const b of blocks) {
+      const hm = b.match(/^#{1,4}\s+(.+)$/);
+      if (hm && !b.includes("\n")) kids.push(h("h3", {}, hm[1]));
+      else kids.push(h("p", {}, deepInline(b.replace(/\n/g, ""), artist)));
+    }
+    const sc = v.querySelector(".deep-scroll");
+    const track = a && (a.tracks || []).find((t) => t.deep === LK.file);
+    const where = a ? `${a.title_ja}${track ? `・${track.title_ja}` : ""}` : "";
+    // 読みながら、その1枚のプレーヤーへすぐ戻れる（閉じて、授業のジャケットの所へ）
+    const toPlayer = () => { closeDeep(); setTimeout(() => { const j = document.querySelector(".lesson-jacket"); if (j) window.scrollTo({ top: Math.max(0, j.getBoundingClientRect().top + window.scrollY - 60) }); }, 60); };
+    art.replaceChildren(
+      h("p", { class: "deep-kicker" }, `${DEEP_NAME}・特別授業${L ? `・${L.ja}先生` : ""}`),
+      h("h2", { class: "deep-title" }, s.title || where),
+      h("p", { class: "deep-meta" }, `${where ? `${where}　` : ""}およそ${Math.max(1, Math.round(chars / 500))}分で読めます`),
+      deepToc(kids, sc),
+      ...kids,
+      s.sources.length ? h("div", { class: "deep-sources" }, h("h3", {}, "出典"),
+        h("ol", {}, s.sources.map((x) => h("li", {}, /^https:\/\//.test(x.url) ? h("a", { href: x.url, target: "_blank", rel: "noopener" }, x.title || x.url) : x.title, x.lang ? h("small", {}, `（${x.lang}）`) : null)))) : null,
+      s.checked_at ? h("p", { class: "deep-meta" }, `出典を確かめた日: ${s.checked_at}`) : null,
+      h("p", { class: "deep-meta" }, "深い解説は、この学校の語り手が書いた読みものです。事実は出典で確かめ、語り手の気持ちはそれと分かるように書いています。本人の言葉ではありません。"),
+      h("button", { class: "btn deep-close-end", type: "button", onclick: closeDeep }, "特別授業に戻る"));
+    // 「プレーヤーへ戻る」は、読みながらいつでも押せるよう、閉じるボタンと同じく上に浮かせておく
+    let pb = v.querySelector(":scope > .deep-player");
+    if (!pb) { pb = h("button", { class: "deep-player", type: "button" }, "♪ プレーヤーへ戻る"); v.append(pb); }
+    pb.onclick = toPlayer;
+    pb.hidden = false;
+    sc.scrollTop = at;
+    state.deepLoading = false;
+    sc.dispatchEvent(new Event("scroll"));
+    // 字の形が決まる前で届かなかったときは、次の描画でもう一度
+    requestAnimationFrame(() => { if (state.deepId === k && at > 0 && sc.scrollTop < at - 4) { sc.scrollTop = at; sc.dispatchEvent(new Event("scroll")); } });
+    v.querySelector(".deep-close").focus({ preventScroll: true });
+  }
   async function showDeep(k, prev) {
+    const LK = lessonDeepKey(k);
+    if (LK) return showLessonDeep(k, LK, prev);
+    state.deepLesson = null;
+    const pb = document.querySelector("#deep > .deep-player");
+    if (pb) pb.hidden = true;
     const all = state.allById || (state.allById = new Map(state.all.nodes.map((x) => [x.id, x])));
     await loadStories();
     const n = all.get(k) || state.all.nodes.find((x) => storyKey(x) === k);
@@ -2761,15 +2877,21 @@
   }
   function hideDeep() {
     const v = $("#deep");
+    // 閉じる前に、読んでいた所を残す（続きから読めるように）
+    if (v && !v.hidden && state.deepId && !state.deepLoading) {
+      const sc = v.querySelector(".deep-scroll");
+      try { if (sc) localStorage.setItem(`deep.pos.${state.deepId}`, String(Math.round(sc.scrollTop))); } catch (_) { /* 保存できなくても読める */ }
+    }
     if (v) v.hidden = true;
     document.body.classList.remove("deep-on");
     state.deepId = null;
     state.deepLoading = false;
   }
   function closeDeep() {
-    const back = state.deepFor;
+    const back = state.deepFor, LK = state.deepLesson;
     if (state.deepFromApp) { state.reopen = back; state.deepFromApp = false; hideDeep(); history.back(); return; }
     hideDeep();
+    if (LK) { location.hash = `#/lesson/${encodeURIComponent(LK.lid)}/${LK.i}`; return; }
     const n = back && (state.allById || new Map()).get(back);
     if (n) { state.reopen = n.id; location.hash = `#/room/${n.rooms[0]}/${encodeURIComponent(n.id)}`; } else location.hash = "#/";
   }

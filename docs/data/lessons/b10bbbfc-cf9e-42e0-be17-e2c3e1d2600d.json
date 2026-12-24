@@ -70,7 +70,8 @@
       "https://www.beatlesbible.com/songs/i-saw-her-standing-there/",
       "https://en.wikipedia.org/wiki/I_Saw_Her_Standing_There"
      ],
-     "pick": true
+     "pick": true,
+     "deep": "ppm--i-saw-her-standing-there"
     },
     {
      "side": "A",
@@ -178,7 +179,8 @@
       "https://www.beatlesbible.com/songs/please-please-me/",
       "https://en.wikipedia.org/wiki/Please_Please_Me_(song)"
      ],
-     "pick": true
+     "pick": true,
+     "deep": "ppm--please-please-me"
     },
     {
      "side": "B",
@@ -303,9 +305,11 @@
       "https://www.beatlesbible.com/songs/twist-and-shout/",
       "https://en.wikipedia.org/wiki/Twist_and_Shout"
      ],
-     "pick": true
+     "pick": true,
+     "deep": "ppm--twist-and-shout"
     }
-   ]
+   ],
+   "deep": "ppm"
   },
   {
    "title": "With the Beatles",
