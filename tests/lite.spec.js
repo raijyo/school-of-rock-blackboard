@@ -54,10 +54,13 @@ for (const [label, body] of [["形2", () => v2], ["元の形", () => v1]]) {
     await page.goto("index.html#/room/rock/");
     await expect(page.locator("#classroom")).toBeVisible({ timeout: 30_000 });
     await expect.poll(async () => page.locator("#nodes g.node:not(.hidden)").count(), { timeout: 30_000 }).toBeGreaterThan(3);
-    // 人数とつながりの数が graph.json と同じ
-    const info = await page.evaluate(() => window.__board.graph());
-    expect(info.nodes.length).toBe(g0.nodes.length);
-    expect(info.edges.length).toBe(expand(g0).edges.length);
+    // 人、つながり、それぞれの出典が graph.json（元の形に戻したもの）と同じ
+    const got = await page.evaluate(() => JSON.stringify({ n: window.__board.all().nodes.length, e: window.__board.all().edges }));
+    const want = expand(g0);
+    const gj = JSON.parse(got);
+    expect(gj.n).toBe(want.nodes.length);
+    expect(gj.e.length).toBe(want.edges.length);
+    expect(gj.e).toEqual(want.edges);
     // 黒板を動かしたあとも、写真は faces.json のその人のもの
     const faces = await page.evaluate(() => fetch("data/faces.json").then((r) => r.json()));
     const box = await page.locator("#board").boundingBox();

@@ -1606,7 +1606,8 @@
       const holder = el("g", { "clip-path": `url(#clip-${r})` }, parent);
       const s = el("svg", { x: -r, y: -r, width: r * 2, height: r * 2,
         viewBox: `${(i % cols) * tile} ${Math.floor(i / cols) * tile} ${tile} ${tile}` }, holder);
-      el("image", { href: faceSheet(sheet), width: cols * tile, height: cols * tile }, s);
+      // 写真のシートは、その人が黒板に見えたときに初めて読み込む（隠れている控えの人の分まで読まないように。指示書 004）
+      el("image", { "data-href": faceSheet(sheet), width: cols * tile, height: cols * tile }, s);
     } else {
       el("circle", { class: "noface", r }, parent);
       const t = el("text", { class: "initial", "text-anchor": "middle", y: r * 0.36, "font-size": r }, parent);
@@ -1614,6 +1615,11 @@
     }
   }
 
+  // その人の写真を読み込む（黒板に見えたことのある人だけ。指示書 004）
+  function loadFace(g) {
+    const im = g.querySelector("image[data-href]");
+    if (im) { im.setAttribute("href", im.dataset.href); im.removeAttribute("data-href"); }
+  }
   function updateNode(g, t) {
     const n = state.byId.get(t.id);
     const door = !inRoom(n);
@@ -1661,6 +1667,8 @@
       subT.setAttribute("x", r + 10);
       subT.setAttribute("y", big ? 22 : 18);
     }
+    // 描き直した人が、すでに黒板に見えていた人なら、写真もすぐ読み込む（ハートを付けたときなど）
+    if (g._seen && !g.classList.contains("hidden")) loadFace(g);
   }
 
   function layoutFrame(edgeEls) {
@@ -1750,8 +1758,10 @@
     const pick = regionPick();
     const inPick = (id) => !pick || areaOf(id) === pick;
     for (const g of $("#nodes").children) {
-      g.classList.toggle("hidden", !visible.has(g.dataset.id));
+      const show = visible.has(g.dataset.id);
+      g.classList.toggle("hidden", !show);
       g.classList.toggle("dim", !inPick(g.dataset.id));
+      if (show) { g._seen = true; loadFace(g); }
     }
     // 画面の中にいる人の数と、両端とも画面の外にいる線
     const { x: vx, y: vy } = state.view;
@@ -2462,6 +2472,7 @@
   // 確認用（tests/）: 解説を開く
   window.__board = { select: (id) => select(id), sinceLabel: (id) => sinceLabel(state.byId.get(id)),
     graph: () => state.full, // 読み込んで元の形に戻した graph.json（学校の分。指示書 004）
+    all: () => state.all, // 音楽室の人も入れた全部
     // 音楽室の確認用（指示書 010）: 今の学校の人数・つながりの数・教室、名前からその人の教室
     info: () => ({ edition: state.edition, nodes: state.data.nodes.length, edges: state.data.edges.length,
       rooms: state.data.rooms.map((r) => [r.id, r.count]), via: state.data.edges.filter((e) => e.type === "via").length }),
