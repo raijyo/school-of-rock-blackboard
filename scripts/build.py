@@ -554,14 +554,14 @@ def add_external(g: Graph, rows):
 
 
 # ---------------------------------------------------------------- 仕上げ
-def finish(g: Graph):
+def finish(g: Graph, keep: set | None = None):
     canon = load_canon()
     deg = {}
     for e in g.edges.values():
         for x in (e["s"], e["t"]):
             deg[x] = deg.get(x, 0) + 1
-    # 線が1本もない人は載せない
-    nodes = [n for n in g.nodes.values() if deg.get(n["id"])]
+    # 線が1本もない人は載せない。ただし keep の人（音楽室の名手。指示書 010）は、線がなくても年表に置く
+    nodes = [n for n in g.nodes.values() if deg.get(n["id"]) or (keep and n["id"] in keep)]
     by_id = {n["id"]: n for n in nodes}
     nbr = {}
     for e in g.edges.values():
@@ -627,7 +627,7 @@ def finish(g: Graph):
                     votes[r] = votes.get(r, 0) + 1
             n["rooms"] = [max(votes, key=votes.get)] if votes else ["rock"]
             n["guessRoom"] = 1
-        n["deg"] = deg[n["id"]]
+        n["deg"] = deg.get(n["id"], 0)
         if norm(n.get("name") or "") in canon or norm(n.get("ja") or "") in canon:
             n["canon"] = 1
         n.pop("core", None)
@@ -814,7 +814,8 @@ def main():
         add_listenbrainz(g2)
         add_musicbrainz(g2)
         add_external(g2, rows)
-        nodes2, edges2, _ = finish(g2)
+        players = {d.get("mb") or q for q, d in load("wikidata.json", {}).get("artists", {}).items() if d.get("player")}
+        nodes2, edges2, _ = finish(g2, keep=players)
         have = {n["id"] for n in nodes}
         extra = [dict(n, music_only=1) for n in nodes2 if n["id"] not in have]
         ids = have | {n["id"] for n in extra}
