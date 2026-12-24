@@ -32,6 +32,14 @@ async function zoom(page, id) {
   await page.evaluate((x) => document.getElementById(x).click(), id);
   await page.waitForTimeout(450);
 }
+// 人を押す（スマホは指、PC はマウス。顔の輪の真ん中）
+async function pressNode(page, testInfo, id) {
+  const ring = await page.locator(`#nodes g.node[data-id="${id}"] circle.ring`).boundingBox();
+  if (!ring) return false;
+  const x = ring.x + ring.width / 2, y = ring.y + ring.height / 2;
+  if (testInfo.project.name === "スマホ") await page.touchscreen.tap(x, y); else await page.mouse.click(x, y);
+  return true;
+}
 function check(ids, inst, label, genre) {
   const wrong = ids.filter((id) => !(instOf.get(id) || []).includes(inst) || (genre && genreOf.get(id) !== genre));
   expect.soft(wrong, `${inst} ${label}: ほかの楽器の人が黒板にいる`).toEqual([]);
@@ -59,7 +67,7 @@ test("音楽室（040）: 6つの楽器の年表の黒板には、その楽器�
     const center = await page.evaluate(() => decodeURIComponent(location.hash.split("/")[3] || ""));
     const other = (await onBoard(page)).find((id) => id !== center);
     if (other) {
-      await page.locator(`#nodes .node[data-id="${other}"]`).click({ force: true, timeout: 5000 });
+      await pressNode(page, testInfo, other);
       await page.waitForTimeout(900);
       check(await onBoard(page), inst, "人を押したあと");
     }
@@ -78,27 +86,31 @@ test("音楽室（040）: 6つの楽器の年表の黒板には、その楽器�
 test("音楽室（040）: Jimi Hendrix を押すと、ほかの楽器の人とのつながりが左右の列に出て、押すとその人の年表か教室へ移る", async ({ page }, testInfo) => {
   test.skip(!hasInst, "graph.json に名手の楽器がまだない");
   const jimi = graph.nodes.find((n) => n.name === "Jimi Hendrix");
-  await page.goto(`index.html#/music/guitar/${encodeURIComponent(jimi.id)}`);
-  await expect(page.locator(`#nodes .node[data-id="${jimi.id}"]`)).toBeVisible({ timeout: 30_000 });
-  await page.locator(`#nodes .node[data-id="${jimi.id}"]`).click({ force: true, timeout: 5000 });
-  await expect(page.locator("#sides")).toBeVisible();
+  const openJimi = async () => {
+    await page.goto(`index.html#/music/guitar/${encodeURIComponent(jimi.id)}`);
+    await expect(page.locator(`#nodes .node[data-id="${jimi.id}"]`)).toBeVisible({ timeout: 30_000 });
+    await page.waitForTimeout(900);
+    await pressNode(page, testInfo, jimi.id);
+    await expect(page.locator("#sides")).toBeVisible({ timeout: 10_000 });
+  };
+  await openJimi();
   const chips = page.locator("#sides .side-chip.other-room:not(.outside)");
+  const outside = page.locator("#sides .side-chip.outside");
+  console.log(`MUSICONLY ${testInfo.project.name} Jimi の列: ほかの楽器 ${await chips.count()}、どの年表にもいない人 ${await outside.count()}、列の字 ${JSON.stringify((await page.locator("#sides").innerText()).slice(0, 300))}`);
   await expect(chips.first()).toBeVisible();
   await expect(chips.first().locator(".sr")).toContainText("の年表へ");
-  const outside = page.locator("#sides .side-chip.outside");
-  console.log(`MUSICONLY ${testInfo.project.name} Jimi の列: ほかの楽器 ${await chips.count()}、どの年表にもいない人 ${await outside.count()}`);
   // ほかの楽器の人を押すと、その人の楽器の年表へ
   const to = await chips.first().getAttribute("data-id");
   await chips.first().click({ timeout: 5000 });
-  await expect.poll(() => page.evaluate(() => location.hash)).toMatch(new RegExp(`^#/music/(${INSTS.join("|")})/${encodeURIComponent(to).replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}`));
-  const inst = await page.evaluate(() => location.hash.split("/")[2]);
+  await expect.poll(() => page.evaluate(() => decodeURIComponent(location.hash))).toMatch(new RegExp(`^#/music/(${INSTS.join("|")})/`));
+  const hash = await page.evaluate(() => decodeURIComponent(location.hash));
+  const inst = hash.split("/")[2];
+  expect(hash).toContain(to);
   expect(inst).not.toBe("guitar");
   expect(instOf.get(to)).toContain(inst);
   await expect(page.locator(`#nodes .node[data-id="${to}"]`)).toBeVisible({ timeout: 20_000 });
   // どの年表にもいない人を押すと、教室の黒板へ
-  await page.goto(`index.html#/music/guitar/${encodeURIComponent(jimi.id)}`);
-  await expect(page.locator(`#nodes .node[data-id="${jimi.id}"]`)).toBeVisible({ timeout: 30_000 });
-  await page.locator(`#nodes .node[data-id="${jimi.id}"]`).click({ force: true, timeout: 5000 });
+  await openJimi();
   await expect(outside.first()).toBeVisible();
   await expect(outside.first().locator(".sr")).toContainText("の教室へ");
   const who = await outside.first().getAttribute("data-id");
