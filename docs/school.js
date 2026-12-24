@@ -54,6 +54,10 @@
     root.addEventListener("pointermove", gestureMove);
     root.addEventListener("pointerup", gestureUp);
     root.addEventListener("pointercancel", gestureUp);
+    // 押せるもの（指示書 023）: 押した瞬間の輪と、PC でマウスを乗せたときの札
+    root.addEventListener("pointerdown", touchDown, true);
+    root.addEventListener("pointermove", touchHover);
+    root.addEventListener("pointerleave", () => { touch.hover = null; root.classList.remove("tap-hover"); });
     window.addEventListener("resize", resize);
     window.addEventListener("keydown", (e) => { if (!root.hidden) keysHeld.add(e.key); });
     window.addEventListener("keyup", (e) => keysHeld.delete(e.key));
@@ -238,7 +242,7 @@
       el.querySelector("b").textContent = r.name;
       el.querySelector("small").textContent = r.count < 12 ? "準備中" : `${r.count}組`;
       // 押した指は #school が受け持つ（なぞりを拾うため）ので、軽く押して離したら gestureUp からも呼ぶ
-      el._act = () => goToDoor(i);
+      el._act = () => fireTouch(touchById(`door-${r.id}`));
       el.addEventListener("click", (ev) => {
         ev.stopPropagation();
         if (performance.now() - gesture.panned < 400) return; // なぞって見渡した直後は、誤って教室に入らない
@@ -253,7 +257,7 @@
       el.innerHTML = `<b></b><small></small>`;
       el.querySelector("b").textContent = sp.name;
       el.querySelector("small").textContent = sp.sub;
-      el._act = () => goToSpecial(sp);
+      el._act = () => fireTouch(touchById(`door-${sp.id}`));
       el.addEventListener("click", (ev) => {
         ev.stopPropagation();
         if (performance.now() - gesture.panned < 400) return;
@@ -314,7 +318,8 @@
       const parts = [["small", `今年で${note.age}年`], ["b", `『${note.a.t}』`], ["span", `${nm}・${note.a.y}年`]];
       for (const [tag, text] of parts) { const e = document.createElement(tag); e.textContent = text; nb.append(e); }
       nb.setAttribute("aria-label", `掲示板: 今年で${note.age}年『${note.a.t}』（${nm}、${note.a.y}年）。押すとこの人の黒板へ`);
-      nb._act = () => {
+      nb._act = () => fireTouch(touchById("notice"));
+      nb._go = () => {
         if (corridor.entering || scene !== "corridor") return;
         stop();
         root.hidden = true;
@@ -372,23 +377,15 @@
 
   function corridorTap(p) {
     if (corridor.entering) return;
-    const wx = p.x + corridor.camX;
-    // 触ると反応するもの（反応しながら、いつもどおりそこへ歩く）
-    const sp = spotAt(wx, p.y);
-    if (sp) { touchSpot(sp); return walkTo(wx, p.y); }
-    // ドアをタップ
-    for (let i = 0; i < data.rooms.length; i++) {
-      const dx = doorX(i);
-      if (wx > dx - DOOR_W / 2 - 4 && wx < dx + DOOR_W / 2 + 4 && p.y > WALL_BASE - DOOR_H - 14 && p.y < WALL_BASE + 6) {
-        return goToDoor(i);
-      }
-    }
-    for (const sp of SPECIAL_DOORS) {
-      const dx = specialX(sp);
-      if (wx > dx - DOOR_W / 2 - 4 && wx < dx + DOOR_W / 2 + 4 && p.y > WALL_BASE - DOOR_H - 14 && p.y < WALL_BASE + 6) return goToSpecial(sp);
+    // 押せるもの（登録したもの。指示書 023）。触ると反応するものは、反応しながら、いつもどおりそこへ歩く
+    const t = touchAtPx(p.x * scale, p.y * scale);
+    if (t) {
+      fireTouch(t);
+      if (t.spot) walkTo(p.x + corridor.camX, p.y);
+      return;
     }
     // 床をタップ
-    walkTo(wx, p.y);
+    walkTo(p.x + corridor.camX, p.y);
   }
 
   function walkTo(wx, y) {
@@ -1747,7 +1744,7 @@
     dn.className = "duty-n";
     dn.textContent = dutyName();
     duty.append(dh, dn);
-    duty.addEventListener("click", (e) => { e.stopPropagation(); openDutyInfo(); });
+    duty.addEventListener("click", (e) => { e.stopPropagation(); fireTouch(touchById("duty")); });
     overlay.append(duty);
     room.dutyEl = duty;
     buildTreeLabels();
@@ -1762,10 +1759,13 @@
   }
 
   function classroomTap(p) {
+    // 置き物・窓・時計・ポスター（登録したもの。指示書 023）は先に
+    const t = touchAtPx(p.x * scale, p.y * scale);
+    if (t && !t.person && t.id !== "board") return fireTouch(t);
     p = { x: p.x, y: p.y - room.oy };
     // 黒板
     const onTeacher = room.teacher && Math.hypot(p.x - room.teacher.x, p.y - (TEACHER_Y - 14)) < 12;
-    if (!onTeacher && p.y < 60 && p.x > room.ox + 30 && p.x < room.ox + ROOM_W - 30) return finishToBoard(room.picked);
+    if (!onTeacher && p.y < 60 && p.x > room.ox + 30 && p.x < room.ox + ROOM_W - 30) return fireTouch(touchById("board"));
     // 生徒
     let best = null;
     for (const s of room.students) {
@@ -1779,22 +1779,27 @@
     }
     const tag = overlay.querySelector(".name-tag");
     if (!best) { room.picked = null; tag.hidden = true; return; }
-    room.picked = best.s.n.id;
-    best.s.wave = 1;
-    const sp = best.teacher ? { x: room.teacher.x, y: TEACHER_Y + 16 } : seatPos(best.s.r, best.s.c);
+    fireTouch(touchById(best.teacher ? "teacher" : `p-${best.s.n.id}`));
+  }
+  // 名札（写真、名前、デビューの年と1枚、黒板へのボタン）
+  function showNameTag(s, teacher) {
+    const tag = overlay.querySelector(".name-tag");
+    room.picked = s.n.id;
+    s.wave = 1;
+    const sp = teacher ? { x: room.teacher.x, y: TEACHER_Y + 16 } : seatPos(s.r, s.c);
     tag.hidden = false;
     tag.replaceChildren();
     const b = document.createElement("b");
-    b.textContent = best.s.n.name;
+    b.textContent = s.n.name;
     const sm = document.createElement("small");
-    const al = (best.s.n.albums || []).find((a) => a.t);
-    sm.textContent = [best.s.n.since ? `${best.s.n.since}年〜` : "", al ? `『${al.t}』` : ""].filter(Boolean).join(" ");
+    const al = (s.n.albums || []).find((a) => a.t);
+    sm.textContent = [s.n.since ? `${s.n.since}年〜` : "", al ? `『${al.t}』` : ""].filter(Boolean).join(" ");
     const go = document.createElement("button");
     go.textContent = "この人を中心に黒板を見る";
-    go.addEventListener("click", (e) => { e.stopPropagation(); finishToBoard(best.s.n.id); });
-    if (best.s.face) {
+    go.addEventListener("click", (e) => { e.stopPropagation(); finishToBoard(s.n.id); });
+    if (s.face) {
       // 名札には写真をそのまま（ドットにしない）
-      const { tile, cols } = faces, f = best.s.face;
+      const { tile, cols } = faces, f = s.face;
       const ph = document.createElement("div");
       ph.className = "tag-face";
       ph.style.backgroundImage = `url(${sheetUrl(f.sheet)})`;
@@ -3107,7 +3112,7 @@
     else er((ox + ROOM_W) * 2 - 120, 100);
     // 先生（書いている間はチョークの先へ、消している間は黒板消しと一緒に動く。話すときは樹形図の真ん中に立つ）
     if (T) {
-      const target = erasing ? Math.max(G.L, Math.min(G.Rr, sweep)) : T.mode === "write" && tip ? tip.x - 6 : G.cx;
+      const target = room.holdT && T.x ? T.x : erasing ? Math.max(G.L, Math.min(G.Rr, sweep)) : T.mode === "write" && tip ? tip.x - 6 : G.cx;
       const px0 = T.x || target;
       T.x = T.x ? T.x + (target - T.x) * 0.12 : target;
       const moving = Math.abs(T.x - px0) > 0.08;
@@ -3191,7 +3196,7 @@
     // 開いている教室の先生だけ（教室の先生と同じ人）
     staff.list = data.rooms.filter((r) => r.count >= 12).map((r) => ({ room: r, n: teacherFor(r.id) })).filter((q) => q.n)
       .map((q) => ({ ...q, face: faceOf(q.n), wave: 0 }));
-    staff.log = []; staff.said = new Map(); staff.types = new Map(); staff.talkT = 1.4; staff.clock = 0; staff.pending = null; staff.ring = 0; staff.picked = null; staff.talkN = 0;
+    staff.log = []; staff.said = new Map(); staff.types = new Map(); staff.talkT = 1.4; staff.clock = 0; staff.pending = null; staff.ring = 0; staff.tapRing = 0; staff.picked = null; staff.talkN = 0;
     resize();
     buildStaffLabels();
     placeStaffLabels();
@@ -3275,6 +3280,9 @@
   }
   // 先生を押したときの選択肢
   function staffTap(p) {
+    // 窓・予定表・黒電話など（登録したもの。指示書 023）は先に
+    const t = touchAtPx(p.x * scale, p.y * scale);
+    if (t && !t.person) return fireTouch(t);
     p = { x: p.x, y: p.y - staff.oy };
     let best = null;
     staff.list.forEach((q, k) => {
@@ -3284,7 +3292,7 @@
     });
     const menu = overlay.querySelector(".staff-menu");
     if (!best) { menu.hidden = true; staff.picked = null; return; }
-    openStaffMenu(best.q, best.k);
+    fireTouch(touchById(`t-${best.q.room.id}`));
   }
   function openStaffMenu(q, k) {
     const menu = overlay.querySelector(".staff-menu");
@@ -3353,7 +3361,7 @@
     staff.clock += dt;
     for (const q of staff.list) if (q.wave) q.wave = Math.max(0, q.wave - dt);
     // 黒電話は、ときどき鳴りっぱなしになる
-    staff.ring = (staff.clock % 14) < 3 ? 1 : 0;
+    staff.ring = (staff.clock % 14) < 3 || staff.clock < (staff.tapRing || 0) ? 1 : 0; // 押したときも少し鳴る
     for (const sl of staff.slots || []) if (!sl.el.hidden && staff.clock > sl.until) { sl.el.hidden = true; sl.who = null; }
     if (staff.pending && staff.clock >= staff.pending.at) { const p = staff.pending; staff.pending = null; staffSay(p.who, p.text, 2.6, true); }
     staff.talkT -= dt;
@@ -3524,6 +3532,348 @@
     placeStaffLabels();
   }
 
+  // ---------------------------------------------------------------- 押せるもの（指示書 023）
+  // 画面ごとに、押せるものをここに登録する。目印・札・押したときの反応は touch.js（window.Touch）の共通の部品を使う。
+  // 1つ: { id, kind: "go"（どこかへ移る・画面が開く）| "act"（その場で何か起きる）, name, verb（押すと起きること）,
+  //        rect: [x, y, w, h]（ドット。廊下は世界の座標、教室と職員室は画面の座標）または el（ボタン）, act(n) → 結果 }
+  // act の結果: { text（起きたことの言葉）, buttons, result: "say" | "go" | "tag" | "menu" | "dialog" }
+  // 新しく押せるものを足すときは、ここに登録する（目印・札・反応・自動の確認が、それだけで付く）
+  const touch = { log: [], n: new Map(), focus: null, hover: null, glowUntil: 0, tour: null, syncAt: 0, lastScene: null };
+  const TC = () => window.Touch;
+  const nm = (n) => (data.edition === "jp" && n.ja ? n.ja : n.name);
+  const inRect = (r, x, y) => x >= r[0] && x <= r[0] + r[2] && y >= r[1] && y <= r[1] + r[3];
+  const firstAlbum = (n) => (n.albums || []).find((a) => a.t && a.y);
+  function hm() {
+    const t = new Date(Date.now() + 9 * 3600e3);
+    return `${t.getUTCHours()}時${String(t.getUTCMinutes()).padStart(2, "0")}分`;
+  }
+  // 「N年前の今年」に出たアルバム（graph.json の事実だけ）。roomId を渡すとその教室の人から
+  function albumYearsAgo(roomId) {
+    const year = new Date().getFullYear();
+    const cands = [];
+    for (const n of data.nodes) {
+      if (!n.rooms || !n.rooms.length || (roomId && n.rooms[0] !== roomId)) continue;
+      for (const a of n.albums || []) if (a.t && a.y && year - a.y >= 5 && (year - a.y) % 5 === 0) cands.push({ n, a, age: year - a.y });
+    }
+    if (!cands.length) return roomId ? albumYearsAgo(null) : null;
+    cands.sort((p, q) => (q.n.pop || 0) - (p.n.pop || 0));
+    const top = cands.slice(0, 40);
+    return top[Math.floor(Math.random() * top.length)];
+  }
+  // 自動販売機などで出す1枚（よく知られた人から選ぶ）
+  function randomAlbum(roomId) {
+    const list = data.nodes.filter((n) => n.rooms && n.rooms.length && (!roomId || n.rooms[0] === roomId) && firstAlbum(n))
+      .sort((p, q) => (q.pop || 0) - (p.pop || 0)).slice(0, 80);
+    if (!list.length) return roomId ? randomAlbum(null) : null;
+    const n = list[Math.floor(Math.random() * list.length)];
+    const al = n.albums.filter((a) => a.t && a.y);
+    return { n, a: al[Math.floor(Math.random() * al.length)] };
+  }
+  // その教室で、影響を与えた人の数が多い順
+  function influencers(roomId) {
+    return data.nodes.filter((n) => n.rooms && n.rooms[0] === roomId).map((n) => ({ n, k: rel(n.id).to.length }))
+      .filter((x) => x.k > 0).sort((p, q) => q.k - p.k);
+  }
+  function goBoard(n) {
+    if (handlers.board) handlers.board(n.rooms[0], n.id);
+    else if (onEnterRoom) { stop(); root.hidden = true; onEnterRoom(n.rooms[0], n.id); }
+  }
+  const toBoardBtn = (n) => [{ label: "黒板で見る", act: () => goBoard(n) }];
+  const albumLine = (x) => `${nm(x.n)}『${albumTitle(x.a.t)}』（${x.a.y}年）`;
+  const pickN = (arr, n) => arr[(n - 1) % arr.length];
+  const PART_JA = { morning: "朝", day: "昼", evening: "夕方", night: "夜" };
+
+  // ---- 廊下
+  const SPOT_VERB = { locker: "開けてみる", board: "見る", cowbell: "鳴らす", clock: "今の時刻", trophy: "いちばんの人", pick: "拾う",
+    plant: "さわる", vending: "1枚出てくる", metronome: "動かす" };
+  function spotReact(s, n) {
+    if (s.kind === "pick" && s.gone) return { text: pickN(["ピックはもうポケットの中", "持ち主はまだ見つからない"], n) };
+    touchSpot(s);
+    switch (s.kind) {
+      case "locker": {
+        if (n % 3 === 1) {
+          const x = randomAlbum("classical") || randomAlbum(null);
+          return x ? { text: `楽譜がなだれ落ちた！ いちばん上は${albumLine(x)}`, buttons: toBoardBtn(x.n) } : { text: "楽譜がなだれ落ちた！" };
+        }
+        return { text: pickN(["", `${s.label}から、また楽譜が…だれのだろう`, "楽譜を押しこんで、そっと閉めた"], n) };
+      }
+      case "cowbell": return { text: pickN(["カーン！ 非常ベルかと思ったらカウベルだった", "カーン！ もっとカウベルを…", "カーン！ 鳴らしすぎに注意"], n) };
+      case "clock": {
+        const x = albumYearsAgo(null);
+        return x ? { text: `今は${hm()}。${x.age}年前の今年、${albumLine(x)}が出た`, buttons: toBoardBtn(x.n) } : { text: `今は${hm()}` };
+      }
+      case "trophy": {
+        const rm = data.rooms[Math.min(5, data.rooms.length - 1)];
+        const list = influencers(rm.id);
+        const k = (n - 1) % Math.max(1, Math.min(3, list.length));
+        const x = list[k];
+        if (!x) return { text: "トロフィー棚がきらりと光った" };
+        return { text: `${rm.name}の教室で${k ? `${k + 1}番目に` : "いちばん"}多くの人に影響を与えたのは${nm(x.n)}（${x.k}組）`, buttons: toBoardBtn(x.n) };
+      }
+      case "pick": return { text: "だれかの忘れ物のピックを拾った" };
+      case "plant": return { text: pickN(["葉っぱがゆれた", "水やりは済んでいるみたい", "少し伸びた気がする"], n) };
+      case "vending": {
+        const x = randomAlbum(null);
+        return x ? { text: `ガコン！ ${albumLine(x)}が出てきた`, buttons: [{ label: "この人の黒板へ", act: () => goBoard(x.n) }] } : { text: "ガコン！" };
+      }
+      case "metronome": return { text: pickN(["カチ、カチ… メトロノームが動き出した", "カチ、カチ… テンポを少し上げた", "カチ… メトロノームがゆっくり止まっていく"], n) };
+      case "board": return { text: "掲示板: 今日は貼り紙がない" };
+      default: return { text: `${s.label}がゆれた` };
+    }
+  }
+  function corridorTouchables() {
+    const list = [];
+    const nb = overlay.querySelector(".notice-board");
+    for (const s of hotspots()) {
+      if (s.kind === "board" && nb) continue; // 貼り紙（ボタン）が受け持つ
+      list.push({ id: `spot-${s.kind}`, kind: "act", name: s.label, verb: s.kind === "pick" && s.gone ? "拾った" : SPOT_VERB[s.kind] || "さわる",
+        rect: s.hit, spot: s, act: (n) => spotReact(s, n) });
+    }
+    const doorRect = (x) => [x - DOOR_W / 2 - 4, WALL_BASE - DOOR_H - 15, DOOR_W + 8, DOOR_H + 21]; // 前からのドアの当たりと同じ広さ
+    data.rooms.forEach((r, i) => {
+      const closed = r.count < 12;
+      list.push({ id: `door-${r.id}`, kind: "go", name: `${r.name}の教室`, verb: closed ? "準備中" : "入る", mark: !closed,
+        rect: doorRect(doorX(i)), el: overlay.querySelector(`.plate-label[data-i="${i}"]`),
+        act: () => {
+          if (closed) return { text: `${r.name}の教室は準備中です` };
+          if (corridor.entering) return { text: "いま教室に入るところです" };
+          goToDoor(i);
+          return { result: "go" };
+        } });
+    });
+    for (const sp of SPECIAL_DOORS) {
+      list.push({ id: `door-${sp.id}`, kind: "go", name: sp.name, verb: "入る", rect: doorRect(specialX(sp)),
+        el: overlay.querySelector(`.plate-label[data-special="${sp.id}"]`),
+        act: () => { if (corridor.entering) return { text: "いま入るところです" }; goToSpecial(sp); return { result: "go" }; } });
+    }
+    if (nb) {
+      const s = hotspots().find((q) => q.kind === "board");
+      list.push({ id: "notice", kind: "go", name: "掲示板", verb: "この人の黒板へ", rect: s.hit, el: nb, act: () => { nb._go(); return { result: "go" }; } });
+    }
+    return list;
+  }
+
+  // ---- 教室
+  const PROPS = {
+    rock: [["アンプ", "ギャーン！"], ["赤いギター", "ジャーン！"]], blues: [["ハーモニカの箱", "ファ〜"], ["アコースティックギター", "ポロン"]],
+    jazz: [["ピアノ", "ポロロン"], ["トランペット", "パッパラー"]], soul: [["レコードの箱", "レコードがずらり"], ["スピーカー", "ズン、ズン"]],
+    hiphop: [["ターンテーブル", "キュキュッ"], ["ラジカセ", "ズンチャッ"]], pop: [["マイクスタンド", "あー、あー、マイクテスト"], ["風船", "ふわっ"]],
+    electronic: [["シンセサイザー", "ピコピコ"], ["つまみの箱", "ビヨーン"]], folk: [["干し草", "ふかふか"], ["ランタンとギター", "ランタンがともった"]],
+    reggae: [["スピーカー", "ズンチャ、ズンチャ"], ["ヤシの鉢", "ゆらゆら"]], classical: [["譜面台", "譜面をめくった"], ["チェロ", "ボーン"]],
+  };
+  function propReact(side, n) {
+    const [name, sound] = (PROPS[room.id] || [["置き物", "ことん"], ["置き物", "ことん"]])[side];
+    if (n % 3 === 0) return { text: `${name}: ${sound}` };
+    const who = side === 0 && n % 3 === 1 && room.teacher ? room.teacher.n : null;
+    const pool = who ? [who] : room.students.map((s) => s.n).filter(firstAlbum);
+    const p = pool[Math.floor(Math.random() * pool.length)];
+    const a = p && firstAlbum(p);
+    if (!a) return { text: `${name}: ${sound}` };
+    return { text: `${name}: ${sound} この教室の${nm(p)}は${a.y}年に『${albumTitle(a.t)}』を出した`, buttons: toBoardBtn(p) };
+  }
+  function personTouch(s, k, teacher) {
+    const sp = teacher ? { x: room.teacher.x, y: TEACHER_Y } : seatPos(s.r, s.c);
+    const rect = teacher ? [sp.x - 7, TEACHER_Y - 27 + room.oy, 14, 27] : [sp.x - 8, sp.y - 20 + room.oy, 16, 20];
+    return { id: teacher ? "teacher" : `p-${s.n.id}`, kind: "go", name: teacher ? `先生: ${nm(s.n)}` : nm(s.n), verb: "名前と黒板へ", rect, person: true,
+      act: () => { showNameTag(s, teacher); return { result: "tag" }; } };
+  }
+  function classroomTouchables() {
+    const ox = room.ox, oy = room.oy, W = ROOM_W, part = partOfDay(jst().hour), jp = data.edition === "jp";
+    const rm = data.rooms.find((r) => r.id === room.id);
+    const list = [
+      { id: "board", kind: "go", name: "黒板", verb: "年表を見る", rect: [ox + 28, BOARD_Y + oy, W - 56, BOARD_B - BOARD_Y],
+        act: () => { finishToBoard(room.picked); return { result: "go" }; } },
+      { id: "window", kind: "act", name: "窓", verb: "外を見る", rect: [ox + 5, 14 + oy, 17, 31],
+        act: (n) => ({ text: pickN([`窓の外は${PART_JA[part]}の景色${jp ? "。桜が見える" : ""}`, "窓を少し開けた。風が入ってきた", "窓をそっと閉めた"], n) }) },
+      { id: "clock", kind: "act", name: "時計", verb: "今の時刻", rect: [ox + W - 20, 12 + oy, 10, 10],
+        act: () => { const x = albumYearsAgo(room.id); return x ? { text: `今は${hm()}。${x.age}年前の今年、${albumLine(x)}が出た`, buttons: toBoardBtn(x.n) } : { text: `今は${hm()}` }; } },
+      { id: "poster", kind: "act", name: "ポスター", verb: "読む", rect: [ox + W - 23, 26 + oy, 14, 19],
+        act: (n) => {
+          const ppl = data.nodes.filter((q) => q.rooms && q.rooms[0] === room.id && q.since).sort((p, q) => p.since - q.since);
+          const old = ppl[0], neu = ppl[ppl.length - 1];
+          if (n % 3 === 2 && old) return { text: `この教室でいちばん古いのは${nm(old)}（${old.since}年〜）`, buttons: toBoardBtn(old) };
+          if (n % 3 === 0 && neu) return { text: `この教室でいちばん新しいのは${nm(neu)}（${neu.since}年〜）`, buttons: toBoardBtn(neu) };
+          return { text: `${rm ? rm.name : ""}の教室のポスター。この教室には${rm ? rm.count : ppl.length}組` };
+        } },
+      { id: "prop-left", kind: "act", name: (PROPS[room.id] || [["置き物"]])[0][0], verb: "鳴らしてみる", rect: [ox + 3, FLOOR_Y + 13 - 30 + oy, 24, 30], act: (n) => propReact(0, n) },
+      { id: "prop-right", kind: "act", name: (PROPS[room.id] || [0, ["置き物"]])[1][0], verb: "鳴らしてみる", rect: [ox + W - 26, FLOOR_Y + 13 - 33 + oy, 24, 33], act: (n) => propReact(1, n) },
+    ];
+    if (room.dutyEl) list.push({ id: "duty", kind: "go", name: "日直", verb: "名前を見る・変える", el: room.dutyEl, act: () => { openDutyInfo(); return { result: "dialog" }; } });
+    if (room.teacher) list.push(personTouch(room.teacher, -1, true));
+    room.students.forEach((s, k) => list.push(personTouch(s, k, false)));
+    return list;
+  }
+
+  // ---- 職員室
+  function staffTouchables() {
+    const ox = staff.ox, oy = staff.oy, W = staff.W, fy = STAFF_FLOOR, part = partOfDay(jst().hour);
+    const bw = Math.min(220, W * 2 - 240) / 2, bx = ox + W / 2 - bw / 2;
+    const list = [
+      { id: "s-window", kind: "act", name: "窓", verb: "外を見る", rect: [ox + 9, 12 + oy, 32, 28],
+        act: (n) => ({ text: pickN([`窓の外は${PART_JA[part]}の景色`, "ブラインドを少し上げた", "ブラインドを下ろした"], n) }) },
+      { id: "s-whiteboard", kind: "act", name: "予定表", verb: "読む", rect: [bx, 11 + oy, bw, 33],
+        act: (n) => {
+          const les = staff.list.filter((q) => data.lessons && data.lessons.includes(q.n.id));
+          if (n % 2 === 1 && les.length) return { text: `予定表: 特別授業があるのは${les.map((q) => `${nm(q.n)}先生`).join("、")}` };
+          return { text: `予定表: 先生は${staff.list.length}人。教室は${data.rooms.length}つ` };
+        } },
+      { id: "s-clock", kind: "act", name: "時計", verb: "今の時刻", rect: [ox + W - 25, 12 + oy, 10, 10],
+        act: () => { const x = albumYearsAgo(null); return x ? { text: `今は${hm()}。${x.age}年前の今年、${albumLine(x)}が出た`, buttons: toBoardBtn(x.n) } : { text: `今は${hm()}` }; } },
+      { id: "s-calendar", kind: "act", name: "カレンダー", verb: "今日は何の日", rect: [ox + W - 28, 25 + oy, 16, 15],
+        act: () => {
+          const d = todayJST().split("-").map(Number), x = albumYearsAgo(null);
+          const head = `今日は${d[1]}月${d[2]}日`;
+          return x ? { text: `${head}。今年で${x.age}年: ${albumLine(x)}`, buttons: toBoardBtn(x.n) } : { text: head };
+        } },
+      { id: "s-phone", kind: "act", name: "黒電話", verb: "出てみる", rect: [ox + 6, fy - 8 + oy, 13, 10],
+        act: (n) => {
+          const ringing = staff.ring;
+          staff.tapRing = staff.clock + 1.6;
+          return { text: ringing ? pickN(["もしもし… 切れてしまった", "もしもし、職員室です… まちがい電話だった"], n) : pickN(["ジリリ… と思ったら鳴っていなかった", "受話器を持ち上げて、そっと戻した"], n) };
+        } },
+      { id: "s-pot", kind: "act", name: "ポット", verb: "お茶をいれる", rect: [ox + 19, fy - 7 + oy, 9, 10], act: (n) => ({ text: pickN(["お茶をいれた", "ポットのお湯はたっぷり", "お茶をもう1杯"], n) }) },
+      { id: "s-cupboard", kind: "act", name: "戸棚", verb: "開けてみる", rect: [ox + 4, fy + 2 + oy, 24, 12], act: (n) => ({ text: pickN(["戸棚の中に、予備のチョークの箱", "戸棚の中に、古い出席簿", "戸棚を閉めた"], n) }) },
+      { id: "s-plant", kind: "act", name: "鉢植え", verb: "さわる", rect: [ox + W - 17, fy - 3 + oy, 12, 14], act: (n) => ({ text: pickN(["葉っぱがゆれた", "水やりは済んでいるみたい", "少し伸びた気がする"], n) }) },
+    ];
+    if (W * 2 > 360) {
+      const people = data.nodes.filter((q) => !q.human && q.rooms && q.rooms.length).length;
+      list.push({ id: "s-shelf", kind: "act", name: "書類の棚", verb: "読む", rect: [ox + 46, 15 + oy, 20, 36],
+        act: (n) => ({ text: pickN([`書類の棚: ${data.rooms.length}つの教室の、${people}組の記録`, "書類の棚: 出席簿がきちんと並んでいる"], n) }) });
+    }
+    staff.list.forEach((q, k) => {
+      const sp = staffSeat(k);
+      list.push({ id: `t-${q.room.id}`, kind: "go", name: `${nm(q.n)}先生`, verb: "教室・黒板・特別授業へ", rect: [sp.x - 8, sp.y - 20 + oy, 16, 22], person: true,
+        act: () => { openStaffMenu(q, k); return { result: "menu" }; } });
+    });
+    return list;
+  }
+
+  function touchables() {
+    if (!data || !overlay) return [];
+    if (scene === "corridor") return corridorTouchables();
+    if (scene === "classroom") return room.phase === "zoom" ? [] : classroomTouchables();
+    if (scene === "staff") return staffTouchables();
+    return [];
+  }
+  const touchById = (id) => touchables().find((t) => t.id === id);
+  // 押せるものの、#school の中の画素の四角
+  function touchBox(t) {
+    if (t.el && t.el.isConnected) {
+      const a = t.el.getBoundingClientRect(), b = root.getBoundingClientRect();
+      if (a.width) return { x: a.left - b.left, y: a.top - b.top, w: a.width, h: a.height };
+    }
+    if (!t.rect) return null;
+    const cam = scene === "corridor" ? corridor.camX : 0;
+    return { x: (t.rect[0] - cam) * scale, y: t.rect[1] * scale, w: t.rect[2] * scale, h: t.rect[3] * scale };
+  }
+  // 画面の点（#school の中の画素）にある押せるもの（キャンバスに描いたものだけ。ボタンはボタンが受ける）
+  function touchAtPx(x, y) {
+    const list = touchables();
+    const wx = scene === "corridor" ? x / scale + corridor.camX : x / scale, wy = y / scale;
+    // 人は丸く当たる（教室・職員室の決まりのまま）ので、物を先に、人はあとで見る
+    const hit = (f) => list.find((t) => t.rect && f(t) && inRect(t.rect, wx, wy));
+    return hit((t) => !t.person && t.id !== "board") || hit((t) => t.person) || hit((t) => t.id === "board") || null;
+  }
+  // 押したものを動かし、起きたことを言葉で出す
+  function fireTouch(t) {
+    if (!t) return null;
+    const n = (touch.n.get(t.id) || 0) + 1;
+    touch.n.set(t.id, n);
+    const r = t.act(n) || {};
+    const result = r.result || (r.text ? "say" : "go");
+    const box = touchBox(t);
+    if (box && window.Touch && scene) {
+      if (t.kind === "act") TC().pulse(overlay, box);
+      if (r.text) TC().say(overlay, box.x + box.w / 2, box.y, r.text, { buttons: r.buttons || [], id: t.id });
+    }
+    touch.log.push({ id: t.id, result, text: r.text || "", at: performance.now() });
+    if (touch.log.length > 200) touch.log.shift();
+    return r;
+  }
+  // 押した瞬間（指が触れたとき）に、その場所に輪を出す
+  function touchDown(ev) {
+    if (!scene || !window.Touch) return;
+    const b = root.getBoundingClientRect();
+    const x = ev.clientX - b.left, y = ev.clientY - b.top;
+    if (scene !== "corridor") touch.focus = { x, y };
+    const tgt = ev.target;
+    if (tgt.closest && tgt.closest(".tap-say, .name-tag, .staff-menu, .duty-info, .duty-edit")) return;
+    const btn = tgt.closest && tgt.closest(".plate-label, .notice-board, .duty");
+    if (btn || (tgt === canvas && touchAtPx(x, y))) TC().press(overlay, x, y);
+  }
+  // PC: マウスを乗せたものに札を出し、カーソルを指の形にする
+  function touchHover(ev) {
+    if (!scene || ev.pointerType !== "mouse") return;
+    const b = root.getBoundingClientRect();
+    const x = ev.clientX - b.left, y = ev.clientY - b.top;
+    let t = null;
+    if (ev.target === canvas) t = touchAtPx(x, y);
+    else if (ev.target.closest) { const el = ev.target.closest(".plate-label, .notice-board, .duty"); if (el) t = touchables().find((q) => q.el === el) || null; }
+    const id = t ? t.id : null;
+    if (id !== touch.hover) { touch.hover = id; touch.syncAt = 0; }
+    root.classList.toggle("tap-hover", !!t);
+  }
+  // 重ねてはいけないもの（顔、名札、黒板の字、ボタン、ふきだし）
+  function avoidRects() {
+    const b = root.getBoundingClientRect(), out = [];
+    const sel = ".seat-face:not([hidden]), .seat-name, .staff-name, .board-name, .board-title, .plate-label, .notice-board, .duty, .row-era, .school-back, .school-skip, .school-sign, .school-hint, .school-map, .tap-help, .speech:not([hidden]), .name-tag:not([hidden]), .staff-menu:not([hidden]), .duty-info, .duty-edit";
+    for (const el of overlay.querySelectorAll(sel)) {
+      const a = el.getBoundingClientRect();
+      if (a.width && a.height) out.push({ x: a.left - b.left - 2, y: a.top - b.top - 2, w: a.width + 4, h: a.height + 4 });
+    }
+    for (const el of root.querySelectorAll(":scope > button")) {
+      const a = el.getBoundingClientRect();
+      if (a.width && a.height && getComputedStyle(el).display !== "none") out.push({ x: a.left - b.left - 2, y: a.top - b.top - 2, w: a.width + 4, h: a.height + 4 });
+    }
+    return out;
+  }
+  const TOUR_KEY = { corridor: "corridor", classroom: "classroom", staff: "staff" };
+  function syncTouch(now) {
+    if (!window.Touch || !overlay || !scene) return;
+    if (scene === "classroom" && room.phase === "zoom") return;
+    if (scene !== touch.lastScene) {
+      touch.lastScene = scene;
+      touch.focus = null; touch.hover = null; touch.glowUntil = 0;
+      touch.tour = TC().tourDone(TOUR_KEY[scene]) ? null : { at: now + 700 };
+    }
+    if (now - touch.syncAt < 120) return;
+    touch.syncAt = now;
+    TC().helpButton(overlay, () => { touch.glowUntil = performance.now() + 3000; touch.syncAt = 0; touch.log.push({ id: "help", result: "glow", text: "", at: performance.now() }); });
+    const all = touchables();
+    const items = [];
+    for (const t of all) {
+      if (t.mark === false) continue;
+      const box = touchBox(t);
+      if (box) items.push({ id: t.id, kind: t.kind, name: t.name, verb: t.verb, box });
+    }
+    let focus = touch.focus, tagIds = [];
+    if (scene === "corridor") {
+      const me = corridor.me;
+      focus = { x: (me.x - corridor.camX) * scale, y: (me.y - 10) * scale };
+      // いちばん近いもの（ドット40以内）に札を出す
+      let best = null;
+      for (const t of all) {
+        if (!t.rect || t.mark === false) continue;
+        const d = Math.hypot(t.rect[0] + t.rect[2] / 2 - me.x, Math.max(0, t.rect[1] + t.rect[3] - me.y + 6) * 0.3);
+        if (d < 40 && (!best || d < best.d)) best = { id: t.id, d };
+      }
+      if (best && !corridor.entering) tagIds.push(best.id);
+    } else if (!focus) focus = { x: root.clientWidth / 2, y: root.clientHeight / 2 };
+    if (touch.hover && !tagIds.includes(touch.hover)) tagIds.push(touch.hover);
+    // 初めての人への案内（1回だけ）と「？」
+    let glow = now < touch.glowUntil, seq = false;
+    if (touch.tour && now >= touch.tour.at) {
+      if (!touch.tour.shown) { touch.tour.shown = true; TC().banner(overlay, "光っているものは押せます（「？」でもう一度見られます）", 4); TC().markTour(TOUR_KEY[scene]); }
+      if (now < touch.tour.at + 3800) { glow = true; seq = true; } else touch.tour = null;
+    }
+    TC().sync(overlay, items, { focus, avoid: avoidRects(), tagIds: glow ? [] : tagIds, glow, seq });
+    // 歩いてドアへ向かっている間は、行き先に「向かっています」
+    if (scene === "corridor" && corridor.target != null && !corridor.entering) {
+      const x = (targetX(corridor.target) - corridor.camX) * scale, y = (WALL_BASE - DOOR_H - 22) * scale;
+      TC().going(overlay, x, y, "向かっています");
+    } else TC().clearGoing(overlay);
+  }
+
   // ---------------------------------------------------------------- 共通
   function onTap(ev) {
     const p = toVirtual(ev);
@@ -3538,6 +3888,7 @@
     if (scene === "corridor") { updateCorridor(dt); drawCorridor(now); }
     else if (scene === "classroom") { updateClassroom(dt); drawClassroom(now); }
     else if (scene === "staff") { updateStaff(dt); drawStaff(now); }
+    syncTouch(now);
     raf = requestAnimationFrame(frame);
   }
 
@@ -3585,6 +3936,25 @@
       };
     },
     _speed(k) { timeScale = k; },
+    // 確認用（指示書 023）: 登録した押せるもの（画面の中心の座標）、押したときの記録、名札などを閉じる、歩くのを止める、先生を止める
+    _touchables() {
+      const b = root.getBoundingClientRect();
+      return touchables().map((t) => {
+        const box = touchBox(t);
+        return { id: t.id, kind: t.kind, name: t.name, verb: t.verb, mark: t.mark !== false, el: !!t.el, person: !!t.person,
+          world: scene === "corridor" && t.rect ? t.rect[0] + t.rect[2] / 2 : null,
+          x: box ? b.left + box.x + box.w / 2 : null, y: box ? b.top + box.y + box.h / 2 : null, w: box ? box.w : 0, h: box ? box.h : 0 };
+      });
+    },
+    _touchLog() { return touch.log.slice(); },
+    _resetTouch() {
+      if (!overlay) return;
+      for (const el of overlay.querySelectorAll(".name-tag, .staff-menu")) el.hidden = true;
+      for (const el of overlay.querySelectorAll(".tap-say, .duty-info, .duty-edit")) el.remove();
+      room.picked = null; staff.picked = null;
+    },
+    _stopWalk() { if (scene === "corridor") { corridor.target = null; corridor.me.tx = corridor.me.x; corridor.me.ty = corridor.me.y; } },
+    _holdTeacher(on) { room.holdT = !!on; },
     // 確認用（指示書 021）: 日直の日を決める（null で今日に戻す）／開いている教室の日直を days 日分
     _dutyDay(key) { dutyDayOverride = key || null; refreshDuty(); },
     _dutyPlan(days = 30, from = todayJST()) {
