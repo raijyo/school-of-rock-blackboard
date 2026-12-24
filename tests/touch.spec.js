@@ -64,14 +64,22 @@ async function tap(page, testInfo, x, y) {
 }
 
 // 押す前に、押した瞬間の時刻を記録する用意
+// 輪は、押したあとすぐに画面が移ると消えてしまうので、出た時刻を見張って覚えておく
 const armTimer = (page) => page.evaluate(() => {
   window.__down = 0;
+  window.__ripple = 0;
   addEventListener("pointerdown", () => { window.__down = performance.now(); }, { capture: true, once: true });
+  if (window.__rippleObs) window.__rippleObs.disconnect();
+  window.__rippleObs = new MutationObserver((ms) => {
+    for (const m of ms) for (const n of m.addedNodes) if (!window.__ripple && n.classList && n.classList.contains("tap-ripple")) window.__ripple = +n.dataset.t || performance.now();
+  });
+  window.__rippleObs.observe(document.body, { childList: true, subtree: true });
 });
 // 押してから輪が出るまでの秒数（輪がなければ null）
 const rippleDelay = (page) => page.evaluate(() => {
   const r = document.querySelector("#school-overlay .tap-ripple");
-  return r && window.__down ? (+r.dataset.t - window.__down) / 1000 : null;
+  const t = window.__ripple || (r ? +r.dataset.t : 0);
+  return t && window.__down ? (t - window.__down) / 1000 : null;
 });
 
 // 押した結果が見えるか（言葉、名札、先生のメニュー、日直の札、向かっている印、画面の移動）
@@ -152,12 +160,18 @@ test("押せるもの（023）: 廊下の押せるものを全部押すと、0.1
     // 前に押したものの言葉（ボタンつきは指で押せる）が、次に押すもの（廊下の生徒など）に重ならないように消しておく
     await page.evaluate(() => { for (const s of document.querySelectorAll("#school-overlay .tap-say")) s.remove(); });
     let t = (await touchables(page)).find((q) => q.id === t0.id);
-    // 歩いている生徒は、ドアの名札などの上を通る。名札が上にあるときは名札が押されるので、生徒が名札から離れたところで押す（指示書 039）
-    if (t.id.startsWith("npc-")) {
-      await expect.poll(async () => {
-        t = (await touchables(page)).find((q) => q.id === t0.id);
-        return page.evaluate(({ x, y }) => { const el = document.elementFromPoint(x, y); return !!el && el.tagName === "CANVAS"; }, t);
-      }, { timeout: 15_000, message: `${t.name}: 名札の上にいないとき` }).toBe(true);
+    // 歩いている生徒は、ドアの名札や案内図の下を通る。上に名札などがあるときはそちらが押されるので、
+    // 生徒は「上に何もない生徒」を1人選んで押す（生徒はみな同じ「話しかける」。指示書 039）
+    if (t0.id.startsWith("npc-")) {
+      if (done.some((d) => d.id.startsWith("npc-"))) continue;
+      const free = () => page.evaluate(() => window.School._touchables().filter((q) => q.id.startsWith("npc-")).map((q) => {
+        const el = document.elementFromPoint(q.x, q.y);
+        return { ...q, at: el ? `${el.tagName}.${typeof el.className === "string" ? el.className : ""}` : "none" };
+      }));
+      await expect.poll(async () => (await free()).some((q) => q.at.startsWith("CANVAS")), { timeout: 15_000, message: "上に何もない生徒がいる" }).toBe(true);
+      const all = await free();
+      console.log(`NPCAT ${testInfo.project.name} ${all.map((q) => `${q.id}:${q.at}`).join(" ")}`);
+      t = all.find((q) => q.at.startsWith("CANVAS"));
     }
     const r = await pressOne(page, testInfo, t);
     done.push(r);
@@ -166,7 +180,7 @@ test("押せるもの（023）: 廊下の押せるものを全部押すと、0.1
     await page.waitForTimeout(150);
   }
   console.log(`TOUCH 廊下 ${testInfo.project.name}: ${done.map((d) => `${d.name}=${d.result}${d.text ? `「${d.text}」` : ""}(${(d.delay * 1000).toFixed(0)}ms)`).join(" / ")}`);
-  expect(done.length).toBe(list.length);
+  expect(done.length, "押したもの（生徒は1人）").toBe(list.filter((q) => !q.id.startsWith("npc-")).length + (list.some((q) => q.id.startsWith("npc-")) ? 1 : 0));
   realRule(done, "廊下");
 });
 
@@ -312,6 +326,11 @@ test("押せるもの（023）: 年表のボタンは、長押し（PCはマウ�
     await page.mouse.move(b.x + b.width / 2, b.y + b.height / 2);
     await expect(page.locator(".tap-tip")).toContainText("全体", { timeout: 2000 });
   }
+  // 押せないとき（動き続けているとき）の手がかり
+  const boxes = [];
+  for (let i = 0; i < 5; i++) { boxes.push(await fit.evaluate((e) => { const r = e.getBoundingClientRect(); return `${r.x.toFixed(1)},${r.y.toFixed(1)},${r.width.toFixed(1)}`; })); await page.waitForTimeout(100); }
+  const anim = await fit.evaluate((e) => [e, e.parentElement, e.parentElement && e.parentElement.parentElement].filter(Boolean).flatMap((x) => x.getAnimations().map((a) => `${x.id || x.className}:${a.animationName || a.transitionProperty || "?"}`)));
+  if (new Set(boxes).size > 1 || anim.length) console.log(`FITBOX ${testInfo.project.name} ${boxes.join(" | ")} anim=${anim.join(",")}`);
   await fit.click();
   await expect(page.locator(".tap-note")).toContainText("全体を表示しました");
   await page.locator("#zoom-home").click();
