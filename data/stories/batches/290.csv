@@ -1,11 +1,11 @@
 id,name,ja,qid,year,genres,albums,influenced_by,influenced,rooms,tier,wiki
-51cc204c-a9c3-4e4f-b9c7-3c35aa034d87,Philippe d'Avilla,,Q11300910,2000,pop music,,Barbra Streisand,,pop,C,
-40b6a86a-0054-4719-a3a3-029f101be8d5,Jagatara,JAGATARA,Q6122230,1982,パンク,南蛮渡来 (1982),,The Stalin,rock,C,https://ja.wikipedia.org/wiki/JAGATARA
-3ce917c8-bed3-4f50-b77a-2b1859599603,Luiz Schiavon,,Q10320857,1985,rock music,,Jean-Michel Jarre,,rock,C,
-3a313c21-74c1-44b0-bcc6-e121027d59b8,Nicole Johänntgen,,Q1987018,2001,jazz,,Candy Dulfer,,jazz,C,
-37705c0c-17a5-4f9b-8929-0412a2b9d433,Kalika,,Q123415502,2018,electropop / pop-punk / indie pop / techno / emo pop,,Lady Gaga,,pop / electronic / rock,C,
-36f584c2-a00e-447b-be6f-41c98655d771,Q135319012,,Q135319012,2020,hip-hop / electro / French pop,,Billie Eilish,,hiphop / electronic / pop,C,
-3582d1af-9b69-4889-9637-47e18e7c834f,H Magnum,,Q17386004,1998,hip-hop / contemporary R&B,,Diam's,,soul / hiphop,C,https://en.wikipedia.org/wiki/H_Magnum
+51cc204c-a9c3-4e4f-b9c7-3c35aa034d87,Philippe d'Avilla,,Q11300910,2000,pop music,,[バーブラ・ストライサンド](id:56cd15a1-0d74-438b-8244-c96ffe1cae03),,pop,C,
+40b6a86a-0054-4719-a3a3-029f101be8d5,Jagatara,JAGATARA,Q6122230,1982,パンク,南蛮渡来 (1982),,[ザ・スターリン](id:acf084a3-c550-45fa-8272-869e1fecbdad),rock,C,https://ja.wikipedia.org/wiki/JAGATARA
+3ce917c8-bed3-4f50-b77a-2b1859599603,Luiz Schiavon,,Q10320857,1985,rock music,,[ジャン・ミッシェル・ジャール](id:86e2e2ad-6d1b-44fd-9463-b6683718a1cc),,rock,C,
+3a313c21-74c1-44b0-bcc6-e121027d59b8,Nicole Johänntgen,,Q1987018,2001,jazz,,[キャンディ・ダルファー](id:274718a2-5214-4673-bb46-ce1eef1335bd),,jazz,C,
+37705c0c-17a5-4f9b-8929-0412a2b9d433,Kalika,,Q123415502,2018,electropop / pop-punk / indie pop / techno / emo pop,,[レディー・ガガ](id:650e7db6-b795-4eb5-a702-5ea2fc46c848),,pop / electronic / rock,C,
+36f584c2-a00e-447b-be6f-41c98655d771,Q135319012,,Q135319012,2020,hip-hop / electro / French pop,,[ビリー・アイリッシュ](id:f4abc0b5-3f7a-4eff-8f78-ac078dbce533),,hiphop / electronic / pop,C,
+3582d1af-9b69-4889-9637-47e18e7c834f,H Magnum,,Q17386004,1998,hip-hop / contemporary R&B,,[Diam's](id:abd74614-27a9-40c5-85e3-0d429f8fb834),,soul / hiphop,C,https://en.wikipedia.org/wiki/H_Magnum
 326f9da1-881d-4452-8ed8-69c922016a7d,Oliver Ho,,Q1722141,1994,electronic music,,,,electronic,C,
-2fd46891-f1d1-459d-a42e-1686b0cea51f,Automato,,Q2872627,1995,hip-hop,,Nas,,hiphop,C,https://en.wikipedia.org/wiki/Automato
-278147fd-2a3c-4234-9b54-744b2eaf62b1,Dr Phibes & the House of Wax Equations,,Q3038450,1990,psychedelic rock,,Pink Floyd,,rock,C,https://en.wikipedia.org/wiki/Dr._Phibes_and_the_House_of_Wax_Equations
+2fd46891-f1d1-459d-a42e-1686b0cea51f,Automato,,Q2872627,1995,hip-hop,,[ナズ](id:cfbc0924-0035-4d6c-8197-f024653af823),,hiphop,C,https://en.wikipedia.org/wiki/Automato
+278147fd-2a3c-4234-9b54-744b2eaf62b1,Dr Phibes & the House of Wax Equations,,Q3038450,1990,psychedelic rock,,[ピンク・フロイド](id:83d91898-7763-47d7-b03b-b92132375c47),,rock,C,https://en.wikipedia.org/wiki/Dr._Phibes_and_the_House_of_Wax_Equations

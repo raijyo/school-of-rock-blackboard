@@ -1,11 +1,11 @@
 id,name,ja,qid,year,genres,albums,influenced_by,influenced,rooms,tier,wiki
-9668ebd6-c3ab-43cf-b2eb-3b4eb7f3688c,Maddox Brothers and Rose,,Q1883210,1937,country music,The Maddox Brothers and Rose – Vol. 1 (1976),,Dolly Parton,folk,C,https://en.wikipedia.org/wiki/Maddox_Brothers_and_Rose
-95692409-79fa-407c-beff-996d630f03f7,Drowningman,,Q1232641,1997,post-hardcore / metalcore / emotional hardcore / mathcore,,,Funeral for a Friend,rock,C,https://en.wikipedia.org/wiki/Drowningman
-8cc1b540-8e9d-4048-a13c-b6a14d5baf45,Valentin Marceau,,Q17350760,2011,French rock,,Kurt Cobain,,rock,C,
-7b615550-e44c-45dc-86bc-b0d3554460d7,Gruesome,,Q62027119,2014,death metal,,Death,,rock,C,
-7b23be52-3ddb-47ee-a6bf-b2ad8542920b,Lyna Mahyem,,Q116753233,2017,French hip-hop / French pop / French contemporary R&B / pop urbaine,,Stromae,,hiphop / pop / soul,C,
-72ca39ed-6806-47af-b716-80f4dafdb06f,Boh Foi Toch,,Q2358074,1989,blues rock / tejano music / Cajun music / zydeco,,Normaal,,rock / blues,C,
-6e1fc218-e8bd-49d7-a4d2-18038469984a,The Experimental Tropic Blues Band,,Q3520798,1999,rock and roll,,Bo Diddley,,rock,C,
-5c05057e-ebb1-4679-85e0-21c928ec01cd,Perrey and Kingsley,ペリー&キングスレイ,Q7169608,1966,electronic music,Kaleidoscopic Vibrations – Electronic Pop Music from Way Out (1967); The In Sound from Way Out! (1966); Kaleidoscopic Vibrations: Spotlight on the Moog (1971),,Smash Mouth,electronic,C,https://en.wikipedia.org/wiki/Perrey_and_Kingsley
-5b994522-6327-4937-9a94-1b1b609471ad,Norifumi Shima,島紀史,Q11477025,2001,heavy metal music,,Rainbow,,rock,C,https://ja.wikipedia.org/wiki/%E5%B3%B6%E7%B4%80%E5%8F%B2
+9668ebd6-c3ab-43cf-b2eb-3b4eb7f3688c,Maddox Brothers and Rose,,Q1883210,1937,country music,The Maddox Brothers and Rose – Vol. 1 (1976),,[ドリー・パートン](id:1d543e07-d0d2-4834-a8db-d65c50c2a856),folk,C,https://en.wikipedia.org/wiki/Maddox_Brothers_and_Rose
+95692409-79fa-407c-beff-996d630f03f7,Drowningman,,Q1232641,1997,post-hardcore / metalcore / emotional hardcore / mathcore,,,[フューネラル・フォー・ア・フレンド](id:199d0ab3-22c0-4c00-b99d-257f591dda1f),rock,C,https://en.wikipedia.org/wiki/Drowningman
+8cc1b540-8e9d-4048-a13c-b6a14d5baf45,Valentin Marceau,,Q17350760,2011,French rock,,[カート・コバーン](id:3c9b356d-d1db-4f4e-a7a3-2d00c1d70255),,rock,C,
+7b615550-e44c-45dc-86bc-b0d3554460d7,Gruesome,,Q62027119,2014,death metal,,[デス](id:dbb3b771-ae77-4381-b61c-758b5b7898ec),,rock,C,
+7b23be52-3ddb-47ee-a6bf-b2ad8542920b,Lyna Mahyem,,Q116753233,2017,French hip-hop / French pop / French contemporary R&B / pop urbaine,,[ストロマエ](id:ab2528d9-719f-4261-8098-21849222a0f2),,hiphop / pop / soul,C,
+72ca39ed-6806-47af-b716-80f4dafdb06f,Boh Foi Toch,,Q2358074,1989,blues rock / tejano music / Cajun music / zydeco,,[Normaal](id:0096e98d-7dc7-437a-957a-6719ff1a0f20),,rock / blues,C,
+6e1fc218-e8bd-49d7-a4d2-18038469984a,The Experimental Tropic Blues Band,,Q3520798,1999,rock and roll,,[ボ・ディドリー](id:bf659d74-0b61-488c-8a7d-594f43bed9e0),,rock,C,
+5c05057e-ebb1-4679-85e0-21c928ec01cd,Perrey and Kingsley,ペリー&キングスレイ,Q7169608,1966,electronic music,Kaleidoscopic Vibrations – Electronic Pop Music from Way Out (1967); The In Sound from Way Out! (1966); Kaleidoscopic Vibrations: Spotlight on the Moog (1971),,[スマッシュ・マウス](id:944e1036-8a03-4611-8aa0-31515a05c848),electronic,C,https://en.wikipedia.org/wiki/Perrey_and_Kingsley
+5b994522-6327-4937-9a94-1b1b609471ad,Norifumi Shima,島紀史,Q11477025,2001,heavy metal music,,[レインボー](id:e3cb4543-210f-499a-b0d1-3882c312dfb9),,rock,C,https://ja.wikipedia.org/wiki/%E5%B3%B6%E7%B4%80%E5%8F%B2
 5aa1edb8-d22b-4055-8343-e7c79d8891ba,Josh Dies,,Q6288814,2007,rock music,,,,rock,C,https://en.wikipedia.org/wiki/Josh_Dies

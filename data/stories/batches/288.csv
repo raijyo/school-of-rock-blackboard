@@ -1,11 +1,11 @@
 id,name,ja,qid,year,genres,albums,influenced_by,influenced,rooms,tier,wiki
-0fdf6646-9cf0-48a3-8b8e-5af40249d694,Lola Consuelos,,Q43374349,2022,alternative R&B,,Erykah Badu / Amy Winehouse,,soul,C,https://en.wikipedia.org/wiki/Lola_Consuelos
-ff309385-6394-433d-99af-24a7fc99f83d,Christine Wodrascka,,Q111952,1977,jazz,,Thelonious Monk,,jazz,C,
-fd9eb163-bb48-477d-a44a-2ae1e8e48321,Mute Beat,MUTE BEAT,Q5954179,1982,dub music / ダブ,,,佐藤伸治,reggae,C,https://ja.wikipedia.org/wiki/MUTE_BEAT
-f9dfece0-a7c4-4d89-b037-015c8f005cdb,Nadja,,Q11578057,2007,soul,,Stevie Wonder,,soul,C,
-eaf440f3-0fc2-4059-92a6-8792723a20c1,Never Ending Game,,Q130741923,2019,beatdown hardcore / tough guy hardcore,,Negative Approach,,rock,C,https://en.wikipedia.org/wiki/Never_Ending_Game
-e231fc78-7b8d-40b8-94fb-0d0b01980bf0,Battalion of Saints,,Q810908,1980,hardcore punk,,,Rich Kids on LSD,rock,C,https://en.wikipedia.org/wiki/Battalion_of_Saints
-ca996f32-6796-451f-9bec-32cb0d5d6b5a,Léo Petit,,Q3270545,1943,jazz,,Django Reinhardt,,jazz,C,
-b9ffd2bf-93f7-463b-81ad-4d6e829fafa0,Philippe Gleizes,,Q18221969,1988,jazz,,Elvin Jones,,jazz,C,
-b92a20ed-6782-4907-87d1-dfad69c5b1eb,Last Exit,ラスト・イグズィット(Last Exit),Q6494345,1988,jazz,Cassette Recordings '87; Last Exit; Headfirst into the Flames: Live in Europe; Köln,,Living Colour,jazz,C,https://ja.wikipedia.org/wiki/%E3%83%A9%E3%82%B9%E3%83%88%E3%83%BB%E3%82%A4%E3%82%B0%E3%82%B8%E3%83%83%E3%83%88_(%E3%83%95%E3%83%AA%E3%83%BC%E3%83%BB%E3%82%B8%E3%83%A3%E3%82%BA%E3%83%BB%E3%83%90%E3%83%B3%E3%83%89)
-b794b18d-5d40-46cc-9a55-4dd15ac37e30,Kelly Moran,ケリー・モーラン,Q56686036,2018,classical music / electronic music / avant-garde metal / postminimalism,Moves in the Field (2024); Don't Trust Mirrors (2025); Ultraviolet (2018); Bloodroot,John Cage,,electronic / classical / rock,C,https://ja.wikipedia.org/wiki/%E3%82%B1%E3%83%AA%E3%83%BC%E3%83%BB%E3%83%A2%E3%83%BC%E3%83%A9%E3%83%B3
+0fdf6646-9cf0-48a3-8b8e-5af40249d694,Lola Consuelos,,Q43374349,2022,alternative R&B,,[エリカ・バドゥ](id:321531fc-db73-4ffa-a959-61a61a2908c1) / [エイミー・ワインハウス](id:dfe9a7c4-8cf2-47f4-9dcb-d233c2b86ec3),,soul,C,https://en.wikipedia.org/wiki/Lola_Consuelos
+ff309385-6394-433d-99af-24a7fc99f83d,Christine Wodrascka,,Q111952,1977,jazz,,[セロニアス・モンク](id:8e8c7417-c905-46b1-b42a-5260b4274ed4),,jazz,C,
+fd9eb163-bb48-477d-a44a-2ae1e8e48321,Mute Beat,MUTE BEAT,Q5954179,1982,dub music / ダブ,,,[佐藤伸治](id:x:佐藤伸治),reggae,C,https://ja.wikipedia.org/wiki/MUTE_BEAT
+f9dfece0-a7c4-4d89-b037-015c8f005cdb,Nadja,,Q11578057,2007,soul,,[スティーヴィー・ワンダー](id:1ee18fb3-18a6-4c7f-8ba0-bc41cdd0462e),,soul,C,
+eaf440f3-0fc2-4059-92a6-8792723a20c1,Never Ending Game,,Q130741923,2019,beatdown hardcore / tough guy hardcore,,[Negative Approach](id:286e4fb9-4d6a-40de-ac50-01eff6a3c13e),,rock,C,https://en.wikipedia.org/wiki/Never_Ending_Game
+e231fc78-7b8d-40b8-94fb-0d0b01980bf0,Battalion of Saints,,Q810908,1980,hardcore punk,,,[Rich Kids on LSD](id:18e9b336-485d-45d8-8cc0-791ec57c1f7e),rock,C,https://en.wikipedia.org/wiki/Battalion_of_Saints
+ca996f32-6796-451f-9bec-32cb0d5d6b5a,Léo Petit,,Q3270545,1943,jazz,,[ジャンゴ・ラインハルト](id:650bf385-6f6d-4992-a3b9-779d144920a4),,jazz,C,
+b9ffd2bf-93f7-463b-81ad-4d6e829fafa0,Philippe Gleizes,,Q18221969,1988,jazz,,[エルビン・ジョーンズ](id:d5ac66e4-ea5d-4ebb-9e0d-bed4063208e7),,jazz,C,
+b92a20ed-6782-4907-87d1-dfad69c5b1eb,Last Exit,ラスト・イグズィット(Last Exit),Q6494345,1988,jazz,Cassette Recordings '87; Last Exit; Headfirst into the Flames: Live in Europe; Köln,,[リヴィング・カラー](id:dc6f8c1f-626b-42b0-9115-7e66ae4cecd6),jazz,C,https://ja.wikipedia.org/wiki/%E3%83%A9%E3%82%B9%E3%83%88%E3%83%BB%E3%82%A4%E3%82%B0%E3%82%B8%E3%83%83%E3%83%88_(%E3%83%95%E3%83%AA%E3%83%BC%E3%83%BB%E3%82%B8%E3%83%A3%E3%82%BA%E3%83%BB%E3%83%90%E3%83%B3%E3%83%89)
+b794b18d-5d40-46cc-9a55-4dd15ac37e30,Kelly Moran,ケリー・モーラン,Q56686036,2018,classical music / electronic music / avant-garde metal / postminimalism,Moves in the Field (2024); Don't Trust Mirrors (2025); Ultraviolet (2018); Bloodroot,[ジョン・ケージ](id:76325a9d-6c25-4649-96b1-84e9b99d6b4b),,electronic / classical / rock,C,https://ja.wikipedia.org/wiki/%E3%82%B1%E3%83%AA%E3%83%BC%E3%83%BB%E3%83%A2%E3%83%BC%E3%83%A9%E3%83%B3

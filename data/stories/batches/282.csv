@@ -1,11 +1,11 @@
 id,name,ja,qid,year,genres,albums,influenced_by,influenced,rooms,tier,wiki
-0dfb3c3d-e140-4575-baf3-7ff20ae56c9c,Jessy Lanza,,Q17004893,2013,synth-pop,Pull My Hair Back (2013); Oh No (2016); All the Time; Love Hallucination (2023),Missy Elliott / Timbaland,,electronic,C,https://en.wikipedia.org/wiki/Jessy_Lanza
+0dfb3c3d-e140-4575-baf3-7ff20ae56c9c,Jessy Lanza,,Q17004893,2013,synth-pop,Pull My Hair Back (2013); Oh No (2016); All the Time; Love Hallucination (2023),[ミッシー・エリオット](id:a0b8cb9e-7532-45fe-a74c-30e7c4009a39) / [ティンバランド](id:daa09819-5da5-4c7a-8bef-eb372bb27ff1),,electronic,C,https://en.wikipedia.org/wiki/Jessy_Lanza
 f131d1a9-9147-4101-8aa7-6c3f8e033fbf,Lion's Law,,Q111474093,2013,oi! / street punk,,,,rock,C,
-e0cee58f-6e9f-426b-88c1-1619acad26d5,Wynona Carr,,Q3570224,1956,gospel music,,,Aretha Franklin,soul,C,https://en.wikipedia.org/wiki/Wynona_Carr
-e06591b0-64e1-4ce5-b5ff-20d42b92a71e,Year of the Goat,,Q56550697,2006,occult rock,Trivia Goddess,Blue Öyster Cult,,rock,C,https://en.wikipedia.org/wiki/Year_of_the_Goat_(band)
-ddf8fb3d-a3bd-4977-a316-09183b0d4f75,Alexandra Lucci,,Q2833296,2007,folk music,,Bob Dylan,,folk,C,
-d44c4d00-ed59-44fd-8051-9dfa7b6d3882,Lildami,リルダミ,Q42716817,2017,hip-hop / Latin trap,,Mac Miller,,hiphop,C,
-c4da2dd3-7e77-444b-9d6d-239aa382c3ad,Beautiful Sin,,Q2893328,2006,power metal / heavy metal music,The Unexpected (2006),Helloween,,rock,C,https://en.wikipedia.org/wiki/Beautiful_Sin
+e0cee58f-6e9f-426b-88c1-1619acad26d5,Wynona Carr,,Q3570224,1956,gospel music,,,[アレサ・フランクリン](id:2f9ecbed-27be-40e6-abca-6de49d50299e),soul,C,https://en.wikipedia.org/wiki/Wynona_Carr
+e06591b0-64e1-4ce5-b5ff-20d42b92a71e,Year of the Goat,,Q56550697,2006,occult rock,Trivia Goddess,[ブルー・オイスター・カルト](id:c7423e0c-ab3e-4ab4-be10-cdff5a9d3062),,rock,C,https://en.wikipedia.org/wiki/Year_of_the_Goat_(band)
+ddf8fb3d-a3bd-4977-a316-09183b0d4f75,Alexandra Lucci,,Q2833296,2007,folk music,,[ボブ・ディラン](id:72c536dc-7137-4477-a521-567eeb840fa8),,folk,C,
+d44c4d00-ed59-44fd-8051-9dfa7b6d3882,Lildami,リルダミ,Q42716817,2017,hip-hop / Latin trap,,[マック・ミラー](id:828bc20b-932b-4e2a-a936-cd326824e968),,hiphop,C,
+c4da2dd3-7e77-444b-9d6d-239aa382c3ad,Beautiful Sin,,Q2893328,2006,power metal / heavy metal music,The Unexpected (2006),[ハロウィン](id:765774a0-2060-469b-8b7d-612eea48579b),,rock,C,https://en.wikipedia.org/wiki/Beautiful_Sin
 c024efdd-628f-48fc-a514-ee8aba7485dc,Q105572694,,Q105572694,2021,singer-songwriter music / protest song / poetry,,,,folk,C,
-bcf7743a-0c93-4882-9323-3c5e0f0d4454,Die Nerven,,Q19278215,2012,post-punk,,Sonic Youth,,rock,C,https://en.wikipedia.org/wiki/Die_Nerven
-b6db3ab9-5409-440d-ba9d-9ef6f0a913d6,Omega Massif,,Q1651057,2005,sludge metal,,Black Sabbath,,rock,C,
+bcf7743a-0c93-4882-9323-3c5e0f0d4454,Die Nerven,,Q19278215,2012,post-punk,,[ソニック・ユース](id:5cbef01b-cc35-4f52-af7b-d0df0c4f61b9),,rock,C,https://en.wikipedia.org/wiki/Die_Nerven
+b6db3ab9-5409-440d-ba9d-9ef6f0a913d6,Omega Massif,,Q1651057,2005,sludge metal,,[ブラック・サバス](id:5182c1d9-c7d2-4dad-afa0-ccfeada921a8),,rock,C,
