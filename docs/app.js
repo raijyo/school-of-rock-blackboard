@@ -639,6 +639,8 @@
     if (window.Requests) window.Requests.closeSheet();
     closeHallSearch("route");
     closeSchoolMenu();
+    const rq = $("#requests");
+    if (rq && !rq.hidden && state.curHash !== location.hash) rq.hidden = true; // 画面が変わったら、リクエストの一覧は閉じる
     const prev = state.curHash;
     state.curHash = location.hash;
     const ed = editionOf(location.hash);

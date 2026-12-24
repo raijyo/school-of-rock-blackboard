@@ -148,7 +148,7 @@ test("リクエスト（015）: 同じ名前が複数なら選んだ人だけ、
   // 入力の途中（Enter を押さない）。外を押して入力を離れても入らない
   await page.locator("#search-input").click();
   await page.locator("#search-input").pressSequentially("Glasswing Orch");
-  await page.locator("#room-title").click();
+  await page.locator("#classroom .bar").click({ position: { x: 3, y: 3 } }); // 入力中は題が隠れるので（022）、バーの端を押して入力を離れる
   await page.waitForTimeout(500);
   expect(await listOf(page)).toEqual([]);
   // 同じ名前が2人
