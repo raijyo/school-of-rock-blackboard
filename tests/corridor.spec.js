@@ -1,6 +1,7 @@
 // 廊下（指示書 013）の確認。スマホ（360×740・タッチ）と PC（1280×800・マウス）で動かす。
 // 005 の操作（床の長押しで歩く、なぞって見渡す、ドアに入る、案内図）も、ここで今も動くことを確かめる。
 const { test, expect } = require("@playwright/test");
+const { enterByMap } = require("./school-helpers");
 
 const isMobile = (testInfo) => testInfo.project.name === "スマホ";
 
@@ -112,21 +113,24 @@ test("廊下: どこに立っても、画面の中に動くものか触れるも
   }
 });
 
-test("廊下: 触ると反応するものが6つ以上あり、触ると動く", async ({ page }, testInfo) => {
+test("廊下: 中身のあるしかけは触ると動き、動くだけのしかけ（指示書 038 で外した）は絵だけ残って反応しない", async ({ page }, testInfo) => {
   await openCorridor(page);
   let d = await dbg(page);
+  const QUIET = ["cowbell", "pick", "plant", "metronome"];
   const kinds = d.spots.map((s) => s.kind).filter((k) => k !== "board");
-  expect(kinds.length, "掲示板のほかに6つ以上").toBeGreaterThanOrEqual(6);
+  expect(kinds.filter((k) => !QUIET.includes(k)).length, "中身のあるしかけ（ロッカー・時計・トロフィー棚・自動販売機）").toBeGreaterThanOrEqual(4);
+  for (const q of QUIET) expect(kinds, `${q} の絵は残す`).toContain(q);
   for (const kind of kinds) {
     d = await dbg(page);
     const s = d.spots.find((q) => q.kind === kind);
     await look(page, s.x + s.w / 2);
     const p = (await dbg(page)).spots.find((q) => q.kind === kind).screen;
     await tapAt(page, testInfo, p);
-    await expect.poll(async () => (await dbg(page)).spots.find((q) => q.kind === kind).touched, { message: kind }).toBe(true);
+    if (QUIET.includes(kind)) {
+      await page.waitForTimeout(300);
+      expect((await dbg(page)).spots.find((q) => q.kind === kind).touched, `${kind} は押しても動かない`).toBeFalsy();
+    } else await expect.poll(async () => (await dbg(page)).spots.find((q) => q.kind === kind).touched, { message: kind }).toBe(true);
   }
-  // 拾ったピックは消える
-  await expect.poll(async () => (await dbg(page)).spots.find((q) => q.kind === "pick").gone).toBe(true);
 });
 
 test("廊下: 掲示板の内容が graph.json と一致し、押すとその人の黒板へ移る", async ({ page }) => {
@@ -249,7 +253,7 @@ test("廊下（005）: 床を押し続けると歩き、離すと止まる。な
 
 test("廊下（005）: 案内図から教室に入り、黒板まで進める", async ({ page }) => {
   await openCorridor(page);
-  await page.locator(".school-map .map-room").nth(3).click();
+  await enterByMap(page, page.locator(".school-map .map-room").nth(3));
   await expect.poll(() => page.evaluate(() => window.School._debug().scene), { timeout: 15_000 }).toBe("classroom");
   await page.locator(".school-skip").click();
   await expect(page.locator("#classroom")).toBeVisible({ timeout: 30_000 });

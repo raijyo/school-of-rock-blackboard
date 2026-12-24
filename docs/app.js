@@ -2745,7 +2745,7 @@
     });
     if (window.Requests) window.Requests.init({ data: () => state.data, full: () => state.full, importance, dispName, goNode });
     if (window.Career) window.Career.init({
-      data: () => state.data, byId: () => state.byId, adj: () => state.adj, imp: (id) => (state.importance && state.importance.get(id)) || 0,
+      data: () => state.data, full: () => state.full, byId: () => state.byId, adj: () => state.adj, imp: (id) => (state.importance && state.importance.get(id)) || 0,
       dispName, roomName, miniFace, heartButton, teacherOf: careerTeacher,
       hearts: () => state.hearts.map((x) => resolveHeart(x)).filter((n) => n && state.byId.has(n.id)).map((n) => state.byId.get(n.id)),
       toBoard: (n) => go(n.rooms[0], n.id),
