@@ -101,6 +101,7 @@ test("018: 目次で「全曲」「影響」「出典」へ移れ、カバー曲
   await open(page, 1);
   for (const [t, id] of [["全曲", "#lesson-s-tracks"], ["影響", "#lesson-s-inf"], ["出典", "#lesson-s-src"], ["解説", "#lesson-s-text"]]) {
     await page.locator(".lesson-toc-b", { hasText: t }).click();
+    console.log(`目次「${t}」: scrollY=${await page.evaluate(() => window.scrollY)} 高さ=${await page.evaluate(() => document.documentElement.scrollHeight)} y=${(await page.locator(id).boundingBox()).y}`);
     await expect.poll(async () => (await page.locator(id).boundingBox()).y, { timeout: 5000 }).toBeLessThan(140);
     await expect.poll(async () => (await page.locator(id).boundingBox()).y).toBeGreaterThan(-5);
   }

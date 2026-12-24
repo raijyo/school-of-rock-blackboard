@@ -575,7 +575,7 @@
     // 小さな目次（長くなったので、1枚の中の場所へ飛べるように）
     const toc = [["解説", "lesson-s-text"], ["全曲", "lesson-s-tracks"], ["影響", "lesson-s-inf"], ["出典", "lesson-s-src"]];
     card.append(h("nav", { class: "lesson-toc", "aria-label": "この1枚の目次" }, toc.map(([t, id]) =>
-      h("button", { type: "button", class: "lesson-toc-b", "data-tip": `${t}へ移る`, onclick: () => { const el = document.getElementById(id); if (el) el.scrollIntoView({ behavior: "smooth", block: "start" }); } }, t))));
+      h("button", { type: "button", class: "lesson-toc-b", "data-tip": `${t}へ移る`, onclick: () => lessonJump(id) }, t))));
     const sec = (title, text, cls = "") => h("section", { class: `lesson-sec ${cls}` }, h("h3", {}, title), h("p", { class: "lesson-text" }, text));
     const s1 = sec("そのころ", a.period); s1.id = "lesson-s-text";
     card.append(s1, sec("前の作品から変わったこと", a.change), sec("この1枚", a.about));
@@ -589,6 +589,14 @@
     if (inf.children.length > 1) card.append(inf);
     const src = lessonSources(a.sources); src.id = "lesson-s-src";
     card.append(src, h("p", { class: "lesson-foot" }, L.note));
+  }
+  // 目次から1枚の中の場所へ（上に残る目次の高さの分だけ下げる）
+  function lessonJump(id) {
+    const el = document.getElementById(id);
+    if (!el) return;
+    const toc = document.querySelector(".lesson-toc");
+    const off = (toc ? toc.getBoundingClientRect().height : 0) + 8;
+    window.scrollTo({ top: Math.max(0, el.getBoundingClientRect().top + window.scrollY - off), behavior: "auto" });
   }
   // ジャケット（指示書 018）: 画像は持たず、Spotify の公式の埋め込みプレーヤーの中に出す。
   // 読み込むのは開いている1枚の分だけ。つながらないときは、チョークの絵とアルバムのページへのリンクが残る
