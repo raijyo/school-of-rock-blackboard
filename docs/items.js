@@ -178,15 +178,21 @@
     if (help && ctx === "corridor") {
       const hr = help.getBoundingClientRect();
       if (hr.width) {
-        const plates = [...school.querySelectorAll(".plate-label, .notice-board")].map((e) => e.getBoundingClientRect()).filter((r) => r.height);
+        const plates = [...school.querySelectorAll(".plate-label")].map((e) => e.getBoundingClientRect()).filter((r) => r.height);
+        // 掲示は背が高いので帯にはせず、今見えている所だけよける
+        const boards = [...school.querySelectorAll(".notice-board")].map((e) => e.getBoundingClientRect()).filter((r) => r.width && r.right > 0 && r.left < innerWidth);
         const band = plates.length ? { top: Math.min(...plates.map((r) => r.top)), bottom: Math.max(...plates.map((r) => r.bottom)) } : null;
         const sign = school.querySelector(".school-sign"), top = doc.getElementById("school-top");
         const sr = sign && sign.getBoundingClientRect();
         const w = btn.offsetWidth || 110, hgt = btn.offsetHeight || 40;
-        const busy = [hr, sr, ...(top ? [...top.querySelectorAll("button, .chip")].filter((e) => !e.hidden).map((e) => e.getBoundingClientRect()) : [])].filter((r) => r && r.width);
+        const busy = [hr, sr, ...boards, ...(top ? [...top.querySelectorAll("button, .chip")].filter((e) => !e.hidden).map((e) => e.getBoundingClientRect()) : [])].filter((r) => r && r.width);
         const cands = [{ x: hr.right + 8, y: hr.top + hr.height / 2 - hgt / 2 }];
         if (sr && sr.width) cands.push({ x: sr.right + 8, y: sr.top + sr.height / 2 - hgt / 2 });
         cands.push({ x: hr.left, y: hr.bottom + 8 });
+        // どこも名札や掲示にかかるときは、案内図のすぐ上の右
+        const map = school.querySelector(".school-map");
+        const mr = map && map.getBoundingClientRect();
+        if (mr && mr.height) cands.push({ x: innerWidth - w - 10, y: mr.top - hgt - 8 });
         const ok = (c) => {
           const r = { left: c.x, top: c.y, right: c.x + w, bottom: c.y + hgt };
           if (r.left < 0 || r.top < 0 || r.right > innerWidth || r.bottom > innerHeight) return false;
