@@ -286,21 +286,23 @@
   }
   const period = (it) => (it.start ? `${it.start}年〜` : it.birth ? `${it.birth}年生まれ` : "");
   const label = (it) => it.ja || it.name;
-  function maybeRow(s, res) {
+  function maybeRow(s, res, goNode = ctx.goNode) {
     if (res.world) s.append(h("p", { class: "sheet-line" }, "世界の学校にいます: ",
-      h("button", { class: "chip sheet-go", onclick: () => { closeSheet(); ctx.goNode(res.world, true); } }, `${ctx.dispName(res.world)} →`)));
+      h("button", { class: "chip sheet-go", onclick: () => { closeSheet(); goNode(res.world, true); } }, `${ctx.dispName(res.world)} →`)));
     if (res.maybe.length) s.append(h("p", { class: "sheet-line" }, "もしかして: ",
-      res.maybe.map((n) => h("button", { class: "chip sheet-go", onclick: () => { closeSheet(); ctx.goNode(n); } }, ctx.dispName(n)))));
+      res.maybe.map((n) => h("button", { class: "chip sheet-go", onclick: () => { closeSheet(); goNode(n); } }, ctx.dispName(n)))));
   }
   let seq = 0;
   // 検索を決めたとき（Enter・候補を選んだとき）だけ呼ばれる
-  async function search(q) {
+  // opts.goNode: 見つかった人をどうするか（進路相談室では、その人で相談を始める。指示書 024）
+  async function search(q, opts) {
     const my = ++seq;
+    const goNode = (opts && opts.goNode) || ctx.goNode;
     const res = localSearch(q, ctx.data(), ctx.full(), ctx.importance);
-    if (res.exact) { closeSheet(); ctx.goNode(res.exact); return { went: res.exact }; }
+    if (res.exact) { closeSheet(); goNode(res.exact); return { went: res.exact }; }
     const s = sheet();
     sheetHead(s);
-    maybeRow(s, res);
+    maybeRow(s, res, goNode);
     if (res.world) return { world: res.world }; // 世界の学校にいる人は、そこへ案内するだけ
     const msg = h("p", { class: "sheet-msg" }, "調べています…");
     s.append(msg);
@@ -311,7 +313,7 @@
     if (!r.ok) { msg.textContent = "いま調べられません。もう一度試してください"; return { error: true }; }
     const full = ctx.full();
     const onBoard = (it) => findNode(full, it);
-    const goTo = (n) => { closeSheet(); ctx.goNode(n, !ctx.data().nodes.includes(n)); return { went: n }; };
+    const goTo = (n) => { closeSheet(); goNode(n, !ctx.data().nodes.includes(n)); return { went: n }; };
     const exact = r.items.filter((it) => it.exact);
     const exactNew = exact.filter((it) => !onBoard(it));
     // 名前が合う人が1人だけで、別の名前ですでに黒板にいる（ID で比べる）→ その人へ移る

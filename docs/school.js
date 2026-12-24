@@ -598,7 +598,8 @@
 
   // 特別教室（職員室・音楽室など）のドアは、ここに { id, at: "start" | "middle" | "end" } を足すと、
   // 教室のドアと同じ間隔で廊下に並ぶ。職員室は廊下のいちばん奥（指示書 014）
-  const SPECIAL_DOORS = [{ id: "staff", at: "end", name: "職員室", sub: "先生たち" }];
+  // 進路相談室（指示書 024）は職員室のとなり
+  const SPECIAL_DOORS = [{ id: "career", at: "end", name: "進路相談室", sub: "次の1枚" }, { id: "staff", at: "end", name: "職員室", sub: "先生たち" }];
   function slotOfSpecial(sp) {
     const st = SPECIAL_DOORS.filter((q) => q.at === "start"), mid = SPECIAL_DOORS.filter((q) => q.at === "middle"), end = SPECIAL_DOORS.filter((q) => q.at === "end");
     if (sp.at === "start") return st.indexOf(sp);
@@ -1131,6 +1132,21 @@
     // 特別教室のドア（職員室: 灰緑色の引き戸に、すりガラスの窓。横に先生の「在室」の札）
     for (const sp of SPECIAL_DOORS) {
       const dx = specialX(sp) * U, x0 = dx - DW / 2, y0 = WB - DH;
+      if (sp.id === "career") {
+        // 進路相談室: 木の開き戸に「進路相談」の貼り紙。横に、レコードの入った小さな本棚
+        R(g, x0 - 6, y0 - 6, DW + 12, DH + 6, "#4a3020"); R(g, x0 - 4, y0 - 4, DW + 8, 1, "#6a4a30");
+        panelDoor(g, x0, y0, "#9a6a3e", "#6a4424", "#b88a5a");
+        R(g, x0 + 12, y0 + 12, DW - 24, 34, "#5a3a20"); R(g, x0 + 13, y0 + 13, DW - 26, 32, "#fbf8ee");
+        R(g, x0 + DW / 2 - 2, y0 + 10, 4, 4, "#d8402e");
+        for (let k = 0; k < 4; k++) R(g, x0 + 17, y0 + 19 + k * 6, DW - 34, 2, k === 0 ? "#2b2219" : "#9a9a8a"); // 貼り紙の字（線で見せる）
+        knob(g, x0 + DW - 10, y0 + 58);
+        const bx = x0 + DW + 12;
+        R(g, bx - 1, y0 + 30, 30, 34, "#6a4424"); R(g, bx, y0 + 31, 28, 32, "#4a2e18");
+        const cols = ["#d8402e", "#2f6fd0", "#e2b84a", "#3aa05a", "#8a4ad0", "#f4f1e6"];
+        for (let r = 0; r < 2; r++) { R(g, bx, y0 + 46 + r * 16, 28, 2, "#6a4424"); for (let i = 0; i < 9; i++) R(g, bx + 2 + i * 3, y0 + 33 + r * 16, 2, 12, cols[(i + r * 2) % cols.length]); }
+        R(g, dx - 40, y0 - 30, 80, 20, "#f4f1e6"); R(g, dx - 40, y0 - 12, 80, 2, "#cfc6ae"); R(g, dx - 40, y0 - 30, 80, 1, "#ffffff");
+        continue;
+      }
       R(g, x0 - 6, y0 - 6, DW + 12, DH + 6, "#3a3e38"); R(g, x0 - 4, y0 - 4, DW + 8, 1, "#5a6058");
       R(g, x0, y0, DW, DH, "#7d8c7e"); R(g, x0 + DW / 2 - 1, y0, 2, DH, "#4a554c");
       R(g, x0 + 2, y0 + 2, DW - 4, 2, "#9fae9f");
@@ -3346,6 +3362,7 @@
     mk("教室へ行く", "to-room", () => handlers.classroom && handlers.classroom(q.room.id));
     mk("黒板で見る", "to-board", () => handlers.board && handlers.board(q.room.id, q.n.id));
     if (data.lessons && data.lessons.includes(q.n.id)) mk("特別授業", "to-lesson", () => handlers.lesson && handlers.lesson(q.n.id));
+    mk("この人で進路相談", "to-career", () => handlers.career && handlers.career(q.n.id)); // 指示書 024
     mk("閉じる", "close", () => { menu.hidden = true; staff.picked = null; });
     menu.hidden = false;
     const sp = staffSeat(k);

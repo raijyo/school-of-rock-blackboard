@@ -36,7 +36,7 @@ async function shot(page, testInfo, name) {
 
 test("職員室（014）: 案内図から入れ、世界は10人の先生がいて、廊下へ戻れる", async ({ page }, testInfo) => {
   await corridor(page);
-  await page.locator(".school-map .map-room.special").click();
+  await page.locator(".school-map .map-room.special[data-special=\"staff\"]").click();
   await expect.poll(() => page.evaluate(() => location.hash), { timeout: 15_000 }).toBe("#/staff/");
   await expect.poll(async () => (await staff(page)).scene).toBe("staff");
   const s = await staff(page);
@@ -56,7 +56,7 @@ test("職員室（014）: 廊下の職員室のドアの名札からも入れる
   const d = await page.evaluate(() => window.School._debug());
   await page.evaluate((x) => window.School._look(x), d.worldW);
   await page.waitForTimeout(300);
-  await page.locator(".plate-label.special").click();
+  await page.locator(".plate-label.special[data-special=\"staff\"]").click();
   await expect.poll(async () => (await staff(page)).scene, { timeout: 20_000 }).toBe("staff");
 });
 
