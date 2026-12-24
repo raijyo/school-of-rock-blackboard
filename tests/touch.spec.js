@@ -151,7 +151,14 @@ test("押せるもの（023）: 廊下の押せるものを全部押すと、0.1
     if (t0.world != null) { await page.evaluate((x) => window.School._look(x), t0.world); await page.waitForTimeout(250); }
     // 前に押したものの言葉（ボタンつきは指で押せる）が、次に押すもの（廊下の生徒など）に重ならないように消しておく
     await page.evaluate(() => { for (const s of document.querySelectorAll("#school-overlay .tap-say")) s.remove(); });
-    const t = (await touchables(page)).find((q) => q.id === t0.id);
+    let t = (await touchables(page)).find((q) => q.id === t0.id);
+    // 歩いている生徒は、ドアの名札などの上を通る。名札が上にあるときは名札が押されるので、生徒が名札から離れたところで押す（指示書 039）
+    if (t.id.startsWith("npc-")) {
+      await expect.poll(async () => {
+        t = (await touchables(page)).find((q) => q.id === t0.id);
+        return page.evaluate(({ x, y }) => { const el = document.elementFromPoint(x, y); return !!el && el.tagName === "CANVAS"; }, t);
+      }, { timeout: 15_000, message: `${t.name}: 名札の上にいないとき` }).toBe(true);
+    }
     const r = await pressOne(page, testInfo, t);
     done.push(r);
     await page.evaluate(() => { window.School._stopWalk(); window.School._resetTouch(); });
