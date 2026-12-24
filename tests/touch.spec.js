@@ -325,9 +325,12 @@ test("押せるもの（023）: 年表のボタンは、長押し（PCはマウ�
   if (!testInfo.project.use.hasTouch) { await page.mouse.move(640, 60); await page.waitForTimeout(500); } // 「ズーム」のボタンの説明を消す
   await page.waitForTimeout(800);
   const fit = page.locator("#zoom-fit");
+  // ズームの部品は使い終わって6秒で閉じる（指示書 003）。確認の機械が遅いと、長押しの前に閉じて下の人を押してしまうので、
+  // 長押しの直前に、開いていることを確かめてから位置を測る
+  const cdp = testInfo.project.use.hasTouch ? await page.context().newCDPSession(page) : null;
+  if (!(await fit.isVisible())) { await page.locator("#zoom-toggle").click(); await expect(fit).toBeVisible(); }
   const b = await fit.boundingBox();
   if (testInfo.project.use.hasTouch) {
-    const cdp = await page.context().newCDPSession(page);
     const pt = { x: Math.round(b.x + b.width / 2), y: Math.round(b.y + b.height / 2), id: 0, radiusX: 2, radiusY: 2, force: 1 };
     await cdp.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [pt] });
     await page.waitForTimeout(700);
