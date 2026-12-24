@@ -700,7 +700,7 @@ button.door:disabled { cursor: default; filter: grayscale(.7) brightness(.7); }
 .tap-mark.glow { opacity: 1; scale: 1.15; animation: tap-glow .9s ease-in-out 3 both; }
 @keyframes tap-bob { 0%, 100% { translate: 0 0; } 50% { translate: 0 -4px; } }
 @keyframes tap-glow { 0% { box-shadow: 0 0 0 2px rgba(43,34,25,.85); } 50% { box-shadow: 0 0 0 2px #fff, 0 0 14px 6px rgba(255,230,120,.95); } 100% { box-shadow: 0 0 0 2px rgba(43,34,25,.85), 0 0 8px 3px rgba(255,230,120,.7); } }
-.tap-tag { position: absolute; left: 0; top: 0; background: rgba(20,24,30,.9); color: #fff; border: 2px solid #ffd95a; border-radius: 8px;
+.tap-tag { position: absolute; left: 0; top: 0; z-index: 1; background: rgba(20,24,30,.9); color: #fff; border: 2px solid #ffd95a; border-radius: 8px;
   padding: 2px 8px; font: 13px/1.35 var(--font, sans-serif); white-space: nowrap; }
 .tap-tag.act { border-color: #ff9d6a; }
 .tap-ripple { position: absolute; width: 56px; height: 56px; margin: -28px 0 0 -28px; border-radius: 50%; border: 3px solid #fff;

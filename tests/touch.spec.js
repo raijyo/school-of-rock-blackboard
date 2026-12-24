@@ -90,6 +90,14 @@ async function pressOne(page, testInfo, t) {
   await armTimer(page);
   await tap(page, testInfo, t.x, t.y);
   const delay = await rippleDelay(page);
+  if (delay == null) {
+    // 分からないときの手がかり（押した場所にあったもの、押した記録）
+    const why = await page.evaluate(({ x, y }) => {
+      const el = document.elementFromPoint(x, y);
+      return { at: el ? `${el.tagName}.${el.className}` : null, log: window.School._touchLog().slice(-3), room: window.School._room().phase || null };
+    }, { x: t.x, y: t.y });
+    console.log(`NORIPPLE ${testInfo.project.name} ${t.id} ${JSON.stringify(t)} ${JSON.stringify(why)}`);
+  }
   expect(delay, `${t.name}: 押した場所に輪が出る`).not.toBeNull();
   expect(delay, `${t.name}: 0.1秒以内に反応する`).toBeLessThan(0.1);
   await expect.poll(async () => (await page.evaluate(() => window.School._touchLog())).slice(before).map((x) => x.id), { timeout: 3000, message: `${t.name} が押せた` }).toContain(t.id);

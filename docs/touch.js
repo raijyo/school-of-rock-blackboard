@@ -45,6 +45,8 @@
     const c = [
       [box.x + box.w / 2 - w / 2, box.y - h - 6], [box.x + box.w / 2 - w / 2, box.y + box.h + 6],
       [box.x + box.w + 8, box.y + box.h / 2 - h / 2], [box.x - w - 8, box.y + box.h / 2 - h / 2],
+      [box.x, box.y - h - 6], [box.x + box.w - w, box.y - h - 6], [box.x, box.y + box.h + 6], [box.x + box.w - w, box.y + box.h + 6],
+      [box.x + box.w / 2 - w / 2, box.y - 2 * h - 10], [box.x + box.w / 2 - w / 2, box.y + box.h + h + 10],
     ];
     for (const [x0, y0] of c) {
       const x = Math.max(2, Math.min(W - w - 2, x0)), y = Math.max(2, Math.min(H - h - 2, y0));
@@ -79,13 +81,15 @@
       m.textContent = it.kind === "go" ? "→" : "!";
       // 初めの案内では、順に光らせる
       m.style.animationDelay = glow && seq ? `${(k++ * 0.18).toFixed(2)}s` : "";
-      m.style.transform = `translate(${Math.round(r.x)}px, ${Math.round(r.y)}px)`;
+      // 置き場所は left・top で決める（transform で置くと、CSS の scale が置き場所ごと縮めてずれるため）
+      m.style.left = `${Math.round(r.x)}px`;
+      m.style.top = `${Math.round(r.y)}px`;
     }
     for (const [id, m] of marks) if (!keep.has(id)) m.remove();
     // 札
     const want = glow ? shown.map((it) => it.id) : tagIds;
     const tagKeep = new Set();
-    const tagAvoid = [...avoid, ...used];
+    const tagAvoid = [...avoid]; // 札は目印の上に重なってよい（札のほうが手前）
     for (const id of want) {
       const it = shown.find((x) => x.id === id);
       if (!it) continue;
@@ -93,11 +97,12 @@
       if (!t) { t = div(`tap-tag ${it.kind}`); t.dataset.id = id; L.append(t); }
       const text = glow ? it.name : `${it.name}: ${it.verb}`;
       if (t.textContent !== text) t.textContent = text;
-      t.style.transform = "translate(-9999px, 0)";
+      t.style.left = "-9999px";
       const r = placeTag(it.box, t.offsetWidth || 80, t.offsetHeight || 20, tagAvoid, W, H);
       if (!r) { t.remove(); continue; }
       tagAvoid.push(r);
-      t.style.transform = `translate(${Math.round(r.x)}px, ${Math.round(r.y)}px)`;
+      t.style.left = `${Math.round(r.x)}px`;
+      t.style.top = `${Math.round(r.y)}px`;
       tagKeep.add(id);
     }
     for (const [id, t] of tags) if (!tagKeep.has(id)) t.remove();

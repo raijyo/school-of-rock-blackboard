@@ -1817,8 +1817,9 @@
     room.phase = "zoom";
     room.t = 0;
     room.centerId = centerId;
-    // 黒板に寄っていく
-    overlay.replaceChildren();
+    // 黒板に寄っていく（押した輪は残し、目印と札は消す。指示書 023）
+    overlay.replaceChildren(...overlay.querySelectorAll(":scope > .touch-layer"));
+    for (const el of overlay.querySelectorAll(".tap-mark, .tap-tag, .tap-say")) el.remove();
     const ox = (room.ox + ROOM_W / 2) * scale;
     const oy = (room.oy + 32) * scale;
     canvas.style.transformOrigin = `${ox}px ${oy}px`;
@@ -3674,7 +3675,7 @@
   function personTouch(s, k, teacher) {
     const sp = teacher ? { x: room.teacher.x, y: TEACHER_Y } : seatPos(s.r, s.c);
     const rect = teacher ? [sp.x - 7, TEACHER_Y - 27 + room.oy, 14, 27] : [sp.x - 8, sp.y - 20 + room.oy, 16, 20];
-    return { id: teacher ? "teacher" : `p-${s.n.id}`, kind: "go", name: teacher ? `先生: ${nm(s.n)}` : nm(s.n), verb: "名前と黒板へ", rect, person: true,
+    return { id: teacher ? "teacher" : `p-${s.n.id}`, kind: "go", name: teacher ? `${nm(s.n)}先生` : nm(s.n), verb: "名前と黒板へ", rect, person: true,
       act: () => { showNameTag(s, teacher); return { result: "tag" }; } };
   }
   function classroomTouchables() {
