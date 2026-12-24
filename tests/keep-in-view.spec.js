@@ -111,8 +111,9 @@ for (const [label, hash] of [["世界", "#/"], ["日本", "#/jp/"]]) {
         const d = await dbg(page);
         if (!d || d.scene !== "corridor" || d.me === undefined || (await page.evaluate(() => document.getElementById("school").hidden))) break;
         const now = (await touchables(page)).find((q) => q.id === t.id);
-        if (kind !== "npc") {
-          expect(now && now.x > 0 && now.x < vp.width, `${kind} ${t.id}: 押した物が画面の中（${k}）`).toBe(true);
+        // 拾った物は消える（押した物がなくなったら、吹き出しだけを見る）
+        if (kind !== "npc" && now) {
+          expect(now.x > 0 && now.x < vp.width, `${kind} ${t.id}: 押した物が画面の中（${k}）`).toBe(true);
         }
         const say = await page.evaluate(() => {
           const b = document.querySelector("#school-overlay .tap-say");
@@ -162,6 +163,8 @@ test("持ち物のボタン（047）: 廊下のどこまで動いても、ドア
 
 test("額の壁（047）: 額の名前が、単語の途中で折れない", async ({ page }, testInfo) => {
   await corridor(page);
+  await page.evaluate(() => { window.Mystery.peek().started = true; });
+  await page.waitForTimeout(300);
   const t = (await touchables(page)).find((q) => q.id === "spot-frames");
   expect(t).toBeTruthy();
   await page.evaluate((x) => window.School._look(x), t.world);
@@ -200,7 +203,7 @@ test("小窓の名前（047）: 「・」なし・空白入り・全角・英語
   const variants = [ja.replace(/[・･]/g, ""), ja.replace(/[・･]/g, " "), ja.replace(/[・･]/g, "　"), n.name, n.name.toLowerCase(), full(n.name)].filter((v, i, a) => v && a.indexOf(v) === i);
   for (const v of variants) {
     await corridor(page);
-    await page.evaluate(() => { const m = window.Mystery.peek(); m.started = true; m.solved = { box: true, lock: true, frames: true }; });
+    await page.evaluate((recs) => { const m = window.Mystery.peek(); m.started = true; m.solved = { box: true, lock: true, frames: true }; m.placed = recs.slice(); }, ["box", "lock", "frames"].map((k) => M.puzzles[k].reward));
     const t = (await touchables(page)).find((q) => q.id === "spot-principal");
     await page.evaluate((x) => window.School._look(x), t.world);
     await page.waitForTimeout(250);
