@@ -145,21 +145,25 @@
     const direct = new Set(edges.map((e) => `${e.s}|${e.t}`));
     const out = new Map();
     for (const e of all.edges) if (e.type === "influence") { if (!out.has(e.s)) out.set(e.s, []); out.get(e.s).push(e.t); }
+    // 間の人は、名手でない人か、ほかの楽器の名手（その楽器の年表には出ないので、線だけ残す。指示書 040）
+    const shareInst = (x, a, b) => { const xi = byId.get(x).inst || []; return xi.some((i) => byId.get(a).inst.includes(i) && byId.get(b).inst.includes(i)); };
     const via = new Map();
     for (const a of ids) {
       for (const x of out.get(a) || []) {
-        if (ids.has(x) || !byId.has(x)) continue;
+        if (!byId.has(x) || x === a) continue;
         for (const b of out.get(x) || []) {
           if (b === a || !ids.has(b) || direct.has(`${a}|${b}`) || direct.has(`${b}|${a}`)) continue;
+          if (ids.has(x) && shareInst(x, a, b)) continue; // 同じ楽器の名手なら、その人の顔が黒板に出るので要らない
           const k = `${a}|${b}`, old = via.get(k);
-          if (!old || (byId.get(x).pop || 0) > (byId.get(old).pop || 0)) via.set(k, x);
+          const score = (y) => (ids.has(y) ? 0 : 1e6) + (byId.get(y).pop || 0); // 名手でない人を先に
+          if (!old || score(x) > score(old)) via.set(k, x);
         }
       }
     }
     const perNode = new Map();
     for (const [k, x] of via) {
       const [a, b] = k.split("|");
-      if ((perNode.get(a) || 0) >= 6) continue;
+      if ((perNode.get(a) || 0) >= 8) continue;
       perNode.set(a, (perNode.get(a) || 0) + 1);
       const xn = byId.get(x);
       edges.push({ s: a, t: b, type: "via", w: 0.25, dir: 1, via: x, note: `${xn.name}を通じて`,
@@ -167,11 +171,22 @@
     }
     const deg = new Map();
     for (const e of edges) { deg.set(e.s, (deg.get(e.s) || 0) + 1); deg.set(e.t, (deg.get(e.t) || 0) + 1); }
+    // 名手でない人との直接のつながり。人を選んだときの左右の列にだけ出し、押すと教室の黒板へ移る（指示書 040）
+    const fullIds = new Set(state.full.nodes.map((n) => n.id));
+    const outside = new Map();
+    for (const e of all.edges) {
+      if (e.type !== "influence") continue;
+      for (const [me, other, dir] of [[e.t, e.s, "in"], [e.s, e.t, "out"]]) {
+        if (!ids.has(me) || ids.has(other) || !fullIds.has(other)) continue;
+        if (!outside.has(me)) outside.set(me, []);
+        outside.get(me).push({ to: other, dir });
+      }
+    }
     const nodes = sel.map((n) => ({ ...n, rooms: n.inst.slice(), groom: groom(n), deg: deg.get(n.id) || 0 }));
     const rooms = INSTS.map(([id, name]) => ({ id, name, count: nodes.filter((n) => n.rooms.includes(id)).length }));
     const genres = {};
     for (const n of players) genres[groom(n)] = (genres[groom(n)] || 0) + 1;
-    return { ...all, nodes, edges, rooms, genres };
+    return { ...all, nodes, edges, rooms, genres, outside };
   }
   function applyEdition(ed) {
     state.edition = ed;
@@ -1172,6 +1187,8 @@
     const k2 = isMobile() ? 4 : 6;
     const kExp = isMobile() ? 10 : 14;
     const tree = new Map();
+    // 音楽室の年表には、その楽器の名手だけを並べる。ほかの楽器の人は、人を選んだときの左右の列にだけ出す（指示書 040）
+    const onBoard = (to) => state.edition !== "music" || inRoom(state.byId.get(to));
     tree.set(state.center, { id: state.center, depth: 0, parent: null, edge: null, children: [] });
     const queue = [state.center];
     const grow = () => { while (queue.length) {
@@ -1187,7 +1204,7 @@
       let added = 0;
       for (const { to, e } of state.adj.get(id)) {
         if (added >= limit) break;
-        if (!state.types.has(e.type) || tree.has(to)) continue;
+        if (!state.types.has(e.type) || tree.has(to) || !onBoard(to)) continue;
         // 年が分からない人は年表のどこにも置けないので載せない（詳しい画面のつながり一覧には出る）
         if (!yearOf(to)) continue;
         tree.set(to, { id: to, depth: node.depth + 1, parent: id, edge: e, children: [] });
@@ -1200,7 +1217,7 @@
       let fwd = node.depth === 0 ? 4 : 2;
       for (const { to, e } of state.adj.get(id)) {
         if (fwd <= 0 || !y0) break;
-        if (!state.types.has(e.type) || tree.has(to)) continue;
+        if (!state.types.has(e.type) || tree.has(to) || !onBoard(to)) continue;
         const y = yearOf(to);
         if (!y || y < y0 + 5) continue;
         tree.set(to, { id: to, depth: node.depth + 1, parent: id, edge: e, children: [], forward: true });
@@ -1212,7 +1229,7 @@
     grow();
     // 渡り歩いてきた人（枝の外にいた人も）からも枝を伸ばす
     for (const id of state.expanded) {
-      if (tree.has(id) || !state.byId.has(id) || !yearOf(id)) continue;
+      if (tree.has(id) || !state.byId.has(id) || !yearOf(id) || !onBoard(id)) continue;
       tree.set(id, { id, depth: 1, parent: null, edge: null, children: [] });
       queue.push(id);
       grow();
@@ -1223,7 +1240,9 @@
     // 控えの人は、つながりの枝にいる人の時代の範囲だけ。ずっと昔の人がひとりいるだけで
     // 誰もいない何百年ぶんの年表が出てしまわないように
     const ys = [...tree.keys()].map(yearOf).filter(Boolean);
-    const lo = Math.min(...ys) - 10, hi = Math.max(...ys) + 10;
+    // 音楽室は、その楽器の名手の全員を控えに入れる（ほかの楽器の人を並べない分、名手を多く見せる。指示書 040）
+    const music = state.edition === "music";
+    const lo = music ? -Infinity : Math.min(...ys) - 10, hi = music ? Infinity : Math.max(...ys) + 10;
     const bg = state.data.nodes.filter((n) => !tree.has(n.id) && n.rooms.includes(state.room) && n.since && n.since >= lo && n.since <= hi)
       .sort((a, b) => importance(b.id) - importance(a.id)).slice(0, bgMax);
     for (const n of bg) tree.set(n.id, { id: n.id, depth: 9, parent: null, edge: null, children: [], bg: true });
@@ -1741,7 +1760,8 @@
     // 一番寄ったときは上限なし（画面の幅に入るだけ並ぶ）
     // 画面に人が少ないときは boost で控えの人を多めに出す（倍率が変わったら元に戻す）
     if (!state.boostK || Math.abs(k / state.boostK - 1) > 0.15) { state.boost = 1; state.boostK = k; }
-    const maxShown = Math.round((14 + 1600 * Math.pow(t, 2.4)) * state.boost);
+    // 音楽室はその楽器の名手だけを並べるので、空いた分だけ多めに出す（指示書 040）
+    const maxShown = Math.round((14 + 1600 * Math.pow(t, 2.4)) * state.boost * (state.edition === "music" ? 1.6 : 1));
     const key = `${sc.toFixed(3)}|${maxLane}|${maxShown}|${regionPick()}`;
     // ピンチの最中は並べ直さない（重く、指に追いつかなくなるため）。カードはそのまま拡大・縮小して見せ、離したら並べ直す
     const pinching = drag.pinched && drag.pointers.size > 0;
@@ -2191,20 +2211,37 @@
       .filter(({ to, e }) => (e.type === "influence" || e.type === "via") && (dir === "in" ? e.t === id : e.s === id) && state.byId.has(to) && !seen.has(to) && seen.add(to))
       .sort((a, b) => importance(b.to) - importance(a.to));
   }
+  function outsideList(id, dir) {
+    const seen = new Set();
+    const byId = state.fullById || (state.fullById = new Map(state.full.nodes.map((x) => [x.id, x])));
+    return ((state.data.outside && state.data.outside.get(id)) || [])
+      .filter((o) => o.dir === dir && byId.has(o.to) && !seen.has(o.to) && seen.add(o.to))
+      .map((o) => byId.get(o.to)).sort((a, b) => (b.pop || 0) - (a.pop || 0));
+  }
   function hideSides() { const b = $("#sides"); if (b) b.hidden = true; }
   function showSides(id) {
     const box = $("#sides");
     if (!box) return;
+    const music = state.edition === "music";
     const col = (dir, title) => {
       const list = sideList(id, dir);
       const items = list.slice(0, 30).map(({ to }) => {
         const m = state.byId.get(to);
-        return h("button", { class: "side-chip" + (inRoom(m) ? "" : " other-room"), title: dispName(m),
+        const door = inRoom(m) ? null : music ? `🚪${roomName(m.rooms[0])}の年表へ` : `🚪${roomName(m.rooms[0])}`;
+        return h("button", { class: "side-chip" + (inRoom(m) ? "" : " other-room"), title: dispName(m), "data-id": to,
           onclick: (ev) => { ev.stopPropagation(); hop(to); } },
-          miniFace(m, 34), h("span", { class: "sn" }, dispName(m)),
-          inRoom(m) ? null : h("span", { class: "sr" }, `🚪${roomName(m.rooms[0])}`));
+          miniFace(m, 34), h("span", { class: "sn" }, dispName(m)), door ? h("span", { class: "sr" }, door) : null);
       });
-      return h("div", { class: `side ${dir}` }, h("div", { class: "side-h" }, `${title}（${list.length}）`),
+      // 音楽室: どの楽器の年表にもいない人とのつながり。押すと世界の学校の教室の黒板へ（指示書 040）
+      const outs = music ? outsideList(id, dir) : [];
+      for (const m of outs.slice(0, Math.max(0, 30 - items.length))) {
+        const room = m.rooms[0];
+        items.push(h("button", { class: "side-chip other-room outside", title: m.name, "data-id": m.id,
+          onclick: (ev) => { ev.stopPropagation(); state.pendingSelect = true; location.hash = `#/room/${room}/${encodeURIComponent(m.id)}`; } },
+          miniFace(m, 34), h("span", { class: "sn" }, m.name), h("span", { class: "sr" }, `🚪${genreName(room)}の教室へ`)));
+      }
+      const count = list.length + outs.length;
+      return h("div", { class: `side ${dir}` }, h("div", { class: "side-h" }, `${title}（${count}）`),
         h("div", { class: "side-list" }, items.length ? items : [h("div", { class: "side-none" }, "まだ分かっていません")]));
     };
     box.replaceChildren(col("in", "影響を受けた"), col("out", "影響を与えた"));
