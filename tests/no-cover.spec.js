@@ -75,7 +75,8 @@ async function tap(page, testInfo, p) {
   if (isMobile(testInfo)) await page.touchscreen.tap(p.x, p.y);
   else await page.mouse.click(p.x, p.y);
 }
-async function longPress(page, testInfo, p) {
+async function longPress(page, testInfo, p, label = "") {
+  console.log(`長押し ${label} ${JSON.stringify(p)}`);
   if (isMobile(testInfo)) {
     const cdp = await page.context().newCDPSession(page);
     const pt = [{ x: Math.round(p.x), y: Math.round(p.y), id: 0, radiusX: 2, radiusY: 2, force: 1 }];
@@ -185,7 +186,7 @@ for (const project of ["スマホ", "PC"]) {
           const p0 = (await edgePeople(page))[label];
           if (!p0) continue;
           const id = p0.id;
-          await longPress(page, testInfo, p0);
+          await longPress(page, testInfo, p0, `${size} ${label}`);
           await settle(page);
           expect(await covering(page, id), `${label}: 長押し（メニュー）`).toEqual([]);
           await press(page, testInfo, page.locator("#node-menu .nm-btn", { hasText: "解説" }));
