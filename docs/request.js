@@ -337,7 +337,7 @@
     sheetHead(s);
     maybeRow(s, res, goNode);
     if (res.world) return { world: res.world }; // 世界の学校にいる人は、そこへ案内するだけ
-    const msg = h("p", { class: "sheet-msg" }, "調べています…");
+    const msg = h("p", { class: "sheet-msg" }, "黒板にいないので、名前を Wikidata と Wikipedia に送って調べています…"); // 入れた名前を外へ送ることを書く（指示書 045）
     s.append(msg);
     const tm = withTimeout(TIMEOUT);
     let r;
