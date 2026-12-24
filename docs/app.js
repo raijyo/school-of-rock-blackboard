@@ -637,6 +637,8 @@
       return;
     }
     if (window.Requests) window.Requests.closeSheet();
+    closeHallSearch("route");
+    closeSchoolMenu();
     const prev = state.curHash;
     state.curHash = location.hash;
     const ed = editionOf(location.hash);
@@ -2119,11 +2121,18 @@
     $("#to-hallway").onclick = () => (location.hash = H("/"));
     const edBtn = $("#school-edition");
     if (edBtn) {
-      edBtn.onclick = () => (location.hash = state.edition === "jp" ? "#/" : "#/jp/");
+      edBtn.onclick = () => { closeSchoolMenu(); location.hash = state.edition === "jp" ? "#/" : "#/jp/"; };
       edBtn.textContent = state.edition === "jp" ? "🌍 世界の学校へ" : "🗾 日本の学校へ";
     }
-    $("#school-list").onclick = () => { state.listMode = true; showList(); };
-    $("#school-news").onclick = () => { location.hash = "#/news"; };
+    $("#school-list").onclick = () => { closeSchoolMenu(); state.listMode = true; showList(); };
+    $("#school-news").onclick = () => { closeSchoolMenu(); location.hash = "#/news"; };
+    // 廊下の右上: 「メニュー」に一覧・学校の切り替え・校内News をまとめる（指示書 022）
+    $("#school-menu-open").onclick = (ev) => { ev.stopPropagation(); if ($("#school-menu").hidden) openSchoolMenu(); else closeSchoolMenu(); };
+    document.addEventListener("pointerdown", (ev) => {
+      if (!$("#school-menu").hidden && !ev.target.closest("#school-menu, #school-menu-open")) closeSchoolMenu();
+    }, true);
+    for (const b of document.querySelectorAll(".search-open")) b.onclick = (ev) => { ev.stopPropagation(); closeSchoolMenu(); openHallSearch(); };
+    setupHallSearch();
     if (window.School && window.School.setHandlers) window.School.setHandlers({
       // 職員室の戸（id）と「← 廊下」（null）
       special: (id) => { if (id) location.hash = H(`/${id}/`); else { state.lastRoom = "staff"; location.hash = H("/"); } },
@@ -2151,6 +2160,9 @@
         if (r && (r.went || r.added)) { $("#search-input").value = ""; $("#search-input").blur(); }
       });
     });
+    // スマホで入力するときは、検索の欄を上のバーいっぱいに広げる（係の端末ではボタンが増えて狭くなるため。指示書 022）
+    $("#search-input").addEventListener("focus", () => $("#classroom .bar").classList.add("searching"));
+    $("#search-input").addEventListener("blur", () => setTimeout(() => $("#classroom .bar").classList.remove("searching"), 150));
     // 候補の一覧から選んだとき（入力の途中では探さない）
     $("#search-input").addEventListener("change", () => {
       const v = $("#search-input").value;
@@ -2167,9 +2179,80 @@
     route();
   }
 
+  // ---------------------------------------------------------------- 廊下・職員室・校内News の検索（指示書 022）
+  // 教室の検索と同じ決め方（request.js の Requests.search）をそのまま使う。開いている間は廊下を歩かない
+  let hallOpen = false, hallPushed = false, hallListKey = "";
+  function openSchoolMenu() {
+    $("#school-menu").hidden = false;
+    $("#school-menu-open").setAttribute("aria-expanded", "true");
+    $("#school-menu-open").textContent = "メニュー ▴";
+  }
+  function closeSchoolMenu() {
+    const m = $("#school-menu");
+    if (!m || m.hidden) return;
+    m.hidden = true;
+    $("#school-menu-open").setAttribute("aria-expanded", "false");
+    $("#school-menu-open").textContent = "メニュー ▾";
+  }
+  // 候補は、今いる学校（世界か日本）の全部の教室の人
+  function fillHallList() {
+    const key = `${state.edition}|${state.data.nodes.length}`;
+    if (key === hallListKey) return;
+    hallListKey = key;
+    const list = $("#hall-list");
+    list.replaceChildren();
+    for (const n of state.data.nodes) if (n.rooms && n.rooms.length) list.append(h("option", { value: n.ja && n.ja !== n.name ? `${n.name}（${n.ja}）` : n.name }));
+  }
+  function openHallSearch() {
+    const f = $("#hall-search");
+    if (!hallOpen) {
+      hallOpen = true;
+      f.hidden = false;
+      document.body.classList.add("hall-searching");
+      if (window.School && window.School.block) window.School.block(true);
+      fillHallList();
+      // 端末の「戻る」で閉じられるように、履歴を1つ足す
+      try { history.pushState({ hallSearch: true }, ""); hallPushed = true; } catch (_) { hallPushed = false; }
+    }
+    $("#hall-search-input").focus();
+  }
+  // how: "user"（× や Esc）| "back"（端末の戻る）| "route"（画面が変わった）
+  function closeHallSearch(how) {
+    if (!hallOpen) return;
+    hallOpen = false;
+    $("#hall-search").hidden = true;
+    document.body.classList.remove("hall-searching");
+    $("#hall-search-input").blur();
+    if (window.Requests) window.Requests.closeSheet();
+    if (window.School && window.School.block) window.School.block(false);
+    const pushed = hallPushed;
+    hallPushed = false;
+    if (how === "user" && pushed && history.state && history.state.hallSearch) history.back();
+  }
+  function setupHallSearch() {
+    const f = $("#hall-search"), inp = $("#hall-search-input");
+    f.addEventListener("submit", (ev) => {
+      ev.preventDefault();
+      const q = inp.value;
+      if (!q.trim()) return;
+      state.hallSubmitAt = Date.now();
+      if (!window.Requests) { const n = findByText(q); if (!n) return toast("見つかりませんでした"); return goNode(n); }
+      window.Requests.search(q).then((r) => { if (r && (r.went || r.added)) inp.value = ""; });
+    });
+    inp.addEventListener("change", () => {
+      const v = inp.value;
+      if (![...$("#hall-list").options].some((o) => o.value === v)) return;
+      setTimeout(() => { if (Date.now() - (state.hallSubmitAt || 0) > 300 && inp.value === v) f.requestSubmit(); }, 60);
+    });
+    f.querySelector(".hall-search-close").onclick = () => closeHallSearch("user");
+    document.addEventListener("keydown", (ev) => { if (ev.key === "Escape" && hallOpen) { ev.preventDefault(); closeHallSearch("user"); } });
+    window.addEventListener("popstate", () => { if (hallOpen) closeHallSearch("back"); });
+  }
+
   // 検索・リクエストの案内から人へ移る（今の学校にいなければ世界の学校へ）
   function goNode(n) {
-    if (state.byId.has(n.id)) return go(inRoom(n) ? state.room : n.rooms[0], n.id);
+    // 教室の黒板から探したときは今の教室のまま。廊下・職員室・校内News から探したときは、その人の教室へ（指示書 022）
+    if (state.byId.has(n.id)) return go(!$("#classroom").hidden && inRoom(n) ? state.room : n.rooms[0], n.id);
     state.pendingSelect = true;
     location.hash = `#/room/${n.rooms[0]}/${encodeURIComponent(n.id)}`;
   }
