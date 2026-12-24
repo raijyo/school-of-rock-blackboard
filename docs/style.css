@@ -677,3 +677,10 @@ button.door:disabled { cursor: default; filter: grayscale(.7) brightness(.7); }
   .panel.peek .meta, .panel.peek .ja, .panel.peek .listen, .panel.peek .photo, .panel.peek h3 { display: none; }
   .panel.peek .peek-head { display: flex; }
 }
+/* 021 日直: 長い名前は途中で切らずに折り返す。押したときの名前とグループ名 */
+.duty-n { overflow-wrap: anywhere; }
+.duty-info { position: absolute; left: 50%; top: 18%; transform: translateX(-50%); width: min(300px, 90vw); box-sizing: border-box;
+  background: rgba(20,40,28,.97); border: 2px solid #f4f1e6; border-radius: 10px; padding: 12px; color: #f4f1e6;
+  font-family: var(--font); z-index: 5; display: flex; flex-direction: column; gap: 6px; }
+.duty-info-name { font-size: 20px; font-weight: normal; }
+.duty-info-sub { font-size: 14px; color: rgba(244,241,230,.8); margin-bottom: 4px; }
