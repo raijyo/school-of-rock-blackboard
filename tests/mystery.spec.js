@@ -200,6 +200,7 @@ test("謎解き（042）: 何もない状態から、画面の操作だけで校
   // 落ちている日誌を押すと始まる
   const d = await press(page, "spot-diary");
   expect(d.text).toContain("校長の日誌 1");
+  await shot(page, testInfo, "042_廊下の端");
   expect((await mem(page)).started).toBe(true);
   // レコードが足りないときの扉
   const door = await press(page, "spot-principal");
