@@ -89,7 +89,7 @@ test("先生の樹形図（007）: ロックの教室の最初の樹形図は、
 });
 
 test("速さ（007）: CPU を4倍遅くしても、教室と職員室の描画が平均30fps以上", async ({ page }, testInfo) => {
-  test.skip(testInfo.project.name !== "スマホ", "スマホの設定で測る");
+  test.skip(!testInfo.project.name.startsWith("スマホ"), "スマホの設定で測る");
   await openRoom(page, "index.html", "#/", "rock", 1);
   const cdp = await page.context().newCDPSession(page);
   await cdp.send("Emulation.setCPUThrottlingRate", { rate: 4 });
