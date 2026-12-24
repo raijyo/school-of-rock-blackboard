@@ -68,7 +68,8 @@
   // 目印と札を、今の位置に合わせる。items: [{ id, kind: "go"|"act", name, verb, box: {x,y,w,h} }]（host の中の画素）
   // focus: 近さを測る点。avoid: 重ねてはいけない四角。tagIds: 札を出す人（近いもの・マウスを乗せたもの）
   // hot: 目立たせる目印（案内図のボタンで前まで来たドア。指示書 038）
-  function sync(host, items, { focus, avoid = [], tagIds = [], glow = false, seq = false, hot = [] } = {}) {
+  // ready: 合うアイテムを持っている使い先（少し目立たせる。指示書 041）
+  function sync(host, items, { focus, avoid = [], tagIds = [], glow = false, seq = false, hot = [], ready = [] } = {}) {
     const L = layer(host);
     const W = host.clientWidth, H = host.clientHeight;
     // 初めの案内の文（tap-banner）の上には、目印も札も置かない（指示書 018 の 023 の直し）
@@ -93,7 +94,7 @@
       let m = marks.get(it.id);
       if (!m) { m = div("tap-mark"); m.dataset.id = it.id; L.append(m); }
       const hotIt = hot.includes(it.id);
-      m.className = `tap-mark ${it.kind}${near.has(it.id) || glow || hotIt ? " near" : " far"}${glow || hotIt ? " glow" : ""}${hotIt ? " hot" : ""}`;
+      m.className = `tap-mark ${it.kind}${near.has(it.id) || glow || hotIt ? " near" : " far"}${glow || hotIt ? " glow" : ""}${hotIt ? " hot" : ""}${ready.includes(it.id) ? " ready" : ""}`;
       m.textContent = it.kind === "go" ? "→" : "!";
       // 初めの案内では、順に光らせる
       m.style.animationDelay = glow && seq ? `${(k++ * 0.18).toFixed(2)}s` : "";
@@ -137,13 +138,15 @@
     return r;
   }
   // 起きたことを短い言葉で（buttons: [{ label, act }]）。前の言葉は消す
-  function say(host, x, y, text, { buttons = [], sec = 3.2, id = "", cls = "" } = {}) {
+  // img: 言葉の上に大きく出す絵（拾ったアイテム。指示書 041）
+  function say(host, x, y, text, { buttons = [], sec = 3.2, id = "", cls = "", img = "" } = {}) {
     const L = layer(host);
     for (const o of L.querySelectorAll(".tap-say")) o.remove();
     const b = div("tap-say");
-    if (cls) b.classList.add(cls);
+    if (cls) for (const c of cls.split(" ").filter(Boolean)) b.classList.add(c);
     b.dataset.id = id;
     b.setAttribute("role", "status");
+    if (img) { const im = doc.createElement("img"); im.className = "tap-say-img"; im.alt = ""; im.src = img; b.append(im); }
     const p = div("tap-say-t", text);
     b.append(p);
     if (buttons.length) {

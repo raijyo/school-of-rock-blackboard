@@ -113,13 +113,13 @@ test("廊下: どこに立っても、画面の中に動くものか触れるも
   }
 });
 
-test("廊下: 中身のあるしかけは触ると動き、動くだけのしかけ（指示書 038 で外した）は絵だけ残って反応しない", async ({ page }, testInfo) => {
+test("廊下: しかけは触ると動く（038 で外した4つは、041 で拾う場所と使い先になった）", async ({ page }, testInfo) => {
   await openCorridor(page);
   let d = await dbg(page);
-  const QUIET = ["cowbell", "pick", "plant", "metronome"];
+  const QUIET = [];
   const kinds = d.spots.map((s) => s.kind).filter((k) => k !== "board");
   expect(kinds.filter((k) => !QUIET.includes(k)).length, "中身のあるしかけ（ロッカー・時計・トロフィー棚・自動販売機）").toBeGreaterThanOrEqual(4);
-  for (const q of QUIET) expect(kinds, `${q} の絵は残す`).toContain(q);
+  for (const q of ["cowbell", "pick", "plant", "metronome"]) expect(kinds, `${q} がある`).toContain(q);
   for (const kind of kinds) {
     d = await dbg(page);
     const s = d.spots.find((q) => q.kind === kind);

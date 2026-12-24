@@ -880,6 +880,9 @@
       { kind: "metronome", x: d(9) - 23, hit: [d(9) - 31, 58, 11, 38], label: "メトロノーム" },
     ];
     for (const s of list) s.t = -10; // 触ってからの秒数（-10 は触っていない）
+    // 前に拾ったピックは、床にない（持ち物に残っている。指示書 041）
+    const pk = list.find((s) => s.kind === "pick");
+    if (pk && window.Items && window.Items.has("pick")) pk.gone = true;
     corridor.spots = { n: data.rooms.length, list };
     return list;
   }
@@ -3633,6 +3636,11 @@
     const px0 = X0 + 14 + shake;
     R(ctx, px0, fy - 8, 22, 12, OUT); R(ctx, px0 + 1, fy - 7, 20, 10, "#1a1a1a"); R(ctx, px0 + 2, fy - 12, 18, 5, "#222"); R(ctx, px0 + 1, fy - 13, 4, 3, "#222"); R(ctx, px0 + 17, fy - 13, 4, 3, "#222");
     ellipse(ctx, px0 + 11, fy - 2, 4, 4, "#e0e0e0"); ellipse(ctx, px0 + 11, fy - 2, 1, 1, "#1a1a1a");
+    // レコードプレーヤー（指示書 041。半ドット）
+    const rpx = X0 + WW - 72, rpy = fy - 14;
+    R(ctx, rpx, rpy + 6, 32, 10, OUT); R(ctx, rpx + 1, rpy + 7, 30, 8, "#8a5a32"); R(ctx, rpx + 1, rpy + 7, 30, 2, "#a8743f");
+    ellipse(ctx, rpx + 12, rpy + 6, 9, 3, "#1d1d1d"); ellipse(ctx, rpx + 12, rpy + 6, 3, 1, "#d8463c");
+    R(ctx, rpx + 25, rpy, 2, 7, "#c9ccd1"); R(ctx, rpx + 20, rpy, 6, 2, "#c9ccd1");
     if (staff.ring) { R(ctx, X0 + 8, fy - 18, 4, 2, "#222"); R(ctx, X0 + 38, fy - 18, 4, 2, "#222"); R(ctx, X0 + 6, fy - 12, 2, 4, "#222"); R(ctx, X0 + 42, fy - 12, 2, 4, "#222"); }
     // 先生（机に座ってこちらを向く。顔は写真）
     staff.list.forEach((q, k) => {
@@ -3708,21 +3716,24 @@
   const PART_JA = { morning: "朝", day: "昼", evening: "夕方", night: "夜" };
 
   // ---- 廊下
-  const SPOT_VERB = { locker: "開けてみる", board: "見る", cowbell: "鳴らす", clock: "今の時刻", trophy: "いちばんの人", pick: "拾う",
-    plant: "さわる", vending: "1枚出てくる", metronome: "動かす" };
+  const SPOT_VERB = { locker: "開けてみる", board: "見る", cowbell: "スティックで叩く", clock: "今の時刻", trophy: "いちばんの人", pick: "拾う",
+    plant: "かげを見る", vending: "1枚出てくる", metronome: "ネジを巻く" };
+  const SPOT_TARGET = { cowbell: "cowbell", metronome: "metronome" }; // 使い先（指示書 041）
   // 押したあとに実在の人・曲・作品が1つ分からない、動くだけのしかけ（指示書 038）。絵と置き場所は残す
-  const QUIET_SPOTS = new Set(["cowbell", "pick", "plant", "metronome"]);
+  // 041 で、ピックと鉢植えは拾う場所、非常ベルとメトロノームは使い先になった
+  const QUIET_SPOTS = new Set([]);
   function spotReact(s, n) {
-    if (s.kind === "pick" && s.gone) return { text: pickN(["ピックはもうポケットの中", "持ち主はまだ見つからない"], n) };
+    if (s.kind === "pick" && s.gone) return { text: "ピックはもう持ち物の中。弦のあるものに使えそう" };
     touchSpot(s);
     switch (s.kind) {
       case "locker": {
         // 押すたびに、間にはさまっていた実在の1枚（指示書 038）。
         // クラシックの教室の人は作品の年を話さない（指示書 018）ので、ほかの教室の1枚から選ぶ
         const x = randomAlbum("classical") || randomAlbum(null);
-        return x ? { text: `楽譜がなだれ落ちた！ 間にはさまっていたのは${albumLine(x)}`, buttons: toBoardBtn(x.n) } : { text: "楽譜がなだれ落ちた！" };
+        // 奥にドラムのスティック（初めて開けたとき。指示書 041）
+        return withItem(x ? { text: `楽譜がなだれ落ちた！ 間にはさまっていたのは${albumLine(x)}`, buttons: toBoardBtn(x.n) } : { text: "楽譜がなだれ落ちた！" }, "sticks");
       }
-      case "cowbell": return { text: pickN(["カーン！ 非常ベルかと思ったらカウベルだった", "カーン！ もっとカウベルを…", "カーン！ 鳴らしすぎに注意"], n) };
+      case "cowbell": return useTarget("cowbell"); // スティックで叩くとトリビア（指示書 041）
       case "clock": {
         const x = albumYearsAgo(null);
         return x ? { text: `今は${hm()}。${x.age}年前の今年、${albumLine(x)}が出た`, buttons: toBoardBtn(x.n) } : { text: `今は${hm()}` };
@@ -3735,13 +3746,14 @@
         if (!x) return { text: "トロフィー棚がきらりと光った" };
         return { text: `${rm.name}の教室で${k ? `${k + 1}番目に` : "いちばん"}多くの人に影響を与えたのは${nm(x.n)}（${x.k}組）`, buttons: toBoardBtn(x.n) };
       }
-      case "pick": return { text: "だれかの忘れ物のピックを拾った" };
-      case "plant": return { text: pickN(["葉っぱがゆれた", "水やりは済んでいるみたい", "少し伸びた気がする"], n) };
+      case "pick": return withItem(null, "pick", "ピックはもう拾った");
+      case "plant": return withItem(null, "memo", "鉢植えのかげは、もう探した"); // かげに電話番号のメモ（指示書 041）
       case "vending": {
         const x = randomAlbum(null);
-        return x ? { text: `ガコン！ ${albumLine(x)}が出てきた`, buttons: [{ label: "この人の黒板へ", act: () => goBoard(x.n) }] } : { text: "ガコン！" };
+        // おつりの口に6ペンス硬貨（初めて押したとき。指示書 041）
+        return withItem(x ? { text: `ガコン！ ${albumLine(x)}が出てきた`, buttons: [{ label: "この人の黒板へ", act: () => goBoard(x.n) }] } : { text: "ガコン！" }, "sixpence");
       }
-      case "metronome": return { text: pickN(["カチ、カチ… メトロノームが動き出した", "カチ、カチ… テンポを少し上げた", "カチ… メトロノームがゆっくり止まっていく"], n) };
+      case "metronome": return useTarget("metronome"); // ネジを巻く鍵で動かすとトリビア（指示書 041）
       case "board": return { text: "掲示板: 今日は貼り紙がない" };
       default: return { text: `${s.label}がゆれた` };
     }
@@ -3794,8 +3806,22 @@
     }
     return st.list[st.i++];
   }
+  let npcTalks = 0;
+  // 6回に1回は、名言の代わりにアイテムのうわさ（名言とは形を変える。指示書 041）
+  function npcRumor() {
+    const I = IT(), D = I && I.data();
+    if (!D) return null;
+    const tg = D.targets.filter((t) => I.itemsFor(t.id).some((x) => !I.has(x)));
+    if (!tg.length) return null;
+    const t = tg[Math.floor(Math.random() * tg.length)];
+    const iid = I.itemsFor(t.id).find((x) => !I.has(x)), it = I.item(iid);
+    const place = t.scene === "staff" ? "職員室の" : t.scene === "corridor" ? "廊下の" : `${(data.rooms.find((r) => `classroom:${r.id}` === t.scene) || { name: "" }).name}の教室の`;
+    return { text: `うわさ: ${place}${t.name}、${it.name}があれば何か分かるらしいよ（${it.where}にあるとか）`, cls: "rumor", sec: 6 };
+  }
   function npcQuote(n) {
     n.talk = 6;
+    npcTalks++;
+    if (npcTalks % 6 === 0) { const r = npcRumor(); if (r) return r; }
     const q = nextQuote(roomNearX(n.x));
     if (!q) return { text: quotes ? "こんにちは！" : "こんにちは！（名言を読み込み中）" };
     return { text: `「${q.ja}」って、${quoteWho(q)}が言ってたよ\n${quoteWhen(q)}`, buttons: quoteButtons(q), cls: "quote", sec: 7 };
@@ -3825,6 +3851,81 @@
     box.append(h, p, w);
     return box;
   }
+  // ---- アイテムとトリビア（指示書 041）。持ち物とデータは items.js（window.Items）
+  const IT = () => (window.Items && window.Items.ready() ? window.Items : null);
+  // 拾った言葉（初めての1つには、使い方を1回だけ添える）。拾えなかったら ""
+  function gotItem(id) {
+    const I = IT();
+    if (!I) return null;
+    const r = I.give(id);
+    if (!r) return null;
+    const it = I.item(id);
+    touch.log.push({ id: `item-${id}`, result: "item", text: it.name, at: performance.now() });
+    return { text: `${it.name}を手に入れた。${it.hint}${r === "first" ? "\n使えそうなものを探して押してみよう（持ち物は「🎒 持ち物」）" : ""}`, img: I.artURL(id, 5) };
+  }
+  // 拾える場所の言葉。base（今までの中身）があれば先に、なければアイテムの言葉だけ
+  function withItem(base, id, already) {
+    const g = gotItem(id);
+    if (!g) {
+      if (base) return base;
+      const I = IT(), it = I && I.item(id);
+      return { text: it ? `${already || "ここはもう探した"}。${it.name}は持ち物の中` : already || "何もなかった" };
+    }
+    return { ...(base || {}), text: [base && base.text, g.text].filter(Boolean).join("\n"), img: g.img };
+  }
+  // 使い先の札の言葉（「メトロノーム: ネジを巻く」）
+  const targetVerb = (tid, fallback) => { const I = IT(), t = I && I.target(tid); return t ? t.verb : fallback; };
+  // 使い先を押したとき。合うアイテムを選んでいれば、すぐにトリビア。持っていれば「○○を使う」のボタン。
+  // 持っていなければ、どこを探せばよいか。合わないアイテムを選んでいたら、何が合いそうか
+  function useTarget(tid, base) {
+    const I = IT(), tg = I && I.target(tid);
+    if (!tg) return base || { text: "" };
+    const p = I.plan(tid);
+    if (p.use) return triviaResult(tid, p.use);
+    const it = (id) => I.item(id);
+    const names = p.need.map((x) => it(x).name);
+    let add = null;
+    if (p.wrong) add = `${it(p.wrong).name}は、${it(p.wrong).hint}。${tg.name}には${names.join("か")}が合いそう`;
+    else if (!p.held.length && p.need.length) add = `${names[0]}があれば、${tg.name}で何か分かりそう。${it(p.need[0]).where}で見つかるかも`;
+    const buttons = p.held.map((iid) => ({ label: `${it(iid).name}を使う`, act: () => sayTrivia(tid, iid) }));
+    return { text: [base && base.text, add].filter(Boolean).join("\n") || `${tg.name}に${names.join("か")}を使えそう`, buttons: [...buttons, ...((base && base.buttons) || [])] };
+  }
+  function triviaResult(tid, iid) {
+    const I = IT();
+    const r = I && I.triviaFor(iid, tid, data.edition);
+    if (!r) return { text: "まだ話が見つからない" };
+    const t = r.t, n = nodeById(t.id);
+    touch.log.push({ id: `use-${tid}`, result: "trivia", text: t.tid, at: performance.now() });
+    const notes = [];
+    if (r.itemDone) notes.push(`${I.item(iid).name}の話は全部聞いた`);
+    if (r.complete) notes.push("トリビアを全部聞いた！ 学校のすみずみまで、ありがとう");
+    const buttons = [];
+    if (n) buttons.push({ label: "この人の黒板へ", act: () => goBoard(n) });
+    buttons.push({ label: "出典 ↗", act: () => window.open(t.url, "_blank", "noopener") });
+    return { text: `${I.item(iid).name}を使った。\n【${t.title}】${t.body}${notes.length ? `\n${notes.join("。")}` : ""}`, buttons, cls: "quote trivia", sec: 10, tid: t.tid };
+  }
+  // 「○○を使う」のボタンを押したとき（言葉は使い先の上に出す）
+  function sayTrivia(tid, iid) {
+    const r = triviaResult(tid, iid);
+    const t = touchables().find((x) => x.target === tid);
+    const box = (t && touchBox(t)) || { x: root.clientWidth / 2, y: root.clientHeight / 2, w: 0, h: 0 };
+    if (t) TC().pulse(overlay, box);
+    TC().say(overlay, box.x + box.w / 2, box.y, r.text, { buttons: r.buttons || [], id: `use-${tid}`, cls: r.cls || "", sec: r.sec || 3.2 });
+  }
+  // 合うアイテムを持っている使い先（目印を少し目立たせる）
+  function readyTouchIds(all) {
+    const I = IT();
+    if (!I) return [];
+    return all.filter((t) => t.target && I.itemsFor(t.target).some((x) => I.has(x))).map((t) => t.id);
+  }
+  // 教室の前の左右の置き物が、拾う場所か使い先か（trivia.json の scene と spot）
+  function roomItemAt(side) {
+    const I = IT(), D = I && I.data();
+    if (!D) return {};
+    const spot = side === 0 ? "prop-left" : "prop-right", sc = `classroom:${room.id}`;
+    const it = D.items.find((x) => x.scene === sc && x.spot === spot), tg = D.targets.find((x) => x.scene === sc && x.spot === spot);
+    return { item: it ? it.id : null, target: tg ? tg.id : null };
+  }
   function corridorTouchables() {
     const list = [];
     const nb = overlay.querySelector(".notice-board");
@@ -3832,7 +3933,7 @@
       if (s.kind === "board" && nb) continue; // 貼り紙（ボタン）が受け持つ
       if (QUIET_SPOTS.has(s.kind)) continue; // 動くだけのしかけは、押せるものにしない（指示書 038。絵は残し、041 で使う）
       list.push({ id: `spot-${s.kind}`, kind: "act", name: s.label, verb: s.kind === "pick" && s.gone ? "拾った" : SPOT_VERB[s.kind] || "さわる",
-        rect: s.hit, spot: s, act: (n) => spotReact(s, n) });
+        rect: s.hit, spot: s, target: SPOT_TARGET[s.kind] || null, act: (n) => spotReact(s, n) });
     }
     const doorRect = (x) => [x - DOOR_W / 2 - 4, WALL_BASE - DOOR_H - 15, DOOR_W + 8, DOOR_H + 21]; // 前からのドアの当たりと同じ広さ
     data.rooms.forEach((r, i) => {
@@ -3872,6 +3973,14 @@
     reggae: [["スピーカー", "ズンチャ、ズンチャ"], ["ヤシの鉢", "ゆらゆら"]], classical: [["譜面台", "譜面をめくった"], ["チェロ", "ボーン"]],
   };
   function propReact(side, n) {
+    // 拾う場所か使い先（指示書 041）なら、今までの1枚に、アイテムの言葉かトリビアを添える
+    const at = roomItemAt(side);
+    const base = propBase(side, n);
+    if (at.target) return useTarget(at.target, base);
+    if (at.item) return withItem(base, at.item);
+    return base;
+  }
+  function propBase(side, n) {
     const [name, sound] = (PROPS[room.id] || [["置き物", "ことん"], ["置き物", "ことん"]])[side];
     // 押すたびに、先生か生徒の実在の1枚（指示書 038。音の字だけの回はなくした）
     const who = side === 0 && n % 2 === 1 && room.teacher ? room.teacher.n : null;
@@ -3882,6 +3991,13 @@
     if (!a && p && p.since) return { text: `${name}: ${sound} この教室の${nm(p)}は${sinceSay(p, "past")}`, buttons: toBoardBtn(p) };
     if (!a) return { text: `${name}: ${sound}` };
     return { text: `${name}: ${sound} この教室の${nm(p)}は${a.y}年に『${albumTitle(a.t)}』を出した`, buttons: toBoardBtn(p) };
+  }
+  // 置き物の札: 使い先なら使い方、拾う場所なら「調べる」（指示書 041）
+  function propVerb(side) {
+    const at = roomItemAt(side);
+    if (at.target) return targetVerb(at.target, "鳴らしてみる");
+    if (at.item && !(window.Items && window.Items.has(at.item))) return "調べる";
+    return "鳴らしてみる";
   }
   function personTouch(s, k, teacher) {
     const sp = teacher ? { x: room.teacher.x, y: TEACHER_Y } : seatPos(s.r, s.c);
@@ -3908,8 +4024,8 @@
           if (top) return { text: `この教室の${rm ? rm.count : ppl.length}組で、いちばん多くの人に影響を与えたのは${nm(top.n)}（${top.k}組）`, buttons: toBoardBtn(top.n) };
           return old ? { text: `この教室でいちばん古いのは${nm(old)}（${sinceLabel(old)}）`, buttons: toBoardBtn(old) } : { text: `${rm ? rm.name : ""}の教室のポスター` };
         } },
-      { id: "prop-left", kind: "act", name: (PROPS[room.id] || [["置き物"]])[0][0], verb: "鳴らしてみる", rect: [ox + 3, FLOOR_Y + 13 - 30 + oy, 24, 30], act: (n) => propReact(0, n) },
-      { id: "prop-right", kind: "act", name: (PROPS[room.id] || [0, ["置き物"]])[1][0], verb: "鳴らしてみる", rect: [ox + W - 26, FLOOR_Y + 13 - 33 + oy, 24, 33], act: (n) => propReact(1, n) },
+      { id: "prop-left", kind: "act", name: (PROPS[room.id] || [["置き物"]])[0][0], verb: propVerb(0), target: roomItemAt(0).target, rect: [ox + 3, FLOOR_Y + 13 - 30 + oy, 24, 30], act: (n) => propReact(0, n) },
+      { id: "prop-right", kind: "act", name: (PROPS[room.id] || [0, ["置き物"]])[1][0], verb: propVerb(1), target: roomItemAt(1).target, rect: [ox + W - 26, FLOOR_Y + 13 - 33 + oy, 24, 33], act: (n) => propReact(1, n) },
     ];
     if (room.dutyEl) list.push({ id: "duty", kind: "go", name: "日直", verb: "名前を見る・変える", el: room.dutyEl, act: () => { openDutyInfo(); return { result: "dialog" }; } });
     if (room.teacher) list.push(personTouch(room.teacher, -1, true));
@@ -3938,6 +4054,14 @@
           return x ? { text: `${head}。今年で${x.age}年: ${albumLine(x)}`, buttons: toBoardBtn(x.n) } : { text: head };
         } },
     ];
+    // 拾う場所と使い先（指示書 041）。動くだけだった戸棚・書類の棚・鉢植え・黒電話に中身を付け、レコードプレーヤーを置いた
+    list.push(
+      { id: "s-cupboard", kind: "act", name: "戸棚", verb: "開けてみる", rect: [ox + 4, fy + 3 + oy, 24, 11], act: () => withItem(null, "key", "戸棚の中は、もう探した") },
+      { id: "s-shelf", kind: "act", name: "書類の棚", verb: "奥を見る", rect: [ox + 46, 15 + oy, 20, 36], act: () => withItem(null, "cable", "棚の奥は、もう探した") },
+      { id: "s-plant", kind: "act", name: "鉢植え", verb: "かげを見る", rect: [ox + W - 17, fy - 3 + oy, 12, 14], act: () => withItem(null, "staffpaper", "鉢植えのかげは、もう探した") },
+      { id: "s-phone", kind: "act", name: "黒電話", verb: targetVerb("phone", "電話をかける"), target: "phone", rect: [ox + 6, fy - 8 + oy, 12, 10], act: () => useTarget("phone") },
+      { id: "s-player", kind: "act", name: "レコードプレーヤー", verb: targetVerb("record-player", "針を落とす"), target: "record-player", rect: [ox + W - 36, fy - 7 + oy, 16, 9], act: () => useTarget("record-player") },
+    );
     staff.list.forEach((q, k) => {
       const sp = staffSeat(k);
       list.push({ id: `t-${q.room.id}`, kind: "go", name: `${nm(q.n)}先生`, verb: "教室・黒板・特別授業へ", rect: [sp.x - 8, sp.y - 20 + oy, 16, 22], person: true,
@@ -3983,7 +4107,7 @@
     const box = touchBox(t);
     if (box && window.Touch && scene) {
       if (t.kind === "act") TC().pulse(overlay, box);
-      if (r.text) TC().say(overlay, box.x + box.w / 2, box.y, r.text, { buttons: r.buttons || [], id: t.id, cls: r.cls || "", sec: r.sec || 3.2 });
+      if (r.text) TC().say(overlay, box.x + box.w / 2, box.y, r.text, { buttons: r.buttons || [], id: t.id, cls: r.cls || (r.img ? "quote" : ""), sec: r.sec || (r.img || (r.buttons && r.buttons.length) ? 5 : 3.2), img: r.img || "" });
     }
     touch.log.push({ id: t.id, result, text: r.text || "", at: performance.now() });
     if (touch.log.length > 200) touch.log.shift();
@@ -4077,7 +4201,7 @@
     }
     // 案内図のボタンでドアの前に着いたら、そのドアの目印を光らせる（指示書 038）
     const hot = scene === "corridor" && corridor.atDoor != null && !corridor.entering ? [doorTouchId(corridor.atDoor)] : [];
-    TC().sync(overlay, items, { focus, avoid: avoidRects(), tagIds: glow ? [] : tagIds.filter((id) => !hot.includes(id)), glow, seq, hot });
+    TC().sync(overlay, items, { focus, avoid: avoidRects(), tagIds: glow ? [] : tagIds.filter((id) => !hot.includes(id)), glow, seq, hot, ready: readyTouchIds(all) });
     // 歩いてドアへ向かっている間は、行き先に「向かっています」。案内図のボタンで着いたら「ドアを押すと入ります」
     const goal = scene === "corridor" && !corridor.entering ? (corridor.target != null ? corridor.target : corridor.stopAt != null ? corridor.stopAt : corridor.atDoor) : null;
     if (goal != null) {
@@ -4165,6 +4289,8 @@
       });
     },
     _touchLog() { return touch.log.slice(); },
+    // 確認用: 押せるものを id で押す（指を使わずに。指示書 041 の、全部拾って全部使う確認）
+    _fire(id) { const t = touchById(id); if (!t) return null; const r = fireTouch(t) || {}; return { text: r.text || "", buttons: (r.buttons || []).map((b) => b.label) }; },
     _yearTexts(x) { const n = typeof x === "object" ? x : data && data.nodes.find((q) => q.id === x); return n ? { label: sinceLabel(n), say: n.since ? sinceSay(n) : "", polite: n.since ? sinceSay(n, "polite") : "" } : null; },
     _datedAlbums(id) { const n = data && data.nodes.find((x) => x.id === id); return n ? datedAlbums(n) : null; },
     _resetTouch() {
