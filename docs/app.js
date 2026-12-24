@@ -1289,7 +1289,9 @@
     const L = (v ? 118 : 215) * sc; // 時間の向きのカードの長さ
     const W = (v ? 150 : 92) * sc; // 列の間隔
     const lanes = new Map();
-    const free = (lane, p) => !(lanes.get(lane) || []).some(([a, b]) => p < b && p + L > a);
+    // 横の年表では、真ん中の人の名前は大きな字で長いので、時間の向きに長めに場所を取る（隣の名札に重ならないように。指示書 003）
+    const lenOf = (t) => (!v && t.id === state.center ? L * 1.5 : L);
+    const free = (lane, p, len = L) => !(lanes.get(lane) || []).some(([a, b]) => p < b && p + len > a);
     // 選んだ人とつながっている人を先に置く（光らせる人が重ならないように）
     const lit = state.forceLit || new Set();
     // 地域で絞っているときは、その地域の人を先に置いて見せる
@@ -1326,9 +1328,9 @@
         const b = bands.find((x) => x.id === areaOf(t.id));
         t.hidden = true;
         for (const k of b.lanes) {
-          if (free(k, p)) {
+          if (free(k, p, lenOf(t))) {
             if (!lanes.has(k)) lanes.set(k, []);
-            lanes.get(k).push([p, p + L]);
+            lanes.get(k).push([p, p + lenOf(t)]);
             t.lane = k;
             t.hidden = false;
             break;
@@ -1345,9 +1347,9 @@
       t.hidden = true;
       for (let d = 0; d <= maxLane * 2; d++) {
         const k = Math.ceil(d / 2) * (d % 2 ? side : -side);
-        if (free(k, p)) {
+        if (free(k, p, lenOf(t))) {
           if (!lanes.has(k)) lanes.set(k, []);
-          lanes.get(k).push([p, p + L]);
+          lanes.get(k).push([p, p + lenOf(t)]);
           t.lane = k;
           t.hidden = false;
           break;
