@@ -74,7 +74,7 @@ for (const [label, body] of [["形2", () => v2], ["元の形", () => v1]]) {
         const img = g.querySelector("image");
         if (!f) { if (img) out.push(`${g.dataset.id}: 写真がないはずの人に写真`); continue; }
         if (!img) { out.push(`${g.dataset.id}: 写真がない`); continue; }
-        const href = img.getAttribute("href") || "";
+        const href = img.getAttribute("href") || img.dataset.href || ""; // 画面から遠い人は、近づくまで読み込まない（data-href）
         const vb = img.parentNode.getAttribute("viewBox").split(" ").map(Number);
         const want = [(f[1] % faces.cols) * faces.tile, Math.floor(f[1] / faces.cols) * faces.tile];
         if (!href.includes(`faces-${f[0]}.jpg`) || vb[0] !== want[0] || vb[1] !== want[1]) out.push(`${g.dataset.id}: ちがう写真 ${href} ${vb}`);

@@ -1757,21 +1757,23 @@
     const visible = new Set([...currentTree.values()].filter((t) => !t.hidden || t.id === state.selected || lit.has(t.id)).map((t) => t.id));
     const pick = regionPick();
     const inPick = (id) => !pick || areaOf(id) === pick;
+    // 画面の中にいる人の数と、両端とも画面の外にいる線
+    const { x: vx, y: vy } = state.view;
+    const m = 30;
+    const onScreen = (id, mm = m) => {
+      const p = state.pos.get(id);
+      if (!p) return false;
+      const sx = p.x * k + vx, sy = p.y * k + vy;
+      return sx > -mm && sx < r.width + mm && sy > -mm && sy < r.height + mm;
+    };
+    // 写真は、画面の中か、そのすぐ外（画面の半分まで）にいる人の分だけ読む。黒板を動かすと、近づいた人の分を読む（指示書 004）
+    const near = Math.max(r.width, r.height) / 2;
     for (const g of $("#nodes").children) {
       const show = visible.has(g.dataset.id);
       g.classList.toggle("hidden", !show);
       g.classList.toggle("dim", !inPick(g.dataset.id));
-      if (show) { g._seen = true; loadFace(g); }
+      if (show && onScreen(g.dataset.id, near)) { g._seen = true; loadFace(g); }
     }
-    // 画面の中にいる人の数と、両端とも画面の外にいる線
-    const { x: vx, y: vy } = state.view;
-    const m = 30;
-    const onScreen = (id) => {
-      const p = state.pos.get(id);
-      if (!p) return false;
-      const sx = p.x * k + vx, sy = p.y * k + vy;
-      return sx > -m && sx < r.width + m && sy > -m && sy < r.height + m;
-    };
     for (const path of $("#edges").children) {
       const e = path._e;
       path.classList.toggle("hidden", !e || !visible.has(e.s) || !visible.has(e.t));
