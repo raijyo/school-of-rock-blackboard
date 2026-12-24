@@ -883,7 +883,7 @@ body.hall-searching .search-sheet { top: calc(max(6px, env(safe-area-inset-top))
 .panel .since-note { font-size: 15px; color: var(--chalk-dim); margin: -6px 0 12px; line-height: 1.6; }
 
 /* ---------- 進路相談室（指示書 024） ---------- */
-#career { min-height: 100%; padding: max(12px, env(safe-area-inset-top)) 14px 40px; overflow-x: hidden; overflow-x: clip;
+#career { min-height: 100vh; min-height: 100dvh; box-sizing: border-box; /* 中身が短くても、画面の下まで黒板の緑（指示書 025） */ padding: max(12px, env(safe-area-inset-top)) 14px 40px; overflow-x: hidden; overflow-x: clip;
   background: radial-gradient(ellipse at 30% 20%, rgba(255,255,255,.06), transparent 55%), linear-gradient(160deg, var(--board), var(--board-dark)); }
 #career > * { max-width: 760px; margin-left: auto; margin-right: auto; }
 .career-head { display: flex; align-items: flex-start; gap: 10px; margin-top: 6px; margin-bottom: 8px; }
