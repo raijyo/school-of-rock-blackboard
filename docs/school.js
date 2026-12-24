@@ -1917,11 +1917,22 @@
     tag.style.top = `${(teacher ? TEACHER_Y + 2 + room.oy : sp.y + room.oy - 21) * scale}px`;
     fitInside(tag);
   }
-  // 名札とメニューが画面からはみ出さないように寄せる（言葉が入って大きくなったとき。指示書 039）
+  // 名札とメニューが画面からはみ出さないように寄せる（言葉が入って大きくなったとき。指示書 039）。
+  // 寄せた先が指の下になることがあるので、開いてすぐの押しは受けない。顔の写真が読み込まれて大きくなったら、もう一度寄せる
   function fitInside(el) {
-    const W = root.clientWidth, H = root.clientHeight;
-    const r = el.getBoundingClientRect(), b = root.getBoundingClientRect();
-    const left = r.left - b.left, top = r.top - b.top;
+    el.style.pointerEvents = "none";
+    clearTimeout(el._pe);
+    el._pe = setTimeout(() => { el.style.pointerEvents = ""; }, 450);
+    fitNow(el);
+    requestAnimationFrame(() => fitNow(el));
+    setTimeout(() => fitNow(el), 300);
+  }
+  function fitNow(el) {
+    if (el.hidden) return;
+    // 見えている画面（ビューポート）の中に収める
+    const W = window.innerWidth, H = window.innerHeight;
+    const r = el.getBoundingClientRect();
+    const left = r.left, top = r.top;
     let dx = 0, dy = 0;
     if (left < 4) dx = 4 - left; else if (left + r.width > W - 4) dx = W - 4 - (left + r.width);
     if (top < 4) dy = 4 - top; else if (top + r.height > H - 4) dy = H - 4 - (top + r.height);
@@ -3998,7 +4009,10 @@
     const tgt = ev.target;
     if (tgt.closest && tgt.closest(".tap-say, .name-tag, .staff-menu, .duty-info, .duty-edit")) return;
     const btn = tgt.closest && tgt.closest(".plate-label, .notice-board, .duty");
-    if (btn || (tgt === canvas && touchAtPx(x, y))) TC().press(overlay, x, y);
+    const hit = !btn && tgt === canvas ? touchAtPx(x, y) : null;
+    // 廊下の生徒は、指が触れた瞬間に立ち止まる（指を離すまでに歩いて行ってしまわないように。指示書 039）
+    if (hit && hit.id.startsWith("npc-")) { const n = corridor.npcs[+hit.id.slice(4)]; if (n) n.talk = Math.max(n.talk || 0, 1.5); }
+    if (btn || hit) TC().press(overlay, x, y);
   }
   // PC: マウスを乗せたものに札を出し、カーソルを指の形にする
   function touchHover(ev) {
