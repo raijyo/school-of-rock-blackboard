@@ -1305,7 +1305,7 @@
     const W = (v ? 150 : 92) * sc; // 列の間隔
     const lanes = new Map();
     // 横の年表では、真ん中の人の名前は大きな字で長いので、時間の向きに長めに場所を取る（隣の名札に重ならないように。指示書 003）
-    const lenOf = (t) => (!v && t.id === state.center ? L * 1.5 : L);
+    const lenOf = (t) => (!v && t.id === state.center ? L * 1.8 : L);
     const free = (lane, p, len = L) => !(lanes.get(lane) || []).some(([a, b]) => p < b && p + len > a);
     // 選んだ人とつながっている人を先に置く（光らせる人が重ならないように）
     const lit = state.forceLit || new Set();
