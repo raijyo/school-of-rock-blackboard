@@ -873,3 +873,9 @@ body.hall-searching .search-sheet { top: calc(max(6px, env(safe-area-inset-top))
 @media (max-width: 640px) {
   .bar.searching .room-title, .bar.searching .requests-open, .bar.searching .hearts-open { display: none; }
 }
+/* スマホでは「戻る」と「探す」を題字の上の段に置き、題字を横いっぱいにする（指示書 016） */
+@media (max-width: 600px) {
+  .news-head { flex-wrap: wrap; justify-content: space-between; }
+  .news-mast { order: 3; flex-basis: 100%; margin-top: 4px; }
+  .news-back { margin-top: 0; }
+}
