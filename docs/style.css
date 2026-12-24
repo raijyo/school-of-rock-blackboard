@@ -650,7 +650,7 @@ button.door:disabled { cursor: default; filter: grayscale(.7) brightness(.7); }
 .lesson-track .len { flex: none; font-size: 14px; color: var(--chalk-dim); }
 .lesson-track-body { padding: 4px 12px 10px; }
 .lesson-meta { display: flex; gap: 8px; margin: 3px 0; font-size: 16px; }
-.lesson-meta .k { flex: none; min-width: 6.5em; color: var(--chalk-dim); }
+.lesson-meta .k { flex: none; min-width: 3.5em; color: var(--chalk-dim); }
 .lesson-meta .lesson-person { align-self: flex-start; }
 .lesson-track-links { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 8px 0 0; font-size: 16px; }
 .lesson-listen { display: inline-flex; align-items: center; min-height: 40px; padding: 0 14px; border-radius: 20px; background: #f4f1e6; color: #1d3527; text-decoration: none; }

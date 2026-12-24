@@ -102,8 +102,12 @@ test("018: 目次で「全曲」「影響」「出典」へ移れ、カバー曲
   for (const [t, id] of [["全曲", "#lesson-s-tracks"], ["影響", "#lesson-s-inf"], ["出典", "#lesson-s-src"], ["解説", "#lesson-s-text"]]) {
     await page.locator(".lesson-toc-b", { hasText: t }).click();
     console.log(`目次「${t}」: scrollY=${await page.evaluate(() => window.scrollY)} 高さ=${await page.evaluate(() => document.documentElement.scrollHeight)} y=${(await page.locator(id).boundingBox()).y}`);
-    await expect.poll(async () => (await page.locator(id).boundingBox()).y, { timeout: 5000 }).toBeLessThan(140);
-    await expect.poll(async () => (await page.locator(id).boundingBox()).y).toBeGreaterThan(-5);
+    // 上の目次の下に来る。ページの下の端に近い場所は、それ以上動けないので、画面の中に見えていればよい
+    await expect.poll(async () => page.evaluate((id) => {
+      const y = document.querySelector(id).getBoundingClientRect().top;
+      const atEnd = window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 2;
+      return y > -5 && (y < 140 || (atEnd && y < window.innerHeight - 40));
+    }, id), { timeout: 5000 }).toBe(true);
   }
   // 「ロール・オーバー・ベートーヴェン」の元の歌手チャック・ベリーへ
   const t = page.locator(".lesson-track", { hasText: "ロール・オーバー・ベートーヴェン" });

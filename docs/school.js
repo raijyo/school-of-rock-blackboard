@@ -3751,14 +3751,14 @@
           const head = `今日は${d[1]}月${d[2]}日`;
           return x ? { text: `${head}。今年で${x.age}年: ${albumLine(x)}`, buttons: toBoardBtn(x.n) } : { text: head };
         } },
-      { id: "s-phone", kind: "act", name: "黒電話", verb: "出てみる", rect: [ox + 6, fy - 8 + oy, 13, 10],
+      { id: "s-phone", kind: "act", name: "黒電話", verb: "出てみる", rect: [ox + 6, fy - 8 + oy, 12, 10],
         act: (n) => {
           const ringing = staff.ring;
           staff.tapRing = staff.clock + 1.6;
           return { text: ringing ? pickN(["もしもし… 切れてしまった", "もしもし、職員室です… まちがい電話だった"], n) : pickN(["ジリリ… と思ったら鳴っていなかった", "受話器を持ち上げて、そっと戻した"], n) };
         } },
-      { id: "s-pot", kind: "act", name: "ポット", verb: "お茶をいれる", rect: [ox + 19, fy - 7 + oy, 9, 10], act: (n) => ({ text: pickN(["お茶をいれた", "ポットのお湯はたっぷり", "お茶をもう1杯"], n) }) },
-      { id: "s-cupboard", kind: "act", name: "戸棚", verb: "開けてみる", rect: [ox + 4, fy + 2 + oy, 24, 12], act: (n) => ({ text: pickN(["戸棚の中に、予備のチョークの箱", "戸棚の中に、古い出席簿", "戸棚を閉めた"], n) }) },
+      { id: "s-pot", kind: "act", name: "ポット", verb: "お茶をいれる", rect: [ox + 19, fy - 7 + oy, 9, 9], act: (n) => ({ text: pickN(["お茶をいれた", "ポットのお湯はたっぷり", "お茶をもう1杯"], n) }) },
+      { id: "s-cupboard", kind: "act", name: "戸棚", verb: "開けてみる", rect: [ox + 4, fy + 3 + oy, 24, 11], act: (n) => ({ text: pickN(["戸棚の中に、予備のチョークの箱", "戸棚の中に、古い出席簿", "戸棚を閉めた"], n) }) },
       { id: "s-plant", kind: "act", name: "鉢植え", verb: "さわる", rect: [ox + W - 17, fy - 3 + oy, 12, 14], act: (n) => ({ text: pickN(["葉っぱがゆれた", "水やりは済んでいるみたい", "少し伸びた気がする"], n) }) },
     ];
     if (W * 2 > 360) {
@@ -3870,7 +3870,7 @@
     for (const t of all) {
       if (t.mark === false) continue;
       const box = touchBox(t);
-      if (box) items.push({ id: t.id, kind: t.kind, name: t.name, verb: t.verb, box });
+      if (box) items.push({ id: t.id, kind: t.kind, name: t.name, verb: t.verb, box, person: !!t.person });
     }
     let focus = touch.focus, tagIds = [];
     if (scene === "corridor") {

@@ -641,7 +641,7 @@
     let side = "";
     T.forEach((t) => {
       if (t.side !== side) { side = t.side; list.append(h("h4", { class: "lesson-side" }, `${side}面`)); }
-      const meta = [["作った人", t.writers], ["おもに歌う人", t.vocal], ["録音", t.recorded], ["演奏", t.players]].filter(([, v]) => v)
+      const meta = [["作者", t.writers], ["歌", t.vocal], ["録音", t.recorded], ["演奏", t.players]].filter(([, v]) => v)
         .map(([k, v]) => h("div", { class: "lesson-meta" }, h("span", { class: "k" }, k), h("span", {}, v)));
       if (t.original) {
         meta.push(h("div", { class: "lesson-meta" }, h("span", { class: "k" }, "元の歌"), lessonPeople([t.original])[0]));
