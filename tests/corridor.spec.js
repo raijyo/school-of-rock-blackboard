@@ -181,7 +181,10 @@ test("廊下: 近づくとドアが少し開く", async ({ page }, testInfo) => 
   const d = await dbg(page);
   const door = d.doors[1];
   await look(page, door.x);
-  await tapAt(page, testInfo, await toScreen(page, door.x + 8, d.floorFar + 16));
+  const pt = await toScreen(page, door.x + 8, d.floorFar + 16);
+  // 押す所に廊下の生徒が立っていると、生徒に話しかけることになる（指示書 039）ので、生徒が通り過ぎるのを待つ
+  await expect.poll(() => page.evaluate(({ x, y }) => !window.School._touchables().some((t) => t.id.startsWith("npc-") && Math.abs(t.x - x) < t.w / 2 + 4 && Math.abs(t.y - y) < t.h / 2 + 4), pt), { timeout: 15_000 }).toBe(true);
+  await tapAt(page, testInfo, pt);
   await expect.poll(async () => (await dbg(page)).doors[1].ajar, { timeout: 15_000 }).toBeGreaterThan(0.5);
   expect((await dbg(page)).scene, "入りはしない").toBe("corridor");
 });

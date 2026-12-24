@@ -431,7 +431,13 @@
   function corridorTap(p) {
     if (corridor.entering) return;
     // 押せるもの（登録したもの。指示書 023）。触ると反応するものは、反応しながら、いつもどおりそこへ歩く
-    const t = touchAtPx(p.x * scale, p.y * scale);
+    let t = touchAtPx(p.x * scale, p.y * scale);
+    // 指が触れたときに生徒がいたら、離すまでに少し動いても、その生徒に話しかける
+    const d = touch.downNpc;
+    touch.downNpc = null;
+    if (d && performance.now() - d.at < 1000 && Math.hypot(d.x - p.x * scale, d.y - p.y * scale) < 14 && (!t || !t.id.startsWith("npc-"))) {
+      t = touchables().find((q) => q.id === d.id) || t;
+    }
     if (t) {
       fireTouch(t);
       if (t.spot) walkTo(p.x + corridor.camX, p.y);
@@ -911,7 +917,9 @@
   function updateNPCs(dt) {
     const me = corridor.me;
     for (const n of corridor.npcs) {
-      const near = Math.abs(me.x - n.x) < 36 && Math.abs(me.y - n.y) < 40;
+      // 話しかけられた生徒は、しばらく立ち止まってこちらを向く（指示書 039）
+      if (n.talk > 0) n.talk -= dt;
+      const near = (Math.abs(me.x - n.x) < 36 && Math.abs(me.y - n.y) < 40) || n.talk > 0;
       n.look = near;
       if (near) {
         // こちらを見る（止まって、自分のほうを向く）
@@ -1904,12 +1912,38 @@
       ph.style.backgroundPosition = `-${(f.i % cols) * tile}px -${Math.floor(f.i / cols) * tile}px`;
       tag.append(ph);
     }
-    tag.append(b, sm, go);
+    tag.append(b, sm);
+    const oq = ownQuoteBlock(s.n.id); // その人自身の言葉があれば（指示書 039）
+    if (oq) tag.append(oq);
+    tag.append(go);
     const half = 120;
     tag.style.left = `${Math.max(half, Math.min(root.clientWidth - half, sp.x * scale))}px`;
     // 先生の名札は先生の下に出す（上に出すと先生を覆い、指を離した所が名札のボタンになるため）
     tag.classList.toggle("below", !!teacher);
     tag.style.top = `${(teacher ? TEACHER_Y + 2 + room.oy : sp.y + room.oy - 21) * scale}px`;
+    fitInside(tag);
+  }
+  // 名札とメニューが画面からはみ出さないように寄せる（言葉が入って大きくなったとき。指示書 039）。
+  // 寄せた先が指の下になることがあるので、開いてすぐの押しは受けない。顔の写真が読み込まれて大きくなったら、もう一度寄せる
+  function fitInside(el) {
+    el.style.pointerEvents = "none";
+    clearTimeout(el._pe);
+    el._pe = setTimeout(() => { el.style.pointerEvents = ""; }, 450);
+    fitNow(el);
+    requestAnimationFrame(() => fitNow(el));
+    setTimeout(() => fitNow(el), 300);
+  }
+  function fitNow(el) {
+    if (el.hidden) return;
+    // 見えている画面（ビューポート）の中に収める
+    const W = window.innerWidth, H = window.innerHeight;
+    const r = el.getBoundingClientRect();
+    const left = r.left, top = r.top;
+    let dx = 0, dy = 0;
+    if (left < 4) dx = 4 - left; else if (left + r.width > W - 4) dx = W - 4 - (left + r.width);
+    if (top < 4) dy = 4 - top; else if (top + r.height > H - 4) dy = H - 4 - (top + r.height);
+    if (dx) el.style.left = `${parseFloat(el.style.left) + dx}px`;
+    if (dy) el.style.top = `${parseFloat(el.style.top) + dy}px`;
   }
 
   function finishToBoard(centerId) {
@@ -3407,6 +3441,8 @@
     const sm = document.createElement("small");
     sm.textContent = `${q.room.name}の教室の先生`;
     menu.append(b, sm);
+    const oq = ownQuoteBlock(q.n.id); // 先生自身の言葉があれば（指示書 039）
+    if (oq) menu.append(oq);
     const mk = (label, cls, fn) => { const x = document.createElement("button"); x.type = "button"; x.className = cls; x.textContent = label; x.addEventListener("click", (e) => { e.stopPropagation(); fn(); }); menu.append(x); };
     mk("教室へ行く", "to-room", () => handlers.classroom && handlers.classroom(q.room.id));
     mk("黒板で見る", "to-board", () => handlers.board && handlers.board(q.room.id, q.n.id));
@@ -3418,6 +3454,7 @@
     const half = 120;
     menu.style.left = `${Math.max(half, Math.min(root.clientWidth - half, sp.x * scale))}px`;
     menu.style.top = `${(sp.y + staff.oy - 21) * scale}px`;
+    fitInside(menu);
   }
   // 先生同士の会話。006 の雑談と同じ決まり（graph.json の事実と、だれが言っても害のない職員室の話だけ）
   const STAFF_TALK = [["お茶、いれましょうか", "ありがとうございます"], ["電話、鳴ってますよ", "あ、出ます"], ["出席簿、どこでしたっけ", "机の上ですよ"],
@@ -3726,6 +3763,85 @@
       default: return { text: `${s.label}がゆれた` };
     }
   }
+  // ---- 名言（指示書 039）。docs/data/quotes.json の、本人が言ったと出典で確かめた言葉だけ
+  let quotes = null;
+  const quoteOrder = new Map(); // 教室ごとの、まだ出していない言葉の順番（一巡するまで同じ言葉を出さない）
+  try {
+    fetch("data/quotes.json", { cache: "no-cache" }).then((r) => (r.ok ? r.json() : [])).then((j) => { quotes = Array.isArray(j) ? j : []; })
+      .catch(() => { quotes = []; });
+  } catch (_) { quotes = []; }
+  const nodeById = (id) => data && data.nodes.find((x) => x.id === id);
+  const roomOfNode = (id) => { const x = nodeById(id); return x && x.rooms ? x.rooms[0] : null; };
+  // だれの言葉か（バンドの名前で載せた言葉は、話したメンバーの名前も）
+  function quoteWho(q) {
+    const n = nodeById(q.id);
+    const name = n ? nm(n) : q.name;
+    return q.speaker ? `${name}の${q.speaker}` : name;
+  }
+  const quoteWhen = (q) => `${q.where}、${String(q.date).slice(0, 4)}年`;
+  function quoteButtons(q) {
+    const n = nodeById(q.id);
+    const out = [{ label: "出典 ↗", act: () => window.open(q.url, "_blank", "noopener") }];
+    if (n) out.push({ label: "この人の黒板へ", act: () => goBoard(n) });
+    return out;
+  }
+  // 廊下で、その場所にいちばん近い教室
+  function roomNearX(x) {
+    let best = null, d = Infinity;
+    data.rooms.forEach((r, i) => { const k = Math.abs(doorX(i) - x); if (k < d) { d = k; best = r.id; } });
+    return best;
+  }
+  function nextQuote(roomId) {
+    if (!quotes || !quotes.length) return null;
+    const jp = data.edition === "jp";
+    // その学校の黒板にいる人の言葉だけ（「この人の黒板へ」で移れるように）
+    const mine = quotes.filter((q) => !!q.jp === jp && nodeById(q.id));
+    let pool = mine.filter((q) => roomOfNode(q.id) === roomId);
+    let key = `${jp ? "jp" : "w"}:${roomId}`;
+    if (!pool.length) { pool = mine; key = `${jp ? "jp" : "w"}:*`; }
+    if (!pool.length) return null;
+    let st = quoteOrder.get(key);
+    if (!st || st.i >= st.list.length) {
+      const list = pool.slice();
+      for (let i = list.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [list[i], list[j]] = [list[j], list[i]]; }
+      // 一巡したあとの最初の言葉が、前の最後の言葉と同じにならないように
+      if (st && list.length > 1 && list[0] === st.list[st.list.length - 1]) list.push(list.shift());
+      st = { list, i: 0 };
+      quoteOrder.set(key, st);
+    }
+    return st.list[st.i++];
+  }
+  function npcQuote(n) {
+    n.talk = 6;
+    const q = nextQuote(roomNearX(n.x));
+    if (!q) return { text: quotes ? "こんにちは！" : "こんにちは！（名言を読み込み中）" };
+    return { text: `「${q.ja}」って、${quoteWho(q)}が言ってたよ\n${quoteWhen(q)}`, buttons: quoteButtons(q), cls: "quote", sec: 7 };
+  }
+  // 名札とメニューに出す、その人自身の言葉（ほかの人の言葉は出さない）
+  const ownQuotes = (id) => (quotes || []).filter((q) => q.id === id);
+  const ownSeen = new Map();
+  function ownQuoteBlock(id) {
+    const list = ownQuotes(id);
+    if (!list.length) return null;
+    const k = ownSeen.get(id) || 0;
+    ownSeen.set(id, k + 1);
+    const q = list[k % list.length];
+    const box = document.createElement("div");
+    box.className = "own-quote";
+    const h = document.createElement("small");
+    h.textContent = q.speaker ? `メンバーの言葉（${q.speaker}）` : "この人の言葉";
+    const p = document.createElement("p");
+    p.textContent = `「${q.ja}」`;
+    const w = document.createElement("small");
+    w.textContent = quoteWhen(q);
+    const a = document.createElement("a");
+    a.href = q.url; a.target = "_blank"; a.rel = "noopener"; a.textContent = "出典 ↗";
+    a.addEventListener("click", (e) => e.stopPropagation());
+    a.addEventListener("pointerdown", (e) => e.stopPropagation());
+    w.append(" ", a);
+    box.append(h, p, w);
+    return box;
+  }
   function corridorTouchables() {
     const list = [];
     const nb = overlay.querySelector(".notice-board");
@@ -3752,6 +3868,11 @@
         el: overlay.querySelector(`.plate-label[data-special="${sp.id}"]`),
         act: () => { if (corridor.entering) return { text: "いま入るところです" }; goToSpecial(sp); return { result: "go" }; } });
     }
+    // 廊下の生徒: 話しかけると、近くの教室の人の名言を紹介する（指示書 039）。歩いていても押せるように、体より少し広く当たる
+    corridor.npcs.forEach((n, i) => {
+      list.push({ id: `npc-${i}`, kind: "act", name: "生徒", verb: "話しかける", rect: [n.x - 9, n.y - 28, 18, 29], person: true,
+        act: () => npcQuote(n) });
+    });
     if (nb) {
       const s = hotspots().find((q) => q.kind === "board");
       list.push({ id: "notice", kind: "go", name: "掲示板", verb: "この人の黒板へ", rect: s.hit, el: nb, act: () => { nb._go(); return { result: "go" }; } });
@@ -3866,7 +3987,11 @@
     const wx = scene === "corridor" ? x / scale + corridor.camX : x / scale, wy = y / scale;
     // 人は丸く当たる（教室・職員室の決まりのまま）ので、物を先に、人はあとで見る
     const hit = (f) => list.find((t) => t.rect && f(t) && inRect(t.rect, wx, wy));
-    return hit((t) => !t.person && t.id !== "board") || hit((t) => t.person) || hit((t) => t.id === "board") || null;
+    // 廊下の生徒は、ドアや物の手前に立っているので、先に見る（指示書 039）
+    // 生徒どうしが重なっているときは、押した場所にいちばん近い生徒
+    const npcs = list.filter((t) => t.rect && t.id.startsWith("npc-") && inRect(t.rect, wx, wy));
+    const near = npcs.sort((a, b) => Math.hypot(a.rect[0] + a.rect[2] / 2 - wx, a.rect[1] + a.rect[3] / 2 - wy) - Math.hypot(b.rect[0] + b.rect[2] / 2 - wx, b.rect[1] + b.rect[3] / 2 - wy))[0];
+    return near || hit((t) => !t.person && t.id !== "board") || hit((t) => t.person) || hit((t) => t.id === "board") || null;
   }
   // 押したものを動かし、起きたことを言葉で出す
   function fireTouch(t) {
@@ -3878,7 +4003,7 @@
     const box = touchBox(t);
     if (box && window.Touch && scene) {
       if (t.kind === "act") TC().pulse(overlay, box);
-      if (r.text) TC().say(overlay, box.x + box.w / 2, box.y, r.text, { buttons: r.buttons || [], id: t.id });
+      if (r.text) TC().say(overlay, box.x + box.w / 2, box.y, r.text, { buttons: r.buttons || [], id: t.id, cls: r.cls || "", sec: r.sec || 3.2 });
     }
     touch.log.push({ id: t.id, result, text: r.text || "", at: performance.now() });
     if (touch.log.length > 200) touch.log.shift();
@@ -3893,7 +4018,15 @@
     const tgt = ev.target;
     if (tgt.closest && tgt.closest(".tap-say, .name-tag, .staff-menu, .duty-info, .duty-edit")) return;
     const btn = tgt.closest && tgt.closest(".plate-label, .notice-board, .duty");
-    if (btn || (tgt === canvas && touchAtPx(x, y))) TC().press(overlay, x, y);
+    const hit = !btn && tgt === canvas ? touchAtPx(x, y) : null;
+    // 廊下の生徒は、指が触れた瞬間に立ち止まる（指を離すまでに歩いて行ってしまわないように。指示書 039）
+    touch.downNpc = null;
+    if (hit && hit.id.startsWith("npc-")) {
+      const n = corridor.npcs[+hit.id.slice(4)];
+      if (n) n.talk = Math.max(n.talk || 0, 1.5);
+      touch.downNpc = { id: hit.id, x, y, at: performance.now() };
+    }
+    if (btn || hit) TC().press(overlay, x, y);
   }
   // PC: マウスを乗せたものに札を出し、カーソルを指の形にする
   function touchHover(ev) {
@@ -4023,7 +4156,9 @@
         me: { x: corridor.me.x, y: corridor.me.y, tx: corridor.me.tx, ty: corridor.me.ty, dir: corridor.me.dir, step: corridor.me.step },
         spots: hotspots().map((s) => ({ kind: s.kind, label: s.label, touched: s.t >= 0, gone: !!s.gone,
           x: s.hit[0], w: s.hit[2], screen: toScreen(s.hit[0] + s.hit[2] / 2, s.hit[1] + s.hit[3] / 2) })),
-        npcs: corridor.npcs.map((n) => ({ x: n.x, y: n.y, dir: n.dir, look: !!n.look, walk: !!n.walk, chat: !!n.chat, carry: n.carry || null })),
+        npcs: corridor.npcs.map((n) => ({ x: n.x, y: n.y, dir: n.dir, look: !!n.look, walk: !!n.walk, chat: !!n.chat, carry: n.carry || null,
+          talk: n.talk > 0, screen: toScreen(n.x, n.y - 14) })),
+        quotes: quotes ? quotes.length : null, // 読み込んだ名言の数（指示書 039）
         doors: data.rooms.map((rm, i) => ({ id: rm.id, x: doorX(i), ajar: corridor.ajar[i] || 0, open: rm.count >= 12 })),
         specials: SPECIAL_DOORS.map((sp) => ({ id: sp.id, x: specialX(sp) })), // 職員室など（入れるドア）
         windows: data.rooms.slice(0, -1).map((_, i) => (doorX(i) + doorX(i + 1)) / 2).filter((_, i) => i !== 0),
