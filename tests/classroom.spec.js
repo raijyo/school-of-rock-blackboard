@@ -206,22 +206,23 @@ for (const [label, hash] of [["世界", "#/"], ["日本", "#/jp/"]]) {
 }
 
 test("教室（021）: いちばん長い名前の日直でも、途中で切れず、黒板の名前に重ならない", async ({ page }, testInfo) => {
-  // ロックの教室の候補でいちばん長い名前の人が日直になる日を探して、その日にする
+  // 世界の学校の全部の教室の候補で、いちばん長い名前の人が日直になる日と教室を探して、その日にする
   await enter(page, "#/", 0, 1);
   await expect.poll(() => page.evaluate(() => window.School._dutyReady())).toBe(true);
   const day = await page.evaluate(() => {
-    const plan = window.School._dutyPlan(400, "2027-01-01").find((r) => r.id === "rock");
-    const people = plan.days.filter((d) => !d.satire);
-    people.sort((a, b) => [...b.name].length - [...a.name].length);
-    return people[0];
+    const out = [];
+    for (const r of window.School._dutyPlan(400, "2027-01-01")) for (const d of r.days) if (!d.satire) out.push({ ...d, room: r.id });
+    out.sort((a, b) => [...b.name].length - [...a.name].length);
+    const ids = window.School._debug().doors.map((x) => x.id);
+    return { ...out[0], n: ids.indexOf(out[0].room) };
   });
-  console.log(`いちばん長い日直: ${day.day} ${day.name}（${[...day.name].length}文字）`);
+  console.log(`いちばん長い日直: ${day.day} ${day.room} ${day.name}（${[...day.name].length}文字）`);
   // 教室に入り直して、樹形図を書き終わるまで（同じ URL への goto は開き直さないので、いったん空のページへ）
   await page.goto("about:blank");
   await page.goto("index.html#/");
   await expect.poll(() => page.evaluate(() => window.School && window.School._debug && window.School._debug().scene), { timeout: 30_000 }).toBe("corridor");
   await page.evaluate((k) => window.School._dutyDay(k), day.day);
-  await page.locator(".school-map .map-room").nth(0).click();
+  await page.locator(".school-map .map-room").nth(day.n).click();
   await expect.poll(async () => (await room(page)).scene, { timeout: 15_000 }).toBe("classroom");
   await page.evaluate(() => window.School._speed(4));
   await expect(page.locator(".duty-n")).toHaveText(day.name);
