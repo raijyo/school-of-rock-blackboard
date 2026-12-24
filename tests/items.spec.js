@@ -223,7 +223,12 @@ test("トリビア（041）: 持ち物のボタンは、廊下・教室・職員
       const others = [...document.querySelectorAll("button, .school-sign, .plate-label, .seat-face, .seat-name, .staff-name, .tap-help, a, input, select")]
         .filter((el) => el.id !== "items-open" && !el.closest(".items-panel") && el.offsetParent !== null)
         .map((el) => ({ el, r: el.getBoundingClientRect() })).filter((x) => x.r.width > 0 && x.r.height > 0);
-      const hit = others.filter((x) => Math.min(b.right, x.r.right) - Math.max(b.left, x.r.left) > 1 && Math.min(b.bottom, x.r.bottom) - Math.max(b.top, x.r.top) > 1)
+      // 重なる所に、その部品が本当に見えているか（年表の外にはみ出して隠れている顔は数えない）
+      const shown = (x) => {
+        const cx = (Math.max(b.left, x.r.left) + Math.min(b.right, x.r.right)) / 2, cy = (Math.max(b.top, x.r.top) + Math.min(b.bottom, x.r.bottom)) / 2;
+        return document.elementsFromPoint(cx, cy).some((e) => e === x.el || x.el.contains(e));
+      };
+      const hit = others.filter((x) => Math.min(b.right, x.r.right) - Math.max(b.left, x.r.left) > 1 && Math.min(b.bottom, x.r.bottom) - Math.max(b.top, x.r.top) > 1 && shown(x))
         .map((x) => `${x.el.tagName}.${x.el.className}「${(x.el.textContent || "").trim().slice(0, 10)}」`);
       return { fs, hit, inside: b.left >= 0 && b.top >= 0 && b.right <= innerWidth && b.bottom <= innerHeight };
     });
@@ -248,5 +253,6 @@ test("トリビア（041）: 持ち物のボタンは、廊下・教室・職員
   await page.goto("index.html#/music/");
   await expect(page.locator("#music")).toBeVisible({ timeout: 20_000 });
   await page.waitForTimeout(600);
+  await shot(page, testInfo, "041_持ち物のボタン_音楽室");
   await check("音楽室");
 });
