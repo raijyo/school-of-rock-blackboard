@@ -28,10 +28,26 @@
   <section id="school" class="view" hidden>
     <canvas id="school-canvas" aria-label="学校の廊下。教室のドアをタップすると入れます"></canvas>
     <div id="school-overlay"></div>
-    <button id="school-list" class="chip school-list">一覧で選ぶ</button>
-    <button id="school-edition" class="chip school-list school-edition">🗾 日本の学校へ</button>
-    <button id="school-news" class="chip school-list school-news">📰 校内News</button>
+    <!-- 廊下の右上は1段だけ: 検索（いつも見える）、リクエスト（係の端末だけ）、メニュー（指示書 022） -->
+    <div class="school-top" id="school-top">
+      <button id="school-search-open" class="chip school-top-btn search-open" aria-label="名前で探す">🔍 探す</button>
+      <button class="chip school-top-btn requests-open" hidden aria-label="リクエストの一覧">リクエスト<span class="requests-count"></span></button>
+      <button id="school-menu-open" class="chip school-top-btn" aria-expanded="false" aria-controls="school-menu">メニュー ▾</button>
+    </div>
+    <div id="school-menu" class="school-menu" hidden>
+      <button id="school-list" class="chip school-list">一覧で選ぶ</button>
+      <button id="school-edition" class="chip school-list school-edition">🗾 日本の学校へ</button>
+      <button id="school-news" class="chip school-list school-news">📰 校内News</button>
+    </div>
   </section>
+
+  <!-- 廊下・職員室・校内News の検索（指示書 022）。調べ方は教室の検索と同じ（request.js） -->
+  <form id="hall-search" class="hall-search" hidden autocomplete="off" role="search">
+    <input id="hall-search-input" list="hall-list" placeholder="名前で探す（例: ビートルズ）" aria-label="アーティストを探す" enterkeyhint="search">
+    <datalist id="hall-list"></datalist>
+    <button type="submit" class="chip hall-search-go">探す</button>
+    <button type="button" class="hall-search-close" aria-label="検索を閉じる">×</button>
+  </form>
 
   <!-- 廊下（教室えらびの一覧） -->
   <section id="hallway" class="view" hidden>
@@ -69,6 +85,7 @@
         <h1>校内News</h1>
         <p>来日公演のお知らせ</p>
       </div>
+      <button class="chip search-open news-search" aria-label="名前で探す">🔍 探す</button>
     </header>
     <div class="news-filters">
       <label>月<select id="news-month" aria-label="月で絞る"><option value="">すべて</option></select></label>

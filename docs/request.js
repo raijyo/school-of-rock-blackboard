@@ -328,9 +328,11 @@
     // ここからはリクエスト係の端末だけ
     const done = (it) => {
       const added = add(it);
-      msg.replaceChildren(
+      // 入れなかったときは文だけ（replaceChildren に null を渡すと「null」と出るため。指示書 022）
+      msg.replaceChildren(...[
         added ? `${label(it)}${it.desc ? `（${it.desc}）` : ""}をリクエストに入れました` : `${label(it)}は、もうリクエストに入っています`,
-        added ? h("button", { class: "chip sheet-undo", onclick: () => { remove(it.qid); msg.textContent = `${label(it)}をリクエストから外しました`; } }, "取り消す") : null);
+        added ? h("button", { class: "chip sheet-undo", onclick: () => { remove(it.qid); msg.textContent = `${label(it)}をリクエストから外しました`; } }, "取り消す") : null,
+      ].filter(Boolean));
       return added;
     };
     // 入力と名前が合う音楽の人が1人だけ → 何も聞かずに入れる

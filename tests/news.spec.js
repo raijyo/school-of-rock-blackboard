@@ -112,6 +112,7 @@ test("校内News（009）: 「黒板で見る」でその人の黒板へ移れ�
 test("校内News（009）: 廊下と一覧の両方から開け、戻れる", async ({ page }) => {
   await page.goto("index.html#/");
   await expect.poll(() => page.evaluate(() => window.School && window.School._debug && window.School._debug().scene), { timeout: 30_000 }).toBe("corridor");
+  await page.locator("#school-menu-open").click(); // 校内News はメニューの中（指示書 022）
   await page.locator("#school-news").click();
   await expect(page.locator("#news")).toBeVisible();
   await expect(page.locator("#school")).toBeHidden();
@@ -119,6 +120,7 @@ test("校内News（009）: 廊下と一覧の両方から開け、戻れる", as
   await expect.poll(() => page.evaluate(() => window.School._debug().scene), { timeout: 15_000 }).toBe("corridor");
   await expect(page.locator("#news")).toBeHidden();
   // 一覧から
+  await page.locator("#school-menu-open").click();
   await page.locator("#school-list").click();
   await expect(page.locator("#hallway")).toBeVisible();
   await page.locator(".news-link").click();

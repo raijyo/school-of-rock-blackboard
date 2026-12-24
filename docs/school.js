@@ -39,6 +39,7 @@
   let scene = null; // "corridor" | "classroom"
   let raf = 0, last = 0, onEnterRoom = null, onPickArtist = null;
   const keysHeld = new Set();
+  let blocked = false; // 検索を開いている間は、床のタップ・押し続け・キーで歩かない（指示書 022）
 
   // ---------------------------------------------------------------- 準備
   function setup() {
@@ -59,7 +60,11 @@
     root.addEventListener("pointermove", touchHover);
     root.addEventListener("pointerleave", () => { touch.hover = null; root.classList.remove("tap-hover"); });
     window.addEventListener("resize", resize);
-    window.addEventListener("keydown", (e) => { if (!root.hidden) keysHeld.add(e.key); });
+    // 文字を打っているときと、検索を開いているとき（指示書 022）は、矢印キーで歩かない
+    window.addEventListener("keydown", (e) => {
+      if (root.hidden || blocked || (e.target && e.target.closest && e.target.closest("input, textarea, select"))) return;
+      keysHeld.add(e.key);
+    });
     window.addEventListener("keyup", (e) => keysHeld.delete(e.key));
     resize();
   }
@@ -207,6 +212,7 @@
     root.hidden = false;
     scene = "corridor";
     root.dataset.scene = scene;
+    root.dataset.place = "corridor"; // 右上のボタンの出し分け（指示書 022）
     resize();
     const i = Math.max(0, data.rooms.findIndex((r) => r.id === fromRoom));
     const spFrom = SPECIAL_DOORS.find((q) => q.id === fromRoom);
@@ -407,7 +413,7 @@
   // 廊下の指（マウス）の操作。短く押すとそこへ歩く、押し続けると指のほうへ歩き続けて離すと止まる、
   // 横になぞると景色が動く（自分は動かない）
   function gestureDown(ev) {
-    if (scene !== "corridor" || gesture.id != null || corridor.entering) return;
+    if (blocked || scene !== "corridor" || gesture.id != null || corridor.entering) return;
     if (ev.button > 0) return;
     // 案内図やボタンの上では何もしない（それぞれのボタンが受ける）
     if (ev.target.closest && ev.target.closest(".school-map, .chip, .school-back, .school-skip")) return;
@@ -1553,6 +1559,7 @@
   function showClassroom(roomId) {
     scene = "classroom";
     root.dataset.scene = scene; // 教室の中では廊下のボタン（一覧・日本の学校へ）を隠す
+    root.dataset.place = "classroom";
     room.id = roomId;
     resize();
     room.phase = "enter";
@@ -3196,6 +3203,7 @@
     root.hidden = false;
     scene = "staff";
     root.dataset.scene = "classroom"; // 廊下のボタンを隠す（教室と同じ）
+    root.dataset.place = "staff"; // 職員室では検索だけ出す（指示書 022）
     canvas.style.transform = "";
     root.classList.remove("zooming");
     // 開いている教室の先生だけ（教室の先生と同じ人）
@@ -3797,7 +3805,7 @@
   }
   // 押した瞬間（指が触れたとき）に、その場所に輪を出す
   function touchDown(ev) {
-    if (!scene || !window.Touch) return;
+    if (blocked || !scene || !window.Touch) return;
     const b = root.getBoundingClientRect();
     const x = ev.clientX - b.left, y = ev.clientY - b.top;
     if (scene !== "corridor") touch.focus = { x, y };
@@ -3826,7 +3834,7 @@
       const a = el.getBoundingClientRect();
       if (a.width && a.height) out.push({ x: a.left - b.left - 2, y: a.top - b.top - 2, w: a.width + 4, h: a.height + 4 });
     }
-    for (const el of root.querySelectorAll(":scope > button")) {
+    for (const el of root.querySelectorAll(":scope > button, .school-top button, .school-menu:not([hidden]) button")) {
       const a = el.getBoundingClientRect();
       if (a.width && a.height && getComputedStyle(el).display !== "none") out.push({ x: a.left - b.left - 2, y: a.top - b.top - 2, w: a.width + 4, h: a.height + 4 });
     }
@@ -3881,6 +3889,7 @@
 
   // ---------------------------------------------------------------- 共通
   function onTap(ev) {
+    if (blocked) return;
     const p = toVirtual(ev);
     if (scene === "classroom") classroomTap(p); // 廊下は gestureDown〜gestureUp で受ける
     else if (scene === "staff") staffTap(p);
@@ -3907,6 +3916,8 @@
     // 職員室の「教室へ行く」: 廊下を開いてから、その教室にすぐ入る
     enterClassroom(roomId) { if (scene === "corridor" && data.rooms.some((r) => r.id === roomId && r.count >= 12)) showClassroom(roomId); },
     hide() { stop(); if (root) root.hidden = true; },
+    // 検索を開いている間は歩かない（指示書 022）
+    block(on) { blocked = !!on; if (blocked) { keysHeld.clear(); gesture.id = null; gesture.mode = null; } },
     // 画面の自動確認（tests/）が廊下の様子を読むためのもの
     _debug() {
       if (scene !== "corridor") return { scene };
