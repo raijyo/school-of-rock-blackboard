@@ -11,8 +11,11 @@ const PUBLIC = "https://raijyo.github.io/school-of-rock-blackboard/index.html";
 // 押したあとに出る言葉に、実在の人（graph.json の名前）が入っているか（指示書 038 の決まり）
 const NAMES = [...new Set(require("./graph-data").loadGraph().nodes.flatMap((n) => [n.name, n.ja]).filter((x) => x && x.length >= 2))];
 const hasRealName = (text) => NAMES.some((nm) => text.includes(nm));
+// 指示書 041 からは、アイテムが手に入る・使える（どこで見つかるかを言う）ことも、押したあとの中身になる
+const ITEM_NAMES = JSON.parse(fs.readFileSync(path.join(__dirname, "..", "docs", "data", "trivia.json"), "utf8")).items.map((x) => x.name);
+const aboutItem = (text) => ITEM_NAMES.some((nm) => text.includes(nm));
 function realRule(done, where) {
-  for (const d of done) if (d.kind === "act" && d.result === "say") expect(hasRealName(d.text), `${where}の${d.name}: 押したあとに実在の人・作品の名前が出る（「${d.text}」）`).toBe(true);
+  for (const d of done) if (d.kind === "act" && d.result === "say") expect(hasRealName(d.text) || aboutItem(d.text), `${where}の${d.name}: 押したあとに実在の人・作品の名前か、アイテムのことが出る（「${d.text}」）`).toBe(true);
 }
 
 test.beforeEach(async ({ page }, testInfo) => {
@@ -219,7 +222,7 @@ test("押せるもの（023）: 職員室の押せるものを全部押すと、
   await staffRoom(page);
   const list = (await touchables(page)).sort((a, b) => order(a) - order(b));
   expect(list.some((t) => t.id === "s-calendar") && list.some((t) => t.id === "s-whiteboard"), "カレンダーと予定表が押せる").toBe(true);
-  for (const id of ["s-phone", "s-pot", "s-cupboard", "s-plant", "s-window", "s-shelf"]) expect(list.some((t) => t.id === id), `${id} は押せるものから外した（指示書 038）`).toBe(false);
+  for (const id of ["s-pot", "s-window"]) expect(list.some((t) => t.id === id), `${id} は押せるものから外した（指示書 038）`).toBe(false);
   const done = [];
   for (const t0 of list) {
     const t = (await touchables(page)).find((q) => q.id === t0.id);
@@ -322,9 +325,12 @@ test("押せるもの（023）: 年表のボタンは、長押し（PCはマウ�
   if (!testInfo.project.use.hasTouch) { await page.mouse.move(640, 60); await page.waitForTimeout(500); } // 「ズーム」のボタンの説明を消す
   await page.waitForTimeout(800);
   const fit = page.locator("#zoom-fit");
+  // ズームの部品は使い終わって6秒で閉じる（指示書 003）。確認の機械が遅いと、長押しの前に閉じて下の人を押してしまうので、
+  // 長押しの直前に、開いていることを確かめてから位置を測る
+  const cdp = testInfo.project.use.hasTouch ? await page.context().newCDPSession(page) : null;
+  if (!(await fit.isVisible())) { await page.locator("#zoom-toggle").click(); await expect(fit).toBeVisible(); }
   const b = await fit.boundingBox();
   if (testInfo.project.use.hasTouch) {
-    const cdp = await page.context().newCDPSession(page);
     const pt = { x: Math.round(b.x + b.width / 2), y: Math.round(b.y + b.height / 2), id: 0, radiusX: 2, radiusY: 2, force: 1 };
     await cdp.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [pt] });
     await page.waitForTimeout(700);
@@ -395,10 +401,10 @@ test("押せるもの（018 で直した）: 初めの案内の文の上に、�
   expect(worst, "案内の文に重なった札・目印").toEqual([]);
 });
 
-test("押せるもの（038）: 動くだけのしかけ（黒電話・ポット・戸棚など）は、絵は残り、目印も札も出ず、押しても反応しない", async ({ page }, testInfo) => {
+test("押せるもの（038）: 動くだけのしかけ（ポット・窓）は、絵は残り、目印も札も出ず、押しても反応しない（黒電話・戸棚・鉢植え・書類の棚は 041 で中身が付いた）", async ({ page }, testInfo) => {
   await seenTour(page);
   await staffRoom(page);
-  const ids = ["s-phone", "s-pot", "s-cupboard", "s-plant", "s-window"];
+  const ids = ["s-pot", "s-window"];
   const all = await touchables(page);
   for (const id of ids) expect(all.find((t) => t.id === id), `${id} は登録しない`).toBeUndefined();
   // 「？」で全部光らせても、外したものの目印と札は出ない
