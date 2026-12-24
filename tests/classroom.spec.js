@@ -2,6 +2,7 @@
 // スマホ（360×740・タッチ）と PC（1280×800・マウス）で動かす。
 // 待ち時間を短くするため、教室の中の時間を School._speed(4) で4倍に速めて数える（「60秒」は教室の中の時間）。
 const { test, expect } = require("@playwright/test");
+const { enterByMap } = require("./school-helpers");
 const fs = require("fs");
 const path = require("path");
 
@@ -24,7 +25,7 @@ async function enter(page, hash, n, speed = 4) {
   await page.goto(`index.html${hash}`);
   await expect(page.locator("#school")).toBeVisible({ timeout: 30_000 });
   await expect.poll(() => page.evaluate(() => window.School && window.School._debug && window.School._debug().scene), { timeout: 30_000 }).toBe("corridor");
-  await page.locator(".school-map .map-room").nth(n).click();
+  await enterByMap(page, page.locator(".school-map .map-room").nth(n));
   await expect.poll(async () => (await room(page)).scene, { timeout: 15_000 }).toBe("classroom");
   await page.evaluate((k) => window.School._speed(k), speed);
 }
@@ -160,7 +161,7 @@ test("教室（021）: 日直は今日の日直（実在のメンバーか、あ
   await page.reload();
   await expect(page.locator("#school")).toBeVisible({ timeout: 30_000 });
   await expect.poll(() => page.evaluate(() => window.School && window.School._debug && window.School._debug().scene), { timeout: 30_000 }).toBe("corridor");
-  await page.locator(".school-map .map-room").nth(2).click();
+  await enterByMap(page, page.locator(".school-map .map-room").nth(2));
   await expect.poll(async () => (await room(page)).scene, { timeout: 15_000 }).toBe("classroom");
   await expect(page.locator(".duty-n")).toHaveText(name);
   // 先生が日直の名前を呼ぶ
@@ -225,7 +226,7 @@ test("教室（021）: いちばん長い名前の日直でも、途中で切れ
   await page.goto("index.html#/");
   await expect.poll(() => page.evaluate(() => window.School && window.School._debug && window.School._debug().scene), { timeout: 30_000 }).toBe("corridor");
   await page.evaluate((k) => window.School._dutyDay(k), day.day);
-  await page.locator(".school-map .map-room").nth(day.n).click();
+  await enterByMap(page, page.locator(".school-map .map-room").nth(day.n));
   await expect.poll(async () => (await room(page)).scene, { timeout: 15_000 }).toBe("classroom");
   await page.evaluate(() => window.School._speed(4));
   await expect(page.locator(".duty-n")).toHaveText(day.name);
@@ -261,7 +262,7 @@ for (const [when, base] of [["前", PUBLIC], ["後", "index.html"]]) {
     }
     await expect(page.locator("#school")).toBeVisible({ timeout: 30_000 });
     await expect.poll(() => page.evaluate(() => window.School && window.School._debug && window.School._debug().scene), { timeout: 30_000 }).toBe("corridor");
-    await page.locator(".school-map .map-room").nth(0).click();
+    await enterByMap(page, page.locator(".school-map .map-room").nth(0));
     await page.waitForTimeout(500);
     const fast = await page.evaluate(() => !!window.School._speed);
     if (fast) {

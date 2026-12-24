@@ -67,7 +67,8 @@
 
   // 目印と札を、今の位置に合わせる。items: [{ id, kind: "go"|"act", name, verb, box: {x,y,w,h} }]（host の中の画素）
   // focus: 近さを測る点。avoid: 重ねてはいけない四角。tagIds: 札を出す人（近いもの・マウスを乗せたもの）
-  function sync(host, items, { focus, avoid = [], tagIds = [], glow = false, seq = false } = {}) {
+  // hot: 目立たせる目印（案内図のボタンで前まで来たドア。指示書 038）
+  function sync(host, items, { focus, avoid = [], tagIds = [], glow = false, seq = false, hot = [] } = {}) {
     const L = layer(host);
     const W = host.clientWidth, H = host.clientHeight;
     // 初めの案内の文（tap-banner）の上には、目印も札も置かない（指示書 018 の 023 の直し）
@@ -91,7 +92,8 @@
       keep.add(it.id);
       let m = marks.get(it.id);
       if (!m) { m = div("tap-mark"); m.dataset.id = it.id; L.append(m); }
-      m.className = `tap-mark ${it.kind}${near.has(it.id) || glow ? " near" : " far"}${glow ? " glow" : ""}`;
+      const hotIt = hot.includes(it.id);
+      m.className = `tap-mark ${it.kind}${near.has(it.id) || glow || hotIt ? " near" : " far"}${glow || hotIt ? " glow" : ""}${hotIt ? " hot" : ""}`;
       m.textContent = it.kind === "go" ? "→" : "!";
       // 初めの案内では、順に光らせる
       m.style.animationDelay = glow && seq ? `${(k++ * 0.18).toFixed(2)}s` : "";

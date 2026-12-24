@@ -287,6 +287,9 @@ button.door:disabled { cursor: default; filter: grayscale(.7) brightness(.7); }
 /* 教室では「← 廊下」が左上に来るので、学校の札はその下へ（重なって戻るボタンが隠れないように） */
 #school[data-scene="classroom"] .school-sign { top: calc(max(10px, env(safe-area-inset-top)) + 42px); font-size: 13px; padding: 2px 8px; }
 #school[data-scene="classroom"] .school-back { z-index: 2; }
+/* 右上のボタンが札に届く狭い画面（リクエストのボタンがあるときなど）は、札とその下の「？」を1段下げる（指示書 038） */
+#school.sign-low:not([data-scene="classroom"]) .school-sign { top: calc(max(10px, env(safe-area-inset-top)) + 54px); }
+#school.sign-low:not([data-scene="classroom"]) #school-overlay > .tap-help { top: calc(max(10px, env(safe-area-inset-top)) + 90px); }
 .board-title { position: absolute; transform: translateX(-50%); color: #4a321c; font-family: var(--font); white-space: nowrap;
   pointer-events: none !important; line-height: 1.5; }
 .name-tag { position: absolute; transform: translate(-50%, -100%); background: rgba(20,40,28,.95); border: 2px solid #f4f1e6;
@@ -811,6 +814,7 @@ button.door:disabled { cursor: default; filter: grayscale(.7) brightness(.7); }
 .tap-mark.far { opacity: .7; scale: .8; }
 .tap-mark.near { animation: tap-bob 1.4s ease-in-out infinite; }
 .tap-mark.glow { opacity: 1; scale: 1.15; animation: tap-glow .9s ease-in-out 3 both; }
+.tap-mark.hot { scale: 1.35; animation: tap-glow .9s ease-in-out infinite both; } /* 案内図のボタンで前まで来たドア（指示書 038） */
 @keyframes tap-bob { 0%, 100% { translate: 0 0; } 50% { translate: 0 -4px; } }
 @keyframes tap-glow { 0% { box-shadow: 0 0 0 2px rgba(43,34,25,.85); } 50% { box-shadow: 0 0 0 2px #fff, 0 0 14px 6px rgba(255,230,120,.95); } 100% { box-shadow: 0 0 0 2px rgba(43,34,25,.85), 0 0 8px 3px rgba(255,230,120,.7); } }
 .tap-tag { position: absolute; left: 0; top: 0; z-index: 1; background: rgba(20,24,30,.9); color: #fff; border: 2px solid #ffd95a; border-radius: 8px;
@@ -1042,3 +1046,18 @@ body.hall-searching .search-sheet { top: calc(max(6px, env(safe-area-inset-top))
 
 /* 引いて年・アルバムの字が 9px より小さくなるときは、名前だけ（指示書 003） */
 #board.no-sub .node .sub { display: none; }
+
+/* ---------- 指示書 038: 相談室で黒板にいない人を入れたとき、リクエストの印 ---------- */
+.career-cands { display: flex; flex-direction: column; gap: 6px; margin: 6px 0; }
+.career-cand { display: flex; flex-direction: column; align-items: flex-start; text-align: left; min-height: 44px; }
+.career-cand small { opacity: .8; font-size: 13px; }
+.career-wait { opacity: .85; }
+.career-near .career-pick { white-space: normal; text-align: left; }
+.career-addq { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 10px; padding: 6px 10px; border: 1px dashed currentColor; border-radius: 10px; font-size: 14px; }
+.career-addq p { margin: 0; flex: 1 1 100%; }
+.career-node.career-entry .mini-face { display: inline-flex; align-items: center; justify-content: center; width: 34px; height: 34px; border-radius: 50%; border: 2px dashed currentColor; font-weight: 700; box-sizing: border-box; }
+.career-line.wikidata span { font-style: italic; }
+.requests-open.unsent::after { content: "未送信"; margin-left: 4px; padding: 0 4px; border-radius: 6px; background: #c0392b; color: #fff; font-size: 11px; line-height: 1.5; }
+.requests-open.opened::after { content: "確認中"; margin-left: 4px; padding: 0 4px; border-radius: 6px; background: #8a6d1f; color: #fff; font-size: 11px; line-height: 1.5; }
+.req-unsent { color: #ffb4a8; }
+.req-opened { color: #f3d86b; }

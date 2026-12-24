@@ -1,5 +1,6 @@
 // スマホの読み込みを軽くする（指示書 004）の確認
 const { test, expect } = require("@playwright/test");
+const { enterByMap } = require("./school-helpers");
 const { compact, expand, raw } = require("./graph-data");
 
 test.beforeEach(async ({ page }, testInfo) => {
@@ -89,7 +90,7 @@ for (const [label, body] of [["形2", () => v2], ["元の形", () => v1]]) {
     // 廊下と、ドット絵の教室の生徒にも写真の顔
     await page.goto("index.html#/");
     await expect.poll(() => page.evaluate(() => window.School && window.School._debug && window.School._debug().scene), { timeout: 30_000 }).toBe("corridor");
-    await page.locator(".school-map .map-room").first().click();
+    await enterByMap(page, page.locator(".school-map .map-room").first());
     await expect.poll(() => page.evaluate(() => window.School._room().scene), { timeout: 15_000 }).toBe("classroom");
     await expect.poll(() => page.locator(".seat-face").count(), { timeout: 15_000 }).toBeGreaterThan(0);
     const bg = await page.locator(".seat-face").first().evaluate((e) => e.style.backgroundImage);
