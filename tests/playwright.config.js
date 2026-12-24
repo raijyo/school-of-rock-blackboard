@@ -7,7 +7,8 @@ module.exports = defineConfig({
   timeout: 60_000,
   expect: { timeout: 10_000 },
   fullyParallel: true,
-  workers: process.env.CI ? 2 : undefined,
+  // 確認が増えて、自動確認の20分の制限に近づいたので、CI でも3つ並べて流す（指示書 040）
+  workers: process.env.CI ? 3 : undefined,
   retries: 0,
   reporter: process.env.CI ? [["list"], ["html", { open: "never", outputFolder: "report" }]] : "list",
   outputDir: "test-results",

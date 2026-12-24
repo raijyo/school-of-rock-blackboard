@@ -1758,7 +1758,8 @@
     // 一番寄ったときは上限なし（画面の幅に入るだけ並ぶ）
     // 画面に人が少ないときは boost で控えの人を多めに出す（倍率が変わったら元に戻す）
     if (!state.boostK || Math.abs(k / state.boostK - 1) > 0.15) { state.boost = 1; state.boostK = k; }
-    const maxShown = Math.round((14 + 1600 * Math.pow(t, 2.4)) * state.boost);
+    // 音楽室はその楽器の名手だけを並べるので、空いた分だけ多めに出す（指示書 040）
+    const maxShown = Math.round((14 + 1600 * Math.pow(t, 2.4)) * state.boost * (state.edition === "music" ? 1.6 : 1));
     const key = `${sc.toFixed(3)}|${maxLane}|${maxShown}|${regionPick()}`;
     // ピンチの最中は並べ直さない（重く、指に追いつかなくなるため）。カードはそのまま拡大・縮小して見せ、離したら並べ直す
     const pinching = drag.pinched && drag.pointers.size > 0;
