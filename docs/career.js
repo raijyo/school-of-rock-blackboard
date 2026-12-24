@@ -257,10 +257,18 @@
   }
 
   // 薦める理由（線の種類・年・教室・選んだ答えから作る。音の感想は書かない）
-  function reason(G, x, said) {
+  // answers: これまでの答え [{ said, keep: Set(その答えで残った人の id) }]（「どちらでも」は入れない）。
+  // 理由に引くのは、その1枚の人が本当に残っていた答えだけ（指示書 025）。前の段階の候補から足した1枚には、外れた答えを正直に書く
+  function reason(G, x, answers) {
     const s = G.byId.get(x.seed), sn = G.name(s), cn = G.name(x.n);
     const parts = [];
-    if (said.length) parts.push(`「${said[said.length - 1]}」と答えたので`);
+    const fit = x.self ? [] : answers.filter((a) => a.keep.has(x.n.id));
+    const miss = x.self ? [] : answers.filter((a) => !a.keep.has(x.n.id));
+    x.cited = fit.length ? fit[fit.length - 1].said : null;
+    x.missed = miss.map((a) => a.said);
+    if (miss.length === 1) parts.push(`「${miss[0].said}」に合う人がもういなかったので、その前の答えから選びました。`);
+    else if (miss.length > 1) parts.push("いくつかの答えには合いませんが、");
+    if (x.cited) parts.push(`「${x.cited}」と答えたので、`);
     if (x.self) parts.push(`${sn}本人の1枚です。`);
     else if (x.fallback) parts.push(`${sn}と直接のつながりは見つからなかったので、同じ${G.roomName(s.rooms[0])}の教室で、年の近い${cn}にしました。`);
     else if (x.hop === 1) {
@@ -311,9 +319,11 @@
           if (st.results.length >= 3) st.results[2] = self; else st.results.push(self);
         }
       }
-      for (const x of st.results) x.why = reason(G, x, st.said.filter(Boolean));
+      for (const x of st.results) x.why = reason(G, x, st.cites());
       return st;
     };
+    // 理由に使える答え（「どちらでも」は合う・外れるに数えない）
+    st.cites = () => st.answers.map((a, i) => (a.key === "any" ? null : { said: st.said[i], keep: a.keepIds })).filter(Boolean);
     st.answer = (key) => {
       const q = st.q;
       if (!q) return st;
@@ -323,7 +333,8 @@
         const a = q.answers.find((x) => x.key === key);
         st.stack.push(a.keep); st.said.push(a.said);
       }
-      st.answers.push({ type: q.type, key, text: q.text, options: q.answers.map((a) => ({ key: a.key, label: a.label, n: a.keep.length })) });
+      const chosen = q.answers.find((x) => x.key === key);
+      st.answers.push({ type: q.type, key, text: q.text, keepIds: chosen ? new Set(chosen.keep.map((x) => x.n.id)) : null, options: q.answers.map((a) => ({ key: a.key, label: a.label, n: a.keep.length })) });
       return next();
     };
     st.back = () => {
@@ -350,7 +361,7 @@
       const avoid = new Set([...st.shown, ...st.results.map((x) => x.n.id)]);
       const alt = pickThree(G, st.stack, st.mode, avoid)[0];
       st.shown.add(id);
-      if (alt) { alt.why = reason(G, alt, st.said.filter(Boolean)); st.results[i] = alt; } else st.results.splice(i, 1);
+      if (alt) { alt.why = reason(G, alt, st.cites()); st.results[i] = alt; } else st.results.splice(i, 1);
       return st;
     };
     st.saidList = () => st.said.filter(Boolean);
@@ -718,6 +729,15 @@
     if (n) { seeds = [n]; teacher = ctx.teacherOf(n.rooms[0]); start(); } else askName();
     requestAnimationFrame(paintRoom);
   }
+  // 理由の文の確かめ（指示書 025）: 引いた答えでその人が残っていたか、外れた答えがあれば、そのことが書いてあるか
+  function whyCheck(run, x) {
+    const cites = run.cites();
+    const cited = x.cited ? cites.filter((a) => a.said === x.cited) : [];
+    const citedOk = !x.cited || cited.some((a) => a.keep.has(x.n.id));
+    const missed = x.self ? [] : cites.filter((a) => !a.keep.has(x.n.id));
+    const missedOk = !missed.length || /合う人がもういなかった|いくつかの答えには合いません/.test(x.why || "");
+    return { citedOk, missedOk, cited: x.cited || null, missed: missed.map((a) => a.said) };
+  }
   // 確認用（tests/）: 画面なしで1回分の相談を進める
   function _run(seedId, policy = "first") {
     const s = ctx.byId().get(seedId);
@@ -729,7 +749,13 @@
       qs.push({ type: q.type, text: q.text[0], answers: q.answers.map((x) => ({ key: x.key, label: x.label, keep: x.keep.map((k) => k.n.id) })), chose: a.key, before: run.stack[run.stack.length - 1].length });
       run.answer(a.key);
     }
-    return { seed: s.id, name: ctx.dispName(s), total: run.total, qs, results: run.results.map((x) => ({ id: x.n.id, name: ctx.dispName(x.n), album: x.album.t, year: x.album.y, path: x.path.map((p) => ({ id: p.id, e: p.e ? { s: p.e.s, t: p.e.t, type: p.e.type } : null })), fallback: !!x.fallback, why: x.why })) };
+    const out = (list) => list.map((x) => ({ id: x.n.id, name: ctx.dispName(x.n), album: x.album.t, year: x.album.y, path: x.path.map((p) => ({ id: p.id, e: p.e ? { s: p.e.s, t: p.e.t, type: p.e.type } : null })), fallback: !!x.fallback, self: !!x.self, why: x.why, check: whyCheck(run, x) }));
+    const results = out(run.results);
+    // 選び直しと「もう持っている」のあとも、理由が答えに合っているか（指示書 025）
+    const after = {};
+    for (const m of ["nope", "adventure", "near"]) { run.retry(m === "nope" ? null : m); after[m] = out(run.results); }
+    if (run.results[0]) { run.replace(run.results[0].n.id); after.owned = out(run.results); }
+    return { seed: s.id, name: ctx.dispName(s), total: run.total, qs, results, after };
   }
-  window.Career = { init(c) { ctx = c; }, show, _run, _state: () => st && { done: st.done, results: st.results && st.results.map((x) => ({ id: x.n.id, album: x.album.t })), answers: st.answers.length, q: st.q && st.q.type, pool: st.stack[st.stack.length - 1].length }, _sheet: () => sheetCanvas().toDataURL("image/png").length };
+  window.Career = { init(c) { ctx = c; }, show, _run, _state: () => st && { done: st.done, results: st.results && st.results.map((x) => ({ id: x.n.id, album: x.album.t, why: x.why, check: whyCheck(st, x) })), answers: st.answers.length, q: st.q && st.q.type, pool: st.stack[st.stack.length - 1].length }, _sheet: () => sheetCanvas().toDataURL("image/png").length };
 })();

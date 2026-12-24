@@ -209,6 +209,13 @@ test("進路相談室（024）: 30人で最後まで進み、全員に3枚。答
           expect(a.keep.length, `${R.name}: ${q.type}/${a.key} で絞れる`).toBeLessThan(q.before);
         }
       }
+      // 理由に引いた答えでその人が残っていて、外れた答えがあればそう書いてある（指示書 025）。選び直し3種類と「もう持っている」のあとも
+      for (const [when, list] of [["結果", R.results], ...Object.entries(R.after)]) {
+        for (const x of list) {
+          expect(x.check.citedOk, `${R.name} ${when} ${x.name}: 「${x.check.cited}」の候補にいる`).toBe(true);
+          expect(x.check.missedOk, `${R.name} ${when} ${x.name}: 外れた答え（${x.check.missed.join("、")}）が書いてある`).toBe(true);
+        }
+      }
       for (const x of R.results) {
         if (x.fallback) continue;
         for (const st of x.path) if (st.e) expect(edges.has(`${st.e.s}|${st.e.t}|${st.e.type}`), `${R.name} → ${x.name} の線`).toBe(true);
@@ -222,4 +229,33 @@ test("進路相談室（024）: 30人で最後まで進み、全員に3枚。答
   console.log(`CAREER30 ${JSON.stringify(report)}`);
   console.log(`CAREER30_CHANGED ${changed}`);
   expect(changed, "答えを全部逆にすると、第一志望が変わる人").toBeGreaterThanOrEqual(27);
+});
+
+test("進路相談室（025）: Bill Evans で答えたとき、結果と「もっと冒険したい」のあとの理由が、答えと合っている", async ({ page }) => {
+  const BILL = graph.nodes.find((n) => n.name === "Bill Evans").id;
+  await openCareer(page, `#/career/${BILL}`);
+  for (const want of ["ジャズの教室", "1954年よりあと", "John Coltraneのほう", "ほかの国"]) {
+    const ans = page.locator("#career-ask .career-ans");
+    if (!(await ans.count())) break;
+    const hit = ans.filter({ hasText: want });
+    await ((await hit.count()) ? hit.first() : ans.first()).click();
+    await page.waitForTimeout(150);
+  }
+  await answerAll(page, test.info());
+  const ok = async (when) => {
+    const s = await page.evaluate(() => window.Career._state());
+    for (const r of s.results) {
+      expect(r.check.citedOk, `${when}: ${r.why}`).toBe(true);
+      expect(r.check.missedOk, `${when}: ${r.why}`).toBe(true);
+    }
+  };
+  await ok("結果");
+  await page.locator('#career-ask [data-mode="adventure"]').click();
+  await ok("もっと冒険したい");
+});
+
+test("進路相談室（025）: 最初の画面で、画面の下まで黒板の緑になっている", async ({ page }) => {
+  await openCareer(page);
+  const at = await page.evaluate(() => { const el = document.elementFromPoint(window.innerWidth / 2, window.innerHeight - 3); return el && !!el.closest("#career"); });
+  expect(at, "画面のいちばん下も進路相談室の地").toBe(true);
 });
