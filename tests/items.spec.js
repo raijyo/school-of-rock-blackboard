@@ -196,6 +196,8 @@ for (const [label, hash] of [["世界", "#/"], ["日本", "#/jp/"]]) {
     const title = text.match(/【(.+?)】/)[1];
     const t = D.trivia.find((x) => x.title === title);
     expect(t, "trivia.json の話").toBeTruthy();
+    if (t.work) await expect(page.locator("#school-overlay .tap-say.trivia button", { hasText: "▶ 聴く" }), "曲があれば「▶ 聴く」").toBeVisible();
+    await expect(page.locator("#school-overlay .tap-say.trivia button", { hasText: "この人の黒板へ" })).toBeVisible();
     if (label === "日本" && D.trivia.some((x) => x.target === "cowbell" && x.edition === "jp")) expect(t.edition, "日本の人の話").toBe("jp");
     expect(Date.now() - t0, "1分以内").toBeLessThan(60_000);
   });

@@ -291,6 +291,7 @@
         const meta = el("div", "book-meta");
         const a = el("a", "", "出典 ↗"); a.href = t.url; a.target = "_blank"; a.rel = "noopener";
         meta.append(el("small", "", `${t.name}${t.work ? `『${t.work}』` : ""}${t.year ? `（${t.year}年）` : ""}`), a);
+        if (t.work) { const l = el("a", "book-listen", "▶ 聴く"); l.href = `https://music.youtube.com/search?q=${encodeURIComponent(`${t.work} ${t.name}`)}`; l.target = "_blank"; l.rel = "noopener"; meta.append(l); }
         if (onBoard) {
           const b = el("button", "book-board", "この人の黒板へ"); b.type = "button";
           b.addEventListener("click", () => { close(); onBoard(t.id); });

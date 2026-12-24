@@ -328,9 +328,12 @@ test("押せるもの（023）: 年表のボタンは、長押し（PCはマウ�
   if (!testInfo.project.use.hasTouch) { await page.mouse.move(640, 60); await page.waitForTimeout(500); } // 「ズーム」のボタンの説明を消す
   await page.waitForTimeout(800);
   const fit = page.locator("#zoom-fit");
+  // ズームの部品は使い終わって6秒で閉じる（指示書 003）。確認の機械が遅いと、長押しの前に閉じて下の人を押してしまうので、
+  // 長押しの直前に、開いていることを確かめてから位置を測る
+  const cdp = testInfo.project.use.hasTouch ? await page.context().newCDPSession(page) : null;
+  if (!(await fit.isVisible())) { await page.locator("#zoom-toggle").click(); await expect(fit).toBeVisible(); }
   const b = await fit.boundingBox();
   if (testInfo.project.use.hasTouch) {
-    const cdp = await page.context().newCDPSession(page);
     const pt = { x: Math.round(b.x + b.width / 2), y: Math.round(b.y + b.height / 2), id: 0, radiusX: 2, radiusY: 2, force: 1 };
     await cdp.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [pt] });
     await page.waitForTimeout(700);
@@ -341,7 +344,16 @@ test("押せるもの（023）: 年表のボタンは、長押し（PCはマウ�
     await expect(page.locator(".tap-tip")).toContainText("全体", { timeout: 2000 });
   }
   // ズームの部品は、使い終わって6秒たつと閉じる（指示書 003）。確認の機械が遅くて閉じていたら、もう一度出してから押す
-  if (!(await fit.isVisible())) await page.locator("#zoom-toggle").click();
+  if (!(await fit.isVisible())) {
+    // 手がかり: そのときの画面と、見えていない理由
+    const why = await page.evaluate(() => {
+      const st = (q) => { const e = document.querySelector(q); if (!e) return "なし"; const c = getComputedStyle(e); const r = e.getBoundingClientRect(); return `${c.display}/${c.visibility}/${e.hidden ? "hidden" : ""}/${Math.round(r.width)}x${Math.round(r.height)}@${Math.round(r.x)},${Math.round(r.y)}`; };
+      return { hash: location.hash, school: st("#school"), classroom: st("#classroom"), toggle: st("#zoom-toggle"), box: st(".zoom"), boxCls: (document.querySelector(".zoom") || {}).className, body: document.body.className, panel: st("#panel") };
+    });
+    console.log(`ZOOMWHY ${testInfo.project.name} ${JSON.stringify(why)}`);
+    await shot(page, testInfo, "年表のボタン_見えない");
+    await page.locator("#zoom-toggle").click();
+  }
   await fit.click();
   await expect(page.locator(".tap-note")).toContainText("全体を表示しました");
   await page.locator("#zoom-home").click();

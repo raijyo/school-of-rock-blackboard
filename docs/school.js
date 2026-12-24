@@ -3975,6 +3975,8 @@
     if (r.complete) notes.push("トリビアを全部聞いた！ 学校のすみずみまで、ありがとう");
     const buttons = [];
     if (n) buttons.push({ label: "この人の黒板へ", act: () => goBoard(n) });
+    // 曲があれば「▶ 聴く」（YouTube Music で、その曲を探す。今までの「▶ 聴く」と同じ）
+    if (t.work) buttons.push({ label: "▶ 聴く", act: () => window.open(`https://music.youtube.com/search?q=${encodeURIComponent(`${t.work} ${t.name}`)}`, "_blank", "noopener") });
     buttons.push({ label: "出典 ↗", act: () => window.open(t.url, "_blank", "noopener") });
     return { text: `${I.item(iid).name}を使った。\n【${t.title}】${t.body}${notes.length ? `\n${notes.join("。")}` : ""}`, buttons, cls: "quote trivia", sec: 10, tid: t.tid };
   }
