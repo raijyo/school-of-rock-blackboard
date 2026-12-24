@@ -1544,7 +1544,7 @@
     const out = [];
     for (const sel of COVERS) for (const e of document.querySelectorAll(sel)) {
       if (except.includes(e) || e.hidden || e.closest("[hidden]")) continue;
-      if (e.id === "panel" && e.classList.contains("full") && isMobile()) continue; // 「詳しく」で広げたときは隠れてよい
+      if (e.id === "panel" && e.classList.contains("full")) continue; // 「詳しく」で広げたときは隠れてよい
       const r = e.getBoundingClientRect();
       if (r.width >= 1 && r.height >= 1) out.push(r);
     }
@@ -1793,13 +1793,14 @@
     const A = state.menuArea;
     if (!box || !A) return;
     const covered = coverRects([menu]).some((o) => o.right > box.left && o.left < box.right && o.bottom > box.top && o.top < box.bottom);
-    if (fits && !covered && box.left >= A.left && box.right <= A.right) return;
+    const inside = box.left >= A.left && box.right <= A.right && box.top >= A.top && box.bottom <= A.bottom;
+    if (fits && !covered && inside) return;
     const hgt = (menu.offsetHeight || 70) + 6;
     // その人とメニューをひとまとめにして、空きの中に入れる
     const want = { left: box.left, right: box.right, top: box.top, bottom: box.bottom + hgt };
     const shift = (lo, hi, a, b) => (b - a > hi - lo ? (lo + hi) / 2 - (a + b) / 2 : a < lo ? lo - a : b > hi ? hi - b : 0);
     const dx = shift(A.left, A.right, want.left, want.right);
-    const dy = covered || !fits ? (A.top + A.bottom) / 2 - (want.top + want.bottom) / 2 : shift(A.top, A.bottom, want.top, want.bottom);
+    const dy = shift(A.top, A.bottom, want.top, want.bottom);
     if (Math.abs(dx) > 0.5 || Math.abs(dy) > 0.5) glideView(state.view.x + dx, state.view.y + dy, 300);
   }
 

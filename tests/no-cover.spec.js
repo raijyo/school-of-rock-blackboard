@@ -11,6 +11,7 @@ const SIZES = { スマホ: [[360, 740], [412, 915], [740, 360]], PC: [[1280, 800
 test.beforeEach(async ({ page }, testInfo) => {
   testInfo.jsErrors = [];
   page.on("pageerror", (e) => testInfo.jsErrors.push(String(e)));
+  page.on("console", (m) => { if (m.text().startsWith("重なり")) console.log(`[${testInfo.title}] ${m.text()}`); });
   await page.addInitScript(() => { try { localStorage.clear(); } catch (_) { /* 使えなくてもよい */ } });
 });
 test.afterEach(async ({}, testInfo) => {
@@ -28,6 +29,7 @@ async function shot(page, testInfo, name) {
 }
 
 async function openRoom(page, hash) {
+  await page.goto("about:blank"); // 同じ URL への goto は開き直さないため
   await page.goto(`index.html${hash}`);
   await expect(page.locator("#classroom")).toBeVisible({ timeout: 30_000 });
   await expect.poll(async () => page.locator("#nodes g.node:not(.hidden)").count(), { timeout: 30_000 }).toBeGreaterThan(3);
@@ -63,6 +65,7 @@ const covering = (page, id) => page.evaluate((id) => {
       const r = e.getBoundingClientRect();
       if (r.width < 1 || r.height < 1) continue;
       if (r.right > box.left && r.left < box.right && r.bottom > box.top && r.top < box.bottom) bad.push(name);
+      if (r.right > box.left && r.left < box.right && r.bottom > box.top && r.top < box.bottom) console.log(`重なり ${name} ${JSON.stringify([r.left, r.top, r.right, r.bottom].map(Math.round))} 顔と名前 ${JSON.stringify([box.left, box.top, box.right, box.bottom].map(Math.round))} 黒板 ${JSON.stringify([board.left, board.top, board.right, board.bottom].map(Math.round))}`);
     }
   }
   return bad;

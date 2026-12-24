@@ -660,3 +660,20 @@ button.door:disabled { cursor: default; filter: grayscale(.7) brightness(.7); }
 .peek-head { flex-wrap: wrap; row-gap: 4px; }
 .peek-head .pk-name { flex: 1 1 0; }
 .peek-head .pk-btns { display: flex; gap: 8px; align-items: center; flex: 1 0 100%; padding-left: 62px; }
+/* 横向きの低い画面（スマホの横向き）: 左右の列を細くし、解説は下から出す（名前の横長のカードが空きに入るように） */
+@media (orientation: landscape) and (max-height: 500px) {
+  .side { width: clamp(96px, 14vw, 130px); max-height: 78%; padding: 4px; }
+  .side.in { left: 62px; }
+  .side-h { font-size: 12px; }
+  .side-chip { flex-direction: column; gap: 2px; font-size: 11px; padding: 2px; text-align: center; }
+  .side-chip .sn { white-space: normal; line-height: 1.15; max-height: 2.3em; width: 100%; }
+}
+@media (orientation: landscape) and (max-height: 500px) and (min-width: 641px) {
+  .panel { top: auto; left: 0; right: 0; width: auto; max-height: 55%; border-left: 0; border-top: 6px solid var(--wood); border-radius: 14px 14px 0 0; padding: 10px 14px 30px; }
+  .panel.peek { max-height: min(240px, 36%); overflow: hidden; }
+  .panel.full { max-height: 75%; }
+  .panel-more { display: block; position: absolute; right: 48px; top: 10px; background: rgba(244,241,230,.12); border: 1px solid rgba(244,241,230,.3);
+    color: var(--chalk); border-radius: 14px; padding: 3px 10px; font-family: var(--font); font-size: 13px; z-index: 2; }
+  .panel.peek .meta, .panel.peek .ja, .panel.peek .listen, .panel.peek .photo, .panel.peek h3 { display: none; }
+  .panel.peek .peek-head { display: flex; }
+}
