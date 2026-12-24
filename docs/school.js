@@ -20,6 +20,20 @@
   const DOOR_H = 50;
   const SPEED = 70; // ドット/秒
 
+  // 年表の年の種類（指示書 012）。graph.json の since_by: release=最初のレコード、formed=結成、active=活動を始めた年、guess=見当
+  // since_by のない古いデータは、今までどおり「1962〜」
+  function sinceLabel(n) {
+    if (!n || !n.since) return "";
+    const y = n.since;
+    return { formed: `結成 ${y}`, active: `活動 ${y}〜`, guess: `${y}ごろ` }[n.since_by] || `${y}〜`;
+  }
+  // 生徒や先生が自分の年を話すとき
+  function sinceSay(n, style = "plain") {
+    const y = n.since, k = n.since_by;
+    if (style === "polite") return { release: `${y}年のデビューです`, formed: `${y}年の結成です`, guess: `${y}年ごろからです` }[k] || `${y}年からです`;
+    if (style === "past") return { release: `${y}年にデビューした`, formed: `${y}年に結成した`, guess: `${y}年ごろに活動を始めた` }[k] || `${y}年に活動を始めた`;
+    return { release: `${y}年にデビューしたよ`, formed: `${y}年に結成したよ`, guess: `${y}年ごろから活動してるよ` }[k] || `${y}年から活動してるよ`;
+  }
   // 年を言って話せる作品（指示書 018）: 亡くなった年より後に出た録音や編集盤は、本人の作品として話さない。
   // 亡くなった年がデータにないときは、クラシックの教室の人の作品の年は使わない（ほとんどが没後の録音のため）
   function datedAlbums(n) {
@@ -1810,7 +1824,7 @@
     b.textContent = s.n.name;
     const sm = document.createElement("small");
     const al = (s.n.albums || []).find((a) => a.t);
-    sm.textContent = [s.n.since ? `${s.n.since}年〜` : "", al ? `『${al.t}』` : ""].filter(Boolean).join(" ");
+    sm.textContent = [sinceLabel(s.n), al ? `『${al.t}』` : ""].filter(Boolean).join(" ");
     const go = document.createElement("button");
     go.textContent = "この人を中心に黒板を見る";
     // 名札が指の下に開いたとき、指を離した「クリック」で黒板へ飛ばない（開いてすぐの押しは受けない）
@@ -2125,7 +2139,8 @@
     const cal = C ? datedAlbums(C) : [];
     if (cal.length) { const al = pick(cal); out.push([`${talkName(C)}の『${albumTitle(al.t)}』、聴いたことある？`, `もちろん。${al.y}年のだよね`, "album"]); }
     if (n.since && n.since_by === "release") out.push([`${talkName(n)}って、最初のレコードは何年？`, `${n.since}年だよ`, "year"]);
-    else if (n.since && (n.since_by === "active" || n.since_by === "formed")) out.push([`${talkName(n)}って、何年から活動してるの？`, `${n.since}年からだよ`, "year"]);
+    else if (n.since && n.since_by === "formed") out.push([`${talkName(n)}って、何年に結成したの？`, `${n.since}年だよ`, "year"]);
+    else if (n.since && (n.since_by === "active" || n.since_by === "guess")) out.push([`${talkName(n)}って、何年から活動してるの？`, `${n.since}年${n.since_by === "guess" ? "ごろ" : ""}からだよ`, "year"]);
     const fr = a.from.filter((id) => Bm.has(id));
     if (fr.length) out.push(["だれに影響を受けたの？", `${talkName(Bm.get(pick(fr)))}だよ`, "from"]);
     const to = a.to.filter((id) => Bm.has(id));
@@ -2153,7 +2168,7 @@
     const n = s.n, lines = [];
     const al = (n.albums || []).filter((a) => a.t);
     if (al.length) lines.push([`『${albumTitle(pick(al).t)}』、聴いたことある？`, "album"]);
-    if (n.since) lines.push([`${n.since}年から活動してるよ`, "year"]);
+    if (n.since) lines.push([sinceSay(n), "year"]);
     const a = rel(n.id), Bm = byId();
     const fr = a.from.filter((id) => Bm.has(id)), to = a.to.filter((id) => Bm.has(id));
     if (fr.length) lines.push([`${talkName(Bm.get(pick(fr)))}に影響を受けたんだ`, "from"]);
@@ -3350,7 +3365,7 @@
     const al = datedAlbums(B.n);
     if (al.length) { const x = pick(al); out.push([`${nmB}先生の『${albumTitle(x.t)}』は、${x.y}年でしたね`, `ええ、${x.y}年です`, "album"]); }
     out.push([`${nmB}先生の教室は、何組でしたっけ`, `${B.room.count}組です`, "room"]);
-    if (B.n.since) out.push([`${nmB}先生は、何年からでしたっけ`, `${B.n.since}年からです`, "year"]);
+    if (B.n.since) out.push([`${nmB}先生は、何年からでしたっけ`, sinceSay(B.n, "polite"), "year"]);
     const st = pick(STAFF_TALK);
     out.push([st[0], typeof st[1] === "function" ? st[1](A, B) : st[1], "school"]);
     return out.filter(([x, y]) => sseen(x) < 2 && sseen(y) < 2);
@@ -3693,7 +3708,7 @@
     const p = pool[Math.floor(Math.random() * pool.length)];
     const a = p && firstAlbum(p);
     // クラシックの教室など、年を言える作品がない人は、活動を始めた年を話す（指示書 018）
-    if (!a && p && p.since) return { text: `${name}: ${sound} この教室の${nm(p)}は${p.since}年に活動を始めた`, buttons: toBoardBtn(p) };
+    if (!a && p && p.since) return { text: `${name}: ${sound} この教室の${nm(p)}は${sinceSay(p, "past")}`, buttons: toBoardBtn(p) };
     if (!a) return { text: `${name}: ${sound}` };
     return { text: `${name}: ${sound} この教室の${nm(p)}は${a.y}年に『${albumTitle(a.t)}』を出した`, buttons: toBoardBtn(p) };
   }
@@ -3717,8 +3732,8 @@
         act: (n) => {
           const ppl = data.nodes.filter((q) => q.rooms && q.rooms[0] === room.id && q.since).sort((p, q) => p.since - q.since);
           const old = ppl[0], neu = ppl[ppl.length - 1];
-          if (n % 3 === 2 && old) return { text: `この教室でいちばん古いのは${nm(old)}（${old.since}年〜）`, buttons: toBoardBtn(old) };
-          if (n % 3 === 0 && neu) return { text: `この教室でいちばん新しいのは${nm(neu)}（${neu.since}年〜）`, buttons: toBoardBtn(neu) };
+          if (n % 3 === 2 && old) return { text: `この教室でいちばん古いのは${nm(old)}（${sinceLabel(old)}）`, buttons: toBoardBtn(old) };
+          if (n % 3 === 0 && neu) return { text: `この教室でいちばん新しいのは${nm(neu)}（${sinceLabel(neu)}）`, buttons: toBoardBtn(neu) };
           return { text: `${rm ? rm.name : ""}の教室のポスター。この教室には${rm ? rm.count : ppl.length}組` };
         } },
       { id: "prop-left", kind: "act", name: (PROPS[room.id] || [["置き物"]])[0][0], verb: "鳴らしてみる", rect: [ox + 3, FLOOR_Y + 13 - 30 + oy, 24, 30], act: (n) => propReact(0, n) },
@@ -3976,6 +3991,7 @@
       });
     },
     _touchLog() { return touch.log.slice(); },
+    _yearTexts(x) { const n = typeof x === "object" ? x : data && data.nodes.find((q) => q.id === x); return n ? { label: sinceLabel(n), say: n.since ? sinceSay(n) : "", polite: n.since ? sinceSay(n, "polite") : "" } : null; },
     _datedAlbums(id) { const n = data && data.nodes.find((x) => x.id === id); return n ? datedAlbums(n) : null; },
     _resetTouch() {
       if (!overlay) return;

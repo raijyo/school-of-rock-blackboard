@@ -1073,6 +1073,22 @@
     return r.height > r.width * 1.05;
   };
 
+  // 年表の年の種類（指示書 012）。release=最初のレコード、formed=結成、active=活動を始めた年、guess=見当。since_by のない古いデータは今までどおり
+  function sinceLabel(n) {
+    if (!n || !n.since) return "";
+    const y = n.since;
+    return { formed: `結成 ${y}`, active: `活動 ${y}〜`, guess: `${y}ごろ` }[n.since_by] || `${y}〜`;
+  }
+  function sinceNote(n) {
+    if (!n || !n.since || !n.since_by) return "";
+    const y = n.since;
+    return {
+      release: `年表の位置（${y}年）は、最初のレコードが出た年です。`,
+      formed: `年表の位置（${y}年）は、結成した年です。最初のレコードの年が分からないためです。`,
+      active: `年表の位置（${y}年）は、活動を始めた年です。最初のレコードの年が分からないためです。`,
+      guess: `年表の位置（${y}年ごろ）は、生まれた年などから見当を付けた年です。`,
+    }[n.since_by] || "";
+  }
   function yearOf(id) {
     const n = state.byId.get(id);
     return n && n.since ? n.since : null;
@@ -1454,7 +1470,7 @@
     }
     const album = (n.albums || []).find((a) => a.t);
     const sub = door ? `🚪${roomName(n.rooms[0])}の教室へ`
-      : [n.since ? `${n.since}〜` : "", album ? `『${clip(album.t, state.vertical ? 8 : 18)}』` : ""].filter(Boolean).join(" ");
+      : [sinceLabel(n), album ? `『${clip(album.t, state.vertical ? 8 : 18)}』` : ""].filter(Boolean).join(" ");
     const name = el("text", { class: "name" }, g);
     const subT = el("text", { class: "sub" }, g);
     name.textContent = clip(dispName(n), state.vertical ? (big ? 18 : 15) : big ? 22 : 17);
@@ -2236,12 +2252,14 @@
     updateDetail();
   }
 
+  // 確認用（tests/）: 解説を開く
+  window.__board = { select: (id) => select(id), sinceLabel: (id) => sinceLabel(state.byId.get(id)) };
   function select(id) {
     markSelected(id);
     const n = state.byId.get(id);
     const t = currentTree && currentTree.get(id);
     const body = $("#panel-body");
-    const year = n.year ? (n.human ? `${n.year}年生まれ` : `${n.year}年〜`) : "";
+    const year = n.year ? (n.human ? `${n.year}年生まれ` : `結成 ${n.year}`) : ""; // グループの year は結成の年（指示書 012）
     const genres = n.genres.slice(0, 5).join(" / ");
     const actions = [];
     if (id !== state.center) {
@@ -2273,6 +2291,7 @@
       h("h3", {}, dispName(n)),
       n.ja && n.ja !== n.name ? h("p", { class: "ja" }, dispName(n) === n.ja ? n.name : n.ja) : null,
       h("div", { class: "meta" }, [year, genres].filter(Boolean).join("　")),
+      sinceNote(n) ? h("p", { class: "since-note" }, sinceNote(n)) : null,
       h("div", { class: "listen" },
         h("a", { class: "btn primary", href: ytMusic(n), target: "_blank", rel: "noopener" }, "▶ YouTube Music"),
         h("a", { class: "btn", href: youtube(n), target: "_blank", rel: "noopener" }, "YouTube で探す"),
