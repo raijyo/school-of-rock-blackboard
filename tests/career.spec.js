@@ -107,6 +107,7 @@ test("進路相談室（024）: 名前を入れて質問に答え、第一志望
   await expect(page.locator("#career-ask .career-ans").first()).toBeVisible({ timeout: 15_000 });
   // 先生はロックの教室の先生。「あと○枚まで絞れました」が答えるたびに減る
   await expect(page.locator("#career-who")).toContainText("ロック");
+  await expect(page.locator("#career-talk")).toContainText("Queen"); // あいさつが、最初の質問と一緒に出る
   const left0 = await page.locator("#career-left").textContent();
   await page.locator("#career-ask .career-ans").first().click();
   const left1 = await page.locator("#career-left").textContent();
