@@ -3,7 +3,7 @@
 const { test, expect } = require("@playwright/test");
 const { enterByMap } = require("./school-helpers");
 
-const isMobile = (testInfo) => testInfo.project.name === "スマホ";
+const isMobile = (testInfo) => testInfo.project.name.startsWith("スマホ"); // 「スマホ（速さ）」も（指示書 040）
 
 test.beforeEach(async ({ page }, testInfo) => {
   testInfo.jsErrors = [];
