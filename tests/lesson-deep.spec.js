@@ -46,20 +46,27 @@ test("018: Spotify につながらなくても、解説・チョークの絵・�
   await noSideOverflow(page);
 });
 
-test("018: 最初の4枚は全曲が曲順に並び、押すと開き、「全部開く」が効く。ほかの9枚は「準備中」", async ({ page }, testInfo) => {
+test("018・019・020: 全曲紹介のある1枚は全曲が曲順に並び、押すと開き、「全部開く」が効く。ない1枚は「準備中」", async ({ page }, testInfo) => {
+  test.setTimeout(180_000);
   await page.route(/open\.spotify\.com|scdn\.co|spotifycdn/, (r) => r.abort()); // 画面の動きだけを見る
   const L = await (async () => { await page.goto("index.html"); return lesson(page); })();
-  const counts = [14, 14, 13, 14];
-  for (let i = 0; i < 4; i++) {
+  // 最初の4枚（018）は曲数も確かめる。あとから全曲紹介を足した1枚（019・020）も同じ確かめ方
+  const counts = { 0: 14, 1: 14, 2: 13, 3: 14 };
+  for (let i = 0; i < L.albums.length; i++) {
     await open(page, i);
     const a = L.albums[i];
-    expect(a.tracks.length).toBe(counts[i]);
+    if (!(a.tracks || []).length) {
+      await expect(page.locator(".lesson-soon")).toHaveText("全曲紹介は準備中です。");
+      await expect(page.locator(".lesson-picks li")).not.toHaveCount(0);
+      continue;
+    }
+    if (i in counts) expect(a.tracks.length).toBe(counts[i]);
     const tr = page.locator(".lesson-track");
-    await expect(tr).toHaveCount(counts[i]);
+    await expect(tr).toHaveCount(a.tracks.length);
     // 曲順（A面1曲目から）と、A面・B面の区切り
     const nos = await page.locator(".lesson-track .no").allTextContents();
     expect(nos).toEqual(a.tracks.map((t) => `${t.side}${t.no}`));
-    await expect(page.locator(".lesson-side")).toHaveText(["A面", "B面"]);
+    await expect(page.locator(".lesson-side")).toHaveText([...new Set(a.tracks.map((t) => `${t.side}面`))]);
     // 聴きどころの3曲に印
     await expect(page.locator(".lesson-track.pick")).toHaveCount(a.picks.length);
     // 1曲を押して開く（スマホはタッチで）
@@ -88,11 +95,6 @@ test("018: 最初の4枚は全曲が曲順に並び、押すと開き、「全�
     }
     if (testInfo.project.name === "スマホ") await all.tap(); else await all.click();
     await expect(all).toHaveText("全部開く");
-  }
-  for (let i = 4; i < 13; i++) {
-    await open(page, i);
-    await expect(page.locator(".lesson-soon")).toHaveText("全曲紹介は準備中です。");
-    await expect(page.locator(".lesson-picks li")).not.toHaveCount(0);
   }
 });
 
