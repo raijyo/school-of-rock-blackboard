@@ -4112,7 +4112,10 @@
     // 人は丸く当たる（教室・職員室の決まりのまま）ので、物を先に、人はあとで見る
     const hit = (f) => list.find((t) => t.rect && f(t) && inRect(t.rect, wx, wy));
     // 廊下の生徒は、ドアや物の手前に立っているので、先に見る（指示書 039）
-    return hit((t) => t.id.startsWith("npc-")) || hit((t) => !t.person && t.id !== "board") || hit((t) => t.person) || hit((t) => t.id === "board") || null;
+    // 生徒どうしが重なっているときは、押した場所にいちばん近い生徒
+    const npcs = list.filter((t) => t.rect && t.id.startsWith("npc-") && inRect(t.rect, wx, wy));
+    const near = npcs.sort((a, b) => Math.hypot(a.rect[0] + a.rect[2] / 2 - wx, a.rect[1] + a.rect[3] / 2 - wy) - Math.hypot(b.rect[0] + b.rect[2] / 2 - wx, b.rect[1] + b.rect[3] / 2 - wy))[0];
+    return near || hit((t) => !t.person && t.id !== "board") || hit((t) => t.person) || hit((t) => t.id === "board") || null;
   }
   // 押したものを動かし、起きたことを言葉で出す
   function fireTouch(t) {
