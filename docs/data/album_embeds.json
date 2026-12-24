@@ -1,0 +1,959 @@
+{
+ "note": "進路相談室（指示書 024）でよく薦める1枚の、Spotify のアルバムのページの番号。1枚ずつページを開いて、題名とアーティストが合うことを確かめたものだけ（page_title・page_artist はそのページの表記）",
+ "albums": [
+  {
+   "artist_id": "b10bbbfc-cf9e-42e0-be17-e2c3e1d2600d",
+   "artist": "The Beatles",
+   "title": "Sgt. Pepper's Lonely Hearts Club Band",
+   "spotify": "6QaVfG1pHYl1z15ZxkvVDW",
+   "page_title": "Sgt. Pepper's Lonely Hearts Club Band (Remastered 2009)",
+   "page_artist": "The Beatles",
+   "checked": "2026-12-24"
+  },
+  {
+   "artist_id": "b071f9fa-14b0-4217-8e97-eb41da73f598",
+   "artist": "The Rolling Stones",
+   "title": "Exile on Main St.",
+   "spotify": "0xO9kRgdKZ3wzqrzJhM3sE",
+   "page_title": "Exile On Main St",
+   "page_artist": "The Rolling Stones",
+   "checked": "2026-12-24"
+  },
+  {
+   "artist_id": "4580d83b-093e-4241-91fb-2dd71f5f1f3f",
+   "artist": "The Carpenters",
+   "title": "Close to You",
+   "spotify": "1CsuCA05y9r7ftG9bGGtWV",
+   "page_title": "Close To You",
+   "page_artist": "Carpenters",
+   "checked": "2026-12-24"
+  },
+  {
+   "artist_id": "01809552-4f87-45b0-afff-2c6f0730a3be",
+   "artist": "Elvis Presley",
+   "title": "Elvis Presley",
+   "spotify": "7GXP5OhYyPVLmcVfO9Iqin",
+   "page_title": "Elvis Presley",
+   "page_artist": "Elvis Presley",
+   "checked": "2026-12-24"
+  },
+  {
+   "artist_id": "83d91898-7763-47d7-b03b-b92132375c47",
+   "artist": "Pink Floyd",
+   "title": "The Dark Side of the Moon",
+   "spotify": "4LH4d3cOWNNsVw41Gqt2kv",
+   "page_title": "The Dark Side of the Moon",
+   "page_artist": "Pink Floyd",
+   "checked": "2026-12-24"
+  },
+  {
+   "artist_id": "d6ed7887-a401-47a8-893c-34b967444d26",
+   "artist": "Ramones",
+   "title": "Ramones",
+   "spotify": "7u31R0chlCbztAqHlEEQM6",
+   "page_title": "Ramones",
+   "page_artist": "Ramones",
+   "checked": "2026-12-24"
+  },
+  {
+   "artist_id": "b95ce3ff-3d05-4e87-9e01-c97b66af13d4",
+   "artist": "Eminem",
+   "title": "The Eminem Show",
+   "spotify": "2cWBwpqMsDJC1ZUwz813lo",
+   "page_title": "The Eminem Show",
+   "page_artist": "Eminem",
+   "checked": "2026-12-24"
+  },
+  {
+   "artist_id": "5260e08d-2a8b-47f0-a88f-77d888b69fe9",
+   "artist": "Buddy Holly",
+   "title": "Buddy Holly",
+   "spotify": "5XWRJhJ3Uc5ndutOMtjSkf",
+   "page_title": "Buddy Holly",
+   "page_artist": "Buddy Holly",
+   "checked": "2026-12-24"
+  },
+  {
+   "artist_id": "fbe054ec-a143-4101-9e9e-64abc5ff5ac9",
+   "artist": "Nat King Cole",
+   "title": "Cole Español",
+   "spotify": "4Y1ovfiKPU3plXflYBH0KA",
+   "page_title": "Cole Espanol - Nat King Cole's Spanish Album",
+   "page_artist": "Nat King Cole",
+   "checked": "2026-12-24"
+  },
+  {
+   "artist_id": "5182c1d9-c7d2-4dad-afa0-ccfeada921a8",
+   "artist": "Black Sabbath",
+   "title": "Paranoid",
+   "spotify": "4kA2o0L3tz9vFKJetiFUJI",
+   "page_title": "Paranoid",
+   "page_artist": "Black Sabbath",
+   "checked": "2026-12-24"
+  },
+  {
+   "artist_id": "eea8a864-fcda-4602-9569-38ab446decd6",
+   "artist": "Louis Armstrong",
+   "title": "Ella and Louis",
+   "spotify": "58MlRpaU7LJrHIBpC5dRco",
+   "page_title": "Ella & Louis (Remastered)",
+   "page_artist": "Ella Fitzgerald & Louis Armstrong",
+   "checked": "2026-12-24"
+  },
+  {
+   "artist_id": "b8a7c51f-362c-4dcb-a259-bc6e0095f0a6",
+   "artist": "Ed Sheeran",
+   "title": "÷",
+   "spotify": "3T4tUhGYeRNVUGevb0wThu",
+   "page_title": "÷ (Deluxe)",
+   "page_artist": "Ed Sheeran",
+   "checked": "2026-12-24"
+  },
+  {
+   "artist_id": "382f1005-e9ab-4684-afd4-0bdae4ee37f2",
+   "artist": "Tupac Shakur",
+   "title": "All Eyez on Me",
+   "spotify": "78iX7tMceN0FsnmabAtlOC",
+   "page_title": "All Eyez On Me",
+   "page_artist": "2Pac",
+   "checked": "2026-12-24"
+  },
+  {
+   "artist_id": "794c6bf2-3241-416f-9b8f-24e2d84a1c4b",
+   "artist": "The Stooges",
+   "title": "The Stooges",
+   "spotify": "3MANoCcmaHWeXSuWiO3iVo",
+   "page_title": "The Stooges",
+   "page_artist": "The Stooges",
+   "checked": "2026-12-24"
+  },
+  {
+   "artist_id": "39ab1aed-75e0-4140-bd47-540276886b60",
+   "artist": "Oasis",
+   "title": "Definitely Maybe",
+   "spotify": "3LzKUdUTdJb6P7xGN6SotC",
+   "page_title": "Definitely Maybe",
+   "page_artist": "Oasis",
+   "checked": "2026-12-24"
+  },
+  {
+   "artist_id": "a04296bb-1942-4413-968e-021ef2e97883",
+   "artist": "Sandra Bernhard",
+   "title": "Everything Bad & Beautiful",
+   "spotify": "7aszLiWsNJdQ1yaJeUjnG5",
+   "page_title": "Everything Bad & Beautiful",
+   "page_artist": "Sandra Bernhard",
+   "checked": "2026-12-24"
+  },
+  {
+   "artist_id": "17b53d9f-5c63-4a09-a593-dde4608e0db9",
+   "artist": "The Kinks",
+   "title": "Kinda Kinks",
+   "spotify": "1gbKGg73MtVz4ITpvI4qgr",
+   "page_title": "Kinda Kinks",
+   "page_artist": "The Kinks",
+   "checked": "2026-12-24"
+  },
+  {
+   "artist_id": "95c2339b-8277-49a6-9aaf-08d8eeeaa0be",
+   "artist": "Little Richard",
+   "title": "Here's Little Richard",
+   "spotify": "15XQCSsirDCUgMEWF4vLFp",
+   "page_title": "Here's Little Richard",
+   "page_artist": "Little Richard",
+   "checked": "2026-12-24"
+  },
+  {
+   "artist_id": "79239441-bfd5-4981-a70c-55c3f15c1287",
+   "artist": "Madonna",
+   "title": "Hard Candy",
+   "spotify": "7DcyT6c26utKmQQiiUZjTO",
+   "page_title": "Hard Candy",
+   "page_artist": "Madonna",
+   "checked": "2026-12-24"
+  },
+  {
+   "artist_id": "ea4dfa26-f633-4da6-a52a-f49ea4897b58",
+   "artist": "R.E.M.",
+   "title": "Out of Time",
+   "spotify": "2vPM8y0gBZTnEO48rGnCzs",
+   "page_title": "Out Of Time",
+   "page_artist": "R.E.M.",
+   "checked": "2026-12-24"
+  },
+  {
+   "artist_id": "73183948-2489-41cb-9a2d-8be5071971a5",
+   "artist": "Sigrid",
+   "title": "Sucker Punch",
+   "spotify": "4OaTrPkuAYkelxCnm92njS",
+   "page_title": "Sucker Punch",
+   "page_artist": "Sigrid",
+   "checked": "2026-12-24"
+  },
+  {
+   "artist_id": "7f3d82ee-3817-4367-9eec-f33a312247a1",
+   "artist": "Marina Diamandis",
+   "title": "Electra Heart",
+   "spotify": "4iJ8dp0xkEhpy7aox8icUd",
+   "page_title": "Electra Heart",
+   "page_artist": "MARINA",
+   "checked": "2026-12-24"
+  },
+  {
+   "artist_id": "0ab49580-c84f-44d4-875f-d83760ea2cfe",
+   "artist": "Maroon 5",
+   "title": "Songs About Jane",
+   "spotify": "1Rv9WRKyYhFaGbuYDaQunN",
+   "page_title": "Songs About Jane",
+   "page_artist": "Maroon 5",
+   "checked": "2026-12-24"
+  },
+  {
+   "artist_id": "48646387-1664-4c9a-9139-9bfd091b823c",
+   "artist": "Blackpink",
+   "title": "Born Pink",
+   "spotify": "7jaSNQUBJbvfbZHLNFrV7P",
+   "page_title": "BORN PINK",
+   "page_artist": "BLACKPINK",
+   "checked": "2026-12-24"
+  },
+  {
+   "artist_id": "633c13a3-335a-466f-8e01-535837faeff5",
+   "artist": "Ayọ",
+   "title": "Joyful",
+   "spotify": "5JSO0jvWy2ZqYuHUGBYQGh",
+   "page_title": "Joyful",
+   "page_artist": "Ayọ",
+   "checked": "2026-12-24"
+  },
+  {
+   "artist_id": "49ae5227-605a-47a8-9b8e-cd89bf01a97c",
+   "artist": "Benjamin Britten",
+   "title": "War Requiem",
+   "spotify": "6kgngI410Q9h27t5XbBeJ8",
+   "page_title": "Britten: War Requiem",
+   "page_artist": "Benjamin Britten",
+   "checked": "2026-12-24"
+  },
+  {
+   "artist_id": "9efff43b-3b29-4082-824e-bc82f646f93d",
+   "artist": "The Doors",
+   "title": "The Doors",
+   "spotify": "1jWmEhn3ggaL6isoyLfwBn",
+   "page_title": "The Doors",
+   "page_artist": "The Doors",
+   "checked": "2026-12-24"
+  },
+  {
+   "artist_id": "94b0fb9d-a066-4823-b2ec-af1d324bcfcf",
+   "artist": "The Velvet Underground",
+   "title": "The Velvet Underground & Nico",
+   "spotify": "2QkDDVLuh025znjaxvTfAY",
+   "page_title": "The Velvet Underground & Nico",
+   "page_artist": "The Velvet Underground",
+   "checked": "2026-12-24"
+  },
+  {
+   "artist_id": "a3cb23fc-acd3-4ce0-8f36-1e5aa6a18432",
+   "artist": "U2",
+   "title": "The Joshua Tree",
+   "spotify": "5vBZRYu2GLA65nfxBvG1a7",
+   "page_title": "The Joshua Tree",
+   "page_artist": "U2",
+   "checked": "2026-12-24"
+  },
+  {
+   "artist_id": "e1f1e33e-2e4c-4d43-b91b-7064068d3283",
+   "artist": "Kiss",
+   "title": "Kiss",
+   "spotify": "1QEVag5IXnUMObwdS1Bo0r",
+   "page_title": "Kiss (Remastered Version)",
+   "page_artist": "KISS",
+   "checked": "2026-12-24"
+  },
+  {
+   "artist_id": "20ff3303-4fe2-4a47-a1b6-291e26aa3438",
+   "artist": "James Brown",
+   "title": "Live at the Apollo",
+   "spotify": "0B6BbyElOe4bwziJrunOTe",
+   "page_title": "Live At The Apollo, 1962",
+   "page_artist": "James Brown",
+   "checked": "2026-12-24"
+  },
+  {
+   "artist_id": "20244d07-534f-4eff-b4d4-930878889970",
+   "artist": "Taylor Swift",
+   "title": "フィアレス",
+   "spotify": "2dqn5yOQWdyGwOpOIi9O4x",
+   "page_title": "Fearless",
+   "page_artist": "Taylor Swift",
+   "checked": "2026-12-24"
+  },
+  {
+   "artist_id": "ac865b2e-bba8-4f5a-8756-dd40d5e39f46",
+   "artist": "Korn",
+   "title": "Korn",
+   "spotify": "7D3XFJlfZIkmGWqZXm2X8z",
+   "page_title": "Korn",
+   "page_artist": "Korn",
+   "checked": "2026-12-24"
+  },
+  {
+   "artist_id": "dfe9a7c4-8cf2-47f4-9dcb-d233c2b86ec3",
+   "artist": "Amy Winehouse",
+   "title": "Back to Black",
+   "spotify": "097eYvf9NKjFnv4xA9s2oV",
+   "page_title": "Back To Black",
+   "page_artist": "Amy Winehouse",
+   "checked": "2026-12-24"
+  },
+  {
+   "artist_id": "79491354-3d83-40e3-9d8e-7592d58d790a",
+   "artist": "Deep Purple",
+   "title": "Shades of Deep Purple",
+   "spotify": "0r2OhIUoPfkntg1RcwDUoA",
+   "page_title": "Shades Of Deep Purple",
+   "page_artist": "Deep Purple",
+   "checked": "2026-12-24"
+  },
+  {
+   "artist_id": "951d2103-9c7d-4849-ae60-88bf6aa4790b",
+   "artist": "KT Tunstall",
+   "title": "Eye to the Telescope",
+   "spotify": "3j70PDKieTWQAwas3bPHRZ",
+   "page_title": "Eye To The Telescope",
+   "page_artist": "KT Tunstall",
+   "checked": "2026-12-24"
+  },
+  {
+   "artist_id": "f59c5520-5f46-4d2c-b2c4-822eabf53419",
+   "artist": "Linkin Park",
+   "title": "Hybrid Theory",
+   "spotify": "6PFPjumGRpZnBzqnDci6qJ",
+   "page_title": "Hybrid Theory",
+   "page_artist": "Linkin Park",
+   "checked": "2026-12-24"
+  },
+  {
+   "artist_id": "9beb62b2-88db-4cea-801e-162cd344ee53",
+   "artist": "Beastie Boys",
+   "title": "Licensed to Ill",
+   "spotify": "11oR0ZuqB3ucZwb5TGbZxb",
+   "page_title": "Licensed To Ill",
+   "page_artist": "Beastie Boys",
+   "checked": "2026-12-24"
+  },
+  {
+   "artist_id": "54e6b4e4-e3b8-4409-b2c0-c2f82b7ebd7a",
+   "artist": "Sandy",
+   "title": "Manuscrito",
+   "spotify": "2HWuQEivGHPHr5TkJtltPI",
+   "page_title": "Manuscrito",
+   "page_artist": "Sandy",
+   "checked": "2026-12-24"
+  },
+  {
+   "artist_id": "3af06bc4-68ad-4cae-bb7a-7eeeb45e411f",
+   "artist": "Duke Ellington",
+   "title": "Ellington at Newport",
+   "spotify": "3JM7Qfkb5Z8VmVfJ8qFUlV",
+   "page_title": "Ellington At Newport",
+   "page_artist": "Duke Ellington",
+   "checked": "2026-12-24"
+  },
+  {
+   "artist_id": "a4a01f5d-18e7-4571-8c3a-76ec0e24e2d7",
+   "artist": "Ne-Yo",
+   "title": "In My Own Words",
+   "spotify": "6gkwOLmk0ALMOjWs5WhAEr",
+   "page_title": "In My Own Words",
+   "page_artist": "Ne-Yo",
+   "checked": "2026-12-24"
+  },
+  {
+   "artist_id": "dbc26631-5e61-4ba2-84ff-e1423a1c288a",
+   "artist": "Kiiara",
+   "title": "Lil Kiiwi",
+   "spotify": "0FOPaNxxRvboekbBtVfNd0",
+   "page_title": "lil kiiwi (Deluxe)",
+   "page_artist": "Kiiara",
+   "checked": "2026-12-24"
+  },
+  {
+   "artist_id": "3a052c99-8c18-484a-8beb-9873b4fb3106",
+   "artist": "Iggy Azalea",
+   "title": "The New Classic",
+   "spotify": "3r51pg8BwnjazLJlW6dJIh",
+   "page_title": "The New Classic",
+   "page_artist": "Iggy Azalea",
+   "checked": "2026-12-24"
+  },
+  {
+   "artist_id": "6de0f914-3e60-4418-be3b-42e0feb6eb4d",
+   "artist": "Jason Derulo",
+   "title": "Jason Derulo",
+   "spotify": "0aVJmVAeEx78nAA1rAKYf7",
+   "page_title": "Jason Derulo",
+   "page_artist": "Jason Derulo",
+   "checked": "2026-12-24"
+  },
+  {
+   "artist_id": "a39acc4a-985e-4173-a9ed-f325f2d3bc1c",
+   "artist": "Steve Aoki",
+   "title": "Wonderland",
+   "spotify": "1JSY6OcUsD0SeAJgDRupfG",
+   "page_title": "Wonderland",
+   "page_artist": "Steve Aoki",
+   "checked": "2026-12-24"
+  },
+  {
+   "artist_id": "18a9ae86-24b8-4ef1-959b-7bb5e5a5fee7",
+   "artist": "Tommy Cash",
+   "title": "¥€$",
+   "spotify": "4KnqXO9cm2LLOzZruvIv5r",
+   "page_title": "¥€$",
+   "page_artist": "Tommy Cash",
+   "checked": "2026-12-24"
+  },
+  {
+   "artist_id": "4b90c344-31bd-48d1-aa58-8e061a8251c9",
+   "artist": "Hugh Laurie",
+   "title": "Let Them Talk",
+   "spotify": "0TmuIFzXeTIOTYjIA0ej1H",
+   "page_title": "Let Them Talk",
+   "page_artist": "Hugh Laurie",
+   "checked": "2026-12-24"
+  },
+  {
+   "artist_id": "c5a73e97-82ff-4b97-a9f7-49b1f799cb87",
+   "artist": "Stefflon Don",
+   "title": "Island 54",
+   "spotify": "07n3iriTEHGIDuJtYysdtB",
+   "page_title": "Island 54",
+   "page_artist": "Stefflon Don",
+   "checked": "2026-12-24"
+  },
+  {
+   "artist_id": "03746227-c9f9-4b3b-b2c6-9b31f79564f7",
+   "artist": "Selena",
+   "title": "Dreaming of You",
+   "spotify": "2IevUWpkZ9KUcr6ZhtklE0",
+   "page_title": "Dreaming Of You",
+   "page_artist": "Selena",
+   "checked": "2026-12-24"
+  },
+  {
+   "artist_id": "72c536dc-7137-4477-a521-567eeb840fa8",
+   "artist": "Bob Dylan",
+   "title": "Highway 61 Revisited",
+   "spotify": "6YabPKtZAjxwyWbuO9p4ZD",
+   "page_title": "Highway 61 Revisited",
+   "page_artist": "Bob Dylan",
+   "checked": "2026-12-24"
+  },
+  {
+   "artist_id": "83b9cbe7-9857-49e2-ab8e-b57b01038103",
+   "artist": "Pearl Jam",
+   "title": "Ten",
+   "spotify": "5B4PYA7wNN4WdEXdIJu58a",
+   "page_title": "Ten",
+   "page_artist": "Pearl Jam",
+   "checked": "2026-12-24"
+  },
+  {
+   "artist_id": "0c7083e0-d1fd-426a-a663-2ee49de4093e",
+   "artist": "Tal",
+   "title": "Le droit de rêver",
+   "spotify": "0qtY8LYCGeGqahbCsr5uk8",
+   "page_title": "Le Droit De Rêver",
+   "page_artist": "TAL",
+   "checked": "2026-12-24"
+  },
+  {
+   "artist_id": "c05e50ac-63f1-4f65-a9d6-154ce3e82654",
+   "artist": "Black M",
+   "title": "Les yeux plus gros que le monde",
+   "spotify": "1D2Rs9qcENebbiDR5wk88T",
+   "page_title": "Les yeux plus gros que le monde",
+   "page_artist": "Black M",
+   "checked": "2026-12-24"
+  },
+  {
+   "artist_id": "ebfc1398-8d96-47e3-82c3-f782abcdb13d",
+   "artist": "The Beach Boys",
+   "title": "Pet Sounds",
+   "spotify": "2CNEkSE8TADXRT2AzcEt1b",
+   "page_title": "Pet Sounds",
+   "page_artist": "The Beach Boys",
+   "checked": "2026-12-24"
+  },
+  {
+   "artist_id": "f27ec8db-af05-4f36-916e-3d57f91ecf5e",
+   "artist": "Michael Jackson",
+   "title": "Thriller",
+   "spotify": "2ANVost0y2y52ema1E9xAZ",
+   "page_title": "Thriller",
+   "page_artist": "Michael Jackson",
+   "checked": "2026-12-24"
+  },
+  {
+   "artist_id": "eeb1195b-f213-4ce1-b28c-8565211f8e43",
+   "artist": "Guns N' Roses",
+   "title": "Appetite for Destruction",
+   "spotify": "28yHV3Gdg30AiB8h8em1eW",
+   "page_title": "Appetite For Destruction",
+   "page_artist": "Guns N' Roses",
+   "checked": "2026-12-24"
+  },
+  {
+   "artist_id": "678d88b2-87b0-403b-b63d-5da7465aecc3",
+   "artist": "Led Zeppelin",
+   "title": "Led Zeppelin",
+   "spotify": "73wSyZSJ14hIszetapL50W",
+   "page_title": "Led Zeppelin (Remaster)",
+   "page_artist": "Led Zeppelin",
+   "checked": "2026-12-24"
+  },
+  {
+   "artist_id": "cc197bad-dc9c-440d-a5b5-d52ba2e14234",
+   "artist": "Coldplay",
+   "title": "X&Y",
+   "spotify": "4E7bV0pzG0LciBSWTszra6",
+   "page_title": "X&Y",
+   "page_artist": "Coldplay",
+   "checked": "2026-12-24"
+  },
+  {
+   "artist_id": "091ec508-877f-4e3c-92a3-10903bbbc7ad",
+   "artist": "The Everly Brothers",
+   "title": "A Date with The Everly Brothers",
+   "spotify": "4Nro0nGcWVybv8cZXmSU4P",
+   "page_title": "A Date with The Everly Brothers",
+   "page_artist": "The Everly Brothers",
+   "checked": "2026-12-24"
+  },
+  {
+   "artist_id": "06fb1c8b-566e-4cb2-985b-b467c90781d4",
+   "artist": "Jimi Hendrix",
+   "title": "Band of Gypsys",
+   "spotify": "5PX72KKKDnfpNEcqN0QSQW",
+   "page_title": "Band Of Gypsys",
+   "page_artist": "Jimi Hendrix",
+   "checked": "2026-12-24"
+  },
+  {
+   "artist_id": "73e5e69d-3554-40d8-8516-00cb38737a1c",
+   "artist": "Rihanna",
+   "title": "Loud",
+   "spotify": "5QG3tjE5L9F6O2vCAPph38",
+   "page_title": "Loud",
+   "page_artist": "Rihanna",
+   "checked": "2026-12-24"
+  },
+  {
+   "artist_id": "02bdc7ec-d102-4698-85e2-789a42d40b9c",
+   "artist": "Mariya Takeuchi",
+   "title": "VARIETY",
+   "spotify": "3CBcuIFKPBBTHy7wLfGudH",
+   "page_title": "VARIETY (30th Anniversary Edition)",
+   "page_artist": "Mariya Takeuchi",
+   "checked": "2026-12-24"
+  },
+  {
+   "artist_id": "fad2875e-ba81-4637-b859-4684622dcb1c",
+   "artist": "Kimbra",
+   "title": "Vows",
+   "spotify": "4J46FW6Xw3T1AqkhGOYUoe",
+   "page_title": "Vows",
+   "page_artist": "Kimbra",
+   "checked": "2026-12-24"
+  },
+  {
+   "artist_id": "5d02f264-e225-41ff-83f7-d9b1f0b1874a",
+   "artist": "Simon & Garfunkel",
+   "title": "Bridge over Troubled Water",
+   "spotify": "0JwHz5SSvpYWuuCNbtYZoV",
+   "page_title": "Bridge Over Troubled Water",
+   "page_artist": "Simon & Garfunkel",
+   "checked": "2026-12-24"
+  },
+  {
+   "artist_id": "3d2b98e5-556f-4451-a3ff-c50ea18d57cb",
+   "artist": "Aerosmith",
+   "title": "Aerosmith",
+   "spotify": "0ocLl8oBd8kOqNsViTVVAr",
+   "page_title": "Aerosmith",
+   "page_artist": "Aerosmith",
+   "checked": "2026-12-24"
+  },
+  {
+   "artist_id": "b7ffd2af-418f-4be2-bdd1-22f8b48613da",
+   "artist": "Nine Inch Nails",
+   "title": "Pretty Hate Machine",
+   "spotify": "3umFHeEpc4yLXtrRcv9gLN",
+   "page_title": "Pretty Hate Machine",
+   "page_artist": "Nine Inch Nails",
+   "checked": "2026-12-24"
+  },
+  {
+   "artist_id": "9fdaa16b-a6c4-4831-b87c-bc9ca8ce7eaa",
+   "artist": "The Who",
+   "title": "My Generation",
+   "spotify": "05XrdYLJKZgLnYUgWPyQ23",
+   "page_title": "My Generation",
+   "page_artist": "The Who",
+   "checked": "2026-12-24"
+  },
+  {
+   "artist_id": "3798b104-01cb-484c-a3b0-56adc6399b80",
+   "artist": "Rage Against the Machine",
+   "title": "レイジ・アゲインスト・ザ・マシーン",
+   "spotify": "4LaRYkT4oy47wEuQgkLBul",
+   "page_title": "Rage Against The Machine",
+   "page_artist": "Rage Against The Machine",
+   "checked": "2026-12-24"
+  },
+  {
+   "artist_id": "7570a0dd-5a67-401b-b19a-261eee01a284",
+   "artist": "Manu Chao",
+   "title": "Clandestino",
+   "spotify": "3xoAUqjKs7Ps7wR26VAMbq",
+   "page_title": "Clandestino",
+   "page_artist": "Manu Chao",
+   "checked": "2026-12-24"
+  },
+  {
+   "artist_id": "49c48b7f-1ff1-4f02-a1aa-ca1254b46ef2",
+   "artist": "Harry Belafonte",
+   "title": "Calypso",
+   "spotify": "5cBYisZzEb84qxMwXVfcT3",
+   "page_title": "Calypso",
+   "page_artist": "Harry Belafonte",
+   "checked": "2026-12-24"
+  },
+  {
+   "artist_id": "f59f7cee-8f6a-4a6f-b23c-f3b5fdf6208f",
+   "artist": "Bridgit Mendler",
+   "title": "Hello My Name Is...",
+   "spotify": "114sumrk5wTeMWHVin86QC",
+   "page_title": "Hello My Name Is...",
+   "page_artist": "Bridgit Mendler",
+   "checked": "2026-12-24"
+  },
+  {
+   "artist_id": "34cdf83c-0ba8-4411-814f-c3ef44588521",
+   "artist": "Liza Minnelli",
+   "title": "The Singer",
+   "spotify": "1X4EbrwvSDCQ1ENxt2Rgp1",
+   "page_title": "The Singer (Expanded Edition)",
+   "page_artist": "Liza Minnelli",
+   "checked": "2026-12-24"
+  },
+  {
+   "artist_id": "06e99a1b-4020-4380-ab27-1a3e0c5e557c",
+   "artist": "Nicolas Jaar",
+   "title": "Space Is Only Noise",
+   "spotify": "2AUULivqLArgx7Pb2ieK7G",
+   "page_title": "Space Is Only Noise",
+   "page_artist": "Nicolas Jaar",
+   "checked": "2026-12-24"
+  },
+  {
+   "artist_id": "f40856e6-079f-4a0a-916e-9e6a5e04f646",
+   "artist": "ADÉLA",
+   "title": "Prima",
+   "spotify": "2yDFVH9CeOHt0sc9eI0aBs",
+   "page_title": "PRIMA",
+   "page_artist": "ADÉLA",
+   "checked": "2026-12-24"
+  },
+  {
+   "artist_id": "5f6ab597-f57a-40da-be9e-adad48708203",
+   "artist": "Dr. Dre",
+   "title": "The Chronic",
+   "spotify": "2V5rhszUpCudPcb01zevOt",
+   "page_title": "The Chronic",
+   "page_artist": "Dr. Dre",
+   "checked": "2026-12-24"
+  },
+  {
+   "artist_id": "525f1f1c-03f0-4bc8-8dfd-e7521f87631b",
+   "artist": "Charlie Puth",
+   "title": "Nine Track Mind",
+   "spotify": "5Nwsra93UQYJ6xxcjcE10x",
+   "page_title": "Nine Track Mind",
+   "page_artist": "Charlie Puth",
+   "checked": "2026-12-24"
+  },
+  {
+   "artist_id": "2ce02909-598b-44ef-a456-151ba0a3bd70",
+   "artist": "Ray Charles",
+   "title": "Modern Sounds in Country and Western Music",
+   "spotify": "4j4w5DDWMKD7ePStAl19OF",
+   "page_title": "Modern Sounds in Country and Western Music, Vols 1 & 2",
+   "page_artist": "Ray Charles",
+   "checked": "2026-12-24"
+  },
+  {
+   "artist_id": "a81259a0-a2f5-464b-866e-71220f2739f1",
+   "artist": "ZZ Top",
+   "title": "ZZ Top's First Album",
+   "spotify": "0Y9jM9umdMOH7t19urnOw4",
+   "page_title": "ZZ Top's First Album",
+   "page_artist": "ZZ Top",
+   "checked": "2026-12-24"
+  },
+  {
+   "artist_id": "33ca19f4-18c8-4411-98df-ac23890ce9f5",
+   "artist": "Ellie Goulding",
+   "title": "Delirium",
+   "spotify": "4A43DyDoAVa1Fb8pq6Yejl",
+   "page_title": "Delirium",
+   "page_artist": "Ellie Goulding",
+   "checked": "2026-12-24"
+  },
+  {
+   "artist_id": "0383dadf-2a4e-4d10-a46a-e9e041da8eb3",
+   "artist": "Queen",
+   "title": "A Night at the Opera",
+   "spotify": "7HVoV2lgVsmuiHsjbbUJB4",
+   "page_title": "A Night At The Opera",
+   "page_artist": "Queen",
+   "checked": "2026-12-24"
+  },
+  {
+   "artist_id": "494e8d09-f85b-4543-892f-a5096aed1cd4",
+   "artist": "Mariah Carey",
+   "title": "Mariah Carey",
+   "spotify": "5SwNGsGw1I8H361DKiYnnn",
+   "page_title": "Mariah Carey",
+   "page_artist": "Mariah Carey",
+   "checked": "2026-12-24"
+  },
+  {
+   "artist_id": "8bfac288-ccc5-448d-9573-c33ea2aa5c30",
+   "artist": "Red Hot Chili Peppers",
+   "title": "Californication",
+   "spotify": "0fLhefnjlIV3pGNF9Wo8CD",
+   "page_title": "Californication",
+   "page_artist": "Red Hot Chili Peppers",
+   "checked": "2026-12-24"
+  },
+  {
+   "artist_id": "d87e52c5-bb8d-4da8-b941-9f4928627dc8",
+   "artist": "ABBA",
+   "title": "Ring Ring",
+   "spotify": "3Il2ad1NGO9zoY1FIVBuHD",
+   "page_title": "Ring Ring",
+   "page_artist": "ABBA",
+   "checked": "2026-12-24"
+  },
+  {
+   "artist_id": "7cf0d208-4232-4a56-a83b-3f28b2dd88cd",
+   "artist": "M. Pokora",
+   "title": "MP3",
+   "spotify": "5QMqrUw49A4JOE3CmQOs4s",
+   "page_title": "MP3",
+   "page_artist": "M. Pokora",
+   "checked": "2026-12-24"
+  },
+  {
+   "artist_id": "5b11f4ce-a62d-471e-81fc-a69a8278c7da",
+   "artist": "Nirvana",
+   "title": "Nevermind",
+   "spotify": "6okv1avxEgYSdc2JYy6ZEi",
+   "page_title": "Nevermind",
+   "page_artist": "Nirvana",
+   "checked": "2026-12-24"
+  },
+  {
+   "artist_id": "cc2c9c3c-b7bc-4b8b-84d8-4fbd8779e493",
+   "artist": "Adele",
+   "title": "21",
+   "spotify": "0Lg1uZvI312TPqxNWShFXL",
+   "page_title": "21",
+   "page_artist": "Adele",
+   "checked": "2026-12-24"
+  },
+  {
+   "artist_id": "255e2420-5b02-452b-9771-0512ebe78090",
+   "artist": "Basshunter",
+   "title": "LOL <(^^,)>",
+   "spotify": "2CgP17LruVyUuuASnqBbWx",
+   "page_title": "LOL <(^^,)>",
+   "page_artist": "Basshunter",
+   "checked": "2026-12-24"
+  },
+  {
+   "artist_id": "592a3b6d-c42b-4567-99c9-ecf63bd66499",
+   "artist": "Chuck Berry",
+   "title": "Berry Is on Top",
+   "spotify": "6eedtCtCjibu80yOhylSGL",
+   "page_title": "Berry Is On Top",
+   "page_artist": "Chuck Berry",
+   "checked": "2026-12-24"
+  },
+  {
+   "artist_id": "54799c0e-eb45-4eea-996d-c4d71a63c499",
+   "artist": "Ella Fitzgerald",
+   "title": "Ella and Louis",
+   "spotify": "3kfnwa4p4uYiTOP8K8ooSE",
+   "page_title": "Ella and Louis",
+   "page_artist": "Ella Fitzgerald",
+   "checked": "2026-12-24"
+  },
+  {
+   "artist_id": "847e8a0c-cc20-4213-9e16-975515c2a926",
+   "artist": "Céline Dion",
+   "title": "Falling into You",
+   "spotify": "2vk0n8aeQSO74VtQBbNDPR",
+   "page_title": "Falling into You",
+   "page_artist": "Céline Dion",
+   "checked": "2026-12-24"
+  },
+  {
+   "artist_id": "e127363c-1cbb-41de-8e7d-627a2382dfce",
+   "artist": "Avicii",
+   "title": "True",
+   "spotify": "2H6i2CrWgXE1HookLu8Au0",
+   "page_title": "True",
+   "page_artist": "Avicii",
+   "checked": "2026-12-24"
+  },
+  {
+   "artist_id": "a74b1b7f-71a5-4011-9441-d0b5e4122711",
+   "artist": "Radiohead",
+   "title": "OK Computer",
+   "spotify": "6dVIqQ8qmQ5GBnJ9shOYGE",
+   "page_title": "OK Computer",
+   "page_artist": "Radiohead",
+   "checked": "2026-12-24"
+  },
+  {
+   "artist_id": "e0140a67-e4d1-4f13-8a01-364355bee46e",
+   "artist": "Justin Bieber",
+   "title": "My World 2.0",
+   "spotify": "3BmcYMh0KYsimWL6p2gPa9",
+   "page_title": "My World 2.0",
+   "page_artist": "Justin Bieber",
+   "checked": "2026-12-24"
+  },
+  {
+   "artist_id": "1036b808-f58c-4a3e-b461-a2c4492ecf1b",
+   "artist": "Nicki Minaj",
+   "title": "Pink Friday",
+   "spotify": "2RfF6dGpYIN5u1mNkfG8Pb",
+   "page_title": "Pink Friday",
+   "page_artist": "Nicki Minaj",
+   "checked": "2026-12-24"
+  },
+  {
+   "artist_id": "b202beb7-99bd-47e7-8b72-195c8d72ebdd",
+   "artist": "Christina Aguilera",
+   "title": "Christina Aguilera",
+   "spotify": "0VtMlmn7rAcWwxS3QOJo2h",
+   "page_title": "Christina Aguilera",
+   "page_artist": "Christina Aguilera",
+   "checked": "2026-12-24"
+  },
+  {
+   "artist_id": "e942594a-91cc-427a-8beb-6815c28e9254",
+   "artist": "Adam Lambert",
+   "title": "For Your Entertainment",
+   "spotify": "0cUNjl7p6LYZJkKXJWzqP0",
+   "page_title": "For Your Entertainment",
+   "page_artist": "Adam Lambert",
+   "checked": "2026-12-24"
+  },
+  {
+   "artist_id": "6f6fd596-76e0-4b82-aa37-f558ac2d337b",
+   "artist": "Gotye",
+   "title": "Making Mirrors",
+   "spotify": "089Y0FUWdSmk4wnzM51wu4",
+   "page_title": "Making Mirrors",
+   "page_artist": "Gotye",
+   "checked": "2026-12-24"
+  },
+  {
+   "artist_id": "070d193a-845c-479f-980e-bef15710653e",
+   "artist": "Prince",
+   "title": "For You",
+   "spotify": "5kbRcoeBHpJHe37a9agmfv",
+   "page_title": "For You",
+   "page_artist": "Prince",
+   "checked": "2026-12-24"
+  },
+  {
+   "artist_id": "5a85c140-dcf9-4dd2-b2c8-aff0471549f3",
+   "artist": "Sam Smith",
+   "title": "In the Lonely Hour",
+   "spotify": "08jWgM4vSkTose4blKBWov",
+   "page_title": "In The Lonely Hour",
+   "page_artist": "Sam Smith",
+   "checked": "2026-12-24"
+  },
+  {
+   "artist_id": "6f1a58bf-9b1b-49cf-a44a-6cefad7ae04f",
+   "artist": "Dua Lipa",
+   "title": "フューチャー・ノスタルジア",
+   "spotify": "7fJJK56U9fHixgO0HQkhtI",
+   "page_title": "Future Nostalgia",
+   "page_artist": "Dua Lipa",
+   "checked": "2026-12-24"
+  },
+  {
+   "artist_id": "197450cd-0124-4164-b723-3c22dd16494d",
+   "artist": "Frank Sinatra",
+   "title": "In the Wee Small Hours",
+   "spotify": "3GmwKB1tgPZgXeRJZSm9WX",
+   "page_title": "In The Wee Small Hours",
+   "page_artist": "Frank Sinatra",
+   "checked": "2026-12-24"
+  },
+  {
+   "artist_id": "2f9ecbed-27be-40e6-abca-6de49d50299e",
+   "artist": "Aretha Franklin",
+   "title": "I Never Loved a Man the Way I Love You",
+   "spotify": "5WndWfzGwCkHzAbQXVkg2V",
+   "page_title": "I Never Loved a Man the Way I Love You",
+   "page_artist": "Aretha Franklin",
+   "checked": "2026-12-24"
+  },
+  {
+   "artist_id": "1a425bbd-cca4-4b2c-aeb7-71cb176c828a",
+   "artist": "One Direction",
+   "title": "Up All Night",
+   "spotify": "6cunQQ7YZisYOoiFu2ywIq",
+   "page_title": "Up All Night",
+   "page_artist": "One Direction",
+   "checked": "2026-12-24"
+  },
+  {
+   "artist_id": "f46bd570-5768-462e-b84c-c7c993bbf47e",
+   "artist": "Eagles",
+   "title": "Hotel California",
+   "spotify": "1yW5dI0y4ckpC2646nakvc",
+   "page_title": "Hotel California",
+   "page_artist": "Eagles",
+   "checked": "2026-12-24"
+  },
+  {
+   "artist_id": "109958eb-a335-4c5e-907e-597ff4c6af46",
+   "artist": "Creedence Clearwater Revival",
+   "title": "Cosmo's Factory",
+   "spotify": "5w2X5ZmdE4u0XGkOU7BiLG",
+   "page_title": "Cosmo's Factory",
+   "page_artist": "Creedence Clearwater Revival",
+   "checked": "2026-12-24"
+  },
+  {
+   "artist_id": "ba550d0e-adac-4864-b88b-407cab5e76af",
+   "artist": "Paul McCartney",
+   "title": "McCartney",
+   "spotify": "24lX0YfUlQfqb2T2GioLji",
+   "page_title": "McCartney",
+   "page_artist": "Paul McCartney",
+   "checked": "2026-12-24"
+  }
+ ]
+}

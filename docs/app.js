@@ -656,6 +656,15 @@
     }
   }
 
+  // 進路相談室の先生: その人の本業の教室の先生（school.js の teacherFor と同じ決め方。指示書 024）
+  function careerTeacher(roomId) {
+    const t = state.full && state.full.teachers;
+    const fixed = state.edition !== "jp" && t && t.world && t.world[roomId];
+    if (fixed && state.byId.has(fixed)) return state.byId.get(fixed);
+    const score = (n) => (n.pop || 0) * Math.log2(2 + (n.deg || 0));
+    const face = (n) => (state.faces && state.faces.faces[n.id] ? 1 : 0);
+    return state.data.nodes.filter((n) => n.rooms[0] === roomId && n.since).sort((a, b) => face(b) - face(a) || score(b) - score(a))[0] || null;
+  }
   // ---------------------------------------------------------------- 職員室と特別授業（指示書 014）
   function showStaff() {
     $("#classroom").hidden = true;
@@ -947,6 +956,15 @@
       return showNews(nm[1]);
     }
     $("#news").hidden = true;
+    // 進路相談室（指示書 024）。#/career/<id> は、その人で相談を始める
+    const cm = hash.match(/^#\/career(?:\/([^/]+))?\/?$/);
+    if (cm) {
+      if (prev && !/^#(\/jp)?\/career(\/|$)/.test(prev)) state.careerBack = prev;
+      if (!prev) state.careerBack = null;
+      if (window.School) window.School.hide();
+      return window.Career ? window.Career.show(cm[1] ? decodeURIComponent(cm[1]) : null) : showHallway();
+    }
+    { const c = $("#career"); if (c) c.hidden = true; }
     // 職員室と特別授業（指示書 014）
     if (/^#\/staff\/?$/.test(hash)) return showStaff();
     const lm = hash.match(/^#\/lesson\/([^/]+)\/?(\d*)$/);
@@ -2273,6 +2291,7 @@
       actions.push(h("button", { class: "btn wide", onclick: () => { state.expanded.add(id); render(false); select(id); } },
         `この人のつながりを${more}人描き足す`));
     }
+    if ((n.albums || []).length || (state.adj.get(id) || []).length) actions.push(h("button", { class: "btn wide career-btn", onclick: () => { location.hash = H(`/career/${encodeURIComponent(id)}`); } }, "この人で進路相談"));
     const otherRooms = n.rooms.filter((r) => r !== state.room);
     for (const r of otherRooms.slice(0, 3)) {
       actions.push(h("button", { class: "btn wide door-btn", onclick: () => go(r, id) }, `🚪 ${roomName(r)}の教室にもいます`));
@@ -2456,6 +2475,7 @@
       classroom: (room) => { state.lastRoom = room; state.enterRoom = room; location.hash = H("/"); },
       board: (room, id) => go(room, id),
       lesson: (id) => { location.hash = `#/lesson/${encodeURIComponent(id)}`; },
+      career: (id) => { location.hash = H(`/career/${encodeURIComponent(id)}`); },
     });
     $("#panel-close").onclick = () => { $("#panel").hidden = true; $("#panel").classList.remove("full"); };
     const more = $("#panel-more");
@@ -2488,6 +2508,13 @@
       setTimeout(() => { if (Date.now() - (state.lastSubmitAt || 0) > 300 && $("#search-input").value === v) $("#search").requestSubmit(); }, 60);
     });
     if (window.Requests) window.Requests.init({ data: () => state.data, full: () => state.full, importance, dispName, goNode });
+    if (window.Career) window.Career.init({
+      data: () => state.data, byId: () => state.byId, adj: () => state.adj, imp: (id) => (state.importance && state.importance.get(id)) || 0,
+      dispName, roomName, miniFace, heartButton, teacherOf: careerTeacher,
+      hearts: () => state.hearts.map((x) => resolveHeart(x)).filter((n) => n && state.byId.has(n.id)).map((n) => state.byId.get(n.id)),
+      toBoard: (n) => go(n.rooms[0], n.id),
+      back: () => { const b = state.careerBack; if (!b || /^#(\/jp)?\/?$/.test(b)) state.lastRoom = "career"; location.hash = b || H("/"); }, // 廊下へ戻るときは、進路相談室のドアの前
+    });
     window.addEventListener("hashchange", route);
     let rt;
     window.addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(() => !$("#classroom").hidden && render(true), 250); });

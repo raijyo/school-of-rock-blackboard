@@ -1,0 +1,736 @@
+/* 進路相談室（指示書 024）
+ *
+ * 好きなアーティストを入れると、先生と1問ずつ話しながら、次に聴く1枚を決める部屋。
+ * - 候補: 好きな人から線（影響・似ている・メンバー）を1〜2本たどった人のアルバム（graph.json の albums）
+ * - 質問: 今残っている候補を、いちばんよく分ける質問を選ぶ（どの答えでも3人以上残り、答えで残る人が変わるものだけ）
+ * - 結果: 第一志望1枚と併願2枚。道すじ（線）と、薦める理由（線の種類・年・教室・選んだ答え）を出す
+ * - 外へは何も送らない。前に薦めたレコードと「もう持っている」は、この端末（localStorage）にだけ覚える
+ *
+ * 点の付け方は、下の SCORE にまとめてある（README の「進路相談室の点の付け方」に同じことを書いた）。
+ */
+(function () {
+  "use strict";
+
+  // ---------------------------------------------------------------- 点の付け方（ここ1か所で決める）
+  const SCORE = {
+    type: { influence: 1.0, member: 0.9, similar: 0.75, other: 0.5 }, // 線の種類ごとの重み
+    hop2: 0.5, // 線を2本たどった人は、1本の人の半分
+    late: -0.8, // 最初の活動から35年より後のアルバム（亡くなったあとの編集盤など）しかない人
+    fallback: -3, // 直接のつながりがなく、同じ教室・同じ年代から補った人
+    fame: 0.35, // 重要度（0〜1 にならしたもの）にかける
+    sameRoom: 0.4, // 好きな人と同じ教室の人
+    adventure: { hop2: 1.2, otherRoom: 0.8, hidden: 0.8 }, // 「もっと冒険したい」
+    near: { hop1: 1.2, sameRoom: 0.8 }, // 「もっと近いのがいい」
+  };
+  const LATE_YEARS = 35;
+  const MIN_GROUP = 3; // 答えのどれを選んでも、3人以上は残る質問だけ出す
+  const STOP_AT = 4; // 残りがこの人数以下になったら結果へ
+  const MAX_Q = 5, MIN_POOL = 30;
+  // 質問の種類の好み（分け方が同じくらいなら、話として面白いほうを先に）
+  const PREFER = { jp: 0.1, year: -0.1, dir: 0.35, pair: 0.3, era: 0.25, near: 0.15, hop: 0.05, area: 0.05, kind: 0, fame: -0.15 };
+  const TYPES = ["influence", "similar", "member"];
+
+  const AREA = { na: "北米", uk: "イギリス", eu: "ヨーロッパ", as: "アジア・オセアニア", la: "中南米・アフリカ" }; // 年表の「地域」と同じ分け方
+
+  // ---------------------------------------------------------------- 候補を集める
+  // G: { nodes, byId(Map), adj(Map id → [{ to, e }]), imp(id) → 数 }
+  function albumOf(n, skip) {
+    const al = (n.albums || []).filter((a) => a.t && !skip(n, a));
+    if (!al.length) return null;
+    const base = n.since || n.year || 0;
+    const ok = al.find((a) => !a.y || !base || (a.y >= base - 3 && a.y <= base + LATE_YEARS));
+    return { a: ok || al[0], late: !ok };
+  }
+  const akey = (id, t) => `${id}|${t}`;
+
+  function gather(G, seeds, opt = {}) {
+    const S = new Set(seeds.map((n) => n.id));
+    const skip = opt.skip || (() => false);
+    const best = new Map();
+    const put = (c, path, str, hop) => {
+      if (S.has(c.id)) return;
+      const cur = best.get(c.id);
+      if (cur && cur.str >= str) return;
+      best.set(c.id, { n: c, path, str, hop });
+    };
+    for (const s of seeds) {
+      for (const { to, e } of G.adj.get(s.id) || []) {
+        if (!TYPES.includes(e.type)) continue;
+        const m = G.byId.get(to);
+        if (!m) continue;
+        const w1 = SCORE.type[e.type] * (e.w || 0.6);
+        put(m, [{ id: s.id }, { id: m.id, e }], w1, 1);
+        for (const { to: t2, e: e2 } of G.adj.get(m.id) || []) {
+          if (!TYPES.includes(e2.type) || t2 === s.id) continue;
+          const c = G.byId.get(t2);
+          if (!c) continue;
+          put(c, [{ id: s.id }, { id: m.id, e }, { id: c.id, e: e2 }], SCORE.hop2 * w1 * SCORE.type[e2.type] * (e2.w || 0.6), 2);
+        }
+      }
+    }
+    const out = [];
+    for (const x of best.values()) {
+      const al = albumOf(x.n, skip);
+      if (!al) continue;
+      out.push({ ...x, album: al.a, late: al.late, rel: relOf(x.path), seed: x.path[0].id, via: x.hop === 2 ? x.path[1].id : null });
+    }
+    // 直接のつながりが少ない人: 同じ教室・同じ年代の人で補う（「直接のつながりは見つからなかったので」と言う）
+    if (out.length < MIN_POOL) {
+      const s = seeds[0], room = s.rooms && s.rooms[0], y = s.since || s.year || 0, have = new Set(out.map((x) => x.n.id));
+      // 年代の近い順（15年ずつの幅で区切り、その中は重要度の高い順）
+      const gap = (n) => (y ? Math.floor(Math.abs(n.since - y) / 15) : 0);
+      const near = G.nodes.filter((n) => !S.has(n.id) && !have.has(n.id) && n.rooms && n.rooms[0] === room && n.since)
+        .sort((a, b) => gap(a) - gap(b) || G.imp(b.id) - G.imp(a.id));
+      for (const n of near) {
+        if (out.length >= MIN_POOL) break;
+        const al = albumOf(n, skip);
+        if (!al) continue;
+        out.push({ n, path: [{ id: s.id }, { id: n.id, e: null }], str: 0, hop: 9, album: al.a, late: al.late, rel: "fallback", seed: s.id, via: null, fallback: true });
+      }
+    }
+    // 重要度を、候補の中で 0〜1 にならす
+    const imps = out.map((x) => G.imp(x.n.id)).sort((a, b) => a - b);
+    const rankOf = (v) => (imps.length > 1 ? imps.filter((q) => q < v).length / (imps.length - 1) : 0.5);
+    for (const x of out) x.fame = rankOf(G.imp(x.n.id));
+    return out;
+  }
+  // 好きな人から見て、その人はルーツ（影響を受けた先）か、その先（影響を与えた先）か、横（似ている・メンバー）か
+  function relOf(path) {
+    let dir = null;
+    for (let i = 1; i < path.length; i++) {
+      const e = path[i].e;
+      if (!e || e.type !== "influence") return "side";
+      const d = e.t === path[i - 1].id ? "root" : "branch"; // e.s が e.t に影響を与えた。前の人が e.t なら、この人は前の人のルーツ
+      if (dir && dir !== d) return "side";
+      dir = d;
+    }
+    return dir || "side";
+  }
+
+  // ---------------------------------------------------------------- 質問
+  // それぞれの質問は、答えごとに「残す人」を決める test を持つ。text は名前を入れて作る（3通り以上）
+  const nm = (G, id) => G.name(G.byId.get(id));
+  function questionKinds(G, seeds, pool) {
+    const s = seeds[0], sn = G.name(s), sy = s.since || s.year;
+    const room = s.rooms && s.rooms[0];
+    const pick = (f) => { const x = pool.filter(f).sort((a, b) => G.imp(b.n.id) - G.imp(a.n.id))[0]; return x ? G.name(x.n) : ""; };
+    const eg = (f) => { const p = pick(f); return p ? `（${p}など）` : ""; };
+    const qs = [];
+    qs.push({ type: "dir", text: [
+      `${sn}が聴いて育った音と、${sn}に憧れた人の音、どちらへ進みたい？`,
+      `${sn}のルーツをさかのぼるか、${sn}の影響を受けた人へ進むか。どちらにしますか？`,
+      `${sn}より前の源流と、${sn}から続く流れ。行ってみたいのはどちら？`,
+    ], answers: [
+      { key: "root", label: `ルーツへ${eg((x) => x.rel === "root")}`, said: "ルーツをたどりたい", test: (x) => x.rel === "root" },
+      { key: "branch", label: `その先へ${eg((x) => x.rel === "branch")}`, said: `${sn}に憧れた人へ進みたい`, test: (x) => x.rel === "branch" },
+      { key: "side", label: `横のつながり${eg((x) => x.rel === "side")}`, said: `${sn}と似ている人や仲間がいい`, test: (x) => x.rel === "side" },
+    ] });
+    if (sy) qs.push({ type: "era", text: [
+      `${sn}が出てくる${sy}年より前の時代と、あとの時代。どちらが気になる？`,
+      `時代でいうと、${sy}年より昔と、それより新しいの、どっち？`,
+      `${sn}の${sy}年を真ん中にして、さかのぼる？ それとも新しいほう？`,
+    ], answers: [
+      { key: "before", label: `${sy}年より前${eg((x) => x.n.since && x.n.since < sy)}`, said: `${sy}年より前の時代がいい`, test: (x) => !!x.n.since && x.n.since < sy },
+      { key: "after", label: `${sy}年よりあと${eg((x) => x.n.since && x.n.since > sy)}`, said: `${sy}年よりあとの時代がいい`, test: (x) => !!x.n.since && x.n.since > sy },
+    ] });
+    if (room) qs.push({ type: "near", text: [
+      `地元で進学するか、遠くの学校へ行くか。${G.roomName(room)}の教室の人と、ほかの教室の人なら？`,
+      `${G.roomName(room)}の中で探す？ それとも、ほかのジャンルの教室までのぞいてみる？`,
+      `同じ${G.roomName(room)}の教室と、別の教室。どちらから選びましょうか。`,
+    ], answers: [
+      { key: "same", label: `${G.roomName(room)}の教室${eg((x) => x.n.rooms[0] === room)}`, said: "地元で進学", test: (x) => x.n.rooms[0] === room },
+      { key: "other", label: `ほかの教室${eg((x) => x.n.rooms[0] !== room)}`, said: "遠くの学校へ", test: (x) => x.n.rooms[0] !== room },
+    ] });
+    qs.push({ type: "hop", text: [
+      `${sn}から線1本でたどれる近い人と、2本先の少し遠い人。どちらにしますか？`,
+      `${sn}と直接つながっている人にする？ それとも、もう一つ先まで足をのばす？`,
+      `近道と寄り道なら、どっち？ ${sn}のすぐとなりか、そのとなりのとなりか。`,
+    ], answers: [
+      { key: "hop1", label: `線1本${eg((x) => x.hop === 1)}`, said: "線1本でたどれる近い人", test: (x) => x.hop === 1 },
+      { key: "hop2", label: `線2本${eg((x) => x.hop === 2)}`, said: "2本先の少し遠い人", test: (x) => x.hop === 2 },
+    ] });
+    qs.push({ type: "fame", text: [
+      "定番の名盤と、知る人ぞ知る掘り出し物。どちらがいい？",
+      `${sn}が好きな人なら、まずは定番から？ それとも、あまり知られていない人？`,
+      "よく名前が出てくる人と、黒板の端にいる人。どちらを聴いてみたい？",
+    ], answers: [
+      { key: "canon", label: `定番${eg((x) => x.fame >= 0.5)}`, said: "定番がいい", test: (x) => x.fame >= 0.5 },
+      { key: "hidden", label: `掘り出し物${eg((x) => x.fame < 0.5)}`, said: "掘り出し物がいい", test: (x) => x.fame < 0.5 },
+    ] });
+    if (s.area) qs.push({ type: "area", text: [
+      `${sn}と同じ${AREA[s.area] || "地域"}の人と、ほかの国の人。どちらにしますか？`,
+      `国でいうと、${AREA[s.area] || "同じ地域"}の中か、外か。どっちが気になる？`,
+      `${AREA[s.area] || "同じ地域"}から選ぶ？ それとも海の向こう？`,
+    ], answers: [
+      { key: "home", label: `${AREA[s.area] || "同じ地域"}${eg((x) => x.n.area === s.area)}`, said: `${AREA[s.area] || "同じ地域"}の人がいい`, test: (x) => x.n.area === s.area },
+      { key: "away", label: `ほかの国${eg((x) => x.n.area && x.n.area !== s.area)}`, said: "ほかの国の人がいい", test: (x) => !!x.n.area && x.n.area !== s.area },
+    ] });
+    qs.push({ type: "jp", text: [
+      "日本の人と、世界の人。どちらから選びましょうか。",
+      `${sn}の次は、日本の人にする？ それとも海外の人？`,
+      "国内で探すか、世界で探すか。どちらにしますか？",
+    ], answers: [
+      { key: "jp", label: `日本の人${eg((x) => !!x.n.jp)}`, said: "日本の人がいい", test: (x) => !!x.n.jp },
+      { key: "world", label: `世界の人${eg((x) => !x.n.jp)}`, said: "世界の人がいい", test: (x) => !x.n.jp },
+    ] });
+    qs.push({ type: "kind", text: [
+      "バンドと、ひとりの人。聴きたいのはどちら？",
+      `${sn}の次は、グループにする？ それともソロの人？`,
+      "大勢で鳴らす音と、ひとりの音。どちらの気分ですか？",
+    ], answers: [
+      { key: "band", label: `バンド・グループ${eg((x) => !x.n.human)}`, said: "バンドがいい", test: (x) => !x.n.human },
+      { key: "solo", label: `ひとりの人${eg((x) => !!x.n.human)}`, said: "ソロの人がいい", test: (x) => !!x.n.human },
+    ] });
+    // アルバムの年: 今の候補のまん中の年より古い1枚か、新しい1枚か
+    const ys = pool.map((x) => x.album.y).filter(Boolean).sort((p, q) => p - q);
+    if (ys.length >= 4) {
+      const mid = ys[Math.floor(ys.length / 2)];
+      qs.push({ type: "year", text: [
+        `レコードの年でいうと、${mid}年より前に出た1枚と、${mid}年からあとの1枚。どちらにしますか？`,
+        `古いレコードと新しいレコード、どっちを聴きたい？ さかいめは${mid}年です。`,
+        `${mid}年をさかいに、昔の1枚にする？ それとも最近の1枚？`,
+      ], answers: [
+        { key: "old", label: `${mid}年より前${eg((x) => x.album.y && x.album.y < mid)}`, said: `${mid}年より前に出た1枚がいい`, test: (x) => !!x.album.y && x.album.y < mid },
+        { key: "new", label: `${mid}年からあと${eg((x) => x.album.y && x.album.y >= mid)}`, said: `${mid}年からあとの1枚がいい`, test: (x) => !!x.album.y && x.album.y >= mid },
+      ] });
+    }
+    // 具体的な2人: 2本先の人を、だれを通ってたどり着いたかで分ける
+    const vias = new Map();
+    for (const x of pool) if (x.via) vias.set(x.via, (vias.get(x.via) || 0) + 1);
+    const top = [...vias.entries()].sort((a, b) => b[1] - a[1] || G.imp(b[0]) - G.imp(a[0]));
+    if (top.length >= 2) {
+      const [A, B] = [top[0][0], top[1][0]], an = nm(G, A), bn = nm(G, B);
+      const under = (v) => (x) => x.via === v || x.n.id === v;
+      qs.push({ type: "pair", text: [
+        `この2人なら、どちらが気になる？ ${an}と${bn}。`,
+        `${an}と${bn}、どちらのまわりを探しましょうか。`,
+        `${sn}のとなりに${an}と${bn}がいます。どちらの道を行く？`,
+      ], answers: [
+        { key: "A", label: `${an}のほう`, said: `${an}が気になる`, test: under(A) },
+        { key: "B", label: `${bn}のほう`, said: `${bn}が気になる`, test: under(B) },
+      ] });
+    }
+    return qs;
+  }
+  // 答えごとに残る人を数え、どの答えでも3人以上残り、答えで残る人が変わる質問だけを残す。分け方がいちばん平らなものを選ぶ
+  function bestQuestion(G, seeds, pool, asked) {
+    let best = null;
+    for (const q of questionKinds(G, seeds, pool)) {
+      if (asked.includes(q.type)) continue;
+      const min = pool.length >= 12 ? MIN_GROUP : asked.length < 3 ? 1 : 2; // 3問までは、少ない人でも聞けるように
+      const ans = q.answers.map((a) => ({ ...a, keep: pool.filter(a.test) })).filter((a) => a.keep.length >= min);
+      if (ans.length < 2) continue;
+      const sets = ans.map((a) => a.keep.map((x) => x.n.id).sort().join(","));
+      if (new Set(sets).size < sets.length) continue;
+      if (ans.some((a) => a.keep.length === pool.length)) continue; // 絞れない答えがある質問は出さない
+      const tot = ans.reduce((s, a) => s + a.keep.length, 0);
+      let H = 0;
+      for (const a of ans) { const p = a.keep.length / tot; H -= p * Math.log(p); }
+      const v = H / Math.log(ans.length) + Math.min(...ans.map((a) => a.keep.length)) / pool.length + (PREFER[q.type] || 0);
+      if (!best || v > best.v) best = { ...q, answers: ans, v };
+    }
+    return best;
+  }
+
+  // ---------------------------------------------------------------- 結果
+  function rank(G, pool, mode) {
+    const sc = (x) => {
+      const seedRoom = (G.byId.get(x.seed).rooms || [])[0];
+      let v = x.str * 2 + x.fame * SCORE.fame + (x.late ? SCORE.late : 0) + (x.fallback ? SCORE.fallback : 0) + (x.n.rooms[0] === seedRoom ? SCORE.sameRoom : 0);
+      if (mode === "adventure") v += (x.hop === 2 ? SCORE.adventure.hop2 : 0) + (x.n.rooms[0] !== seedRoom ? SCORE.adventure.otherRoom : 0) + (1 - x.fame) * SCORE.adventure.hidden - x.str;
+      if (mode === "near") v += (x.hop === 1 ? SCORE.near.hop1 : 0) + (x.n.rooms[0] === seedRoom ? SCORE.near.sameRoom : 0);
+      return v;
+    };
+    return pool.map((x) => ({ x, v: sc(x) })).sort((a, b) => b.v - a.v || a.x.n.id.localeCompare(b.x.n.id)).map((q) => q.x);
+  }
+  // 残りから3枚。足りないときは、ひとつ前の段階の候補から足す
+  function pickThree(G, stack, mode, avoid) {
+    const got = [], seen = new Set();
+    for (let i = stack.length - 1; i >= 0 && got.length < 3; i--) {
+      for (const x of rank(G, stack[i], mode)) {
+        if (got.length >= 3) break;
+        if (seen.has(x.n.id) || (avoid && avoid.has(x.n.id))) continue;
+        seen.add(x.n.id); got.push(x);
+      }
+    }
+    return got;
+  }
+
+  // 薦める理由（線の種類・年・教室・選んだ答えから作る。音の感想は書かない）
+  function reason(G, x, said) {
+    const s = G.byId.get(x.seed), sn = G.name(s), cn = G.name(x.n);
+    const parts = [];
+    if (said.length) parts.push(`「${said[said.length - 1]}」と答えたので`);
+    if (x.self) parts.push(`${sn}本人の1枚です。`);
+    else if (x.fallback) parts.push(`${sn}と直接のつながりは見つからなかったので、同じ${G.roomName(s.rooms[0])}の教室で、年の近い${cn}にしました。`);
+    else if (x.hop === 1) {
+      const e = x.path[1].e;
+      const how = e.type === "influence" ? (x.rel === "root" ? `${sn}が影響を受けた` : `${sn}から影響を受けた`) : e.type === "member" ? `${sn}のメンバー・関係者の` : `${sn}と似ていると言われる`;
+      parts.push(`${how}${cn}にしました。`);
+    } else {
+      const m = nm(G, x.via);
+      const e1 = x.path[1].e, e2 = x.path[2].e;
+      const l1 = e1.type === "influence" ? (e1.t === s.id ? `${sn}が影響を受けた${m}` : `${sn}から影響を受けた${m}`) : e1.type === "member" ? `${sn}の仲間の${m}` : `${sn}と似ている${m}`;
+      const l2 = e2.type === "influence" ? (e2.t === x.via ? "が影響を受けた" : "から影響を受けた") : e2.type === "member" ? "の仲間の" : "と似ている";
+      parts.push(`${l1}${l2}${cn}にしました。`);
+    }
+    const y = x.album.y, sy = s.since;
+    if (y && x.late) parts.push(`この1枚は${y}年に出たものです。`);
+    else if (y && sy && Math.abs(y - sy) <= 60) {
+      const what = s.since_by === "release" ? "最初のレコードを出す" : s.since_by === "formed" ? "結成する" : "活動を始める";
+      const what2 = s.since_by === "release" ? "最初のレコードを出した" : s.since_by === "formed" ? "結成した" : "活動を始めた";
+      if (y < sy) parts.push(`${sn}が${what}${sy - y}年前の1枚です。`);
+      else if (y === sy) parts.push(`${sn}が${what2}のと同じ${y}年の1枚です。`);
+      else parts.push(`${sn}が${what2}${y - sy}年あとの1枚です。`);
+    }
+    return parts.join("");
+  }
+
+  // ---------------------------------------------------------------- 相談の進め方（画面なしでも動く。確認から使う）
+  function Session(G, seeds, opt = {}) {
+    const st = { seeds, said: [], asked: [], stack: [], answers: [], q: null, done: false, results: null, mode: null, shown: new Set() };
+    const skip = (n, a) => (opt.skip ? opt.skip(n, a) : false);
+    st.stack.push(gather(G, seeds, { skip }));
+    st.total = st.stack[0].length;
+    const next = () => {
+      const pool = st.stack[st.stack.length - 1];
+      if (st.asked.length >= MAX_Q || (st.asked.length >= 3 && pool.length <= STOP_AT) || pool.length < 2) return finish();
+      const q = bestQuestion(G, seeds, pool, st.asked);
+      if (!q) return finish();
+      st.q = q;
+      return st;
+    };
+    const finish = () => {
+      st.q = null; st.done = true;
+      st.results = pickThree(G, st.stack, st.mode, st.shown);
+      // 「もっと近いのがいい」のときだけ、好きな人本人の1枚を1枚まで（併願の2枚目に）
+      if (st.mode === "near") {
+        const s = seeds[0], al = albumOf(s, skip);
+        if (al && !st.shown.has(s.id)) {
+          const self = { n: s, path: [{ id: s.id }], str: 0, hop: 0, album: al.a, late: al.late, rel: "self", seed: s.id, via: null, self: true, fame: 1 };
+          if (st.results.length >= 3) st.results[2] = self; else st.results.push(self);
+        }
+      }
+      for (const x of st.results) x.why = reason(G, x, st.said.filter(Boolean));
+      return st;
+    };
+    st.answer = (key) => {
+      const q = st.q;
+      if (!q) return st;
+      st.asked.push(q.type);
+      if (key === "any") { st.stack.push(st.stack[st.stack.length - 1]); st.said.push(null); }
+      else {
+        const a = q.answers.find((x) => x.key === key);
+        st.stack.push(a.keep); st.said.push(a.said);
+      }
+      st.answers.push({ type: q.type, key, text: q.text, options: q.answers.map((a) => ({ key: a.key, label: a.label, n: a.keep.length })) });
+      return next();
+    };
+    st.back = () => {
+      if (!st.answers.length) return st;
+      st.answers.pop(); st.asked.pop(); st.said.pop(); st.stack.pop();
+      st.done = false; st.results = null;
+      st.q = bestQuestion(G, seeds, st.stack[st.stack.length - 1], st.asked);
+      if (!st.q) return finish();
+      return st;
+    };
+    // 結果のあと: 選び直し
+    st.retry = (mode) => {
+      for (const x of st.results || []) st.shown.add(x.n.id);
+      st.mode = mode || null;
+      const before = st.shown.size;
+      finish();
+      if (!st.results.length && before) { st.shown.clear(); finish(); }
+      return st;
+    };
+    // 1枚だけ入れかえる（「もう持っている」）
+    st.replace = (id) => {
+      const i = (st.results || []).findIndex((x) => x.n.id === id);
+      if (i < 0) return st;
+      const avoid = new Set([...st.shown, ...st.results.map((x) => x.n.id)]);
+      const alt = pickThree(G, st.stack, st.mode, avoid)[0];
+      st.shown.add(id);
+      if (alt) { alt.why = reason(G, alt, st.said.filter(Boolean)); st.results[i] = alt; } else st.results.splice(i, 1);
+      return st;
+    };
+    st.saidList = () => st.said.filter(Boolean);
+    next();
+    return st;
+  }
+
+  const Engine = { SCORE, gather, relOf, questionKinds, bestQuestion, rank, pickThree, reason, Session, akey, albumOf };
+  if (typeof module !== "undefined" && module.exports) { module.exports = Engine; return; }
+  window.CareerEngine = Engine;
+})();
+
+// ---------------------------------------------------------------- 進路相談室の画面（指示書 024）
+(function () {
+  "use strict";
+  if (typeof window === "undefined" || !window.CareerEngine) return;
+  const E = window.CareerEngine;
+  const $ = (s) => document.querySelector(s);
+  function h(tag, attrs, ...kids) {
+    const el = document.createElement(tag);
+    for (const [k, v] of Object.entries(attrs || {})) {
+      if (v == null || v === false) continue;
+      if (k.startsWith("on")) el.addEventListener(k.slice(2), v);
+      else if (k === "class") el.className = v;
+      else el.setAttribute(k, v === true ? "" : v);
+    }
+    for (const c of kids.flat(3)) if (c != null && c !== false) el.append(c.nodeType ? c : String(c));
+    return el;
+  }
+  const store = {
+    get(k) { try { return JSON.parse(localStorage.getItem(k) || "null"); } catch (_) { return null; } },
+    set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (_) { /* 保存できなくても動く */ } },
+  };
+  const SEEN = "career.seen", OWNED = "career.owned"; // 前に薦めた1枚と「もう持っている」（この端末だけ）
+  const seenSet = () => new Set(store.get(SEEN) || []);
+  const ownedSet = () => new Set(store.get(OWNED) || []);
+  function remember(key, list) { const s = store.get(key) || []; for (const x of list) if (!s.includes(x)) s.push(x); store.set(key, s.slice(-400)); }
+
+  let ctx = null, G = null, st = null, seeds = [], teacher = null, embeds = null, said = 0, lastLine = {}, adding = false;
+  const LINES = {
+    hello: ["{s}が好きなんですね。では、次に聴く1枚を一緒に決めましょう。", "{s}ですね。そこから、次の1枚を探してみましょう。", "なるほど、{s}。では、いくつか聞かせてください。"],
+    ok: ["なるほど、「{a}」ですね。", "「{a}」、と。分かりました。", "では、「{a}」で考えます。", "「{a}」ですね。書いておきます。"],
+    any: ["では、ここは決めずに進みましょう。", "どちらでも、ですね。次へいきます。", "分かりました。ここは広いまま残します。"],
+    back: ["では、ひとつ前の質問に戻りましょう。", "もう一度、さっきの質問から。", "ひとつ戻りますね。"],
+    result: ["この3枚にしました。", "3枚まで絞れました。第一志望はこちらです。", "決まりました。調査票に書いておきますね。"],
+    retry: ["では、選び直します。", "別の3枚を出してみます。", "もう一度、棚から探しますね。"],
+  };
+  // 同じ種類の文は、続けて同じものを出さない
+  function line(kind, vars) {
+    const list = LINES[kind];
+    let i = (lastLine[kind] == null ? said++ : lastLine[kind] + 1) % list.length;
+    lastLine[kind] = i;
+    return list[i].replace(/\{(\w)\}/g, (_, k) => vars[k] || "");
+  }
+  function pickText(q) { const i = (said++) % q.text.length; return q.text[i]; }
+
+  function graph() {
+    const d = ctx.data();
+    if (G && G.d === d) return G;
+    G = { d, nodes: d.nodes, byId: ctx.byId(), adj: ctx.adj(), imp: ctx.imp, name: ctx.dispName, roomName: ctx.roomName };
+    return G;
+  }
+  async function loadEmbeds() {
+    if (embeds) return embeds;
+    try { const r = await fetch("data/album_embeds.json", { cache: "no-cache" }); embeds = r.ok ? await r.json() : { albums: [] }; } catch (_) { embeds = { albums: [] }; }
+    embeds.map = new Map((embeds.albums || []).map((a) => [E.akey(a.artist_id, a.title), a.spotify]));
+    return embeds;
+  }
+
+  // ---- 部屋の絵（ドットで描く。押せるものはない）
+  const RW = 160, RH = 78;
+  function drawRoom(cv, k, total) {
+    const css = cv.getBoundingClientRect().width || 320;
+    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    const U = Math.max(1, Math.floor((css * dpr) / RW));
+    cv.width = RW * U; cv.height = RH * U;
+    cv.style.aspectRatio = `${RW} / ${RH}`;
+    const g = cv.getContext("2d");
+    g.imageSmoothingEnabled = false;
+    const R = (x, y, w, hh, c) => { g.fillStyle = c; g.fillRect(x * U, y * U, w * U, hh * U); };
+    // 壁と床
+    R(0, 0, RW, 54, "#c9c2a8"); R(0, 50, RW, 4, "#a89c7c"); R(0, 54, RW, RH - 54, "#8a6038");
+    for (let x = 0; x < RW; x += 16) R(x, 54, 1, RH - 54, "#73502e");
+    // 窓
+    R(116, 6, 34, 26, "#5a4a30"); R(118, 8, 30, 22, "#9fd0e8"); R(132, 8, 2, 22, "#5a4a30"); R(118, 18, 30, 2, "#5a4a30");
+    // 本棚とレコード
+    R(4, 8, 30, 46, "#6a4424"); R(6, 10, 26, 42, "#4a2e18");
+    const cols = ["#d8402e", "#2f6fd0", "#e2b84a", "#3aa05a", "#8a4ad0", "#f4f1e6", "#222", "#e07a30"];
+    for (let r = 0; r < 4; r++) { R(6, 20 + r * 10, 26, 2, "#6a4424"); for (let i = 0; i < 12; i++) R(7 + i * 2, 11 + r * 10, 1, 8, cols[(i * 3 + r) % cols.length]); }
+    // 「進路」の貼り紙
+    R(44, 8, 22, 28, "#fbf8ee"); R(44, 8, 22, 1, "#ffffff"); R(54, 6, 2, 3, "#d8402e");
+    g.fillStyle = "#2b2219"; g.font = `bold ${9 * U}px ${getComputedStyle(document.body).fontFamily}`; g.textAlign = "center"; g.textBaseline = "middle";
+    g.fillText("進", 55 * U, 16 * U); g.fillText("路", 55 * U, 27 * U);
+    // 先生の席（先生がいないときは空いたいす）
+    if (teacher) {
+      R(74, 26, 16, 22, "#4a5a7a"); R(72, 30, 4, 14, "#4a5a7a"); R(88, 30, 4, 14, "#4a5a7a");
+      R(78, 14, 8, 12, "#e8c4a0"); R(77, 12, 10, 4, "#3a2a1a");
+    } else {
+      R(74, 22, 16, 4, "#5a3a20"); R(75, 26, 2, 20, "#5a3a20"); R(87, 26, 2, 20, "#5a3a20");
+    }
+    // 机
+    R(40, 44, 84, 6, "#7a4a24"); R(40, 44, 84, 1, "#9a6a3a"); R(44, 50, 4, 16, "#5a3418"); R(116, 50, 4, 16, "#5a3418");
+    // 湯のみ
+    R(116, 39, 6, 5, "#5f8a6a"); R(116, 39, 6, 1, "#8ab09a"); R(118, 36, 1, 2, "#e8e8e8");
+    // 調査票
+    R(46, 41, 14, 3, "#fbf8ee"); R(47, 42, 11, 1, "#9a9a9a");
+    // レコードの山（残りの人数で減る）
+    const n = total ? Math.max(1, Math.round((k / total) * 10)) : 10;
+    for (let i = 0; i < n; i++) { R(94, 42 - i * 2, 18, 2, i % 2 ? "#1b1b1f" : "#2c2c33"); R(94 + 7, 42 - i * 2, 4, 1, cols[i % cols.length]); }
+    // 自分（後ろ姿）
+    R(70, 60, 24, 18, "#2e4a7a"); R(76, 50, 12, 12, "#3a2a1a"); R(77, 51, 10, 2, "#4a3a2a");
+    return { U, head: { x: 82, y: 20 } };
+  }
+  function placeFace(cv, info) {
+    const box = $("#career-face");
+    box.replaceChildren();
+    if (!teacher) return;
+    const r = cv.getBoundingClientRect(), k = r.width / RW;
+    const size = Math.round(16 * k);
+    const f = ctx.miniFace(teacher, size);
+    box.append(f);
+    box.style.left = `${Math.round(info.head.x * k - size / 2)}px`;
+    box.style.top = `${Math.round(info.head.y * k - size / 2)}px`;
+  }
+  function paintRoom() {
+    const cv = $("#career-canvas");
+    if (!cv || $("#career").hidden) return;
+    const pool = st ? st.stack[st.stack.length - 1].length : 0;
+    const info = drawRoom(cv, st ? (st.done ? 3 : pool) : 10, st ? st.total : 10);
+    placeFace(cv, info);
+  }
+
+  // ---- 画面
+  function frame() {
+    const root = $("#career");
+    if (root.dataset.built) return;
+    root.dataset.built = "1";
+    root.append(
+      h("header", { class: "career-head" },
+        h("button", { id: "career-back", class: "chip career-back", type: "button" }, "← 戻る"),
+        h("div", { class: "career-mast" }, h("h1", {}, "進路相談室"), h("p", { id: "career-who" }))),
+      h("div", { class: "career-room" }, h("canvas", { id: "career-canvas", "aria-hidden": "true" }), h("div", { id: "career-face", class: "career-face" }),
+        h("div", { id: "career-left", class: "career-left", "aria-live": "polite" })),
+      h("div", { id: "career-talk", class: "career-talk", "aria-live": "polite" }),
+      h("div", { id: "career-ask", class: "career-ask" }),
+      h("div", { id: "career-result", class: "career-result" }),
+      h("p", { class: "career-note" }, "先生のせりふは、このサイトが作ったものです。先生ご本人の意見ではありません。答えや入力は、どこにも送りません。"));
+    $("#career-back").onclick = () => ctx.back();
+    let rt;
+    window.addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(paintRoom, 150); });
+  }
+  function say(text, who) {
+    const t = $("#career-talk");
+    t.replaceChildren(h("div", { class: `career-say ${who === "me" ? "me" : "sensei"}` },
+      who === "me" ? null : h("b", {}, teacher ? `${ctx.dispName(teacher)}先生` : "案内"), h("p", {}, text)));
+  }
+  function setWho() {
+    const w = $("#career-who");
+    w.replaceChildren();
+    if (teacher) w.append(`相談の先生: ${ctx.dispName(teacher)}（${ctx.roomName(teacher.rooms[0])}の教室）`);
+    else w.append("先生は、好きな人の教室の先生が来ます");
+  }
+  function setLeft() {
+    const el = $("#career-left");
+    if (!st) { el.textContent = ""; return; }
+    const pool = st.stack[st.stack.length - 1];
+    el.textContent = st.done ? "3枚に決まりました" : `あと${pool.length}枚まで絞れました`;
+  }
+
+  // 1. 好きなアーティストは？
+  function askName() {
+    st = null; teacher = adding ? teacher : null;
+    if (!adding) seeds = [];
+    setWho(); setLeft();
+    $("#career-result").replaceChildren();
+    say(adding ? `もう1人足しますか？（あと${3 - seeds.length}人まで）` : "好きなアーティストは？ 名前を入れてください。", "guide");
+    const input = h("input", { id: "career-input", type: "search", enterkeyhint: "search", autocomplete: "off", placeholder: "例: Queen、クイーン", "aria-label": "好きなアーティストの名前", list: "career-names" });
+    const form = h("form", { class: "career-form", onsubmit: (ev) => { ev.preventDefault(); find(input.value); } }, input, h("button", { class: "btn primary", type: "submit" }, "決める"));
+    const box = $("#career-ask");
+    box.replaceChildren(form);
+    const hearts = ctx.hearts().filter((n) => !seeds.includes(n)).slice(0, 3);
+    if (hearts.length) box.append(h("p", { class: "career-sub" }, "♥ を付けた人から選ぶ:"), h("div", { class: "career-chips" }, hearts.map((n) => h("button", { class: "chip career-pick", type: "button", onclick: () => choose(n) }, `♥ ${ctx.dispName(n)}`))));
+    if (adding) box.append(h("div", { class: "career-tools" }, h("button", { class: "chip", type: "button", onclick: () => { adding = false; start(); } }, "足さずに始める")));
+    // 名前の候補（打ちながら選べる）
+    let dl = $("#career-names");
+    if (!dl) { dl = h("datalist", { id: "career-names" }); document.body.append(dl); }
+    if (dl.dataset.ed !== String(ctx.data().edition)) {
+      dl.replaceChildren(...ctx.data().nodes.filter((n) => (n.albums || []).length).sort((a, b) => ctx.imp(b.id) - ctx.imp(a.id)).slice(0, 1500)
+        .map((n) => h("option", { value: n.ja && n.ja !== n.name ? `${n.name}（${n.ja}）` : n.name })));
+      dl.dataset.ed = String(ctx.data().edition);
+    }
+  }
+  async function find(q) {
+    if (!q.trim()) return;
+    if (window.Requests) {
+      await window.Requests.search(q, { goNode: (n) => { if (window.Requests) window.Requests.closeSheet(); choose(n); } });
+      return;
+    }
+  }
+  function choose(n) {
+    if (!ctx.byId().has(n.id)) { location.hash = `#/career/${encodeURIComponent(n.id)}`; return; } // 世界の学校の人
+    if (!seeds.includes(n)) seeds.push(n);
+    seeds = seeds.slice(0, 3);
+    if (!adding) teacher = ctx.teacherOf(seeds[0].rooms[0]);
+    adding = false;
+    start();
+  }
+  function start() {
+    if (!seeds.length) return askName();
+    const seen = seenSet(), owned = ownedSet();
+    st = E.Session(graph(), seeds, { skip: (n, a) => seen.has(E.akey(n.id, a.t)) || owned.has(E.akey(n.id, a.t)) });
+    if (!st.total) { // 前に全部薦めてしまったとき: 覚えた分を忘れて、もう一度
+      store.set(SEEN, []);
+      st = E.Session(graph(), seeds, { skip: (n, a) => owned.has(E.akey(n.id, a.t)) });
+    }
+    setWho();
+    const names = seeds.map((s) => ctx.dispName(s)).join("と");
+    say(line("hello", { s: names }));
+    $("#career-result").replaceChildren();
+    setTimeout(() => step(null), 0);
+  }
+  function step(prevLine) {
+    setLeft(); paintRoom();
+    if (st.done) return showResult(prevLine || line("result", {}));
+    const q = st.q;
+    const text = pickText(q);
+    say((prevLine ? prevLine + " " : "") + text);
+    const box = $("#career-ask");
+    box.replaceChildren(
+      h("div", { class: "career-answers", role: "group", "aria-label": text },
+        q.answers.map((a) => h("button", { class: "btn career-ans", type: "button", "data-key": a.key, onclick: () => { st.answer(a.key); step(line("ok", { a: a.said })); } },
+          a.label, h("small", {}, `${a.keep.length}枚`)))),
+      h("div", { class: "career-tools" },
+        h("button", { class: "chip career-any", type: "button", onclick: () => { st.answer("any"); step(line("any", {})); } }, "どちらでも"),
+        st.answers.length ? h("button", { class: "chip career-undo", type: "button", onclick: () => { st.back(); step(line("back", {})); } }, "← 1つ戻る") : null,
+        seeds.length < 3 && !st.answers.length ? h("button", { class: "chip career-add", type: "button", onclick: () => { adding = true; askName(); } }, "＋ 好きな人を足す") : null));
+  }
+
+  // ---- 結果
+  function relText(G, a, b, e) {
+    const an = G.name(G.byId.get(a)), bn = G.name(G.byId.get(b));
+    if (!e) return `${bn}は、${an}と同じ教室で年の近い人（直接の線はありません）`;
+    if (e.type === "influence") return e.s === b ? `${bn}は、${an}に影響を与えた` : `${bn}は、${an}から影響を受けた`;
+    if (e.type === "member") return `${bn}は、${an}のメンバー・関係者`;
+    return `${bn}は、${an}と似ている`;
+  }
+  function pathView(x) {
+    const G = graph();
+    const box = h("div", { class: "career-path", "aria-label": "好きな人からこの1枚までの道すじ" });
+    x.path.forEach((p, i) => {
+      const n = G.byId.get(p.id);
+      if (i > 0) {
+        const e = p.e, src = e && e.src && e.src[0];
+        box.append(h("div", { class: `career-line ${e ? e.type : "none"}` },
+          h("span", {}, relText(G, x.path[i - 1].id, p.id, e)),
+          src && src.url ? h("a", { href: src.url, target: "_blank", rel: "noopener" }, `出典: ${src.label || "リンク"} ↗`) : null));
+      }
+      box.append(h("div", { class: "career-node" }, ctx.miniFace(n, 34), h("span", {}, ctx.dispName(n)), i === x.path.length - 1 ? h("small", {}, `『${x.album.t}』${x.album.y ? `（${x.album.y}年）` : ""}`) : null));
+    });
+    return box;
+  }
+  function jacket(x) {
+    const id = embeds && embeds.map.get(E.akey(x.n.id, x.album.t));
+    const listen = h("a", { class: "btn primary career-listen", href: `https://music.youtube.com/search?q=${encodeURIComponent(x.n.name + " " + x.album.t)}`, target: "_blank", rel: "noopener" }, "▶ 聴く");
+    const art = h("div", { class: "career-disc", "aria-hidden": "true" }, h("span", {}, x.album.t.slice(0, 18)));
+    if (!id) return h("div", { class: "career-jacket" }, art, listen);
+    const stage = h("div", { class: "career-player loading" }, art);
+    const embed = `https://open.spotify.com/embed/album/${id}`;
+    const timer = setTimeout(() => stage.classList.add("off"), 8000);
+    const probe = navigator.onLine === false ? Promise.reject(new Error("offline")) : fetch(embed, { mode: "no-cors", cache: "no-store" });
+    probe.then(() => {
+      if (!stage.isConnected) return;
+      const f = h("iframe", { class: "career-iframe", src: embed, title: `Spotify のプレーヤー: ${x.album.t}`, loading: "lazy", allow: "autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture", width: "100%", height: "152" });
+      f.addEventListener("load", () => { clearTimeout(timer); stage.classList.remove("loading"); stage.classList.add("ready"); });
+      stage.append(f);
+    }, () => { clearTimeout(timer); stage.classList.remove("loading"); stage.classList.add("off"); });
+    return h("div", { class: "career-jacket" }, stage, h("div", { class: "career-jlinks" }, listen, h("a", { class: "btn", href: `https://open.spotify.com/album/${id}`, target: "_blank", rel: "noopener" }, "Spotify ↗")));
+  }
+  function card(x, i) {
+    const label = i === 0 ? "第一志望" : `併願 ${i}`;
+    return h("article", { class: `career-card ${i === 0 ? "first" : ""}`, "data-id": x.n.id },
+      h("div", { class: "career-rank" }, label),
+      h("h3", {}, `『${x.album.t}』`),
+      h("p", { class: "career-by" }, `${ctx.dispName(x.n)}${x.album.y ? `・${x.album.y}年` : ""}`),
+      jacket(x),
+      h("p", { class: "career-why" }, x.why),
+      pathView(x),
+      h("div", { class: "career-actions" },
+        h("button", { class: "btn", type: "button", onclick: () => ctx.toBoard(x.n) }, "この人の黒板へ"),
+        ctx.heartButton(x.n.id, "btn heart"),
+        h("button", { class: "btn career-own", type: "button", onclick: () => { remember(OWNED, [E.akey(x.n.id, x.album.t)]); st.replace(x.n.id); showResult(`『${x.album.t}』はお持ちなんですね。かわりの1枚です。`); } }, "もう持っている"),
+        h("button", { class: "btn career-again", type: "button", onclick: () => { seeds = [x.n]; teacher = ctx.teacherOf(x.n.rooms[0]); adding = false; start(); window.scrollTo(0, 0); } }, "この人で続けて相談")));
+  }
+  function sheetView() {
+    const G = graph();
+    const rows = st.answers.map((a) => {
+      const o = a.options.find((q) => q.key === a.key);
+      return h("li", {}, o ? o.label : "どちらでも");
+    });
+    return h("section", { class: "career-sheet", "aria-label": "進路調査票" },
+      h("h3", {}, "進路調査票"),
+      h("dl", {},
+        h("dt", {}, "好きなアーティスト"), h("dd", {}, seeds.map((s) => G.name(s)).join("、")),
+        h("dt", {}, "選んだ答え"), h("dd", {}, rows.length ? h("ol", {}, rows) : "（なし）"),
+        st.results.map((x, i) => [h("dt", {}, i === 0 ? "第一志望" : `併願 ${i}`), h("dd", {}, `『${x.album.t}』 ${G.name(x.n)}${x.album.y ? `（${x.album.y}年）` : ""}`)])),
+      h("p", { class: "career-sheet-foot" }, `${new Date().toLocaleDateString("ja-JP")}　相談の先生: ${teacher ? G.name(teacher) : ""}`),
+      h("button", { class: "btn career-save", type: "button", onclick: saveSheet }, "画像として保存"));
+  }
+  // 進路調査票を画像にする（ジャケットや人の写真は入れない）
+  function sheetCanvas() {
+    const G = graph(), W = 720, lines = [];
+    lines.push(["好きなアーティスト", seeds.map((s) => G.name(s)).join("、")]);
+    st.answers.forEach((a, i) => { const o = a.options.find((q) => q.key === a.key); lines.push([`答え ${i + 1}`, o ? o.label : "どちらでも"]); });
+    st.results.forEach((x, i) => lines.push([i === 0 ? "第一志望" : `併願 ${i}`, `『${x.album.t}』 ${G.name(x.n)}${x.album.y ? `（${x.album.y}年）` : ""}`]));
+    const H = 150 + lines.length * 64 + 70;
+    const cv = document.createElement("canvas");
+    cv.width = W; cv.height = H;
+    const g = cv.getContext("2d");
+    const font = getComputedStyle(document.body).fontFamily;
+    g.fillStyle = "#fbf8ee"; g.fillRect(0, 0, W, H);
+    g.strokeStyle = "#c0b89a"; g.lineWidth = 2; g.strokeRect(16, 16, W - 32, H - 32);
+    g.fillStyle = "#2b2219"; g.textAlign = "center"; g.font = `bold 40px ${font}`; g.fillText("進路調査票", W / 2, 80);
+    g.textAlign = "left";
+    lines.forEach(([k, v], i) => {
+      const y = 140 + i * 64;
+      g.fillStyle = "#7a6a50"; g.font = `20px ${font}`; g.fillText(k, 40, y);
+      g.fillStyle = "#2b2219"; g.font = `24px ${font}`;
+      let t = v; while (g.measureText(t).width > W - 80 && t.length > 4) t = t.slice(0, -2) + "…";
+      g.fillText(t, 40, y + 30);
+      g.fillStyle = "#e0d8c0"; g.fillRect(36, y + 42, W - 72, 1);
+    });
+    g.fillStyle = "#7a6a50"; g.font = `18px ${font}`;
+    g.fillText(`${new Date().toLocaleDateString("ja-JP")}　音楽の学校 進路相談室`, 40, H - 40);
+    return cv;
+  }
+  function saveSheet() {
+    const cv = sheetCanvas();
+    const a = h("a", { href: cv.toDataURL("image/png"), download: "進路調査票.png" });
+    document.body.append(a); a.click(); a.remove();
+  }
+  function showResult(text) {
+    setLeft(); paintRoom();
+    say(text);
+    remember(SEEN, st.results.map((x) => E.akey(x.n.id, x.album.t)));
+    const box = $("#career-ask");
+    box.replaceChildren(h("div", { class: "career-tools career-retry" },
+      h("button", { class: "chip", type: "button", "data-mode": "nope", onclick: () => { st.retry(null); showResult(line("retry", {})); } }, "ピンとこない"),
+      h("button", { class: "chip", type: "button", "data-mode": "adventure", onclick: () => { st.retry("adventure"); showResult("もう少し遠くまで探しました。"); } }, "もっと冒険したい"),
+      h("button", { class: "chip", type: "button", "data-mode": "near", onclick: () => { st.retry("near"); showResult("近いところから選び直しました。"); } }, "もっと近いのがいい"),
+      st.answers.length ? h("button", { class: "chip career-undo", type: "button", onclick: () => { st.back(); step(line("back", {})); } }, "← 1つ戻る") : null,
+      h("button", { class: "chip", type: "button", onclick: () => { adding = false; askName(); } }, "最初から")));
+    const res = $("#career-result");
+    if (!st.results.length) { res.replaceChildren(h("p", { class: "career-empty" }, "この人から薦められるレコードが見つかりませんでした。")); return; }
+    res.replaceChildren(h("div", { class: "career-cards" }, st.results.map(card)), sheetView());
+  }
+
+  // ---- 入口
+  async function show(seedId) {
+    frame();
+    for (const id of ["classroom", "hallway", "news", "lesson"]) { const el = document.getElementById(id); if (el) el.hidden = true; }
+    $("#career").hidden = false;
+    document.title = "進路相談室 — 音楽の学校";
+    loadEmbeds().then(() => { if (st && st.done) showResult($("#career-talk p") ? $("#career-talk p").textContent : line("result", {})); });
+    const n = seedId && ctx.byId().get(seedId);
+    adding = false;
+    if (n) { seeds = [n]; teacher = ctx.teacherOf(n.rooms[0]); start(); } else askName();
+    requestAnimationFrame(paintRoom);
+  }
+  // 確認用（tests/）: 画面なしで1回分の相談を進める
+  function _run(seedId, policy = "first") {
+    const s = ctx.byId().get(seedId);
+    const run = E.Session(graph(), [s]);
+    const qs = [];
+    while (!run.done) {
+      const q = run.q;
+      const a = policy === "last" ? q.answers[q.answers.length - 1] : q.answers[0];
+      qs.push({ type: q.type, text: q.text[0], answers: q.answers.map((x) => ({ key: x.key, label: x.label, keep: x.keep.map((k) => k.n.id) })), chose: a.key, before: run.stack[run.stack.length - 1].length });
+      run.answer(a.key);
+    }
+    return { seed: s.id, name: ctx.dispName(s), total: run.total, qs, results: run.results.map((x) => ({ id: x.n.id, name: ctx.dispName(x.n), album: x.album.t, year: x.album.y, path: x.path.map((p) => ({ id: p.id, e: p.e ? { s: p.e.s, t: p.e.t, type: p.e.type } : null })), fallback: !!x.fallback, why: x.why })) };
+  }
+  window.Career = { init(c) { ctx = c; }, show, _run, _state: () => st && { done: st.done, results: st.results && st.results.map((x) => ({ id: x.n.id, album: x.album.t })), answers: st.answers.length, q: st.q && st.q.type, pool: st.stack[st.stack.length - 1].length }, _sheet: () => sheetCanvas().toDataURL("image/png").length };
+})();
