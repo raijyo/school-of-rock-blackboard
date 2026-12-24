@@ -335,7 +335,16 @@ test("押せるもの（023）: 年表のボタンは、長押し（PCはマウ�
     await expect(page.locator(".tap-tip")).toContainText("全体", { timeout: 2000 });
   }
   // ズームの部品は、使い終わって6秒たつと閉じる（指示書 003）。確認の機械が遅くて閉じていたら、もう一度出してから押す
-  if (!(await fit.isVisible())) await page.locator("#zoom-toggle").click();
+  if (!(await fit.isVisible())) {
+    // 手がかり: そのときの画面と、見えていない理由
+    const why = await page.evaluate(() => {
+      const st = (q) => { const e = document.querySelector(q); if (!e) return "なし"; const c = getComputedStyle(e); const r = e.getBoundingClientRect(); return `${c.display}/${c.visibility}/${e.hidden ? "hidden" : ""}/${Math.round(r.width)}x${Math.round(r.height)}@${Math.round(r.x)},${Math.round(r.y)}`; };
+      return { hash: location.hash, school: st("#school"), classroom: st("#classroom"), toggle: st("#zoom-toggle"), box: st(".zoom"), boxCls: (document.querySelector(".zoom") || {}).className, body: document.body.className, panel: st("#panel") };
+    });
+    console.log(`ZOOMWHY ${testInfo.project.name} ${JSON.stringify(why)}`);
+    await shot(page, testInfo, "年表のボタン_見えない");
+    await page.locator("#zoom-toggle").click();
+  }
   await fit.click();
   await expect(page.locator(".tap-note")).toContainText("全体を表示しました");
   await page.locator("#zoom-home").click();
