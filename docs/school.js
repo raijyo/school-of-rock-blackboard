@@ -4299,7 +4299,8 @@
     const goal = scene === "corridor" && !corridor.entering ? (corridor.target != null ? corridor.target : corridor.stopAt != null ? corridor.stopAt : corridor.atDoor) : null;
     if (goal != null) {
       const x = (targetX(goal) - corridor.camX) * scale, y = (WALL_BASE - DOOR_H - 22) * scale;
-      TC().going(overlay, x, y, corridor.atDoor != null && goal === corridor.atDoor ? `${doorName(goal)}: ドアを押すと入ります` : "向かっています");
+      TC().going(overlay, x, y, corridor.atDoor != null && goal === corridor.atDoor ? `${doorName(goal)}: ドアを押すと入ります` : "向かっています",
+        { avoid: [document.getElementById("school-top"), overlay.querySelector(":scope > .tap-help"), overlay.querySelector(".school-sign")] });
     } else TC().clearGoing(overlay);
   }
 

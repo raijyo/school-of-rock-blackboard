@@ -508,7 +508,7 @@
       h("div", { id: "career-talk", class: "career-talk", "aria-live": "polite" }),
       h("div", { id: "career-ask", class: "career-ask" }),
       h("div", { id: "career-result", class: "career-result" }),
-      h("p", { class: "career-note" }, "先生のせりふは、このサイトが作ったものです。先生ご本人の意見ではありません。答えや入力は、どこにも送りません。"));
+      h("p", { class: "career-note" }, "先生のせりふは、このサイトが作ったものです。先生ご本人の意見ではありません。黒板にいない人の名前は、調べるために Wikidata と Wikipedia に送ります。質問への答えは、どこにも送りません。"));
     $("#career-back").onclick = () => ctx.back();
     let rt;
     window.addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(paintRoom, 150); });
@@ -561,12 +561,21 @@
     memberOf: (a, b) => `${a}が在籍した${b}`, hasMember: (a, b) => `${a}にいた${b}`,
   };
   // Wikidata のジャンルの英語名 → 教室（前に書いたものほど先に見る）
-  const GENRE_ROOM = [["classical", /classical|opera|baroque|symphon|romantic music|chamber/], ["jazz", /jazz|swing|bebop/], ["blues", /blues/],
-    ["reggae", /reggae|ska|dub|dancehall/], ["hiphop", /hip[ -]?hop|rap|trap/], ["electronic", /electronic|techno|house|trance|ambient|synth|edm|drum and bass|dubstep/],
-    ["soul", /soul|funk|r&b|rhythm and blues|disco|gospel/], ["folk", /folk|country|bluegrass|americana/], ["rock", /rock|punk|metal|grunge|indie|alternative/], ["pop", /pop|idol/]];
+  // ジャンルの言葉から教室を決める（指示書 045）。言葉の一部ではなく、単語の区切りで見る（dubstep を dub でレゲエに、rock opera を opera でクラシックにしない）。
+  // まぎらわしい組み合わせを先に見て、そのあと上から順に当てる
+  const GENRE_SPECIAL = [["electronic", /\b(dubstep|trip[ -]?hop|drum (and|&|n) bass|synth[ -]?pop|electropop)\b/], ["rock", /\b(rock opera|ska[ -]punk|metal|metalcore)\b/],
+    ["soul", /\b(rhythm and blues|new jack swing|contemporary r&b)\b/], ["pop", /\b(baroque pop|chamber pop)\b/]];
+  const GENRE_ROOM = [["classical", /\b(classical|opera|baroque|symphon\w*|romantic music|chamber music)\b/], ["jazz", /\b(jazz|swing|bebop)\b/], ["blues", /\bblues\b/],
+    ["reggae", /\b(reggae|ska|dub|dancehall|rocksteady)\b/], ["hiphop", /\b(hip[ -]?hop|rap|trap)\b/], ["electronic", /\b(electronic|electronica|techno|house|trance|ambient|synth\w*|edm|idm)\b/],
+    ["soul", /(\b(soul|funk|disco|gospel)\b|\br&b\b)/], ["folk", /\b(folk|country|bluegrass|americana)\b/], ["rock", /\b(rock|punk|grunge|indie|alternative)\b/], ["pop", /\b(pop|idol|j-pop|k-pop)\b/]];
+  function roomOfGenre(g, rooms) {
+    const s = String(g).toLowerCase();
+    for (const [id, re] of GENRE_SPECIAL.concat(GENRE_ROOM)) if (re.test(s) && (!rooms || rooms.has(id))) return id;
+    return null;
+  }
   function roomOfGenres(genres) {
     const rooms = new Set((ctx.data().rooms || []).map((r) => r.id));
-    for (const g of genres) for (const [id, re] of GENRE_ROOM) if (re.test(g.toLowerCase()) && rooms.has(id)) return id;
+    for (const g of genres) { const id = roomOfGenre(g, rooms); if (id) return id; }
     return null;
   }
   const topOfRoom = (room, k = 3) => ctx.data().nodes.filter((n) => n.rooms && n.rooms[0] === room && (n.albums || []).length)
@@ -895,5 +904,5 @@
     if (run.results[0]) { run.replace(run.results[0].n.id); after.owned = out(run.results); }
     return { seed: s.id, name: ctx.dispName(s), total: run.total, qs, results, after };
   }
-  window.Career = { init(c) { ctx = c; }, show, _run, _state: () => st && { done: st.done, results: st.results && st.results.map((x) => ({ id: x.n.id, album: x.album.t, why: x.why, check: whyCheck(st, x) })), answers: st.answers.length, q: st.q && st.q.type, pool: st.stack[st.stack.length - 1].length }, _sheet: () => sheetCanvas().toDataURL("image/png").length };
+  window.Career = { init(c) { ctx = c; }, show, _run, _roomOfGenre: (g) => roomOfGenre(g, null), _state: () => st && { done: st.done, results: st.results && st.results.map((x) => ({ id: x.n.id, album: x.album.t, why: x.why, check: whyCheck(st, x) })), answers: st.answers.length, q: st.q && st.q.type, pool: st.stack[st.stack.length - 1].length }, _sheet: () => sheetCanvas().toDataURL("image/png").length };
 })();

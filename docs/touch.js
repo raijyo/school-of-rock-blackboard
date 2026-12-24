@@ -200,16 +200,43 @@
     return noteEl;
   }
   // 歩いて向かうとき、行き先に出す印
-  function going(host, x, y, text = "向かっています") {
+  // 行き先の言葉は、いつも全部読めるようにする（指示書 045）: 画面の端からはみ出さず、1行に入らなければ2行にする。
+  // opts.avoid の部品（右上のボタン、「？」、学校の札など）に重なるときは、その下へずらす。重なる札と目印は、その間しまう
+  function going(host, x, y, text = "向かっています", opts) {
     const L = layer(host);
     let g = L.querySelector(".tap-going");
     if (!g) { g = div("tap-going"); L.append(g); }
     if (g.textContent !== text) g.textContent = text;
+    const lr = L.getBoundingClientRect();
+    const W = lr.width || window.innerWidth, H = lr.height || window.innerHeight, M = 8;
+    g.style.maxWidth = `${Math.max(120, Math.round(W - 2 * M))}px`;
     g.style.left = `${Math.round(x)}px`;
     g.style.top = `${Math.round(y)}px`;
+    let r = g.getBoundingClientRect();
+    let gx = x, gy = y;
+    if (r.left - lr.left < M) gx += M - (r.left - lr.left);
+    else if (r.right - lr.left > W - M) gx -= (r.right - lr.left) - (W - M);
+    if (r.top - lr.top < M) gy += M - (r.top - lr.top);
+    const avoid = ((opts && opts.avoid) || []).filter(Boolean).map((e) => e.getBoundingClientRect()).filter((a) => a.width && a.height);
+    const box = () => ({ left: r.left + (gx - x), right: r.right + (gx - x), top: r.top + (gy - y), bottom: r.bottom + (gy - y) });
+    const hit = (a, b) => a.left < b.right + 3 && a.right + 3 > b.left && a.top < b.bottom + 3 && a.bottom + 3 > b.top;
+    for (let i = 0; i < 4; i++) {
+      const b = box(), a = avoid.find((q) => hit(q, b));
+      if (!a) break;
+      gy += a.bottom - b.top + 6;
+    }
+    gy = Math.min(gy, H - M);
+    g.style.left = `${Math.round(gx)}px`;
+    g.style.top = `${Math.round(gy)}px`;
+    // 重なる札・目印は、言葉が出ている間しまう
+    const gb = g.getBoundingClientRect();
+    for (const o of L.querySelectorAll(".tap-tag, .tap-mark")) {
+      const ob = o.getBoundingClientRect();
+      o.classList.toggle("under-going", hit(ob, gb));
+    }
     return g;
   }
-  function clearGoing(host) { for (const o of layer(host).querySelectorAll(".tap-going")) o.remove(); }
+  function clearGoing(host) { const L = layer(host); for (const o of L.querySelectorAll(".tap-going")) o.remove(); for (const o of L.querySelectorAll(".under-going")) o.classList.remove("under-going"); }
 
   // 「？」のボタン（押すと、その画面の押せるもの全部が3秒ほど光り、名前が出る）
   function helpButton(host, onHelp) {
