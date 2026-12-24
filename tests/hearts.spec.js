@@ -32,6 +32,13 @@ async function openRoom(page, hash) {
   await page.waitForTimeout(1200);
 }
 
+// その人の顔の真ん中（画面の座標）
+const faceOf = (page, id) => page.evaluate((id) => {
+  const g = [...document.querySelectorAll("#nodes g.node")].find((x) => x.dataset.id === id);
+  const r = g.querySelector("circle.ring").getBoundingClientRect();
+  return { id, x: r.left + r.width / 2, y: r.top + r.height / 2 };
+}, id);
+
 async function findPerson(page) {
   return page.evaluate(() => {
     const board = document.getElementById("board").getBoundingClientRect();
@@ -97,7 +104,8 @@ test("メニューと解説のどちらからでもハートを付け外しで�
   await press(page, testInfo, panelBtn);
   await expect(markOf(page, p.id)).toHaveCount(1);
   await page.locator("#panel-close").click();
-  await openMenu(page, testInfo, await findPerson(page).then((q) => (q && q.id === p.id ? q : p)));
+  // 解説を開くと、その人はパネルの上の空きへ動く（指示書 017）ので、今の顔の位置を測り直す
+  await openMenu(page, testInfo, await faceOf(page, p.id));
   await expect(page.locator(`#node-menu[data-id="${p.id}"] .heart-toggle`)).toHaveText("♥ ハートを外す");
 });
 
@@ -226,7 +234,8 @@ test("localStorage が使えなくても、黒板は今までどおり動く", a
   await expect(page.locator("#sides")).toBeVisible();
   // ハートも付け外しはでき（保存はされない）、止まらない
   await page.waitForTimeout(1500);
-  const q = await findPerson(page);
+  // 左右の列が出ているとほかの人が隠れることがあるので、そのときは選んだ人（真ん中の人）で
+  const q = (await findPerson(page)) || (await faceOf(page, await page.evaluate(() => document.querySelector("#nodes g.node.center").dataset.id)));
   await openMenu(page, testInfo, q);
   await press(page, testInfo, page.locator("#node-menu .heart-toggle"));
   await expect(markOf(page, q.id)).toHaveCount(1);
