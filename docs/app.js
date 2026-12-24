@@ -2797,7 +2797,6 @@
       h("p", { class: "deep-kicker" }, `${DEEP_NAME}・特別授業${L ? `・${L.ja}先生` : ""}`),
       h("h2", { class: "deep-title" }, s.title || where),
       h("p", { class: "deep-meta" }, `${where ? `${where}　` : ""}およそ${Math.max(1, Math.round(chars / 500))}分で読めます`),
-      h("button", { class: "btn deep-player", type: "button", onclick: toPlayer }, "♪ プレーヤーへ戻る"),
       deepToc(kids, sc),
       ...kids,
       s.sources.length ? h("div", { class: "deep-sources" }, h("h3", {}, "出典"),
@@ -2805,8 +2804,12 @@
       s.checked_at ? h("p", { class: "deep-meta" }, `出典を確かめた日: ${s.checked_at}`) : null,
       h("p", { class: "deep-meta" }, "深い解説は、この学校の語り手が書いた読みものです。事実は出典で確かめ、語り手の気持ちはそれと分かるように書いています。本人の言葉ではありません。"),
       h("button", { class: "btn deep-close-end", type: "button", onclick: closeDeep }, "特別授業に戻る"));
+    // 「プレーヤーへ戻る」は、読みながらいつでも押せるよう、閉じるボタンと同じく上に浮かせておく
+    let pb = v.querySelector(":scope > .deep-player");
+    if (!pb) { pb = h("button", { class: "deep-player", type: "button" }, "♪ プレーヤーへ戻る"); v.append(pb); }
+    pb.onclick = toPlayer;
+    pb.hidden = false;
     sc.scrollTop = at;
-    window.__deepLast = { k, at, top: sc.scrollTop, h: sc.scrollHeight, ch: sc.clientHeight, hidden: v.hidden };
     state.deepLoading = false;
     sc.dispatchEvent(new Event("scroll"));
     // 字の形が決まる前で届かなかったときは、次の描画でもう一度
@@ -2817,6 +2820,8 @@
     const LK = lessonDeepKey(k);
     if (LK) return showLessonDeep(k, LK, prev);
     state.deepLesson = null;
+    const pb = document.querySelector("#deep > .deep-player");
+    if (pb) pb.hidden = true;
     const all = state.allById || (state.allById = new Map(state.all.nodes.map((x) => [x.id, x])));
     await loadStories();
     const n = all.get(k) || state.all.nodes.find((x) => storyKey(x) === k);

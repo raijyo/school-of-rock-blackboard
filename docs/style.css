@@ -1107,7 +1107,9 @@ body.deep-on { overflow: hidden; }
 .deep-toc ol { margin: 0; padding-left: 1.4em; }
 .deep-toc-b { background: none; border: 0; padding: 6px 0; min-height: 32px; font: inherit; color: #9fd6f0; text-align: left; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
 .deep-listen { display: inline-block; margin: 0 .2em; padding: 1px 10px; border-radius: 14px; background: #13283b; border: 1px solid #6fa8c9; color: #e3eef7; text-decoration: none; font-size: 15px; white-space: nowrap; }
-.deep-player { margin: 0 0 .4em; background: #13283b; color: #e3eef7; border-color: #6fa8c9; }
+.deep-player { position: absolute; left: max(10px, env(safe-area-inset-left)); top: max(10px, env(safe-area-inset-top)); z-index: 3;
+  min-height: 44px; padding: 0 14px; border-radius: 22px; border: 1px solid #6fa8c9; background: rgba(19,40,59,.92); color: #e3eef7; font: 15px var(--font, sans-serif); cursor: pointer; }
+.deep-player[hidden] { display: none; }
 .lesson-deep { margin-top: 1em; }
 .deep-open.small { margin-top: 6px; font-size: 14px; padding: 4px 10px; }
 

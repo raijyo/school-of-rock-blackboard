@@ -104,17 +104,15 @@ test("深い解説（043）: 今の解説の下の「深く読む」から開き
   const bar = await v.locator(".deep-progress span").evaluate((e) => parseFloat(e.style.width));
   expect(bar, "読んだ所の線").toBeGreaterThan(5);
   const at = await v.locator(".deep-scroll").evaluate((e) => e.scrollTop);
-  // プレーヤーへ戻る（閉じて、その1枚のジャケットへ）
+  // プレーヤーへ戻る（閉じて、その1枚のジャケットへ）。読みながら押せるよう、読んでいる所でも見えている
+  await expect(v.locator(".deep-player")).toBeInViewport();
   await v.locator(".deep-player").click();
   await expect(v).toBeHidden();
   await expect.poll(() => page.evaluate(() => decodeURIComponent(location.hash)), { message: "特別授業の1枚に戻る" }).toBe(`#/lesson/${BEATLES}/${FIRST}`);
   await expect(page.locator(".lesson-jacket")).toBeVisible();
   // もう一度開くと、続きから
-  console.log(`LOVEDBG before ${testInfo.project.name} ${await page.evaluate(() => JSON.stringify({ at: window.__deepLast, ls: Object.keys(localStorage).filter((x) => x.startsWith("deep.pos")).map((x) => [x, localStorage.getItem(x)]) }))}`);
   await page.locator(".lesson-deep .deep-open").click();
   await expect(v).toBeVisible();
-  await page.waitForTimeout(1000);
-  console.log(`LOVEDBG after ${testInfo.project.name} ${await page.evaluate(() => JSON.stringify({ at: window.__deepLast, hash: location.hash, top: document.querySelector("#deep .deep-scroll").scrollTop, ls: Object.keys(localStorage).filter((x) => x.startsWith("deep.pos")).map((x) => [x, localStorage.getItem(x)]) }))}`);
   await expect.poll(() => v.locator(".deep-scroll").evaluate((e) => e.scrollTop), { message: "続きから" }).toBeGreaterThan(at - 40);
   await v.locator(".deep-close-end").scrollIntoViewIfNeeded();
   await v.locator(".deep-close-end").click();
