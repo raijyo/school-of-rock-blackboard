@@ -170,8 +170,11 @@ test("特別授業（014）: ビートルズの13枚が発売順に出て、本�
 test("特別授業（014）: 左右になぞると進み、影響の人を押すとその人の黒板へ", async ({ page }, testInfo) => {
   await page.goto(`index.html#/lesson/${BEATLES}/3`);
   await expect(page.locator(".lesson-album")).toContainText("ビートルズ・フォー・セール", { timeout: 30_000 });
+  // プレーヤーの上ではなく、本文の上でなぞる（プレーヤーの上は「前」「次」で進む。指示書 018）
+  await page.locator("#lesson-s-text").scrollIntoViewIfNeeded();
   const box = await page.locator("#lesson-card").boundingBox();
-  const y = box.y + Math.min(box.height / 2, 200);
+  const tb = await page.locator("#lesson-s-text").boundingBox();
+  const y = tb.y + 20;
   if (testInfo.project.name === "スマホ") {
     const cdp = await page.context().newCDPSession(page);
     const pt = (x) => [{ x: Math.round(x), y: Math.round(y), id: 0, radiusX: 2, radiusY: 2, force: 1 }];

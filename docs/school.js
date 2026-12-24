@@ -20,6 +20,16 @@
   const DOOR_H = 50;
   const SPEED = 70; // ドット/秒
 
+  // 年を言って話せる作品（指示書 018）: 亡くなった年より後に出た録音や編集盤は、本人の作品として話さない。
+  // 亡くなった年がデータにないときは、クラシックの教室の人の作品の年は使わない（ほとんどが没後の録音のため）
+  function datedAlbums(n) {
+    const al = ((n && n.albums) || []).filter((a) => a.t && a.y);
+    const died = n && (n.died || n.death);
+    if (died) return al.filter((a) => a.y <= died);
+    if (((n && n.rooms) || []).includes("classical")) return [];
+    return al;
+  }
+
   const C = {
     wall: "#e8dcc0", wallShade: "#d6c7a5", wainscot: "#8a6440", wainscotDark: "#6b4a2b",
     ceiling: "#cfc2a3", light: "#fff6d8", floor: "#b5844f", floorLine: "#9c6f40", floorLight: "#c4955f",
@@ -1517,7 +1527,7 @@
     const cands = [];
     for (const n of data.nodes) {
       if (!n.rooms || !n.rooms.length) continue;
-      for (const a of n.albums || []) if (a.t && a.y && nice.includes(year - a.y)) cands.push({ n, a, age: year - a.y });
+      for (const a of datedAlbums(n)) if (nice.includes(year - a.y)) cands.push({ n, a, age: year - a.y });
     }
     if (!cands.length) return null;
     cands.sort((p, q) => (q.n.pop || 0) - (p.n.pop || 0));
@@ -2112,7 +2122,7 @@
     const n = B.n, a = rel(n.id), Bm = byId(), out = [];
     const others = [room.teacher && room.teacher.n, ...room.students.map((q) => q.n)].filter((x) => x && x !== n && x !== A.n);
     const C = others.length ? pick(others) : null;
-    const cal = C ? (C.albums || []).filter((x) => x.t && x.y) : [];
+    const cal = C ? datedAlbums(C) : [];
     if (cal.length) { const al = pick(cal); out.push([`${talkName(C)}の『${albumTitle(al.t)}』、聴いたことある？`, `もちろん。${al.y}年のだよね`, "album"]); }
     if (n.since && n.since_by === "release") out.push([`${talkName(n)}って、最初のレコードは何年？`, `${n.since}年だよ`, "year"]);
     else if (n.since && (n.since_by === "active" || n.since_by === "formed")) out.push([`${talkName(n)}って、何年から活動してるの？`, `${n.since}年からだよ`, "year"]);
@@ -3337,7 +3347,7 @@
     if (a.from.includes(B.n.id)) out.push([`${nmA}は、${nmB}先生から影響を受けたんですよ`, "黒板にも線が引いてありますね", "inf"]);
     if (a.to.includes(B.n.id)) out.push([`${nmB}先生は、${nmA}の影響を受けたそうですね`, "ええ、そう書いてあります", "inf"]);
     if (a.similar.includes(B.n.id)) out.push([`${nmA}と${nmB}先生、よく一緒に聴かれるらしいですよ`, "そうみたいですね", "sim"]);
-    const al = (B.n.albums || []).filter((x) => x.t && x.y);
+    const al = datedAlbums(B.n);
     if (al.length) { const x = pick(al); out.push([`${nmB}先生の『${albumTitle(x.t)}』は、${x.y}年でしたね`, `ええ、${x.y}年です`, "album"]); }
     out.push([`${nmB}先生の教室は、何組でしたっけ`, `${B.room.count}組です`, "room"]);
     if (B.n.since) out.push([`${nmB}先生は、何年からでしたっけ`, `${B.n.since}年からです`, "year"]);
@@ -3555,7 +3565,7 @@
   const TC = () => window.Touch;
   const nm = (n) => n.ja || n.name; // 学校の名札と同じく、日本語の名前があればそれ
   const inRect = (r, x, y) => x >= r[0] && x <= r[0] + r[2] && y >= r[1] && y <= r[1] + r[3];
-  const firstAlbum = (n) => (n.albums || []).find((a) => a.t && a.y);
+  const firstAlbum = (n) => datedAlbums(n)[0];
   function hm() {
     const t = new Date(Date.now() + 9 * 3600e3);
     return `${t.getUTCHours()}時${String(t.getUTCMinutes()).padStart(2, "0")}分`;
@@ -3566,7 +3576,7 @@
     const cands = [];
     for (const n of data.nodes) {
       if (!n.rooms || !n.rooms.length || (roomId && n.rooms[0] !== roomId)) continue;
-      for (const a of n.albums || []) if (a.t && a.y && year - a.y >= 5 && (year - a.y) % 5 === 0) cands.push({ n, a, age: year - a.y });
+      for (const a of datedAlbums(n)) if (year - a.y >= 5 && (year - a.y) % 5 === 0) cands.push({ n, a, age: year - a.y });
     }
     if (!cands.length) return roomId ? albumYearsAgo(null) : null;
     cands.sort((p, q) => (q.n.pop || 0) - (p.n.pop || 0));
@@ -3579,7 +3589,7 @@
       .sort((p, q) => (q.pop || 0) - (p.pop || 0)).slice(0, 80);
     if (!list.length) return roomId ? randomAlbum(null) : null;
     const n = list[Math.floor(Math.random() * list.length)];
-    const al = n.albums.filter((a) => a.t && a.y);
+    const al = datedAlbums(n);
     return { n, a: al[Math.floor(Math.random() * al.length)] };
   }
   // その教室で、影響を与えた人の数が多い順
@@ -3605,8 +3615,9 @@
     switch (s.kind) {
       case "locker": {
         if (n % 3 === 1) {
+          // クラシックの教室の人は作品の年を話さない（指示書 018）ので、ほかの教室の1枚から選ぶ
           const x = randomAlbum("classical") || randomAlbum(null);
-          return x ? { text: `楽譜がなだれ落ちた！ いちばん上は${albumLine(x)}`, buttons: toBoardBtn(x.n) } : { text: "楽譜がなだれ落ちた！" };
+          return x ? { text: `楽譜がなだれ落ちた！ 間にはさまっていたのは${albumLine(x)}`, buttons: toBoardBtn(x.n) } : { text: "楽譜がなだれ落ちた！" };
         }
         return { text: pickN(["", `${s.label}から、また楽譜が…だれのだろう`, "楽譜を押しこんで、そっと閉めた"], n) };
       }
@@ -3678,9 +3689,11 @@
     const [name, sound] = (PROPS[room.id] || [["置き物", "ことん"], ["置き物", "ことん"]])[side];
     if (n % 3 === 0) return { text: `${name}: ${sound}` };
     const who = side === 0 && n % 3 === 1 && room.teacher ? room.teacher.n : null;
-    const pool = who ? [who] : room.students.map((s) => s.n).filter(firstAlbum);
+    const pool = who ? [who] : room.students.map((s) => s.n).filter((x) => firstAlbum(x) || x.since);
     const p = pool[Math.floor(Math.random() * pool.length)];
     const a = p && firstAlbum(p);
+    // クラシックの教室など、年を言える作品がない人は、活動を始めた年を話す（指示書 018）
+    if (!a && p && p.since) return { text: `${name}: ${sound} この教室の${nm(p)}は${p.since}年に活動を始めた`, buttons: toBoardBtn(p) };
     if (!a) return { text: `${name}: ${sound}` };
     return { text: `${name}: ${sound} この教室の${nm(p)}は${a.y}年に『${albumTitle(a.t)}』を出した`, buttons: toBoardBtn(p) };
   }
@@ -3738,14 +3751,14 @@
           const head = `今日は${d[1]}月${d[2]}日`;
           return x ? { text: `${head}。今年で${x.age}年: ${albumLine(x)}`, buttons: toBoardBtn(x.n) } : { text: head };
         } },
-      { id: "s-phone", kind: "act", name: "黒電話", verb: "出てみる", rect: [ox + 6, fy - 8 + oy, 13, 10],
+      { id: "s-phone", kind: "act", name: "黒電話", verb: "出てみる", rect: [ox + 6, fy - 8 + oy, 12, 10],
         act: (n) => {
           const ringing = staff.ring;
           staff.tapRing = staff.clock + 1.6;
           return { text: ringing ? pickN(["もしもし… 切れてしまった", "もしもし、職員室です… まちがい電話だった"], n) : pickN(["ジリリ… と思ったら鳴っていなかった", "受話器を持ち上げて、そっと戻した"], n) };
         } },
-      { id: "s-pot", kind: "act", name: "ポット", verb: "お茶をいれる", rect: [ox + 19, fy - 7 + oy, 9, 10], act: (n) => ({ text: pickN(["お茶をいれた", "ポットのお湯はたっぷり", "お茶をもう1杯"], n) }) },
-      { id: "s-cupboard", kind: "act", name: "戸棚", verb: "開けてみる", rect: [ox + 4, fy + 2 + oy, 24, 12], act: (n) => ({ text: pickN(["戸棚の中に、予備のチョークの箱", "戸棚の中に、古い出席簿", "戸棚を閉めた"], n) }) },
+      { id: "s-pot", kind: "act", name: "ポット", verb: "お茶をいれる", rect: [ox + 19, fy - 7 + oy, 9, 9], act: (n) => ({ text: pickN(["お茶をいれた", "ポットのお湯はたっぷり", "お茶をもう1杯"], n) }) },
+      { id: "s-cupboard", kind: "act", name: "戸棚", verb: "開けてみる", rect: [ox + 4, fy + 3 + oy, 24, 11], act: (n) => ({ text: pickN(["戸棚の中に、予備のチョークの箱", "戸棚の中に、古い出席簿", "戸棚を閉めた"], n) }) },
       { id: "s-plant", kind: "act", name: "鉢植え", verb: "さわる", rect: [ox + W - 17, fy - 3 + oy, 12, 14], act: (n) => ({ text: pickN(["葉っぱがゆれた", "水やりは済んでいるみたい", "少し伸びた気がする"], n) }) },
     ];
     if (W * 2 > 360) {
@@ -3857,7 +3870,7 @@
     for (const t of all) {
       if (t.mark === false) continue;
       const box = touchBox(t);
-      if (box) items.push({ id: t.id, kind: t.kind, name: t.name, verb: t.verb, box });
+      if (box) items.push({ id: t.id, kind: t.kind, name: t.name, verb: t.verb, box, person: !!t.person });
     }
     let focus = touch.focus, tagIds = [];
     if (scene === "corridor") {
@@ -3963,6 +3976,7 @@
       });
     },
     _touchLog() { return touch.log.slice(); },
+    _datedAlbums(id) { const n = data && data.nodes.find((x) => x.id === id); return n ? datedAlbums(n) : null; },
     _resetTouch() {
       if (!overlay) return;
       for (const el of overlay.querySelectorAll(".name-tag, .staff-menu")) el.hidden = true;
