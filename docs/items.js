@@ -169,7 +169,18 @@
       const r = help.getBoundingClientRect();
       if (r.width) { btn.style.left = `${Math.round(r.right + 8)}px`; btn.style.top = `${Math.round(r.top + r.height / 2 - 20)}px`; return; }
     }
-    if (ctx === "music") { btn.style.right = "8px"; btn.style.bottom = "52px"; return; }
+    if (ctx === "music") {
+      // 音楽室は、年表の上の「ジャンル」の段の右に置く（年表の顔の上に重ねない）
+      const sel = vis("#music-genre");
+      const r = sel && sel.getBoundingClientRect();
+      if (r && r.width) {
+        const h = btn.offsetHeight || 40;
+        btn.style.left = `${Math.round(r.right + 8)}px`;
+        btn.style.top = `${Math.round(r.top + r.height / 2 - h / 2)}px`;
+        return;
+      }
+      btn.style.right = "8px"; btn.style.bottom = "52px"; return;
+    }
     btn.style.right = "10px"; btn.style.bottom = "max(10px, env(safe-area-inset-bottom))";
   }
   setInterval(place, 400);

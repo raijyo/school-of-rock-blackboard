@@ -125,6 +125,10 @@ test("廊下: しかけは触ると動く（038 で外した4つは、041 で拾
     const s = d.spots.find((q) => q.kind === kind);
     await look(page, s.x + s.w / 2);
     const p = (await dbg(page)).spots.find((q) => q.kind === kind).screen;
+    // 生徒がしかけの前に立っていると生徒が押されるので、離れるのを待つ
+    await expect.poll(() => page.evaluate((pt) => !window.School._touchables().some((t) => t.id.startsWith("npc-") && Math.abs(t.x - pt.x) < t.w / 2 + 4 && Math.abs(t.y - pt.y) < t.h / 2 + 4), p), { timeout: 15_000 }).toBe(true);
+    // 前に押したもの（拾ったアイテムなど）の言葉が、次のしかけに重ならないように消しておく
+    await page.evaluate(() => { for (const x of document.querySelectorAll("#school-overlay .tap-say")) x.remove(); });
     await tapAt(page, testInfo, p);
     if (QUIET.includes(kind)) {
       await page.waitForTimeout(300);

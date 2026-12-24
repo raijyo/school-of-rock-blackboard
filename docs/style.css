@@ -1143,3 +1143,6 @@ button.items-card { cursor: pointer; }
 .tap-say-img { display: block; margin: 0 auto 4px; image-rendering: pixelated; width: 60px; height: 60px; }
 .touch-layer > .tap-say.rumor { font-size: 15px; background: #e8f2ff; font-style: italic; }
 .tap-mark.ready { outline: 2px dashed #ffd95a; outline-offset: 2px; }
+
+/* 音楽室: ジャンルの選びの右に「持ち物」のボタンを置けるよう、選びの幅を少し狭める（指示書 041） */
+#music-genre { max-width: calc(100vw - 210px); }
