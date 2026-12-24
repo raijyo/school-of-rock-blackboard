@@ -2806,6 +2806,7 @@
       h("p", { class: "deep-meta" }, "深い解説は、この学校の語り手が書いた読みものです。事実は出典で確かめ、語り手の気持ちはそれと分かるように書いています。本人の言葉ではありません。"),
       h("button", { class: "btn deep-close-end", type: "button", onclick: closeDeep }, "特別授業に戻る"));
     sc.scrollTop = at;
+    window.__deepLast = { k, at, top: sc.scrollTop, h: sc.scrollHeight, ch: sc.clientHeight, hidden: v.hidden };
     state.deepLoading = false;
     sc.dispatchEvent(new Event("scroll"));
     // 字の形が決まる前で届かなかったときは、次の描画でもう一度
