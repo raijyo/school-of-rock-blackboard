@@ -76,7 +76,27 @@ GENRE_ROOM_FIX = {"new jack swing": "soul", "classical crossover": "pop", "chipm
                   "neo soul": "soul", "nu jazz": "electronic", "acid jazz": "soul", "jazz rap": "hiphop",
                   "dark wave": "rock", "ethereal wave": "rock", "neoclassical dark wave": "rock",
                   "singer-songwriter": None, "synth-pop": "electronic", "synthpop": "electronic", "electropop": "electronic",
-                  "techno-pop": "electronic", "テクノポップ": "electronic", "afro-cuban jazz": "jazz"}
+                  "techno-pop": "electronic", "テクノポップ": "electronic", "afro-cuban jazz": "jazz",
+                  # インドの古典音楽は「classical」の言葉を含むが、西洋のクラシックではない（指示書 001）
+                  "indian classical music": "folk", "hindustani classical music": "folk", "carnatic music": "folk",
+                  "flamenco": "folk", "neue deutsche welle": "rock", "reggaeton": "pop",
+                  "film score": "classical", "honky tonk": "folk", "honky-tonk": "folk"}
+
+# 教室を決めるときに重く数えるジャンル（指示書 001）。その人の本業をよく表す言葉なので、ほかの言葉より重くする
+# （例: フラメンコのパコ・デ・ルシアは jazz・jazz fusion より flamenco、映画音楽の作曲家は film score）
+# 重くするのは、その人のジャンルの並び（つながった相手と共有する順）で前の2つに入っているときだけ
+# （ポップの歌手の4つめに「film score」があっても、映画音楽の作曲家にはしない）。
+# Neue Deutsche Welle は共有する人が少なく軽く数えられるので、重さを大きめにしてある（ニナ・ハーゲン）
+GENRE_WEIGHT = {"flamenco": 2.5, "film score": 2, "contemporary classical music": 1.5, "neue deutsche welle": 4,
+                "video game music": 1.5}  # ゲーム音楽の作曲家はポップのまま（近藤浩治がジャズに入っていた）
+
+# ジャンルが空か、明らかに外れている映画音楽の作曲家だけ、QID で教室を決める（指示書 001。ジャンルの言葉の規則で直せない人だけ）
+ROOM_BY_QID = {"Q313537": "classical",  # Alan Silvestri（Wikidata のジャンルが blues・jazz だけ）
+               "Q57833": "classical",   # Klaus Badelt（ジャンルが空）
+               }
+# 映画のサウンドトラック（「Motion Picture」「Score」など）が代表作の6割以上で、ジャンルが空の人は、映画音楽の作曲家としてクラシックへ
+FILM_ALBUM = re.compile(r"motion picture|film score|original score|\(film\)|soundtrack", re.I)
+GAME_ALBUM = re.compile(r"game|anime", re.I)
 
 
 def genre_rooms(g: str) -> dict[str, float]:
@@ -108,9 +128,10 @@ def room_of_genre(g: str) -> str | None:
 
 def rooms_for(genres: list[str], weights: dict[str, float] | None = None) -> list[str]:
     counts = {}
-    for g in genres:
+    for i, g in enumerate(genres):
+        k = GENRE_WEIGHT.get(unicodedata.normalize("NFKC", g).lower().strip(), 1) if i < 2 else 1
         for room, v in genre_rooms(g).items():
-            counts[room] = counts.get(room, 0) + v * (weights.get(g, 1) if weights else 1)
+            counts[room] = counts.get(room, 0) + v * k * (weights.get(g, 1) if weights else 1)
     return sorted(counts, key=lambda r: (-counts[r], ROOM_ORDER.index(r)))
 
 
@@ -553,6 +574,14 @@ def finish(g: Graph):
         n["_w"] = weights
     for n in nodes:
         n["rooms"] = rooms_for(n["genres"], n["_w"])
+        fixed = ROOM_BY_QID.get(n.get("qid"))
+        if fixed:
+            n["rooms"] = [fixed] + [r for r in n["rooms"] if r != fixed]
+        elif not n["genres"]:
+            al = [a.get("t") or "" for a in n.get("albums") or []]
+            film = [t for t in al if FILM_ALBUM.search(t) and not GAME_ALBUM.search(t)]
+            if len(film) >= 3 and len(film) >= 0.6 * len(al):
+                n["rooms"] = ["classical"]
         if n.get("name"):
             n["name"] = DISAMBIG.sub("", n["name"])
     # ジャンルが分からない人は、つながっている相手の教室を借りる。それでもなければロック
@@ -563,6 +592,14 @@ def finish(g: Graph):
         if e["type"] in ("similar", "member"):
             music_link.add(e["s"])
             music_link.add(e["t"])
+    # data/exclude.txt の人は、どこから入ってきても外す（Wikidata 以外の、外部調査や ListenBrainz から入った人も。指示書 001）
+    ex = load_exclude()
+    gone = {n["id"] for n in nodes if norm(n.get("name") or "") in ex or norm(n.get("ja") or "") in ex}
+    if gone:
+        nodes = [n for n in nodes if n["id"] not in gone]
+        for i in gone:
+            by_id.pop(i, None)
+        print(f"data/exclude.txt で外した人（Wikidata 以外から入った分）: {len(gone)}")
     drop = {n["id"] for n in nodes if not n["rooms"] and
             ((n["genres"] and not n.get("core")) or n["id"] not in music_link)}
     if drop:
