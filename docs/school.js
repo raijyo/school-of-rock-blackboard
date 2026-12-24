@@ -1644,11 +1644,18 @@
     }
     if (room.dutyEl) {
       const st = room.dutyEl.style;
-      const f = Math.round(Math.min(15, Math.max(10, scale * 3.2)));
-      st.fontSize = `${f}px`;
+      let f = Math.round(Math.min(15, Math.max(10, scale * 3.2)));
       st.height = `${Math.round(36 * scale)}px`;
       st.left = `${Math.round((room.ox + ROOM_W - 32) * scale)}px`;
       st.top = `${Math.round((room.oy + 14) * scale)}px`;
+      // 長い名前は途中で切らない: 字を小さくし（9px まで）、それでも入らなければ2行（縦書きなので2列）にする
+      const dn = room.dutyEl.querySelector(".duty-n");
+      for (;;) {
+        st.fontSize = `${f}px`;
+        const cols = dn ? dn.offsetWidth / (f * 1.15) : 1;
+        if (cols <= 2.2 || f <= 9) break;
+        f--;
+      }
       room.dutyW = (room.dutyEl.offsetWidth || 0) / scale + 2;
     }
     const t = overlay.querySelector(".board-title");
@@ -1728,11 +1735,11 @@
       overlay.append(speech);
     }
     room.slots = [...overlay.querySelectorAll(".speech")].map((el) => ({ el, until: -1, who: null }));
-    // 黒板の右端の日直（縦書き）。タップで名前を変えられる
+    // 黒板の右端の日直（縦書き）。タップで名前とグループ名が出て、名前を変えることもできる
     const duty = document.createElement("button");
     duty.className = "duty";
     duty.type = "button";
-    duty.setAttribute("aria-label", "日直の名前を変える");
+    duty.setAttribute("aria-label", "今日の日直");
     const dh = document.createElement("span");
     dh.className = "duty-h";
     dh.textContent = "日直";
@@ -1740,7 +1747,7 @@
     dn.className = "duty-n";
     dn.textContent = dutyName();
     duty.append(dh, dn);
-    duty.addEventListener("click", (e) => { e.stopPropagation(); openDutyEdit(); });
+    duty.addEventListener("click", (e) => { e.stopPropagation(); openDutyInfo(); });
     overlay.append(duty);
     room.dutyEl = duty;
     buildTreeLabels();
@@ -2226,36 +2233,182 @@
     return true;
   }
 
-  // ---- 日直。名前はこの端末だけに残す（localStorage）。どこにも送らない
+  // ---- 日直（指示書 021）。実在のバンドやグループのメンバーから、教室ごとに1日（日本時間）1人。
+  // 3日に1日ほどは、その教室のジャンルのあるあるを名前にした日直（実在の人ではない）。
+  // 自分で変えた名前だけを、この端末に残す（localStorage）。どこにも送らない
   const DUTY_KEY = "school.duty";
-  const DUTY_NAMES = [
+  // 前の作り名（指示書 006）。端末に残っていたら、自分で変えた名前とは見なさず消す
+  const OLD_DUTY_NAMES = [
     "コードエフ・ムリ", "カポ・ドコイッタ", "アンプ・ツケワスレ", "チューニング・マダ", "ゲンキレ・マシタ", "ピック・ナクシタ",
     "ドラム・タタキスギ", "ネオキ・デ・ロック", "シールド・ミジカスギ", "メトロノーム・ムシ", "ハモリ・ハズレ", "フルテン・ダイスキ",
     "スタジオ・チコク", "ソロ・ナガスギ", "ベース・キコエナイ", "カウント・ワスレタ", "リフ・オモイダセナイ", "テンポ・ハシリギミ",
     "ストラップ・ユルユル", "セットリスト・マダ", "ハウリング・オコシタ", "オンプ・ヨメナイ", "イントロ・ナガイ",
   ];
+  // ジャンルのあるある（音楽の決まりごとや、よくある光景だけ。人や国、見た目などはからかわない）
+  const SATIRE = {
+    rock: ["ソロ・ナガスギ", "アンコール・マエテイ", "シールド・ミジカスギ", "フルテン・ダイスキ", "ハウリング・オコシタ", "リフ・オモイダセナイ", "ドラム・タタキスギ", "ベース・キコエナイ", "ジャンプ・シスギ", "ピック・ナゲスギ"],
+    blues: ["ケサモ・フラレタ", "コード・ミッツダケ", "ジュウニ・ショウセツ", "ハーモニカ・ナクシタ", "チョーキング・ナガイ", "ヨアケ・マデブルース", "ナミダ・ギター", "イツモ・アメフリ"],
+    jazz: ["テーマ・ドコイッタ", "アドリブ・オワラン", "ハクシュ・ソロゴト", "スタンダード・マタカ", "ジャム・アサマデ", "コード・ムズスギ", "ブラシ・サッササ", "ソロ・マワリスギ"],
+    soul: ["ベイビー・イイスギ", "フェイク・モリスギ", "コブシ・マワシスギ", "テビョウシ・ズット", "ホーン・ニギヤカ", "ベース・ハネスギ", "シャウト・ナガイ", "ダンス・トマラン"],
+    hiphop: ["ジマン・バッカリ", "フィーチャ・オオスギ", "スクラッチ・シスギ", "サンプル・ワカルカ", "フロウ・ハヤスギ", "ベース・ズンズン", "マイク・ハナサナイ", "ライム・フミスギ"],
+    pop: ["サビ・サンカイメ", "テンチョウ・マタカ", "ミミ・ハナレナイ", "リミックス・オオスギ", "コーラス・カサネスギ", "ラブソング・マタカ", "ケロケロ・ボイス", "ダンス・オボエテネ"],
+    electronic: ["ドロップ・マダカ", "ズット・ヨツウチ", "ノブ・マワシスギ", "ビルドアップ・ナガイ", "ベース・ユラシスギ", "シンセ・ナラベスギ", "ループ・オワラン", "ハイハット・キザミ"],
+    folk: ["カポ・ツケッパナシ", "ハナシ・ナガイネ", "カポ・ドコイッタ", "ハーモニカ・クビカケ", "タビ・ツヅケスギ", "ギター・イッポンダケ", "ウタゴエ・ミンナデ", "ヨンバンマデ・アル"],
+    reggae: ["ウラウチ・ダケ", "テンポ・ユルスギ", "エコー・カケスギ", "ベース・ヒクスギ", "ダブ・ナガスギ", "スカンク・ズット", "オフビート・イノチ", "リバーブ・フカスギ"],
+    classical: ["ガクショウ・ナガイ", "ハクシュ・マダダメ", "リピート・マタカ", "フェルマータ・ナガイ", "タクト・オトシタ", "チューニング・マダ", "カデンツァ・オワラン", "ページ・メクリワスレ"],
+  };
+  // 日本の学校だけに足す、日本の音楽のあるある
+  const SATIRE_JP = ["タイトル・ナガスギ", "ギター・ソロトバス", "サビ・イキナリ", "テンチョウ・オオスギ", "オチサビ・ナガイ", "カラオケ・ムズスギ", "タイアップ・マタカ", "サイゴ・ハンオンアゲ"];
   const DUTY_MAX = 10;
+  const DUTY_CANDS = 30; // 教室ごとの候補の人数
   const clip = (t) => Array.from(String(t || "").trim()).slice(0, DUTY_MAX).join("");
   const store = {
     get() { try { return window.localStorage.getItem(DUTY_KEY); } catch (_) { return null; } },
     set(v) { try { window.localStorage.setItem(DUTY_KEY, v); } catch (_) { /* 保存できなくても動く */ } },
+    del() { try { window.localStorage.removeItem(DUTY_KEY); } catch (_) { /* ignore */ } },
   };
-  let dutyMem = null;
-  function dutyName() {
-    if (dutyMem) return dutyMem;
+  // 足りない教室の分（docs/data/duty.json。名前・グループ名・出典）
+  let dutyExtra = null;
+  try {
+    fetch("data/duty.json", { cache: "no-cache" }).then((r) => (r.ok ? r.json() : null)).then((j) => {
+      dutyExtra = j && Array.isArray(j.members) ? j.members : [];
+      dutyCandCache.clear();
+      refreshDuty();
+    }).catch(() => { dutyExtra = []; });
+  } catch (_) { dutyExtra = []; }
+  // 日本時間の今日（"2026-12-24"）と、その日の通し番号
+  let dutyDayOverride = null; // 確認用
+  const todayJST = () => dutyDayOverride || new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Tokyo", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
+  const dayNo = (key) => { const [y, m, d] = key.split("-").map(Number); return Math.floor(Date.UTC(y, m - 1, d) / 86400000); };
+  const dayKey = (no) => new Date(no * 86400000).toISOString().slice(0, 10);
+  // バンドとメンバーの線（graph.json の member。人のほうだけを使う）。日本の学校では、メンバーは世界のデータから探す
+  const memberCache = new WeakMap();
+  function memberMap() {
+    const full = data.full || data;
+    let M = memberCache.get(full);
+    if (!M) {
+      const FB = new Map(full.nodes.map((n) => [n.id, n]));
+      const bands = new Map();
+      for (const e of full.edges || []) {
+        if (e.type !== "member") continue;
+        const a = FB.get(e.s), b = FB.get(e.t);
+        if (!a || !b) continue;
+        for (const [band, p] of [[a, b], [b, a]]) {
+          if (band.human || !p.human) continue;
+          if (!bands.has(band.id)) bands.set(band.id, []);
+          if (!bands.get(band.id).includes(p)) bands.get(band.id).push(p);
+        }
+      }
+      M = { bands, FB };
+      memberCache.set(full, M);
+    }
+    return M;
+  }
+  const jname = (n) => n.ja || n.name;
+  const dutyCandCache = new Map();
+  // その教室の日直の候補: その教室が主な教室（最初の2つ）のバンドを重要な順に並べ、そのメンバーを30人まで
+  function dutyCands(roomId, borrow = true) {
+    const key = `${data.edition}|${roomId}|${borrow}|${dutyExtra ? dutyExtra.length : -1}`;
+    if (dutyCandCache.has(key)) return dutyCandCache.get(key);
+    const { bands } = memberMap();
+    const B = byId();
+    const out = [], seen = new Set();
+    const push = (x) => { if (!x.name || seen.has(x.name)) return; seen.add(x.name); out.push(x); };
+    const list = data.nodes.filter((n) => !n.human && bands.has(n.id) && (n.rooms || []).slice(0, 2).includes(roomId))
+      .sort((p, q) => importanceOf(q.id) - importanceOf(p.id));
+    for (const band of list) {
+      for (const p of bands.get(band.id)) {
+        if (out.length >= DUTY_CANDS) break;
+        push({ name: jname(p), group: jname(band), id: B.has(p.id) ? p.id : null, room: B.has(p.id) ? (B.get(p.id).rooms || [])[0] : null });
+      }
+      if (out.length >= DUTY_CANDS) break;
+    }
+    for (const x of dutyExtra || []) {
+      if (x.room === roomId && x.edition === data.edition) push({ name: x.ja || x.name, group: x.group_ja || x.group, id: null, room: null, extra: true });
+    }
+    // どうしても足りない日本の教室は、日本のロックとポップのメンバーから借りる
+    if (borrow && out.length < 8 && data.edition === "jp" && roomId !== "rock" && roomId !== "pop") {
+      for (const r of ["rock", "pop"]) for (const x of dutyCands(r, false)) if (out.length < 8) push({ ...x, borrowed: true });
+    }
+    dutyCandCache.set(key, out);
+    return out;
+  }
+  function satireList(roomId) {
+    return [...(SATIRE[roomId] || SATIRE.rock), ...(data.edition === "jp" ? SATIRE_JP : [])];
+  }
+  // その教室の、その日の日直。日付と教室で決まり、同じ日に何度入っても同じ人
+  function dutyOn(roomId, key = todayJST()) {
+    const day = dayNo(key);
+    const ids = data.rooms.map((r) => r.id);
+    const ri = Math.max(0, ids.indexOf(roomId));
+    const cands = dutyCands(roomId);
+    const ed = data.edition;
+    // 3日に1日は、あるあるの名前（教室ごとにずらすので、全部の教室が同じ日にそろうことはない）
+    const isSat = (d) => (d + ri) % 3 === 0 || !cands.length;
+    const L = satireList(roomId);
+    // 前の日（あるあるの名前は3日前）と同じにならないよう、同じなら1つずらす
+    const satIdx = (d, depth) => {
+      let i = hash(`${dayKey(d)}|${roomId}|${ed}|s`) % L.length;
+      if (depth > 0 && L.length > 1 && i === satIdx(d - 3, depth - 1)) i = (i + 1) % L.length;
+      return i;
+    };
+    const perIdx = (d, depth) => {
+      let i = hash(`${dayKey(d)}|${roomId}|${ed}`) % cands.length;
+      if (depth > 0 && cands.length > 1 && !isSat(d - 1) && i === perIdx(d - 1, depth - 1)) i = (i + 1) % cands.length;
+      return i;
+    };
+    if (isSat(day)) return { name: L[satIdx(day, 6)], satire: true };
+    return { ...cands[perIdx(day, 6)], satire: false };
+  }
+  // 自分で変えた名前（前の作り名や、あるあるの名前が残っていたら消す）
+  function customDuty() {
     const v = clip(store.get());
-    dutyMem = v || pick(DUTY_NAMES);
-    if (!v) store.set(dutyMem);
-    return dutyMem;
+    if (!v) return null;
+    const auto = new Set([...OLD_DUTY_NAMES, ...Object.values(SATIRE).flat(), ...SATIRE_JP]);
+    if (auto.has(v)) { store.del(); return null; }
+    return v;
+  }
+  function dutyName(roomId = room.id) {
+    return customDuty() || dutyOn(roomId).name;
+  }
+  // 黒板の右端の日直の字を今の名前にする（長い名前は字を小さくし、それでも入らなければ2行に）
+  function refreshDuty() {
+    const dn = room && room.dutyEl && room.dutyEl.querySelector(".duty-n");
+    if (!dn || scene !== "classroom") return;
+    dn.textContent = dutyName();
+    placeSeatNames();
   }
   function setDuty(v) {
     const t = clip(v);
     if (!t) return;
-    dutyMem = t;
     store.set(t);
-    const dn = room.dutyEl && room.dutyEl.querySelector(".duty-n");
-    if (dn) dn.textContent = t;
-    placeSeatNames();
+    refreshDuty();
+  }
+  function closeDutyBoxes() { for (const b of overlay.querySelectorAll(".duty-edit, .duty-info")) b.remove(); }
+  // 日直を押したとき: 名前とグループ名（あるあるの日は「本日の日直（このクラスのあるある）」）
+  function openDutyInfo() {
+    if (overlay.querySelector(".duty-info, .duty-edit")) return closeDutyBoxes();
+    const box = document.createElement("div");
+    box.className = "duty-info";
+    box.setAttribute("role", "dialog");
+    const own = customDuty();
+    const d = dutyOn(room.id);
+    const name = document.createElement("b");
+    name.className = "duty-info-name";
+    name.textContent = own || d.name;
+    const sub = document.createElement("small");
+    sub.className = "duty-info-sub";
+    sub.textContent = own ? "自分で決めた日直の名前" : d.satire ? "本日の日直（このクラスのあるある）" : `（${d.group}）`;
+    box.append(name, sub);
+    const row = document.createElement("div");
+    row.className = "duty-buttons";
+    const mkb = (label, cls, fn) => { const b = document.createElement("button"); b.type = "button"; b.className = cls; b.textContent = label; b.addEventListener("click", (e) => { e.stopPropagation(); fn(); }); row.append(b); return b; };
+    if (!own && !d.satire && d.id && handlers.board) mkb("黒板で見る", "duty-board", () => { closeDutyBoxes(); handlers.board(d.room || room.id, d.id); });
+    mkb("名前を変える", "duty-change", () => { closeDutyBoxes(); openDutyEdit(); });
+    mkb("閉じる", "duty-cancel", closeDutyBoxes);
+    box.append(row);
+    box.addEventListener("pointerdown", (e) => e.stopPropagation());
+    overlay.append(box);
   }
   function openDutyEdit() {
     if (overlay.querySelector(".duty-edit")) return;
@@ -2267,14 +2420,15 @@
     const inp = document.createElement("input");
     inp.type = "text";
     inp.maxLength = DUTY_MAX;
-    inp.value = dutyName();
+    inp.value = clip(dutyName());
     inp.autocomplete = "off";
     h.append(inp);
     const row = document.createElement("div");
     row.className = "duty-buttons";
     const mkb = (label, cls, fn) => { const b = document.createElement("button"); b.type = "button"; b.className = cls; b.textContent = label; b.addEventListener("click", (e) => { e.stopPropagation(); fn(); }); row.append(b); return b; };
     const close = () => box.remove();
-    mkb("おまかせ", "duty-auto", () => { const now = inp.value; const c = DUTY_NAMES.filter((x) => x !== now); inp.value = pick(c); });
+    // おまかせ: 自分で変えた名前をやめて、今日の日直に戻す
+    mkb("おまかせ", "duty-auto", () => { store.del(); refreshDuty(); close(); });
     mkb("やめる", "duty-cancel", close);
     mkb("決める", "duty-ok", () => { setDuty(inp.value); close(); });
     inp.addEventListener("keydown", (e) => {
@@ -3152,7 +3306,7 @@
   }
   // 先生同士の会話。006 の雑談と同じ決まり（graph.json の事実と、だれが言っても害のない職員室の話だけ）
   const STAFF_TALK = [["お茶、いれましょうか", "ありがとうございます"], ["電話、鳴ってますよ", "あ、出ます"], ["出席簿、どこでしたっけ", "机の上ですよ"],
-    ["プリント、刷っておきますね", "助かります"], ["次の授業、何時間目でしたっけ", "3時間目です"], ["今日の日直、だれでしたっけ", () => `${dutyName()}ですよ`]];
+    ["プリント、刷っておきますね", "助かります"], ["次の授業、何時間目でしたっけ", "3時間目です"], ["今日の日直、だれでしたっけ", (A, B) => `${B.room.name}の教室は、${dutyName(B.room.id)}ですよ`]];
   const sseen = (t) => staff.said.get(t) || 0;
   function staffPair(A, B) {
     const out = [], a = rel(A.n.id), nmA = talkName(A.n), nmB = talkName(B.n);
@@ -3164,7 +3318,7 @@
     out.push([`${nmB}先生の教室は、何組でしたっけ`, `${B.room.count}組です`, "room"]);
     if (B.n.since) out.push([`${nmB}先生は、何年からでしたっけ`, `${B.n.since}年からです`, "year"]);
     const st = pick(STAFF_TALK);
-    out.push([st[0], typeof st[1] === "function" ? st[1]() : st[1], "school"]);
+    out.push([st[0], typeof st[1] === "function" ? st[1](A, B) : st[1], "school"]);
     return out.filter(([x, y]) => sseen(x) < 2 && sseen(y) < 2);
   }
   function staffSay(q, text, sec, reply = false) {
@@ -3419,7 +3573,7 @@
       if (scene !== "classroom") return { scene };
       const r = canvas.getBoundingClientRect(), T = room.teacher, tr = room.tree;
       return {
-        scene, scale, dot: DOT, dpr: DPR, canvasW: canvas.width, cssW: canvas.getBoundingClientRect().width, id: room.id, edition: data.edition, phase: room.phase, clock: room.clock, duty: dutyName(), dutyNames: DUTY_NAMES.slice(),
+        scene, scale, dot: DOT, dpr: DPR, canvasW: canvas.width, cssW: canvas.getBoundingClientRect().width, id: room.id, edition: data.edition, phase: room.phase, clock: room.clock, duty: dutyName(), dutyToday: dutyOn(room.id), dutyCands: dutyCands(room.id), satire: satireList(room.id), oldDutyNames: OLD_DUTY_NAMES.slice(),
         teacherId: T ? T.n.id : null,
         board: { x: r.left + (room.ox + 31) * scale, y: r.top + (room.oy + 13) * scale, w: (ROOM_W - 62) * scale, h: 38 * scale },
         tree: tr && { center: tr.center.id, done: tr.e >= tr.total, k: room.treeK, items: tr.items.map((it) => ({ id: it.id, kind: it.kind, side: it.side })) },
@@ -3428,6 +3582,14 @@
       };
     },
     _speed(k) { timeScale = k; },
+    // 確認用（指示書 021）: 日直の日を決める（null で今日に戻す）／開いている教室の日直を days 日分
+    _dutyDay(key) { dutyDayOverride = key || null; refreshDuty(); },
+    _dutyPlan(days = 30, from = todayJST()) {
+      const d0 = dayNo(from), open = data.rooms.filter((r) => r.count >= 12);
+      return open.map((r) => ({ id: r.id, name: r.name, cands: dutyCands(r.id).map((x) => `${x.name}（${x.group}）${x.extra ? "＊" : ""}${x.borrowed ? "＋" : ""}`), satire: satireList(r.id),
+        days: Array.from({ length: days }, (_, i) => { const k = dayKey(d0 + i), x = dutyOn(r.id, k); return { day: k, name: x.name, group: x.group || null, satire: x.satire }; }) }));
+    },
+    _dutyReady() { return dutyExtra !== null; },
     // 確認用: 職員室の様子
     _staff() {
       if (scene !== "staff") return { scene };

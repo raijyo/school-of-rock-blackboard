@@ -1,0 +1,248 @@
+{
+ "note": "日直の候補が8人より少ない教室に足す、実在のグループのメンバー（指示書 021）。source は確かめた出典",
+ "members": [
+  {
+   "edition": "jp",
+   "room": "folk",
+   "name": "南こうせつ",
+   "ja": "南こうせつ",
+   "group": "かぐや姫",
+   "group_ja": "かぐや姫",
+   "source": "https://ja.wikipedia.org/wiki/%E3%81%8B%E3%81%90%E3%82%84%E5%A7%AB_(%E3%83%95%E3%82%A9%E3%83%BC%E3%82%AF%E3%82%B0%E3%83%AB%E3%83%BC%E3%83%97)"
+  },
+  {
+   "edition": "jp",
+   "room": "folk",
+   "name": "伊勢正三",
+   "ja": "伊勢正三",
+   "group": "かぐや姫",
+   "group_ja": "かぐや姫",
+   "source": "https://ja.wikipedia.org/wiki/%E3%81%8B%E3%81%90%E3%82%84%E5%A7%AB_(%E3%83%95%E3%82%A9%E3%83%BC%E3%82%AF%E3%82%B0%E3%83%AB%E3%83%BC%E3%83%97)"
+  },
+  {
+   "edition": "jp",
+   "room": "folk",
+   "name": "山田パンダ",
+   "ja": "山田パンダ",
+   "group": "かぐや姫",
+   "group_ja": "かぐや姫",
+   "source": "https://ja.wikipedia.org/wiki/%E3%81%8B%E3%81%90%E3%82%84%E5%A7%AB_(%E3%83%95%E3%82%A9%E3%83%BC%E3%82%AF%E3%82%B0%E3%83%AB%E3%83%BC%E3%83%97)"
+  },
+  {
+   "edition": "jp",
+   "room": "folk",
+   "name": "森進一郎",
+   "ja": "森進一郎",
+   "group": "かぐや姫",
+   "group_ja": "かぐや姫",
+   "source": "https://ja.wikipedia.org/wiki/%E3%81%8B%E3%81%90%E3%82%84%E5%A7%AB_(%E3%83%95%E3%82%A9%E3%83%BC%E3%82%AF%E3%82%B0%E3%83%AB%E3%83%BC%E3%83%97)"
+  },
+  {
+   "edition": "jp",
+   "room": "folk",
+   "name": "大島三平",
+   "ja": "大島三平",
+   "group": "かぐや姫",
+   "group_ja": "かぐや姫",
+   "source": "https://ja.wikipedia.org/wiki/%E3%81%8B%E3%81%90%E3%82%84%E5%A7%AB_(%E3%83%95%E3%82%A9%E3%83%BC%E3%82%AF%E3%82%B0%E3%83%AB%E3%83%BC%E3%83%97)"
+  },
+  {
+   "edition": "jp",
+   "room": "folk",
+   "name": "北川悠仁",
+   "ja": "北川悠仁",
+   "group": "ゆず",
+   "group_ja": "ゆず",
+   "source": "https://ja.wikipedia.org/wiki/%E3%82%86%E3%81%9A_(%E9%9F%B3%E6%A5%BD%E3%82%B0%E3%83%AB%E3%83%BC%E3%83%97)"
+  },
+  {
+   "edition": "jp",
+   "room": "folk",
+   "name": "岩沢厚治",
+   "ja": "岩沢厚治",
+   "group": "ゆず",
+   "group_ja": "ゆず",
+   "source": "https://ja.wikipedia.org/wiki/%E3%82%86%E3%81%9A_(%E9%9F%B3%E6%A5%BD%E3%82%B0%E3%83%AB%E3%83%BC%E3%83%97)"
+  },
+  {
+   "edition": "jp",
+   "room": "jazz",
+   "name": "野呂一生",
+   "ja": "野呂一生",
+   "group": "カシオペア",
+   "group_ja": "カシオペア",
+   "source": "https://ja.wikipedia.org/wiki/%E3%82%AB%E3%82%B7%E3%82%AA%E3%83%9A%E3%82%A2_(%E3%83%90%E3%83%B3%E3%83%89)"
+  },
+  {
+   "edition": "jp",
+   "room": "jazz",
+   "name": "櫻井哲夫",
+   "ja": "櫻井哲夫",
+   "group": "カシオペア",
+   "group_ja": "カシオペア",
+   "source": "https://ja.wikipedia.org/wiki/%E3%82%AB%E3%82%B7%E3%82%AA%E3%83%9A%E3%82%A2_(%E3%83%90%E3%83%B3%E3%83%89)"
+  },
+  {
+   "edition": "jp",
+   "room": "jazz",
+   "name": "向谷実",
+   "ja": "向谷実",
+   "group": "カシオペア",
+   "group_ja": "カシオペア",
+   "source": "https://ja.wikipedia.org/wiki/%E3%82%AB%E3%82%B7%E3%82%AA%E3%83%9A%E3%82%A2_(%E3%83%90%E3%83%B3%E3%83%89)"
+  },
+  {
+   "edition": "jp",
+   "room": "jazz",
+   "name": "神保彰",
+   "ja": "神保彰",
+   "group": "カシオペア",
+   "group_ja": "カシオペア",
+   "source": "https://ja.wikipedia.org/wiki/%E3%82%AB%E3%82%B7%E3%82%AA%E3%83%9A%E3%82%A2_(%E3%83%90%E3%83%B3%E3%83%89)"
+  },
+  {
+   "edition": "jp",
+   "room": "soul",
+   "name": "浜野謙太",
+   "ja": "浜野謙太",
+   "group": "在日ファンク",
+   "group_ja": "在日ファンク",
+   "source": "https://ja.wikipedia.org/wiki/%E5%9C%A8%E6%97%A5%E3%83%95%E3%82%A1%E3%83%B3%E3%82%AF"
+  },
+  {
+   "edition": "jp",
+   "room": "soul",
+   "name": "村上基",
+   "ja": "村上基",
+   "group": "在日ファンク",
+   "group_ja": "在日ファンク",
+   "source": "https://ja.wikipedia.org/wiki/%E5%9C%A8%E6%97%A5%E3%83%95%E3%82%A1%E3%83%B3%E3%82%AF"
+  },
+  {
+   "edition": "jp",
+   "room": "soul",
+   "name": "永田真毅",
+   "ja": "永田真毅",
+   "group": "在日ファンク",
+   "group_ja": "在日ファンク",
+   "source": "https://ja.wikipedia.org/wiki/%E5%9C%A8%E6%97%A5%E3%83%95%E3%82%A1%E3%83%B3%E3%82%AF"
+  },
+  {
+   "edition": "jp",
+   "room": "electronic",
+   "name": "西脇綾香",
+   "ja": "西脇綾香",
+   "group": "Perfume",
+   "group_ja": "Perfume",
+   "source": "https://ja.wikipedia.org/wiki/%E8%A5%BF%E8%84%87%E7%B6%BE%E9%A6%99"
+  },
+  {
+   "edition": "jp",
+   "room": "electronic",
+   "name": "大本彩乃",
+   "ja": "大本彩乃",
+   "group": "Perfume",
+   "group_ja": "Perfume",
+   "source": "https://ja.wikipedia.org/wiki/%E5%A4%A7%E6%9C%AC%E5%BD%A9%E4%B9%83"
+  },
+  {
+   "edition": "jp",
+   "room": "electronic",
+   "name": "樫野有香",
+   "ja": "樫野有香",
+   "group": "Perfume",
+   "group_ja": "Perfume",
+   "source": "https://ja.wikipedia.org/wiki/%E8%A5%BF%E8%84%87%E7%B6%BE%E9%A6%99"
+  },
+  {
+   "edition": "jp",
+   "room": "electronic",
+   "name": "中田ヤスタカ",
+   "ja": "中田ヤスタカ",
+   "group": "capsule",
+   "group_ja": "capsule",
+   "source": "https://ja.wikipedia.org/wiki/%E4%B8%AD%E7%94%B0%E3%83%A4%E3%82%B9%E3%82%BF%E3%82%AB"
+  },
+  {
+   "edition": "jp",
+   "room": "electronic",
+   "name": "こしじまとしこ",
+   "ja": "こしじまとしこ",
+   "group": "capsule",
+   "group_ja": "capsule",
+   "source": "https://ja.wikipedia.org/wiki/%E3%81%93%E3%81%97%E3%81%98%E3%81%BE%E3%81%A8%E3%81%97%E3%81%93"
+  },
+  {
+   "edition": "world",
+   "room": "classical",
+   "name": "David Harrington",
+   "ja": null,
+   "group": "Kronos Quartet",
+   "group_ja": null,
+   "source": "https://en.wikipedia.org/wiki/Kronos_Quartet"
+  },
+  {
+   "edition": "world",
+   "room": "classical",
+   "name": "John Sherba",
+   "ja": null,
+   "group": "Kronos Quartet",
+   "group_ja": null,
+   "source": "https://en.wikipedia.org/wiki/Kronos_Quartet"
+  },
+  {
+   "edition": "world",
+   "room": "classical",
+   "name": "Hank Dutt",
+   "ja": null,
+   "group": "Kronos Quartet",
+   "group_ja": null,
+   "source": "https://en.wikipedia.org/wiki/Kronos_Quartet"
+  },
+  {
+   "edition": "world",
+   "room": "classical",
+   "name": "Joan Jeanrenaud",
+   "ja": null,
+   "group": "Kronos Quartet",
+   "group_ja": null,
+   "source": "https://en.wikipedia.org/wiki/Kronos_Quartet"
+  },
+  {
+   "edition": "world",
+   "room": "classical",
+   "name": "Norbert Brainin",
+   "ja": null,
+   "group": "Amadeus Quartet",
+   "group_ja": null,
+   "source": "https://en.wikipedia.org/wiki/Amadeus_Quartet"
+  },
+  {
+   "edition": "world",
+   "room": "classical",
+   "name": "Siegmund Nissel",
+   "ja": null,
+   "group": "Amadeus Quartet",
+   "group_ja": null,
+   "source": "https://en.wikipedia.org/wiki/Amadeus_Quartet"
+  },
+  {
+   "edition": "world",
+   "room": "classical",
+   "name": "Peter Schidlof",
+   "ja": null,
+   "group": "Amadeus Quartet",
+   "group_ja": null,
+   "source": "https://en.wikipedia.org/wiki/Amadeus_Quartet"
+  },
+  {
+   "edition": "world",
+   "room": "classical",
+   "name": "Martin Lovett",
+   "ja": null,
+   "group": "Amadeus Quartet",
+   "group_ja": null,
+   "source": "https://en.wikipedia.org/wiki/Amadeus_Quartet"
+  }
+ ]
+}
