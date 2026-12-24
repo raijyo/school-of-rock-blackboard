@@ -220,14 +220,15 @@ LIMIT 400
             for r in sparql(q)}
 
 
-def wikidata_canon(names: list[str], rock_only: bool = True, canon: bool = True):
+def wikidata_canon(names: list[str], rock_only: bool = True, canon: bool = True, any_genre: bool = False):
     """data/canon.txt の名前を Wikidata の名前（英語・日本語）で探す。
     rock_only のときはロック系か日本の人に限る（canon_rooms.txt はジャンルを問わない）。"""
     found = {}
     for part in chunks(names, 60):
         lits = " ".join(f'{json.dumps(n, ensure_ascii=False)}@{lang}' for n in part for lang in ("en", "ja"))
+        # any_genre: ジャンル（P136）が書かれていない人も探す（音楽室の名手。バディ・リッチやグレン・グールドは Wikidata にジャンルがない）
         where = (f"{{ ?a wdt:P136/wdt:P279* wd:{ROCK} }} UNION {{ ?a wdt:P495 wd:{JAPAN} }} UNION "
-                 f"{{ ?a wdt:P27 wd:{JAPAN} }}") if rock_only else "?a wdt:P136 ?genre ."
+                 f"{{ ?a wdt:P27 wd:{JAPAN} }}") if rock_only else "" if any_genre else "?a wdt:P136 ?genre ."
         q = f"""
 SELECT ?a ?name (SAMPLE(?mbid) AS ?mb) (MAX(?sl) AS ?links) WHERE {{
   VALUES ?name {{ {lits} }}
@@ -476,7 +477,7 @@ def wikidata_artists(limit: int, min_sitelinks: int):
     # player_only の印を付け、build.py が世界と日本の学校には出さないようにする
     try:
         names = player_names()
-        found = wikidata_canon(names, rock_only=False, canon=False)
+        found = wikidata_canon(names, rock_only=False, canon=False, any_genre=True)
         added = 0
         for q, c in found.items():
             if q not in chosen:
