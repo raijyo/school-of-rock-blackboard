@@ -554,14 +554,14 @@ def add_external(g: Graph, rows):
 
 
 # ---------------------------------------------------------------- 仕上げ
-def finish(g: Graph):
+def finish(g: Graph, keep: set | None = None):
     canon = load_canon()
     deg = {}
     for e in g.edges.values():
         for x in (e["s"], e["t"]):
             deg[x] = deg.get(x, 0) + 1
-    # 線が1本もない人は載せない
-    nodes = [n for n in g.nodes.values() if deg.get(n["id"])]
+    # 線が1本もない人は載せない。ただし keep の人（音楽室の名手。指示書 010）は、線がなくても年表に置く
+    nodes = [n for n in g.nodes.values() if deg.get(n["id"]) or (keep and n["id"] in keep)]
     by_id = {n["id"]: n for n in nodes}
     nbr = {}
     for e in g.edges.values():
@@ -627,7 +627,7 @@ def finish(g: Graph):
                     votes[r] = votes.get(r, 0) + 1
             n["rooms"] = [max(votes, key=votes.get)] if votes else ["rock"]
             n["guessRoom"] = 1
-        n["deg"] = deg[n["id"]]
+        n["deg"] = deg.get(n["id"], 0)
         if norm(n.get("name") or "") in canon or norm(n.get("ja") or "") in canon:
             n["canon"] = 1
         n.pop("core", None)
@@ -739,6 +739,53 @@ def mark_players(nodes):
     log(f"音楽室の名手: " + "、".join(f"{i} {c}" for i, c in counts.items()) + f"（いない人 {len(missing)}）")
 
 
+# ---------------------------------------------------------------- graph.json を小さくする（指示書 004）
+# 形 2: つながりを [元の人の番号, 先の人の番号, 種類の番号, 重さ, [出典の番号], 向き, ほかの欄] の並びにする。
+#   番号は nodes の並びの位置、種類は edge_types の位置、出典は srcs（[label, url] の一覧）の位置。
+#   ほかの欄（notes、music_only など）があるときだけ 7つめに入れる。docs/app.js の expandGraph が元の形に戻す
+EDGE_TYPES = ["influence", "similar", "member", "other"]
+EDGE_BASE = {"s", "t", "type", "w", "src", "dir"}
+
+
+def compact_edges(nodes, edges):
+    idx = {n["id"]: i for i, n in enumerate(nodes)}
+    types = list(EDGE_TYPES)
+    srcs, sidx, rows = [], {}, []
+    for e in edges:
+        if e["type"] not in types:
+            types.append(e["type"])
+        ss = []
+        for x in e.get("src", []):
+            key = (x.get("label"), x.get("url"))
+            if key not in sidx:
+                sidx[key] = len(srcs)
+                srcs.append([key[0], key[1]])
+            ss.append(sidx[key])
+        row = [idx[e["s"]], idx[e["t"]], types.index(e["type"]), e["w"], ss, 1 if e.get("dir") else 0]
+        extra = {k: v for k, v in e.items() if k not in EDGE_BASE}
+        if extra:
+            row.append(extra)
+        rows.append(row)
+    return {"format": 2, "edge_types": types, "srcs": srcs, "edges": rows}
+
+
+def expand_edges(g):
+    """形 2 の graph.json のつながりを、元の形（{s, t, type, w, src, dir, ...}）に戻す（確かめる用）"""
+    if g.get("format") != 2:
+        return g["edges"]
+    ids = [n["id"] for n in g["nodes"]]
+    out = []
+    for row in g["edges"]:
+        e = {"s": ids[row[0]], "t": ids[row[1]], "type": g["edge_types"][row[2]], "w": row[3],
+             "src": [{"label": g["srcs"][i][0], "url": g["srcs"][i][1]} for i in row[4]]}
+        if row[5]:
+            e["dir"] = 1
+        if len(row) > 6:
+            e.update(row[6])
+        out.append(e)
+    return out
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--check", action="store_true", help="CSV の確認だけする")
@@ -767,7 +814,8 @@ def main():
         add_listenbrainz(g2)
         add_musicbrainz(g2)
         add_external(g2, rows)
-        nodes2, edges2, _ = finish(g2)
+        players = {d.get("mb") or q for q, d in load("wikidata.json", {}).get("artists", {}).items() if d.get("player")}
+        nodes2, edges2, _ = finish(g2, keep=players)
         have = {n["id"] for n in nodes}
         extra = [dict(n, music_only=1) for n in nodes2 if n["id"] not in have]
         ids = have | {n["id"] for n in extra}
@@ -785,7 +833,7 @@ def main():
         "sources": {k: v for k, v in raw_dates.items() if v},
         "rooms": rooms,
         "nodes": nodes,
-        "edges": edges,
+        **compact_edges(nodes, edges),
     }
     OUT.parent.mkdir(parents=True, exist_ok=True)
     OUT.write_text(json.dumps(out, ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8")

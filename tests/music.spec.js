@@ -31,7 +31,7 @@ async function shot(page, testInfo, name) {
 }
 const scene = (page) => page.evaluate(() => window.School && window.School._debug && window.School._debug().scene);
 const ROOT = path.join(__dirname, "..");
-const graph = JSON.parse(fs.readFileSync(path.join(ROOT, "docs", "data", "graph.json"), "utf8"));
+const graph = require("./graph-data").loadGraph(); // 形 2 でも元の形でも読める（指示書 004）
 const INSTS = ["guitar", "bass", "drums", "keys", "vocal", "wind"];
 const norm = (s) => (s || "").normalize("NFKC").toLowerCase().trim().replace(/^the\s+/, "").replace(/&/g, "and").replace(/[\s\-‐・･.'’!,]/g, "");
 

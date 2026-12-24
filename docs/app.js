@@ -73,9 +73,26 @@
     return (h >>> 0).toString(36);
   }
   const faceSheet = (sheet) => `img/faces-${sheet}.jpg${state.faces && state.faces.v ? `?v=${state.faces.v}` : ""}`;
+  // graph.json の形 2（指示書 004。scripts/build.py の compact_edges）を、元の形のつながりに戻す。元の形はそのまま
+  function expandGraph(g) {
+    if (!g || g.format !== 2) return g;
+    const ids = g.nodes.map((n) => n.id);
+    const srcs = g.srcs.map(([label, url]) => ({ label, url }));
+    const edges = new Array(g.edges.length);
+    for (let k = 0; k < g.edges.length; k++) {
+      const r = g.edges[k];
+      const e = { s: ids[r[0]], t: ids[r[1]], type: g.edge_types[r[2]], w: r[3], src: r[4].map((i) => srcs[i]) };
+      if (r[5]) e.dir = 1;
+      if (r[6]) Object.assign(e, r[6]);
+      edges[k] = e;
+    }
+    const out = { ...g, edges };
+    delete out.srcs; delete out.edge_types; delete out.format;
+    return out;
+  }
   async function load() {
     const res = await fetch("data/graph.json", { cache: "no-cache" });
-    const all = await res.json();
+    const all = expandGraph(await res.json());
     // 音楽室のためだけに集めた名手（music_only）は、世界と日本の学校には出さない（指示書 010）
     state.all = all;
     state.full = all.nodes.some((n) => n.music_only) || all.edges.some((e) => e.music_only)
@@ -99,9 +116,7 @@
         state.faces.v = hashText(text);
       }
     } catch (_) { /* 写真なし */ }
-    // ウンチク（Wikipedia の要約）も、なくても動くように
-    fetch("data/about.json", { cache: "no-cache" }).then((r) => (r.ok ? r.json() : null))
-      .then((a) => { state.about = a; }).catch(() => {});
+    // ウンチク（Wikipedia の要約）は、解説を初めて開くときに読み込む（指示書 004。loadAbout）
   }
 
   // ---------------------------------------------------------------- 世界版と日本版
@@ -1290,7 +1305,7 @@
     const W = (v ? 150 : 92) * sc; // 列の間隔
     const lanes = new Map();
     // 横の年表では、真ん中の人の名前は大きな字で長いので、時間の向きに長めに場所を取る（隣の名札に重ならないように。指示書 003）
-    const lenOf = (t) => (!v && t.id === state.center ? L * 1.5 : L);
+    const lenOf = (t) => (!v && t.id === state.center ? L * 1.8 : L);
     const free = (lane, p, len = L) => !(lanes.get(lane) || []).some(([a, b]) => p < b && p + len > a);
     // 選んだ人とつながっている人を先に置く（光らせる人が重ならないように）
     const lit = state.forceLit || new Set();
@@ -1584,10 +1599,15 @@
     if (f) {
       const { tile, cols } = state.faces;
       const [sheet, i] = f;
+      // 写真のシートを読み込んでいる間は、写真のない人と同じ頭文字の丸を見せる（写真が届くと上に重なる。指示書 004）
+      el("circle", { class: "noface", r }, parent);
+      const t0 = el("text", { class: "initial", "text-anchor": "middle", y: r * 0.36, "font-size": r }, parent);
+      t0.textContent = [...dispName(n).replace(/^the\s+/i, "")][0] || "?";
       const holder = el("g", { "clip-path": `url(#clip-${r})` }, parent);
       const s = el("svg", { x: -r, y: -r, width: r * 2, height: r * 2,
         viewBox: `${(i % cols) * tile} ${Math.floor(i / cols) * tile} ${tile} ${tile}` }, holder);
-      el("image", { href: faceSheet(sheet), width: cols * tile, height: cols * tile }, s);
+      // 写真のシートは、その人が黒板に見えたときに初めて読み込む（隠れている控えの人の分まで読まないように。指示書 004）
+      el("image", { "data-href": faceSheet(sheet), width: cols * tile, height: cols * tile }, s);
     } else {
       el("circle", { class: "noface", r }, parent);
       const t = el("text", { class: "initial", "text-anchor": "middle", y: r * 0.36, "font-size": r }, parent);
@@ -1595,6 +1615,11 @@
     }
   }
 
+  // その人の写真を読み込む（黒板に見えたことのある人だけ。指示書 004）
+  function loadFace(g) {
+    const im = g.querySelector("image[data-href]");
+    if (im) { im.setAttribute("href", im.dataset.href); im.removeAttribute("data-href"); }
+  }
   function updateNode(g, t) {
     const n = state.byId.get(t.id);
     const door = !inRoom(n);
@@ -1642,6 +1667,8 @@
       subT.setAttribute("x", r + 10);
       subT.setAttribute("y", big ? 22 : 18);
     }
+    // 描き直した人が、すでに黒板に見えていた人なら、写真もすぐ読み込む（ハートを付けたときなど）
+    if (g._seen && !g.classList.contains("hidden")) loadFace(g);
   }
 
   function layoutFrame(edgeEls) {
@@ -1730,19 +1757,23 @@
     const visible = new Set([...currentTree.values()].filter((t) => !t.hidden || t.id === state.selected || lit.has(t.id)).map((t) => t.id));
     const pick = regionPick();
     const inPick = (id) => !pick || areaOf(id) === pick;
-    for (const g of $("#nodes").children) {
-      g.classList.toggle("hidden", !visible.has(g.dataset.id));
-      g.classList.toggle("dim", !inPick(g.dataset.id));
-    }
     // 画面の中にいる人の数と、両端とも画面の外にいる線
     const { x: vx, y: vy } = state.view;
     const m = 30;
-    const onScreen = (id) => {
+    const onScreen = (id, mm = m) => {
       const p = state.pos.get(id);
       if (!p) return false;
       const sx = p.x * k + vx, sy = p.y * k + vy;
-      return sx > -m && sx < r.width + m && sy > -m && sy < r.height + m;
+      return sx > -mm && sx < r.width + mm && sy > -mm && sy < r.height + mm;
     };
+    // 写真は、画面の中か、そのすぐ外（80px まで）にいる人の分だけ読む。黒板を動かすと、近づいた人の分を読む（指示書 004）
+    const near = 80;
+    for (const g of $("#nodes").children) {
+      const show = visible.has(g.dataset.id);
+      g.classList.toggle("hidden", !show);
+      g.classList.toggle("dim", !inPick(g.dataset.id));
+      if (show && onScreen(g.dataset.id, near)) { g._seen = true; loadFace(g); }
+    }
     for (const path of $("#edges").children) {
       const e = path._e;
       path.classList.toggle("hidden", !e || !visible.has(e.s) || !visible.has(e.t));
@@ -2442,6 +2473,8 @@
 
   // 確認用（tests/）: 解説を開く
   window.__board = { select: (id) => select(id), sinceLabel: (id) => sinceLabel(state.byId.get(id)),
+    graph: () => state.full, // 読み込んで元の形に戻した graph.json（学校の分。指示書 004）
+    all: () => state.all, // 音楽室の人も入れた全部
     // 音楽室の確認用（指示書 010）: 今の学校の人数・つながりの数・教室、名前からその人の教室
     info: () => ({ edition: state.edition, nodes: state.data.nodes.length, edges: state.data.edges.length,
       rooms: state.data.rooms.map((r) => [r.id, r.count]), via: state.data.edges.filter((e) => e.type === "via").length }),
@@ -2538,7 +2571,20 @@
   }
 
   // ウンチク: Wikipedia の要約と、黒板のデータから分かること
+  // ウンチクを読み込む（1回だけ。なくても動く）。読み終わったら、開いている解説を描き直す
+  function loadAbout() {
+    if (state.aboutP) return state.aboutP;
+    state.aboutP = fetch("data/about.json", { cache: "no-cache" }).then((r) => (r.ok ? r.json() : null))
+      .then((a) => { state.about = a || {}; }).catch(() => { state.about = {}; });
+    return state.aboutP;
+  }
   function triviaBlock(n) {
+    if (!state.about) {
+      // まだ読み込んでいないときは、場所だけ取っておき、読み終わったらウンチクに入れ替える
+      const slot = h("div", { class: "trivia-wait" });
+      loadAbout().then(() => { if (slot.isConnected) { const b = triviaBlock(n); if (b) slot.replaceWith(b); else slot.remove(); } });
+      return slot;
+    }
     const id = n.id;
     const names = (ids, k = 3) => ids.map((x) => state.byId.get(x)).filter(Boolean)
       .sort((a, b) => importance(b.id) - importance(a.id)).slice(0, k).map(dispName).join("、");
