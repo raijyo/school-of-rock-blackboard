@@ -1047,6 +1047,36 @@ body.hall-searching .search-sheet { top: calc(max(6px, env(safe-area-inset-top))
 /* 引いて年・アルバムの字が 9px より小さくなるときは、名前だけ（指示書 003） */
 #board.no-sub .node .sub { display: none; }
 
+/* ---------- 深い解説（指示書 044）: 夜のラジオや深い海のような、静かで暗い読む画面 ---------- */
+.deep-entry { border-left: 3px solid #6fa8c9; padding-left: 10px; }
+.deep-entry h4 { letter-spacing: .08em; }
+.deep-entry-title { margin: 2px 0; font-size: 17px; font-weight: 700; }
+.deep-entry-lead { margin: 2px 0 8px; font-size: 14px; line-height: 1.6; opacity: .9;
+  display: -webkit-box; -webkit-line-clamp: 2; line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.deep-open { background: #13283b; color: #e3eef7; border-color: #6fa8c9; }
+.deep { position: fixed; inset: 0; z-index: 80; color: #dbe5ef;
+  background: radial-gradient(120% 80% at 50% 0%, #15263a 0%, #0a1422 55%, #050a12 100%); }
+.deep[hidden] { display: none; }
+body.deep-on { overflow: hidden; }
+.deep-progress { position: absolute; left: 0; right: 0; top: 0; height: 3px; background: rgba(255,255,255,.08); z-index: 2; }
+.deep-progress span { display: block; height: 100%; width: 0; background: linear-gradient(90deg, #6fa8c9, #b9e1f2); }
+.deep-close { position: absolute; right: max(10px, env(safe-area-inset-right)); top: max(10px, env(safe-area-inset-top)); z-index: 3;
+  min-height: 44px; padding: 0 14px; border-radius: 22px; border: 1px solid rgba(219,229,239,.5); background: rgba(5,10,18,.75); color: #dbe5ef; font: 15px var(--font, sans-serif); cursor: pointer; }
+.deep-scroll { position: absolute; inset: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; }
+.deep-article { box-sizing: border-box; max-width: calc(40em + 40px); margin: 0 auto; padding: 64px 20px 80px; font-size: 17px; line-height: 1.85; }
+.deep-article p { margin: 0 0 1.1em; }
+.deep-article h3 { margin: 2em 0 .7em; font-size: 19px; line-height: 1.5; color: #b9e1f2; letter-spacing: .03em; }
+.deep-kicker { font-size: 13px !important; letter-spacing: .12em; color: #8fb3cc; margin-bottom: .4em !important; }
+.deep-title { margin: 0 0 .3em; font-size: 28px; line-height: 1.4; color: #f2f7fb; font-weight: 700; }
+.deep-meta { font-size: 13px !important; color: #8fa3b5; }
+.deep-person { background: none; border: 0; padding: 0; font: inherit; color: #9fd6f0; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.deep-sources { margin-top: 2.5em; padding-top: 1em; border-top: 1px solid rgba(219,229,239,.2); font-size: 14px; line-height: 1.6; }
+.deep-sources h3 { font-size: 15px; margin-top: 0; }
+.deep-sources a { color: #9fd6f0; word-break: break-all; }
+.deep-sources small { color: #8fa3b5; margin-left: 4px; }
+.deep-close-end { margin-top: 1.5em; background: #13283b; color: #e3eef7; border-color: #6fa8c9; }
+.deep-loading { opacity: .7; }
+@media (max-width: 640px) { .deep-article { padding: 60px 16px 72px; } .deep-title { font-size: 24px; } }
 /* ---------- 指示書 038: 相談室で黒板にいない人を入れたとき、リクエストの印 ---------- */
 .career-cands { display: flex; flex-direction: column; gap: 6px; margin: 6px 0; }
 .career-cand { display: flex; flex-direction: column; align-items: flex-start; text-align: left; min-height: 44px; }
