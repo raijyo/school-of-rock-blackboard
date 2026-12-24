@@ -107,6 +107,7 @@ test("深い解説（043）: 今の解説の下の「深く読む」から開き
   // プレーヤーへ戻る（閉じて、その1枚のジャケットへ）
   await v.locator(".deep-player").click();
   await expect(v).toBeHidden();
+  await expect.poll(() => page.evaluate(() => decodeURIComponent(location.hash)), { message: "特別授業の1枚に戻る" }).toBe(`#/lesson/${BEATLES}/${FIRST}`);
   await expect(page.locator(".lesson-jacket")).toBeVisible();
   // もう一度開くと、続きから
   await page.locator(".lesson-deep .deep-open").click();
