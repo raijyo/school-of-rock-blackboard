@@ -87,6 +87,7 @@ test("音楽室（040）: Jimi Hendrix を押すと、ほかの楽器の人と�
   test.skip(!hasInst, "graph.json に名手の楽器がまだない");
   const jimi = graph.nodes.find((n) => n.name === "Jimi Hendrix");
   const openJimi = async () => {
+    await page.goto("about:blank"); // 開き直す（前に選んだ人が残らないように）
     await page.goto(`index.html#/music/guitar/${encodeURIComponent(jimi.id)}`);
     await expect(page.locator(`#nodes .node[data-id="${jimi.id}"]`)).toBeVisible({ timeout: 30_000 });
     await page.waitForTimeout(900);

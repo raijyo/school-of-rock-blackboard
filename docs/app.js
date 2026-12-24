@@ -1240,7 +1240,9 @@
     // 控えの人は、つながりの枝にいる人の時代の範囲だけ。ずっと昔の人がひとりいるだけで
     // 誰もいない何百年ぶんの年表が出てしまわないように
     const ys = [...tree.keys()].map(yearOf).filter(Boolean);
-    const lo = Math.min(...ys) - 10, hi = Math.max(...ys) + 10;
+    // 音楽室は、その楽器の名手の全員を控えに入れる（ほかの楽器の人を並べない分、名手を多く見せる。指示書 040）
+    const music = state.edition === "music";
+    const lo = music ? -Infinity : Math.min(...ys) - 10, hi = music ? Infinity : Math.max(...ys) + 10;
     const bg = state.data.nodes.filter((n) => !tree.has(n.id) && n.rooms.includes(state.room) && n.since && n.since >= lo && n.since <= hi)
       .sort((a, b) => importance(b.id) - importance(a.id)).slice(0, bgMax);
     for (const n of bg) tree.set(n.id, { id: n.id, depth: 9, parent: null, edge: null, children: [], bg: true });
