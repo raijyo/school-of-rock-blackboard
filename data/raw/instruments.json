@@ -125,7 +125,13 @@
    "piano",
    "voice"
   ],
+  "Q1262748": [
+   "guitar"
+  ],
   "Q126677": [
+   "piano"
+  ],
+  "Q1268": [
    "piano"
   ],
   "Q1276598": [
@@ -166,6 +172,9 @@
   "Q1382495": [
    "guitar",
    "voice"
+  ],
+  "Q1386904": [
+   "guitar"
   ],
   "Q1390373": [
    "guitar",
@@ -615,6 +624,9 @@
   "Q269532": [
    "piano",
    "voice"
+  ],
+  "Q269848": [
+   "piano"
   ],
   "Q2705919": [
    "guitar"
@@ -1093,6 +1105,9 @@
   "Q43932": [
    "Gibson SG"
   ],
+  "Q439426": [
+   "guitar"
+  ],
   "Q44122": [
    "banjo",
    "guitar",
@@ -1291,6 +1306,9 @@
    "bass guitar",
    "double bass",
    "voice"
+  ],
+  "Q518063": [
+   "guitar"
   ],
   "Q527853": [
    "alto saxophone",

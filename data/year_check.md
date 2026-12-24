@@ -9,11 +9,11 @@
 
 | 年の種類 | 人数 |
 |---|---:|
-| 最初のリリース（`release`） | 2407 |
-| 活動開始（`active`） | 404 |
+| 最初のリリース（`release`） | 2384 |
+| 活動開始（`active`） | 402 |
 | 結成（`formed`） | 26 |
 | 生年+20 の目安（`guess`） | 109 |
-| 年なし | 1338 |
+| 年なし | 1371 |
 
 ## 正解データと違う人（29 組）
 
@@ -57,31 +57,31 @@ The Fall、The B-52's
 
 | 名前 | 前 | 後 | 年の種類 |
 |---|---:|---:|---|
-| Geezer Butler | — | 1967 | active |
-| Mike Portnoy | — | 1989 | release |
-| Jonny Greenwood | — | 1988 | release |
-| Jack Bruce | — | 1965 | release |
-| Thurston Moore | — | 1982 | release |
-| Ace Frehley | — | 1974 | release |
-| Bill Ward | — | 1966 | active |
-| Dimebag Darrell | — | 1983 | release |
-| Tony Levin | — | 1969 | release |
-| Kim Gordon | — | 1982 | release |
-| Rick Wakeman | — | 1968 | release |
-| Johnny Marr | — | 1979 | release |
-| Dave Lombardo | — | 1983 | release |
-| Stewart Copeland | — | 1977 | release |
-| Bill Bruford | — | 1969 | release |
-| Peter Hook | — | 1978 | release |
-| Steve Cropper | — | 1961 | release |
-| Donald "Duck" Dunn | — | 1962 | release |
-| Bootsy Collins | — | 1970 | release |
-| Booker T. Jones | — | 1962 | release |
-| Kevin Shields | — | 1985 | release |
-| Pino Palladino | — | 1988 | release |
-| Bernie Worrell | — | 1970 | release |
-| Tal Wilkenfeld | — | 2007 | release |
-| Steve Coleman | 1986 | 1987 | release |
-| Taiji | — | 1981 | release |
-| Al Jackson Jr. | — | 1962 | release |
-| Seiji Kameda | — | 1988 | active |
+| Steve Coleman | 1987 | 1986 | release |
+| Ace Frehley | 1974 | — | — |
+| Al Jackson, Jr. | 1962 | — | — |
+| Bernie Worrell | 1970 | — | — |
+| Bill Bruford | 1969 | — | — |
+| Bill Ward | 1966 | — | — |
+| Booker T. Jones | 1962 | — | — |
+| Bootsy Collins | 1970 | — | — |
+| Dave Lombardo | 1983 | — | — |
+| Dimebag Darrell | 1983 | — | — |
+| Donald “Duck” Dunn | 1962 | — | — |
+| Geezer Butler | 1967 | — | — |
+| Jack Bruce | 1965 | — | — |
+| Johnny Marr | 1979 | — | — |
+| Jonny Greenwood | 1988 | — | — |
+| Kevin Shields | 1985 | — | — |
+| Kim Gordon | 1982 | — | — |
+| Mike Portnoy | 1989 | — | — |
+| Peter Hook | 1978 | — | — |
+| Pino Palladino | 1988 | — | — |
+| Rick Wakeman | 1968 | — | — |
+| Steve Cropper | 1961 | — | — |
+| Stewart Copeland | 1977 | — | — |
+| TAIJI | 1981 | — | — |
+| Tal Wilkenfeld | 2007 | — | — |
+| Thurston Moore | 1982 | — | — |
+| Tony Levin | 1969 | — | — |
+| 亀田誠治 | 1988 | — | — |
