@@ -2,7 +2,7 @@
 
 data/canon_players.csv の名手のうち、黒板のデータにいない人と、Wikidata の楽器（P1303）と食い違う人。
 
-- 楽器ごとの人数: guitar 92、bass 48、drums 46、keys 47、vocal 47、wind 49
+- 楽器ごとの人数: guitar 92、bass 47、drums 46、keys 47、vocal 47、wind 49
 
 ## 黒板のデータにいない人（23人）
 
