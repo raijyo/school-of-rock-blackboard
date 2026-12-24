@@ -1,4 +1,4 @@
-// 校内News（指示書 009）の確認。スマホ（360×740・タッチ）と PC（1280×800・マウス）で動かす
+// 校内News（指示書 009）の確認。009 の一覧は、016 で「来日公演だけ」の面（#/news/live）になった。スマホ（360×740・タッチ）と PC（1280×800・マウス）で動かす
 const { test, expect } = require("@playwright/test");
 const fs = require("fs");
 const path = require("path");
@@ -27,7 +27,7 @@ async function noSideOverflow(page) {
 }
 
 test("校内News（009）: 開いて横にはみ出さず、30件以上の公演に公式ページと確認日がある", async ({ page }, testInfo) => {
-  await page.goto("index.html#/news");
+  await page.goto("index.html#/news/live");
   await expect(page.locator("#news")).toBeVisible({ timeout: 30_000 });
   await expect.poll(() => page.locator(".news-item").count(), { timeout: 15_000 }).toBeGreaterThanOrEqual(30);
   await noSideOverflow(page);
@@ -53,7 +53,7 @@ test("校内News（009）: 開いて横にはみ出さず、30件以上の公演
 
 test("校内News（009）: 昨日の公演は出ず、0件のときは「今はお知らせがありません」", async ({ page }) => {
   await fake(page, [visit({ artist: "Yesterday Band", start_date: jst(-1), end_date: jst(-1) }), visit({ artist: "Tomorrow Band", start_date: jst(1), end_date: jst(1) })]);
-  await page.goto("index.html#/news");
+  await page.goto("index.html#/news/live");
   await expect(page.locator(".news-item")).toHaveCount(1);
   await expect(page.locator(".news-item")).toContainText("Tomorrow Band");
   await expect(page.locator("#news")).not.toContainText("Yesterday Band");
@@ -70,7 +70,7 @@ test("校内News（009）: 昨日の公演は出ず、0件のときは「今は�
 
 test("校内News（009）: 中止と変更は印を付けて出す", async ({ page }) => {
   await fake(page, [visit({ artist: "Cancelled Band", status: "中止" }), visit({ artist: "Moved Band", status: "変更", start_date: jst(20), end_date: jst(20) })]);
-  await page.goto("index.html#/news");
+  await page.goto("index.html#/news/live");
   await expect(page.locator(".news-item.cancel .news-badge")).toHaveText("中止");
   await expect(page.locator(".news-item.cancel")).toContainText("Cancelled Band");
   await expect(page.locator(".news-item.change .news-badge")).toHaveText("変更");
@@ -82,7 +82,7 @@ test("校内News（009）: 月と都市で絞れ、ハートを付けた人を�
   await page.addInitScript((h) => { localStorage.setItem("hearts", JSON.stringify([h])); }, { id: p.id, name: p.name, ja: p.ja || "" });
   await fake(page, [visit({ artist: "A", start_date: jst(3), end_date: jst(3), city: "大阪" }), visit({ artist: "B", start_date: jst(40), end_date: jst(40), city: "東京" }),
     visit({ artist: "Paul Simon", artist_id: p.id, start_date: jst(60), end_date: jst(60), city: "東京" })]);
-  await page.goto("index.html#/news");
+  await page.goto("index.html#/news/live");
   await expect(page.locator(".news-item")).toHaveCount(3);
   await expect(page.locator(".news-item").first()).toContainText("A");
   await page.locator("#news-city").selectOption("大阪");

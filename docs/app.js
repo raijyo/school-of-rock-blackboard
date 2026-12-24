@@ -358,9 +358,11 @@
       `更新 ${state.data.generated}${src ? `（${src}）` : ""}`;
   }
 
-  // ---------------------------------------------------------------- 校内News（来日公演のお知らせ。指示書 009）
-  // docs/data/news.json（scripts/news.py が data/news/visits.csv から作る）を読んで、近い公演から並べる。
-  // 終わった公演は、開いた日の日本時間で隠す。中止の公演も、元の日が過ぎるまでは印を付けて出す
+  // ---------------------------------------------------------------- 校内News（新聞。指示書 009・016）
+  // docs/data/news.json（scripts/news.py が data/news/*.csv から作る）を読む。
+  // 紙面: 一面（有名どころ）→ ジャンル面（教室ごとに「来日公演」と「ニュース」）。#/news/rock のように面ごとに開ける。
+  // #/news/live は来日公演だけを日付順に（月と都市で絞れる）、#/news/archive はこれまでのニュースを月ごとに。
+  // 終わった公演は、開いた日の日本時間で隠す。中止の公演も、元の日が過ぎるまでは印を付けて出す。ニュースは30日で紙面から外す
   const todayJST = () => new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Tokyo", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
   const WEEK = ["日", "月", "火", "水", "木", "金", "土"];
   function jpDate(s, withMonth = true) {
@@ -373,13 +375,21 @@
     const sameMonth = v.end_date.slice(0, 7) === v.start_date.slice(0, 7);
     return `${jpDate(v.start_date)}〜${jpDate(v.end_date, !sameMonth)}`;
   }
-  async function showNews() {
+  const NEWS_ROOMS = ["rock", "blues", "jazz", "soul", "hiphop", "pop", "electronic", "folk", "reggae", "classical"];
+  const NEWS_KIND = { "新譜": "rel", "再結成・解散": "band", "受賞": "award", "ツアー": "tour", "インタビュー": "talk", "ゴシップ": "gossip", "訃報": "obit", "そのほか": "etc" };
+  const NEWS_FIRST = "2026-12-24"; // 新聞になった最初の号の日（第1号）
+  const NEWS_DAYS = 30; // ニュースは出来事の日から30日で紙面から外す
+  const FAMOUS_TOP = 300; // 一面に出せる「有名どころ」: 黒板の重要度で上から300人（指示書 016）
+  const dayDiff = (a, b) => Math.round((Date.parse(b) - Date.parse(a)) / 86400000);
+  const nkey = (s) => (s || "").trim().toLowerCase().replace(/\s+/g, " ");
+  const newsRoomName = (id) => { const r = (state.data.rooms || []).find((x) => x.id === id); return r ? r.name : "そのほか"; };
+  async function showNews(page) {
     if (window.School) window.School.hide();
     $("#classroom").hidden = true;
     $("#hallway").hidden = true;
     $("#lesson").hidden = true;
     $("#news").hidden = false;
-    document.title = "校内News — 来日公演のお知らせ";
+    document.title = "校内News — 音楽の学校の新聞";
     if (!state.news) {
       try {
         const p = fetch("data/news.json", { cache: "no-cache" });
@@ -387,15 +397,102 @@
         const r = await p;
         state.news = r.ok ? await r.json() : { visits: [] };
       } catch (_) { state.news = { visits: [] }; }
-      if (!Array.isArray(state.news.visits)) state.news.visits = [];
+      for (const k of ["visits", "articles", "big_acts"]) if (!Array.isArray(state.news[k])) state.news[k] = [];
       fillNewsFilters();
     }
+    const pg = page || "front";
+    if (state.newsPage !== pg) window.scrollTo({ top: 0 });
+    state.newsPage = pg;
+    renderNewsBand();
     renderNews();
   }
   const upcoming = () => {
     const today = todayJST();
     return state.news.visits.filter((v) => (v.end_date || v.start_date) >= today);
   };
+  const newsNode = (id) => {
+    if (!state.fullById) state.fullById = new Map(state.full.nodes.map((n) => [n.id, n]));
+    return id ? state.fullById.get(id) : null;
+  };
+  // 教室: 黒板にいる人は本業の教室（rooms[0]）、いない人は CSV の room。空は「そのほか」
+  const newsRoom = (x) => { const n = newsNode(x.artist_id); return (n && n.rooms && n.rooms[0]) || x.room || "other"; };
+  const newsHearted = (x) => !!(x.artist_id && isHearted(x.artist_id));
+  // 同じツアー（アーティストとツアー名。ツアー名が空なら公式ページ）を1本にまとめる。順番は、いちばん近い日
+  function newsTours() {
+    const map = new Map();
+    for (const v of upcoming()) {
+      const k = `${nkey(v.artist)}|${nkey(v.title) || v.official_url}`;
+      if (!map.has(k)) map.set(k, { artist: v.artist, artist_id: v.artist_id, room: v.room, title: v.title, shows: [] });
+      map.get(k).shows.push(v);
+    }
+    const out = [...map.values()];
+    for (const g of out) {
+      g.shows.sort((a, b) => a.start_date.localeCompare(b.start_date));
+      g.date = g.shows[0].start_date;
+      g.allCancel = g.shows.every((v) => v.status === "中止");
+      g.artist_id = g.shows.find((v) => v.artist_id)?.artist_id || "";
+    }
+    return out.sort((a, b) => a.date.localeCompare(b.date) || a.artist.localeCompare(b.artist));
+  }
+  function newsArticles(all = false) {
+    const today = todayJST();
+    return state.news.articles.filter((a) => a.date <= today && (all || dayDiff(a.date, today) < NEWS_DAYS))
+      .sort((a, b) => b.date.localeCompare(a.date) || a.id.localeCompare(b.id));
+  }
+  // 有名どころ: 黒板にいる人は重要度で上位300人、いない人は1万人以上の会場で公演する人（big_acts）
+  function newsFame() {
+    if (state.newsFame && state.newsFame.ed === state.edition) return state.newsFame;
+    const imp = (n) => (state.importance && state.importance.get(n.id)) || 0;
+    const ranked = [...state.data.nodes].sort((a, b) => imp(b) - imp(a));
+    const rank = new Map(ranked.map((n, i) => [n.id, i + 1]));
+    const floor = ranked[FAMOUS_TOP - 1] ? imp(ranked[FAMOUS_TOP - 1]) : 1;
+    const big = new Map(state.news.big_acts.map((b) => [nkey(b.artist), b]));
+    state.newsFame = { ed: state.edition, rank, floor, big, imp: (id) => { const n = state.byId.get(id); return n ? imp(n) : 0; } };
+    return state.newsFame;
+  }
+  function famous(x) {
+    const F = newsFame();
+    const r = x.artist_id && F.rank.get(x.artist_id);
+    if (r && r <= FAMOUS_TOP) return { why: `黒板の重要度で${r}位`, imp: F.imp(x.artist_id) };
+    const b = F.big.get(nkey(x.artist));
+    if (b) return { why: `${b.venue}（${Number(b.capacity).toLocaleString()}人）で公演`, imp: F.floor };
+    return null;
+  }
+  // 一面: 来日は日付が近く重要度の高い順、ニュースは新しく重要度の高い順。同じ人は1本まで。うわさ話は1本まで、いちばん大きい記事にはしない
+  function newsFront() {
+    const today = todayJST();
+    const cand = [];
+    for (const g of newsTours()) {
+      if (g.allCancel) continue;
+      const f = famous(g);
+      if (f) cand.push({ type: "live", item: g, why: f.why, score: f.imp / (1 + Math.max(0, dayDiff(today, g.date)) / 30) });
+    }
+    for (const a of newsArticles()) {
+      const f = famous(a);
+      if (f) cand.push({ type: "news", item: a, why: f.why, score: f.imp / (1 + dayDiff(a.date, today) / 10) });
+    }
+    cand.sort((a, b) => b.score - a.score);
+    const used = new Set(), picks = [];
+    let gossip = 0;
+    for (const c of cand) {
+      const who = c.item.artist_id || nkey(c.item.artist);
+      if (used.has(who)) continue;
+      const g = c.type === "news" && c.item.kind === "ゴシップ";
+      if (g && gossip >= 1) continue;
+      if (!picks.length && (g || (c.type === "news" && c.item.kind === "訃報"))) continue; // いちばん大きい記事は、うわさ話と訃報にしない
+      used.add(who); picks.push(c);
+      if (g) gossip++;
+      if (picks.length >= 10) break;
+    }
+    // 来日とニュースの両方が、大と中の記事に入るように
+    const top = picks.slice(0, 4);
+    for (const t of ["live", "news"]) {
+      if (top.some((c) => c.type === t)) continue;
+      const k = picks.findIndex((c, i) => i >= 4 && c.type === t);
+      if (k > 0) { const [c] = picks.splice(k, 1); picks.splice(3, 0, c); }
+    }
+    return { lead: picks[0], mids: picks.slice(1, 4), smalls: picks.slice(4) };
+  }
   function fillNewsFilters() {
     const list = upcoming();
     const months = [...new Set(list.map((v) => v.start_date.slice(0, 7)))].sort();
@@ -406,43 +503,156 @@
     for (const m of months) { const [y, mm] = m.split("-"); ms.append(h("option", { value: m }, `${y}年${Number(mm)}月`)); }
     for (const c of cities) cs.append(h("option", { value: c }, c));
     for (const el of [ms, cs, $("#news-hearted")]) el.onchange = renderNews;
-    $("#news-back").onclick = () => { location.hash = state.newsBack || "#/"; };
+    $("#news-back").onclick = () => { location.hash = state.newsBack || H("/"); };
     $("#news-checked").textContent = state.news.checked_at ? `最終確認日: ${state.news.checked_at}。` : "";
   }
+  // 面を選ぶ帯
+  function newsPages() {
+    const tours = newsTours(), arts = newsArticles();
+    const rooms = [...NEWS_ROOMS, "other"].filter((r) => tours.some((g) => newsRoom(g) === r) || arts.some((a) => newsRoom(a) === r));
+    return [["front", "一面"], ...rooms.map((r) => [r, newsRoomName(r)]), ["live", "来日公演だけ"], ["archive", "これまでの記事"]];
+  }
+  function renderNewsBand() {
+    const band = $("#news-band");
+    band.replaceChildren(...newsPages().map(([id, name]) => h("a", { class: `news-tab${id === state.newsPage ? " on" : ""}`, href: H(id === "front" ? "/news" : `/news/${id}`),
+      "aria-current": id === state.newsPage ? "page" : null }, name)));
+    const on = band.querySelector(".on");
+    if (on && on.scrollIntoView) on.scrollIntoView({ block: "nearest", inline: "center" });
+    const today = todayJST(), [y, m, d] = today.split("-").map(Number);
+    $("#news-issue").textContent = `${y}年${jpDate(today)}・第${Math.max(1, dayDiff(NEWS_FIRST, today) + 1)}号${state.news.checked_at ? `・最終確認日 ${state.news.checked_at}` : ""}`;
+    $("#news-live-tools").hidden = state.newsPage !== "live";
+  }
+  // ♥を付けた人を上に（どの面でも）
+  const heartSort = (list) => ($("#news-hearted").checked ? list.map((x, i) => ({ x, i })).sort((a, b) => newsHearted(b.x) - newsHearted(a.x) || a.i - b.i).map((o) => o.x) : list);
+  function boardButton(n) {
+    if (!n || !n.rooms || !n.rooms.length) return null;
+    return h("button", { class: "news-board", type: "button", onclick: () => {
+      state.newsAway = true; // 校内News から黒板へ行った（戻ってきたとき、「← 戻る」の行き先を変えない）
+      state.pendingSelect = true;
+      location.hash = H(`/room/${n.rooms[0]}/${encodeURIComponent(n.id)}`);
+    } }, "黒板で見る");
+  }
+  function whoBlock(x, size) {
+    const n = newsNode(x.artist_id);
+    const head = h("div", { class: "news-who" });
+    if (n && size !== "s") head.append(miniFace(n, size === "l" ? 64 : 44));
+    const names = h("div", { class: "news-names" }, h("b", { class: "news-artist" }, x.artist));
+    if (n && n.ja && n.ja !== x.artist) names.append(h("small", {}, n.ja));
+    head.append(names);
+    if (newsHearted(x)) head.append(h("span", { class: "news-hearted", "aria-label": "ハートを付けた人" }, "♥"));
+    return head;
+  }
+  // ニュースの記事
+  function artCard(a, size = "m", why = "") {
+    const n = newsNode(a.artist_id);
+    const cls = NEWS_KIND[a.kind] || "etc";
+    const card = h("article", { class: `news-art k-${cls} size-${size}${newsHearted(a) ? " hearted" : ""}`, "data-id": a.id, "data-artist": a.artist_id || "", "data-type": "news" });
+    const kick = h("div", { class: "news-kick" }, h("span", { class: `news-mark k-${cls}` }, a.kind), a.lang === "ja" ? h("span", { class: "news-mark ja" }, "日本語") : null, h("span", { class: "news-when" }, jpDate(a.date)));
+    card.append(kick, h(size === "l" ? "h2" : "h3", { class: "news-headline" }, a.headline));
+    if (size !== "s") card.append(whoBlock(a, size), h("p", { class: "news-summary" }, a.summary));
+    const links = h("div", { class: "news-links" },
+      h("a", { href: a.source_url, target: "_blank", rel: "noopener" }, `元の記事（${a.source_name}）↗`),
+      a.source_url2 ? h("a", { href: a.source_url2, target: "_blank", rel: "noopener" }, `もう1つの出典 ↗`) : null,
+      size !== "s" ? boardButton(n) : null);
+    card.append(links);
+    if (why) card.append(h("small", { class: "news-why" }, `一面の理由: ${why}`));
+    return card;
+  }
+  // 来日公演の記事（同じツアーを1本に。4つ以上あれば3つまで見せ、「ほか○公演」で全部開く）
+  function tourCard(g, size = "m", why = "") {
+    const n = newsNode(g.artist_id);
+    const card = h("article", { class: `news-item news-tour size-${size}${g.allCancel ? " cancel" : ""}${newsHearted(g) ? " hearted" : ""}`, "data-artist": g.artist_id || "", "data-type": "live", "data-shows": g.shows.length });
+    card.append(h("div", { class: "news-kick" }, h("span", { class: "news-mark k-live" }, "来日"), h("span", { class: "news-when" }, dateRange({ start_date: g.date, end_date: g.shows[g.shows.length - 1].end_date }))));
+    card.append(whoBlock(g, size));
+    if (g.title) card.append(h("div", { class: "news-title" }, g.title));
+    const list = h("ul", { class: "news-shows" });
+    g.shows.forEach((v, i) => {
+      const st = v.status === "中止" ? "cancel" : v.status === "変更" ? "change" : "";
+      list.append(h("li", { class: `news-show${st ? ` ${st}` : ""}`, hidden: i >= 3 && g.shows.length > 3 ? "" : null },
+        h("span", { class: "news-date" }, dateRange(v)), v.status ? h("span", { class: `news-badge ${st}` }, v.status) : null,
+        h("span", { class: "news-place" }, `${v.city}・${v.venue}`),
+        h("a", { href: v.official_url, target: "_blank", rel: "noopener" }, "公式ページ ↗")));
+    });
+    card.append(list);
+    if (g.shows.length > 3) {
+      const more = h("button", { type: "button", class: "news-more" }, `ほか${g.shows.length - 3}公演`);
+      more.onclick = () => { for (const li of list.children) li.hidden = false; more.remove(); };
+      card.append(more);
+    }
+    const links = h("div", { class: "news-links" }, boardButton(n));
+    if (links.children.length) card.append(links);
+    if (why) card.append(h("small", { class: "news-why" }, `一面の理由: ${why}`));
+    return card;
+  }
+  const anyCard = (c, size) => (c.type === "live" ? tourCard(c.item, size, c.why) : artCard(c.item, size, c.why));
   function renderNews() {
     const box = $("#news-list");
     box.replaceChildren();
+    box.className = `news-list page-${state.newsPage}`;
+    const page = state.newsPage;
+    if (page === "live") return renderLive(box);
+    if (page === "archive") return renderArchive(box);
+    if (page === "front") {
+      const F = newsFront();
+      state.newsFrontPicks = [];
+      if (F.lead) {
+      const front = h("section", { class: "news-front", "aria-label": "一面" }, h("h2", { class: "news-page-name" }, "一面"));
+      front.append(h("div", { class: "news-lead" }, anyCard(F.lead, "l")));
+      if (F.mids.length) front.append(h("div", { class: "news-mids" }, F.mids.map((c) => anyCard(c, "m"))));
+      if (F.smalls.length) front.append(h("div", { class: "news-smalls" }, h("h3", { class: "news-col-name" }, "ほかの見出し"), F.smalls.map((c) => anyCard(c, "s"))));
+      box.append(front);
+      state.newsFrontPicks = [F.lead, ...F.mids, ...F.smalls].map((c) => ({ type: c.type, artist: c.item.artist, artist_id: c.item.artist_id || "", id: c.item.id || "", kind: c.item.kind || "来日", why: c.why }));
+      }
+    }
+    const rooms = page === "front" ? [...NEWS_ROOMS, "other"] : [page];
+    const tours = newsTours(), arts = newsArticles();
+    let shown = 0;
+    for (const r of rooms) {
+      const T = heartSort(tours.filter((g) => newsRoom(g) === r));
+      const A = arts.filter((a) => newsRoom(a) === r);
+      const normal = heartSort(A.filter((a) => a.kind !== "ゴシップ")), gossip = heartSort(A.filter((a) => a.kind === "ゴシップ"));
+      if (!T.length && !A.length) continue;
+      shown++;
+      const sec = h("section", { class: "news-page", "data-room": r, "aria-label": `${newsRoomName(r)}の面` }, h("h2", { class: "news-page-name" }, `${newsRoomName(r)}の面`));
+      const live = h("div", { class: "news-col col-live" }, h("h3", { class: "news-col-name" }, "来日公演"));
+      if (T.length) T.forEach((g) => live.append(tourCard(g))); else live.append(h("p", { class: "news-none" }, "今はありません"));
+      const news = h("div", { class: "news-col col-news" }, h("h3", { class: "news-col-name" }, "ニュース"));
+      if (normal.length) normal.forEach((a) => news.append(artCard(a))); else news.append(h("p", { class: "news-none" }, "今はありません"));
+      if (gossip.length) news.append(h("aside", { class: "news-gossip" }, h("h4", {}, "放課後のうわさ話"), gossip.map((a) => artCard(a, "s"))));
+      sec.append(h("div", { class: "news-cols" }, live, news));
+      box.append(sec);
+    }
+    if (!shown && !box.children.length) box.append(h("p", { class: "news-empty" }, page === "front" ? "今はお知らせがありません" : "この面には、今はお知らせがありません"));
+  }
+  window.__news = { front: () => state.newsFrontPicks || [], upcoming: () => (state.news ? upcoming().length : 0) };
+  // 来日公演だけを日付順に（009 の一覧。月と都市で絞れる）
+  function renderLive(box) {
     const all = upcoming();
     if (!all.length) { box.append(h("p", { class: "news-empty" }, "今はお知らせがありません")); return; }
-    const month = $("#news-month").value, city = $("#news-city").value, heartFirst = $("#news-hearted").checked;
-    if (!state.fullById) state.fullById = new Map(state.full.nodes.map((n) => [n.id, n]));
-    let list = all.filter((v) => (!month || v.start_date.startsWith(month)) && (!city || v.city === city));
-    const hearted = (v) => !!(v.artist_id && isHearted(v.artist_id));
-    list = list.map((v, i) => ({ v, i })).sort((a, b) => (heartFirst ? hearted(b.v) - hearted(a.v) : 0) || a.i - b.i).map((x) => x.v);
+    const month = $("#news-month").value, city = $("#news-city").value;
+    let list = heartSort(all.filter((v) => (!month || v.start_date.startsWith(month)) && (!city || v.city === city)));
     if (!list.length) { box.append(h("p", { class: "news-empty" }, "この条件のお知らせはありません")); return; }
     for (const v of list) {
-      const n = v.artist_id ? state.fullById.get(v.artist_id) : null;
+      const n = newsNode(v.artist_id);
       const st = v.status === "中止" ? "cancel" : v.status === "変更" ? "change" : "";
-      const card = h("article", { class: `news-item${st ? ` ${st}` : ""}${hearted(v) ? " hearted" : ""}`, "data-artist": v.artist_id || "" });
-      const head = h("div", { class: "news-who" });
-      if (n) head.append(miniFace(n, 44));
-      const names = h("div", { class: "news-names" }, h("b", { class: "news-artist" }, v.artist));
-      if (n && n.ja && n.ja !== v.artist) names.append(h("small", {}, n.ja));
-      head.append(names);
-      if (hearted(v)) head.append(h("span", { class: "news-hearted", "aria-label": "ハートを付けた人" }, "♥"));
-      card.append(h("div", { class: "news-date" }, dateRange(v), v.status ? h("span", { class: `news-badge ${st}` }, v.status) : null), head);
+      const card = h("article", { class: `news-item${st ? ` ${st}` : ""}${newsHearted(v) ? " hearted" : ""}`, "data-artist": v.artist_id || "" });
+      card.append(h("div", { class: "news-date" }, dateRange(v), v.status ? h("span", { class: `news-badge ${st}` }, v.status) : null), whoBlock(v, "m"));
       card.append(h("div", { class: "news-place" }, `${v.city}・${v.venue}`));
       if (v.title) card.append(h("div", { class: "news-title" }, v.title));
-      const links = h("div", { class: "news-links" });
-      links.append(h("a", { href: v.official_url, target: "_blank", rel: "noopener" }, "公式ページ ↗"));
-      if (n && n.rooms && n.rooms.length) {
-        links.append(h("button", { class: "news-board", type: "button", onclick: () => {
-          state.pendingSelect = true;
-          location.hash = `#/room/${n.rooms[0]}/${encodeURIComponent(n.id)}`;
-        } }, "黒板で見る"));
-      }
-      card.append(links, h("small", { class: "news-checked" }, `確認 ${v.checked_at}`));
+      card.append(h("div", { class: "news-links" }, h("a", { href: v.official_url, target: "_blank", rel: "noopener" }, "公式ページ ↗"), boardButton(n)),
+        h("small", { class: "news-checked" }, `確認 ${v.checked_at}`));
       box.append(card);
+    }
+  }
+  // これまでの記事（月ごと）
+  function renderArchive(box) {
+    const all = heartSort(newsArticles(true));
+    if (!all.length) { box.append(h("p", { class: "news-empty" }, "まだ記事がありません")); return; }
+    const months = [...new Set(all.map((a) => a.date.slice(0, 7)))];
+    for (const m of months) {
+      const [y, mm] = m.split("-");
+      box.append(h("section", { class: "news-month", "aria-label": `${y}年${Number(mm)}月` }, h("h2", { class: "news-page-name" }, `${y}年${Number(mm)}月`),
+        all.filter((a) => a.date.startsWith(m)).map((a) => artCard(a, "s"))));
     }
   }
 
@@ -727,9 +937,14 @@
     const ed = editionOf(location.hash);
     if (ed !== state.edition) { applyEdition(ed); $("#classroom").hidden = true; }
     const hash = ed === "jp" ? "#" + (location.hash.slice(4) || "/") : location.hash;
-    if (/^#\/news\/?$/.test(hash)) {
-      if (prev && !/\/news\/?$/.test(prev)) state.newsBack = prev;
-      return showNews();
+    const nm = hash.match(/^#\/news(?:\/([a-z]+))?\/?$/);
+    if (nm) {
+      // 戻る先は、最初に校内News を開いた画面。校内News から行った黒板から戻ってきたときは変えない（指示書 016）
+      const fromBoard = state.newsAway && /^#(\/jp)?\/room\//.test(prev || "");
+      if (prev && !/^#(\/jp)?\/news(\/|$)/.test(prev) && !fromBoard) state.newsBack = prev;
+      if (!prev) state.newsBack = null;
+      state.newsAway = false;
+      return showNews(nm[1]);
     }
     $("#news").hidden = true;
     // 職員室と特別授業（指示書 014）

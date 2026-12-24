@@ -1,10 +1,11 @@
-"""校内News（来日情報）のデータを確かめ、ページ用の docs/data/news.json を作る（指示書 009）。
+"""校内News（来日情報とニュース）のデータを確かめ、ページ用の docs/data/news.json を作る（指示書 009・016）。
 
 使い方:
-  python scripts/news.py                 # data/news/visits.csv を確かめて、docs/data/news.json を作る
+  python scripts/news.py                 # visits.csv・articles.csv・big_acts.csv を確かめて、docs/data/news.json を作る
   python scripts/news.py --check         # 確かめるだけ（間違いがあれば 1 で終わる）
   python scripts/news.py --add FILE.csv  # 届いた調査結果を visits.csv に足す（同じ公演は新しい内容に更新）
-  python scripts/news.py --json-is-current  # docs/data/news.json が visits.csv から作り直したものと同じか
+  python scripts/news.py --json-is-current  # docs/data/news.json が CSV から作り直したものと同じか
+  python scripts/news.py --check --articles FILE.csv  # ニュースの CSV を1つ確かめる（確認の仕組みの確認用）
 
 同じ公演: アーティスト・初日・会場が同じもの（大文字と小文字、前後の空白は区別しない）。
 status: 予定どおりなら空、日程や会場が変わったら「変更」、中止や延期（新しい日が未定）なら「中止」。
@@ -19,12 +20,22 @@ from urllib.parse import urlparse
 
 ROOT = Path(__file__).resolve().parent.parent
 VISITS = ROOT / "data" / "news" / "visits.csv"
+ARTICLES = ROOT / "data" / "news" / "articles.csv"
+BIG = ROOT / "data" / "news" / "big_acts.csv"
 OUT = ROOT / "docs" / "data" / "news.json"
 GRAPH = ROOT / "docs" / "data" / "graph.json"
 COLS = ["artist", "artist_id", "start_date", "end_date", "city", "venue", "title",
-        "official_url", "source_url", "checked_at", "status"]
+        "official_url", "source_url", "checked_at", "status", "room"]
 OLD_COLS = ["old_start_date", "old_venue"]
 STATUSES = {"", "変更", "中止"}
+# 教室（指示書 016）。黒板にいる人は graph.json の rooms[0]、いない人は room の列。空は「そのほか」の面
+ROOMS = ["rock", "blues", "jazz", "soul", "hiphop", "pop", "electronic", "folk", "reggae", "classical"]
+# ニュース（指示書 016）
+A_COLS = ["id", "date", "kind", "artist", "artist_id", "room", "headline", "summary",
+          "source_name", "source_url", "source_url2", "checked_at", "lang"]
+KINDS = ["新譜", "再結成・解散", "受賞", "ツアー", "インタビュー", "ゴシップ", "訃報", "そのほか"]
+HEAD_MAX, SUM_MIN, SUM_MAX = 30, 60, 150
+B_COLS = ["artist", "venue", "capacity", "source_url", "checked_at"]
 
 
 def norm(s):
@@ -39,7 +50,7 @@ def read(path, optional=()):
     """CSV を読む。optional の列はなくてもよい（届いたファイルには status の列がないことがある）"""
     with open(path, encoding="utf-8-sig", newline="") as f:
         rd = csv.DictReader(f)
-        missing = [c for c in COLS if c not in (rd.fieldnames or []) and c not in optional]
+        missing = [c for c in COLS if c not in (rd.fieldnames or []) and c not in optional and c != "room"]
         if missing:
             raise SystemExit(f"{path}: 列が足りません: {', '.join(missing)}")
         return [{k: (v or "").strip() for k, v in r.items() if k} for r in rd]
@@ -97,12 +108,101 @@ def check(rows, nodes):
         aid = r.get("artist_id", "")
         if aid and nodes and aid not in nodes:
             errs.append(f"{where}: artist_id が graph.json にない（{aid}）")
+        if r.get("room", "") and r["room"] not in ROOMS:
+            errs.append(f"{where}: room は {', '.join(ROOMS)} のどれか（{r.get('room')!r}）")
         k = key(r)
         if k in seen:
             errs.append(f"{where}: {seen[k]}行目と同じ公演（アーティスト・初日・会場が同じ）")
         else:
             seen[k] = i
     return errs
+
+
+def read_any(path, cols):
+    with open(path, encoding="utf-8-sig", newline="") as f:
+        rd = csv.DictReader(f)
+        missing = [c for c in cols if c not in (rd.fieldnames or [])]
+        if missing:
+            raise SystemExit(f"{path}: 列が足りません: {', '.join(missing)}")
+        return [{k: (v or "").strip() for k, v in r.items() if k} for r in rd]
+
+
+def check_articles(rows, nodes):
+    """来日以外のニュース（articles.csv）を確かめる（指示書 016）"""
+    errs, ids, seen = [], set(), {}
+    for i, r in enumerate(rows, start=2):
+        where = f"articles {i}行目（{r.get('id') or 'ID なし'}）"
+        rid = r.get("id", "")
+        if not rid:
+            errs.append(f"{where}: id が空")
+        elif rid in ids:
+            errs.append(f"{where}: id が重なっている")
+        ids.add(rid)
+        for c in ("date", "checked_at"):
+            if not date_ok(r.get(c, "")):
+                errs.append(f"{where}: {c} が YYYY-MM-DD の正しい日付ではない（{r.get(c)!r}）")
+        kind = r.get("kind", "")
+        if kind not in KINDS:
+            errs.append(f"{where}: kind は {'／'.join(KINDS)} のどれか（{kind!r}）")
+        if not r.get("artist"):
+            errs.append(f"{where}: artist が空")
+        aid = r.get("artist_id", "")
+        if aid and nodes and aid not in nodes:
+            errs.append(f"{where}: artist_id が graph.json にない（{aid}）")
+        if r.get("room", "") and r["room"] not in ROOMS:
+            errs.append(f"{where}: room は {', '.join(ROOMS)} のどれか（{r.get('room')!r}）")
+        hd, sm = r.get("headline", ""), r.get("summary", "")
+        if not hd or len(hd) > HEAD_MAX:
+            errs.append(f"{where}: 見出しが {len(hd)} 字（1〜{HEAD_MAX}字にする）")
+        if not SUM_MIN <= len(sm) <= SUM_MAX:
+            errs.append(f"{where}: 本文が {len(sm)} 字（{SUM_MIN}〜{SUM_MAX}字にする）")
+        name = r.get("source_name", "")
+        if not name:
+            errs.append(f"{where}: source_name（出典の名前）が空")
+        if not url_ok(r.get("source_url", "")):
+            errs.append(f"{where}: source_url が空か、URL ではない（{r.get('source_url')!r}）")
+        u2 = r.get("source_url2", "")
+        if u2 and not url_ok(u2):
+            errs.append(f"{where}: source_url2 が URL ではない（{u2!r}）")
+        if u2 and u2 == r.get("source_url"):
+            errs.append(f"{where}: source_url と source_url2 が同じ")
+        if kind in ("訃報", "再結成・解散") and not u2 and "公式" not in name:
+            errs.append(f"{where}: {kind}は、公式の発表（source_name に「公式」）か、別々の出典2つで確かめる")
+        if kind == "ゴシップ":
+            media = name.split("（")[0].strip()
+            if not media or media not in sm:
+                errs.append(f"{where}: ゴシップは、だれの話か（媒体名「{media}」）を本文に書く")
+        if r.get("lang", "") not in ("", "ja"):
+            errs.append(f"{where}: lang は空か ja（日本語で読める）")
+        k = (norm(r.get("artist")), r.get("date"), kind)
+        if k in seen:
+            errs.append(f"{where}: {seen[k]}行目と同じ人・同じ日・同じ種類")
+        else:
+            seen[k] = i
+    return errs
+
+
+def check_big(rows):
+    """黒板にいないが、1万人以上入る会場で公演する人（一面に出せる人。指示書 016）"""
+    errs = []
+    for i, r in enumerate(rows, start=2):
+        where = f"big_acts {i}行目（{r.get('artist') or '名前なし'}）"
+        if not r.get("artist") or not r.get("venue"):
+            errs.append(f"{where}: artist と venue を書く")
+        if not (r.get("capacity", "").isdigit() and int(r["capacity"]) >= 10000):
+            errs.append(f"{where}: capacity は1万人以上の数字（{r.get('capacity')!r}）")
+        if not url_ok(r.get("source_url", "")):
+            errs.append(f"{where}: 収容人数を確かめた source_url がない")
+        if not date_ok(r.get("checked_at", "")):
+            errs.append(f"{where}: checked_at が正しい日付ではない")
+    return errs
+
+
+def room_report(rows, arts, nodes):
+    """黒板にいない人で room が空の件数（「そのほか」の面に入る）"""
+    v = sum(1 for r in rows if not r.get("artist_id") and not r.get("room"))
+    a = sum(1 for r in arts if not r.get("artist_id") and not r.get("room"))
+    return f"教室が決まっていない（そのほかの面に入る）: 来日 {v}件、ニュース {a}件"
 
 
 def fix_id(r, nodes, by_name, log):
@@ -166,11 +266,15 @@ def add(path, nodes):
     print(f"{path}: {added}件を足し、{updated}件を更新した（全部で{len(rows)}件）")
 
 
-def build(rows):
-    visits = [{c: r[c] for c in COLS} for r in rows]
+def build(rows, arts=(), big=()):
+    visits = [{c: r.get(c, "") for c in COLS} for r in rows]
     visits.sort(key=lambda r: (r["start_date"], norm(r["artist"]), norm(r["venue"])))
     checked = max((r["checked_at"] for r in visits), default="")
-    return {"checked_at": checked, "count": len(visits), "visits": visits}
+    articles = [{c: r.get(c, "") for c in A_COLS} for r in arts]
+    articles.sort(key=lambda r: (r["date"], r["id"]), reverse=True)
+    return {"checked_at": checked, "count": len(visits), "visits": visits,
+            "articles_checked_at": max((r["checked_at"] for r in articles), default=""),
+            "articles": articles, "big_acts": [{c: r.get(c, "") for c in B_COLS} for r in big]}
 
 
 def dump(obj):
@@ -183,23 +287,36 @@ def main():
     ap.add_argument("--add", metavar="CSV", help="届いた調査結果を visits.csv に足す")
     ap.add_argument("--json-is-current", action="store_true", help="news.json が visits.csv と合っているか")
     ap.add_argument("--file", default=None, help="確かめる CSV（初めは data/news/visits.csv）")
+    ap.add_argument("--articles", default=None, help="確かめるニュースの CSV（初めは data/news/articles.csv）")
+    ap.add_argument("--big", default=None, help="確かめる大きな会場の CSV（初めは data/news/big_acts.csv）")
     a = ap.parse_args()
-    global VISITS
+    global VISITS, ARTICLES, BIG
     if a.file:
         VISITS = Path(a.file)
+        if not a.articles:
+            ARTICLES = Path(a.file).with_name("articles.csv")
+        if not a.big:
+            BIG = Path(a.file).with_name("big_acts.csv")
+    if a.articles:
+        ARTICLES = Path(a.articles)
+    if a.big:
+        BIG = Path(a.big)
     nodes = graph_nodes()
     if a.add:
         add(a.add, nodes)
     rows = read(VISITS)
-    errs = check(rows, nodes)
+    arts = read_any(ARTICLES, A_COLS) if ARTICLES.exists() else []
+    big = read_any(BIG, B_COLS) if BIG.exists() else []
+    errs = check(rows, nodes) + check_articles(arts, nodes) + check_big(big)
     if errs:
         print("\n".join(errs))
         print(f"間違いが {len(errs)} 件あります")
         sys.exit(1)
-    print(f"{VISITS.name}: {len(rows)}件、間違いなし")
+    print(f"{VISITS.name}: {len(rows)}件、{ARTICLES.name}: {len(arts)}件、{BIG.name}: {len(big)}件、間違いなし")
+    print(room_report(rows, arts, nodes))
     if a.check:
         return
-    text = dump(build(rows))
+    text = dump(build(rows, arts, big))
     if a.json_is_current:
         if not OUT.exists() or OUT.read_text(encoding="utf-8") != text:
             print("docs/data/news.json が visits.csv と合っていません。python scripts/news.py で作り直してください")
