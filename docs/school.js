@@ -1915,6 +1915,18 @@
     // 先生の名札は先生の下に出す（上に出すと先生を覆い、指を離した所が名札のボタンになるため）
     tag.classList.toggle("below", !!teacher);
     tag.style.top = `${(teacher ? TEACHER_Y + 2 + room.oy : sp.y + room.oy - 21) * scale}px`;
+    fitInside(tag);
+  }
+  // 名札とメニューが画面からはみ出さないように寄せる（言葉が入って大きくなったとき。指示書 039）
+  function fitInside(el) {
+    const W = root.clientWidth, H = root.clientHeight;
+    const r = el.getBoundingClientRect(), b = root.getBoundingClientRect();
+    const left = r.left - b.left, top = r.top - b.top;
+    let dx = 0, dy = 0;
+    if (left < 4) dx = 4 - left; else if (left + r.width > W - 4) dx = W - 4 - (left + r.width);
+    if (top < 4) dy = 4 - top; else if (top + r.height > H - 4) dy = H - 4 - (top + r.height);
+    if (dx) el.style.left = `${parseFloat(el.style.left) + dx}px`;
+    if (dy) el.style.top = `${parseFloat(el.style.top) + dy}px`;
   }
 
   function finishToBoard(centerId) {
@@ -3425,6 +3437,7 @@
     const half = 120;
     menu.style.left = `${Math.max(half, Math.min(root.clientWidth - half, sp.x * scale))}px`;
     menu.style.top = `${(sp.y + staff.oy - 21) * scale}px`;
+    fitInside(menu);
   }
   // 先生同士の会話。006 の雑談と同じ決まり（graph.json の事実と、だれが言っても害のない職員室の話だけ）
   const STAFF_TALK = [["お茶、いれましょうか", "ありがとうございます"], ["電話、鳴ってますよ", "あ、出ます"], ["出席簿、どこでしたっけ", "机の上ですよ"],
@@ -3764,7 +3777,8 @@
   function nextQuote(roomId) {
     if (!quotes || !quotes.length) return null;
     const jp = data.edition === "jp";
-    const mine = quotes.filter((q) => !!q.jp === jp);
+    // その学校の黒板にいる人の言葉だけ（「この人の黒板へ」で移れるように）
+    const mine = quotes.filter((q) => !!q.jp === jp && nodeById(q.id));
     let pool = mine.filter((q) => roomOfNode(q.id) === roomId);
     let key = `${jp ? "jp" : "w"}:${roomId}`;
     if (!pool.length) { pool = mine; key = `${jp ? "jp" : "w"}:*`; }
@@ -3839,7 +3853,7 @@
     }
     // 廊下の生徒: 話しかけると、近くの教室の人の名言を紹介する（指示書 039）。歩いていても押せるように、体より少し広く当たる
     corridor.npcs.forEach((n, i) => {
-      list.push({ id: `npc-${i}`, kind: "act", name: "生徒", verb: "話しかける", rect: [n.x - 10, n.y - 29, 20, 31], person: true,
+      list.push({ id: `npc-${i}`, kind: "act", name: "生徒", verb: "話しかける", rect: [n.x - 9, n.y - 28, 18, 29], person: true,
         act: () => npcQuote(n) });
     });
     if (nb) {

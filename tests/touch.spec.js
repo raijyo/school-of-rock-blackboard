@@ -149,6 +149,8 @@ test("押せるもの（023）: 廊下の押せるものを全部押すと、0.1
   const done = [];
   for (const t0 of list) {
     if (t0.world != null) { await page.evaluate((x) => window.School._look(x), t0.world); await page.waitForTimeout(250); }
+    // 前に押したものの言葉（ボタンつきは指で押せる）が、次に押すもの（廊下の生徒など）に重ならないように消しておく
+    await page.evaluate(() => { for (const s of document.querySelectorAll("#school-overlay .tap-say")) s.remove(); });
     const t = (await touchables(page)).find((q) => q.id === t0.id);
     const r = await pressOne(page, testInfo, t);
     done.push(r);
