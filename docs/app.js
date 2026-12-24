@@ -1083,6 +1083,10 @@
     if (rq && !rq.hidden && state.curHash !== location.hash) rq.hidden = true; // 画面が変わったら、リクエストの一覧は閉じる
     const prev = state.curHash;
     state.curHash = location.hash;
+    // 深い解説（指示書 044）: #/deep/<id>。下の画面はそのまま、上に広げて開く
+    const dm = location.hash.match(/^#(?:\/jp)?\/deep\/([^/?]+)\/?$/);
+    if (dm) { showDeep(decodeURIComponent(dm[1]), prev); return; }
+    if ($("#deep") && !$("#deep").hidden) hideDeep();
     const ed = editionOf(location.hash);
     if (ed !== state.edition) { applyEdition(ed); $("#classroom").hidden = true; }
     let hash = ed === "jp" ? "#" + (location.hash.slice(4) || "/") : location.hash;
@@ -1163,6 +1167,8 @@
     state.pendingSelect = false;
     if (sel) { markSelected(center); showSides(center); glideTo(center); } else { markSelected(null); hideSides(); }
     trailPush(center);
+    // 深い解説を閉じて戻ってきたときは、その人の解説を開き直す（指示書 044）
+    if (state.reopen) { const x = state.reopen; state.reopen = null; if (state.byId.has(x)) select(x); }
   }
 
   function fillSearch() {
@@ -2511,6 +2517,7 @@
   // 確認用（tests/）: 解説を開く
   window.__board = { select: (id) => select(id), sinceLabel: (id) => sinceLabel(state.byId.get(id)),
     graph: () => state.full, // 読み込んで元の形に戻した graph.json（学校の分。指示書 004）
+    deepName: () => DEEP_NAME, deepOpen: () => state.deepId, // 深い解説（指示書 044）
     all: () => state.all, // 音楽室の人も入れた全部
     // 音楽室の確認用（指示書 010）: 今の学校の人数・つながりの数・教室、名前からその人の教室
     info: () => ({ edition: state.edition, nodes: state.data.nodes.length, edges: state.data.edges.length,
@@ -2574,6 +2581,7 @@
         h("a", { class: "btn", href: youtube(n), target: "_blank", rel: "noopener" }, "YouTube で探す"),
         heartButton(id, "btn heart"),
         ...actions),
+      deepBlock(n),
       triviaBlock(n),
       nextBlock(id),
       albums.length ? h("div", { class: "rel" }, h("h4", {}, "代表アルバム"),
@@ -2605,6 +2613,165 @@
       target: "_blank", rel: "noopener", title: "写真: Wikimedia Commons（クリックで撮影者とライセンス）",
       style: `background-image:url(${faceSheet(sheet)});background-size:${cols * size}px auto;` +
         `background-position:-${(i % cols) * size}px -${Math.floor(i / cols) * size}px` });
+  }
+
+  // ---------------------------------------------------------------- 深い解説（指示書 044）
+  // 名前はここだけで決める（画面の全部がこの名前になる）
+  const DEEP_NAME = "深い解説";
+  // どの人に深い解説があるか（data/stories/index.json）。解説を初めて開くときに1回だけ読む。なくても動く
+  function loadStories() {
+    if (state.storiesP) return state.storiesP;
+    state.storiesP = fetch("data/stories/index.json", { cache: "no-cache" }).then((r) => (r.ok ? r.json() : null))
+      .then((j) => { state.stories = (j && j.people) || {}; }).catch(() => { state.stories = {}; });
+    return state.storiesP;
+  }
+  // その人の深い解説のファイル名（id）。id が変わっていたら、Wikidata の番号か名前で探す
+  function storyKey(n) {
+    const S = state.stories || {};
+    if (!n) return null;
+    if (S[n.id]) return n.id;
+    for (const [k, v] of Object.entries(S)) if ((n.qid && v.qid === n.qid) || (v.name && v.name === n.name)) return k;
+    return null;
+  }
+  function deepBlock(n) {
+    if (!state.stories) {
+      const slot = h("div", { class: "deep-wait" });
+      loadStories().then(() => { if (slot.isConnected) { const b = deepBlock(n); if (b) slot.replaceWith(b); else slot.remove(); } });
+      return slot;
+    }
+    const k = storyKey(n);
+    if (!k) return null; // まだ書いていない人は、今の表示のまま
+    const s = state.stories[k];
+    return h("div", { class: "rel deep-entry" }, h("h4", {}, DEEP_NAME),
+      h("p", { class: "deep-entry-title" }, s.title || ""),
+      s.lead ? h("p", { class: "deep-entry-lead" }, s.lead) : null,
+      h("button", { class: "btn deep-open", onclick: () => openDeep(k) }, "深く読む"));
+  }
+  const deepHash = (k) => `#${state.edition === "jp" ? "/jp" : ""}/deep/${encodeURIComponent(k)}`;
+  function openDeep(k) { state.deepFromApp = true; location.hash = deepHash(k); }
+  // ファイルの頭（--- の間）と本文に分ける（scripts/stories.py の parse_story と同じ決まり）
+  function parseStory(text) {
+    const m = text.match(/^---\n([\s\S]*?)\n---\n?([\s\S]*)$/);
+    const out = { sources: [], body: m ? m[2] : text };
+    if (!m) return out;
+    let key = null;
+    for (const line of m[1].split("\n")) {
+      const km = line.match(/^([a-z_]+):\s*(.*)$/);
+      if (km) { key = km[1]; if (key !== "sources") out[key] = km[2].trim().replace(/^["']|["']$/g, ""); continue; }
+      const sm = line.match(/^\s+-\s*(.+)$/);
+      if (sm && key === "sources") {
+        const parts = sm[1].split("|").map((x) => x.trim());
+        if (parts.length >= 3) out.sources.push({ lang: parts[0], title: parts.slice(1, -1).join(" | "), url: parts[parts.length - 1] });
+      }
+    }
+    return out;
+  }
+  // 文の中の [名前](id:…) だけを押せる名前にする。ほかは全部ただの字（HTML もリンクも、中身を信用しない）
+  function deepInline(text) {
+    const out = [];
+    const re = /\[([^\]\n]+)\]\(id:([^)\s]+)\)/g;
+    let last = 0, m;
+    const all = state.allById || (state.allById = new Map(state.all.nodes.map((x) => [x.id, x])));
+    while ((m = re.exec(text))) {
+      out.push(text.slice(last, m.index));
+      const n = all.get(m[2]);
+      out.push(n ? h("button", { class: "deep-person", type: "button", "data-id": n.id, onclick: () => deepGo(n) }, m[1]) : m[1]);
+      last = re.lastIndex;
+    }
+    out.push(text.slice(last));
+    return out;
+  }
+  function deepGo(n) {
+    hideDeep();
+    const room = n.rooms[0];
+    state.pendingSelect = true;
+    location.hash = n.music_only && n.inst ? `#/music/${n.inst[0]}/${encodeURIComponent(n.id)}` : `#${n.jp && state.edition === "jp" ? "/jp" : ""}/room/${room}/${encodeURIComponent(n.id)}`;
+  }
+  function deepView() {
+    let v = $("#deep");
+    if (v) return v;
+    v = h("section", { id: "deep", class: "deep", hidden: "", role: "dialog", "aria-modal": "true", "aria-label": DEEP_NAME },
+      h("div", { class: "deep-progress", "aria-hidden": "true" }, h("span", {})),
+      h("button", { class: "deep-close", type: "button", "aria-label": "閉じる", onclick: closeDeep }, "× 閉じる"),
+      h("div", { class: "deep-scroll" }, h("article", { class: "deep-article" })));
+    document.body.append(v);
+    const sc = v.querySelector(".deep-scroll");
+    sc.addEventListener("scroll", () => {
+      const max = sc.scrollHeight - sc.clientHeight;
+      const p = max > 0 ? sc.scrollTop / max : 0;
+      v.querySelector(".deep-progress span").style.width = `${(p * 100).toFixed(1)}%`;
+      if (state.deepId && !state.deepLoading) { try { localStorage.setItem(`deep.pos.${state.deepId}`, String(Math.round(sc.scrollTop))); } catch (_) { /* 保存できなくても読める */ } }
+    }, { passive: true });
+    v.addEventListener("keydown", (ev) => { if (ev.key === "Escape") closeDeep(); });
+    return v;
+  }
+  async function showDeep(k, prev) {
+    const all = state.allById || (state.allById = new Map(state.all.nodes.map((x) => [x.id, x])));
+    await loadStories();
+    const n = all.get(k) || state.all.nodes.find((x) => storyKey(x) === k);
+    // URL で直接開いたとき: 下にその人の黒板を開いておく（閉じると、その人の解説に戻れるように）
+    if (!prev && n && $("#classroom").hidden) {
+      const target = location.hash;
+      history.replaceState(null, "", `#${state.edition === "jp" ? "/jp" : ""}/room/${n.rooms[0]}/${encodeURIComponent(n.id)}`);
+      route();
+      history.pushState(null, "", target);
+      state.curHash = target;
+      state.deepFromApp = true;
+    }
+    const v = deepView();
+    const art = v.querySelector(".deep-article");
+    // 読んでいた所は、中身を入れ替える前に読む（入れ替えで位置が0に戻り、それが保存されないように）
+    let at = 0;
+    try { at = +localStorage.getItem(`deep.pos.${k}`) || 0; } catch (_) { at = 0; }
+    state.deepLoading = true;
+    state.deepId = k;
+    state.deepFor = n ? n.id : null;
+    art.replaceChildren(h("p", { class: "deep-loading" }, "読み込み中…"));
+    v.hidden = false;
+    document.body.classList.add("deep-on");
+    let text = null;
+    try { const r = await fetch(`data/stories/${encodeURIComponent(k)}.md`, { cache: "no-cache" }); if (r.ok) text = await r.text(); } catch (_) { /* 下で知らせる */ }
+    if (state.deepId !== k) return;
+    if (!text) { state.deepLoading = false; art.replaceChildren(h("p", { class: "deep-loading" }, `${DEEP_NAME}を読み込めませんでした。`)); return; }
+    const s = parseStory(text);
+    const chars = s.body.replace(/^#.*$/gm, "").replace(/\[([^\]]*)\]\(id:[^)]*\)/g, "$1").replace(/\s/g, "").length;
+    const blocks = s.body.split(/\n\s*\n/).map((b) => b.trim()).filter(Boolean);
+    const kids = [];
+    for (const b of blocks) {
+      const hm = b.match(/^#{1,4}\s+(.+)$/);
+      if (hm && !b.includes("\n")) kids.push(h("h3", {}, hm[1]));
+      else kids.push(h("p", {}, deepInline(b.replace(/\n/g, ""))));
+    }
+    const name = n ? dispName(n) : s.name || "";
+    art.replaceChildren(
+      h("p", { class: "deep-kicker" }, `${DEEP_NAME}・${name}`),
+      h("h2", { class: "deep-title" }, s.title || name),
+      h("p", { class: "deep-meta" }, `およそ${Math.max(1, Math.round(chars / 500))}分で読めます`),
+      ...kids,
+      s.sources.length ? h("div", { class: "deep-sources" }, h("h3", {}, "出典"),
+        h("ol", {}, s.sources.map((x) => h("li", {}, /^https:\/\//.test(x.url) ? h("a", { href: x.url, target: "_blank", rel: "noopener" }, x.title || x.url) : x.title, x.lang ? h("small", {}, `（${x.lang}）`) : null)))) : null,
+      s.checked_at ? h("p", { class: "deep-meta" }, `出典を確かめた日: ${s.checked_at}`) : null,
+      h("button", { class: "btn deep-close-end", type: "button", onclick: closeDeep }, n ? `${name}の解説に戻る` : "閉じる"));
+    // 読んでいた所から続きを
+    const sc = v.querySelector(".deep-scroll");
+    sc.scrollTop = at;
+    state.deepLoading = false;
+    sc.dispatchEvent(new Event("scroll"));
+    v.querySelector(".deep-close").focus({ preventScroll: true });
+  }
+  function hideDeep() {
+    const v = $("#deep");
+    if (v) v.hidden = true;
+    document.body.classList.remove("deep-on");
+    state.deepId = null;
+    state.deepLoading = false;
+  }
+  function closeDeep() {
+    const back = state.deepFor;
+    if (state.deepFromApp) { state.reopen = back; state.deepFromApp = false; hideDeep(); history.back(); return; }
+    hideDeep();
+    const n = back && (state.allById || new Map()).get(back);
+    if (n) { state.reopen = n.id; location.hash = `#/room/${n.rooms[0]}/${encodeURIComponent(n.id)}`; } else location.hash = "#/";
   }
 
   // ウンチク: Wikipedia の要約と、黒板のデータから分かること

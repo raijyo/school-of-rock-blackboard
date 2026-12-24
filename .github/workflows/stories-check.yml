@@ -1,0 +1,36 @@
+name: 解説の確認
+
+# 深い解説（指示書 044）のプルリクエストで、scripts/stories.py --check を動かす。
+# 生成AIのプルリクエスト（stories/ で始まるブランチ）では、変えてよいファイルだけかも確かめる。
+on:
+  pull_request:
+    branches: [main]
+    paths: ["docs/data/stories/**", "data/stories/**", "scripts/stories.py", ".github/workflows/stories-check.yml"]
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: 変えたファイル
+        env:
+          BASE: ${{ github.base_ref }}
+        run: git diff --name-only "origin/$BASE...HEAD" | tee /tmp/changed.txt
+      - name: 解説を確かめる（直すところがあれば、ファイルごとに日本語で出る）
+        env:
+          HEAD_REF: ${{ github.head_ref }}
+        run: |
+          if [[ "$HEAD_REF" == stories/* ]]; then
+            python scripts/stories.py --check --changed /tmp/changed.txt --scope
+          else
+            python scripts/stories.py --check
+          fi

@@ -1,0 +1,455 @@
+#!/usr/bin/env python3
+"""アーティストの「深い解説」（指示書 044）の道具。
+
+  python scripts/stories.py --check [--changed ファイル一覧] [--scope]   書いた解説を確かめる
+  python scripts/stories.py --batches                                  全員を10人ずつの束に分ける（前の束は変えない）
+  python scripts/stories.py --index                                    docs/data/stories/index.json を作り直す
+  python scripts/stories.py --stats                                    書いた人数・残り・飛ばした数
+  python scripts/stories.py --next 30                                  次に書く人（まだ書いていない、飛ばしていない人を束の順に）
+  python scripts/stories.py --import Issueの本文.txt                   Issue で届いた解説を1人1ファイルに分けて置く
+
+解説の形と書き方は data/stories/README.md。画面は docs/app.js の「深い解説」。
+"""
+import argparse
+import csv
+import json
+import re
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+GRAPH = ROOT / "docs" / "data" / "graph.json"
+TEACHERS = ROOT / "docs" / "data" / "teachers.json"
+STORIES = ROOT / "docs" / "data" / "stories"
+INDEX = STORIES / "index.json"
+BATCHES = ROOT / "data" / "stories" / "batches"
+SKIPPED = ROOT / "data" / "stories" / "skipped"
+PER_BATCH = 10
+# 見本の5人（Duet が書いた。束には入れない）
+SAMPLES = [
+    "06fb1c8b-566e-4cb2-985b-b467c90781d4",  # Jimi Hendrix
+    "2944824d-4c26-476f-a981-be849081942f",  # Nina Simone
+    "5700dcd4-c139-4f31-aa3e-6382b9af9032",  # Kraftwerk
+    "a7f7df4a-77d8-4f12-8acd-5c60c93f4de8",  # 坂本龍一
+    "3936e586-2f74-427e-93a3-24b4d0ae2767",  # Hermann Szobel
+]
+LENGTH = {"A": (1500, 2500), "B": (800, 1500), "C": (200, 800)}
+MIN_SOURCES = {"A": 3, "B": 2, "C": 1}
+BANNED = ["名曲", "天才", "伝説的", "圧倒的", "唯一無二", "過言ではない", "魂の"]
+FIELDS = ["id", "name", "tier", "title", "first_album", "first_year", "checked_at", "sources"]
+COLS = ["id", "name", "ja", "qid", "year", "genres", "albums", "influenced_by", "influenced", "rooms", "tier", "wiki"]
+WIKI = re.compile(r"wikipedia\.org", re.I)
+
+
+# ---------------------------------------------------------------- グラフ
+def load_graph():
+    g = json.loads(GRAPH.read_text(encoding="utf-8"))
+    if g.get("format") == 2:  # 形 2（指示書 004）を元の形に戻す
+        ids = [n["id"] for n in g["nodes"]]
+        types = g["edge_types"]
+        g["edges"] = [{"s": ids[r[0]], "t": ids[r[1]], "type": types[r[2]]} for r in g["edges"]]
+    return g
+
+
+# ---------------------------------------------------------------- 1人分のファイル
+def parse_story(text):
+    """--- で囲んだ頭と、本文に分ける。頭は key: value と sources の並びだけを読む（YAML の一部だけ）"""
+    out = {"_errors": []}
+    m = re.match(r"\A---\n(.*?)\n---\n?(.*)\Z", text, re.S)
+    if not m:
+        out["_errors"].append("ファイルの最初と、頭の終わりに「---」の行がありません")
+        out["body"] = text
+        return out
+    head, body = m.group(1), m.group(2)
+    key = None
+    for line in head.split("\n"):
+        if not line.strip():
+            continue
+        km = re.match(r"^([a-z_]+):\s*(.*)$", line)
+        if km:
+            key = km.group(1)
+            val = km.group(2).strip()
+            if key == "sources":
+                out["sources"] = []
+            else:
+                out[key] = val.strip("\"'")
+            continue
+        sm = re.match(r"^\s+-\s*(.+)$", line)
+        if sm and key == "sources":
+            parts = [p.strip() for p in sm.group(1).split("|")]
+            if len(parts) >= 3:
+                out["sources"].append({"lang": parts[0], "title": " | ".join(parts[1:-1]), "url": parts[-1]})
+            else:
+                out["_errors"].append(f"出典の行の形が違います（「言語 | 題、媒体 | URL」）: {sm.group(1)[:60]}")
+            continue
+        out["_errors"].append(f"頭の行が読めません: {line[:60]}")
+    out["body"] = body
+    return out
+
+
+def body_text(body):
+    """字数を数える本文: 見出しを除き、[名前](id:…) は名前だけ、空白を除く"""
+    lines = [l for l in body.split("\n") if not l.startswith("#")]
+    t = "\n".join(lines)
+    t = re.sub(r"\[([^\]]*)\]\(id:[^)]*\)", r"\1", t)
+    return re.sub(r"\s", "", t)
+
+
+def paragraphs(body):
+    return [p.strip() for p in re.split(r"\n\s*\n", body) if p.strip() and not p.strip().startswith("#")]
+
+
+def sentences(p):
+    return [s for s in re.split(r"(?<=[。！？])", re.sub(r"\[([^\]]*)\]\(id:[^)]*\)", r"\1", p)) if s.strip()]
+
+
+def lead(body, n=90):
+    ps = paragraphs(body)
+    if not ps:
+        return ""
+    t = re.sub(r"\[([^\]]*)\]\(id:[^)]*\)", r"\1", ps[0]).replace("\n", "")
+    return t if len(t) <= n else t[: n - 1] + "…"
+
+
+def rel(p):
+    try:
+        return p.relative_to(ROOT)
+    except ValueError:
+        return p
+
+
+def story_files():
+    return sorted(p for p in STORIES.glob("*.md"))
+
+
+# ---------------------------------------------------------------- 確かめる
+def check_one(path, g, others):
+    """1人分を確かめて、直すことの一覧を返す"""
+    errs = []
+    text = path.read_text(encoding="utf-8")
+    s = parse_story(text)
+    errs += s["_errors"]
+    sid = path.stem
+    nodes = {n["id"]: n for n in g["nodes"]}
+    for f in FIELDS:
+        if f not in s and f != "first_album" and f != "first_year":
+            errs.append(f"頭に「{f}:」がありません")
+    if s.get("id") and s["id"] != sid:
+        errs.append(f"ファイル名（{sid}）と id（{s.get('id')}）が違います")
+    n = nodes.get(sid)
+    if not n:
+        errs.append(f"id {sid} の人が graph.json にいません（束の CSV の id をそのまま使ってください）")
+    tier = s.get("tier", "")
+    if tier not in LENGTH:
+        errs.append(f"tier は A・B・C のどれかにしてください（今は「{tier}」）")
+        tier = "C"
+    title = s.get("title", "")
+    if not title:
+        errs.append("title（その人だけの題）がありません")
+    elif len(title) > 24:
+        errs.append(f"title が長すぎます（{len(title)}字。20字くらいまで）")
+    body = s.get("body", "")
+    chars = len(body_text(body))
+    lo, hi = LENGTH[tier]
+    if not lo <= chars <= hi:
+        errs.append(f"本文の字数が {chars} 字です。区分 {tier} は {lo}〜{hi} 字（見出しと空白は数えない）")
+    if not re.search(r"^## ", body, re.M):
+        errs.append("「## 章の題」の見出しが1つもありません")
+    # 出典
+    srcs = s.get("sources") or []
+    if len(srcs) < MIN_SOURCES[tier]:
+        errs.append(f"出典が {len(srcs)} つです。区分 {tier} は {MIN_SOURCES[tier]} つ以上")
+    for x in srcs:
+        if not re.match(r"^https://[^\s|]+$", x["url"]):
+            errs.append(f"出典の URL は https:// で始まる1つの URL にしてください: {x['url'][:60]}")
+    if tier == "A" and srcs and all(WIKI.search(x["url"]) for x in srcs):
+        errs.append("区分 A は、ウィキペディア以外の出典を1つ以上入れてください")
+    if n and not n.get("jp") and srcs:
+        foreign = sum(1 for x in srcs if x["lang"].lower() not in ("ja", "jp"))
+        if foreign * 2 < len(srcs):
+            errs.append(f"日本以外の人は、出典の半分以上を英語か本人の国の言葉にしてください（今は {foreign}/{len(srcs)}）")
+    # 書き方
+    for w in BANNED:
+        if w in body or w in title:
+            errs.append(f"使わない言葉「{w}」があります。何の音が、どこで、なぜ胸を打つのかを具体的に書いてください")
+    if re.search(r"<[a-zA-Z/!]", body):
+        errs.append("HTML のタグ（< で始まるもの）は使えません。ただの文字として出ます")
+    for m in re.finditer(r"\[[^\]]*\]\(([^)]*)\)", body):
+        if not m.group(1).startswith("id:"):
+            errs.append(f"本文のリンクは [名前](id:その人のid) だけです: ({m.group(1)[:50]})")
+        elif m.group(1)[3:] not in nodes:
+            errs.append(f"[名前](id:…) の id が graph.json にいません: {m.group(1)[3:][:40]}")
+    for p in paragraphs(body):
+        k = len(body_text(p))
+        if k > 200:
+            errs.append(f"段落が長すぎます（{k}字。4行くらい、200字までにしてください）: 「{body_text(p)[:20]}…」")
+            break
+    # ほかの人との重なり（同じ始まり・同じ締め・30字以上同じ文）
+    ss = [x for p in paragraphs(body) for x in sentences(p)]
+    if ss:
+        first, last = ss[0].strip(), ss[-1].strip()
+        for oid, o in others.items():
+            if oid == sid:
+                continue
+            if first and first == o["first"]:
+                errs.append(f"始まりの文が {oid} と同じです")
+            if last and last == o["last"]:
+                errs.append(f"締めの文が {oid} と同じです")
+            same = [x for x in ss if len(x) >= 30 and x.strip() in o["set"]]
+            if same:
+                errs.append(f"{oid} と同じ文があります: 「{same[0][:30]}…」")
+    return errs, {"tier": tier, "chars": chars, "title": title, "sources": len(srcs)}
+
+
+def sentence_table():
+    out = {}
+    for p in story_files():
+        s = parse_story(p.read_text(encoding="utf-8"))
+        ss = [x.strip() for q in paragraphs(s.get("body", "")) for x in sentences(q)]
+        out[p.stem] = {"first": ss[0] if ss else "", "last": ss[-1] if ss else "", "set": {x for x in ss if len(x) >= 30}}
+    return out
+
+
+def batch_ids():
+    ids = set()
+    for f in sorted(BATCHES.glob("*.csv")):
+        with f.open(encoding="utf-8") as fh:
+            ids |= {r["id"] for r in csv.DictReader(fh)}
+    return ids
+
+
+def check(changed=None, scope=False):
+    g = load_graph()
+    others = sentence_table()
+    files = story_files()
+    if changed is not None:
+        want = {Path(c).stem for c in changed if re.match(r"^docs/data/stories/[^/]+\.md$", c)}
+        files = [p for p in files if p.stem in want]
+    bad = 0
+    if scope and changed is not None:
+        # 生成AIのプルリクエスト（stories/ のブランチ）: 変えてよいのは、束の人のファイルと skipped だけ
+        ok_ids = batch_ids()
+        for c in changed:
+            if re.match(r"^docs/data/stories/[^/]+\.md$", c):
+                if Path(c).stem not in ok_ids:
+                    print(f"✗ {c}: この人は束の CSV にいません。束の CSV の id のファイルだけを足してください")
+                    bad += 1
+            elif re.match(r"^data/stories/skipped/\d{3}\.csv$", c):
+                continue
+            else:
+                print(f"✗ {c}: このファイルは変えられません。変えてよいのは docs/data/stories/ID.md と data/stories/skipped/番号.csv だけです")
+                bad += 1
+    stats = []
+    for p in files:
+        errs, info = check_one(p, g, others)
+        stats.append((p.stem, info))
+        if errs:
+            bad += 1
+            print(f"✗ {rel(p)}（{info['chars']}字・区分 {info['tier']}・出典 {info['sources']}）")
+            for e in errs:
+                print(f"    - {e}")
+        else:
+            print(f"✓ {rel(p)}（{info['chars']}字・区分 {info['tier']}・出典 {info['sources']}）")
+    for f in sorted(SKIPPED.glob("*.csv")) if SKIPPED.exists() else []:
+        with f.open(encoding="utf-8") as fh:
+            head = fh.readline().strip()
+        if not head.startswith("id,"):
+            print(f"✗ {rel(f)}: 1行目は「id,name,理由,調べたURL,日付」にしてください")
+            bad += 1
+    print(f"確かめた解説 {len(files)} 人、直すところがあるもの {bad}")
+    return 1 if bad else 0
+
+
+# ---------------------------------------------------------------- 束
+def tier_of(n, teachers):
+    if n["id"] in teachers or n.get("inst") or n.get("canon") or (n.get("pop") or 0) >= 50:
+        return "A"
+    if n.get("wiki") and (n.get("pop") or 0) >= 8:
+        return "B"
+    return "C"
+
+
+def ordered_people(g):
+    """順番: 先生 → 各教室と日本の学校の重要な人を、教室を回りながら1人ずつ → 名手 → 残りを重要度の順に"""
+    t = json.loads(TEACHERS.read_text(encoding="utf-8")).get("world", {})
+    teachers = [v for v in t.values() if isinstance(v, str)]
+    nodes = [n for n in g["nodes"] if n["id"] not in SAMPLES]
+    by = {n["id"]: n for n in nodes}
+    imp = lambda n: ((1 if n.get("canon") else 0), n.get("pop") or 0, n.get("deg") or 0, n["id"])
+    out, seen = [], set()
+
+    def take(n):
+        if n and n["id"] not in seen:
+            seen.add(n["id"])
+            out.append(n)
+
+    for tid in teachers:
+        take(by.get(tid))
+    rooms = [r["id"] for r in g["rooms"]]
+    lanes = [sorted([n for n in nodes if n["rooms"] and n["rooms"][0] == r and not n.get("music_only")], key=imp, reverse=True) for r in rooms]
+    lanes.append(sorted([n for n in nodes if n.get("jp") and not n.get("music_only")], key=imp, reverse=True))
+    # 教室を回りながら、重要度の上位を1人ずつ（各教室の上位3分の1まで）
+    k = 0
+    while True:
+        moved = False
+        for lane in lanes:
+            if k < max(1, len(lane) // 3) and k < len(lane):
+                take(lane[k])
+                moved = True
+        if not moved:
+            break
+        k += 1
+    for n in sorted([n for n in nodes if n.get("inst")], key=imp, reverse=True):
+        take(n)
+    for n in sorted(nodes, key=imp, reverse=True):
+        take(n)
+    return out, set(teachers)
+
+
+def row_of(n, g, by, teachers, rel):
+    names = lambda ids: " / ".join(by[i]["name"] for i in ids[:5] if i in by)
+    al = "; ".join(f"{a.get('t')} ({a.get('y')})" if a.get("y") else str(a.get("t")) for a in (n.get("albums") or [])[:5] if a.get("t"))
+    return {"id": n["id"], "name": n["name"], "ja": n.get("ja") or "", "qid": n.get("qid") or "", "year": n.get("since") or n.get("year") or "",
+            "genres": " / ".join(n.get("genres") or []), "albums": al, "influenced_by": names(rel["in"].get(n["id"], [])),
+            "influenced": names(rel["out"].get(n["id"], [])), "rooms": " / ".join(n.get("rooms") or []), "tier": tier_of(n, teachers), "wiki": n.get("wiki") or ""}
+
+
+def batches():
+    g = load_graph()
+    BATCHES.mkdir(parents=True, exist_ok=True)
+    people, teachers = ordered_people(g)
+    by = {n["id"]: n for n in g["nodes"]}
+    rel = {"in": {}, "out": {}}
+    for e in g["edges"]:
+        if e["type"] == "influence":
+            rel["in"].setdefault(e["t"], []).append(e["s"])
+            rel["out"].setdefault(e["s"], []).append(e["t"])
+    done = batch_ids()
+    files = sorted(BATCHES.glob("*.csv"))
+    nxt = int(files[-1].stem) + 1 if files else 1
+    rest = [n for n in people if n["id"] not in done]
+    made = 0
+    for i in range(0, len(rest), PER_BATCH):
+        part = rest[i : i + PER_BATCH]
+        path = BATCHES / f"{nxt:03d}.csv"
+        with path.open("w", encoding="utf-8", newline="") as fh:
+            w = csv.DictWriter(fh, fieldnames=COLS)
+            w.writeheader()
+            for n in part:
+                w.writerow(row_of(n, g, by, teachers, rel))
+        nxt += 1
+        made += 1
+    print(f"束: 前からあった {len(files)} 束はそのまま、新しく {made} 束（{len(rest)} 人）を足しました")
+
+
+# ---------------------------------------------------------------- 一覧と数
+def index():
+    g = load_graph()
+    by = {n["id"]: n for n in g["nodes"]}
+    people = {}
+    for p in story_files():
+        s = parse_story(p.read_text(encoding="utf-8"))
+        if s["_errors"]:
+            continue
+        n = by.get(p.stem, {})
+        people[p.stem] = {"name": s.get("name") or n.get("name", ""), "qid": n.get("qid", ""), "title": s.get("title", ""),
+                          "lead": lead(s.get("body", "")), "chars": len(body_text(s.get("body", "")))}
+    data = {"_": "深い解説がある人（指示書 044。scripts/stories.py --index で作る）。id で見つからなければ qid か名前で探す", "people": people}
+    INDEX.write_text(json.dumps(data, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+    print(f"index.json: {len(people)} 人")
+
+
+def written_and_skipped():
+    written = {p.stem for p in story_files()}
+    skipped = set()
+    if SKIPPED.exists():
+        for f in SKIPPED.glob("*.csv"):
+            with f.open(encoding="utf-8") as fh:
+                skipped |= {r["id"] for r in csv.DictReader(fh) if r.get("id")}
+    return written, skipped
+
+
+def stats():
+    g = load_graph()
+    written, skipped = written_and_skipped()
+    total = len(g["nodes"])
+    print(f"書いた人 {len(written)}、飛ばした人 {len(skipped)}、残り {total - len(written | skipped)}（全部で {total} 人）")
+
+
+def next_people(k):
+    written, skipped = written_and_skipped()
+    for f in sorted(BATCHES.glob("*.csv")):
+        with f.open(encoding="utf-8") as fh:
+            for r in csv.DictReader(fh):
+                if r["id"] in written or r["id"] in skipped:
+                    continue
+                print(f"{f.stem}\t{r['id']}\t{r['name']}\t{r['tier']}")
+                k -= 1
+                if k <= 0:
+                    return
+
+
+# ---------------------------------------------------------------- Issue から取り込む
+def import_issue(path):
+    text = Path(path).read_text(encoding="utf-8")
+    m = re.search(r"^~~~~+\s*\n(.*?)\n~~~~+\s*$", text, re.S | re.M)
+    if not m:
+        print("✗ 本文を囲む「~~~~」の行が見つかりません")
+        return 1
+    parts = re.split(r"^=== (.+?) ===\s*$", m.group(1), flags=re.M)
+    bad = 0
+    nodes = {n["id"] for n in load_graph()["nodes"]}
+    for name, content in zip(parts[1::2], parts[2::2]):
+        name = name.strip()
+        content = content.strip() + "\n"
+        if name == "skipped":
+            num = re.search(r"束(\d{3})", text)
+            dest = SKIPPED / f"{num.group(1) if num else 'issue'}.csv"
+            SKIPPED.mkdir(parents=True, exist_ok=True)
+            body = content if content.startswith("id,") else "id,name,理由,調べたURL,日付\n" + content
+            dest.write_text(body, encoding="utf-8")
+            print(f"✓ {rel(dest)}")
+            continue
+        sid = name[:-3] if name.endswith(".md") else name
+        s = parse_story(content)
+        if s["_errors"] or sid not in nodes or s.get("id") != sid:
+            print(f"✗ {name}: 形が崩れているので置きません（{'; '.join(s['_errors']) or 'id が違うか、graph.json にいない'}）")
+            bad += 1
+            continue
+        (STORIES / f"{sid}.md").write_text(content, encoding="utf-8")
+        print(f"✓ docs/data/stories/{sid}.md")
+    return 1 if bad else 0
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--check", action="store_true")
+    ap.add_argument("--changed", help="変えたファイルの一覧（1行に1つ）。プルリクエストの確認で使う")
+    ap.add_argument("--scope", action="store_true", help="変えてよいファイルだけかも確かめる（生成AIのプルリクエスト）")
+    ap.add_argument("--batches", action="store_true")
+    ap.add_argument("--index", action="store_true")
+    ap.add_argument("--stats", action="store_true")
+    ap.add_argument("--next", type=int)
+    ap.add_argument("--import", dest="imp")
+    a = ap.parse_args()
+    STORIES.mkdir(parents=True, exist_ok=True)
+    if a.batches:
+        batches()
+    if a.imp:
+        r = import_issue(a.imp)
+        index()
+        return r
+    if a.index:
+        index()
+    if a.stats:
+        stats()
+    if a.next:
+        next_people(a.next)
+    if a.check:
+        changed = Path(a.changed).read_text(encoding="utf-8").split() if a.changed else None
+        return check(changed, a.scope)
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
