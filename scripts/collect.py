@@ -1043,6 +1043,34 @@ def collect_musicbrainz(group_mbids: list[str], refresh: int = 100):
         save("musicbrainz.json", {"fetched": time.strftime("%Y-%m-%d"), "members": members})
 
 
+def collect_mb_names(mbids: list[str], per_request: int = 40):
+    """MusicBrainz の名前（指示書 026。build.py が Wikidata の英語名と比べ、壊れた名前を見つける）。
+    検索の API で、MBID を40組ずつまとめて聞く（arid:(… OR …)。鍵は要らない。1秒1回まで）。
+    前の回の名前は残し、聞けた分だけ新しくする（MusicBrainz で改名されたら、次の週に変わる）"""
+    cache = load("mb_names.json", {"names": {}})
+    names = cache.get("names", {})
+    mbids = sorted(set(m for m in mbids if m))
+    ok = fails = 0
+    for part in chunks(mbids, per_request):
+        try:
+            data = http_json(f"{MB_API}/artist", {"query": "arid:(" + " OR ".join(part) + ")",
+                                                  "limit": per_request, "fmt": "json"}, retries=2)
+            for a in data.get("artists", []):
+                if a.get("id") in part and a.get("name"):
+                    names[a["id"]] = a["name"]
+                    ok += 1
+        except Exception as e:  # noqa: BLE001
+            fails += 1
+            log(f"  MusicBrainz names skip: {e}")
+            if fails >= 5:
+                log("  MusicBrainz names: 失敗が続くので打ち切り（前の回の名前を使う）")
+                break
+        time.sleep(1.1)
+    log(f"  MusicBrainz names ok {ok}/{len(mbids)}")
+    if ok:
+        save("mb_names.json", {"fetched": time.strftime("%Y-%m-%d"), "names": names})
+
+
 def first_release_year(mbid: str) -> int | None:
     """MusicBrainz の公式なアルバム・シングル・EP（編集盤・ライブ・リミックス・ブートレグだけのものは除く）の
     発売日のうち、いちばん古い年。＝最初のディスクが出た年"""
@@ -1156,6 +1184,11 @@ def main():
     if "musicbrainz" not in args.skip and core:
         log("MusicBrainz: メンバー関係")
         collect_musicbrainz([d["mb"] for d in core if not d.get("human")])
+        log("MusicBrainz: 名前（Wikidata の名前と比べる。指示書 026）")
+        try:
+            collect_mb_names([d.get("mb") for d in details.values()])
+        except Exception as e:  # noqa: BLE001
+            log(f"MusicBrainz の名前を集められなかった（前の回の名前を使う）: {e}")
         log("MusicBrainz: 最初のリリース年")
         # Wikidata を取らない回は時間に余裕があるので、最初のリリース年を長めに取る（ジョブの上限は150分）
         collect_first_releases(details, budget=6000 if "wikidata" in args.skip else 2700)
