@@ -67,7 +67,7 @@ test("名言（039）: データの決まり（数、1人3つまで、同じペ�
     texts.add(q.text);
     const n = BYID.get(q.id);
     expect(n, `${q.name}: graph.json にいる`).toBeTruthy();
-    per.set(q.id, (per.get(q.id) || 0) + 1);
+    per.set(n.id, (per.get(n.id) || 0) + 1);
     perUrl.set(q.url, (perUrl.get(q.url) || 0) + 1);
     const r = q.jp ? "jp" : n.rooms[0];
     rooms.set(r, (rooms.get(r) || 0) + 1);

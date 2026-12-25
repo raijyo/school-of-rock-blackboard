@@ -1711,10 +1711,11 @@
     return data.nodes.filter((n) => n.rooms[0] === roomId && n.since)
       .sort((a, b) => ((faces && faces.faces[b.id]) ? 1 : 0) - ((faces && faces.faces[a.id]) ? 1 : 0) || score(b) - score(a));
   }
-  // 教室の先生。世界の学校は docs/data/teachers.json の人（データが更新されても入れ替わらない）。
-  // 日本の学校と、書いてある人が graph.json にいないときは、教室でいちばん有名な人
+  // 教室の先生。docs/data/teachers.json の人（世界は world、日本は jp。データが更新されても入れ替わらない。指示書 014・036）。
+  // 書いてある人が graph.json にいないときは、その教室が本業（rooms[0]）の人でいちばん有名な人。いなければ先生なし
   function teacherFor(roomId) {
-    const fixed = data.edition !== "jp" && data.teachers && data.teachers.world && data.teachers.world[roomId];
+    const list = data.teachers && data.teachers[data.edition === "jp" ? "jp" : "world"];
+    const fixed = list && list[roomId];
     if (fixed && byId().has(fixed)) return byId().get(fixed);
     return roomPeople(roomId)[0] || null;
   }
