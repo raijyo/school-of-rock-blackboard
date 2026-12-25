@@ -89,7 +89,25 @@ async function longPress(page, testInfo, p, label = "") {
   await expect(page.locator("#node-menu")).toBeVisible();
 }
 const press = (page, testInfo, locator) => (isMobile(testInfo) ? locator.tap() : locator.click());
-const settle = (page) => page.waitForTimeout(700);
+// 動きが止まるまで待つ（押したあと、黒板がその人へ動く。確認の機械が遅いと700ミリ秒では止まりきらないため、
+// 黒板の中の人の位置が2回続けて変わらなくなるまで、最長5秒待つ）
+async function settle(page) {
+  await page.waitForTimeout(400);
+  const pos = () => page.evaluate(() => {
+    const n = document.getElementById("nodes");
+    const r = n ? n.getBoundingClientRect() : { left: 0, top: 0, width: 0 };
+    const sel = document.querySelector("#nodes g.node.selected circle.ring, #nodes g.node.center circle.ring");
+    const q = sel ? sel.getBoundingClientRect() : { left: 0, top: 0 };
+    return [r.left, r.top, r.width, q.left, q.top].map((v) => Math.round(v)).join(",");
+  });
+  let last = await pos(), same = 0;
+  for (let i = 0; i < 25 && same < 2; i++) {
+    await page.waitForTimeout(200);
+    const now = await pos();
+    same = now === last ? same + 1 : 0;
+    last = now;
+  }
+}
 const selectedId = (page) => page.evaluate(() => (document.querySelector("#nodes g.node.selected") || {}).dataset?.id || null);
 
 // 黒板に出ている人のうち、顔を押せる人を、上・下・左・右の端とよその教室から1人ずつ

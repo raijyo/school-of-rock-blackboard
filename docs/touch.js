@@ -288,8 +288,11 @@
     tipEl.style.left = `${Math.round(x)}px`;
     tipEl.style.top = `${Math.round(y)}px`;
   }
-  let pendingTip = null;
-  function hideTip() { clearTimeout(tipTimer); if (tipEl) tipEl.hidden = true; }
+  let pendingTip = null, hideTimer = null;
+  function hideTip() { clearTimeout(tipTimer); clearTimeout(hideTimer); if (tipEl) tipEl.hidden = true; }
+  // 指を離して少したったら説明を消す。そのあいだに次の長押しが始まっていたら、その説明は止めない
+  // （前は、ボタンを押して1.6秒以内に別のボタンを長押しすると、前の「消す」がその説明まで止めていた）
+  const hideLater = () => { clearTimeout(hideTimer); hideTimer = setTimeout(() => { if (!pendingTip && tipEl) tipEl.hidden = true; }, 1600); };
 
   // ボタンやリンクは、押した瞬間に沈む（どの画面でも）
   function wire() {
@@ -301,15 +304,16 @@
       if (el) { el.classList.add("tap-pressed"); setTimeout(() => el.classList.remove("tap-pressed"), 220); }
       const t = tipTarget(e.target);
       clearTimeout(tipTimer);
+      clearTimeout(hideTimer);
       pendingTip = null;
       if (t && tipOf(t) && e.pointerType !== "mouse") { pendingTip = t; tipTimer = setTimeout(() => { pendingTip = null; showTip(t); }, 450); }
     }, true);
-    for (const ev of ["pointerup", "pointercancel"]) doc.addEventListener(ev, () => { clearTimeout(tipTimer); pendingTip = null; setTimeout(hideTip, 1600); }, true);
+    for (const ev of ["pointerup", "pointercancel"]) doc.addEventListener(ev, () => { clearTimeout(tipTimer); pendingTip = null; hideLater(); }, true);
     // 長押しの間に画面のほかの所が動いても（年表の慣性のスクロールなど）、説明は出す。押している物ごと動いたときだけやめる
     doc.addEventListener("scroll", (e) => {
       const tg = e.target === doc ? doc.documentElement : e.target;
       if (pendingTip && !(tg && tg.contains && tg.contains(pendingTip))) return;
-      clearTimeout(tipTimer); pendingTip = null; setTimeout(hideTip, 1600);
+      clearTimeout(tipTimer); pendingTip = null; hideLater();
     }, true);
     doc.addEventListener("pointerover", (e) => {
       if (e.pointerType !== "mouse") return;

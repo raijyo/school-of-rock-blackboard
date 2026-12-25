@@ -1254,7 +1254,8 @@
       "https://www.beatlesbible.com/songs/help/",
       "https://en.wikipedia.org/wiki/Help!_(song)"
      ],
-     "pick": true
+     "pick": true,
+     "deep": "help--help"
     },
     {
      "side": "A",
@@ -1351,7 +1352,8 @@
       "https://www.beatlesbible.com/songs/ticket-to-ride/",
       "https://en.wikipedia.org/wiki/Ticket_to_Ride_(song)"
      ],
-     "pick": true
+     "pick": true,
+     "deep": "help--ticket-to-ride"
     },
     {
      "side": "B",
@@ -1452,7 +1454,8 @@
       "https://www.beatlesbible.com/songs/yesterday/",
       "https://en.wikipedia.org/wiki/Yesterday_(Beatles_song)"
      ],
-     "pick": true
+     "pick": true,
+     "deep": "help--yesterday"
     },
     {
      "side": "B",
@@ -1474,7 +1477,8 @@
       "id": ""
      }
     }
-   ]
+   ],
+   "deep": "help"
   },
   {
    "title": "Rubber Soul",
@@ -1570,7 +1574,8 @@
       "https://www.beatlesbible.com/songs/norwegian-wood-this-bird-has-flown/",
       "https://en.wikipedia.org/wiki/Norwegian_Wood_(This_Bird_Has_Flown)"
      ],
-     "pick": true
+     "pick": true,
+     "deep": "rubber-soul--norwegian-wood"
     },
     {
      "side": "A",
@@ -1651,7 +1656,8 @@
       "https://www.beatlesbible.com/songs/michelle/",
       "https://en.wikipedia.org/wiki/Michelle_(song)"
      ],
-     "pick": true
+     "pick": true,
+     "deep": "rubber-soul--michelle"
     },
     {
      "side": "B",
@@ -1716,7 +1722,8 @@
       "https://www.beatlesbible.com/songs/in-my-life/",
       "https://en.wikipedia.org/wiki/In_My_Life"
      ],
-     "pick": true
+     "pick": true,
+     "deep": "rubber-soul--in-my-life"
     },
     {
      "side": "B",
@@ -1766,7 +1773,8 @@
       "https://en.wikipedia.org/wiki/Run_for_Your_Life_(Beatles_song)"
      ]
     }
-   ]
+   ],
+   "deep": "rubber-soul"
   },
   {
    "title": "Revolver",
@@ -1842,7 +1850,8 @@
       "https://www.beatlesbible.com/songs/taxman/",
       "https://en.wikipedia.org/wiki/Taxman"
      ],
-     "pick": true
+     "pick": true,
+     "deep": "revolver--taxman"
     },
     {
      "side": "A",
@@ -1859,7 +1868,8 @@
       "https://www.beatlesbible.com/songs/eleanor-rigby/",
       "https://en.wikipedia.org/wiki/Eleanor_Rigby"
      ],
-     "pick": true
+     "pick": true,
+     "deep": "revolver--eleanor-rigby"
     },
     {
      "side": "A",
@@ -2052,9 +2062,11 @@
       "https://www.beatlesbible.com/songs/tomorrow-never-knows/",
       "https://en.wikipedia.org/wiki/Tomorrow_Never_Knows"
      ],
-     "pick": true
+     "pick": true,
+     "deep": "revolver--tomorrow-never-knows"
     }
-   ]
+   ],
+   "deep": "revolver"
   },
   {
    "title": "Sgt. Pepper's Lonely Hearts Club Band",
