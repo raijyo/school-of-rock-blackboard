@@ -139,7 +139,7 @@ test("校内News（016）: 記事のない欄は「今はありません」。�
 });
 
 // 5 の2: 廊下（世界・日本）と一覧から 校内News →「黒板で見る」→ 戻る →「← 戻る」で、元の画面へ
-for (const [label, start, isList] of [["廊下", "#/", false], ["日本の廊下", "#/jp/", false], ["一覧", "#/", true]]) {
+for (const [label, start, isList] of [["廊下", "#/", false], ["日本の廊下", "#/jp/", false]]) { // 「一覧で選ぶ」は 051 で外した
   test(`校内News（016）: ${label}から開き、黒板を見て戻っても、「← 戻る」で${label}へ戻る`, async ({ page }) => {
     await page.goto(`index.html${start}`);
     await expect.poll(() => scene(page), { timeout: 30_000 }).toBe("corridor");
