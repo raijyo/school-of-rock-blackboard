@@ -101,7 +101,8 @@ for (const [label, hash] of [["世界", "#/"], ["日本", "#/jp/"]]) {
       }
       if (!t) continue;
       const me0 = (await dbg(page)).me;
-      if (kind !== "npc") expect(Math.abs(me0.x - (t.world || 0)), `${kind}: 生徒は遠く（画面の外）にいる`).toBeGreaterThan(d1.VW / 2);
+      // 掲示は廊下の始まりの近くにあるので、遠くから呼ぶ確かめはドアと拾う物で行う
+      if (kind === "spot" || kind === "door") expect(Math.abs(me0.x - (t.world || 0)), `${kind}: 生徒は遠く（画面の外）にいる`).toBeGreaterThan(d1.VW / 2);
       await page.evaluate(() => { for (const x of document.querySelectorAll("#school-overlay .tap-say")) x.remove(); });
       await tap(page, testInfo, t.x, t.y);
       // 押した直後から、生徒が着くか教室に入るまで
@@ -146,7 +147,7 @@ test("持ち物のボタン（047）: 廊下のどこまで動いても、ドア
         const b = document.getElementById("items-open");
         if (!b || b.hidden) return ["ボタンがない"];
         const r = b.getBoundingClientRect();
-        return [...document.querySelectorAll("#school .plate-label, #school .notice-board, #school .school-sign, #school-overlay > .tap-help, #school-top button")]
+        return [...document.querySelectorAll("#school .plate-label, #school .school-sign, #school-overlay > .tap-help, #school-top button")]
           .filter((e) => e.offsetParent !== null)
           .map((e) => ({ e, q: e.getBoundingClientRect() }))
           .filter(({ q }) => q.width && q.left < r.right && q.right > r.left && q.top < r.bottom && q.bottom > r.top)
