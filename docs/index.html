@@ -42,11 +42,11 @@
   </section>
 
   <!-- 廊下・職員室・校内News の検索（指示書 022）。調べ方は教室の検索と同じ（request.js） -->
-  <form id="hall-search" class="hall-search" hidden autocomplete="off" role="search">
+  <form id="hall-search" class="hall-search has-x" hidden autocomplete="off" role="search">
     <input id="hall-search-input" list="hall-list" placeholder="名前で探す（例: ビートルズ）" aria-label="アーティストを探す" enterkeyhint="search">
     <datalist id="hall-list"></datalist>
     <button type="submit" class="chip hall-search-go">探す</button>
-    <button type="button" class="hall-search-close" aria-label="検索を閉じる">×</button>
+    <button type="button" class="hall-search-close pop-x" aria-label="検索を閉じる">×</button>
   </form>
 
   <!-- 廊下（教室えらびの一覧） -->
@@ -113,8 +113,8 @@
       <button class="chip requests-open" hidden title="リクエストの一覧" aria-label="リクエストの一覧">リクエスト<span class="requests-count"></span></button>
       <button id="hearts-open" class="chip hearts-open" title="ハートを付けた人" aria-label="ハートを付けた人の一覧" data-tip="ハートを付けた人の一覧を開く">♥<span id="hearts-count"></span></button>
     </header>
-    <div id="hearts" class="hearts" hidden>
-      <div class="hearts-head"><b id="hearts-title">♥ ハートを付けた人</b><button id="hearts-close" class="hearts-close" aria-label="閉じる">×</button></div>
+    <div id="hearts" class="hearts has-x" hidden>
+      <div class="hearts-head"><b id="hearts-title">♥ ハートを付けた人</b><button id="hearts-close" class="hearts-close pop-x" aria-label="閉じる">×</button></div>
       <div id="hearts-list" class="hearts-list"></div>
       <p id="hearts-msg" class="hearts-msg" aria-live="polite"></p>
       <div class="hearts-io-row">
@@ -164,11 +164,11 @@
       <div class="node-menu" id="node-menu" hidden></div>
       <div class="arrows" id="arrows" hidden></div>
       <div class="sides" id="sides" hidden></div>
-      <div class="scale"><label id="orient-toggle"><input id="orient-h" type="checkbox">横向き</label><label id="region-toggle" hidden>地域<select id="region-filter" aria-label="地域で絞る"><option value="">すべて</option><option value="na">北米</option><option value="uk">イギリス</option><option value="eu">ヨーロッパ</option><option value="as">アジア・オセアニア</option><option value="la">中南米・アフリカ</option></select></label></div>
+      <div class="scale"><span id="press-hint" class="press-hint">長押しで 解説・聴く・ハート</span><label id="orient-toggle"><input id="orient-h" type="checkbox">横向き</label><label id="region-toggle" hidden>地域<select id="region-filter" aria-label="地域で絞る"><option value="">すべて</option><option value="na">北米</option><option value="uk">イギリス</option><option value="eu">ヨーロッパ</option><option value="as">アジア・オセアニア</option><option value="la">中南米・アフリカ</option></select></label></div>
       <div class="eraser" aria-hidden="true"></div>
       <!-- 詳しい画面は黒板の中に置く（上のバーの検索窓を覆わないように） -->
-      <aside id="panel" class="panel" hidden>
-        <button id="panel-close" class="panel-close" aria-label="閉じる">×</button>
+      <aside id="panel" class="panel has-x" hidden>
+        <button id="panel-close" class="panel-close pop-x" aria-label="閉じる">×</button>
         <button id="panel-more" class="panel-more" data-tip="説明を大きく広げる">▲ 詳しく</button>
         <div id="panel-body"></div>
       </aside>

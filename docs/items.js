@@ -238,8 +238,10 @@
       b.addEventListener("click", () => { tab = k; render(); });
       tabs.append(b);
     }
-    const x = el("button", "items-close", "× 閉じる");
+    const x = el("button", "items-close pop-x", "×"); // 右上の同じ形の「×」（指示書 054）
     x.type = "button";
+    x.setAttribute("aria-label", "閉じる");
+    panel.classList.add("has-x");
     x.addEventListener("click", close);
     head.append(tabs, x);
     const body = el("div", "items-body");
