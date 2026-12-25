@@ -185,21 +185,18 @@
         const sign = school.querySelector(".school-sign"), top = doc.getElementById("school-top");
         const sr = sign && sign.getBoundingClientRect();
         const w = btn.offsetWidth || 110, hgt = btn.offsetHeight || 40;
-        const busy = [hr, sr, ...boards, ...(top ? [...top.querySelectorAll("button, .chip")].filter((e) => !e.hidden).map((e) => e.getBoundingClientRect()) : [])].filter((r) => r && r.width);
+        const busy = [hr, sr, ...(top ? [...top.querySelectorAll("button, .chip")].filter((e) => !e.hidden).map((e) => e.getBoundingClientRect()) : [])].filter((r) => r && r.width);
         const cands = [{ x: hr.right + 8, y: hr.top + hr.height / 2 - hgt / 2 }];
         if (sr && sr.width) cands.push({ x: sr.right + 8, y: sr.top + sr.height / 2 - hgt / 2 });
         cands.push({ x: hr.left, y: hr.bottom + 8 });
-        // どこも名札や掲示にかかるときは、案内図のすぐ上の右
-        const map = school.querySelector(".school-map");
-        const mr = map && map.getBoundingClientRect();
-        if (mr && mr.height) cands.push({ x: innerWidth - w - 10, y: mr.top - hgt - 8 });
-        const ok = (c) => {
+        // 名札の帯とボタン・札は必ずよける。掲示は、よけられる所があるときだけよける（床の上には置かない。歩く所をふさぐため）
+        const ok = (c, withBoards) => {
           const r = { left: c.x, top: c.y, right: c.x + w, bottom: c.y + hgt };
           if (r.left < 0 || r.top < 0 || r.right > innerWidth || r.bottom > innerHeight) return false;
           if (band && r.top < band.bottom + 2 && r.bottom > band.top - 2) return false;
-          return !busy.some((b) => r.left < b.right + 4 && r.right > b.left - 4 && r.top < b.bottom + 4 && r.bottom > b.top - 4);
+          return !busy.concat(withBoards ? boards : []).some((b) => r.left < b.right + 4 && r.right > b.left - 4 && r.top < b.bottom + 4 && r.bottom > b.top - 4);
         };
-        const c = cands.find(ok) || cands[0];
+        const c = cands.find((q) => ok(q, true)) || cands.find((q) => ok(q, false)) || cands[0];
         btn.style.left = `${Math.round(c.x)}px`; btn.style.top = `${Math.round(c.y)}px`;
         return;
       }
