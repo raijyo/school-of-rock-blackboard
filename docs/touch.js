@@ -208,10 +208,13 @@
     }
     if (sec >= 3 || buttons.length) closeX(b, () => b.remove()); // 3秒以上出る言葉には「×」（指示書 054）
     L.append(b);
-    const W = host.clientWidth, H = host.clientHeight;
+    // 置ける範囲は、host の中で、しかも画面に見えている所（「×」が画面の外に出ないように。指示書 054）
+    const hr = host.getBoundingClientRect();
+    const x0 = Math.max(0, -hr.left), x1 = Math.min(host.clientWidth, innerWidth - hr.left);
+    const y0 = Math.max(0, -hr.top), y1 = Math.min(host.clientHeight, innerHeight - hr.top);
     const w = b.offsetWidth, h = b.offsetHeight;
-    const bx = Math.max(4, Math.min(W - w - 4, x - w / 2));
-    const by = y - h - 14 > 4 ? y - h - 14 : Math.min(H - h - 4, y + 18);
+    const bx = Math.max(x0 + 4, Math.min(x1 - w - 4, x - w / 2));
+    const by = Math.max(y0 + 4, y - h - 14 > y0 + 4 ? y - h - 14 : Math.min(y1 - h - 4, y + 18));
     b.style.left = `${Math.round(bx)}px`;
     b.style.top = `${Math.round(by)}px`;
     clearTimeout(b._t);

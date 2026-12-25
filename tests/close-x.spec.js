@@ -44,7 +44,7 @@ async function checkX(page, sel, label) {
     const b = box.getBoundingClientRect(), r = x.getBoundingClientRect();
     const others = [...box.querySelectorAll("*")].filter((e) => e !== x && !x.contains(e) && e.children.length === 0 && (e.textContent || "").trim() && getComputedStyle(e).visibility !== "hidden" && e.getBoundingClientRect().width > 0);
     const over = others.filter((e) => { const q = e.getBoundingClientRect(); return q.left < r.right - 1 && q.right > r.left + 1 && q.top < r.bottom - 1 && q.bottom > r.top + 1; }).map((e) => e.textContent.trim().slice(0, 20));
-    return { w: x.offsetWidth, h: x.offsetHeight, right: Math.abs(b.right - r.right), top: Math.abs(b.top - r.top), inView: r.left >= 0 && r.top >= 0 && r.right <= innerWidth + 0.5 && r.bottom <= innerHeight + 0.5, over, label: x.getAttribute("aria-label") };
+    return { w: x.offsetWidth, h: x.offsetHeight, right: Math.abs(b.right - r.right), top: Math.abs(b.top - r.top), inView: r.left >= 0 && r.top >= 0 && r.right <= innerWidth + 0.5 && r.bottom <= innerHeight + 0.5, over, label: x.getAttribute("aria-label"), at: [Math.round(r.left), Math.round(r.top), Math.round(r.right), Math.round(r.bottom), innerWidth, innerHeight] };
   }, sel);
   expect(g, `${label}: 出ている`).not.toBeNull();
   expect(g.none, `${label}: 「×」がある`).toBeFalsy();
@@ -52,7 +52,7 @@ async function checkX(page, sel, label) {
   expect(g.h, `${label}: 押せる高さ`).toBeGreaterThanOrEqual(44);
   expect(g.right, `${label}: 右の端`).toBeLessThan(12);
   expect(g.top, `${label}: 上の端`).toBeLessThan(12);
-  expect(g.inView, `${label}: 画面の中`).toBe(true);
+  expect(g.inView, `${label}: 画面の中 ${JSON.stringify(g.at)}`).toBe(true);
   expect(g.over, `${label}: 文字に重ならない`).toEqual([]);
   expect(g.label).toMatch(/閉じる/);
 }
