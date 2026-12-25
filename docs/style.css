@@ -1241,7 +1241,6 @@ button.items-card { cursor: pointer; }
 .music-mbox::after { content: ""; position: absolute; left: 40%; top: 35%; width: 20%; height: 30%; background: #e2b84a; }
 .music-mbox.open { background: #3a2010; }
 
-<<<<<<< HEAD
 /* ---------- 校内News の掲示板（050）: コルクの板に木の枠。記事は1本ずつ、形の違う紙を画びょうかマスキングテープでとめる ---------- */
 #news { box-shadow: inset 0 0 0 12px #6b4a2b, inset 0 0 0 15px #3e2814, inset 0 0 0 17px #8a6236, inset 0 0 40px rgba(0,0,0,.35); }
 .news-front, .news-page, .news-month { background: transparent; border: 0; box-shadow: none; padding: 8px 2px 4px; }
@@ -1328,7 +1327,6 @@ button.items-card { cursor: pointer; }
 .news-obj-new[hidden] { display: none; }
 .news-obj:focus-visible { outline: 2px solid #f3d86b; }
 .news-obj.tap-pressed { filter: brightness(1.2); }
-=======
 /* 手に入れたときのお祝い（指示書 049）。押すのを止めない（pointer-events: none）。画面の真ん中に、学校のドット絵と同じ絵 */
 .celebrate { position: fixed; inset: 0; z-index: 90; pointer-events: none; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; }
 .celebrate.out .cel-name, .celebrate.out .cel-ring { opacity: 0; transition: opacity .4s ease-in; }
@@ -1351,7 +1349,6 @@ button.items-card { cursor: pointer; }
   .cel-ring { display: none; }
   .cel-img.fly { transition: none; }
 }
->>>>>>> origin/main
 /* 右上の「×」（指示書 054）。上に重なって出るものに、同じ形・同じ場所で付ける。押せる範囲は 44×44px。
    今までの閉じるボタン（パネル・ハート・リクエスト・検索・深い解説・持ち物・謎解き）も、この形にそろえる */
 .pop-x, button.pop-x, .mys-close.pop-x, .items-close.pop-x, .deep-close.pop-x, .hall-search-close.pop-x {
