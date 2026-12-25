@@ -458,7 +458,7 @@
     }
     if (t) {
       // 物・生徒・掲示板は、近くへ歩いて向き合ってから反応する（指示書 048）。ドアは今までどおり（前まで歩いて入る）
-      if (t.spot || t.id.startsWith("npc-") || t.id === "notice" || t.id === "news") approach(t);
+      if (t.spot || t.id.startsWith("npc-") || t.id === "notice" || t.id === "news" || t.id === "reqbox") approach(t);
       else { fireTouch(t); keepView(); }
       return;
     }
@@ -1224,6 +1224,12 @@
         const rr = rng(41);
         for (let k = 0; k < 80; k++) R(g, mx - 35 + Math.floor(rr() * 70), 37 + Math.floor(rr() * 56), 1, 1, "#a8743e");
         R(g, mx - 35, 37, 70, 2, "#dcab70");
+        // 掲示板の下の「リクエスト箱」（投書箱。指示書 051）
+        R(g, mx - 19, 112, 38, 40, "#3e2814"); R(g, mx - 17, 114, 34, 36, "#a8743e"); R(g, mx - 17, 114, 34, 3, "#c9935a");
+        R(g, mx - 11, 121, 22, 3, "#1d1712"); // 投入口
+        R(g, mx - 14, 129, 28, 16, "#f4f1e6"); R(g, mx - 14, 129, 28, 3, "#c0392b");
+        for (let k = 0; k < 3; k++) R(g, mx - 11, 135 + k * 3, 22 - k * 6, 1, "#5a4a3a");
+        R(g, mx - 3, 108, 6, 4, "#5a4a3a"); // 留め金
         continue;
       }
       const wx = mx - 28, wy0 = 40, ww = 56, wh = 56;
@@ -3805,6 +3811,11 @@
     for (let k = 0; k < 6; k++) R(g, nx + 3, 37 + k * 5, k < 2 ? 14 : 24, 2, "#8a8a80");
     R(g, nx + 19, 36, 8, 9, "#8a7a62"); R(g, nx + 20, 37, 6, 4, "#c9b38a");
     R(g, nx + 13, 23, 4, 4, "#d8402e"); R(g, nx + 13, 23, 2, 2, "#ff8a8a");
+    // 予定表の右下の「リクエスト箱」（指示書 051。校内News の新聞の下に入る高さ）
+    { const qx = bx + bw + 16;
+      R(g, qx, 76, 24, 24, "#3e2814"); R(g, qx + 1, 77, 22, 22, "#a8743e"); R(g, qx + 1, 77, 22, 2, "#c9935a");
+      R(g, qx + 5, 81, 14, 2, "#1d1712"); R(g, qx + 3, 86, 18, 10, "#f4f1e6"); R(g, qx + 3, 86, 18, 2, "#c0392b");
+      R(g, qx + 5, 90, 12, 1, "#5a4a3a"); R(g, qx + 5, 93, 8, 1, "#5a4a3a"); }
     // 時計とカレンダー
     clockFace(g, X0 + WW - 40, 34);
     R(g, X0 + WW - 56, 50, 32, 30, "#f8f6ee"); R(g, X0 + WW - 56, 50, 32, 6, "#d8402e");
@@ -4170,8 +4181,16 @@
     const it = D.items.find((x) => x.scene === sc && x.spot === spot), tg = D.targets.find((x) => x.scene === sc && x.spot === spot);
     return { item: it ? it.id : null, target: tg ? tg.id : null };
   }
+  // リクエスト箱（指示書 051）。係の端末では名前を入れる欄と一覧、ほかの端末では案内と「探す」
+  function requestBox() {
+    const R = window.Requests;
+    if (R && R.isOn() && R.openBox()) return { result: "dialog" };
+    return { text: "リクエストは係だけが送れます。黒板にいる人は「探す」で見つかります",
+      buttons: [{ label: "🔍 探す", act: () => { const b = document.getElementById("school-search-open"); if (b) b.click(); } }] };
+  }
   function corridorTouchables() {
     const list = [];
+    { const bx = (doorX(0) + doorX(1)) / 2; list.push({ id: "reqbox", kind: "go", name: "リクエスト箱", verb: "リクエストする", rect: [bx - 10, 54, 20, 22], act: requestBox }); }
     // 自分の生徒を押すと生徒手帳（指示書 052）。目印も札も付けない（いつも光っていると邪魔なので）
     if (!corridor.entering) {
       const m = corridor.me;
@@ -4300,6 +4319,7 @@
           return { text: `予定表: 担任は${staff.list.map((q) => `${q.room.name}の${nm(q.n)}先生`).slice(0, 4).join("、")}${staff.list.length > 4 ? "ほか" : ""}` };
         } },
       { id: "s-news", kind: "go", name: "校内News", verb: "読む", rect: [bx + bw + 6, 12 + oy, 17, 24], act: () => { openNews(); return { result: "go" }; } },
+      { id: "s-reqbox", kind: "go", name: "リクエスト箱", verb: "リクエストする", rect: [bx + bw + 7, 37 + oy, 14, 14], act: requestBox },
       { id: "s-clock", kind: "act", name: "時計", verb: "今の時刻", rect: [ox + W - 25, 12 + oy, 10, 10],
         act: () => { const x = albumYearsAgo(null); return x ? { text: `今は${hm()}。${x.age}年前の今年、${albumLine(x)}が出た`, buttons: toBoardBtn(x.n) } : { text: `今は${hm()}` }; } },
       { id: "s-calendar", kind: "act", name: "カレンダー", verb: "今日は何の日", rect: [ox + W - 28, 25 + oy, 16, 15],
