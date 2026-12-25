@@ -162,7 +162,8 @@ test("音楽室（010）: 音楽室のためだけの人と線は、世界と日
   const jp = await page.evaluate(() => window.__board.info());
   const ids = new Set(school.nodes.filter((n) => n.jp).map((n) => n.id));
   const edges = school.edges.filter((e) => ids.has(e.s) && ids.has(e.t));
-  const used = new Set(edges.flatMap((e) => [e.s, e.t]));
+  // リクエストされた人（asked）は、線がなくても入る（指示書 015）
+  const used = new Set([...edges.flatMap((e) => [e.s, e.t]), ...school.nodes.filter((n) => n.jp && n.asked).map((n) => n.id)]);
   expect(jp.edges).toBe(edges.length);
   expect(jp.nodes).toBe(used.size);
   // 音楽室には、その人が出る

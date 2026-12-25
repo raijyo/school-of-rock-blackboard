@@ -159,7 +159,7 @@ const ROCK = {};
 async function rockPeople(page) {
   if (ROCK.list) return ROCK.list;
   const g = await page.evaluate(() => fetch("data/graph.json").then((r) => r.json()));
-  const rock = g.nodes.filter((n) => (n.rooms || []).includes("rock") && n.since);
+  const rock = g.nodes.filter((n) => !n.music_only && (n.rooms || []).includes("rock") && n.since); // 音楽室だけの人は、教室の黒板にいない
   rock.sort((a, b) => a.since - b.since || (b.pop || 0) - (a.pop || 0));
   const byName = (name) => rock.find((n) => n.name === name);
   ROCK.list = [

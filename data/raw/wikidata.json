@@ -110184,6 +110184,58 @@
    "sitelinks": 85,
    "sl": 85
   },
+  "Q487396": {
+   "active": 1990,
+   "albums": [
+    {
+     "en": "Weather Systems",
+     "qid": "Q401447",
+     "sl": 16,
+     "year": 2012
+    },
+    {
+     "en": "Serenades",
+     "qid": "Q202506",
+     "sl": 15,
+     "year": 1993
+    },
+    {
+     "en": "A Natural Disaster",
+     "qid": "Q300494",
+     "sl": 15,
+     "year": 2003
+    },
+    {
+     "en": "Alternative 4",
+     "qid": "Q438455",
+     "sl": 15,
+     "year": 1998
+    },
+    {
+     "en": "We're Here Because We're Here",
+     "qid": "Q1939625",
+     "sl": 15,
+     "year": 2010
+    }
+   ],
+   "core": true,
+   "en": "Anathema",
+   "enwiki": "https://en.wikipedia.org/wiki/Anathema_(band)",
+   "genres": [
+    "alternative rock",
+    "death-doom",
+    "gothic metal",
+    "progressive rock"
+   ],
+   "image": "Anathema (Festimad 2007).jpg",
+   "ja": "アナセマ",
+   "jawiki": "https://ja.wikipedia.org/wiki/%E3%82%A2%E3%83%8A%E3%82%BB%E3%83%9E",
+   "mb": "20aa23e3-3532-42ca-acf6-e8c2e9df2688",
+   "qid": "Q487396",
+   "sitelinks": 41,
+   "sl": 41,
+   "start": 1990
+  },
   "Q487479": {
    "active": 1991,
    "albums": [
@@ -139425,6 +139477,67 @@
    "mb": "80c51cf5-a39c-43d6-a833-da55778d6088",
    "qid": "Q920963",
    "sl": 18
+  },
+  "Q920966": {
+   "active": 1995,
+   "albums": [
+    {
+     "en": "Bring It!",
+     "ja": "Bring it!",
+     "qid": "Q2701551",
+     "sl": 8,
+     "year": 2009
+    },
+    {
+     "en": "Fever Fever",
+     "ja": "FEVER*FEVER",
+     "qid": "Q2700553",
+     "sl": 7,
+     "year": 1999
+    },
+    {
+     "en": "Jet-CD",
+     "ja": "JET CD",
+     "qid": "Q676279",
+     "sl": 7,
+     "year": 1998
+    },
+    {
+     "en": "Solo Solo",
+     "ja": "Solosolo",
+     "qid": "Q2700424",
+     "sl": 6,
+     "year": 1997
+    },
+    {
+     "en": "Nice.",
+     "ja": "NICE.",
+     "qid": "Q2700437",
+     "sl": 6,
+     "year": 2003
+    }
+   ],
+   "core": true,
+   "en": "Puffy AmiYumi",
+   "enwiki": "https://en.wikipedia.org/wiki/Puffy_AmiYumi",
+   "genres": [
+    "J-pop",
+    "Shibuya-kei",
+    "dance-rock",
+    "indie pop",
+    "pop rock",
+    "pop-punk",
+    "power pop"
+   ],
+   "image": "Puffy AmiYumi 20090704 Japan Expo 46.jpg",
+   "ja": "PUFFY",
+   "japan": true,
+   "jawiki": "https://ja.wikipedia.org/wiki/PUFFY",
+   "mb": "ed8e205b-2b03-48f8-b068-37b7a553fdad",
+   "qid": "Q920966",
+   "sitelinks": 16,
+   "sl": 16,
+   "start": 1995
   },
   "Q921468": {
    "active": 2003,

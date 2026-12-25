@@ -215,6 +215,29 @@ class Flow(unittest.TestCase):
             collect.collect_requested(details)
         self.assertIn(REQ, self.graph_ids())
 
+    def test_weekly_keeps_last_time(self):
+        """前の回にいた人は、今回の選び方の枠から漏れても残る。音楽室だけの名手は、学校の人として残さない"""
+        path = self.t / "data" / "raw" / "wikidata.json"
+        old = json.loads(path.read_text(encoding="utf-8"))
+        old["artists"]["Q71"] = {**det("Q71", mb(71), "Edge Band", ["rock music"], 1995, 16), "core": True, "sitelinks": 16}
+        old["artists"]["Q72"] = {**det("Q72", mb(72), "Only Player", ["jazz"], 1950, 16), "core": True, "player_only": True}
+        path.write_text(json.dumps(old), encoding="utf-8")
+        self.weekly()
+        got = collect.load("wikidata.json", {})["artists"]
+        self.assertTrue(got["Q71"]["core"])
+        self.assertFalse(got.get("Q72", {}).get("core"))
+
+
+class LonelyRequestTest(unittest.TestCase):
+    def test_requested_without_edges(self):
+        """線が1本もなくても、リクエストされた人だけは残り、asked の印が付く"""
+        g = build.Graph()
+        g.add_node(mb(1), name="Asked", qid="Q1", genres=["alternative rock"], since=2001)
+        g.add_node(mb(2), name="Other", qid="Q2", genres=["alternative rock"], since=2001)
+        with mock.patch.object(build, "requested_qids", lambda: {"Q1"}):
+            nodes, _, _ = build.finish(g)
+        self.assertEqual([(n["qid"], n["deg"], n["asked"]) for n in nodes], [("Q1", 0, 1)])
+
 
 if __name__ == "__main__":
     unittest.main()
