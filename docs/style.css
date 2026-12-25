@@ -857,6 +857,8 @@ button.door:disabled { cursor: default; filter: grayscale(.7) brightness(.7); }
   border-radius: 12px; padding: 8px 16px; font: 15px var(--font, sans-serif); }
 /* 押した瞬間に沈む（どのボタンでも） */
 .tap-pressed { scale: .95; filter: brightness(.9); transition: scale .05s, filter .05s; }
+/* 黒板の人（SVG の中）は縮めない。縮める中心が黒板の左上になり、押した瞬間に指の下から逃げて選べなくなる */
+svg .tap-pressed { scale: none; }
 .plate-label.tap-pressed, .notice-board.tap-pressed { scale: 1; filter: brightness(1.25); }
 /* 動きを減らす設定: 弾む・光る・広がる動きを止め、ふちと札だけで分かるようにする */
 @media (prefers-reduced-motion: reduce) {
