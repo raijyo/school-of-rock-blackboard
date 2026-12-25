@@ -2164,7 +2164,8 @@
       "https://www.beatlesbible.com/songs/with-a-little-help-from-my-friends/",
       "https://en.wikipedia.org/wiki/With_a_Little_Help_from_My_Friends"
      ],
-     "pick": true
+     "pick": true,
+     "deep": "sgt-pepper--with-a-little-help-from-my-friends"
     },
     {
      "side": "A",
@@ -2261,7 +2262,8 @@
       "https://www.beatlesbible.com/songs/within-you-without-you/",
       "https://en.wikipedia.org/wiki/Within_You_Without_You"
      ],
-     "pick": true
+     "pick": true,
+     "deep": "sgt-pepper--within-you-without-you"
     },
     {
      "side": "B",
@@ -2342,9 +2344,11 @@
       "https://www.beatlesbible.com/songs/a-day-in-the-life/",
       "https://en.wikipedia.org/wiki/A_Day_in_the_Life"
      ],
-     "pick": true
+     "pick": true,
+     "deep": "sgt-pepper--a-day-in-the-life"
     }
-   ]
+   ],
+   "deep": "sgt-pepper"
   },
   {
    "title": "Magical Mystery Tour",
@@ -2427,7 +2431,8 @@
       "https://www.beatlesbible.com/songs/the-fool-on-the-hill/",
       "https://en.wikipedia.org/wiki/The_Fool_on_the_Hill"
      ],
-     "pick": true
+     "pick": true,
+     "deep": "mmt--the-fool-on-the-hill"
     },
     {
      "side": "A",
@@ -2460,7 +2465,8 @@
       "https://www.beatlesbible.com/songs/blue-jay-way/",
       "https://en.wikipedia.org/wiki/Blue_Jay_Way"
      ],
-     "pick": true
+     "pick": true,
+     "deep": "mmt--blue-jay-way"
     },
     {
      "side": "A",
@@ -2493,7 +2499,8 @@
       "https://www.beatlesbible.com/songs/i-am-the-walrus/",
       "https://en.wikipedia.org/wiki/I_Am_the_Walrus"
      ],
-     "pick": true
+     "pick": true,
+     "deep": "mmt--i-am-the-walrus"
     },
     {
      "side": "B",
@@ -2575,7 +2582,8 @@
       "https://en.wikipedia.org/wiki/All_You_Need_Is_Love"
      ]
     }
-   ]
+   ],
+   "deep": "mmt"
   },
   {
    "title": "The Beatles",
@@ -2648,7 +2656,8 @@
       "https://www.beatlesbible.com/songs/back-in-the-ussr/",
       "https://en.wikipedia.org/wiki/Back_in_the_U.S.S.R."
      ],
-     "pick": true
+     "pick": true,
+     "deep": "white-album--back-in-the-ussr"
     },
     {
      "side": "A",
@@ -2742,7 +2751,8 @@
       "https://www.beatlesbible.com/songs/while-my-guitar-gently-weeps/",
       "https://en.wikipedia.org/wiki/While_My_Guitar_Gently_Weeps"
      ],
-     "pick": true
+     "pick": true,
+     "deep": "white-album--while-my-guitar-gently-weeps"
     },
     {
      "side": "A",
@@ -2993,7 +3003,8 @@
       "https://www.beatlesbible.com/songs/helter-skelter/",
       "https://en.wikipedia.org/wiki/Helter_Skelter_(song)"
      ],
-     "pick": true
+     "pick": true,
+     "deep": "white-album--helter-skelter"
     },
     {
      "side": "C",
@@ -3107,7 +3118,8 @@
       "https://en.wikipedia.org/wiki/Good_Night_(Beatles_song)"
      ]
     }
-   ]
+   ],
+   "deep": "white-album"
   },
   {
    "title": "Yellow Submarine",
