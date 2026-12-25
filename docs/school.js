@@ -230,6 +230,7 @@
   function worldW() { return 70 + (slotCount() - 1) * DOOR_GAP + 90; }
 
   function showCorridor(d, f, fromRoom, enter) {
+    loadQuotes();
     data = d;
     onEnterRoom = enter;
     setup();
@@ -364,6 +365,19 @@
       });
       overlay.append(nb);
     }
+    // 校内News の掲示板（指示書 050）。近づいて押すと #/news。新しい記事が増えていたら「NEW」
+    const nw = document.createElement("button");
+    nw.className = "news-obj";
+    nw.setAttribute("aria-label", "校内Newsの掲示板: 押すと校内Newsを読む");
+    nw.innerHTML = `<span class="news-obj-title">校内News</span><span class="news-obj-paper"><b>新しい記事</b></span><span class="news-obj-new" hidden>NEW</span>`;
+    nw._act = () => { const t = touchById("news"); if (t) approach(t); };
+    nw.addEventListener("click", (ev) => {
+      ev.stopPropagation();
+      if (performance.now() - gesture.panned < 400) return;
+      actOnce(nw);
+    });
+    overlay.append(nw);
+    fillNewsBoard(nw);
     const sign = document.createElement("div");
     sign.className = "school-sign" + (data.edition === "jp" ? " jp" : "");
     sign.textContent = data.edition === "jp" ? "日本の学校" : "世界の学校";
@@ -444,7 +458,7 @@
     }
     if (t) {
       // 物・生徒・掲示板は、近くへ歩いて向き合ってから反応する（指示書 048）。ドアは今までどおり（前まで歩いて入る）
-      if (t.spot || t.id.startsWith("npc-") || t.id === "notice") approach(t);
+      if (t.spot || t.id.startsWith("npc-") || t.id === "notice" || t.id === "news") approach(t);
       else { fireTouch(t); keepView(); }
       return;
     }
@@ -562,7 +576,7 @@
     gesture.x0 = gesture.x = ev.clientX;
     gesture.y0 = gesture.y = ev.clientY;
     gesture.cam0 = corridor.camX;
-    gesture.plate = (ev.target.closest && ev.target.closest(".plate-label, .notice-board")) || null;
+    gesture.plate = (ev.target.closest && ev.target.closest(".plate-label, .notice-board, .news-obj")) || null;
     gesture.onPlate = !!gesture.plate;
     try { root.setPointerCapture(ev.pointerId); } catch (e) { /* 取れなくてもよい */ }
   }
@@ -956,6 +970,9 @@
   };
   const FALLBACK_DOOR = { glow: "#fff0c8", art(g, x0, y0) { panelDoor(g, x0, y0, "#7a5230", "#5a3a20", "#8e6640"); }, props() {} };
 
+  // 校内News の掲示板を掛ける、ドアの間（2番目と3番目の間。窓の代わり。指示書 050）
+  const NEWS_GAP = 2;
+  const newsX = () => (doorX(Math.min(NEWS_GAP, data.rooms.length - 1)) + doorX(Math.min(NEWS_GAP + 1, data.rooms.length - 1))) / 2;
   // ---- 触ると反応するもの（ドットの座標。hit は触れる範囲、kind で動きを変える）
   function hotspots() {
     if (corridor.spots && corridor.spots.n === data.rooms.length) return corridor.spots.list;
@@ -1193,6 +1210,14 @@
     const boardGap = 0, vendingGap = 7;
     for (let i = 0; i < nGap && i < data.rooms.length - 1; i++) {
       const mx = Math.round((doorX(i) + doorX(i + 1)) / 2) * U;
+      if (i === NEWS_GAP) {
+        // 校内News の掲示板（緑の木の枠のコルク）。見出しの紙と写真は HTML で重ねる（指示書 050）
+        R(g, mx - 38, 32, 76, 66, "#2e4a3a"); R(g, mx - 35, 35, 70, 60, "#c9935a"); R(g, mx - 35, 35, 70, 2, "#dcab70");
+        const rr = rng(57);
+        for (let k = 0; k < 80; k++) R(g, mx - 35 + Math.floor(rr() * 70), 35 + Math.floor(rr() * 60), 1, 1, "#a8743e");
+        R(g, mx - 38, 98, 76, 3, "#1e3328");
+        continue;
+      }
       if (i === boardGap) {
         // 掲示板（コルク）。貼り紙の文字は HTML で重ねる
         R(g, mx - 38, 34, 76, 62, "#6b4a2b"); R(g, mx - 35, 37, 70, 56, "#c9935a");
@@ -1639,7 +1664,7 @@
     const part = corridor.part;
     const ts = still ? 0 : t / 1000;
     for (let i = 0; i < data.rooms.length - 1; i++) {
-      if (i === 0) continue; // 掲示板
+      if (i === 0 || i === NEWS_GAP) continue; // 掲示板と校内News の掲示板
       const mx = Math.round((doorX(i) + doorX(i + 1)) / 2) * U - cam;
       if (mx < -40 || mx > g.canvas.width + 40) continue;
       const wx = mx - 28, wy0 = 40;
@@ -1732,6 +1757,13 @@
       nb.style.height = `${26 * scale}px`;
       nb.style.fontSize = `${Math.max(9, Math.min(13, scale * 2.6))}px`;
     }
+    const nw = overlay.querySelector(".news-obj");
+    if (nw) {
+      nw.style.transform = `translate(${(newsX() - cam) * scale}px, ${17 * scale}px) translateX(-50%)`;
+      nw.style.width = `${34 * scale}px`;
+      nw.style.height = `${31 * scale}px`;
+      nw.style.fontSize = `${Math.max(9, Math.min(13, scale * 2.5))}px`;
+    }
     let here = 0;
     for (let i = 1; i < data.rooms.length; i++) if (Math.abs(doorX(i) - me.x) < Math.abs(doorX(here) - me.x)) here = i;
     if (here !== corridor.here) {
@@ -1744,6 +1776,36 @@
     }
   }
 
+  // ---- 校内News の入口（指示書 050）。廊下の掲示板と職員室の新聞。いちばん新しい記事の見出しと写真を小さく貼る
+  const NEWS_SEEN = "news.seen";
+  let newsInfoP = null;
+  function newsInfo() {
+    if (!newsInfoP) newsInfoP = fetch("data/news.json", { cache: "no-cache" }).then((r) => (r.ok ? r.json() : null)).catch(() => null).then((j) => {
+      const arts = (j && Array.isArray(j.articles) ? j.articles : []).slice().sort((a, b) => (b.date || "").localeCompare(a.date || ""));
+      const top = arts[0] || null, withPic = arts.find((a) => a.pic && a.pic.board) || null;
+      return { latest: top ? top.date : "", headline: top ? top.headline : "", pic: withPic ? withPic.pic.src : "" };
+    });
+    return newsInfoP;
+  }
+  const newsSeen = () => { try { return localStorage.getItem(NEWS_SEEN) || ""; } catch (_) { return ""; } };
+  function fillNewsBoard(el) {
+    newsInfo().then((info) => {
+      if (!info || !el.isConnected) return;
+      const paper = el.querySelector(".news-obj-paper");
+      paper.replaceChildren();
+      if (info.pic) { const im = document.createElement("img"); im.src = info.pic; im.alt = ""; im.loading = "lazy"; im.onerror = () => im.remove(); paper.append(im); }
+      const b = document.createElement("b"); b.textContent = info.headline || "校内News"; paper.append(b);
+      const fresh = !!info.latest && info.latest > newsSeen();
+      el.querySelector(".news-obj-new").hidden = !fresh;
+      el.classList.toggle("fresh", fresh);
+      el.setAttribute("aria-label", `校内Newsの掲示板${fresh ? "（新しい記事あり）" : ""}: ${info.headline || ""}。押すと校内Newsを読む`);
+    });
+  }
+  function openNews() {
+    stop();
+    root.hidden = true;
+    location.hash = "#/news";
+  }
   // 掲示板: graph.json のアルバムから「今年で○年」を選ぶ（開くたびに変わる）
   function pickNotice() {
     const year = new Date().getFullYear();
@@ -3461,6 +3523,7 @@
   const staffH = () => STAFF_TOP + staff.rows * STAFF_DY + 6;
   function staffSeat(k) { const c = k % staff.cols, r = Math.floor(k / staff.cols); return { x: staff.ox + 36 + c * STAFF_DX + STAFF_DX / 2 - 4, y: STAFF_TOP + r * STAFF_DY + 18 }; }
   function showStaffRoom(d, f) {
+    loadQuotes();
     data = d;
     setup();
     if (f && f !== faces) loadFaces(f);
@@ -3736,6 +3799,12 @@
     const rr = rng(53);
     for (let k = 0; k < 14; k++) R(g, bx + 6 + Math.floor(rr() * (bw - 30)), 31 + Math.floor(rr() * 6) * 9, 8 + Math.floor(rr() * 16), 2, ["#2e6ad0", "#d8402e", "#1a1a1a"][k % 3]);
     R(g, bx + 6, 86, bw - 12, 3, "#7a7a7a"); R(g, bx + 10, 85, 8, 2, "#2e6ad0"); R(g, bx + 20, 85, 8, 2, "#d8402e");
+    // 校内News の新聞（予定表の右に画びょうでとめる。指示書 050）
+    const nx = bx + bw + 14;
+    R(g, nx + 2, 28, 30, 44, "rgba(0,0,0,.22)"); R(g, nx, 26, 30, 44, "#f4f1e6"); R(g, nx, 26, 30, 7, "#c0392b");
+    for (let k = 0; k < 6; k++) R(g, nx + 3, 37 + k * 5, k < 2 ? 14 : 24, 2, "#8a8a80");
+    R(g, nx + 19, 36, 8, 9, "#8a7a62"); R(g, nx + 20, 37, 6, 4, "#c9b38a");
+    R(g, nx + 13, 23, 4, 4, "#d8402e"); R(g, nx + 13, 23, 2, 2, "#ff8a8a");
     // 時計とカレンダー
     clockFace(g, X0 + WW - 40, 34);
     R(g, X0 + WW - 56, 50, 32, 30, "#f8f6ee"); R(g, X0 + WW - 56, 50, 32, 6, "#d8402e");
@@ -3923,12 +3992,17 @@
     }
   }
   // ---- 名言（指示書 039）。docs/data/quotes.json の、本人が言ったと出典で確かめた言葉だけ
-  let quotes = null;
+  let quotes = null, quotesAsked = false;
   const quoteOrder = new Map(); // 教室ごとの、まだ出していない言葉の順番（一巡するまで同じ言葉を出さない）
-  try {
-    fetch("data/quotes.json", { cache: "no-cache" }).then((r) => (r.ok ? r.json() : [])).then((j) => { quotes = Array.isArray(j) ? j : []; })
-      .catch(() => { quotes = []; });
-  } catch (_) { quotes = []; }
+  // 学校の画面（廊下・教室・職員室）を開いたときに読む。黒板だけを開いたときは読まない（スマホで最初に読む量を減らす。指示書 004）
+  function loadQuotes() {
+    if (quotesAsked) return;
+    quotesAsked = true;
+    try {
+      fetch("data/quotes.json", { cache: "no-cache" }).then((r) => (r.ok ? r.json() : [])).then((j) => { quotes = Array.isArray(j) ? j : []; })
+        .catch(() => { quotes = []; });
+    } catch (_) { quotes = []; }
+  }
   // 前の ID（別名 alt。指示書 037）で書いた言葉も、その人の言葉として出す
   const nodeById = (id) => data && (data.nodes.find((x) => x.id === id) || data.nodes.find((x) => (x.alt || []).includes(id)));
   const roomOfNode = (id) => { const x = nodeById(id); return x && x.rooms ? x.rooms[0] : null; };
@@ -3992,7 +4066,7 @@
     return { text: `「${q.ja}」って、${quoteWho(q)}が言ってたよ\n${quoteWhen(q)}`, buttons: quoteButtons(q), cls: "quote", sec: 7 };
   }
   // 名札とメニューに出す、その人自身の言葉（ほかの人の言葉は出さない）
-  const ownQuotes = (id) => { const alt = ((nodeById(id) || {}).alt) || []; return (quotes || []).filter((q) => q.id === id || alt.includes(q.id)); };
+  const ownQuotes = (id) => { loadQuotes(); const alt = ((nodeById(id) || {}).alt) || []; return (quotes || []).filter((q) => q.id === id || alt.includes(q.id)); };
   const ownSeen = new Map();
   function ownQuoteBlock(id) {
     const list = ownQuotes(id);
@@ -4099,6 +4173,8 @@
   function corridorTouchables() {
     const list = [];
     const nb = overlay.querySelector(".notice-board");
+    const nw = overlay.querySelector(".news-obj");
+    if (nw) list.push({ id: "news", kind: "go", name: "校内News", verb: "読む", rect: [newsX() - 19, 16, 38, 34], el: nw, act: () => { openNews(); return { result: "go" }; } });
     for (const s of hotspots()) {
       if (s.kind === "board" && nb) continue; // 貼り紙（ボタン）が受け持つ
       if (QUIET_SPOTS.has(s.kind)) continue; // 動くだけのしかけは、押せるものにしない（指示書 038。絵は残し、041 で使う）
@@ -4217,6 +4293,7 @@
           if (n % 2 === 1 && les.length) return { text: `予定表: 特別授業があるのは${les.map((q) => `${nm(q.n)}先生`).join("、")}` };
           return { text: `予定表: 担任は${staff.list.map((q) => `${q.room.name}の${nm(q.n)}先生`).slice(0, 4).join("、")}${staff.list.length > 4 ? "ほか" : ""}` };
         } },
+      { id: "s-news", kind: "go", name: "校内News", verb: "読む", rect: [bx + bw + 6, 12 + oy, 17, 24], act: () => { openNews(); return { result: "go" }; } },
       { id: "s-clock", kind: "act", name: "時計", verb: "今の時刻", rect: [ox + W - 25, 12 + oy, 10, 10],
         act: () => { const x = albumYearsAgo(null); return x ? { text: `今は${hm()}。${x.age}年前の今年、${albumLine(x)}が出た`, buttons: toBoardBtn(x.n) } : { text: `今は${hm()}` }; } },
       { id: "s-calendar", kind: "act", name: "カレンダー", verb: "今日は何の日", rect: [ox + W - 28, 25 + oy, 16, 15],
@@ -4314,7 +4391,7 @@
     if (scene !== "corridor") touch.focus = { x, y };
     const tgt = ev.target;
     if (tgt.closest && tgt.closest(".tap-say, .name-tag, .staff-menu, .duty-info, .duty-edit")) return;
-    const btn = tgt.closest && tgt.closest(".plate-label, .notice-board, .duty");
+    const btn = tgt.closest && tgt.closest(".plate-label, .notice-board, .news-obj, .duty");
     const hit = !btn && tgt === canvas ? touchAtPx(x, y) : null;
     // 廊下の生徒は、指が触れた瞬間に立ち止まる（指を離すまでに歩いて行ってしまわないように。指示書 039）
     touch.downNpc = null;
@@ -4332,7 +4409,7 @@
     const x = ev.clientX - b.left, y = ev.clientY - b.top;
     let t = null;
     if (ev.target === canvas) t = touchAtPx(x, y);
-    else if (ev.target.closest) { const el = ev.target.closest(".plate-label, .notice-board, .duty"); if (el) t = touchables().find((q) => q.el === el) || null; }
+    else if (ev.target.closest) { const el = ev.target.closest(".plate-label, .notice-board, .news-obj, .duty"); if (el) t = touchables().find((q) => q.el === el) || null; }
     const id = t ? t.id : null;
     if (id !== touch.hover) { touch.hover = id; touch.syncAt = 0; }
     root.classList.toggle("tap-hover", !!t);
@@ -4340,7 +4417,7 @@
   // 重ねてはいけないもの（顔、名札、黒板の字、ボタン、ふきだし）
   function avoidRects() {
     const b = root.getBoundingClientRect(), out = [];
-    const sel = ".seat-face:not([hidden]), .seat-name, .staff-name, .board-name, .board-title, .plate-label, .notice-board, .duty, .row-era, .school-back, .school-skip, .school-sign, .school-hint, .school-map, .tap-help, .speech:not([hidden]), .name-tag:not([hidden]), .staff-menu:not([hidden]), .duty-info, .duty-edit";
+    const sel = ".seat-face:not([hidden]), .seat-name, .staff-name, .board-name, .board-title, .plate-label, .notice-board, .news-obj, .duty, .row-era, .school-back, .school-skip, .school-sign, .school-hint, .school-map, .tap-help, .speech:not([hidden]), .name-tag:not([hidden]), .staff-menu:not([hidden]), .duty-info, .duty-edit";
     for (const el of overlay.querySelectorAll(sel)) {
       const a = el.getBoundingClientRect();
       if (a.width && a.height) out.push({ x: a.left - b.left - 2, y: a.top - b.top - 2, w: a.width + 4, h: a.height + 4 });
@@ -4467,7 +4544,7 @@
         quotes: quotes ? quotes.length : null, // 読み込んだ名言の数（指示書 039）
         doors: data.rooms.map((rm, i) => ({ id: rm.id, x: doorX(i), ajar: corridor.ajar[i] || 0, open: rm.count >= 12 })),
         specials: SPECIAL_DOORS.map((sp) => ({ id: sp.id, x: specialX(sp) })), // 職員室など（入れるドア）
-        windows: data.rooms.slice(0, -1).map((_, i) => (doorX(i) + doorX(i + 1)) / 2).filter((_, i) => i !== 0),
+        windows: data.rooms.slice(0, -1).map((_, i) => (doorX(i) + doorX(i + 1)) / 2).filter((_, i) => i !== 0 && i !== NEWS_GAP),
         floorFar: FLOOR_FAR, wallBase: WALL_BASE,
         atDoor: corridor.atDoor == null ? null : doorTouchId(corridor.atDoor), stopAt: corridor.stopAt == null ? null : doorTouchId(corridor.stopAt), // 案内図のボタンで止まったドア（指示書 038）
       };
