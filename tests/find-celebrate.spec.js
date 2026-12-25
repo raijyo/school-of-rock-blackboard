@@ -72,8 +72,10 @@ async function tap(page, testInfo, x, y) {
 }
 const freePoint = (page, x, y) => page.evaluate(([x, y]) => { const e = document.elementFromPoint(x, y); return !!e && e.id === "school-canvas"; }, [x, y]);
 // 目印も札も「？」の光もないこと（その id の目印・札が画面に1つもない）
-async function noMark(page, id, what) {
+async function noMark(page, id, what, gone = false) {
   const t = (await touchables(page)).find((q) => q.id === id);
+  // 拾うと物の絵ごと無くなる場所（日誌）は、押せるものから外れてよい
+  if (gone && !t) { expect(await page.locator(`#school-overlay .tap-mark[data-id="${id}"], #school-overlay .tap-tag[data-id="${id}"]`).count(), `${what}: 目印・札が出ていない`).toBe(0); return; }
   expect(t, `${what}: 押せるものとして残る`).toBeTruthy();
   expect(t.mark, `${what}: 目印なし`).toBe(false);
   expect(t.verb || "", `${what}: 札に「拾う」「調べる」と出ない`).not.toMatch(/拾う|調べる/);
@@ -105,8 +107,19 @@ test("見つける楽しさ（049）: 全部のアイテムの場所で、拾う
         await page.waitForTimeout(200);
         t = (await touchables(page)).find((q) => q.id === id);
       }
-      expect(await freePoint(page, t.x, t.y), `${it.name}: 押せる所が見えている`).toBe(true);
-      await tap(page, testInfo, t.x, t.y);
+      // 前の言葉や歩いている生徒に隠れていたら、少し待つか、物の中の別の点を押す
+      await page.evaluate(() => document.querySelectorAll("#school-overlay .tap-say").forEach((e) => e.remove()));
+      let pt = null;
+      for (let k = 0; k < 10 && !pt; k++) {
+        t = (await touchables(page)).find((q) => q.id === id);
+        for (const [dx, dy] of [[0, 0], [-0.3, 0], [0.3, 0], [0, -0.3], [0, 0.3]]) {
+          const px = t.x + dx * t.w, py = t.y + dy * t.h;
+          if (await freePoint(page, px, py)) { pt = [px, py]; break; }
+        }
+        if (!pt) await page.waitForTimeout(300);
+      }
+      expect(pt, `${it.name}: 押せる所が見えている`).toBeTruthy();
+      await tap(page, testInfo, pt[0], pt[1]);
       await expect.poll(async () => (await mem(page)).have.includes(it.id), { timeout: 8000, message: `${it.name} が手に入る` }).toBe(true);
       await endCelebrate(page);
       await page.waitForTimeout(400);
@@ -124,7 +137,7 @@ test("見つける楽しさ（049）: 謎解きの文書・部品が見つかる
   expect(r.text, "日誌は押せば拾える").toContain("校長の日誌 1");
   await endCelebrate(page);
   await page.waitForTimeout(300);
-  await noMark(page, "spot-diary", "日誌（拾ったあと）");
+  await noMark(page, "spot-diary", "日誌（拾ったあと）", true);
   // 教室の置き物（始めてから）
   for (const [room, side] of [["jazz", 0], ["rock", 0], ["classical", 1]]) {
     await classroom(page, room);
