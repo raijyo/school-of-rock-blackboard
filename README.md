@@ -34,6 +34,7 @@ GitHub Pages
 
 - 外部調査（Genspark など）の結果は `data/external/` に CSV で置きます。書き方は
   [data/external/README.md](data/external/README.md)
+- Wikidata の英語名が壊れていないか、`scripts/build.py` が英語版ウィキペディアの記事名・MusicBrainz の名前・前の回の名前と比べて確かめます。結果は `data/name_check.md`、それでも直らない人は `data/name_fix.csv` に QID で書きます（指示書 026）
 - 手元で試す: `python scripts/build.py && python -m http.server -d docs 8000` → http://localhost:8000
 - 集める人数を変える: `python scripts/collect.py --limit 1000`（既定は知名度順に 500 組）
 
