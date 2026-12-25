@@ -17,6 +17,9 @@ import re
 import sys
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import ids  # noqa: E402  前の ID を別名（alt）として扱う（指示書 037）
+
 ROOT = Path(__file__).resolve().parent.parent
 GRAPH = ROOT / "docs" / "data" / "graph.json"
 TEACHERS = ROOT / "docs" / "data" / "teachers.json"
@@ -36,6 +39,7 @@ SAMPLES = [
 LENGTH = {"A": (1500, 2500), "B": (800, 1500), "C": (200, 800)}
 MIN_SOURCES = {"A": 3, "B": 2, "C": 1}
 BANNED = ["名曲", "天才", "伝説的", "圧倒的", "唯一無二", "過言ではない", "魂の"]
+LEFTOVER = re.compile(r"[〇○]{2}|（年）|TODO|（[^（）]*(?:出典で|確かめて?[）、]|として書く|要確認|要出典)[^（）]*）")  # 書きかけのメモの消し忘れ
 FIELDS = ["id", "name", "tier", "title", "first_album", "first_year", "checked_at", "sources"]
 COLS = ["id", "name", "ja", "qid", "year", "genres", "albums", "influenced_by", "influenced", "rooms", "tier", "wiki"]
 WIKI = re.compile(r"wikipedia\.org", re.I)
@@ -130,7 +134,7 @@ def check_one(path, g, others):
     s = parse_story(text)
     errs += s["_errors"]
     sid = path.stem
-    nodes = {n["id"]: n for n in g["nodes"]}
+    nodes = ids.by_id_with_alt(g["nodes"])  # 前の ID（別名）の名前のファイルも、その人の解説（指示書 037）
     for f in FIELDS:
         if f not in s and f != "first_album" and f != "first_year":
             errs.append(f"頭に「{f}:」がありません")
@@ -172,6 +176,8 @@ def check_one(path, g, others):
     for w in BANNED:
         if w in body or w in title:
             errs.append(f"使わない言葉「{w}」があります。何の音が、どこで、なぜ胸を打つのかを具体的に書いてください")
+    for m in LEFTOVER.finditer(f"{title}\n{body}"):
+        errs.append(f"書きかけのメモ「{m.group(0)}」が残っています。書き上げるか、消してください")
     if re.search(r"<[a-zA-Z/!]", body):
         errs.append("HTML のタグ（< で始まるもの）は使えません。ただの文字として出ます")
     for m in re.finditer(r"\[[^\]]*\]\(([^)]*)\)", body):
@@ -399,7 +405,7 @@ def import_issue(path):
         return 1
     parts = re.split(r"^=== (.+?) ===\s*$", m.group(1), flags=re.M)
     bad = 0
-    nodes = {n["id"] for n in load_graph()["nodes"]}
+    nodes = set(ids.by_id_with_alt(load_graph()["nodes"]))  # 前の ID（別名）も（指示書 037）
     for name, content in zip(parts[1::2], parts[2::2]):
         name = name.strip()
         content = content.strip() + "\n"

@@ -16,6 +16,8 @@ import re
 import sys
 from pathlib import Path
 from urllib.parse import urlparse
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import ids  # noqa: E402  前の ID を別名（alt）として扱う（指示書 037）
 
 ROOT = Path(__file__).resolve().parent.parent
 LESSONS = ROOT / "docs" / "data" / "lessons"
@@ -34,6 +36,7 @@ DEEP_PICK = (200, 900)         # 聴きどころの曲（ふつうは500字か�
 DEEP_TRACK = (200, 600)        # ほかの曲（語ることがあるものだけ）
 DEEP_PARA = 200                # 1段落（スマホで4行ほど）の字数の上限
 DEEP_BANNED = ["名曲", "天才", "伝説的", "圧倒的", "唯一無二", "過言ではない", "魂の", "奇跡"]
+LEFTOVER = re.compile(r"[〇○]{2}|（年）|TODO|（[^（）]*(?:出典で|確かめて?[）、]|として書く|要確認|要出典)[^（）]*）")  # 書きかけのメモの消し忘れ
 FROZEN = ("period", "change", "about", "comment")
 
 
@@ -183,7 +186,7 @@ def parse_md(text):
     return out
 
 
-LINK = re.compile(r"\[([^\]\n]+)\]\((id|listen):([^)\n]*(?:\([^)\n]*\)[^)\n]*)*)\)")
+LINK = re.compile(r"\[([^\]\n]+)\]\((id|listen):([^()\n]*(?:\([^()\n]*\)[^()\n]*)*)\)")
 
 
 def deep_chars(body):
@@ -244,9 +247,11 @@ def check_deep(path, d, nodes):
             for wd in DEEP_BANNED:
                 if wd in body or wd in s.get("title", ""):
                     errs.append(f"{f.name}: 使わない言葉「{wd}」がある。何の音が、どこで、なぜ胸を打つのかを具体的に書く")
+            for m in LEFTOVER.finditer("\n".join([s.get("title", ""), s.get("lead", ""), body])):
+                errs.append(f"{f.name}: 書きかけのメモ「{m.group(0)}」が残っている")
             if re.search(r"<[a-zA-Z/!]", body):
                 errs.append(f"{f.name}: HTML のタグは使えない")
-            for m in re.finditer(r"\[[^\]\n]*\]\(([^)\n]*(?:\([^)\n]*\)[^)\n]*)*)\)", body):
+            for m in re.finditer(r"\[[^\]\n]*\]\(([^()\n]*(?:\([^()\n]*\)[^()\n]*)*)\)", body):
                 tgt = m.group(1)
                 if tgt.startswith("id:"):
                     if nodes and tgt[3:] not in nodes:
@@ -312,7 +317,8 @@ def main():
     a = ap.parse_args()
     nodes = {}
     if GRAPH.exists():
-        nodes = {n["id"]: n for n in json.loads(GRAPH.read_text(encoding="utf-8")).get("nodes", [])}
+        # 前の ID（別名 alt）で書いた先生・人も、その人とみなす（指示書 037）
+        nodes = ids.by_id_with_alt(json.loads(GRAPH.read_text(encoding="utf-8")).get("nodes", []))
     files = [Path(f) for f in a.files] or sorted(p for p in LESSONS.glob("*.json") if p.name != "index.json")
     if a.deep_index:
         for f in files:

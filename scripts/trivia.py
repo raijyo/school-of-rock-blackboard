@@ -15,6 +15,9 @@ import re
 import sys
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import ids  # noqa: E402  前の ID を別名（alt）として扱う（指示書 037）
+
 ROOT = Path(__file__).resolve().parent.parent
 TRIVIA = ROOT / "docs" / "data" / "trivia.json"
 GRAPH = ROOT / "docs" / "data" / "graph.json"
@@ -29,7 +32,7 @@ SCENE_SPOTS = {"corridor": lambda spot: f'kind: "{spot}"', "staff": lambda spot:
 
 def check(d, nodes, school_src):
     errs = []
-    byid = {n["id"]: n for n in nodes}
+    byid = ids.by_id_with_alt(nodes)  # 前の ID（別名）で書いた話も、その人の話（指示書 037）
     items = {x["id"]: x for x in d.get("items", [])}
     targets = {x["id"]: x for x in d.get("targets", [])}
     if len(items) < MIN_ITEMS:

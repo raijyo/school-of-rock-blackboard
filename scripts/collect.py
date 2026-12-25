@@ -69,6 +69,27 @@ def qid(uri: str) -> str:
     return uri.rsplit("/", 1)[-1]
 
 
+# ---------------------------------------------------------------- 人の ID（指示書 037）
+# MusicBrainz の ID が2つ以上ある人は、全部を受け取って scripts/ids.py の決め方で1つにする（SAMPLE は使わない）。
+# 決めるための材料（前の回の graph.json・wikidata.json など）は、集めたものを保存する前に1回だけ読む
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import ids  # noqa: E402
+
+_BOOK: dict = {}
+
+
+def book() -> "ids.IdBook":
+    if ROOT not in _BOOK:
+        _BOOK.clear()
+        _BOOK[ROOT] = ids.load_book(ROOT)
+    return _BOOK[ROOT]
+
+
+def pick_mb(q: str, value) -> str | None:
+    """その人の MusicBrainz の ID（GROUP_CONCAT の空白区切りか、ID の並び）から1つを決める"""
+    return book().choose(q, ids.split_ids(value))
+
+
 def save(name: str, obj):
     RAW.mkdir(parents=True, exist_ok=True)
     path = RAW / name
@@ -95,7 +116,7 @@ JAPAN = "Q17"
 def wikidata_candidates(min_sitelinks: int, pool: int):
     """候補: ロック系ジャンルを持ち MusicBrainz ID がある人を、知名度（サイトリンク数）順に多めに取る。"""
     q = f"""
-SELECT ?a (SAMPLE(?mbid) AS ?mb) (MAX(?sl) AS ?links) WHERE {{
+SELECT ?a (GROUP_CONCAT(DISTINCT ?mbid; separator=" ") AS ?mb) (MAX(?sl) AS ?links) WHERE {{
   ?a wdt:P136 ?g .
   ?g wdt:P279* wd:{ROCK} .
   ?a wdt:P434 ?mbid .
@@ -106,14 +127,14 @@ GROUP BY ?a
 ORDER BY DESC(?links)
 LIMIT {pool}
 """
-    return {qid(r["a"]["value"]): {"mbid": r["mb"]["value"], "sitelinks": int(r["links"]["value"])}
+    return {qid(r["a"]["value"]): {"mbid": pick_mb(qid(r["a"]["value"]), r["mb"]["value"]), "sitelinks": int(r["links"]["value"])}
             for r in sparql(q)}
 
 
 def wikidata_japan_candidates(min_sitelinks: int):
     """日本のアーティスト（出身国・国籍・結成地が日本）でロック系ジャンルを持つ人。世界の知名度では埋もれるので別枠。"""
     q = f"""
-SELECT ?a (SAMPLE(?mbid) AS ?mb) (MAX(?sl) AS ?links) WHERE {{
+SELECT ?a (GROUP_CONCAT(DISTINCT ?mbid; separator=" ") AS ?mb) (MAX(?sl) AS ?links) WHERE {{
   {{ ?a wdt:P495 wd:{JAPAN} }} UNION {{ ?a wdt:P27 wd:{JAPAN} }} UNION {{ ?a wdt:P740/wdt:P17 wd:{JAPAN} }}
   ?a wdt:P136 ?g .
   ?g wdt:P279* wd:{ROCK} .
@@ -125,7 +146,7 @@ GROUP BY ?a
 ORDER BY DESC(?links)
 LIMIT 400
 """
-    return {qid(r["a"]["value"]): {"mbid": r["mb"]["value"], "sitelinks": int(r["links"]["value"]), "japan": True}
+    return {qid(r["a"]["value"]): {"mbid": pick_mb(qid(r["a"]["value"]), r["mb"]["value"]), "sitelinks": int(r["links"]["value"]), "japan": True}
             for r in sparql(q)}
 
 
@@ -135,7 +156,7 @@ def wikidata_japan_all(limit: int = 400, min_sitelinks: int = 5):
     found = {}
     for where in (f"?a wdt:P495 wd:{JAPAN} .", f"?a wdt:P27 wd:{JAPAN} .", f"?a wdt:P740/wdt:P17 wd:{JAPAN} ."):
         q = f"""
-SELECT ?a (SAMPLE(?mbid) AS ?mb) (MAX(?sl) AS ?links) WHERE {{
+SELECT ?a (GROUP_CONCAT(DISTINCT ?mbid; separator=" ") AS ?mb) (MAX(?sl) AS ?links) WHERE {{
   {where}
   ?a wdt:P136 ?g .
   # 音楽家（歌手・作曲家など）か音楽グループだけ（画家や作家を入れない）
@@ -152,7 +173,7 @@ LIMIT {limit}
             a = qid(r["a"]["value"])
             sl = int(r["links"]["value"])
             if a not in found or found[a]["sitelinks"] < sl:
-                found[a] = {"mbid": r["mb"]["value"], "sitelinks": sl, "japan": True}
+                found[a] = {"mbid": pick_mb(a, r["mb"]["value"]), "sitelinks": sl, "japan": True}
         time.sleep(2)
     top = sorted(found.items(), key=lambda kv: -kv[1]["sitelinks"])[:limit]
     return dict(top)
@@ -205,7 +226,7 @@ SELECT DISTINCT ?a WHERE {{
 def wikidata_recent_candidates(since: int = 2012, min_sitelinks: int = 5):
     """最近デビューした人。Wikipedia の言語版がまだ少ないので、知名度順だと選ばれにくい。別枠で取る。"""
     q = f"""
-SELECT ?a (SAMPLE(?mbid) AS ?mb) (MAX(?sl) AS ?links) WHERE {{
+SELECT ?a (GROUP_CONCAT(DISTINCT ?mbid; separator=" ") AS ?mb) (MAX(?sl) AS ?links) WHERE {{
   ?a wdt:P136 ?g .
   ?g wdt:P279* wd:{ROCK} .
   ?a wdt:P434 ?mbid ; wikibase:sitelinks ?sl .
@@ -216,7 +237,7 @@ GROUP BY ?a
 ORDER BY DESC(?links)
 LIMIT 400
 """
-    return {qid(r["a"]["value"]): {"mbid": r["mb"]["value"], "sitelinks": int(r["links"]["value"]), "recent": True}
+    return {qid(r["a"]["value"]): {"mbid": pick_mb(qid(r["a"]["value"]), r["mb"]["value"]), "sitelinks": int(r["links"]["value"]), "recent": True}
             for r in sparql(q)}
 
 
@@ -230,7 +251,7 @@ def wikidata_canon(names: list[str], rock_only: bool = True, canon: bool = True,
         where = (f"{{ ?a wdt:P136/wdt:P279* wd:{ROCK} }} UNION {{ ?a wdt:P495 wd:{JAPAN} }} UNION "
                  f"{{ ?a wdt:P27 wd:{JAPAN} }}") if rock_only else "" if any_genre else "?a wdt:P136 ?genre ."
         q = f"""
-SELECT ?a ?name (SAMPLE(?mbid) AS ?mb) (MAX(?sl) AS ?links) WHERE {{
+SELECT ?a ?name (GROUP_CONCAT(DISTINCT ?mbid; separator=" ") AS ?mb) (MAX(?sl) AS ?links) WHERE {{
   VALUES ?name {{ {lits} }}
   ?a rdfs:label ?name ; wdt:P434 ?mbid ; wikibase:sitelinks ?sl .
   {where}
@@ -245,7 +266,7 @@ GROUP BY ?a ?name
         best = {}
         for r in rows:
             name = r["name"]["value"]
-            cand = (int(r["links"]["value"]), qid(r["a"]["value"]), r["mb"]["value"])
+            cand = (int(r["links"]["value"]), qid(r["a"]["value"]), pick_mb(qid(r["a"]["value"]), r["mb"]["value"]))
             if name not in best or cand > best[name]:
                 best[name] = cand  # 同じ名前が複数あれば、知名度の高いほう
         for name, (sl, a, mb) in best.items():
@@ -357,14 +378,24 @@ def select_artists(cands: dict, profiles: dict, limit: int, japan_quota: int, re
     return {q: cands[q] for q in chosen}
 
 
-def player_names() -> list[str]:
-    """音楽室の名手（data/canon_players.csv の artist 欄。指示書 010）"""
+def player_rows() -> list[dict]:
+    """音楽室の名手（data/canon_players.csv。指示書 010）"""
     p = ROOT / "data" / "canon_players.csv"
     if not p.exists():
         return []
     import csv
     with p.open(encoding="utf-8") as f:
-        return sorted({r["artist"].strip() for r in csv.DictReader(f) if (r.get("artist") or "").strip()})
+        return [r for r in csv.DictReader(f) if (r.get("artist") or "").strip()]
+
+
+def player_names() -> list[str]:
+    """名前で探す名手（qid 欄が空の人）。qid 欄がある人は、その QID で直接取る（指示書 037）"""
+    return sorted({r["artist"].strip() for r in player_rows() if not (r.get("qid") or "").strip()})
+
+
+def player_qids() -> list[str]:
+    """data/canon_players.csv の qid 欄に書いた QID（名前では Wikidata で見つからない人や、同じ名前の別人がいる人）"""
+    return sorted({r["qid"].strip() for r in player_rows() if re.fullmatch(r"Q\d+", (r.get("qid") or "").strip())})
 
 
 def wikidata_instruments(qids: list[str]) -> dict:
@@ -478,6 +509,11 @@ def wikidata_artists(limit: int, min_sitelinks: int):
     try:
         names = player_names()
         found = wikidata_canon(names, rock_only=False, canon=False, any_genre=True)
+        by_qid = player_qids()
+        if by_qid:
+            got = wikidata_mb_by_qids(by_qid)
+            log(f"  music room players by qid: found {len(got)} / {len(by_qid)}")
+            found.update(got)
         added = 0
         for q, c in found.items():
             if q not in chosen:
@@ -506,7 +542,7 @@ def wikidata_room_cores(per_room: int):
         n = per_room // len(qs)
         for g in qs:
             q = f"""
-SELECT ?a (SAMPLE(?mbid) AS ?mb) (MAX(?sl) AS ?links) WHERE {{
+SELECT ?a (GROUP_CONCAT(DISTINCT ?mbid; separator=" ") AS ?mb) (MAX(?sl) AS ?links) WHERE {{
   ?a wdt:P136 ?g .
   ?g wdt:P279* wd:{g} .
   ?a wdt:P434 ?mbid ; wikibase:sitelinks ?sl .
@@ -519,7 +555,7 @@ LIMIT {n}
             try:
                 rows = sparql(q)
                 for r in rows:
-                    found.setdefault(qid(r["a"]["value"]), {"mbid": r["mb"]["value"], "sitelinks": int(r["links"]["value"])})
+                    found.setdefault(qid(r["a"]["value"]), {"mbid": pick_mb(qid(r["a"]["value"]), r["mb"]["value"]), "sitelinks": int(r["links"]["value"])})
                 log(f"  room {room} {g}: {len(rows)}")
             except Exception as e:  # noqa: BLE001
                 log(f"  room {room} skip: {e}")
@@ -531,7 +567,7 @@ def wikidata_artists_artists(limit: int, max_links: int = 60):
     """アーティスト's アーティスト: ほかの音楽家 3 組以上が「影響を受けた」（P737）と挙げているのに、
     Wikipedia の言語版の数（知名度の目安）は多くない人。掘り出しのために別枠で足す"""
     q = f"""
-SELECT ?b (SAMPLE(?mb) AS ?mbid) (COUNT(DISTINCT ?a) AS ?n) (MAX(?sl) AS ?links) WHERE {{
+SELECT ?b (GROUP_CONCAT(DISTINCT ?mb; separator=" ") AS ?mbid) (COUNT(DISTINCT ?a) AS ?n) (MAX(?sl) AS ?links) WHERE {{
   ?a wdt:P737 ?b ; wdt:P434 ?amb .
   ?b wdt:P434 ?mb ; wikibase:sitelinks ?sl .
   FILTER(?sl <= {max_links})
@@ -543,7 +579,7 @@ LIMIT {limit}
 """
     found = {}
     for r in sparql(q):
-        found[qid(r["b"]["value"])] = {"mbid": r["mbid"]["value"], "sitelinks": int(r["links"]["value"])}
+        found[qid(r["b"]["value"])] = {"mbid": pick_mb(qid(r["b"]["value"]), r["mbid"]["value"]), "sitelinks": int(r["links"]["value"])}
     return found
 
 
@@ -575,19 +611,24 @@ def requested_qids() -> list[str]:
 
 
 def wikidata_by_qids(qids: list[str]) -> dict:
+    """リクエストした人の QID → {mbid, sitelinks, request}。MusicBrainz の ID がある人だけ"""
+    return {q: dict(c, request=True) for q, c in wikidata_mb_by_qids(qids).items()}
+
+
+def wikidata_mb_by_qids(qids: list[str]) -> dict:
     """QID → {mbid, sitelinks}。MusicBrainz の ID がある人だけ"""
     found = {}
     for part in chunks(qids, 150):
         vals = " ".join(f"wd:{q}" for q in part)
         q = f"""
-SELECT ?a (SAMPLE(?mbid) AS ?mb) (MAX(?sl) AS ?links) WHERE {{
+SELECT ?a (GROUP_CONCAT(DISTINCT ?mbid; separator=" ") AS ?mb) (MAX(?sl) AS ?links) WHERE {{
   VALUES ?a {{ {vals} }}
   ?a wdt:P434 ?mbid ; wikibase:sitelinks ?sl .
 }}
 GROUP BY ?a
 """
         for r in sparql(q):
-            found[qid(r["a"]["value"])] = {"mbid": r["mb"]["value"], "sitelinks": int(r["links"]["value"]), "request": True}
+            found[qid(r["a"]["value"])] = {"mbid": pick_mb(qid(r["a"]["value"]), r["mb"]["value"]), "sitelinks": int(r["links"]["value"])}
         time.sleep(1)
     return found
 
@@ -638,6 +679,7 @@ def collect_requested(details: dict, per_artist: int = 12) -> dict:
 def wikidata_influences(qids: list[str]):
     """選んだアーティストに関わる P737（影響を受けた）を両方向で取る。相手も MBID 付きに限る。"""
     edges = []
+    b_mbs: dict[str, set] = {}
     for part in chunks(qids, 150):
         values = " ".join(f"wd:{q}" for q in part)
         # 方向を正しく取りたいので2本に分ける
@@ -652,13 +694,17 @@ SELECT ?a ?b ?bmb WHERE {{
 """
             for r in sparql(q):
                 a, b = qid(r["a"]["value"]), qid(r["b"]["value"])
+                b_mbs.setdefault(b, set()).add(r["bmb"]["value"])
                 # influenced(from → to): from が to に影響を与えた
                 if direction == "out":  # a は b の影響を受けた
-                    edges.append({"from": b, "to": a, "b_mbid": r["bmb"]["value"]})
+                    edges.append({"from": b, "to": a, "_b": b})
                 else:  # b は a の影響を受けた
-                    edges.append({"from": a, "to": b, "b_mbid": r["bmb"]["value"]})
+                    edges.append({"from": a, "to": b, "_b": b})
             time.sleep(1)
     uniq = {(e["from"], e["to"]): e for e in edges}
+    # 相手の ID が2つ以上あっても、行の順番によらず同じものにする（指示書 037）
+    for e in uniq.values():
+        e["b_mbid"] = book().choose(e["_b"], b_mbs[e.pop("_b")])
     return list(uniq.values())
 
 
@@ -686,11 +732,13 @@ SELECT ?a ?mb ?sl ?en ?ja ?genreLabel ?human ?start ?birth ?active ?image ?enwik
 """
         for r in sparql(q):
             a = qid(r["a"]["value"])
-            d = out.setdefault(a, {"qid": a, "genres": set()})
+            d = out.setdefault(a, {"qid": a, "genres": set(), "mbs": set()})
+            if "mb" in r:
+                d["mbs"].add(r["mb"]["value"])  # ID が2つ以上ある人は全部を取り、あとで1つに決める（指示書 037）
             if "image" in r and "image" not in d:
                 # http://commons.wikimedia.org/wiki/Special:FilePath/xxx.jpg → ファイル名
                 d["image"] = urllib.parse.unquote(r["image"]["value"].rsplit("/", 1)[-1])
-            for k in ("mb", "en", "ja", "enwiki", "jawiki"):
+            for k in ("en", "ja", "enwiki", "jawiki"):
                 if k in r and k not in d:
                     d[k] = r[k]["value"]
             if "genreLabel" in r:
@@ -705,8 +753,15 @@ SELECT ?a ?mb ?sl ?en ?ja ?genreLabel ?human ?start ?birth ?active ?image ?enwik
                     if y[:4].isdigit():
                         d[k] = min(int(y[:4]), d.get(k, 9999))
         time.sleep(1)
-    for d in out.values():
+    for a, d in out.items():
         d["genres"] = sorted(d["genres"])
+        mbs = d.pop("mbs")
+        mb = book().choose(a, mbs)
+        if mb:
+            d["mb"] = mb
+            alt = book().alt(a, mbs, mb)
+            if alt:
+                d["alt"] = alt  # 使わなかった ID（別名）。画面は別名の URL や ♥ も同じ人として扱う
     return out
 
 
@@ -845,7 +900,7 @@ def wikidata_member_groups(qids: list[str]) -> tuple[dict, dict]:
     """QID → 在籍したグループの QID の一覧（所属グループ P463 のうち、MusicBrainz の ID があるもの＝音楽のグループ）。
     あわせて グループの QID → MBID も返す"""
     groups: dict[str, list] = {}
-    group_mb: dict[str, str] = {}
+    gmbs: dict[str, set] = {}
     for part in chunks(qids, 120):
         values = " ".join(f"wd:{q}" for q in part)
         q = f"""
@@ -863,8 +918,10 @@ SELECT ?a ?g ?gmb WHERE {{
             a, g = qid(r["a"]["value"]), qid(r["g"]["value"])
             if g not in groups.setdefault(a, []):
                 groups[a].append(g)
-            group_mb.setdefault(g, r["gmb"]["value"])
+            gmbs.setdefault(g, set()).add(r["gmb"]["value"])
         time.sleep(1)
+    # グループの ID が2つ以上あっても、行の順番によらず同じものにする（指示書 037）
+    group_mb = {g: book().choose(g, ms) for g, ms in gmbs.items()}
     return groups, group_mb
 
 

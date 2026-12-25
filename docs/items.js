@@ -150,7 +150,7 @@
     doc.body.append(btn);
     return btn;
   }
-  // 持ち物のボタンを置く場所: 廊下・職員室は「？」の下、教室は「？」の上、音楽室・進路相談室は右下（ほかのボタンや顔に重ねない）
+  // 持ち物のボタンを置く場所: 廊下は案内図の空いた所、職員室は「？」の下、教室は「？」の上、音楽室・進路相談室は右下（ほかのボタンや顔に重ねない）
   function place() {
     ensureButton();
     const vis = (q) => { const x = doc.querySelector(q); return x && !x.hidden ? x : null; };
@@ -173,7 +173,19 @@
     }
     if (btn.parentNode !== doc.body) doc.body.append(btn);
     btn.classList.remove("inline");
-    if (help && (ctx === "corridor" || ctx === "staff")) {
+    // 廊下: ドアの名札や掲示は、画面を横に動かすとどこにでも来るので、動かない案内図の、最後の段の空いた所に置く（指示書 047）
+    const map = ctx === "corridor" && school.querySelector(".school-map");
+    const cells = map ? [...map.querySelectorAll("button")].map((e) => e.getBoundingClientRect()).filter((r) => r.width) : [];
+    if (cells.length) {
+      const mr = map.getBoundingClientRect(), last = cells[cells.length - 1];
+      const w = btn.offsetWidth || 110, hgt = btn.offsetHeight || 40;
+      const x = mr.right - w - 8, free = x >= last.right + 6;
+      // 最後の段に空きがないときは、案内図のすぐ上の右
+      btn.style.left = `${Math.round(free ? x : mr.right - w)}px`;
+      btn.style.top = `${Math.round(free ? last.top + (last.height - hgt) / 2 : mr.top - hgt - 8)}px`;
+      return;
+    }
+    if (help && ctx === "staff") {
       const r = help.getBoundingClientRect();
       if (r.width) { btn.style.left = `${Math.round(r.left)}px`; btn.style.top = `${Math.round(r.bottom + 8)}px`; return; }
     }

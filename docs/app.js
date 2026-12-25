@@ -41,6 +41,8 @@
     del(k) { try { window.localStorage.removeItem(k); } catch (_) { /* ignore */ } },
   };
   const $ = (s) => document.querySelector(s);
+  // 前の ID（別名）なら今の ID に、そうでなければそのまま（指示書 037）
+  const canonId = (id) => (state.alias && state.alias.get(id)) || id;
   // 押した結果を言葉でも出す（指示書 023。docs/touch.js）
   const note = (t, sec) => { if (window.Touch) window.Touch.note(t, sec); };
   const el = (tag, attrs = {}, parent) => {
@@ -93,6 +95,11 @@
   async function load() {
     const res = await fetch("data/graph.json", { cache: "no-cache" });
     const all = expandGraph(await res.json());
+    // 人の別名（alt。指示書 037）: データの作り直しで ID が変わった人の、前の ID → 今の ID。
+    // ♥・足あと・共有した URL・リクエスト済みの確かめで、前の ID も同じ人として扱う
+    state.alias = new Map();
+    { const ids = new Set(all.nodes.map((n) => n.id));
+      for (const n of all.nodes) for (const a of n.alt || []) if (!ids.has(a) && !state.alias.has(a)) state.alias.set(a, n.id); }
     // 音楽室のためだけに集めた名手（music_only）は、世界と日本の学校には出さない（指示書 010）
     state.all = all;
     state.full = all.nodes.some((n) => n.music_only) || all.edges.some((e) => e.music_only)
@@ -102,6 +109,8 @@
       fetch("data/teachers.json", { cache: "no-cache" }).then((r) => (r.ok ? r.json() : null)).catch(() => null),
       fetch("data/lessons/index.json", { cache: "no-cache" }).then((r) => (r.ok ? r.json() : null)).catch(() => null),
     ]);
+    // 先生の ID が前の ID（別名 alt）でも、今の ID の人にする（指示書 037）
+    if (tch && tch.world) for (const k of Object.keys(tch.world)) tch.world[k] = canonId(tch.world[k]);
     state.full.teachers = tch;
     state.full.lessons = (les && les.ids) || [];
     applyEdition(editionOf(location.hash));
@@ -182,7 +191,8 @@
         outside.get(me).push({ to: other, dir });
       }
     }
-    const nodes = sel.map((n) => ({ ...n, rooms: n.inst.slice(), groom: groom(n), deg: deg.get(n.id) || 0 }));
+    // music: 学校ではバンドのメンバーとしてだけ出ている名手の、音楽室で使う年など（scripts/build.py。指示書 037）
+    const nodes = sel.map((n) => ({ ...n, ...(n.music || {}), rooms: n.inst.slice(), groom: groom(n), deg: deg.get(n.id) || 0 }));
     const rooms = INSTS.map(([id, name]) => ({ id, name, count: nodes.filter((n) => n.rooms.includes(id)).length }));
     const genres = {};
     for (const n of players) genres[groom(n)] = (genres[groom(n)] || 0) + 1;
@@ -267,16 +277,17 @@
 
   // ---------------------------------------------------------------- ハート
   // 気に入った人に付ける印。端末の中だけ（localStorage）に、人の ID と名前を一緒に残す。
-  // データの更新で ID が変わったら、名前で探し直す。世界の学校と日本の学校で同じものを使う
+  // データの更新で ID が変わったら、別名（alt。指示書 037）、名前の順で探し直す。世界の学校と日本の学校で同じものを使う
   const HEART_KEY = "hearts";
   state.hearts = []; // [{ id, name, ja }]（付けた順）
   state.heartIds = new Set(); // 今のデータで見つかった人の ID
   function isHearted(id) { return state.heartIds.has(id); }
-  // 保存してある1件を、今のデータの人に結び付ける（ID → 英語名 → 日本語名の順に探す）
+  // 保存してある1件を、今のデータの人に結び付ける（ID → 別名 → 英語名 → 日本語名の順に探す）
   function resolveHeart(hrt) {
     const all = (state.full && state.full.nodes) || [];
     if (!state.fullById) state.fullById = new Map(all.map((n) => [n.id, n]));
     if (state.fullById.has(hrt.id)) return state.fullById.get(hrt.id);
+    if (state.fullById.has(canonId(hrt.id))) return state.fullById.get(canonId(hrt.id)); // 前の ID（別名）で付けた ♥
     const norm = (x) => (x || "").trim().toLowerCase();
     return all.find((n) => hrt.name && norm(n.name) === norm(hrt.name))
       || all.find((n) => hrt.ja && norm(n.ja) === norm(hrt.ja)) || null;
@@ -490,6 +501,8 @@
         state.news = r.ok ? await r.json() : { visits: [] };
       } catch (_) { state.news = { visits: [] }; }
       for (const k of ["visits", "articles", "big_acts"]) if (!Array.isArray(state.news[k])) state.news[k] = [];
+      // 前の ID（別名 alt）で書いた行も、その人の行にする（指示書 037）
+      for (const k of ["visits", "articles", "big_acts"]) for (const x of state.news[k]) if (x && x.artist_id) x.artist_id = canonId(x.artist_id);
       fillNewsFilters();
     }
     const pg = page || "front";
@@ -1150,7 +1163,7 @@
       if (prev && !/^#(\/jp)?\/career(\/|$)/.test(prev)) state.careerBack = prev;
       if (!prev) state.careerBack = null;
       if (window.School) window.School.hide();
-      return window.Career ? window.Career.show(cm[1] ? decodeURIComponent(cm[1]) : null) : showHallway();
+      return window.Career ? window.Career.show(cm[1] ? canonId(decodeURIComponent(cm[1])) : null) : showHallway();
     }
     { const c = $("#career"); if (c) c.hidden = true; }
     // 職員室と特別授業（指示書 014）
@@ -1165,6 +1178,13 @@
     if (!m || !state.data.rooms.some((r) => r.id === m[1])) return showHallway();
     const room = m[1];
     let center = decodeURIComponent(m[2] || "");
+    // 前の ID（別名）の URL は、今の ID に直して開く（指示書 037）。履歴は増やさない
+    if (center && !state.byId.has(center) && state.byId.has(canonId(center))) {
+      center = canonId(center);
+      const fixed = H(`/room/${room}/${encodeURIComponent(center)}`);
+      history.replaceState(null, "", fixed);
+      state.curHash = location.hash;
+    }
     if (!state.byId.has(center)) center = defaultCenter(room);
     if (!center) return showHallway();
     const roomChanged = room !== state.room || $("#classroom").hidden;
@@ -2561,9 +2581,13 @@
       const b = byId.get(e.t);
       if (b && !b.human && !bands.includes(b.name)) bands.push(b.name);
     }
+    // 影響の線が1本もない名手も、年の位置に置いている（指示書 037）。そのことを解説に書く
+    const infl = (state.adj.get(n.id) || []).some(({ e }) => e.type === "influence" || e.type === "via")
+      || ((state.data.outside && state.data.outside.get(n.id)) || []).length > 0;
     return h("div", { class: "music-info" },
       h("p", {}, `楽器: ${n.rooms.map(instName).join("・")}　ジャンル: ${genreName(n.groom)}`),
-      h("p", {}, bands.length ? `在籍したバンド: ${bands.slice(0, 6).join("、")}${bands.length > 6 ? ` ほか${bands.length - 6}` : ""}` : "在籍したバンド: 記録なし（ソロ・個人の名義）"));
+      h("p", {}, bands.length ? `在籍したバンド: ${bands.slice(0, 6).join("、")}${bands.length > 6 ? ` ほか${bands.length - 6}` : ""}` : "在籍したバンド: 記録なし（ソロ・個人の名義）"),
+      infl ? null : h("p", { class: "music-no-link" }, "影響のつながりは、まだ見つかっていません"));
   }
   function select(id) {
     markSelected(id);
@@ -2659,6 +2683,7 @@
     const S = state.stories || {};
     if (!n) return null;
     if (S[n.id]) return n.id;
+    for (const a of n.alt || []) if (S[a]) return a; // 前の ID（別名）で書いた解説（指示書 037）
     for (const [k, v] of Object.entries(S)) if ((n.qid && v.qid === n.qid) || (v.name && v.name === n.name)) return k;
     return null;
   }
@@ -2699,7 +2724,7 @@
   // 特別授業の深い解説（指示書 043）では、[▶ 聴く: 曲名](listen:曲名) も、その曲を探す「▶ 聴く」にする（曲名は字のまま使う）
   function deepInline(text, artist) {
     const out = [];
-    const re = /\[([^\]\n]+)\]\((id|listen):([^)\n]*(?:\([^)\n]*\)[^)\n]*)*)\)/g;
+    const re = /\[([^\]\n]+)\]\((id|listen):([^()\n]*(?:\([^()\n]*\)[^()\n]*)*)\)/g;
     let last = 0, m;
     const all = state.allById || (state.allById = new Map(state.all.nodes.map((x) => [x.id, x])));
     while ((m = re.exec(text))) {
@@ -2824,7 +2849,9 @@
     if (pb) pb.hidden = true;
     const all = state.allById || (state.allById = new Map(state.all.nodes.map((x) => [x.id, x])));
     await loadStories();
-    const n = all.get(k) || state.all.nodes.find((x) => storyKey(x) === k);
+    const n = all.get(k) || all.get(canonId(k)) || state.all.nodes.find((x) => storyKey(x) === k);
+    // 前の ID（別名）の URL で、解説のファイルは今の ID の名前のとき（指示書 037）
+    if (n && !(state.stories || {})[k] && storyKey(n)) k = storyKey(n);
     // URL で直接開いたとき: 下にその人の黒板を開いておく（閉じると、その人の解説に戻れるように）
     if (!prev && n && $("#classroom").hidden) {
       const target = location.hash;

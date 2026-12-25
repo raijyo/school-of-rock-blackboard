@@ -285,7 +285,8 @@
     if (came.length) save(xs);
     return came;
   }
-  const findNode = (full, x) => full.nodes.find((n) => n.qid === x.qid || (x.mbid && (n.mbid === x.mbid || n.id === x.mbid))) || null;
+  // MusicBrainz の ID は、前の ID（別名 alt。指示書 037）でも同じ人とみなす
+  const findNode = (full, x) => full.nodes.find((n) => n.qid === x.qid || (x.mbid && (n.mbid === x.mbid || n.id === x.mbid || (n.alt || []).includes(x.mbid)))) || null;
 
   // ---------------------------------------------------------------- 画面
   let ctx = null;
@@ -337,7 +338,7 @@
     sheetHead(s);
     maybeRow(s, res, goNode);
     if (res.world) return { world: res.world }; // 世界の学校にいる人は、そこへ案内するだけ
-    const msg = h("p", { class: "sheet-msg" }, "調べています…");
+    const msg = h("p", { class: "sheet-msg" }, "黒板にいないので、名前を Wikidata と Wikipedia に送って調べています…"); // 入れた名前を外へ送ることを書く（指示書 045）
     s.append(msg);
     const tm = withTimeout(TIMEOUT);
     let r;

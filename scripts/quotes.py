@@ -14,6 +14,9 @@ import re
 import sys
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import ids  # noqa: E402  前の ID を別名（alt）として扱う（指示書 037）
+
 ROOT = Path(__file__).resolve().parent.parent
 QUOTES = ROOT / "docs" / "data" / "quotes.json"
 GRAPH = ROOT / "docs" / "data" / "graph.json"
@@ -33,7 +36,7 @@ def norm(s):
 
 def check(quotes, nodes):
     errs = []
-    byid = {n["id"]: n for n in nodes}
+    byid = ids.by_id_with_alt(nodes)  # 前の ID（別名）で書いた言葉も、その人の言葉（指示書 037）
     seen_text, per_person, per_url = {}, collections.Counter(), collections.Counter()
     rooms = collections.Counter()
     for i, q in enumerate(quotes, 1):

@@ -38,7 +38,7 @@ async function open(page, i) {
 const noSide = (sel) => (page) => page.evaluate((q) => { const e = q ? document.querySelector(q) : document.documentElement; return e.scrollWidth <= e.clientWidth + 1; }, sel);
 const body = (f) => fs.readFileSync(path.join(DEEP, `${f}.md`), "utf8").replace(/^---\n[\s\S]*?\n---\n/, "");
 const chars = (b) => b.split("\n").filter((l) => !l.startsWith("#")).join("\n")
-  .replace(/\[([^\]\n]+)\]\((id|listen):([^)\n]*(?:\([^)\n]*\)[^)\n]*)*)\)/g, (m, a, k) => (k === "id" ? a : "")).replace(/\s/g, "").length;
+  .replace(/\[([^\]\n]+)\]\((id|listen):([^()\n]*(?:\([^()\n]*\)[^()\n]*)*)\)/g, (m, a, k) => (k === "id" ? a : "")).replace(/\s/g, "").length;
 
 test("深い解説（043）: 今ある解説と曲の紹介は1字も変わっていない。深い解説のファイルと字数", async () => {
   const h = crypto.createHash("sha256");
