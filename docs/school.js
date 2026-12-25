@@ -230,6 +230,7 @@
   function worldW() { return 70 + (slotCount() - 1) * DOOR_GAP + 90; }
 
   function showCorridor(d, f, fromRoom, enter) {
+    loadQuotes();
     data = d;
     onEnterRoom = enter;
     setup();
@@ -3522,6 +3523,7 @@
   const staffH = () => STAFF_TOP + staff.rows * STAFF_DY + 6;
   function staffSeat(k) { const c = k % staff.cols, r = Math.floor(k / staff.cols); return { x: staff.ox + 36 + c * STAFF_DX + STAFF_DX / 2 - 4, y: STAFF_TOP + r * STAFF_DY + 18 }; }
   function showStaffRoom(d, f) {
+    loadQuotes();
     data = d;
     setup();
     if (f && f !== faces) loadFaces(f);
@@ -3990,12 +3992,17 @@
     }
   }
   // ---- 名言（指示書 039）。docs/data/quotes.json の、本人が言ったと出典で確かめた言葉だけ
-  let quotes = null;
+  let quotes = null, quotesAsked = false;
   const quoteOrder = new Map(); // 教室ごとの、まだ出していない言葉の順番（一巡するまで同じ言葉を出さない）
-  try {
-    fetch("data/quotes.json", { cache: "no-cache" }).then((r) => (r.ok ? r.json() : [])).then((j) => { quotes = Array.isArray(j) ? j : []; })
-      .catch(() => { quotes = []; });
-  } catch (_) { quotes = []; }
+  // 学校の画面（廊下・教室・職員室）を開いたときに読む。黒板だけを開いたときは読まない（スマホで最初に読む量を減らす。指示書 004）
+  function loadQuotes() {
+    if (quotesAsked) return;
+    quotesAsked = true;
+    try {
+      fetch("data/quotes.json", { cache: "no-cache" }).then((r) => (r.ok ? r.json() : [])).then((j) => { quotes = Array.isArray(j) ? j : []; })
+        .catch(() => { quotes = []; });
+    } catch (_) { quotes = []; }
+  }
   // 前の ID（別名 alt。指示書 037）で書いた言葉も、その人の言葉として出す
   const nodeById = (id) => data && (data.nodes.find((x) => x.id === id) || data.nodes.find((x) => (x.alt || []).includes(id)));
   const roomOfNode = (id) => { const x = nodeById(id); return x && x.rooms ? x.rooms[0] : null; };
@@ -4059,7 +4066,7 @@
     return { text: `「${q.ja}」って、${quoteWho(q)}が言ってたよ\n${quoteWhen(q)}`, buttons: quoteButtons(q), cls: "quote", sec: 7 };
   }
   // 名札とメニューに出す、その人自身の言葉（ほかの人の言葉は出さない）
-  const ownQuotes = (id) => { const alt = ((nodeById(id) || {}).alt) || []; return (quotes || []).filter((q) => q.id === id || alt.includes(q.id)); };
+  const ownQuotes = (id) => { loadQuotes(); const alt = ((nodeById(id) || {}).alt) || []; return (quotes || []).filter((q) => q.id === id || alt.includes(q.id)); };
   const ownSeen = new Map();
   function ownQuoteBlock(id) {
     const list = ownQuotes(id);

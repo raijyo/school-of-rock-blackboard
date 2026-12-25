@@ -120,7 +120,10 @@ test("掲示板（050）: 外の画像が読めないときも、紙が崩れず
   await page.goto("index.html#/news");
   await expect(page.locator("#news-list .paper").first()).toBeVisible({ timeout: 30_000 });
   await page.waitForTimeout(1500);
-  expect(await page.locator("#news-list .news-photo").count(), "読めなかった写真は残らない").toBe(0);
+  // 写真は見える所に来てから読む（loading=lazy）ので、画面の中の写真で確かめる
+  const left = await page.evaluate(() => [...document.querySelectorAll("#news-list .news-photo img")]
+    .filter((i) => /img\/news\//.test(i.getAttribute("src")) && i.getBoundingClientRect().top < innerHeight && i.getBoundingClientRect().bottom > 0).length);
+  expect(left, "画面の中の読めなかった写真は残らない").toBe(0);
   expect(await page.locator("#news-list .news-flyer").count()).toBeGreaterThan(0);
   await paperRules(page, "画像なし");
   await shot(page, testInfo, "050_画像が読めないとき");
