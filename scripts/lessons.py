@@ -306,7 +306,7 @@ def check_teachers(nodes):
         return []
     t = json.loads(TEACHERS.read_text(encoding="utf-8"))
     return [f"teachers.json: {room} の先生 {tid} が graph.json にいない（自動で選ぶことになる）"
-            for room, tid in (t.get("world") or {}).items() if nodes and tid not in nodes]
+            for ed in ("world", "jp") for room, tid in (t.get(ed) or {}).items() if nodes and tid not in nodes]
 
 
 def main():

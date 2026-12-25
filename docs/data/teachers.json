@@ -1,5 +1,5 @@
 {
- "_": "教室と職員室の先生（指示書 014）。世界の学校だけを書く。書いてある人が graph.json にいないときと、日本の学校は、教室で自動に選ぶ",
+ "_": "教室・職員室・進路相談室の先生（指示書 014・036）。world が世界の学校、jp が日本の学校。書いてある人が graph.json にいないときは、その教室が本業の人から自動で選ぶ",
  "world": {
   "rock": "b10bbbfc-cf9e-42e0-be17-e2c3e1d2600d",
   "blues": "dcb03ce3-67a5-4eb3-b2d1-2a12d93a38f3",
@@ -11,5 +11,17 @@
   "folk": "72c536dc-7137-4477-a521-567eeb840fa8",
   "reggae": "ed2ac1e9-d51d-4eff-a2c2-85e81abd6360",
   "classical": "b972f589-fb0e-474e-b64a-803b0364fa75"
+ },
+ "jp": {
+  "rock": "3f77449d-48e4-4ceb-b869-69af48da877b",
+  "blues": "200f9a9d-8d9d-47de-853a-c89c12d14212",
+  "jazz": "8472f0ce-c57d-46f2-93db-d4a6f6e6473a",
+  "soul": "b539e453-c4fe-47e3-8a07-8517eac74429",
+  "hiphop": "1595addf-f76b-450a-a097-af852ff35f27",
+  "pop": "ef013257-e584-410e-88e8-05ea9ae9ea3a",
+  "electronic": "ac5af671-1df0-4312-8b7b-e61992ecc883",
+  "folk": "75312493-4d98-498e-8d75-62f88ceaf55c",
+  "reggae": "d77f4539-0661-4741-9307-60ebbd72f5ee",
+  "classical": "4e871dff-df89-45f5-857f-28067cdc9d5e"
  }
 }
