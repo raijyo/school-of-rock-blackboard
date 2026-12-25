@@ -158,7 +158,8 @@ test("押せるもの（023）: 廊下の押せるものを全部押すと、0.1
   test.setTimeout(180_000);
   await seenTour(page);
   await corridor(page);
-  const list = (await touchables(page)).sort((a, b) => order(a) - order(b));
+  // 窓からのぞく人（指示書 053）は数秒で引っ込むので、tests/window-faces.spec.js で確かめる
+  const list = (await touchables(page)).filter((t) => !t.id.startsWith("peek-")).sort((a, b) => order(a) - order(b));
   expect(list.length, "登録した押せるもの").toBeGreaterThanOrEqual(15);
   const done = [];
   for (const t0 of list) {
