@@ -4026,6 +4026,9 @@
     if (!r) return null;
     const it = I.item(id);
     touch.log.push({ id: `item-${id}`, result: "item", text: it.name, at: performance.now() });
+    // 手に入れたときのお祝い（指示書 049）。全部そろったときは少し豪華に
+    const D = I.data(), all = D && D.items && I.have().length >= D.items.length;
+    if (TC() && TC().celebrate) TC().celebrate({ name: it.name, img: I.artURL(id, 8), big: !!all, text: all ? `${it.name}を手に入れた！ これで全部そろった` : "" });
     return { text: `${it.name}を手に入れた。${it.hint}${r === "first" ? "\n使えそうなものを探して押してみよう（持ち物は「🎒 持ち物」）" : ""}`, img: I.artURL(id, 5) };
   }
   // 拾える場所の言葉。base（今までの中身）があれば先に、なければアイテムの言葉だけ
@@ -4162,12 +4165,10 @@
     if (!a) return { text: `${name}: ${sound}` };
     return { text: `${name}: ${sound} この教室の${nm(p)}は${a.y}年に『${albumTitle(a.t)}』を出した`, buttons: toBoardBtn(p) };
   }
-  // 置き物の札: 使い先なら使い方、拾う場所なら「調べる」（指示書 041）
+  // 置き物の札: 使い先なら使い方、ほかは「鳴らしてみる」。見つかる物があるかは札で言わない（指示書 049）
   function propVerb(side) {
     const at = roomItemAt(side);
-    if (MY() && MY().pending && MY().pending(`classroom:${room.id}:${side}`)) return "調べる"; // 謎解きで見つかるものがある（指示書 042）
     if (at.target) return targetVerb(at.target, "鳴らしてみる");
-    if (at.item && !(window.Items && window.Items.has(at.item))) return "調べる";
     return "鳴らしてみる";
   }
   function personTouch(s, k, teacher) {
@@ -4245,10 +4246,25 @@
 
   function touchables() {
     if (!data || !overlay) return [];
-    if (scene === "corridor") return corridorTouchables();
-    if (scene === "classroom") return room.phase === "zoom" ? [] : classroomTouchables();
-    if (scene === "staff") return staffTouchables();
-    return [];
+    const list = scene === "corridor" ? corridorTouchables() : scene === "classroom" ? (room.phase === "zoom" ? [] : classroomTouchables()) : scene === "staff" ? staffTouchables() : [];
+    // アイテムや謎解きの文書・部品が見つかる場所には、拾う前も拾ったあとも、目印も札も付けない（指示書 049）。
+    // 押せば今までどおり手に入る（押せるものの登録は残す。「？」でも光らない）
+    for (const t of list) if (findSpot(t)) { t.mark = false; t.verb = ""; t.find = true; }
+    return list;
+  }
+  // その押せるものが、アイテムか謎解きの文書・部品の見つかる場所か（trivia.json の items と、謎解きの見つかる場所）
+  // 使い先（アイテムを使う所）を兼ねる置き物は、使い先として目印を残す（使い先の目印は、そこで見つかる物を示さない）
+  function findSpot(t) {
+    if (t.target) return false;
+    const I = IT(), D = I && I.data(), finds = (MY() && MY().finds && MY().finds()) || [];
+    const at = (sc, spot) => !!(D && D.items.some((x) => x.scene === sc && x.spot === spot));
+    if (scene === "corridor") return !!t.spot && (at("corridor", t.spot.kind) || finds.includes(t.spot.mystery));
+    if (scene === "staff") return at("staff", t.id);
+    if (scene === "classroom" && (t.id === "prop-left" || t.id === "prop-right")) {
+      const side = t.id === "prop-left" ? 0 : 1;
+      return at(`classroom:${room.id}`, t.id) || finds.includes(`classroom:${room.id}:${side}`);
+    }
+    return false;
   }
   const touchById = (id) => touchables().find((t) => t.id === id);
   // 押せるものの、#school の中の画素の四角
@@ -4381,7 +4397,7 @@
     // 初めての人への案内（1回だけ）と「？」
     let glow = now < touch.glowUntil, seq = false;
     if (touch.tour && now >= touch.tour.at) {
-      if (!touch.tour.shown) { touch.tour.shown = true; TC().banner(overlay, "光っているものは押せます（「？」でもう一度見られます）", 4); TC().markTour(TOUR_KEY[scene]); }
+      if (!touch.tour.shown) { touch.tour.shown = true; TC().banner(overlay, "光っているものは押せます（「？」でもう一度見られます）。気になる物は、近づいて押してみよう", 5); TC().markTour(TOUR_KEY[scene]); }
       if (now < touch.tour.at + 3800) { glow = true; seq = true; } else touch.tour = null;
     }
     // 案内図のボタンでドアの前に着いたら、そのドアの目印を光らせる（指示書 038）
@@ -4477,7 +4493,7 @@
       const b = root.getBoundingClientRect();
       return touchables().map((t) => {
         const box = touchBox(t);
-        return { id: t.id, kind: t.kind, name: t.name, verb: t.verb, mark: t.mark !== false, el: !!t.el, person: !!t.person,
+        return { id: t.id, kind: t.kind, name: t.name, verb: t.verb, mark: t.mark !== false, find: !!t.find, el: !!t.el, person: !!t.person,
           world: scene === "corridor" && t.rect ? t.rect[0] + t.rect[2] / 2 : null,
           x: box ? b.left + box.x + box.w / 2 : null, y: box ? b.top + box.y + box.h / 2 : null, w: box ? box.w : 0, h: box ? box.h : 0 };
       });
