@@ -3742,11 +3742,11 @@
     const rr = rng(53);
     for (let k = 0; k < 14; k++) R(g, bx + 6 + Math.floor(rr() * (bw - 30)), 31 + Math.floor(rr() * 6) * 9, 8 + Math.floor(rr() * 16), 2, ["#2e6ad0", "#d8402e", "#1a1a1a"][k % 3]);
     R(g, bx + 6, 86, bw - 12, 3, "#7a7a7a"); R(g, bx + 10, 85, 8, 2, "#2e6ad0"); R(g, bx + 20, 85, 8, 2, "#d8402e");
-    // 予定表の左の「リクエスト箱」（指示書 051）
-    { const qx = bx - 30;
-      R(g, qx, 50, 24, 26, "#3e2814"); R(g, qx + 1, 51, 22, 24, "#a8743e"); R(g, qx + 1, 51, 22, 2, "#c9935a");
-      R(g, qx + 5, 56, 14, 2, "#1d1712"); R(g, qx + 3, 62, 18, 10, "#f4f1e6"); R(g, qx + 3, 62, 18, 2, "#c0392b");
-      R(g, qx + 5, 66, 12, 1, "#5a4a3a"); R(g, qx + 5, 69, 8, 1, "#5a4a3a"); }
+    // 予定表の右下の「リクエスト箱」（指示書 051。校内News の新聞の下に入る高さ）
+    { const qx = bx + bw + 16;
+      R(g, qx, 76, 24, 24, "#3e2814"); R(g, qx + 1, 77, 22, 22, "#a8743e"); R(g, qx + 1, 77, 22, 2, "#c9935a");
+      R(g, qx + 5, 81, 14, 2, "#1d1712"); R(g, qx + 3, 86, 18, 10, "#f4f1e6"); R(g, qx + 3, 86, 18, 2, "#c0392b");
+      R(g, qx + 5, 90, 12, 1, "#5a4a3a"); R(g, qx + 5, 93, 8, 1, "#5a4a3a"); }
     // 時計とカレンダー
     clockFace(g, X0 + WW - 40, 34);
     R(g, X0 + WW - 56, 50, 32, 30, "#f8f6ee"); R(g, X0 + WW - 56, 50, 32, 6, "#d8402e");
@@ -4235,7 +4235,7 @@
           if (n % 2 === 1 && les.length) return { text: `予定表: 特別授業があるのは${les.map((q) => `${nm(q.n)}先生`).join("、")}` };
           return { text: `予定表: 担任は${staff.list.map((q) => `${q.room.name}の${nm(q.n)}先生`).slice(0, 4).join("、")}${staff.list.length > 4 ? "ほか" : ""}` };
         } },
-      { id: "s-reqbox", kind: "go", name: "リクエスト箱", verb: "リクエストする", rect: [bx - 16, 24 + oy, 14, 15], act: requestBox },
+      { id: "s-reqbox", kind: "go", name: "リクエスト箱", verb: "リクエストする", rect: [bx + bw + 7, 37 + oy, 14, 14], act: requestBox },
       { id: "s-clock", kind: "act", name: "時計", verb: "今の時刻", rect: [ox + W - 25, 12 + oy, 10, 10],
         act: () => { const x = albumYearsAgo(null); return x ? { text: `今は${hm()}。${x.age}年前の今年、${albumLine(x)}が出た`, buttons: toBoardBtn(x.n) } : { text: `今は${hm()}` }; } },
       { id: "s-calendar", kind: "act", name: "カレンダー", verb: "今日は何の日", rect: [ox + W - 28, 25 + oy, 16, 15],

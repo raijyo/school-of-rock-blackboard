@@ -485,7 +485,7 @@
     const jp = people.filter((n) => n.jp).length;
     const rooms = (state.data.rooms || []).filter((r) => r.count >= MIN_ROOM).length;
     const lines = full.edges ? full.edges.length : 0;
-    const touch = pressKind === "touch";
+    const touch = pressKind === "touch" || (navigator.maxTouchPoints || 0) > 0; // 指で触れる端末なら、長押しを先に
     const a = (href, text) => h("a", { href, class: "about-link" }, text);
     const sec = (title, ...kids) => h("section", { class: "about-sec" }, h("h2", {}, title), ...kids);
     const li = (...kids) => h("li", {}, ...kids);
