@@ -38,14 +38,22 @@ async function openPanel(page, testInfo, id, room = "rock") {
 }
 const noSide = (page) => page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1);
 
-test("深い解説（044）: 5人のファイルがあり、index.json に5人が入っている", async () => {
+test("深い解説（044）: index.json の人は全員ファイルがある", async () => {
   expect(IDS.length).toBeGreaterThanOrEqual(5);
   const idx = JSON.parse(fs.readFileSync(path.join(__dirname, "..", "docs", "data", "stories", "index.json"), "utf8"));
-  for (const id of IDS) expect(idx.people[id], id).toBeTruthy();
+  // 届いたばかりの解説は、取り込みのときに index.json へ入れるので、ここでは落とさない（入れ忘れは stories.py --check が見つける）
+  const ids = Object.keys(idx.people);
+  expect(ids.length).toBeGreaterThanOrEqual(5);
+  for (const id of ids) expect(IDS, id).toContain(id);
 });
 
 test("深い解説（044）: 入口から開き、文の中の人・出典・閉じる・続きから読む が動く。ない人には入口が出ない", async ({ page }, testInfo) => {
-  // ない人には入口が出ない
+  // ない人には入口が出ない（解説は増えていくので、index.json からビートルズを抜いて「ない人」にする）
+  await page.route("**/data/stories/index.json*", (route) => {
+    const idx = JSON.parse(fs.readFileSync(path.join(__dirname, "..", "docs", "data", "stories", "index.json"), "utf8"));
+    delete idx.people[BEATLES];
+    return route.fulfill({ contentType: "application/json", body: JSON.stringify(idx) });
+  });
   await openPanel(page, testInfo, BEATLES);
   await expect(page.locator("#panel .trivia")).toBeVisible({ timeout: 10_000 });
   await expect(page.locator("#panel .deep-entry")).toHaveCount(0);
@@ -101,8 +109,9 @@ test("深い解説（044）: URL で直接開け、文の中の黒板の人を�
   void testInfo;
 });
 
-test("深い解説（044）: 5人とも開け、HTML やほかのリンクはただの字として出る", async ({ page }) => {
-  for (const id of IDS) {
+test("深い解説（044）: 開け、HTML やほかのリンクはただの字として出る", async ({ page }) => {
+  // 人数が増えても時間が延びないよう、並びの中から5人（中身の決まりは stories.py --check が全員分を見る）
+  for (const id of [0, 1, 2, 3, 4].map((i) => IDS[Math.floor((i * (IDS.length - 1)) / 4)])) {
     await page.goto("about:blank");
     await page.goto(`index.html#/deep/${id}`);
     await expect(page.locator("#deep .deep-title")).not.toBeEmpty({ timeout: 30_000 });

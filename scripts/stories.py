@@ -454,7 +454,15 @@ def main():
         next_people(a.next)
     if a.check:
         changed = Path(a.changed).read_text(encoding="utf-8").split() if a.changed else None
-        return check(changed, a.scope)
+        bad = check(changed, a.scope)
+        # 取り込んだあとの入れ忘れ（生成AIのプルリクエストは index.json に触らない決まりなので見ない）
+        if changed is None:
+            people = json.loads(INDEX.read_text(encoding="utf-8")).get("people", {}) if INDEX.exists() else {}
+            miss = [p.name for p in story_files() if p.stem not in people]
+            if miss:
+                print(f"✗ index.json に入っていない解説 {len(miss)} 人: {' '.join(miss[:10])}（python scripts/stories.py --index で直す）")
+                bad = 1
+        return bad
     return 0
 
 
