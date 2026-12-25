@@ -162,15 +162,11 @@ test("音楽室（010）: 音楽室のためだけの人と線は、世界と日
   const jp = await page.evaluate(() => window.__board.info());
   const ids = new Set(school.nodes.filter((n) => n.jp).map((n) => n.id));
   const edges = school.edges.filter((e) => ids.has(e.s) && ids.has(e.t));
-<<<<<<< HEAD
-  const used = new Set(edges.flatMap((e) => [e.s, e.t]));
-  // 日本の学校の先生（指示書 036）は、日本の人とのつながりがなくても入る
-  const tjp = JSON.parse(fs.readFileSync(path.join(__dirname, "..", "docs", "data", "teachers.json"), "utf8")).jp || {};
-  for (const id of Object.values(tjp)) if (ids.has(id)) used.add(id);
-=======
   // リクエストされた人（asked）は、線がなくても入る（指示書 015）
   const used = new Set([...edges.flatMap((e) => [e.s, e.t]), ...school.nodes.filter((n) => n.jp && n.asked).map((n) => n.id)]);
->>>>>>> origin/main
+  // 日本の学校の先生（指示書 036）も、日本の人とのつながりがなくても入る
+  const tjp = JSON.parse(fs.readFileSync(path.join(__dirname, "..", "docs", "data", "teachers.json"), "utf8")).jp || {};
+  for (const id of Object.values(tjp)) if (ids.has(id)) used.add(id);
   expect(jp.edges).toBe(edges.length);
   expect(jp.nodes).toBe(used.size);
   // 音楽室には、その人が出る
