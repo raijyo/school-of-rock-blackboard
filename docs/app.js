@@ -110,7 +110,7 @@
       fetch("data/lessons/index.json", { cache: "no-cache" }).then((r) => (r.ok ? r.json() : null)).catch(() => null),
     ]);
     // 先生の ID が前の ID（別名 alt）でも、今の ID の人にする（指示書 037）
-    if (tch && tch.world) for (const k of Object.keys(tch.world)) tch.world[k] = canonId(tch.world[k]);
+    if (tch) for (const ed of ["world", "jp"]) if (tch[ed]) for (const k of Object.keys(tch[ed])) tch[ed][k] = canonId(tch[ed][k]);
     state.full.teachers = tch;
     state.full.lessons = (les && les.ids) || [];
     applyEdition(editionOf(location.hash));
@@ -208,7 +208,9 @@
       const edges = full.edges.filter((e) => ids.has(e.s) && ids.has(e.t));
       const deg = new Map();
       for (const e of edges) { deg.set(e.s, (deg.get(e.s) || 0) + 1); deg.set(e.t, (deg.get(e.t) || 0) + 1); }
-      const nodes = full.nodes.filter((n) => deg.get(n.id)).map((n) => ({ ...n, deg: deg.get(n.id) }));
+      // 日本の学校の先生（teachers.json の jp。指示書 036）は、日本の人とのつながりがなくても学校に入れる
+      const tj = new Set(Object.values((full.teachers && full.teachers.jp) || {}).filter((id) => ids.has(id)));
+      const nodes = full.nodes.filter((n) => deg.get(n.id) || tj.has(n.id)).map((n) => ({ ...n, deg: deg.get(n.id) || 0 }));
       const rooms = full.rooms.map((r) => ({ ...r, count: nodes.filter((n) => n.rooms.includes(r.id)).length }));
       data = { ...full, nodes, edges, rooms };
     }
@@ -761,10 +763,10 @@
     }
   }
 
-  // 進路相談室の先生: その人の本業の教室の先生（school.js の teacherFor と同じ決め方。指示書 024）
+  // 進路相談室の先生: その人の本業の教室の先生（school.js の teacherFor と同じ決め方。指示書 024・036）
   function careerTeacher(roomId) {
     const t = state.full && state.full.teachers;
-    const fixed = state.edition !== "jp" && t && t.world && t.world[roomId];
+    const fixed = t && t[state.edition === "jp" ? "jp" : "world"] && t[state.edition === "jp" ? "jp" : "world"][roomId];
     if (fixed && state.byId.has(fixed)) return state.byId.get(fixed);
     const score = (n) => (n.pop || 0) * Math.log2(2 + (n.deg || 0));
     const face = (n) => (state.faces && state.faces.faces[n.id] ? 1 : 0);
