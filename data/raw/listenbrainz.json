@@ -1,6 +1,6 @@
 {
  "algorithm": "session_based_days_9000_session_300_contribution_5_threshold_15_limit_50_skip_30",
- "fetched": "2026-12-21",
+ "fetched": "2026-12-24",
  "similar": {
   "0003fd17-b083-41fe-83a9-d550bd4f00a1": [
    {
@@ -3071,6 +3071,13 @@
     "mbid": "ff95eb47-41c4-4f7f-a104-cdc30f02e872",
     "name": "Brian Eno",
     "score": 59
+   }
+  ],
+  "080d552a-7f29-490c-86c1-34108c547a98": [
+   {
+    "mbid": "8849da42-cbf6-452b-9220-95c7c691014b",
+    "name": "tricot",
+    "score": 19
    }
   ],
   "080e1819-5904-447a-869e-b0b2ef437c16": [
@@ -22947,6 +22954,68 @@
     "mbid": "456eabce-d1dd-4481-a206-36ab4f2eaeb8",
     "name": "Herbert Grönemeyer",
     "score": 122
+   }
+  ],
+  "38c5cdab-5d6d-43d1-85b0-dac41bde186e": [
+   {
+    "mbid": "5b11f4ce-a62d-471e-81fc-a69a8278c7da",
+    "name": "Nirvana",
+    "score": 3455
+   },
+   {
+    "mbid": "ba0d6274-db14-4ef5-b28d-657ebde1a396",
+    "name": "The Smashing Pumpkins",
+    "score": 3248
+   },
+   {
+    "mbid": "83b9cbe7-9857-49e2-ab8e-b57b01038103",
+    "name": "Pearl Jam",
+    "score": 3240
+   },
+   {
+    "mbid": "8bfac288-ccc5-448d-9573-c33ea2aa5c30",
+    "name": "Red Hot Chili Peppers",
+    "score": 3010
+   },
+   {
+    "mbid": "67f66c07-6e61-4026-ade5-7e782fad3a5d",
+    "name": "Foo Fighters",
+    "score": 2909
+   },
+   {
+    "mbid": "153c9281-268f-4cf3-8938-f5a4593e5df4",
+    "name": "Soundgarden",
+    "score": 2663
+   },
+   {
+    "mbid": "a74b1b7f-71a5-4011-9441-d0b5e4122711",
+    "name": "Radiohead",
+    "score": 2660
+   },
+   {
+    "mbid": "8c32bb01-58a3-453b-8050-8c0620edb0e5",
+    "name": "Stone Temple Pilots",
+    "score": 2636
+   },
+   {
+    "mbid": "4bd95eea-b9f6-4d70-a36c-cfea77431553",
+    "name": "Alice in Chains",
+    "score": 2517
+   },
+   {
+    "mbid": "6fe07aa5-fec0-4eca-a456-f29bff451b04",
+    "name": "Weezer",
+    "score": 2461
+   },
+   {
+    "mbid": "ea4dfa26-f633-4da6-a52a-f49ea4897b58",
+    "name": "R.E.M.",
+    "score": 2425
+   },
+   {
+    "mbid": "93ccd76c-3790-4435-a8bf-02bc26294b93",
+    "name": "Bush",
+    "score": 1895
    }
   ],
   "38d363c7-fdcb-4308-9474-a0d14ab8d9b7": [
