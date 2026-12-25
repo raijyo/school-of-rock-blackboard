@@ -109,7 +109,7 @@ test("校内News（009）: 「黒板で見る」でその人の黒板へ移れ�
   await expect(page.locator(`#nodes g.node[data-id="${id}"]`)).toHaveCount(1, { timeout: 15_000 });
 });
 
-test("校内News（009）: 廊下と一覧の両方から開け、戻れる", async ({ page }) => {
+test("校内News（009）: 廊下のメニューから開け、戻れる（「一覧で選ぶ」は 051 で外した）", async ({ page }) => {
   await page.goto("index.html#/");
   await expect.poll(() => page.evaluate(() => window.School && window.School._debug && window.School._debug().scene), { timeout: 30_000 }).toBe("corridor");
   await page.locator("#school-menu-open").click(); // 校内News はメニューの中（指示書 022）
@@ -119,14 +119,7 @@ test("校内News（009）: 廊下と一覧の両方から開け、戻れる", as
   await page.locator("#news-back").click();
   await expect.poll(() => page.evaluate(() => window.School._debug().scene), { timeout: 15_000 }).toBe("corridor");
   await expect(page.locator("#news")).toBeHidden();
-  // 一覧から
+  // メニューに「一覧で選ぶ」はない（指示書 051）
   await page.locator("#school-menu-open").click();
-  await page.locator("#school-list").click();
-  await expect(page.locator("#hallway")).toBeVisible();
-  await page.locator(".news-link").click();
-  await expect(page.locator("#news")).toBeVisible();
-  await expect(page.locator("#hallway")).toBeHidden();
-  await page.locator("#news-back").click();
-  await expect(page.locator("#hallway")).toBeVisible();
-  await expect(page.locator("#news")).toBeHidden();
+  await expect(page.locator("#school-list")).toHaveCount(0);
 });
