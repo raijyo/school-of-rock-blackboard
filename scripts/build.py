@@ -80,7 +80,10 @@ GENRE_ROOM_FIX = {"new jack swing": "soul", "classical crossover": "pop", "chipm
                   # インドの古典音楽は「classical」の言葉を含むが、西洋のクラシックではない（指示書 001）
                   "indian classical music": "folk", "hindustani classical music": "folk", "carnatic music": "folk",
                   "flamenco": "folk", "neue deutsche welle": "rock", "reggaeton": "pop",
-                  "film score": "classical", "honky tonk": "folk", "honky-tonk": "folk"}
+                  "film score": "classical", "honky tonk": "folk", "honky-tonk": "folk",
+                  # 南アフリカのポピュラー音楽などは、地域の大衆音楽としてフォーク・カントリーに数える（指示書 026。ミリアム・マケバ）。
+                  # 「African popular music」は「pop」の言葉を含むが、ポップの教室にはしない
+                  "world music": "folk", "african popular music": "folk", "marabi": "folk", "township music": "folk"}
 
 # 教室を決めるときに重く数えるジャンル（指示書 001）。その人の本業をよく表す言葉なので、ほかの言葉より重くする
 # （例: フラメンコのパコ・デ・ルシアは jazz・jazz fusion より flamenco、映画音楽の作曲家は film score）
@@ -90,9 +93,13 @@ GENRE_ROOM_FIX = {"new jack swing": "soul", "classical crossover": "pop", "chipm
 GENRE_WEIGHT = {"flamenco": 2.5, "film score": 2, "contemporary classical music": 1.5, "neue deutsche welle": 4,
                 "video game music": 1.5}  # ゲーム音楽の作曲家はポップのまま（近藤浩治がジャズに入っていた）
 
-# ジャンルが空か、明らかに外れている映画音楽の作曲家だけ、QID で教室を決める（指示書 001。ジャンルの言葉の規則で直せない人だけ）
+# ジャンルの言葉の規則で直せない人だけ、QID で教室を決める（指示書 001・026）
 ROOM_BY_QID = {"Q313537": "classical",  # Alan Silvestri（Wikidata のジャンルが blues・jazz だけ）
                "Q57833": "classical",   # Klaus Badelt（ジャンルが空）
+               # Gregory Porter（ジャンルが blues・soul・vocal jazz の順で、vocal jazz が3つめ。指示書 026）。
+               # vocal jazz を重くする形は、重くするのが前の2つだけなので効かない。どの位置でも2倍にしてみても
+               # ジャズにならなかった（vocal jazz を共有する相手がいず、軽く数えられる）ので、この表にした
+               "Q3116385": "jazz",
                }
 # 映画のサウンドトラック（「Motion Picture」「Score」など）が代表作の6割以上で、ジャンルが空の人は、映画音楽の作曲家としてクラシックへ
 FILM_ALBUM = re.compile(r"motion picture|film score|original score|\(film\)|soundtrack", re.I)
@@ -237,20 +244,179 @@ def load_canon():
 DISAMBIG = re.compile(r"\s+\((?:[^()]*\b(?:band|musician|rapper|singer|group|composer|duo|DJ|producer|guitarist|pianist|artist|entertainer)\b[^()]*)\)$", re.I)
 
 
+def name_key(x: str) -> str:
+    """名前を比べるための形。アクセント・記号・大文字小文字・先頭の The・空白の違いは見ない"""
+    x = unicodedata.normalize("NFKD", re.sub(r"^the\s+", "", x.casefold()).replace("&", "and").replace("+", "and").replace("$", "s"))
+    x = "".join(c for c in x if c.isalnum())  # 空白・点も見ない（H.P. と H. P.）
+    return x.replace("ou", "o").replace("uu", "u")  # ローマ字の長音（ō と ou）
+
+
 def display_name(label: str | None, enwiki: str | None) -> str | None:
     title = urllib.parse.unquote(enwiki.rsplit("/", 1)[-1]).replace("_", " ") if enwiki else None
     title = DISAMBIG.sub("", title) if title else None
     if not label:
         return title
     label = DISAMBIG.sub("", label)
-    def key(x):  # アクセント・記号・大文字小文字・先頭の The の違いは打ち間違いとみなさない（元の名前を残す）
-        x = unicodedata.normalize("NFKD", re.sub(r"^the\s+", "", x.casefold()).replace("&", "and").replace("+", "and").replace("$", "s"))
-        x = "".join(c for c in x if c.isalnum())  # 空白・点も見ない（H.P. と H. P.）
-        return x.replace("ou", "o").replace("uu", "u")  # ローマ字の長音（ō と ou）
-    a, b = key(label), key(title) if title else ""
+    # アクセント・記号・大文字小文字・先頭の The の違いは打ち間違いとみなさない（元の名前を残す）
+    a, b = name_key(label), name_key(title) if title else ""
     if title and a != b and difflib.SequenceMatcher(None, a, b).ratio() >= 0.9:
         return title
     return label
+
+
+# ---------------------------------------------------------------- 名前を確かめる（指示書 026）
+# Wikidata の英語名は、いたずらや途中の編集で壊れることがある（テレマンが「Georiiijiivynr7hcg Philipp Teleiinn」、
+# Miley Cyrus が「Miley」になっていた）。手元にある別の名前と比べ、別の名前2つ以上が一致していて、
+# Wikidata だけが大きく違うときは、一致しているほうを使う。比べる名前は次の3つ。
+#   enwiki      英語版ウィキペディアの記事名（Wikidata のラベルとは別に、記事の移動に合わせて変わる）
+#   musicbrainz MusicBrainz の名前（data/raw/mb_names.json。なければメンバー関係と ListenBrainz に出てくる名前。
+#               ListenBrainz の名前は MusicBrainz から来ているので、2つを合わせて1つに数える）
+#   previous    前の回の名前（docs/data/graph.json）
+# - 表記の違い（大文字小文字・記号・先頭の The・アクセント）と、ほとんど同じ名前（打ち間違いほどの違い）は
+#   「大きく違う」に数えない。ラテン文字でない名前（宇多田ヒカル、Пётр Чайковский など）は比べない
+# - 正しい改名を戻さないよう、今の記事名か MusicBrainz の名前のどちらかが Wikidata と同じなら、Wikidata のままにする
+#   （前の回の名前は、改名の前の名前なので、Wikidata の味方には数えない）。別の名前どうしが割れたときも Wikidata のまま
+# - data/name_fix.csv に QID で書いた人は、その名前にする（上で直らない人だけ。Miley Cyrus）
+NAME_SOURCES = {"enwiki": "英語版ウィキペディアの記事名", "musicbrainz": "MusicBrainz", "previous": "前の回"}
+NAME_PREFER = ["enwiki", "previous", "musicbrainz"]  # 置き換えるときに使う名前の順（前の回は、画面に出ていた書き方）
+
+
+def latin_name(x: str) -> bool:
+    """文字がラテン文字だけの名前か（数字・記号は見ない）"""
+    letters = [c for c in unicodedata.normalize("NFKD", x) if c.isalpha()]
+    return bool(letters) and all("LATIN" in unicodedata.name(c, "") for c in letters)
+
+
+def wiki_title(enwiki: str | None) -> str | None:
+    """英語版ウィキペディアの URL → 記事名（区別用の括弧「(band)」「(conductor)」などは外す）"""
+    if not enwiki:
+        return None
+    title = urllib.parse.unquote(enwiki.rsplit("/", 1)[-1]).replace("_", " ")
+    return re.sub(r"\s+\([^()]*\)$", "", title) or title
+
+
+def same_name(a: str, b: str) -> bool:
+    """表記の違いか、打ち間違いほどの違いしかない"""
+    x, y = name_key(a), name_key(b)
+    return x == y or difflib.SequenceMatcher(None, x, y).ratio() >= 0.9
+
+
+def check_name(wd: str | None, others: dict) -> tuple[str | None, dict | None]:
+    """Wikidata の英語名と、別の名前（{"enwiki": ..., "musicbrainz": ..., "previous": ...}）を比べる。
+    返り値: (使う名前, 記録)。記録は、Wikidata が別の名前2つ以上と大きく違うときだけ
+    {"replaced": 置き換えたか, "by": 一致した出どころ, "name": 一致した名前, "why": 置き換えなかった理由}"""
+    if not wd or not latin_name(wd):
+        return wd, None
+    comp = {k: v for k, v in others.items() if v and latin_name(v)}
+    differ = {k: v for k, v in comp.items() if not same_name(wd, v)}
+    # 違う名前を、同じ名前どうしでまとめる
+    groups: list[list[str]] = []
+    for k in sorted(differ, key=NAME_PREFER.index):
+        for grp in groups:
+            if same_name(differ[grp[0]], differ[k]):
+                grp.append(k)
+                break
+        else:
+            groups.append([k])
+    groups.sort(key=len, reverse=True)
+    if not groups or len(groups[0]) < 2:
+        return wd, None
+    best = groups[0]
+    name = differ[best[0]]  # NAME_PREFER の順で先のもの
+    rec = {"replaced": False, "by": best, "name": name, "why": None}
+    with_wd = [k for k in comp if k != "previous" and k not in differ]
+    if with_wd:
+        rec["why"] = "、".join(NAME_SOURCES[k] for k in with_wd) + " が Wikidata と同じ（改名かもしれない）"
+    elif len(groups) > 1 and len(groups[1]) == len(best):
+        rec["why"] = "別の名前どうしが割れている"
+    else:
+        rec["replaced"] = True
+        return name, rec
+    return wd, rec
+
+
+def read_name_fix(path: Path | None = None) -> dict:
+    """data/name_fix.csv（qid,name,note。# で始まる行は説明）→ {QID: 名前}"""
+    path = path or ROOT / "data" / "name_fix.csv"
+    if not path.exists():
+        return {}
+    lines = [ln for ln in path.read_text(encoding="utf-8").splitlines() if ln.strip() and not ln.startswith("#")]
+    return {r["qid"].strip(): r["name"].strip() for r in csv.DictReader(lines)
+            if (r.get("qid") or "").strip() and (r.get("name") or "").strip()}
+
+
+class NameGuard:
+    """名前を確かめるための材料と、確かめた結果（data/name_check.md に書く）"""
+
+    def __init__(self, mb_names=None, previous=None, fixes=None):
+        self.mb_names = dict(mb_names or {})   # MBID → MusicBrainz の名前
+        self.previous = dict(previous or {})   # QID → 前の回の名前
+        self.fixes = dict(fixes or {})         # QID → data/name_fix.csv の名前
+        self.log: dict[str, dict] = {}         # QID → 記録
+        self.seen: set[str] = set()            # 比べた人の QID
+        self.seen_mb: set[str] = set()         # そのうち MusicBrainz の名前があった人
+
+    @classmethod
+    def load(cls):
+        """data/raw/ と前の回の graph.json から作る（graph.json を書き直す前に呼ぶ）"""
+        mb_names = {}
+        lb = load("listenbrainz.json", {}).get("similar", {})
+        counts: dict[str, dict[str, int]] = {}
+        for sims in lb.values():
+            for x in sims:
+                if x.get("mbid") and x.get("name"):
+                    c = counts.setdefault(x["mbid"], {})
+                    c[x["name"]] = c.get(x["name"], 0) + 1
+        mb_names.update({m: max(c, key=lambda k: (c[k], k)) for m, c in counts.items()})
+        for ms in load("musicbrainz.json", {}).get("members", {}).values():
+            mb_names.update({m["mbid"]: m["name"] for m in ms if m.get("mbid") and m.get("name")})
+        mb_names.update({m: n for m, n in load("mb_names.json", {}).get("names", {}).items() if n})
+        previous = {}
+        if OUT.exists():
+            try:
+                for n in json.loads(OUT.read_text(encoding="utf-8")).get("nodes", []):
+                    q = n.get("qid") or (n.get("music") or {}).get("qid")
+                    if q and n.get("name"):
+                        previous.setdefault(q, n["name"])
+            except (OSError, ValueError) as e:
+                log(f"前の回の graph.json を読めない（前の回の名前は使わない）: {e}")
+        return cls(mb_names, previous, read_name_fix())
+
+    def name(self, q: str, d: dict) -> str | None:
+        """その人の英語名（Wikidata のラベル）を確かめて返す"""
+        wd = d.get("en")
+        self.seen.add(q)
+        if self.mb_names.get(d.get("mb")):
+            self.seen_mb.add(q)
+        if q in self.fixes:
+            self.log[q] = {"fix": True, "wd": wd, "name": self.fixes[q]}
+            return self.fixes[q]
+        others = {"enwiki": wiki_title(d.get("enwiki")), "musicbrainz": self.mb_names.get(d.get("mb")),
+                  "previous": self.previous.get(q)}
+        name, rec = check_name(wd, others)
+        if rec:
+            self.log[q] = dict(rec, wd=wd, others=others)
+        return name
+
+    def write(self, path: Path | None = None):
+        path = path or ROOT / "data" / "name_check.md"
+        def line(q, r):
+            srcs = "、".join(f"{NAME_SOURCES[k]}「{r['others'][k]}」" for k in r["by"])
+            return f"- {r['name'] if r['replaced'] else r['wd']}（{q}）: Wikidata「{r['wd']}」、{srcs}"
+        rep = sorted((line(q, r) for q, r in self.log.items() if not r.get("fix") and r["replaced"]), key=str.casefold)
+        kept = sorted((line(q, r) + f" → {r['why']}" for q, r in self.log.items()
+                       if not r.get("fix") and not r["replaced"]), key=str.casefold)
+        fix = sorted((f"- {r['name']}（{q}）: Wikidata「{r['wd']}」" + ("（Wikidata が同じになったので、表から消してよい）"
+                      if r["wd"] == r["name"] else "") for q, r in self.log.items() if r.get("fix")), key=str.casefold)
+        lines = ["# 名前の確かめ（scripts/build.py が作る。指示書 026）", "",
+                 "Wikidata の英語名を、英語版ウィキペディアの記事名・MusicBrainz の名前・前の回の名前と比べた結果。"
+                 "別の名前2つ以上が一致していて、Wikidata だけが大きく違うときは、一致しているほうを使う。", "",
+                 f"- 比べた人: {len(self.seen)}人（MusicBrainz の名前があった人 {len(self.seen_mb)}人）", "",
+                 f"## 置き換えた名前（{len(rep)}人）", "", *(rep or ["- （いない）"]), "",
+                 f"## 迷って置き換えなかった名前（{len(kept)}人）", "", *(kept or ["- （いない）"]), "",
+                 f"## data/name_fix.csv で決めた名前（{len(fix)}人）", "", *(fix or ["- （いない）"])]
+        path.write_text("\n".join(lines) + "\n", encoding="utf-8")
+        log(f"名前の確かめ: 置き換え {len(rep)}、迷って置き換えなかった {len(kept)}、表で決めた {len(fix)}")
 
 
 def decide_since(q, d, albums, first_release, wd_first, bands_of_person, wd_groups, group_mb, qid_of_mb, start_of):
@@ -358,9 +524,11 @@ def decide_since(q, d, albums, first_release, wd_first, bands_of_person, wd_grou
     return since, since_by
 
 
-def add_wikidata(g: Graph, school: bool = True):
+def add_wikidata(g: Graph, school: bool = True, names: NameGuard | None = None):
     """school=True のときは、音楽室のためだけに集めた名手（player_only）を、集める前と同じ扱いにする
-    （ほかの人とのつながりで出てくる分だけ残し、名手のために増えた線は入れない。指示書 010）"""
+    （ほかの人とのつながりで出てくる分だけ残し、名手のために増えた線は入れない。指示書 010）。
+    names は名前を確かめる材料（指示書 026。なければ data/raw/ と前の回の graph.json から作る）"""
+    names = names or NameGuard.load()
     wd = load("wikidata.json", {})
     exclude = load_exclude()
     arts = {q: dict(d) for q, d in wd.get("artists", {}).items()
@@ -395,7 +563,8 @@ def add_wikidata(g: Graph, school: bool = True):
                      any(a.get("year") for a in d.get("albums", []))):
             skipped += 1
             continue
-        d["en"] = display_name(d.get("en"), d.get("enwiki"))
+        wd_label = d.get("en")
+        d["en"] = display_name(names.name(q, d), d.get("enwiki"))
         nid = d.get("mb") or q
         wiki = d.get("jawiki") or d.get("enwiki")
         albums = [{"t": a.get("en") or a.get("ja"), "y": a.get("year")}
@@ -410,6 +579,10 @@ def add_wikidata(g: Graph, school: bool = True):
                    human=bool(d.get("human")), wiki=wiki, core=bool(d.get("core")), pop=d.get("sitelinks") or d.get("sl"),
                    jp=1 if d.get("japan") else None,
                    area=area_of(countries.get(q) or ("JP" if d.get("japan") else None)))
+        # 名前を置き換えた人も、Wikidata の名前で探せるようにする（外部調査 CSV・定番リストなどが元の名前で書いてあるとき。指示書 026）
+        if wd_label and d.get("en") and norm(wd_label) != norm(d["en"]):
+            g.index.setdefault(norm(wd_label), nid)
+            g.nodes[nid].setdefault("_aka", []).append(wd_label)
     n = 0
     for e in wd.get("influences", []):
         a, b = arts.get(e["from"]), arts.get(e["to"])
@@ -631,9 +804,10 @@ def finish(g: Graph, keep: set | None = None):
             n["rooms"] = [max(votes, key=votes.get)] if votes else ["rock"]
             n["guessRoom"] = 1
         n["deg"] = deg.get(n["id"], 0)
-        if norm(n.get("name") or "") in canon or norm(n.get("ja") or "") in canon:
+        if any(norm(x or "") in canon for x in [n.get("name"), n.get("ja"), *n.get("_aka", [])]):
             n["canon"] = 1
         n.pop("core", None)
+        n.pop("_aka", None)
         n.pop("_w", None)
         if not n.get("human"):
             n.pop("human", None)
@@ -870,8 +1044,9 @@ def main():
 
     # 世界と日本の学校（音楽室のためだけに集めた名手は、集める前と同じ扱い）
     only = player_only_ids()
+    names = NameGuard.load()  # 前の回の名前を使うので、graph.json を書き直す前に読む（指示書 026）
     g = Graph()
-    add_wikidata(g, school=True)
+    add_wikidata(g, school=True, names=names)
     add_listenbrainz(g, skip=only)
     add_musicbrainz(g, skip=only)
     add_external(g, rows)
@@ -880,7 +1055,7 @@ def main():
     # 学校の人と線は、上で作ったものをそのまま使う（人数・つながり・並びを変えない）
     if only or any(d.get("player_only") for d in load("wikidata.json", {}).get("artists", {}).values()):
         g2 = Graph()
-        add_wikidata(g2, school=False)
+        add_wikidata(g2, school=False, names=names)
         add_listenbrainz(g2)
         add_musicbrainz(g2)
         add_external(g2, rows)
@@ -907,6 +1082,7 @@ def main():
         nodes += extra
         edges += more
     mark_players(nodes)
+    names.write()
     nodes.sort(key=lambda n: (-(n.get("pop") or 0), -n["deg"], n["name"]))
     raw_dates = {k: load(f"{k}.json", {}).get("fetched") for k in ("wikidata", "listenbrainz", "musicbrainz")}
     out = {

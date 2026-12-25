@@ -1,0 +1,5 @@
+# 名前を QID で決める表（指示書 026）。scripts/build.py が、Wikidata の英語名の代わりにこの名前を使う。
+# 名前を確かめる仕組み（Wikidata と、英語版ウィキペディアの記事名・MusicBrainz の名前・前の回の名前を比べる）で
+# 直らない人だけを書く。Wikidata が同じ名前に戻ったら、data/name_check.md にそう出るので、ここから消してよい
+qid,name,note
+Q4235,Miley Cyrus,Wikidata の英語名が「Miley」、MusicBrainz も「MILEY」で、そろって違うのは記事名だけなので仕組みでは直らない
