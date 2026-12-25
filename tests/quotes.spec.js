@@ -7,6 +7,8 @@ const path = require("path");
 const QUOTES = JSON.parse(fs.readFileSync(path.join(__dirname, "..", "docs", "data", "quotes.json"), "utf8"));
 const GRAPH = require("./graph-data").loadGraph();
 const BYID = new Map(GRAPH.nodes.map((n) => [n.id, n]));
+// 前の ID（別名 alt）で書いた言葉も、その人の言葉（指示書 037。画面の nodeById と同じ）
+for (const n of GRAPH.nodes) for (const a of n.alt || []) if (!BYID.has(a)) BYID.set(a, n);
 
 test.beforeEach(async ({ page }, testInfo) => {
   testInfo.jsErrors = [];
@@ -66,7 +68,7 @@ test("名言（039）: データの決まり（数、1人3つまで、同じペ�
     texts.add(q.text);
     const n = BYID.get(q.id);
     expect(n, `${q.name}: graph.json にいる`).toBeTruthy();
-    per.set(q.id, (per.get(q.id) || 0) + 1);
+    per.set(n.id, (per.get(n.id) || 0) + 1);
     perUrl.set(q.url, (perUrl.get(q.url) || 0) + 1);
     const r = q.jp ? "jp" : n.rooms[0];
     rooms.set(r, (rooms.get(r) || 0) + 1);

@@ -163,6 +163,9 @@ test("音楽室（010）: 音楽室のためだけの人と線は、世界と日
   const ids = new Set(school.nodes.filter((n) => n.jp).map((n) => n.id));
   const edges = school.edges.filter((e) => ids.has(e.s) && ids.has(e.t));
   const used = new Set(edges.flatMap((e) => [e.s, e.t]));
+  // 日本の学校の先生（指示書 036）は、日本の人とのつながりがなくても入る
+  const tjp = JSON.parse(fs.readFileSync(path.join(__dirname, "..", "docs", "data", "teachers.json"), "utf8")).jp || {};
+  for (const id of Object.values(tjp)) if (ids.has(id)) used.add(id);
   expect(jp.edges).toBe(edges.length);
   expect(jp.nodes).toBe(used.size);
   // 音楽室には、その人が出る
