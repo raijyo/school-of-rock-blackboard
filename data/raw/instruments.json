@@ -1,5 +1,5 @@
 {
- "fetched": "2026-12-24",
+ "fetched": "2026-12-25",
  "instruments": {
   "Q1028601": [
    "bass guitar"
@@ -69,6 +69,9 @@
    "Hammond organ",
    "keyboard bass",
    "organ",
+   "piano"
+  ],
+  "Q109053": [
    "piano"
   ],
   "Q1095533": [
@@ -296,6 +299,12 @@
   ],
   "Q186359": [
    "flute"
+  ],
+  "Q188969": [
+   "Lucille",
+   "electric guitar",
+   "guitar",
+   "voice"
   ],
   "Q188973": [
    "bass guitar"
@@ -1007,6 +1016,9 @@
    "bass clarinet",
    "clarinet",
    "flute"
+  ],
+  "Q37615": [
+   "voice"
   ],
   "Q379341": [
    "bass guitar",
