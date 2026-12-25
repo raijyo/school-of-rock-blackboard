@@ -51,8 +51,8 @@ const bubble = (page) => page.evaluate(() => {
   const b = document.querySelector("#school-overlay .tap-say.quote");
   if (!b) return null;
   const r = b.getBoundingClientRect();
-  const sizes = [b.querySelector(".tap-say-t"), ...b.querySelectorAll("button")].map((x) => parseFloat(getComputedStyle(x).fontSize));
-  return { text: b.querySelector(".tap-say-t").textContent, buttons: [...b.querySelectorAll("button")].map((x) => x.textContent),
+  const sizes = [b.querySelector(".tap-say-t"), ...b.querySelectorAll("button:not(.pop-x)")].map((x) => parseFloat(getComputedStyle(x).fontSize));
+  return { text: b.querySelector(".tap-say-t").textContent, buttons: [...b.querySelectorAll("button:not(.pop-x)")].map((x) => x.textContent), // 右上の「×」（指示書 054）は数えない
     inside: r.left >= 0 && r.top >= 0 && r.right <= innerWidth && r.bottom <= innerHeight, minFont: Math.min(...sizes) };
 });
 

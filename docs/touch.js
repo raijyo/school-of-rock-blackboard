@@ -6,6 +6,7 @@
  * - 反応: 押した瞬間に輪が広がる（press）。起きたことは短い言葉で出す（say）。歩いて向かうときは行き先に「向かっています」（going）
  * - 初めての人には1回だけ順に光らせて教え（tour）、「？」でもう一度、全部を3秒ほど光らせて名前を出す（help）
  * - 絵や短い言葉だけのボタンは、長押し（PC はマウスを乗せる）で説明を出す（data-tip）
+ * - 上に重なって出るもの（3秒以上出る言葉・メニュー・窓）には、右上の同じ場所に同じ形の「×」を付ける（closeX。指示書 054）
  * 新しく押せるものを足すときは、ここの関数を使う（docs/duet/README.md の「押せるものの決まり」）
  */
 (() => {
@@ -163,6 +164,24 @@
   }
   // 起きたことを短い言葉で（buttons: [{ label, act }]）。前の言葉は消す
   // img: 言葉の上に大きく出す絵（拾ったアイテム。指示書 041）
+  // 右上の「×」（指示書 054）。上に重なって出るものに、同じ形・同じ場所で付ける。押せる範囲は 44×44px。
+  // 押しても後ろの物や床が押されたことにならない（指・マウスの押し始めから離すまで、外へ伝えない）
+  function closeX(el, onClose) {
+    let x = el.querySelector(":scope > .pop-x");
+    if (!x) {
+      x = doc.createElement("button");
+      x.type = "button";
+      x.className = "pop-x";
+      x.setAttribute("aria-label", "閉じる");
+      x.textContent = "×";
+      const stop = (e) => e.stopPropagation();
+      for (const ev of ["pointerdown", "pointerup", "mousedown", "mouseup", "touchstart", "touchend"]) x.addEventListener(ev, stop, { passive: true });
+      el.prepend(x);
+    }
+    x.onclick = (e) => { e.stopPropagation(); e.preventDefault(); onClose(); };
+    el.classList.add("has-x");
+    return x;
+  }
   function say(host, x, y, text, { buttons = [], sec = 3.2, id = "", cls = "", img = "" } = {}) {
     const L = layer(host);
     for (const o of L.querySelectorAll(".tap-say")) o.remove();
@@ -187,11 +206,15 @@
       b.classList.add("has-buttons");
       b.addEventListener("pointerdown", (e) => e.stopPropagation()); // 言葉の上を押しても、廊下を歩き出さない
     }
+    if (sec >= 3 || buttons.length) closeX(b, () => b.remove()); // 3秒以上出る言葉には「×」（指示書 054）
     L.append(b);
-    const W = host.clientWidth, H = host.clientHeight;
+    // 置ける範囲は、host の中で、しかも画面に見えている所（「×」が画面の外に出ないように。指示書 054）
+    const hr = host.getBoundingClientRect();
+    const x0 = Math.max(0, -hr.left), x1 = Math.min(host.clientWidth, innerWidth - hr.left);
+    const y0 = Math.max(0, -hr.top), y1 = Math.min(host.clientHeight, innerHeight - hr.top);
     const w = b.offsetWidth, h = b.offsetHeight;
-    const bx = Math.max(4, Math.min(W - w - 4, x - w / 2));
-    const by = y - h - 14 > 4 ? y - h - 14 : Math.min(H - h - 4, y + 18);
+    const bx = Math.max(x0 + 4, Math.min(x1 - w - 4, x - w / 2));
+    const by = Math.max(y0 + 4, y - h - 14 > y0 + 4 ? y - h - 14 : Math.min(y1 - h - 4, y + 18));
     b.style.left = `${Math.round(bx)}px`;
     b.style.top = `${Math.round(by)}px`;
     clearTimeout(b._t);
@@ -216,6 +239,8 @@
   function note(text, sec = 1.6) {
     if (!noteEl) { noteEl = div("tap-note"); noteEl.setAttribute("role", "status"); doc.body.append(noteEl); }
     noteEl.textContent = text;
+    noteEl.classList.remove("has-x");
+    if (sec >= 3) closeX(noteEl, () => { clearTimeout(noteT); noteEl.hidden = true; noteEl.classList.remove("show"); }); // 3秒以上なら「×」（指示書 054）
     noteEl.hidden = false;
     noteEl.classList.remove("show");
     void noteEl.offsetWidth;
@@ -288,6 +313,7 @@
     const L = layer(host);
     for (const o of L.querySelectorAll(".tap-banner")) o.remove();
     const b = div("tap-banner", text);
+    if (sec >= 3) closeX(b, () => b.remove()); // 指示書 054
     L.append(b);
     setTimeout(() => b.remove(), sec * 1000);
     return b;
@@ -407,6 +433,6 @@
   // 画面のどこかを押すと、すぐ終わる（押したものは止めない）
   doc.addEventListener("pointerdown", () => { if (celEl) endCelebrate(); }, { capture: true, passive: true });
 
-  window.Touch = { celebrate, tipOf, sync, follow, press, pulse, note, say, going, clearGoing, helpButton, tourDone, markTour, banner, wire, loading, showTip, hideTip, layer };
+  window.Touch = { celebrate, closeX, tipOf, sync, follow, press, pulse, note, say, going, clearGoing, helpButton, tourDone, markTour, banner, wire, loading, showTip, hideTip, layer };
   if (doc.readyState === "loading") doc.addEventListener("DOMContentLoaded", wire); else wire();
 })();

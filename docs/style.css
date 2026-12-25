@@ -1263,3 +1263,28 @@ button.items-card { cursor: pointer; }
   .cel-ring { display: none; }
   .cel-img.fly { transition: none; }
 }
+/* 右上の「×」（指示書 054）。上に重なって出るものに、同じ形・同じ場所で付ける。押せる範囲は 44×44px。
+   今までの閉じるボタン（パネル・ハート・リクエスト・検索・深い解説・持ち物・謎解き）も、この形にそろえる */
+.pop-x, button.pop-x, .mys-close.pop-x, .items-close.pop-x, .deep-close.pop-x, .hall-search-close.pop-x {
+  position: absolute !important; top: 0 !important; right: 0 !important; left: auto !important; bottom: auto !important;
+  width: 44px !important; height: 44px !important; min-width: 44px !important; min-height: 44px !important; margin: 0 !important; padding: 0 !important;
+  display: flex !important; align-items: center; justify-content: center; box-sizing: border-box;
+  background: transparent !important; border: 0 !important; border-radius: 0 10px 0 10px !important; box-shadow: none !important;
+  color: inherit !important; font: 22px/1 var(--font, sans-serif) !important; cursor: pointer; z-index: 6; pointer-events: auto !important;
+  transform: none !important; animation: none !important; flex: none;
+}
+.pop-x:hover, .pop-x:focus-visible { background: rgba(127,127,127,.22) !important; outline: none; }
+.has-x { padding-right: 44px !important; min-height: 44px; box-sizing: border-box; }
+/* 深い解説は画面いっぱいなので、本文に余白は要らない（右上の「×」は本文の上の空きに置く） */
+.deep.has-x { padding-right: 0 !important; }
+#deep > .deep-close.pop-x { top: max(6px, env(safe-area-inset-top)) !important; right: max(6px, env(safe-area-inset-right)) !important;
+  color: #dbe5ef !important; background: rgba(5,10,18,.75) !important; border-radius: 50% !important; }
+/* 「×」が付いた言葉は、文字を「×」の下に回さない */
+.touch-layer > .tap-say.has-x, .tap-banner.has-x, .tap-note.has-x { padding-right: 46px !important; }
+/* 長押し（PC は右クリック）でメニューが出ることの案内と、選んだ人の「解説」のボタン（指示書 054） */
+.press-hint { font-size: 12px; color: var(--yellow); opacity: .95; }
+.side-tools { display: flex; flex-direction: column; align-items: stretch; gap: 2px; margin-bottom: 6px; }
+.side-deep { background: rgba(244,241,230,.12); border: 1px solid var(--yellow); color: var(--chalk); border-radius: 14px; padding: 5px 8px;
+  font: 13px var(--font, sans-serif); cursor: pointer; min-height: 36px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.press-hint-sel { font-size: 11px; color: var(--yellow); text-align: center; line-height: 1.3; }
+.press-hint-sel[hidden] { display: none; }
