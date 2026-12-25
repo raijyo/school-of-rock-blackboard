@@ -2411,8 +2411,38 @@
    "room": "classical"
   }
  ],
- "articles_checked_at": "2026-12-24",
+ "articles_checked_at": "2026-12-26",
  "articles": [
+  {
+   "id": "2026-12-25-mrs-green-apple",
+   "date": "2026-12-25",
+   "kind": "そのほか",
+   "artist": "Mrs. GREEN APPLE",
+   "artist_id": "9ce674b7-5180-41f7-9ac2-95dc0d8a0ed2",
+   "room": "",
+   "headline": "ミセス、オリコン年間売上で初の1位",
+   "summary": "オリコンが12月25日に年間ランキングを発表し、Mrs. GREEN APPLEがアーティスト別の売上の合計で初めて1位になった。売上は158.9億円。デジタルの売上でも3年続けて1位になった。",
+   "source_name": "Real Sound",
+   "source_url": "https://realsound.jp/2026/12/post-2627296.html",
+   "source_url2": "",
+   "checked_at": "2026-12-26",
+   "lang": "ja"
+  },
+  {
+   "id": "2026-12-22-robert-bell",
+   "date": "2026-12-22",
+   "kind": "訃報",
+   "artist": "Robert Bell（The Blue Nile）",
+   "artist_id": "",
+   "room": "pop",
+   "headline": "ザ・ブルー・ナイルのロバート・ベルさん死去",
+   "summary": "スコットランドのグラスゴーのバンド、ザ・ブルー・ナイルを作ったメンバーの1人、ロバート・ベルさんが74歳で亡くなった。12月22日に知らされ、バンドの公式SNSも伝えた。アルバム『Hats』（1989年）などで演奏した。",
+   "source_name": "Stereogum",
+   "source_url": "https://stereogum.com/2639768/the-blue-nile-co-founder-robert-bell-dead-at-74/news",
+   "source_url2": "https://www.clashmusic.com/news/the-blue-nile-founder-robert-bell-has-died/",
+   "checked_at": "2026-12-26",
+   "lang": ""
+  },
   {
    "id": "2026-12-22-phoebe-bridgers",
    "date": "2026-12-22",
