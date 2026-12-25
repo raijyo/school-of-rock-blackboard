@@ -1241,6 +1241,28 @@ button.items-card { cursor: pointer; }
 .music-mbox::after { content: ""; position: absolute; left: 40%; top: 35%; width: 20%; height: 30%; background: #e2b84a; }
 .music-mbox.open { background: #3a2010; }
 
+/* 手に入れたときのお祝い（指示書 049）。押すのを止めない（pointer-events: none）。画面の真ん中に、学校のドット絵と同じ絵 */
+.celebrate { position: fixed; inset: 0; z-index: 90; pointer-events: none; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; }
+.celebrate.out .cel-name, .celebrate.out .cel-ring { opacity: 0; transition: opacity .4s ease-in; }
+.cel-ring { position: absolute; left: 50%; top: 50%; width: 40px; height: 40px; margin: -20px 0 0 -20px; border-radius: 50%;
+  border: 4px solid #ffd95a; box-shadow: 0 0 24px rgba(255,217,90,.8), inset 0 0 18px rgba(255,217,90,.6); animation: cel-ring .8s ease-out forwards; }
+.celebrate.big .cel-ring { border-color: #ff8fa6; box-shadow: 0 0 30px rgba(255,143,166,.9), inset 0 0 22px rgba(255,217,90,.7); animation-duration: 1s; }
+@keyframes cel-ring { from { transform: scale(.3); opacity: 1; } to { transform: scale(6); opacity: 0; } }
+.cel-bit { position: absolute; left: 50%; top: 50%; font: 700 22px/1 var(--font, sans-serif); text-shadow: 0 1px 0 #000; animation: cel-bit 1.3s cubic-bezier(.2,.7,.3,1) forwards; }
+@keyframes cel-bit { from { transform: translate(-50%, -50%) scale(.4); opacity: 1; } 70% { opacity: 1; } to { transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy) + 40px)) scale(1.1) rotate(25deg); opacity: 0; } }
+.cel-img { width: 96px; height: 96px; image-rendering: pixelated; filter: drop-shadow(0 4px 10px rgba(0,0,0,.6)); animation: cel-pop .6s cubic-bezier(.2,1.6,.4,1) both; }
+.celebrate.big .cel-img { width: 120px; height: 120px; }
+.cel-img.fly { transition: transform .55s cubic-bezier(.6,0,.9,.4), opacity .55s ease-in; transform: translate(var(--fx), var(--fy)) scale(.2); opacity: .2; }
+@keyframes cel-pop { from { transform: scale(.2) translateY(40px); } 60% { transform: scale(1.2) translateY(-14px); } to { transform: none; } }
+.cel-name { max-width: 88vw; box-sizing: border-box; padding: 8px 16px; border-radius: 12px; background: rgba(20,24,30,.92); border: 2px solid #ffd95a;
+  color: #fff; font: 700 18px/1.4 var(--font, sans-serif); text-align: center; animation: cel-name .35s .15s ease-out both; }
+.celebrate.big .cel-name { border-color: #ff8fa6; font-size: 20px; }
+@keyframes cel-name { from { transform: translateY(10px); opacity: 0; } to { transform: none; opacity: 1; } }
+@media (prefers-reduced-motion: reduce) {
+  .cel-ring, .cel-img, .cel-name { animation: none !important; }
+  .cel-ring { display: none; }
+  .cel-img.fly { transition: none; }
+}
 /* 右上の「×」（指示書 054）。上に重なって出るものに、同じ形・同じ場所で付ける。押せる範囲は 44×44px。
    今までの閉じるボタン（パネル・ハート・リクエスト・検索・深い解説・持ち物・謎解き）も、この形にそろえる */
 .pop-x, button.pop-x, .mys-close.pop-x, .items-close.pop-x, .deep-close.pop-x, .hall-search-close.pop-x {
