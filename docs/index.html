@@ -35,7 +35,7 @@
       <button id="school-menu-open" class="chip school-top-btn" aria-expanded="false" aria-controls="school-menu">メニュー ▾</button>
     </div>
     <div id="school-menu" class="school-menu" hidden>
-      <button id="school-list" class="chip school-list">一覧で選ぶ</button>
+      <button id="school-about" class="chip school-list school-about">ℹ このサイトについて</button>
       <button id="school-edition" class="chip school-list school-edition">🗾 日本の学校へ</button>
       <button id="school-news" class="chip school-list school-news">📰 校内News</button>
     </div>
@@ -49,7 +49,16 @@
     <button type="button" class="hall-search-close pop-x" aria-label="検索を閉じる">×</button>
   </form>
 
-  <!-- 廊下（教室えらびの一覧） -->
+  <!-- このサイトについて（指示書 051）。中身は app.js の showAbout がデータから数えて書く -->
+  <section id="about" class="view about-view" hidden>
+    <header class="about-head">
+      <button id="about-back" class="chip about-back">← 戻る</button>
+      <h1 class="chalk-title about-title">このサイトについて</h1>
+    </header>
+    <div id="about-body" class="about-body"></div>
+  </section>
+
+  <!-- 廊下（教室えらびの一覧。キャンバスが使えない端末のための控え） -->
   <section id="hallway" class="view" hidden>
     <h1 class="chalk-title">音楽の学校</h1>
     <p class="lead">教室に入ると、黒板にアーティストのつながりが描いてあります。<br>古いほど上（パソコンでは左）。線は「影響」「似ている」「同じバンド」。<br>名前をタップすると聴けます。</p>

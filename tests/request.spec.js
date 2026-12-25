@@ -134,11 +134,9 @@ test("リクエスト（015）: 係の端末で、黒板にいない3組（日�
   // 1人ずつ消せる
   await page.locator("#requests .heart-del").first().click();
   await expect(page.locator("#requests .requests-title")).toHaveText("リクエスト（まだ送っていない人 2人）");
-  // 廊下の一覧の画面にも数が出る
+  // 廊下の右上の「リクエスト」にも数が出る（一覧の画面は 051 で入口を外した）
   await page.goto("index.html#/");
-  await page.locator("#school-menu-open").click(); // 一覧はメニューの中（指示書 022）
-  await page.locator("#school-list").click();
-  await expect(page.locator("#hallway .requests-count")).toHaveText(" 2");
+  await expect(page.locator("#school-top .requests-count")).toHaveText(" 2", { timeout: 30_000 });
 });
 
 test("リクエスト（015）: 同じ名前が複数なら選んだ人だけ、入力の途中では何も入らない、音楽でない人とでたらめな文字は入らない", async ({ page }) => {

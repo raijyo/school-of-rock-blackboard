@@ -464,6 +464,83 @@
       `更新 ${state.data.generated}${src ? `（${src}）` : ""}`;
   }
 
+  // ---------------------------------------------------------------- このサイトについて（指示書 051）
+  // 初めて来た人に、何のサイトか・遊び方・線と年の見方・操作・データの出どころ・端末に残るものを書く。
+  // 数はデータから数える。謎の答えとアイテムの場所は書かない。いちばん下に「リクエスト係の端末にする／やめる」
+  function showAbout() {
+    for (const id of ["#classroom", "#hallway", "#news", "#lesson"]) $(id).hidden = true;
+    for (const id of ["#career", "#music"]) { const c = $(id); if (c) c.hidden = true; }
+    if (window.School) window.School.hide();
+    const box = $("#about");
+    box.hidden = false;
+    document.title = "このサイトについて — 音楽の学校";
+    window.scrollTo({ top: 0 });
+    $("#about-back").onclick = () => { location.hash = state.aboutBack || H("/"); };
+    renderAbout();
+  }
+  function renderAbout() {
+    const body = $("#about-body");
+    const full = state.full || state.data;
+    const people = full.nodes.filter((n) => n.rooms && n.rooms.length);
+    const jp = people.filter((n) => n.jp).length;
+    const rooms = (state.data.rooms || []).filter((r) => r.count >= MIN_ROOM).length;
+    const lines = full.edges ? full.edges.length : 0;
+    const touch = pressKind === "touch" || (navigator.maxTouchPoints || 0) > 0; // 指で触れる端末なら、長押しを先に
+    const a = (href, text) => h("a", { href, class: "about-link" }, text);
+    const sec = (title, ...kids) => h("section", { class: "about-sec" }, h("h2", {}, title), ...kids);
+    const li = (...kids) => h("li", {}, ...kids);
+    const fmt = (x) => x.toLocaleString("ja-JP");
+    const ops = touch
+      ? [["押す", "人を選ぶ。線が出て、左右につながる人が並ぶ"], ["長押し", `${MENU_WORDS}のメニュー`], ["線や名前を押す", "その先の人へ進む"], ["2本の指で広げる・縮める", "黒板を大きく・小さく"]]
+      : [["クリック", "人を選ぶ。線が出て、左右につながる人が並ぶ"], ["右クリック", `${MENU_WORDS}のメニュー`], ["線や名前をクリック", "その先の人へ進む"], ["ホイール", "黒板を大きく・小さく"]];
+    const src = full.sources || state.data.sources || {};
+    const on = !!(window.Requests && window.Requests.isOn());
+    body.replaceChildren(
+      sec("何のサイト？",
+        h("p", {}, `音楽の学校です。教室の黒板に、アーティストどうしのつながりが年表で描いてあります。気になる人から、影響を受けた人・与えた人をたどって、時代をさかのぼれます。`),
+        h("p", { class: "about-count" }, `黒板にいるのは ${fmt(people.length)} 組（そのうち日本の学校に ${fmt(jp)} 組）、教室は ${rooms}、つながりの線は ${fmt(lines)} 本です。`)),
+      sec("遊び方",
+        h("ul", { class: "about-list" },
+          li(a("#/", "廊下"), "（", a("#/jp/", "日本の学校"), "もある）: 床を押すと歩きます。ドアを押すと教室へ。物や生徒を押すと、近づいて話したり調べたりします"),
+          li(a("#/room/rock/", "教室と黒板"), ": 古いほど上（パソコンでは左）。人を押して、つながりをたどります"),
+          li(a("#/staff/", "職員室"), ": 先生たちがいます。先生を押すと、教室や特別授業（名盤を1枚ずつ聴く授業）へ"),
+          li(a("#/music/", "音楽室"), ": 楽器ごとの名手の年表"),
+          li(a("#/career", "進路相談室"), ": 質問に答えると、次に聴く1枚をすすめます"),
+          li(a("#/news", "校内News"), ": 来日公演とニュースの掲示板"),
+          li("アイテムと謎解き: 学校の物を押すと、アイテムが見つかることがあります。持ち物から使うと、音楽のトリビアが分かります。謎解きの始まりも、学校のどこかにあります"))),
+      sec("線と年の見方",
+        h("ul", { class: "about-list" },
+          li(h("b", {}, "影響"), ": 白い線。A → B は、A が B に影響を与えたこと"),
+          li(h("b", {}, "似ている"), ": 黄色の点線。聴いている人が重なる"),
+          li(h("b", {}, "同じバンド"), ": 桃色の点線。メンバー・在籍"),
+          li("線が太いほど関係が深く、橙色の名前は別の教室の人です"),
+          li("年は、最初のディスクが出た年です。レコードより前の作曲家は、活動を始めた年"))),
+      sec(touch ? "操作（スマホ・タブレット）" : "操作（パソコン）",
+        h("ul", { class: "about-list" }, ops.map(([k, v]) => li(h("b", {}, k), `: ${v}`))),
+        h("p", { class: "about-note" }, touch ? `パソコンでは、長押しの代わりに右クリックで ${MENU_WORDS}が出ます。` : `スマホでは、右クリックの代わりに長押しで ${MENU_WORDS}が出ます。`)),
+      sec("データと写真の出どころ",
+        h("ul", { class: "about-list" },
+          li("アーティストとつながり: ", h("a", { href: "https://www.wikidata.org/", target: "_blank", rel: "noopener" }, "Wikidata ↗"), "、",
+            h("a", { href: "https://musicbrainz.org/", target: "_blank", rel: "noopener" }, "MusicBrainz ↗"), "（最初のディスクの年）、",
+            h("a", { href: "https://listenbrainz.org/", target: "_blank", rel: "noopener" }, "ListenBrainz ↗"), "（よく聴かれているか）"),
+          li("人の説明の文: ", h("a", { href: "https://ja.wikipedia.org/", target: "_blank", rel: "noopener" }, "Wikipedia ↗")),
+          li("写真: ", h("a", { href: "https://commons.wikimedia.org/", target: "_blank", rel: "noopener" }, "Wikimedia Commons ↗"), "（写真から、撮影者とライセンスのページへ行けます）"),
+          li("名言・トリビア・深い解説・校内News: それぞれに、もとの記事や本へのリンクがあります")),
+        h("p", { class: "about-note" }, `データは自動で集めたものと、手で調べたものです。間違いがあるかもしれません。${Object.keys(src).length ? `更新: ${Object.entries(src).map(([k, v]) => `${k} ${v}`).join("、")}` : ""}`)),
+      sec("この端末に残るもの",
+        h("p", {}, "ハート、持ち物、謎解きの記録、読んだ解説の記録、リクエストの一覧は、この端末のブラウザの中だけに残ります。ほかの人には見えません。ブラウザのデータを消すと消えます。")),
+      sec("リクエスト係",
+        h("p", {}, "係の端末では、黒板にいない人をリクエストの候補に入れ、まとめて送れます。"),
+        h("button", { class: "chip about-requester", type: "button", onclick: () => {
+          if (!window.Requests) return;
+          const next = !window.Requests.isOn();
+          window.Requests.setOn(next);
+          toast(next ? "この端末でリクエストできるようにしました" : "この端末のリクエストをやめました");
+          renderAbout();
+        } }, on ? "係をやめる" : "リクエスト係の端末にする")),
+    );
+  }
+
   // ---------------------------------------------------------------- 校内News（新聞。指示書 009・016）
   // docs/data/news.json（scripts/news.py が data/news/*.csv から作る）を読む。
   // 紙面: 一面（有名どころ）→ ジャンル面（教室ごとに「来日公演」と「ニュース」）。#/news/rock のように面ごとに開ける。
@@ -1213,6 +1290,13 @@
     const ed = editionOf(location.hash);
     if (ed !== state.edition) { applyEdition(ed); $("#classroom").hidden = true; }
     let hash = ed === "jp" ? "#" + (location.hash.slice(4) || "/") : location.hash;
+    // このサイトについて（指示書 051）
+    if (/^#\/about\/?$/.test(hash)) {
+      if (prev && !/^#(\/jp)?\/about\/?$/.test(prev)) state.aboutBack = prev;
+      if (!prev) state.aboutBack = null;
+      return showAbout();
+    }
+    { const a = $("#about"); if (a) a.hidden = true; }
     // 音楽室（指示書 010）: #/music/ は部屋、#/music/<楽器>/<人> はその楽器の名手の年表
     { const c = $("#music"); if (c && ed !== "music") c.hidden = true; }
     if (ed === "music") {
@@ -3165,7 +3249,7 @@
       edBtn.onclick = () => { closeSchoolMenu(); location.hash = state.edition === "jp" ? "#/" : "#/jp/"; };
       edBtn.textContent = state.edition === "jp" ? "🌍 世界の学校へ" : "🗾 日本の学校へ";
     }
-    $("#school-list").onclick = () => { closeSchoolMenu(); state.listMode = true; showList(); };
+    $("#school-about").onclick = () => { closeSchoolMenu(); location.hash = H("/about"); }; // 「一覧で選ぶ」はやめた（指示書 051）
     $("#school-news").onclick = () => { closeSchoolMenu(); location.hash = "#/news"; };
     // 廊下の右上: 「メニュー」に一覧・学校の切り替え・校内News をまとめる（指示書 022）
     $("#school-menu-open").onclick = (ev) => { ev.stopPropagation(); if ($("#school-menu").hidden) openSchoolMenu(); else closeSchoolMenu(); };

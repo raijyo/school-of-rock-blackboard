@@ -418,6 +418,11 @@
     }
     if (n) send.append(h("button", { class: "btn requests-mark", onclick: () => { markAllSent(); fillPanel("送信済みにしました"); } }, "送った（手で送信済みにする）"));
     p.querySelector(".requests-msg").textContent = message || "";
+    // まだ送っていない人がいれば、「まとめて送る」が要ることを件数と一緒に（指示書 051）
+    let need = p.querySelector(".requests-need");
+    if (!need) { need = h("p", { class: "requests-need", role: "status" }); send.before(need); }
+    need.textContent = notYet ? `まだ GitHub に送っていない人が ${notYet}人います。下の「まとめて送る」で送ってください` : "";
+    need.hidden = !notYet;
   }
   async function copy(text, b) {
     let ok = false;
@@ -428,6 +433,15 @@
     io.select();
     fillPanel(ok ? "コピーしました。GitHub の Issue の画面で、1行目を題に、残りを本文に貼ってください" : "下の文字をコピーしてください");
     void b;
+  }
+  // 廊下と職員室の「リクエスト箱」（指示書 051）。係の端末では、名前を入れる欄と一覧を開く（閉じずに開く）
+  function openBox() {
+    const p = $("#requests");
+    if (!p || !isOn()) return false;
+    if (p.hidden) openPanel(); else fillPanel();
+    const inp = p.querySelector(".requests-input");
+    if (inp) setTimeout(() => inp.focus({ preventScroll: true }), 50);
+    return true;
   }
   function openPanel() {
     const p = $("#requests");
@@ -453,6 +467,16 @@
       const p = h("div", { id: "requests", class: "hearts requests", hidden: "" },
         h("div", { class: "hearts-head" }, h("b", { class: "requests-title" }, "リクエスト"),
           h("button", { class: "hearts-close pop-x", "aria-label": "閉じる", onclick: () => { p.hidden = true; } }, "×")),
+        h("form", { class: "requests-form", onsubmit: (ev) => {
+          ev.preventDefault();
+          const inp = p.querySelector(".requests-input"), q = inp.value.trim();
+          if (!q) { inp.focus(); return; }
+          search(q).then(() => { inp.value = ""; });
+        } },
+          h("p", { class: "requests-lead" }, "聴きたいアーティストの名前を入れてください。黒板にいなければ候補に入ります。「まとめて送る」で送ると、次の朝の更新のあとに黒板に出ます"),
+          h("div", { class: "requests-row" },
+            h("input", { class: "requests-input", type: "text", "aria-label": "リクエストするアーティストの名前", placeholder: "名前（例: ビートルズ）", enterkeyhint: "go", autocomplete: "off" }),
+            h("button", { class: "btn requests-add", type: "submit" }, "入れる"))),
         h("div", { class: "hearts-list requests-list" }),
         h("p", { class: "hearts-msg requests-msg", "aria-live": "polite" }),
         h("div", { class: "requests-send" }),
@@ -468,5 +492,5 @@
     }
   }
 
-  window.Requests = { init, search, closeSheet, isOn, setOn, list, add, remove, batches, sentIds, syncSent, norm, lev, localSearch, lookup, relations, findNode, withTimeout, TIMEOUT, arrivals, API, _changed: changed };
+  window.Requests = { init, openBox, search, closeSheet, isOn, setOn, list, add, remove, batches, sentIds, syncSent, norm, lev, localSearch, lookup, relations, findNode, withTimeout, TIMEOUT, arrivals, API, _changed: changed };
 })();
