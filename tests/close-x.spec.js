@@ -39,12 +39,12 @@ async function checkX(page, sel, label) {
   const g = await page.evaluate((sel) => {
     const box = document.querySelector(sel);
     if (!box) return null;
-    const x = box.querySelector(":scope > .pop-x");
+    const x = box.querySelector(".pop-x");
     if (!x) return { none: true };
     const b = box.getBoundingClientRect(), r = x.getBoundingClientRect();
     const others = [...box.querySelectorAll("*")].filter((e) => e !== x && !x.contains(e) && e.children.length === 0 && (e.textContent || "").trim() && getComputedStyle(e).visibility !== "hidden" && e.getBoundingClientRect().width > 0);
     const over = others.filter((e) => { const q = e.getBoundingClientRect(); return q.left < r.right - 1 && q.right > r.left + 1 && q.top < r.bottom - 1 && q.bottom > r.top + 1; }).map((e) => e.textContent.trim().slice(0, 20));
-    return { w: r.width, h: r.height, right: Math.abs(b.right - r.right), top: Math.abs(b.top - r.top), inView: r.left >= 0 && r.top >= 0 && r.right <= innerWidth + 0.5 && r.bottom <= innerHeight + 0.5, over, label: x.getAttribute("aria-label") };
+    return { w: x.offsetWidth, h: x.offsetHeight, right: Math.abs(b.right - r.right), top: Math.abs(b.top - r.top), inView: r.left >= 0 && r.top >= 0 && r.right <= innerWidth + 0.5 && r.bottom <= innerHeight + 0.5, over, label: x.getAttribute("aria-label") };
   }, sel);
   expect(g, `${label}: 出ている`).not.toBeNull();
   expect(g.none, `${label}: 「×」がある`).toBeFalsy();
@@ -56,7 +56,7 @@ async function checkX(page, sel, label) {
   expect(g.over, `${label}: 文字に重ならない`).toEqual([]);
   expect(g.label).toMatch(/閉じる/);
 }
-const clickX = (page, sel) => page.locator(`${sel} > .pop-x`).click();
+const clickX = (page, sel) => page.locator(`${sel} .pop-x`).first().click();
 
 test("「×」（054）: 廊下の短い言葉・長い言葉・ボタン付きの言葉に「×」があり、押すと消え、床は押されない", async ({ page }, testInfo) => {
   await corridor(page);
@@ -138,7 +138,7 @@ test("黒板（054）: 開いただけで長押し（PC は右クリック）の
   const touch = !!testInfo.project.use.hasTouch;
   const hint = page.locator("#press-hint");
   await expect(hint).toBeVisible();
-  await expect(hint).toHaveText(touch ? "長押しで 解説・聴く・♥" : "右クリックで 解説・聴く・♥");
+  await expect(hint).toHaveText(touch ? "長押しで 解説・聴く・ハート" : "右クリックで 解説・聴く・ハート");
   // 真ん中の人を選ぶと、選んだ人の「解説」のボタンと案内
   const center = await page.evaluate(() => {
     const g = document.querySelector("#nodes g.node.center") || document.querySelector("#nodes g.node:not(.hidden)");
@@ -148,7 +148,7 @@ test("黒板（054）: 開いただけで長押し（PC は右クリック）の
   if (touch) await page.touchscreen.tap(center.x, center.y); else await page.mouse.click(center.x, center.y);
   await expect(page.locator("#sides")).toBeVisible();
   await expect(page.locator("#sides .side-deep")).toBeVisible();
-  await expect(page.locator("#sides .press-hint-sel")).toHaveText(touch ? "長押しで 解説・聴く・♥" : "右クリックで 解説・聴く・♥");
+  await expect(page.locator("#sides .press-hint-sel")).toHaveText(touch ? "長押しで 解説・聴く・ハート" : "右クリックで 解説・聴く・ハート");
   await shot(page, testInfo, "054_黒板の案内");
   // 書いてあるとおりのメニューが開く
   await page.waitForTimeout(900);
@@ -169,7 +169,7 @@ test("黒板（054）: 開いただけで長押し（PC は右クリック）の
   const words = await menu.locator(".nm-btn").allTextContents();
   expect(words.join(" "), "解説").toContain("解説");
   expect(words.join(" "), "聴く").toContain("聴く");
-  expect(words.join(" "), "♥").toContain("♥");
+  expect(words.join(" "), "ハート").toContain("ハート");
   await checkX(page, "#node-menu", "黒板のメニュー");
   await shot(page, testInfo, "054_黒板のメニュー");
   await clickX(page, "#node-menu");

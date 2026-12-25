@@ -2259,7 +2259,7 @@
     hideMenu();
     if (navigator.vibrate) { try { navigator.vibrate(12); } catch (_) { /* ignore */ } }
     // 初めて人をタップしたときだけ、長押しで出るものが違うことを短く教える（指示書 023）
-    if (window.Touch && !window.Touch.tourDone("board")) { window.Touch.markTour("board"); note("長押し（PCは右クリック）すると、解説・聴く・♥ が出ます", 3.5); }
+    if (window.Touch && !window.Touch.tourDone("board")) { window.Touch.markTour("board"); note(`${pressKind === "touch" ? "長押し" : "右クリック"}すると、${MENU_WORDS}が出ます`, 3.5); }
     if (!inRoom(n)) return go(n.rooms[0], id);
     if (id !== state.center) return go(state.room, id);
     // すでに真ん中の人なら、その人へカメラを戻すだけ
@@ -2319,7 +2319,7 @@
   }
 
   // ---- 長押し（PC は右クリック）でメニューが出ることの案内（指示書 054）。画面の幅でなく、指かマウスかで決める
-  const MENU_WORDS = "解説・聴く・♥"; // 長押しで出るメニューの中身と同じ言葉（メニューを変えたらここも直す）
+  const MENU_WORDS = "解説・聴く・ハート"; // 長押しで出るメニュー（▶ 聴く・📖 解説・♡ ハートを付ける）と同じ言葉（メニューを変えたらここも直す）
   let pressKind = window.matchMedia && window.matchMedia("(pointer: coarse)").matches ? "touch" : "mouse";
   const pressHint = () => `${pressKind === "touch" ? "長押し" : "右クリック"}で ${MENU_WORDS}`;
   const LONG_KEY = "board.menuUsed";
