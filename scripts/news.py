@@ -72,6 +72,11 @@ def graph_nodes():
     return {n["id"]: n for n in g.get("nodes", [])}
 
 
+def alt_ids(nodes):
+    """graph.json の人の前の ID（別名 alt。指示書 037）。前の ID で書いた行も、その人の行とみなす"""
+    return {a for n in nodes.values() for a in n.get("alt") or []}
+
+
 def date_ok(s):
     try:
         return dt.date.fromisoformat(s).isoformat() == s
@@ -106,7 +111,7 @@ def check(rows, nodes):
         if r.get("status", "") not in STATUSES:
             errs.append(f"{where}: status は空・変更・中止のどれか（{r.get('status')!r}）")
         aid = r.get("artist_id", "")
-        if aid and nodes and aid not in nodes:
+        if aid and nodes and aid not in nodes and aid not in alt_ids(nodes):
             errs.append(f"{where}: artist_id が graph.json にない（{aid}）")
         if r.get("room", "") and r["room"] not in ROOMS:
             errs.append(f"{where}: room は {', '.join(ROOMS)} のどれか（{r.get('room')!r}）")
@@ -147,7 +152,7 @@ def check_articles(rows, nodes):
         if not r.get("artist"):
             errs.append(f"{where}: artist が空")
         aid = r.get("artist_id", "")
-        if aid and nodes and aid not in nodes:
+        if aid and nodes and aid not in nodes and aid not in alt_ids(nodes):
             errs.append(f"{where}: artist_id が graph.json にない（{aid}）")
         if r.get("room", "") and r["room"] not in ROOMS:
             errs.append(f"{where}: room は {', '.join(ROOMS)} のどれか（{r.get('room')!r}）")

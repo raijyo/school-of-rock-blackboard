@@ -402,7 +402,9 @@ def add_wikidata(g: Graph, school: bool = True):
                   for a in d.get("albums", []) if a.get("en") or a.get("ja")]
         since, since_by = decide_since(q, d, albums, first_release, wd_first, bands_of_person, wd_groups,
                                        group_mb, qid_of_mb, start_of)
+        # alt: その人のほかの MusicBrainz の ID（別名。指示書 037）。画面は別名の URL や ♥ も同じ人として扱う
         g.add_node(nid, name=d.get("en") or d.get("ja") or q, ja=d.get("ja"), qid=q, mbid=d.get("mb"),
+                   alt=[a for a in d.get("alt") or [] if a != nid],
                    genres=d.get("genres", []), year=d.get("start") or d.get("birth"), since=since, since_by=since_by,
                    albums=albums[:4],
                    human=bool(d.get("human")), wiki=wiki, core=bool(d.get("core")), pop=d.get("sitelinks") or d.get("sl"),
@@ -612,7 +614,8 @@ def finish(g: Graph, keep: set | None = None):
         for i in gone:
             by_id.pop(i, None)
         print(f"data/exclude.txt で外した人（Wikidata 以外から入った分）: {len(gone)}")
-    drop = {n["id"] for n in nodes if not n["rooms"] and
+    # keep の人（音楽室の名手）は、ジャンルが分からなくても外さない（教室は下の決め方で借りる。指示書 037）
+    drop = {n["id"] for n in nodes if not n["rooms"] and not (keep and n["id"] in keep) and
             ((n["genres"] and not n.get("core")) or n["id"] not in music_link)}
     if drop:
         nodes = [n for n in nodes if n["id"] not in drop]
@@ -681,18 +684,19 @@ INST_WORDS = {
 }
 
 
-def load_players():
-    """data/canon_players.csv → {正規化した名前: [楽器]}"""
+def load_player_rows():
+    """data/canon_players.csv の行（楽器が決まりの言葉のものだけ）。qid 欄は、名前では見つからない人や、
+    同じ名前の別人がいる人のために書く（指示書 037）"""
     p = ROOT / "data" / "canon_players.csv"
-    out = {}
+    out = []
     if not p.exists():
         return out
     with p.open(encoding="utf-8") as f:
         for r in csv.DictReader(f):
             name, inst = (r.get("artist") or "").strip(), (r.get("instrument") or "").strip()
             if name and inst in INSTRUMENTS:
-                out.setdefault(norm(name), set()).add(inst)
-    return {k: sorted(v, key=INSTRUMENTS.index) for k, v in out.items()}
+                out.append({"name": name, "inst": inst, "qid": (r.get("qid") or "").strip()})
+    return out
 
 
 def player_only_ids() -> set:
@@ -701,33 +705,94 @@ def player_only_ids() -> set:
     return {d.get("mb") or q for q, d in arts.items() if d.get("music_only")}
 
 
-def mark_players(nodes):
-    """名手に inst（楽器）を付け、見つからない人と、Wikidata の楽器と食い違う人を data/players_check.md に書く"""
-    players = load_players()
-    if not players:
-        return
-    found = set()
+def node_qid(n):
+    return n.get("qid") or (n.get("music") or {}).get("qid")
+
+
+def match_players(nodes, rows):
+    """名手の行を黒板の人に結び付ける。qid 欄がある行は、その QID の人に。QID のある人で見つからなければ、
+    QID のない人（MusicBrainz のメンバー関係だけで出てきた人）を名前で探す。qid 欄が空の行は名前（英語・日本語）で探す。
+    返り値: 行の番号 → 結び付いた人の一覧"""
+    by_qid, by_name = {}, {}
     for n in nodes:
-        for key in (norm(n.get("name") or ""), norm(n.get("ja") or "")):
-            if key and key in players:
-                n["inst"] = players[key]
-                found.add(key)
-                break
+        if node_qid(n):
+            by_qid.setdefault(node_qid(n), []).append(n)
+        for key in {norm(n.get("name") or ""), norm(n.get("ja") or "")}:
+            if key:
+                by_name.setdefault(key, []).append(n)
+    hit = {}
+    for i, r in enumerate(rows):
+        if r["qid"]:
+            got = by_qid.get(r["qid"]) or [n for n in by_name.get(norm(r["name"]), []) if not node_qid(n)]
+        else:
+            got = by_name.get(norm(r["name"]), [])
+        if got:
+            hit[i] = got
+    return hit
+
+
+def player_reason(r, arts, exclude):
+    """黒板にいない名手の理由（data/players_check.md に書く）"""
+    if r["qid"]:
+        d = arts.get(r["qid"])
+        if not d:
+            return f"qid 欄の {r['qid']} が、集めたデータにない（Wikidata に MusicBrainz の ID がないか、まだ集めていない）"
+    else:
+        key = norm(r["name"])
+        ds = [d for d in arts.values() if key in (norm(d.get("en") or ""), norm(d.get("ja") or ""))]
+        if not ds:
+            return ("Wikidata で、この名前（英語・日本語）と MusicBrainz の ID を両方持つ人が見つからない"
+                    "（名前の書き方が違うか、MusicBrainz の ID がない）。qid 欄に QID を書くと、その番号で探す")
+        d = ds[0]
+    if norm(d.get("en") or "") in exclude or norm(d.get("ja") or "") in exclude:
+        return "data/exclude.txt で外している"
+    if not d.get("mb"):
+        return "Wikidata に MusicBrainz の ID がない"
+    return "集めたデータにはいるが、黒板のデータを作る途中で外れた（scripts/build.py の finish を確かめる）"
+
+
+def mark_players(nodes):
+    """名手に inst（楽器）を付け、音楽室に出ない人（理由つき）と、年が分からず年表に置けない人、
+    Wikidata の楽器と食い違う人を data/players_check.md に書く"""
+    rows = load_player_rows()
+    if not rows:
+        return
+    hit = match_players(nodes, rows)
+    for i, got in hit.items():
+        for n in got:
+            n["inst"] = sorted(set(n.get("inst") or []) | {rows[i]["inst"]}, key=INSTRUMENTS.index)
     inst = load("instruments.json", {}).get("instruments", {})
+    arts = load("wikidata.json", {}).get("artists", {})
+    exclude = load_exclude()
     lines = ["# 音楽室の名手の点検（scripts/build.py が作る）", "",
-             "data/canon_players.csv の名手のうち、黒板のデータにいない人と、Wikidata の楽器（P1303）と食い違う人。", ""]
+             "data/canon_players.csv の名手のうち、音楽室に出ない人（理由つき）、年が分からず年表に置けない人、"
+             "Wikidata の楽器（P1303）と食い違う人。", ""]
     counts = {i: sum(1 for n in nodes if i in (n.get("inst") or [])) for i in INSTRUMENTS}
+    # 人ごと（同じ名前の行は1人）に数える。音楽室の年表に置けるのは、年（since）がある人
+    people = {}
+    for i, r in enumerate(rows):
+        people.setdefault(r["qid"] or norm(r["name"]), []).append(i)
+    since = lambda n: n.get("since") or (n.get("music") or {}).get("since")
+    shown, no_year, missing = 0, [], []
+    for key, idx in people.items():
+        got = [n for i in idx for n in hit.get(i, [])]
+        r = rows[idx[0]]
+        if not got:
+            missing.append(f"- {r['name']}: {player_reason(r, arts, exclude)}")
+        elif any(since(n) for n in got):
+            shown += 1
+        elif not any(node_qid(n) for n in got):
+            no_year.append(f"- {r['name']}: Wikidata で見つからず、MusicBrainz のバンドのメンバーとしてだけ出ているので、年が分からない。"
+                           "qid 欄に QID を書くと、その番号で探す")
+        else:
+            no_year.append(f"- {r['name']}: 生年・活動開始年・結成年・最初のリリースの年が、どれも分からない")
+    lines.append(f"- 音楽室の年表に出る名手: {shown} / {len(people)}人")
     lines.append("- 楽器ごとの人数: " + "、".join(f"{i} {c}" for i, c in counts.items()))
-    names = {}
-    p = ROOT / "data" / "canon_players.csv"
-    with p.open(encoding="utf-8") as f:
-        for r in csv.DictReader(f):
-            names.setdefault(norm(r["artist"]), r["artist"])
-    missing = sorted(names[k] for k in players if k not in found)
-    lines += ["", f"## 黒板のデータにいない人（{len(missing)}人）", "", *(f"- {x}" for x in missing)]
+    lines += ["", f"## 音楽室に出ない人（{len(missing)}人）", "", *(sorted(missing) or ["- （いない）"])]
+    lines += ["", f"## 音楽室にいるが、年が分からず年表に置けない人（{len(no_year)}人）", "", *(sorted(no_year) or ["- （いない）"])]
     diff = []
     for n in nodes:
-        got = inst.get(n.get("qid") or "")
+        got = inst.get(node_qid(n) or "")
         if not n.get("inst") or not got:
             continue
         for i in n["inst"]:
@@ -736,7 +801,8 @@ def mark_players(nodes):
     lines += ["", f"## Wikidata の楽器と食い違う人（{len(diff)}人）", "",
               *(diff or ["- （Wikidata の楽器がまだ集まっていないか、食い違いはない）"])]
     (ROOT / "data" / "players_check.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
-    log(f"音楽室の名手: " + "、".join(f"{i} {c}" for i, c in counts.items()) + f"（いない人 {len(missing)}）")
+    log(f"音楽室の名手: 年表に出る {shown} / {len(people)}人、" + "、".join(f"{i} {c}" for i, c in counts.items()) +
+        f"（いない人 {len(missing)}、年が分からない人 {len(no_year)}）")
 
 
 # ---------------------------------------------------------------- graph.json を小さくする（指示書 004）
@@ -745,6 +811,10 @@ def mark_players(nodes):
 #   ほかの欄（notes、music_only など）があるときだけ 7つめに入れる。docs/app.js の expandGraph が元の形に戻す
 EDGE_TYPES = ["influence", "similar", "member", "other"]
 EDGE_BASE = {"s", "t", "type", "w", "src", "dir"}
+
+
+# 音楽室だけで使う欄（学校ではバンドのメンバーとしてだけ出ている名手の、年など。指示書 037。docs/app.js の musicData が重ねる）
+MUSIC_FIELDS = ["since", "since_by", "year", "qid", "ja", "wiki", "albums", "pop", "area"]
 
 
 def compact_edges(nodes, edges):
@@ -817,6 +887,17 @@ def main():
         players = {d.get("mb") or q for q, d in load("wikidata.json", {}).get("artists", {}).items() if d.get("player")}
         nodes2, edges2, _ = finish(g2, keep=players)
         have = {n["id"] for n in nodes}
+        # 学校にもいる名手のうち、学校ではバンドのメンバーとしてだけ出ていて年が分からない人には、
+        # 音楽室の年表に置くための年などを music に入れる。学校で使う欄は変えない（指示書 037）
+        by2 = {n["id"]: n for n in nodes2}
+        for n in nodes:
+            m = by2.get(n["id"])
+            if not m or n["id"] not in players:
+                continue
+            if not n.get("alt") and m.get("alt"):
+                n["alt"] = m["alt"]
+            if not n.get("since") and m.get("since"):
+                n["music"] = {k: m[k] for k in MUSIC_FIELDS if m.get(k) not in (None, "", []) and k not in n}
         extra = [dict(n, music_only=1) for n in nodes2 if n["id"] not in have]
         ids = have | {n["id"] for n in extra}
         known = {(e["s"], e["t"], e["type"]) for e in edges}

@@ -17,6 +17,9 @@ import re
 import sys
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import ids  # noqa: E402  前の ID を別名（alt）として扱う（指示書 037）
+
 ROOT = Path(__file__).resolve().parent.parent
 GRAPH = ROOT / "docs" / "data" / "graph.json"
 TEACHERS = ROOT / "docs" / "data" / "teachers.json"
@@ -130,7 +133,7 @@ def check_one(path, g, others):
     s = parse_story(text)
     errs += s["_errors"]
     sid = path.stem
-    nodes = {n["id"]: n for n in g["nodes"]}
+    nodes = ids.by_id_with_alt(g["nodes"])  # 前の ID（別名）の名前のファイルも、その人の解説（指示書 037）
     for f in FIELDS:
         if f not in s and f != "first_album" and f != "first_year":
             errs.append(f"頭に「{f}:」がありません")
@@ -399,7 +402,7 @@ def import_issue(path):
         return 1
     parts = re.split(r"^=== (.+?) ===\s*$", m.group(1), flags=re.M)
     bad = 0
-    nodes = {n["id"] for n in load_graph()["nodes"]}
+    nodes = set(ids.by_id_with_alt(load_graph()["nodes"]))  # 前の ID（別名）も（指示書 037）
     for name, content in zip(parts[1::2], parts[2::2]):
         name = name.strip()
         content = content.strip() + "\n"
