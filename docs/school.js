@@ -256,6 +256,7 @@
     corridor.here = -1;
     corridor.spots = null;
     corridor.ajar = [];
+    corridor.peek = null; // 窓からのぞく人（指示書 053）は、廊下に着くたびに数え直す
     corridor.npcs = makeNPCs();
     gesture.id = null;
     corridor.camX = clampCam(corridor.me.x - VW / 2);
@@ -458,7 +459,7 @@
     }
     if (t) {
       // 物・生徒・掲示板は、近くへ歩いて向き合ってから反応する（指示書 048）。ドアは今までどおり（前まで歩いて入る）
-      if (t.spot || t.id.startsWith("npc-") || t.id === "notice" || t.id === "news" || t.id === "reqbox") approach(t);
+      if (t.spot || t.id.startsWith("npc-") || t.id.startsWith("peek-") || t.id === "notice" || t.id === "news" || t.id === "reqbox") approach(t);
       else { fireTouch(t); keepView(); }
       return;
     }
@@ -636,6 +637,7 @@
 
   function updateCorridor(dt) {
     const me = corridor.me;
+    updatePeeks(dt);
     // キーボードでも歩ける
     const k = (a, b) => keysHeld.has(a) || keysHeld.has(b);
     updateHold();
@@ -1580,14 +1582,16 @@
       const near = open && !corridor.entering && Math.abs(me.x - doorX(i)) < 26 && me.y < FLOOR_FAR + 46;
       const o = (corridor.ajar[i] = Math.max(0, Math.min(1, (corridor.ajar[i] || 0) + (near ? 0.06 : -0.06))));
       // 窓の中: 光と、ジャンルらしく動く人影
-      for (const [wx, wy, ww, wh] of doorWindow(rm, x0, y0, jp)) {
+      const pk = corridor.peek && corridor.peek.list.find((p) => p.i === i);
+      doorWindow(rm, x0, y0, jp).forEach(([wx, wy, ww, wh], wi) => {
         const pulse = th.bulbs ? ["#ff7ac0", "#ffd36a", "#7ad8ff", "#b48aff"][Math.floor(ts * 2) % 4] : th.glow;
         R(g, wx, wy, ww, wh, open ? pulse : "#3b3b3b");
-        if (!open) continue;
+        if (!open) return;
         R(g, wx, wy, ww, Math.round(wh / 3), "#ffffff30");
         if (th.curtain) { R(g, wx, wy, 6, wh, "#9a1e26"); R(g, wx + ww - 6, wy, 6, wh, "#9a1e26"); }
-        drawSilhouette(g, rm.id, wx + ww / 2, wy + wh, ts, i);
-      }
+        if (pk && wi === 0) drawPeek(g, pk, wx, wy, ww, wh); // のぞいている人（指示書 053）
+        else drawSilhouette(g, rm.id, wx + ww / 2, wy + wh, ts, i);
+      });
       if (!open) return;
       // 半開き: 戸がずれて、すき間から光と音符がもれる
       if (corridor.openDoor === i) {
@@ -1640,6 +1644,87 @@
   }
 
   // 戸の窓の中の人影（ジャンルらしい動き）
+  // ---- 教室の窓から、アーティストがたまに顔をのぞかせる（指示書 053）
+  // ドアの窓に、その教室の人（席と同じドット絵）が下からひょいと出て見回し、数秒で引っ込む。
+  // 1つの窓はだいたい10〜25秒おき、画面の中で同時に2人まで。着いて5秒以内に1人は出る。押されそうな間は出たまま
+  const PEEK_UP = 0.45, PEEK_HOLD = [2.6, 4.2], PEEK_GAP = [10, 25], PEEK_MAX = 2;
+  const peekRnd = (a, b) => a + Math.random() * (b - a);
+  function peekReset() { corridor.peek = { list: [], next: new Map(), used: new Map(), first: 2.5 + Math.random(), seen: [] }; }
+  // その教室の、有名な人を中心に毎回違う人（日本の学校では日本の人。data はその学校の人だけ）
+  function peekPick(rm) {
+    const P = corridor.peek;
+    const pool = data.nodes.filter((n) => n.rooms && n.rooms[0] === rm.id).sort((a, b) => (b.pop || 0) - (a.pop || 0)).slice(0, 40);
+    if (!pool.length) return null;
+    const used = P.used.get(rm.id) || [];
+    const fresh = pool.filter((n) => !used.includes(n.id));
+    const from = fresh.length ? fresh : pool;
+    // 上のほうの人ほど出やすいが、下の人も出る
+    const n = from[Math.min(from.length - 1, Math.floor(Math.pow(Math.random(), 1.6) * from.length))];
+    used.push(n.id);
+    if (used.length > Math.min(12, pool.length - 1)) used.shift();
+    P.used.set(rm.id, used);
+    return n;
+  }
+  const peekOnScreen = (i) => { const x = doorX(i); return x > corridor.camX - 10 && x < corridor.camX + VW + 10; };
+  function updatePeeks(dt) {
+    if (!corridor.peek) peekReset();
+    const P = corridor.peek;
+    const holdId = corridor.pending && corridor.pending.id;
+    for (const p of P.list) {
+      const held = holdId === `peek-${p.i}` || (touch.downPeek && touch.downPeek.i === p.i && performance.now() - touch.downPeek.at < 1500) || corridor.hoverPeek === p.i;
+      p.t += dt;
+      if (held && p.t > PEEK_UP && p.t < p.dur - PEEK_UP) p.t = Math.min(p.t, p.dur - PEEK_UP - 0.01);
+      else if (held && p.t >= p.dur - PEEK_UP) p.t = p.dur - PEEK_UP - 0.01;
+    }
+    for (const p of P.list) if (p.t >= p.dur) P.next.set(p.i, peekRnd(PEEK_GAP[0], PEEK_GAP[1]));
+    P.list = P.list.filter((p) => p.t < p.dur);
+    if (corridor.entering) return;
+    const live = (i) => P.list.some((p) => p.i === i);
+    // 着いて5秒以内に、画面の中のどこかで1人
+    if (P.first != null) {
+      P.first -= dt;
+      if (P.first <= 0) {
+        P.first = null;
+        const cand = data.rooms.map((rm, i) => ({ rm, i })).filter(({ rm, i }) => rm.count >= 12 && peekOnScreen(i) && !live(i));
+        const c = cand.sort((a, b) => Math.abs(doorX(a.i) - corridor.me.x) - Math.abs(doorX(b.i) - corridor.me.x))[0];
+        if (c) startPeek(c.i, c.rm);
+      }
+    }
+    data.rooms.forEach((rm, i) => {
+      if (rm.count < 12 || live(i)) return;
+      if (!P.next.has(i)) P.next.set(i, peekRnd(3, PEEK_GAP[1])); // 窓ごとに、はじめの間合いもばらばら
+      const left = P.next.get(i) - dt;
+      if (left > 0) { P.next.set(i, left); return; }
+      if (peekOnScreen(i) && P.list.filter((p) => peekOnScreen(p.i)).length >= PEEK_MAX) { P.next.set(i, peekRnd(2, 5)); return; }
+      startPeek(i, rm);
+    });
+  }
+  function startPeek(i, rm) {
+    const n = peekPick(rm);
+    if (!n) return;
+    const P = corridor.peek;
+    P.list.push({ i, n, look: lookOf(n.id), t: 0, dur: PEEK_UP * 2 + peekRnd(PEEK_HOLD[0], PEEK_HOLD[1]) });
+    P.seen.push({ room: rm.id, id: n.id, at: performance.now() });
+    if (P.seen.length > 300) P.seen.shift();
+    P.next.set(i, peekRnd(PEEK_GAP[0], PEEK_GAP[1]));
+  }
+  // 窓の中に描く。下から出て、左・前・右と見回し、引っ込む。動きを減らす設定では、出入りせず薄く入れ替わる
+  function drawPeek(g, p, wx, wy, ww, wh) {
+    const up = PEEK_UP, t = p.t, still = reduceMotion();
+    let rise = 1, alpha = 1;
+    if (still) alpha = t < up ? t / up : t > p.dur - up ? Math.max(0, (p.dur - t) / up) : 1;
+    else rise = t < up ? t / up : t > p.dur - up ? Math.max(0, (p.dur - t) / up) : 1;
+    const ease = 1 - Math.pow(1 - rise, 2);
+    const mid = (t - up) / Math.max(0.1, p.dur - up * 2);
+    const dir = still ? "down" : mid < 0.3 ? "left" : mid < 0.66 ? "down" : "right";
+    g.save();
+    g.beginPath(); g.rect(wx, wy, ww, wh); g.clip();
+    g.globalAlpha = alpha;
+    drawKid(g, wx + ww / 2, wy + wh + 22 + Math.round((1 - ease) * 34), { dir, look: p.look });
+    g.restore();
+    g.globalAlpha = 1;
+  }
+
   function drawSilhouette(g, id, cx, bottom, ts, i) {
     const c = "#1a0f0a";
     const ph = ts * 2 + i;
@@ -4191,6 +4276,15 @@
   function corridorTouchables() {
     const list = [];
     { const bx = (doorX(0) + doorX(1)) / 2; list.push({ id: "reqbox", kind: "go", name: "リクエスト箱", verb: "リクエストする", rect: [bx - 10, 54, 20, 22], act: requestBox }); }
+    // 窓からのぞいている人（指示書 053）。目印は付けない。出ていないときは、窓は押せるものにしない
+    if (corridor.peek) for (const p of corridor.peek.list) {
+      const rm = data.rooms[p.i];
+      if (!rm || p.t > p.dur - PEEK_UP * 0.5) continue;
+      const [wx, wy, ww, wh] = doorWindow(rm, doorX(p.i) * U - DW / 2, WALL_BASE * U - DH, data.edition === "jp")[0];
+      const n = p.n, i = p.i;
+      list.push({ id: `peek-${i}`, kind: "go", name: nm(n), verb: "", mark: false, rect: [wx / U - 1, wy / U - 1, ww / U + 2, wh / U + 2],
+        act: () => ({ text: `${nm(n)}がのぞいている（${rm.name}の教室）`, buttons: [{ label: "この人の黒板へ", act: () => goBoard(n) }, { label: "教室に入る", act: () => goToDoor(i) }] }) });
+    }
     // 自分の生徒を押すと生徒手帳（指示書 052）。目印も札も付けない（いつも光っていると邪魔なので）
     if (!corridor.entering) {
       const m = corridor.me;
@@ -4422,6 +4516,7 @@
     const hit = !btn && tgt === canvas ? touchAtPx(x, y) : null;
     // 廊下の生徒は、指が触れた瞬間に立ち止まる（指を離すまでに歩いて行ってしまわないように。指示書 039）
     touch.downNpc = null;
+    touch.downPeek = hit && hit.id.startsWith("peek-") ? { i: +hit.id.slice(5), at: performance.now() } : null; // 指が触れている間は引っ込まない（指示書 053）
     if (hit && hit.id.startsWith("npc-")) {
       const n = corridor.npcs[+hit.id.slice(4)];
       if (n) n.talk = Math.max(n.talk || 0, 1.5);
@@ -4592,6 +4687,12 @@
       };
     },
     _speed(k) { timeScale = k; },
+    // 確認用（指示書 053）: いまのぞいている人と、これまでに出た人
+    _peeks() {
+      const P = corridor.peek;
+      if (!P) return { now: [], seen: [] };
+      return { now: P.list.map((p) => ({ i: p.i, room: data.rooms[p.i].id, id: p.n.id, name: nm(p.n), t: p.t, dur: p.dur, jp: !!p.n.jp, rooms: p.n.rooms })), seen: P.seen.slice() };
+    },
     // 確認用（指示書 023）: 登録した押せるもの（画面の中心の座標）、押したときの記録、名札などを閉じる、歩くのを止める、先生を止める
     _touchables() {
       const b = root.getBoundingClientRect();

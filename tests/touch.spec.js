@@ -158,9 +158,10 @@ test("押せるもの（023）: 廊下の押せるものを全部押すと、0.1
   test.setTimeout(180_000);
   await seenTour(page);
   await corridor(page);
+  // 窓からのぞく人（指示書 053）は数秒で引っ込むので、tests/window-faces.spec.js で確かめる
   // 自分の生徒（生徒手帳。指示書 052）は手帳が開いてほかを押せなくなるので、tests/handbook.spec.js で確かめる
   // 校内News の掲示板（指示書 050）も画面が移るもので、掲示板（notice）と両方は1回で押せないので、tests/news-board.spec.js で確かめる
-  const list = (await touchables(page)).filter((t) => t.id !== "me" && t.id !== "news").sort((a, b) => order(a) - order(b));
+  const list = (await touchables(page)).filter((t) => !t.id.startsWith("peek-") && t.id !== "me" && t.id !== "news").sort((a, b) => order(a) - order(b));
   expect(list.length, "登録した押せるもの").toBeGreaterThanOrEqual(15);
   const done = [];
   for (const t0 of list) {
