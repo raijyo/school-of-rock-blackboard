@@ -357,6 +357,56 @@
     return promise;
   }
 
-  window.Touch = { tipOf, sync, follow, press, pulse, note, say, going, clearGoing, helpButton, tourDone, markTour, banner, wire, loading, showTip, hideTip, layer };
+  // ---- 手に入れたときのお祝い（指示書 049）。光の輪と音符・星の紙吹雪、絵が跳ねて出て名前、最後に「🎒 持ち物」へ吸い込まれる。
+  // 全部で2秒ほど。押すのを止めない（指でどこかを押すと、すぐ終わる。押したものはそのまま動く）。
+  // 続けて呼ばれたら（0.3秒以内）1回だけ出す（豪華なほうを残す）。動きを減らす設定では、紙吹雪なしで絵と名前だけ
+  let celEl = null, celT = [], celQ = null;
+  const reduced = () => !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+  function endCelebrate() { for (const t of celT) clearTimeout(t); celT = []; if (celEl) { celEl.remove(); celEl = null; } }
+  function celebrate(o) {
+    if (celQ) { if (o.big && !celQ.big) celQ = o; return; }
+    celQ = o;
+    setTimeout(() => { const q = celQ; celQ = null; showCelebrate(q); }, 300);
+  }
+  function showCelebrate({ name = "", img = "", text = "", big = false }) {
+    endCelebrate();
+    const box = div(`celebrate${big ? " big" : ""}`);
+    box.setAttribute("role", "status");
+    box.setAttribute("aria-live", "polite");
+    const ring = div("cel-ring");
+    box.append(ring);
+    if (!reduced()) {
+      const n = big ? 34 : 20, marks = ["♪", "♫", "★", "✦", "♪", "★"], colors = ["#ffd95a", "#ff8fa6", "#8fd3ff", "#b9f28f", "#f4f1e6"];
+      for (let i = 0; i < n; i++) {
+        const c = div("cel-bit", marks[i % marks.length]);
+        const a = (i / n) * Math.PI * 2 + Math.random() * 0.4, r = (big ? 150 : 110) + Math.random() * 60;
+        c.style.setProperty("--dx", `${Math.round(Math.cos(a) * r)}px`);
+        c.style.setProperty("--dy", `${Math.round(Math.sin(a) * r - 30)}px`);
+        c.style.color = colors[i % colors.length];
+        c.style.animationDelay = `${(Math.random() * 0.15).toFixed(2)}s`;
+        box.append(c);
+      }
+    }
+    if (img) { const im = doc.createElement("img"); im.className = "cel-img"; im.alt = ""; im.src = img; box.append(im); }
+    box.append(div("cel-name", text || `${name}を手に入れた！`));
+    doc.body.append(box);
+    celEl = box;
+    // 最後に「🎒 持ち物」のボタンへ飛んで吸い込まれる
+    celT.push(setTimeout(() => {
+      const bag = doc.getElementById("items-open"), im = box.querySelector(".cel-img");
+      if (bag && im && bag.offsetParent) {
+        const a = im.getBoundingClientRect(), b = bag.getBoundingClientRect();
+        im.style.setProperty("--fx", `${Math.round(b.left + b.width / 2 - (a.left + a.width / 2))}px`);
+        im.style.setProperty("--fy", `${Math.round(b.top + b.height / 2 - (a.top + a.height / 2))}px`);
+        im.classList.add("fly");
+      }
+      box.classList.add("out");
+    }, 1400));
+    celT.push(setTimeout(endCelebrate, 2000));
+  }
+  // 画面のどこかを押すと、すぐ終わる（押したものは止めない）
+  doc.addEventListener("pointerdown", () => { if (celEl) endCelebrate(); }, { capture: true, passive: true });
+
+  window.Touch = { celebrate, tipOf, sync, follow, press, pulse, note, say, going, clearGoing, helpButton, tourDone, markTour, banner, wire, loading, showTip, hideTip, layer };
   if (doc.readyState === "loading") doc.addEventListener("DOMContentLoaded", wire); else wire();
 })();

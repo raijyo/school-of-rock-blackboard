@@ -45,8 +45,11 @@
   const has = (id) => mem.have.includes(id) && !mem.used.includes(id);
   const solved = (k) => !!mem.solved[k];
   const opened = () => solved("name");
-  function give(id) { if (!item(id) || mem.have.includes(id)) return false; mem.have.push(id); return true; }
-  function addDoc(id) { if (!D || !D.docs[id] || mem.docs.includes(id)) return false; mem.docs.push(id); return true; }
+  // 手に入れたときのお祝い（指示書 049）。謎が1つ解けたときは少し豪華に
+  const cheer = (o) => { if (window.Touch && window.Touch.celebrate) window.Touch.celebrate(o); };
+  function give(id) { if (!item(id) || mem.have.includes(id)) return false; mem.have.push(id); const it = item(id); cheer({ name: it.name, img: artURL(it.art, 8) }); return true; }
+  function addDoc(id) { if (!D || !D.docs[id] || mem.docs.includes(id)) return false; mem.docs.push(id); cheer({ name: `「${D.docs[id].title}」`, img: artURL("diary", 8) }); return true; }
+  function solvedCheer() { cheer({ text: "謎が1つ解けた！", big: true, img: artURL("diary", 8) }); }
   function start() {
     if (!D) return false;
     if (mem.started) return false;
@@ -212,7 +215,7 @@
     // データが変わって答えが2つになったら、当てはまる人を全部正解にする（指示書 042）
     const ok = hits.find((n) => P.three.every((t) => taught(n.id, t)));
     if (ok) {
-      mem.solved.name = true;
+      mem.solved.name = true; solvedCheer();
       mem.answerName = ok.id;
       if (!mem.doneAt) mem.doneAt = new Date().toISOString().slice(0, 10);
       save();
@@ -250,7 +253,7 @@
       if (seq.length < 4) { render(); return; }
       const ans = P.answer;
       if (seq.every((x, i) => x === ans[i])) {
-        mem.solved.box = true;
+        mem.solved.box = true; solvedCheer();
         give(P.reward);
         save();
         view.seq = [];
@@ -295,7 +298,7 @@
     });
     body.append(dials, btnEl("開ける", "mys-open", () => {
       const s = v.join("");
-      if (s === P.answer) { mem.solved.lock = true; give(P.reward); save(); render(); say(panel.querySelector(".mys-body"), P.solved, "ok"); return; }
+      if (s === P.answer) { mem.solved.lock = true; solvedCheer(); give(P.reward); save(); render(); say(panel.querySelector(".mys-body"), P.solved, "ok"); return; }
       const n = nodeById(P.person);
       let t = "開かない。ジャズの先生が生まれた年を、ジャズの教室で確かめよう";
       if (s === P.trap) t = P.trapSay;
@@ -367,7 +370,7 @@
     if (list.includes(null)) return;
     const allOn = list.every((id, i) => i === 4 || taught(id, list[i + 1]));
     if (!allOn) return;
-    mem.solved.frames = true;
+    mem.solved.frames = true; solvedCheer();
     give(P.reward);
     save();
     render();
@@ -670,13 +673,15 @@
     if (where === "classroom:jazz:0") return !mem.docs.includes("clipping");
     return !!PICK[where] && !mem.have.includes(PICK[where]);
   }
+  // 謎解きの文書や部品が見つかる場所（指示書 049。目印と札を付けない場所。見つけたあとも）
+  const finds = () => ["corridor:diary", "classroom:jazz:0", ...Object.keys(PICK)];
   function openOffice(first) { if (!opened()) { show({ kind: "door" }); return; } show({ kind: "office", first: !!first }); }
 
   let listeners = [];
   function changed() { for (const f of listeners) try { f(); } catch (_) { /* ignore */ } }
 
   window.Mystery = {
-    ready, whenReady, started, solved, opened, has, spot, spotLive, pending, open: (kind, o) => show({ kind, ...(o || {}) }), close, isOpen, openOffice,
+    ready, whenReady, started, solved, opened, has, spot, spotLive, pending, finds, open: (kind, o) => show({ kind, ...(o || {}) }), close, isOpen, openOffice,
     renderTab, reset, data: () => D, onChange(f) { listeners.push(f); },
     init(c) { ctx = { ...ctx, ...c }; infl = null; },
     peek: () => mem, _mem: () => JSON.parse(JSON.stringify(mem)), _view: () => view && { ...view }, _taught: taught,
