@@ -335,8 +335,27 @@ test("押せるもの（023）: 年表のボタンは、長押し（PCはマウ�
   const b = await fit.boundingBox();
   if (testInfo.project.use.hasTouch) {
     const pt = { x: Math.round(b.x + b.width / 2), y: Math.round(b.y + b.height / 2), id: 0, radiusX: 2, radiusY: 2, force: 1 };
+    // 手がかり: 長押しの間に起きたこと（説明が出なかったときに書き出す）
+    await page.evaluate(() => {
+      window.__ev = [];
+      const t0 = performance.now();
+      const nm = (e) => (e && (e.id || (typeof e.className === "string" ? e.className : e.tagName))) || String(e);
+      for (const k of ["pointerdown", "pointerup", "pointercancel", "pointerover", "pointerout", "touchstart", "touchend", "touchcancel", "contextmenu", "scroll", "click"]) {
+        document.addEventListener(k, (e) => window.__ev.push(`${Math.round(performance.now() - t0)} ${k} ${e.pointerType || ""} ${nm(e.target)}`), true);
+      }
+    });
     await cdp.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [pt] });
     await page.waitForTimeout(700);
+    const tipOk = await page.locator(".tap-tip").filter({ hasText: "全体" }).isVisible();
+    if (!tipOk) {
+      const why = await page.evaluate(([x, y]) => {
+        const e = document.elementFromPoint(x, y), f = document.getElementById("zoom-fit");
+        const r = f && f.getBoundingClientRect();
+        return { at: e && (e.id || e.className), fit: r && [r.left, r.top, r.right, r.bottom].map(Math.round), box: (document.querySelector(".zoom") || {}).className,
+          tip: document.querySelector(".tap-tip") && document.querySelector(".tap-tip").textContent, ev: window.__ev.slice(-30) };
+      }, [pt.x, pt.y]);
+      console.log(`ZOOMTIP ${testInfo.project.name} ${JSON.stringify(why)}`);
+    }
     await expect(page.locator(".tap-tip")).toContainText("全体");
     await cdp.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
   } else {
