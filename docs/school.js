@@ -441,10 +441,25 @@
     if (t) {
       fireTouch(t);
       if (t.spot) walkTo(p.x + corridor.camX, p.y);
+      keepView();
       return;
     }
     // 床をタップ
     walkTo(p.x + corridor.camX, p.y);
+  }
+
+  // 押した物を画面に残す（指示書 047）。廊下で物を押したら、画面はその場所に止めたままにする。
+  // 自分の生徒が画面の外にいて、そこへ歩くときは、画面の外の道のりを省き、画面の端のすぐ外から歩いて入ってくる
+  function keepView() {
+    if (scene !== "corridor" || corridor.entering) return;
+    const me = corridor.me, L = corridor.camX, R = corridor.camX + VW;
+    corridor.freeCam = true;
+    const walking = Math.hypot(me.tx - me.x, me.ty - me.y) > 1;
+    if (!walking || (me.x >= L - 2 && me.x <= R + 2)) return;
+    me.x = me.x < L ? L - 12 : R + 12;
+    me.y = Math.max(FLOOR_FAR, Math.min(floorNear(), me.y));
+    const dist = Math.hypot(me.tx - me.x, me.ty - me.y);
+    me.speed = dist > RUN_FROM ? Math.max(SPEED, dist / RUN_TIME) : SPEED;
   }
 
   function walkTo(wx, y) {
@@ -3839,7 +3854,8 @@
     fetch("data/quotes.json", { cache: "no-cache" }).then((r) => (r.ok ? r.json() : [])).then((j) => { quotes = Array.isArray(j) ? j : []; })
       .catch(() => { quotes = []; });
   } catch (_) { quotes = []; }
-  const nodeById = (id) => data && data.nodes.find((x) => x.id === id);
+  // 前の ID（別名 alt。指示書 037）で書いた言葉も、その人の言葉として出す
+  const nodeById = (id) => data && (data.nodes.find((x) => x.id === id) || data.nodes.find((x) => (x.alt || []).includes(id)));
   const roomOfNode = (id) => { const x = nodeById(id); return x && x.rooms ? x.rooms[0] : null; };
   // だれの言葉か（バンドの名前で載せた言葉は、話したメンバーの名前も）
   function quoteWho(q) {
@@ -3901,7 +3917,7 @@
     return { text: `「${q.ja}」って、${quoteWho(q)}が言ってたよ\n${quoteWhen(q)}`, buttons: quoteButtons(q), cls: "quote", sec: 7 };
   }
   // 名札とメニューに出す、その人自身の言葉（ほかの人の言葉は出さない）
-  const ownQuotes = (id) => (quotes || []).filter((q) => q.id === id);
+  const ownQuotes = (id) => { const alt = ((nodeById(id) || {}).alt) || []; return (quotes || []).filter((q) => q.id === id || alt.includes(q.id)); };
   const ownSeen = new Map();
   function ownQuoteBlock(id) {
     const list = ownQuotes(id);
@@ -4188,11 +4204,12 @@
     const n = (touch.n.get(t.id) || 0) + 1;
     touch.n.set(t.id, n);
     const r = t.act(n) || {};
+    keepView();
     const result = r.result || (r.text ? "say" : "go");
     const box = touchBox(t);
     if (box && window.Touch && scene) {
       if (t.kind === "act") TC().pulse(overlay, box);
-      if (r.text) TC().say(overlay, box.x + box.w / 2, box.y, r.text, { buttons: r.buttons || [], id: t.id, cls: r.cls || (r.img ? "quote" : ""), sec: r.sec || (r.img || (r.buttons && r.buttons.length) ? 5 : 3.2), img: r.img || "" });
+      if (r.text) TC().say(overlay, box.x + box.w / 2, box.y, r.text, { buttons: r.buttons || [], id: t.id, cls: r.cls || (r.img ? "quote" : ""), sec: Math.max(r.sec || (r.img || (r.buttons && r.buttons.length) ? 5 : 3.2), r.text.length / 8), img: r.img || "" });
     }
     touch.log.push({ id: t.id, result, text: r.text || "", at: performance.now() });
     if (touch.log.length > 200) touch.log.shift();
@@ -4299,7 +4316,8 @@
     const goal = scene === "corridor" && !corridor.entering ? (corridor.target != null ? corridor.target : corridor.stopAt != null ? corridor.stopAt : corridor.atDoor) : null;
     if (goal != null) {
       const x = (targetX(goal) - corridor.camX) * scale, y = (WALL_BASE - DOOR_H - 22) * scale;
-      TC().going(overlay, x, y, corridor.atDoor != null && goal === corridor.atDoor ? `${doorName(goal)}: ドアを押すと入ります` : "向かっています");
+      TC().going(overlay, x, y, corridor.atDoor != null && goal === corridor.atDoor ? `${doorName(goal)}: ドアを押すと入ります` : "向かっています",
+        { avoid: [document.getElementById("school-top"), overlay.querySelector(":scope > .tap-help"), overlay.querySelector(".school-sign"), document.getElementById("items-open")] });
     } else TC().clearGoing(overlay);
   }
 

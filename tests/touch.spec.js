@@ -331,17 +331,19 @@ test("押せるもの（023）: 年表のボタンは、長押し（PCはマウ�
   // ズームの部品は使い終わって6秒で閉じる（指示書 003）。確認の機械が遅いと、長押しの前に閉じて下の人を押してしまうので、
   // 長押しの直前に、開いていることを確かめてから位置を測る
   const cdp = testInfo.project.use.hasTouch ? await page.context().newCDPSession(page) : null;
-  if (!(await fit.isVisible())) { await page.locator("#zoom-toggle").click(); await expect(fit).toBeVisible(); }
-  const b = await fit.boundingBox();
-  if (testInfo.project.use.hasTouch) {
-    const pt = { x: Math.round(b.x + b.width / 2), y: Math.round(b.y + b.height / 2), id: 0, radiusX: 2, radiusY: 2, force: 1 };
-    await cdp.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [pt] });
-    await page.waitForTimeout(700);
-    await expect(page.locator(".tap-tip")).toContainText("全体");
-    await cdp.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
-  } else {
-    await page.mouse.move(b.x + b.width / 2, b.y + b.height / 2);
-    await expect(page.locator(".tap-tip")).toContainText("全体", { timeout: 2000 });
+  // それでも、位置を測ってから押すまでの間に閉じることがあるので、説明が出なければ、開き直して押し直す（3回まで）
+  for (let n = 1; ; n++) {
+    if (!(await fit.isVisible())) { await page.locator("#zoom-toggle").click(); await expect(fit).toBeVisible(); }
+    const b = await fit.boundingBox();
+    if (testInfo.project.use.hasTouch) {
+      const pt = { x: Math.round(b.x + b.width / 2), y: Math.round(b.y + b.height / 2), id: 0, radiusX: 2, radiusY: 2, force: 1 };
+      await cdp.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [pt] });
+      await page.waitForTimeout(700);
+    } else await page.mouse.move(b.x + b.width / 2, b.y + b.height / 2);
+    const shown = await expect(page.locator(".tap-tip")).toContainText("全体", { timeout: 2000 }).then(() => null, (e) => e);
+    if (testInfo.project.use.hasTouch) await cdp.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+    if (!shown) break;
+    if (n === 3 || (await fit.isVisible())) throw shown; // 部品が開いたままなのに説明が出ないのは、本当の間違い
   }
   // ズームの部品は、使い終わって6秒たつと閉じる（指示書 003）。確認の機械が遅くて閉じていたら、もう一度出してから押す
   if (!(await fit.isVisible())) {

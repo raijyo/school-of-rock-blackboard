@@ -20,6 +20,14 @@ jobs:
   screen:
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    # 確認が増えて1つでは20分に収まらなくなったので、スマホと PC を別の機械で同時に流す（2026-12-25）
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { id: phone, project: "スマホ" }
+          - { id: pc, project: "PC" }
+          - { id: speed, project: "スマホ（速さ）" }
     defaults:
       run:
         working-directory: tests
@@ -34,15 +42,15 @@ jobs:
         run: |
           npm ci
           npx playwright install --with-deps chromium
-      - name: スマホと PC で画面を確かめる
+      - name: 画面を確かめる（${{ matrix.project }}）
         env:
           CI: "1"
-        run: npx playwright test
+        run: npx playwright test --no-deps --project "${{ matrix.project }}"
       - name: スクリーンショットを残す
         if: ${{ !cancelled() }}
         uses: actions/upload-artifact@v4
         with:
-          name: screens
+          name: screens-${{ matrix.id }}
           path: |
             tests/screens/
             tests/report/
