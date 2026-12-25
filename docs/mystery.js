@@ -57,7 +57,8 @@
     return true;
   }
   function reset() { mem = blank(); save(); }
-  const nodeById = (id) => (ctx.nodes() || []).find((n) => n.id === id) || null;
+  // 前の ID（別名 alt。指示書 037）でも同じ人とみなす
+  const nodeById = (id) => (ctx.nodes() || []).find((n) => n.id === id) || (ctx.nodes() || []).find((n) => (n.alt || []).includes(id)) || null;
   const nm = (id) => { const n = nodeById(id); return n ? ctx.name(n) : "？"; };
   // 影響の線（教えた人 → 教わった人）
   let infl = null;
