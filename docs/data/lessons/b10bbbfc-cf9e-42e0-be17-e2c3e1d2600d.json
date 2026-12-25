@@ -408,7 +408,8 @@
       "https://www.beatlesbible.com/songs/all-my-loving/",
       "https://en.wikipedia.org/wiki/All_My_Loving"
      ],
-     "pick": true
+     "pick": true,
+     "deep": "wtb--all-my-loving"
     },
     {
      "side": "A",
@@ -425,7 +426,8 @@
       "https://www.beatlesbible.com/songs/dont-bother-me/",
       "https://en.wikipedia.org/wiki/Don%27t_Bother_Me"
      ],
-     "pick": true
+     "pick": true,
+     "deep": "wtb--dont-bother-me"
     },
     {
      "side": "A",
@@ -480,7 +482,8 @@
      "sources": [
       "https://www.beatlesbible.com/songs/please-mister-postman/"
      ],
-     "pick": true
+     "pick": true,
+     "deep": "wtb--please-mr-postman"
     },
     {
      "side": "B",
@@ -605,7 +608,8 @@
       "https://www.beatlesbible.com/songs/money-thats-what-i-want/"
      ]
     }
-   ]
+   ],
+   "deep": "wtb"
   },
   {
    "title": "A Hard Day's Night",
@@ -674,7 +678,8 @@
       "https://www.beatlesbible.com/songs/a-hard-days-night/",
       "https://en.wikipedia.org/wiki/A_Hard_Day%27s_Night_(song)"
      ],
-     "pick": true
+     "pick": true,
+     "deep": "ahdn--a-hard-days-night"
     },
     {
      "side": "A",
@@ -739,7 +744,8 @@
       "https://www.beatlesbible.com/songs/and-i-love-her/",
       "https://en.wikipedia.org/wiki/And_I_Love_Her"
      ],
-     "pick": true
+     "pick": true,
+     "deep": "ahdn--and-i-love-her"
     },
     {
      "side": "A",
@@ -772,7 +778,8 @@
       "https://www.beatlesbible.com/songs/cant-buy-me-love/",
       "https://en.wikipedia.org/wiki/Can%27t_Buy_Me_Love"
      ],
-     "pick": true
+     "pick": true,
+     "deep": "ahdn--cant-buy-me-love"
     },
     {
      "side": "B",
@@ -870,7 +877,8 @@
       "https://en.wikipedia.org/wiki/I%27ll_Be_Back_(song)"
      ]
     }
-   ]
+   ],
+   "deep": "ahdn"
   },
   {
    "title": "Beatles for Sale",
@@ -947,7 +955,8 @@
       "https://www.beatlesbible.com/songs/no-reply/",
       "https://en.wikipedia.org/wiki/No_Reply_(song)"
      ],
-     "pick": true
+     "pick": true,
+     "deep": "bfs--no-reply"
     },
     {
      "side": "A",
@@ -964,7 +973,8 @@
       "https://www.beatlesbible.com/songs/im-a-loser/",
       "https://en.wikipedia.org/wiki/Beatles_for_Sale"
      ],
-     "pick": true
+     "pick": true,
+     "deep": "bfs--im-a-loser"
     },
     {
      "side": "A",
@@ -1073,7 +1083,8 @@
       "https://www.beatlesbible.com/songs/eight-days-a-week/",
       "https://en.wikipedia.org/wiki/Eight_Days_a_Week"
      ],
-     "pick": true
+     "pick": true,
+     "deep": "bfs--eight-days-a-week"
     },
     {
      "side": "B",
@@ -1183,7 +1194,8 @@
       "https://en.wikipedia.org/wiki/Beatles_for_Sale"
      ]
     }
-   ]
+   ],
+   "deep": "bfs"
   },
   {
    "title": "Help!",

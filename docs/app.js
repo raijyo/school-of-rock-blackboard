@@ -2699,7 +2699,7 @@
   // 特別授業の深い解説（指示書 043）では、[▶ 聴く: 曲名](listen:曲名) も、その曲を探す「▶ 聴く」にする（曲名は字のまま使う）
   function deepInline(text, artist) {
     const out = [];
-    const re = /\[([^\]\n]+)\]\((id|listen):([^)\n]*(?:\([^)\n]*\)[^)\n]*)*)\)/g;
+    const re = /\[([^\]\n]+)\]\((id|listen):([^()\n]*(?:\([^()\n]*\)[^()\n]*)*)\)/g;
     let last = 0, m;
     const all = state.allById || (state.allById = new Map(state.all.nodes.map((x) => [x.id, x])));
     while ((m = re.exec(text))) {

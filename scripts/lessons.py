@@ -183,7 +183,7 @@ def parse_md(text):
     return out
 
 
-LINK = re.compile(r"\[([^\]\n]+)\]\((id|listen):([^)\n]*(?:\([^)\n]*\)[^)\n]*)*)\)")
+LINK = re.compile(r"\[([^\]\n]+)\]\((id|listen):([^()\n]*(?:\([^()\n]*\)[^()\n]*)*)\)")
 
 
 def deep_chars(body):
@@ -246,7 +246,7 @@ def check_deep(path, d, nodes):
                     errs.append(f"{f.name}: 使わない言葉「{wd}」がある。何の音が、どこで、なぜ胸を打つのかを具体的に書く")
             if re.search(r"<[a-zA-Z/!]", body):
                 errs.append(f"{f.name}: HTML のタグは使えない")
-            for m in re.finditer(r"\[[^\]\n]*\]\(([^)\n]*(?:\([^)\n]*\)[^)\n]*)*)\)", body):
+            for m in re.finditer(r"\[[^\]\n]*\]\(([^()\n]*(?:\([^()\n]*\)[^()\n]*)*)\)", body):
                 tgt = m.group(1)
                 if tgt.startswith("id:"):
                     if nodes and tgt[3:] not in nodes:
