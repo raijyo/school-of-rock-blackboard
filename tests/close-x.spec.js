@@ -124,10 +124,14 @@ test("「×」（054）: 持ち物・謎解き・ハート・リクエスト・�
   await shot(page, testInfo, "054_持ち物");
   await clickX(page, ".items-panel");
   await expect(page.locator(".items-panel")).toBeHidden();
-  await page.locator("#items-open").click();
-  await expect(page.locator(".items-panel")).toBeVisible();
-  await page.locator(".items-panel").press("Escape");
-  await expect(page.locator(".items-panel")).toBeHidden();
+  // PC は今までどおり Esc でも閉じる（スマホにはキーがない）
+  if (!testInfo.project.use.hasTouch) {
+    await page.locator("#items-open").click();
+    await expect(page.locator(".items-panel")).toBeVisible();
+    await page.locator(".items-panel .items-tab").first().focus();
+    await page.keyboard.press("Escape");
+    await expect(page.locator(".items-panel")).toBeHidden();
+  }
 });
 
 test("黒板（054）: 開いただけで長押し（PC は右クリック）の案内が見え、そのとおりのメニューが開き、メニューと解説に「×」がある", async ({ page }, testInfo) => {
