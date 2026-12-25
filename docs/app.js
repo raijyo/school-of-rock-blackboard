@@ -208,7 +208,8 @@
       const edges = full.edges.filter((e) => ids.has(e.s) && ids.has(e.t));
       const deg = new Map();
       for (const e of edges) { deg.set(e.s, (deg.get(e.s) || 0) + 1); deg.set(e.t, (deg.get(e.t) || 0) + 1); }
-      const nodes = full.nodes.filter((n) => deg.get(n.id)).map((n) => ({ ...n, deg: deg.get(n.id) }));
+      // リクエストされた人（asked。scripts/build.py）は、日本の人とのつながりがなくても入れる（指示書 015）
+      const nodes = full.nodes.filter((n) => deg.get(n.id) || (n.jp && n.asked)).map((n) => ({ ...n, deg: deg.get(n.id) || 0 }));
       const rooms = full.rooms.map((r) => ({ ...r, count: nodes.filter((n) => n.rooms.includes(r.id)).length }));
       data = { ...full, nodes, edges, rooms };
     }

@@ -179,6 +179,13 @@ LIMIT {limit}
     return dict(top)
 
 
+def last_core() -> dict:
+    """直前の回に、学校の人として選ばれていた人（音楽室のためだけに集めた名手は入れない）"""
+    return {q: {"mbid": d["mb"], "sitelinks": d.get("sitelinks", 0), "japan": bool(d.get("japan"))}
+            for q, d in load("wikidata.json", {}).get("artists", {}).items()
+            if d.get("core") and d.get("mb") and not d.get("player_only")}
+
+
 def previous_core(pred, versions: int = 20):
     """前回までに集めた人（data/raw/wikidata.json）のうち pred に合う人。Wikidata が一時的に答えないとき、人が消えないように使う。
     直前の保存も失敗の影響を受けていることがあるので、git の履歴から最近 versions 回分を見て、いちばん多く残っている版を使う。"""
@@ -504,6 +511,14 @@ def wikidata_artists(limit: int, min_sitelinks: int):
         log(f"  external csv: found {len(found)} / {len(ext)} names, +{added}")
     except Exception as e:  # noqa: BLE001
         log(f"  external csv skip: {e}")
+    # 前の回に選ばれていた人は残す。人数枠の境目の人が、集め直すたびに出たり消えたりしないように
+    # （2026-12-25 に PUFFY と Anathema が消えた）。外したい人は data/exclude.txt に書く
+    kept = 0
+    for q, c in last_core().items():
+        if q not in chosen:
+            chosen[q] = c
+            kept += 1
+    log(f"  kept from last time: +{kept}")
     # 音楽室の名手（data/canon_players.csv、指示書 010）は必ず集める。ほかの理由で選ばれていない人には（ほかのどの選び方よりあとに見る）
     # player_only の印を付け、build.py が世界と日本の学校には出さないようにする
     try:
