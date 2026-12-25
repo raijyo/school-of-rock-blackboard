@@ -7,6 +7,7 @@ const path = require("path");
 const QUOTES = JSON.parse(fs.readFileSync(path.join(__dirname, "..", "docs", "data", "quotes.json"), "utf8"));
 const GRAPH = require("./graph-data").loadGraph();
 const BYID = new Map(GRAPH.nodes.map((n) => [n.id, n]));
+for (const n of GRAPH.nodes) for (const a of n.alt || []) if (!BYID.has(a)) BYID.set(a, n); // 前の ID（別名）でも引ける（指示書 037）
 
 test.beforeEach(async ({ page }, testInfo) => {
   testInfo.jsErrors = [];
