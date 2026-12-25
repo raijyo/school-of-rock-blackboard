@@ -5,6 +5,7 @@
 - `visits.csv`: 来日公演。1行に1公演。これがもとのデータ
 - `articles.csv`: 来日以外のニュース（新譜、受賞、インタビューなど）。1行に1本
 - `big_acts.csv`: 黒板にいないが、1万人以上入る会場で公演する人（一面に出せる人）
+- `photo_credits.csv`: 紙面に使う黒板の写真の、作者・ライセンス・本人かを確かめた記録（指示書 050）
 - `articles_checked.txt`: ニュースを最後に探した日（足すものがなかった日も書く）
 - `inbox/日付.csv`: 新しく届いた調査結果（Claude が抜き取りで確かめて置いたもの）。`--add` で `visits.csv` に足す
 - `docs/data/news.json`: ページが読むファイル。`scripts/news.py` が `visits.csv` から作る
@@ -34,11 +35,11 @@
 
 記事と公演には、紙面で画像を1つ付ける。次の順で選ぶ（`articles.csv` も同じ列）。
 
-1. **黒板にその人の写真があるとき**: 列は空のまま。`python scripts/news.py --thumbs` で、黒板と同じ写真（Wikimedia Commons）を1人1枚の小さな画像にして `docs/img/news/<id>.jpg` に置く（Pillow が要る）。出どころは黒板と同じ Commons のページへのリンクで出る
+1. **黒板にその人の写真があるとき**: 列は空のまま。`python scripts/news.py --thumbs` で、黒板と同じ写真（Wikimedia Commons）を1人1枚の小さな画像にして `docs/img/news/<id>.jpg` に置く（Pillow が要る）。その写真の Commons のページを開いて、本人か、作者、ライセンスを確かめ、`photo_credits.csv`（file, author, license, depicts, checked_at）に1行書く。書くまでは紙面に出さない（チラシ風の絵になる）。紙面には作者・ライセンスと Commons のページへのリンクが出る
 2. **黒板に写真がない人**: Wikimedia Commons で、その人本人の写真（演奏中、会場、楽器でもよい）を探す。ファイルのページを開いて、本人か、作者、ライセンスを確かめ、`image` にファイル名（`File:` は付けない）、`image_author` に作者、`image_license` にライセンス（例: `CC BY-SA 4.0`）を書く。同じ名前の別人に注意する
 3. **どれもなければ**: 列は空のまま。画面が、教室の色と楽器のドット絵で「イラスト」と書いたチラシ風の絵を描く
 
-ニュースサイトの写真、公演の公式チラシ、アーティストの SNS の画像は使わない。`--check` は、`image` があるのに作者かライセンスが空の行を間違いにし、黒板に写真があるのに `docs/img/news/` のファイルがない人を知らせる（`--thumbs` で作る）。
+ニュースサイトの写真、公演の公式チラシ、アーティストの SNS の画像は使わない。写真を使わない行は `image` に `-` と書く。`--check` は、`image` があるのに作者かライセンスが空の行を間違いにし、黒板に写真があるのに `docs/img/news/` のファイルがない人（`--thumbs` で作る）と、`photo_credits.csv` にまだない写真を知らせる。
 
 ## 毎週の更新のしかた
 
