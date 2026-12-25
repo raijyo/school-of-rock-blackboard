@@ -6,6 +6,12 @@
   python scripts/news.py --add FILE.csv  # 届いた調査結果を visits.csv に足す（同じ公演は新しい内容に更新）
   python scripts/news.py --json-is-current  # docs/data/news.json が CSV から作り直したものと同じか
   python scripts/news.py --check --articles FILE.csv  # ニュースの CSV を1つ確かめる（確認の仕組みの確認用）
+  python scripts/news.py --thumbs        # 記事と公演の人の写真（黒板の写真）を docs/img/news/ に小さく切り出す（Pillow が要る）
+
+画像（指示書 050）: image・image_author・image_license の列。
+  空なら、黒板にその人の写真があれば docs/img/news/<id>.jpg（Wikimedia Commons。黒板と同じ出どころ）、なければ画面で描くチラシ風の絵。
+  黒板にない写真を使うときは、image に Wikimedia Commons のファイル名（File: は付けない）、image_author に作者、
+  image_license にライセンス（例: CC BY-SA 4.0）を、ファイルのページを開いて確かめて書く。本人の写真だけにする。
 
 同じ公演: アーティスト・初日・会場が同じもの（大文字と小文字、前後の空白は区別しない）。
 status: 予定どおりなら空、日程や会場が変わったら「変更」、中止や延期（新しい日が未定）なら「中止」。
@@ -24,15 +30,21 @@ ARTICLES = ROOT / "data" / "news" / "articles.csv"
 BIG = ROOT / "data" / "news" / "big_acts.csv"
 OUT = ROOT / "docs" / "data" / "news.json"
 GRAPH = ROOT / "docs" / "data" / "graph.json"
+FACES = ROOT / "docs" / "data" / "faces.json"
+THUMBS = ROOT / "data" / "thumbs"
+PICS = ROOT / "docs" / "img" / "news"
+CREDITS = ROOT / "data" / "news" / "photo_credits.csv"
+IMG_COLS = ["image", "image_author", "image_license"]
+IMG_EXT = (".jpg", ".jpeg", ".png", ".gif", ".webp", ".svg", ".tif", ".tiff")
 COLS = ["artist", "artist_id", "start_date", "end_date", "city", "venue", "title",
-        "official_url", "source_url", "checked_at", "status", "room"]
+        "official_url", "source_url", "checked_at", "status", "room", "image", "image_author", "image_license"]
 OLD_COLS = ["old_start_date", "old_venue"]
 STATUSES = {"", "変更", "中止"}
 # 教室（指示書 016）。黒板にいる人は graph.json の rooms[0]、いない人は room の列。空は「そのほか」の面
 ROOMS = ["rock", "blues", "jazz", "soul", "hiphop", "pop", "electronic", "folk", "reggae", "classical"]
 # ニュース（指示書 016）
 A_COLS = ["id", "date", "kind", "artist", "artist_id", "room", "headline", "summary",
-          "source_name", "source_url", "source_url2", "checked_at", "lang"]
+          "source_name", "source_url", "source_url2", "checked_at", "lang", "image", "image_author", "image_license"]
 KINDS = ["新譜", "再結成・解散", "受賞", "ツアー", "インタビュー", "ゴシップ", "訃報", "そのほか"]
 HEAD_MAX, SUM_MIN, SUM_MAX = 30, 60, 150
 B_COLS = ["artist", "venue", "capacity", "source_url", "checked_at"]
@@ -50,7 +62,7 @@ def read(path, optional=()):
     """CSV を読む。optional の列はなくてもよい（届いたファイルには status の列がないことがある）"""
     with open(path, encoding="utf-8-sig", newline="") as f:
         rd = csv.DictReader(f)
-        missing = [c for c in COLS if c not in (rd.fieldnames or []) and c not in optional and c != "room"]
+        missing = [c for c in COLS if c not in (rd.fieldnames or []) and c not in optional and c != "room" and c not in IMG_COLS]
         if missing:
             raise SystemExit(f"{path}: 列が足りません: {', '.join(missing)}")
         return [{k: (v or "").strip() for k, v in r.items() if k} for r in rd]
@@ -89,6 +101,26 @@ def url_ok(s):
     return u.scheme in ("http", "https") and bool(u.netloc) and "." in u.netloc
 
 
+def check_image(r, where):
+    """画像の列（指示書 050）: Wikimedia Commons のファイル名なら、作者とライセンスも書く"""
+    errs = []
+    img, au, li = r.get("image", ""), r.get("image_author", ""), r.get("image_license", "")
+    if img == "-":
+        if au or li:
+            errs.append(f"{where}: image が「-」（写真を使わない）なのに、作者かライセンスが書いてある")
+        return errs
+    if img:
+        if img.lower().startswith(("file:", "http")) or not img.lower().endswith(IMG_EXT):
+            errs.append(f"{where}: image は Wikimedia Commons のファイル名だけを書く（File: や URL は付けない。{img!r}）")
+        if not au:
+            errs.append(f"{where}: image_author（写真の作者）が空")
+        if not li:
+            errs.append(f"{where}: image_license（写真のライセンス）が空")
+    elif au or li:
+        errs.append(f"{where}: image が空なのに、作者かライセンスが書いてある")
+    return errs
+
+
 def check(rows, nodes):
     """間違いの一覧を返す（空なら合格）"""
     errs = []
@@ -115,6 +147,7 @@ def check(rows, nodes):
             errs.append(f"{where}: artist_id が graph.json にない（{aid}）")
         if r.get("room", "") and r["room"] not in ROOMS:
             errs.append(f"{where}: room は {', '.join(ROOMS)} のどれか（{r.get('room')!r}）")
+        errs += check_image(r, where)
         k = key(r)
         if k in seen:
             errs.append(f"{where}: {seen[k]}行目と同じ公演（アーティスト・初日・会場が同じ）")
@@ -126,7 +159,7 @@ def check(rows, nodes):
 def read_any(path, cols):
     with open(path, encoding="utf-8-sig", newline="") as f:
         rd = csv.DictReader(f)
-        missing = [c for c in cols if c not in (rd.fieldnames or [])]
+        missing = [c for c in cols if c not in (rd.fieldnames or []) and c not in IMG_COLS]
         if missing:
             raise SystemExit(f"{path}: 列が足りません: {', '.join(missing)}")
         return [{k: (v or "").strip() for k, v in r.items() if k} for r in rd]
@@ -177,6 +210,7 @@ def check_articles(rows, nodes):
             media = name.split("（")[0].strip()
             if not media or media not in sm:
                 errs.append(f"{where}: ゴシップは、だれの話か（媒体名「{media}」）を本文に書く")
+        errs += check_image(r, where)
         if r.get("lang", "") not in ("", "ja"):
             errs.append(f"{where}: lang は空か ja（日本語で読める）")
         k = (norm(r.get("artist")), r.get("date"), kind)
@@ -271,11 +305,101 @@ def add(path, nodes):
     print(f"{path}: {added}件を足し、{updated}件を更新した（全部で{len(rows)}件）")
 
 
-def build(rows, arts=(), big=()):
+def faces():
+    try:
+        return json.loads(FACES.read_text(encoding="utf-8"))
+    except FileNotFoundError:
+        return {"faces": {}, "files": {}}
+
+
+def canon(aid, nodes):
+    """前の ID（別名）を今の ID に"""
+    if not aid or aid in nodes:
+        return aid
+    for n in nodes.values():
+        if aid in (n.get("alt") or []):
+            return n["id"]
+    return aid
+
+
+def credits():
+    """黒板の写真のうち、Commons のページで作者・ライセンス・本人かを確かめたもの（指示書 050）"""
+    try:
+        with open(CREDITS, encoding="utf-8-sig", newline="") as f:
+            return {r["file"]: r for r in csv.DictReader(f) if r.get("file") and r.get("author") and r.get("license") and r.get("depicts")}
+    except FileNotFoundError:
+        return {}
+
+
+def pic_of(r, nodes, fc, cr=None):
+    """その行の画像（指示書 050）。image の列 → 黒板の写真（docs/img/news/<id>.jpg）→ なし（画面でチラシ風の絵）"""
+    img = r.get("image", "")
+    if img:
+        return {"src": "https://commons.wikimedia.org/wiki/Special:FilePath/" + img.replace(" ", "_") + "?width=320",
+                "file": img, "author": r.get("image_author", ""), "license": r.get("image_license", "")}
+    if img == "-":
+        return None  # 写真を使わない（チラシ風の絵）
+    aid = canon(r.get("artist_id", ""), nodes)
+    f = fc.get("files", {}).get(aid) if aid else None
+    c = (cr or {}).get(f) if f else None
+    if f and c and (PICS / f"{aid}.jpg").exists():
+        return {"src": f"img/news/{aid}.jpg", "file": f, "author": c["author"], "license": c["license"], "board": True}
+    return None
+
+
+def missing_pics(rows, arts, nodes, fc, cr):
+    """黒板に写真があるのに、切り出した写真のファイルがない人（--thumbs で作る）と、作者・ライセンスを確かめていない写真"""
+    files, credit = set(), set()
+    for r in list(rows) + list(arts):
+        aid = canon(r.get("artist_id", ""), nodes)
+        if r.get("image") or not aid or aid not in fc.get("files", {}):
+            continue
+        if not (PICS / f"{aid}.jpg").exists():
+            files.add(f"{r.get('artist')}（{aid}）")
+        if fc["files"][aid] not in cr:
+            credit.add(f"{r.get('artist')}: {fc['files'][aid]}")
+    return sorted(files), sorted(credit)
+
+
+def make_thumbs(rows, arts, nodes, fc):
+    """記事と公演の人の黒板の写真を、1人1枚の小さな画像にする（スマホで読む量を減らすため。指示書 050）"""
+    from PIL import Image
+    PICS.mkdir(parents=True, exist_ok=True)
+    want, made = set(), 0
+    for r in list(rows) + list(arts):
+        aid = canon(r.get("artist_id", ""), nodes)
+        if aid and aid in fc.get("files", {}) and aid in nodes and nodes[aid].get("qid"):
+            want.add(aid)
+            out = PICS / f"{aid}.jpg"
+            src = THUMBS / f"{nodes[aid]['qid']}.jpg"
+            if out.exists() or not src.exists():
+                continue
+            Image.open(src).convert("RGB").save(out, "JPEG", quality=82, optimize=True, progressive=True)
+            made += 1
+    gone = 0
+    for f in PICS.glob("*.jpg"):
+        if f.stem not in want:
+            f.unlink()
+            gone += 1
+    print(f"docs/img/news/: {made}枚を作り、{gone}枚を消した（使うのは{len(want)}人）")
+
+
+def build(rows, arts=(), big=(), nodes=None, fc=None, cr=None):
+    nodes = nodes or {}
+    fc = fc or {"faces": {}, "files": {}}
+    cr = cr or {}
     visits = [{c: r.get(c, "") for c in COLS} for r in rows]
+    for v in visits:
+        p = pic_of(v, nodes, fc, cr)
+        if p:
+            v["pic"] = p
     visits.sort(key=lambda r: (r["start_date"], norm(r["artist"]), norm(r["venue"])))
     checked = max((r["checked_at"] for r in visits), default="")
     articles = [{c: r.get(c, "") for c in A_COLS} for r in arts]
+    for v in articles:
+        p = pic_of(v, nodes, fc, cr)
+        if p:
+            v["pic"] = p
     articles.sort(key=lambda r: (r["date"], r["id"]), reverse=True)
     return {"checked_at": checked, "count": len(visits), "visits": visits,
             "articles_checked_at": max((r["checked_at"] for r in articles), default=""),
@@ -294,6 +418,7 @@ def main():
     ap.add_argument("--file", default=None, help="確かめる CSV（初めは data/news/visits.csv）")
     ap.add_argument("--articles", default=None, help="確かめるニュースの CSV（初めは data/news/articles.csv）")
     ap.add_argument("--big", default=None, help="確かめる大きな会場の CSV（初めは data/news/big_acts.csv）")
+    ap.add_argument("--thumbs", action="store_true", help="記事と公演の人の写真を docs/img/news/ に作る（Pillow が要る）")
     a = ap.parse_args()
     global VISITS, ARTICLES, BIG
     if a.file:
@@ -319,9 +444,18 @@ def main():
         sys.exit(1)
     print(f"{VISITS.name}: {len(rows)}件、{ARTICLES.name}: {len(arts)}件、{BIG.name}: {len(big)}件、間違いなし")
     print(room_report(rows, arts, nodes))
+    fc = faces()
+    if a.thumbs:
+        make_thumbs(rows, arts, nodes, fc)
+    cr = credits()
+    miss, nocredit = missing_pics(rows, arts, nodes, fc, cr)
+    if miss:
+        print(f"黒板に写真があるのに、記事用の写真のファイルがない人が {len(miss)} 人（python scripts/news.py --thumbs で作る）: {'、'.join(miss[:10])}")
+    if nocredit:
+        print(f"作者・ライセンス・本人かを確かめていない黒板の写真が {len(nocredit)} 枚（確かめるまでチラシ風の絵。data/news/photo_credits.csv に書く）: {'、'.join(nocredit[:10])}")
     if a.check:
         return
-    text = dump(build(rows, arts, big))
+    text = dump(build(rows, arts, big, nodes, fc, cr))
     if a.json_is_current:
         if not OUT.exists() or OUT.read_text(encoding="utf-8") != text:
             print("docs/data/news.json が visits.csv と合っていません。python scripts/news.py で作り直してください")

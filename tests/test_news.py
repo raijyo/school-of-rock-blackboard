@@ -115,6 +115,19 @@ class NewsCheck(unittest.TestCase):
         self.assertEqual(len(load(self.visits)), 1)
         self.assertIn("見つからない", out)
 
+    def test_image_needs_author_and_license(self):
+        """画像の列（指示書 050）: Commons のファイル名には、作者とライセンスが要る"""
+        ok = row(image="Test Band live.jpg", image_author="Someone", image_license="CC BY-SA 4.0")
+        save(self.visits, [ok], extra=("image", "image_author", "image_license"))
+        self.assertEqual(run("--check", "--file", str(self.visits)).returncode, 0)
+        for bad in (dict(image="Test Band live.jpg", image_author="", image_license="CC BY 4.0"),
+                    dict(image="Test Band live.jpg", image_author="Someone", image_license=""),
+                    dict(image="https://example.com/a.jpg", image_author="Someone", image_license="CC BY 4.0"),
+                    dict(image="File:Test.jpg", image_author="Someone", image_license="CC BY 4.0"),
+                    dict(image="", image_author="Someone", image_license="")):
+            save(self.visits, [row(**bad)], extra=("image", "image_author", "image_license"))
+            self.assertNotEqual(run("--check", "--file", str(self.visits)).returncode, 0, bad)
+
     def test_file_without_status_columns(self):
         save(self.visits, [row()])
         inbox = Path(self.dir.name) / "plain.csv"
