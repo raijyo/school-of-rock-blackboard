@@ -738,14 +738,23 @@ def add_external(g: Graph, rows):
 
 
 # ---------------------------------------------------------------- 仕上げ
+def requested_qids() -> set[str]:
+    """リクエストで受け付けた人の QID（指示書 015）"""
+    from artist_requests import accepted  # noqa: PLC0415
+    return {r["qid"] for r in accepted()}
+
+
 def finish(g: Graph, keep: set | None = None):
     canon = load_canon()
     deg = {}
     for e in g.edges.values():
         for x in (e["s"], e["t"]):
             deg[x] = deg.get(x, 0) + 1
-    # 線が1本もない人は載せない。ただし keep の人（音楽室の名手。指示書 010）は、線がなくても年表に置く
-    nodes = [n for n in g.nodes.values() if deg.get(n["id"]) or (keep and n["id"] in keep)]
+    # 線が1本もない人は載せない。ただし keep の人（音楽室の名手。指示書 010）と、
+    # raijyo さんがリクエストした人（data/requests.csv）は、線がなくても年表に置く
+    asked = requested_qids()
+    keep = set(keep or ()) | {n["id"] for n in g.nodes.values() if n.get("qid") in asked}
+    nodes = [n for n in g.nodes.values() if deg.get(n["id"]) or n["id"] in keep]
     by_id = {n["id"]: n for n in nodes}
     nbr = {}
     for e in g.edges.values():
@@ -813,6 +822,8 @@ def finish(g: Graph, keep: set | None = None):
             n["rooms"] = [max(votes, key=votes.get)] if votes else ["rock"]
             n["guessRoom"] = 1
         n["deg"] = deg.get(n["id"], 0)
+        if n.get("qid") in asked:
+            n["asked"] = 1  # 画面側（日本の学校の絞り込み）でも、線がないからと外さないための印
         if any(norm(x or "") in canon for x in [n.get("name"), n.get("ja"), *n.get("_aka", [])]):
             n["canon"] = 1
         n.pop("core", None)

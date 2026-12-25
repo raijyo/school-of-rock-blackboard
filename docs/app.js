@@ -208,7 +208,8 @@
       const edges = full.edges.filter((e) => ids.has(e.s) && ids.has(e.t));
       const deg = new Map();
       for (const e of edges) { deg.set(e.s, (deg.get(e.s) || 0) + 1); deg.set(e.t, (deg.get(e.t) || 0) + 1); }
-      const nodes = full.nodes.filter((n) => deg.get(n.id)).map((n) => ({ ...n, deg: deg.get(n.id) }));
+      // リクエストされた人（asked。scripts/build.py）は、日本の人とのつながりがなくても入れる（指示書 015）
+      const nodes = full.nodes.filter((n) => deg.get(n.id) || (n.jp && n.asked)).map((n) => ({ ...n, deg: deg.get(n.id) || 0 }));
       const rooms = full.rooms.map((r) => ({ ...r, count: nodes.filter((n) => n.rooms.includes(r.id)).length }));
       data = { ...full, nodes, edges, rooms };
     }
@@ -1992,6 +1993,7 @@
       drag.view0 = { ...state.view };
       // 人の上で長押し（0.5秒、動かさない）したら、解説・聴くのメニューを出す
       clearTimeout(drag.pressTimer);
+      drag.longAt = 0;
       if (drag.pointers.size === 1 && ev.button === 0 && ev.target.closest && ev.target.closest(".node")) {
         const cx = ev.clientX, cy = ev.clientY;
         drag.pressTimer = setTimeout(() => {
@@ -2043,6 +2045,7 @@
     });
     const end = (ev) => {
       clearTimeout(drag.pressTimer);
+      if (drag.longAt) drag.longAt = performance.now(); // 長く押し続けても、離した直後のクリックを見分けられるように
       drag.pointers.delete(ev.pointerId);
       if (drag.pointers.size < 2) drag.dist = 0;
       // 1本指で動かして離したら、その勢いで少し流れて止まる（慣性）
@@ -2057,6 +2060,8 @@
       }
     };
     s.addEventListener("click", (ev) => {
+      // 長押しでメニューを出すと黒板が動き、指の下が「何もないところ」になることがある。その指離しでメニューを閉じない
+      if (performance.now() - (drag.longAt || 0) < 800) return;
       if (drag.moved || ev.target.closest(".node") || performance.now() - (drag.flickAt || 0) < 500) return;
       if (!$("#arrows").hidden) { hideArrows(); hideMenu(); return; }
       // 何もないところ（線の上も含む）をタップ: だれも選んでいない状態にして、左右の列もしまう
