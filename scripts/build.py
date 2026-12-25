@@ -301,6 +301,13 @@ def same_name(a: str, b: str) -> bool:
     return x == y or difflib.SequenceMatcher(None, x, y).ratio() >= 0.9
 
 
+def looks_broken(x: str) -> bool:
+    """名前が壊れた形か（いたずらや途中の編集）: 文字の間に数字が挟まる（r7h）、同じ文字が3つ以上続く（iii）。
+    この形のないときは、別の名前と違っても改名や別名の書き方かもしれないので置き換えない（指示書 026）"""
+    t = unicodedata.normalize("NFKD", x)
+    return bool(re.search(r"[^\W\d_]\d+[^\W\d_]", t) or re.search(r"([^\W\d_])\1\1", t, re.I))
+
+
 def check_name(wd: str | None, others: dict) -> tuple[str | None, dict | None]:
     """Wikidata の英語名と、別の名前（{"enwiki": ..., "musicbrainz": ..., "previous": ...}）を比べる。
     返り値: (使う名前, 記録)。記録は、Wikidata が別の名前2つ以上と大きく違うときだけ
@@ -329,6 +336,8 @@ def check_name(wd: str | None, others: dict) -> tuple[str | None, dict | None]:
         rec["why"] = "、".join(NAME_SOURCES[k] for k in with_wd) + " が Wikidata と同じ（改名かもしれない）"
     elif len(groups) > 1 and len(groups[1]) == len(best):
         rec["why"] = "別の名前どうしが割れている"
+    elif not looks_broken(wd):
+        rec["why"] = "Wikidata の名前に壊れた形がない（改名や別の書き方かもしれない）"
     else:
         rec["replaced"] = True
         return name, rec

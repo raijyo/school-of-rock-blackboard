@@ -40,6 +40,13 @@ class CheckName(unittest.TestCase):
         self.assertEqual(name, TELEMANN)
         self.assertEqual(rec["by"], ["enwiki", "musicbrainz"])
 
+    def test_names_without_broken_form_are_kept(self):
+        # 別の名前2つがそろって違っても、Wikidata の名前に壊れた形がなければ置き換えない（数字と単語、略し方、名字の有無）
+        for wd, other in [("30 Seconds to Mars", "Thirty Seconds to Mars"), ("Machine Gun Kelly", "MGK"), ("Andrea Koevska", "Andrea")]:
+            name, rec = build.check_name(wd, {"enwiki": other, "musicbrainz": other})
+            self.assertEqual(name, wd)
+            self.assertFalse(rec["replaced"])
+
     def test_two_sources_are_needed(self):
         # 記事名だけが違うときは、Wikidata のまま（記録もしない）
         self.assertEqual(build.check_name(TELEMANN_BROKEN, others(TELEMANN)), (TELEMANN_BROKEN, None))
