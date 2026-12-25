@@ -1024,6 +1024,7 @@
     }
     document.title = `特別授業 ${L.ja}先生 — 音楽の学校`;
     state.lesson = { L, i: Math.max(0, Math.min(L.albums.length, page)) };
+    { const cur = state.lesson; watchRead("lesson", id, null, () => !$("#lesson").hidden && state.lesson && state.lesson.L === cur.L); } // 特別授業を10秒（指示書 052）
     { // 名前の途中で折り返さないよう、「特別授業」と「〇〇先生」を別のかたまりにする
       const h = $("#lesson-title"); h.textContent = "";
       for (const t of ["特別授業", `${L.ja}先生`]) { const sp = document.createElement("span"); sp.className = "nb"; sp.textContent = t; h.append(sp, " "); }
@@ -2853,6 +2854,9 @@
     if (panel.hidden || !panel.classList.contains("full")) panel.classList.add("peek");
     panel.hidden = false;
     panel.scrollTop = 0;
+    // 10秒開いていたら「読んだ」（指示書 052）
+    state.panelFor = id;
+    watchRead("artist", id, panel, () => !panel.hidden && state.panelFor === id);
     glideTo(id); // 開いたら、選んだ人をパネルの上の空きの真ん中へ
   }
 
@@ -2868,6 +2872,164 @@
       style: `background-image:url(${faceSheet(sheet)});background-size:${cols * size}px auto;` +
         `background-position:-${(i % cols) * size}px -${Math.floor(i / cols) * size}px` });
   }
+
+  // ---------------------------------------------------------------- 生徒手帳（指示書 052）
+  // 廊下で自分の生徒を押すと開く。読んだ解説（10秒以上開いたか、最後まで送ったもの）と、ステータス（学年・肩書き、数）。
+  // 記録は localStorage の school.read だけ（どこにも送らない）。使えない端末では、その場だけ覚える
+  const READ_KEY = "school.read", GRADE_KEY = "school.grade", READ_SEC = 10;
+  let readMem = null;
+  function readLog() {
+    if (readMem) return readMem;
+    let v = null;
+    try { v = JSON.parse(store.get(READ_KEY) || "null"); } catch (_) { v = null; }
+    readMem = { people: {}, lessons: {} };
+    if (v && typeof v === "object") {
+      for (const [id, x] of Object.entries(v.people || {})) if (x && typeof x.at === "number") readMem.people[id] = { at: x.at, deep: !!x.deep };
+      for (const [id, at] of Object.entries(v.lessons || {})) if (typeof at === "number") readMem.lessons[id] = at;
+    }
+    return readMem;
+  }
+  function saveRead() { store.set(READ_KEY, JSON.stringify({ v: 1, ...readLog() })); }
+  function markRead(kind, id) {
+    if (!id) return;
+    const L = readLog(), now = Date.now();
+    if (kind === "lesson") L.lessons[id] = now;
+    else {
+      const cid = canonId(id);
+      const prev = L.people[cid];
+      L.people[cid] = { at: now, deep: !!(prev && prev.deep) || kind === "deep" };
+    }
+    saveRead();
+    gradeCheck();
+  }
+  // 開いて10秒たつか、最後まで送ったら「読んだ」。別のものを開いたり閉じたりしたら数えない
+  let reading = null;
+  function watchRead(kind, id, scroller, stillOpen) {
+    stopRead();
+    const r = { kind, id, stillOpen, done: false };
+    const finish = () => { if (r.done || reading !== r || !stillOpen()) return; r.done = true; markRead(kind, id); stopRead(); };
+    r.timer = setTimeout(finish, READ_SEC * 1000);
+    if (scroller) {
+      r.scroller = scroller;
+      r.onScroll = (ev) => {
+        if (!ev.isTrusted || scroller.scrollHeight <= scroller.clientHeight + 40) return;
+        if (scroller.scrollTop + scroller.clientHeight >= scroller.scrollHeight - 4) finish();
+      };
+      scroller.addEventListener("scroll", r.onScroll, { passive: true });
+    }
+    reading = r;
+  }
+  function stopRead() {
+    const r = reading;
+    if (!r) return;
+    clearTimeout(r.timer);
+    if (r.scroller) r.scroller.removeEventListener("scroll", r.onScroll);
+    reading = null;
+  }
+  // 学年: 読んだ人・アイテム・トリビア・解いた謎・特別授業から点数を出す。肩書きは、いちばん多く読んだ教室の部
+  const GRADES = [0, 5, 15, 30, 60, 100, 160];
+  function myStats() {
+    const L = readLog();
+    const byId = state.allById || (state.allById = new Map(state.all.nodes.map((x) => [x.id, x])));
+    const read = Object.entries(L.people).map(([id, x]) => ({ id, ...x, n: byId.get(id) || byId.get(canonId(id)) || null })).filter((x) => x.n).sort((a, b) => b.at - a.at);
+    const I = window.Items && window.Items.ready() ? window.Items : null, D = I && I.data();
+    const M = window.Mystery && window.Mystery.ready() ? window.Mystery : null, MD = M && M.data(), mm = M && M.peek();
+    const items = I ? I.have().length : 0, itemsAll = D ? D.items.length : 0;
+    const trivia = I ? I.heardCount() : 0, triviaAll = I ? I.total() : 0;
+    const solved = mm && mm.solved ? Object.values(mm.solved).filter(Boolean).length : 0, solvedAll = MD && MD.puzzles ? (Array.isArray(MD.puzzles) ? MD.puzzles.length : Object.keys(MD.puzzles).length) : 0;
+    const lessons = Object.keys(L.lessons).length, hearts = state.hearts.length;
+    const points = read.length + items + trivia + solved * 3 + lessons * 2;
+    let g = 0;
+    while (g + 1 < GRADES.length && points >= GRADES[g + 1]) g++;
+    const next = g + 1 < GRADES.length ? GRADES[g + 1] - points : 0;
+    const per = new Map();
+    for (const x of read) { const r = (x.n.rooms || [])[0]; if (r) per.set(r, (per.get(r) || 0) + 1); }
+    const top = [...per.entries()].sort((a, b) => b[1] - a[1])[0];
+    const club = top ? `${roomName(top[0])}部` : "見学中";
+    const grade = g + 1 >= GRADES.length ? "卒業生" : `${g + 1}年`;
+    return { read, per, items, itemsAll, trivia, triviaAll, solved, solvedAll, lessons, hearts, points, g, grade, club, next };
+  }
+  // 学年が上がったら、049 のお祝いと同じ仕組みで祝う（初めて数えたときは祝わない）
+  function gradeCheck() {
+    if (!state.all) return;
+    const s = myStats();
+    const before = store.get(GRADE_KEY);
+    store.set(GRADE_KEY, String(s.g));
+    if (before !== null && s.g > +before && window.Touch && window.Touch.celebrate) window.Touch.celebrate({ text: `${s.grade}に上がった！（${s.club}）`, big: true });
+  }
+  document.addEventListener("items:changed", () => gradeCheck());
+  const HB_PAGE = 30;
+  function openHandbook() {
+    let p = $("#handbook");
+    if (!p) {
+      p = h("div", { id: "handbook", class: "handbook has-x", role: "dialog", "aria-label": "生徒手帳" });
+      p.addEventListener("pointerdown", (e) => e.stopPropagation());
+      p.addEventListener("click", (e) => e.stopPropagation());
+      p.addEventListener("keydown", (e) => { if (e.key === "Escape") closeHandbook(); });
+      document.body.append(p);
+    }
+    state.hbRoom = "";
+    state.hbShown = HB_PAGE;
+    state.hbConfirm = false;
+    p.hidden = false;
+    renderHandbook();
+    const x = p.querySelector(".pop-x");
+    if (x) x.focus({ preventScroll: true });
+  }
+  function closeHandbook() { const p = $("#handbook"); if (p) p.hidden = true; }
+  function renderHandbook() {
+    const p = $("#handbook");
+    if (!p || p.hidden) return;
+    const s = myStats();
+    const people = (state.full || state.all).nodes.filter((n) => n.rooms && n.rooms.length);
+    const rooms = (state.full || state.all).rooms;
+    const total = new Map(rooms.map((r) => [r.id, 0]));
+    for (const n of people) total.set(n.rooms[0], (total.get(n.rooms[0]) || 0) + 1);
+    const art = window.School && window.School.meArt ? window.School.meArt(5) : "";
+    const pct = (a, b) => `${b ? Math.min(100, Math.round((a / b) * 100)) : 0}%`;
+    const stat = (label, a, b, cls) => h("div", { class: `hb-stat ${cls || ""}` }, h("small", {}, label), h("b", {}, b != null ? `${a} / ${b}` : String(a)));
+    const head = h("div", { class: "hb-head" },
+      art ? h("img", { class: "hb-me", src: art, alt: "自分の生徒" }) : null,
+      h("div", { class: "hb-title" }, h("small", {}, "生徒手帳"), h("b", { class: "hb-grade" }, `${s.club} ${s.grade}`),
+        h("span", { class: "hb-next" }, s.next ? `次の学年まで あと ${s.next}` : "いちばん上の学年です"),
+        h("div", { class: "hb-bar", role: "img", "aria-label": `読んだ人 ${s.read.length}人（黒板に${people.length}人）` }, h("span", { style: `width:${pct(s.read.length, people.length)}` }))));
+    const stats = h("div", { class: "hb-stats" },
+      stat("読んだ人", s.read.length, people.length, "wide"),
+      stat("アイテム", s.items, s.itemsAll), stat("トリビア", s.trivia, s.triviaAll),
+      stat("解いた謎", s.solved, s.solvedAll || null), stat("特別授業", s.lessons), stat("ハート", s.hearts));
+    const bars = h("div", { class: "hb-rooms" }, rooms.filter((r) => total.get(r.id)).map((r) => {
+      const a = s.per.get(r.id) || 0, b = total.get(r.id);
+      return h("button", { class: `hb-room${state.hbRoom === r.id ? " on" : ""}`, type: "button", "aria-pressed": state.hbRoom === r.id ? "true" : "false",
+        onclick: () => { state.hbRoom = state.hbRoom === r.id ? "" : r.id; state.hbShown = HB_PAGE; renderHandbook(); } },
+        h("span", { class: "hb-room-name" }, r.name), h("span", { class: "hb-room-bar" }, h("i", { style: `width:${pct(a, b)}` })), h("small", {}, `${a}/${b}`));
+    }));
+    const go = h("div", { class: "hb-go" },
+      h("button", { class: "btn", type: "button", onclick: () => { closeHandbook(); if (window.Items) window.Items.open("items"); } }, "🎒 持ち物"),
+      h("button", { class: "btn", type: "button", onclick: () => { closeHandbook(); if (window.Items) window.Items.open("book"); } }, "📓 トリビア帳"));
+    const list = s.read.filter((x) => !state.hbRoom || (x.n.rooms || [])[0] === state.hbRoom);
+    const ul = h("ul", { class: "hb-list" });
+    for (const x of list.slice(0, state.hbShown)) {
+      const d = new Date(x.at);
+      ul.append(h("li", {}, h("button", { class: "hb-read", type: "button", onclick: () => {
+        closeHandbook();
+        state.reopen = x.n.id;
+        location.hash = H(`/room/${x.n.rooms[0]}/${encodeURIComponent(x.n.id)}`);
+      } }, miniFace(x.n, 40), h("span", { class: "hb-read-name" }, h("b", {}, dispName(x.n)), h("small", {}, `${roomName(x.n.rooms[0])}・${d.getMonth() + 1}月${d.getDate()}日`)),
+        x.deep ? h("span", { class: "hb-deep", title: `${DEEP_NAME}まで読んだ` }, "📖") : null)));
+    }
+    const more = list.length > state.hbShown ? h("button", { class: "btn hb-more", type: "button", onclick: () => { state.hbShown += HB_PAGE; renderHandbook(); } }, `続きを見る（あと${list.length - state.hbShown}人）`) : null;
+    const none = !list.length ? h("p", { class: "hb-none" }, state.hbRoom ? "この教室で読んだ人は、まだいません" : "黒板で人を選んで、解説を読むと、ここに入ります") : null;
+    const reset = state.hbConfirm
+      ? h("div", { class: "hb-reset" }, h("span", {}, "読んだ記録を消しますか？（持ち物・謎解き・ハートは消えません）"),
+        h("button", { class: "btn danger", type: "button", onclick: () => { readMem = { people: {}, lessons: {} }; saveRead(); store.del(GRADE_KEY); state.hbConfirm = false; renderHandbook(); } }, "消す"),
+        h("button", { class: "btn", type: "button", onclick: () => { state.hbConfirm = false; renderHandbook(); } }, "やめる"))
+      : h("div", { class: "hb-reset" }, h("button", { class: "btn hb-clear", type: "button", onclick: () => { state.hbConfirm = true; renderHandbook(); } }, "読んだ記録を消す"));
+    p.replaceChildren(head, stats, h("h3", {}, "教室ごとに読んだ人（押すと絞る）"), bars, go,
+      h("h3", {}, state.hbRoom ? `${roomName(state.hbRoom)}で読んだ人` : "読んだ解説（新しい順）"), ul, none, more, reset);
+    if (window.Touch && window.Touch.closeX) window.Touch.closeX(p, closeHandbook);
+  }
+  window.addEventListener("school:me", () => openHandbook());
+  window.__handbook = { stats: () => { const s = myStats(); return { read: s.read.map((x) => x.id), items: s.items, trivia: s.trivia, solved: s.solved, lessons: s.lessons, hearts: s.hearts, grade: s.grade, club: s.club, points: s.points }; }, open: openHandbook, mark: markRead };
 
   // ---------------------------------------------------------------- 深い解説（指示書 044）
   // 名前はここだけで決める（画面の全部がこの名前になる）
@@ -3100,6 +3262,8 @@
     const sc = v.querySelector(".deep-scroll");
     sc.scrollTop = at;
     state.deepLoading = false;
+    // 10秒読むか、最後まで送ったら「読んだ」（指示書 052）
+    if (n) watchRead("deep", n.id, sc, () => state.deepId === k && !v.hidden);
     sc.dispatchEvent(new Event("scroll"));
     v.querySelector(".deep-close").focus({ preventScroll: true });
   }
