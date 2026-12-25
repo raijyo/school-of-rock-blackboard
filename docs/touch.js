@@ -24,6 +24,26 @@
     return L;
   }
 
+  // 目印・札・輪・行き先の言葉を、景色と同じだけ毎コマ動かす。
+  // 置き場所の計算（sync）は重いので0.12秒ごと。そのあいだに景色だけが動くと、光が遅れてついてくるように見えるため
+  // pan: 景色の左端の位置（画素）。place で置いたときの pan からの差だけ、margin-left でずらす
+  // （translate は弾む動きが使っている）
+  // range: 画面の端に寄せて置くもの（札・行き先の言葉）の { x: 寄せる前の left, lo, hi: left の端 }。動かすときも端で止める
+  function place(L, e) { e._pan0 = L._pan || 0; e._range = null; e.style.marginLeft = ""; }
+  function follow(host, pan) {
+    const L = layer(host);
+    if (L._pan === pan) return;
+    L._pan = pan;
+    for (const e of L.children) {
+      if (e._pan0 == null) continue;
+      let dx = e._pan0 - pan;
+      const q = e._range;
+      if (q) dx = Math.max(q.lo, Math.min(q.hi, q.x + dx)) - Math.max(q.lo, Math.min(q.hi, q.x));
+      dx = dx.toFixed(1);
+      e.style.marginLeft = e.classList.contains("tap-ripple") ? `calc(-28px + ${dx}px)` : `${dx}px`;
+    }
+  }
+
   // 目印を置ける場所を、角の順に試す（よける四角と、ほかの目印に重ならない所）
   const MARK = 16;
   // 目印どうしは GAP だけ離す（小さな物が並ぶ所で、どの目印がどの物のものか分かるように。指示書 018 の 023 の直し）
@@ -58,7 +78,7 @@
     ];
     for (const [x0, y0] of c) {
       const x = Math.max(2, Math.min(W - w - 2, x0)), y = Math.max(2, Math.min(H - h - 2, y0));
-      const r = { x, y, w, h };
+      const r = { x, y, w, h, x0 };
       if (hit(r, box) || avoid.some((a) => hit(r, a))) continue;
       return r;
     }
@@ -99,6 +119,7 @@
       // 初めの案内では、順に光らせる
       m.style.animationDelay = glow && seq ? `${(k++ * 0.18).toFixed(2)}s` : "";
       // 置き場所は left・top で決める（transform で置くと、CSS の scale が置き場所ごと縮めてずれるため）
+      place(L, m);
       m.style.left = `${Math.round(r.x)}px`;
       m.style.top = `${Math.round(r.y)}px`;
     }
@@ -114,12 +135,14 @@
       if (!t) { t = div(`tap-tag ${it.kind}`); t.dataset.id = id; L.append(t); }
       const text = glow ? it.name : `${it.name}: ${it.verb}`;
       if (t.textContent !== text) t.textContent = text;
+      place(L, t);
       t.style.left = "-9999px";
       const r = placeTag(it.box, t.offsetWidth || 80, t.offsetHeight || 20, tagAvoid, W, H);
       if (!r) { t.remove(); continue; }
       tagAvoid.push(r);
       t.style.left = `${Math.round(r.x)}px`;
       t.style.top = `${Math.round(r.y)}px`;
+      t._range = { x: r.x0, lo: 2, hi: W - r.w - 2 };
       tagKeep.add(id);
     }
     for (const [id, t] of tags) if (!tagKeep.has(id)) t.remove();
@@ -131,6 +154,7 @@
     for (const o of L.querySelectorAll(".tap-ripple")) o.remove();
     const r = div("tap-ripple");
     r.dataset.t = String(performance.now());
+    place(L, r);
     r.style.left = `${Math.round(x)}px`;
     r.style.top = `${Math.round(y)}px`;
     L.append(r);
@@ -178,6 +202,7 @@
   function pulse(host, box) {
     const L = layer(host);
     const p = div("tap-pulse");
+    place(L, p);
     p.style.left = `${Math.round(box.x)}px`;
     p.style.top = `${Math.round(box.y)}px`;
     p.style.width = `${Math.round(box.w)}px`;
@@ -210,10 +235,12 @@
     const lr = L.getBoundingClientRect();
     const W = lr.width || window.innerWidth, H = lr.height || window.innerHeight, M = 8;
     g.style.maxWidth = `${Math.max(120, Math.round(W - 2 * M))}px`;
+    place(L, g);
     g.style.left = `${Math.round(x)}px`;
     g.style.top = `${Math.round(y)}px`;
     let r = g.getBoundingClientRect();
     let gx = x, gy = y;
+    g._range = { x, lo: x + M - (r.left - lr.left), hi: x + (W - M) - (r.right - lr.left) };
     if (r.left - lr.left < M) gx += M - (r.left - lr.left);
     else if (r.right - lr.left > W - M) gx -= (r.right - lr.left) - (W - M);
     if (r.top - lr.top < M) gy += M - (r.top - lr.top);
@@ -330,6 +357,6 @@
     return promise;
   }
 
-  window.Touch = { tipOf, sync, press, pulse, note, say, going, clearGoing, helpButton, tourDone, markTour, banner, wire, loading, showTip, hideTip, layer };
+  window.Touch = { tipOf, sync, follow, press, pulse, note, say, going, clearGoing, helpButton, tourDone, markTour, banner, wire, loading, showTip, hideTip, layer };
   if (doc.readyState === "loading") doc.addEventListener("DOMContentLoaded", wire); else wire();
 })();
