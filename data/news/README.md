@@ -5,13 +5,14 @@
 - `visits.csv`: 来日公演。1行に1公演。これがもとのデータ
 - `articles.csv`: 来日以外のニュース（新譜、受賞、インタビューなど）。1行に1本
 - `big_acts.csv`: 黒板にいないが、1万人以上入る会場で公演する人（一面に出せる人）
+- `photo_credits.csv`: 紙面に使う黒板の写真の、作者・ライセンス・本人かを確かめた記録（指示書 050）
 - `articles_checked.txt`: ニュースを最後に探した日（足すものがなかった日も書く）
 - `inbox/日付.csv`: 新しく届いた調査結果（Claude が抜き取りで確かめて置いたもの）。`--add` で `visits.csv` に足す
 - `docs/data/news.json`: ページが読むファイル。`scripts/news.py` が `visits.csv` から作る
 
 ## 列
 
-`artist,artist_id,start_date,end_date,city,venue,title,official_url,source_url,checked_at,status`
+`artist,artist_id,start_date,end_date,city,venue,title,official_url,source_url,checked_at,status,room,image,image_author,image_license`
 
 | 列 | 書き方 |
 |---|---|
@@ -26,8 +27,19 @@
 | checked_at | 公式ページで確かめた日（`YYYY-MM-DD`） |
 | status | 予定どおりなら空、日程や会場が変わったら `変更`、中止や延期（新しい日が未定）なら `中止` |
 | room | 黒板にいない人の教室（rock, blues, jazz, soul, hiphop, pop, electronic, folk, reggae, classical）。公式ページの紹介を読んで決める。黒板にいる人は空でよい（graph.json の本業の教室を使う）。決められないときだけ空にし、「そのほか」の面に入る |
+| image, image_author, image_license | 画像（指示書 050）。下の「画像を付ける」。たいていは空でよい |
 
-届いたファイルには、`old_start_date,old_venue`（変更前の初日と会場）が付くことがあります。`status` の列はなくても読めます。
+届いたファイルには、`old_start_date,old_venue`（変更前の初日と会場）が付くことがあります。`status` と画像の列はなくても読めます。
+
+## 画像を付ける（指示書 050）
+
+記事と公演には、紙面で画像を1つ付ける。次の順で選ぶ（`articles.csv` も同じ列）。
+
+1. **黒板にその人の写真があるとき**: 列は空のまま。`python scripts/news.py --thumbs` で、黒板と同じ写真（Wikimedia Commons）を1人1枚の小さな画像にして `docs/img/news/<id>.jpg` に置く（Pillow が要る）。その写真の Commons のページを開いて、本人か、作者、ライセンスを確かめ、`photo_credits.csv`（file, author, license, depicts, checked_at）に1行書く。書くまでは紙面に出さない（チラシ風の絵になる）。紙面には作者・ライセンスと Commons のページへのリンクが出る
+2. **黒板に写真がない人**: Wikimedia Commons で、その人本人の写真（演奏中、会場、楽器でもよい）を探す。ファイルのページを開いて、本人か、作者、ライセンスを確かめ、`image` にファイル名（`File:` は付けない）、`image_author` に作者、`image_license` にライセンス（例: `CC BY-SA 4.0`）を書く。同じ名前の別人に注意する
+3. **どれもなければ**: 列は空のまま。画面が、教室の色と楽器のドット絵で「イラスト」と書いたチラシ風の絵を描く
+
+ニュースサイトの写真、公演の公式チラシ、アーティストの SNS の画像は使わない。写真を使わない行は `image` に `-` と書く。`--check` は、`image` があるのに作者かライセンスが空の行を間違いにし、黒板に写真があるのに `docs/img/news/` のファイルがない人（`--thumbs` で作る）と、`photo_credits.csv` にまだない写真を知らせる。
 
 ## 毎週の更新のしかた
 
@@ -50,7 +62,8 @@
    - `変更` の行は、アーティストと `old_start_date`・`old_venue` で元の公演を探して書き換える。見つからなければ新しい公演として足し、画面に知らせる
    - `中止` の行は、元の公演の `status` を `中止` にする。見つからなければ足さず、画面に知らせる
    - `artist_id` は `graph.json` と照らして直す（名前で1人に決まればその人、決まらなければ空）。直した行は画面に出る
-7. `python scripts/news.py` で確かめて `docs/data/news.json` を作り直し、`visits.csv` と一緒に入れる
+7. 画像を付ける（上の「画像を付ける」）。黒板にいる人を足したら `python scripts/news.py --thumbs`
+8. `python scripts/news.py` で確かめて `docs/data/news.json` を作り直し、`visits.csv` と一緒に入れる
    - `--check` は確かめるだけ。日付の間違い、空の URL、同じ公演の重なり、graph.json にない ID があると失敗する
    - GitHub Actions の「校内Newsのデータ確認」が、CSV が変わるたびに同じことを確かめ、news.json が作り直してあるかも見る
 
@@ -81,6 +94,7 @@
 - **ゴシップ**: 交友、恋愛や結婚、バンド内のもめごと、SNS での言い合い、意外な趣味などの軽い話題。本人が公にしたことか、名の知れた媒体が記者の名前や取材先を示して報じたことだけ。「○○（媒体名）が〜と報じた」「本人が SNS で〜と書いた」のように、だれの話かを本文に必ず書く（`--check` が、本文に source_name の媒体名があるかを見る）。本人が否定していれば、それも書く。病気、依存、性的なこと、裁判で決まっていない犯罪の疑い、未成年の家族、住んでいる所は、報じられていても載せない。人をばかにする書き方をしない。誤報や訂正が出たら直すか外す
 - **訃報と解散**: 公式の発表（source_name に「公式」と書く）か、別々の出典2つで確かめる。訃報は死因の推測を書かない
 - 記事は出来事の日から30日で紙面から外れる（CSV には残し、`#/news/archive` で読める）
+- 画像を付ける（上の「画像を付ける」。黒板にいる人を足したら `python scripts/news.py --thumbs`）
 - 書いたら `python scripts/news.py` で確かめて `docs/data/news.json` を作り直す。`--check` は日付、URL、字数（見出し30字まで、本文60〜150字）、kind、教室、ID、重なり、訃報と解散の出典、ゴシップの媒体名を見る
 
 ## 一面の選び方（画面が自動で選ぶ。指示書 016）
