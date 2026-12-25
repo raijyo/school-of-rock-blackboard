@@ -233,7 +233,7 @@ test("リクエスト（015）: 通信が切れたときと、返事が遅いと
   await mockDB(page, { slow: true });
   const t0 = Date.now();
   await find(page, "Glasswing Orchestra");
-  await expect(page.locator("#search-sheet .sheet-msg")).toHaveText("調べています…");
+  await expect(page.locator("#search-sheet .sheet-msg")).toHaveText("黒板にいないので、名前を Wikidata と Wikipedia に送って調べています…");
   await page.locator("#search-sheet .sheet-close").click(); // 待っている間も押せる
   await find(page, "Glasswing Orchestra");
   await expect(page.locator("#search-sheet .sheet-msg")).toHaveText("いま調べられません。もう一度試してください", { timeout: 12_000 });
