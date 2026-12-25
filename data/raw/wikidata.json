@@ -14384,6 +14384,9 @@
    "sl": 14
   },
   "Q123415502": {
+   "alt": [
+    "8d9858ea-2d14-4d3d-9859-f819175534d7"
+   ],
    "birth": 1998,
    "core": false,
    "en": "Kalika",
@@ -28611,6 +28614,9 @@
      "year": 2005
     }
    ],
+   "alt": [
+    "018035e7-4617-4141-a6dd-d3f8783d56dc"
+   ],
    "birth": 1967,
    "core": false,
    "en": "Green Velvet",
@@ -28622,7 +28628,7 @@
    "human": true,
    "image": "Cajmere @ afterhours.jpg",
    "ja": "カーティス・ジョーンズ",
-   "mb": "018035e7-4617-4141-a6dd-d3f8783d56dc",
+   "mb": "e425b041-c28a-4ae8-9d5c-997890433cd4",
    "qid": "Q1544666",
    "sl": 12
   },
@@ -46661,6 +46667,9 @@
      "year": 1999
     }
    ],
+   "alt": [
+    "c0b2500e-0cef-4130-869d-732b23ed9df5"
+   ],
    "birth": 1963,
    "core": true,
    "en": "Tori Amos",
@@ -58350,6 +58359,11 @@
      "year": 1995
     }
    ],
+   "alt": [
+    "1b24b161-b825-422e-951d-e8698bd9515a",
+    "2d1beb0f-edf7-4dea-9a8b-2c88f2551053",
+    "f3def1b0-565b-44f5-81c5-d079dda8e65f"
+   ],
    "birth": 1971,
    "core": true,
    "en": "Aphex Twin",
@@ -58368,7 +58382,7 @@
    "image": "Aphextwin1.jpg",
    "ja": "エイフェックス・ツイン",
    "jawiki": "https://ja.wikipedia.org/wiki/%E3%82%A8%E3%82%A4%E3%83%95%E3%82%A7%E3%83%83%E3%82%AF%E3%82%B9%E3%83%BB%E3%83%84%E3%82%A4%E3%83%B3",
-   "mb": "f3def1b0-565b-44f5-81c5-d079dda8e65f",
+   "mb": "e7d734a2-3909-4e1c-97a0-87ef04acd4c2",
    "qid": "Q223161",
    "sitelinks": 54,
    "sl": 54
@@ -69074,6 +69088,9 @@
      "year": 2021
     }
    ],
+   "alt": [
+    "5f1adfe1-4d07-4141-b181-79e5d379d539"
+   ],
    "birth": 1984,
    "core": false,
    "en": "Lil Ugly Mane",
@@ -69532,6 +69549,9 @@
      "sl": 1,
      "year": 2015
     }
+   ],
+   "alt": [
+    "c8e6242c-bc88-446c-8723-e354b806243d"
    ],
    "birth": 1990,
    "core": false,
@@ -83517,6 +83537,9 @@
      "year": 1944
     }
    ],
+   "alt": [
+    "8daeb58e-209a-476d-8c16-fe1ceb041ee9"
+   ],
    "birth": 1885,
    "core": true,
    "en": "Lead Belly",
@@ -86298,6 +86321,9 @@
      "year": 2012
     }
    ],
+   "alt": [
+    "0d198fa9-490a-4a71-ac56-e7ee37888396"
+   ],
    "birth": 1992,
    "core": true,
    "enwiki": "https://en.wikipedia.org/wiki/Mac_Miller",
@@ -86750,6 +86776,9 @@
      "sl": 1,
      "year": 1983
     }
+   ],
+   "alt": [
+    "233f37a1-e9e2-4327-8625-7c5a6d9d9db6"
    ],
    "birth": 1933,
    "core": true,
@@ -102832,6 +102861,9 @@
      "sl": 1,
      "year": 1978
     }
+   ],
+   "alt": [
+    "b3c97110-c91e-4241-ae7e-aae6854f22b5"
    ],
    "birth": 1951,
    "core": true,
@@ -134008,6 +134040,9 @@
    "sl": 17
   },
   "Q827146": {
+   "alt": [
+    "cde6d511-f805-487f-ae09-a4b9c282fa23"
+   ],
    "birth": 1978,
    "core": false,
    "en": "Berry",
@@ -135560,6 +135595,9 @@
      "sl": 8,
      "year": 2002
     }
+   ],
+   "alt": [
+    "ba2f4f3b-0293-4bc8-bb94-2f73b5207343"
    ],
    "core": true,
    "en": "Underworld",

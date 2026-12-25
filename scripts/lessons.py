@@ -16,6 +16,8 @@ import re
 import sys
 from pathlib import Path
 from urllib.parse import urlparse
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import ids  # noqa: E402  前の ID を別名（alt）として扱う（指示書 037）
 
 ROOT = Path(__file__).resolve().parent.parent
 LESSONS = ROOT / "docs" / "data" / "lessons"
@@ -315,7 +317,8 @@ def main():
     a = ap.parse_args()
     nodes = {}
     if GRAPH.exists():
-        nodes = {n["id"]: n for n in json.loads(GRAPH.read_text(encoding="utf-8")).get("nodes", [])}
+        # 前の ID（別名 alt）で書いた先生・人も、その人とみなす（指示書 037）
+        nodes = ids.by_id_with_alt(json.loads(GRAPH.read_text(encoding="utf-8")).get("nodes", []))
     files = [Path(f) for f in a.files] or sorted(p for p in LESSONS.glob("*.json") if p.name != "index.json")
     if a.deep_index:
         for f in files:

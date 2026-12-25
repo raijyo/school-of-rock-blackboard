@@ -285,7 +285,8 @@
     if (came.length) save(xs);
     return came;
   }
-  const findNode = (full, x) => full.nodes.find((n) => n.qid === x.qid || (x.mbid && (n.mbid === x.mbid || n.id === x.mbid))) || null;
+  // MusicBrainz の ID は、前の ID（別名 alt。指示書 037）でも同じ人とみなす
+  const findNode = (full, x) => full.nodes.find((n) => n.qid === x.qid || (x.mbid && (n.mbid === x.mbid || n.id === x.mbid || (n.alt || []).includes(x.mbid)))) || null;
 
   // ---------------------------------------------------------------- 画面
   let ctx = null;

@@ -3854,7 +3854,8 @@
     fetch("data/quotes.json", { cache: "no-cache" }).then((r) => (r.ok ? r.json() : [])).then((j) => { quotes = Array.isArray(j) ? j : []; })
       .catch(() => { quotes = []; });
   } catch (_) { quotes = []; }
-  const nodeById = (id) => data && data.nodes.find((x) => x.id === id);
+  // 前の ID（別名 alt。指示書 037）で書いた言葉も、その人の言葉として出す
+  const nodeById = (id) => data && (data.nodes.find((x) => x.id === id) || data.nodes.find((x) => (x.alt || []).includes(id)));
   const roomOfNode = (id) => { const x = nodeById(id); return x && x.rooms ? x.rooms[0] : null; };
   // だれの言葉か（バンドの名前で載せた言葉は、話したメンバーの名前も）
   function quoteWho(q) {
@@ -3916,7 +3917,7 @@
     return { text: `「${q.ja}」って、${quoteWho(q)}が言ってたよ\n${quoteWhen(q)}`, buttons: quoteButtons(q), cls: "quote", sec: 7 };
   }
   // 名札とメニューに出す、その人自身の言葉（ほかの人の言葉は出さない）
-  const ownQuotes = (id) => (quotes || []).filter((q) => q.id === id);
+  const ownQuotes = (id) => { const alt = ((nodeById(id) || {}).alt) || []; return (quotes || []).filter((q) => q.id === id || alt.includes(q.id)); };
   const ownSeen = new Map();
   function ownQuoteBlock(id) {
     const list = ownQuotes(id);
