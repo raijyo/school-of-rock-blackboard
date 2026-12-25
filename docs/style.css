@@ -1241,6 +1241,114 @@ button.items-card { cursor: pointer; }
 .music-mbox::after { content: ""; position: absolute; left: 40%; top: 35%; width: 20%; height: 30%; background: #e2b84a; }
 .music-mbox.open { background: #3a2010; }
 
+/* ---------- 校内News の掲示板（050）: コルクの板に木の枠。記事は1本ずつ、形の違う紙を画びょうかマスキングテープでとめる ---------- */
+#news { box-shadow: inset 0 0 0 12px #6b4a2b, inset 0 0 0 15px #3e2814, inset 0 0 0 17px #8a6236, inset 0 0 40px rgba(0,0,0,.35); }
+.news-front, .news-page, .news-month { background: transparent; border: 0; box-shadow: none; padding: 8px 2px 4px; }
+.news-page-name { position: relative; display: inline-block; justify-self: start; align-self: start; background: #fbf7ea; border: 0; padding: 4px 18px 3px;
+  margin: 6px 0 14px; box-shadow: 0 2px 4px rgba(0,0,0,.35); transform: rotate(-1deg); font-family: "Hiragino Maru Gothic ProN", "Yu Gothic", var(--font), sans-serif; }
+.news-page-name::before { content: ""; position: absolute; top: -6px; left: 50%; width: 12px; height: 12px; margin-left: -6px; border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #9fd0ff, #2f6fb0 60%, #183a5e); box-shadow: 0 1px 2px rgba(0,0,0,.5); }
+.news-smalls { border-top: 0; column-rule: 0; }
+.news-mids { border-left: 0; padding-left: 0; }
+.news-col + .news-col { border-left: 0; }
+@media (max-width: 700px) { .news-col + .news-col { border-top: 0; } }
+.news-col-name { position: relative; background: #2b2219; color: #fbf7ea; box-shadow: 0 2px 3px rgba(0,0,0,.35); margin-bottom: 12px; }
+/* 紙（本文は傾けても 1.4 度まで） */
+.paper { position: relative; margin: 0 0 18px; padding: 16px 14px 12px; background: #fbf7ea; color: #2b2219; border: 0; border-radius: 1px;
+  box-shadow: 0 3px 7px rgba(0,0,0,.38), 0 1px 0 rgba(0,0,0,.15); transform: rotate(var(--tilt, 0deg)); break-inside: avoid; }
+.paper:last-child { border-bottom: 0; }
+.news-item.paper, .news-tour.news-item.paper { padding: 16px 14px 12px; gap: 4px; }
+.page-live .news-item.paper:nth-child(even) { transform: rotate(var(--tilt, 0deg)); }
+.page-live .news-item.paper::before { content: none; }
+/* 画びょう（色は紙ごと）とマスキングテープ */
+.paper::after { content: ""; position: absolute; top: -6px; left: 50%; width: 14px; height: 14px; margin-left: -7px; border-radius: 50%; z-index: 1;
+  background: radial-gradient(circle at 35% 35%, #ff8a8a, #c0392b 60%, #7a1f16); box-shadow: 0 2px 2px rgba(0,0,0,.45); }
+.paper[data-pin="blue"]::after { background: radial-gradient(circle at 35% 35%, #9fd0ff, #2f6fb0 60%, #183a5e); }
+.paper[data-pin="yellow"]::after { background: radial-gradient(circle at 35% 35%, #fff3a0, #e0b020 60%, #8a6a00); }
+.paper[data-pin="green"]::after { background: radial-gradient(circle at 35% 35%, #b9f2a8, #3f9a4a 60%, #1e5a26); }
+.paper[data-pin="white"]::after { background: radial-gradient(circle at 35% 35%, #ffffff, #d8d2c0 60%, #8a8270); }
+.paper[data-pin="tape"]::after { top: -9px; width: 70px; height: 20px; margin-left: -35px; border-radius: 1px; transform: rotate(-3deg);
+  background: repeating-linear-gradient(90deg, rgba(255,240,180,.8) 0 6px, rgba(250,228,160,.8) 6px 12px); box-shadow: 0 1px 1px rgba(0,0,0,.15); }
+/* 紙の形 */
+.p-lined { background: linear-gradient(90deg, transparent 22px, rgba(192,57,43,.35) 22px 23px, transparent 23px),
+  repeating-linear-gradient(transparent 0 27px, rgba(29,94,138,.18) 27px 28px), #fdfbf2; padding-left: 30px; }
+.p-note { background: radial-gradient(circle at 50% 4px, #9a6c3e 0 3.5px, transparent 4px) 0 0 / 22px 12px repeat-x, #fffdf5; padding-top: 22px; }
+.p-sticky { background: #fff27a; box-shadow: 2px 4px 6px rgba(0,0,0,.35); }
+.p-sticky::after { content: none; }
+.p-polaroid { background: #ffffff; }
+.p-clip { background: #ece7da; border: 1px dashed #8a7a62; font-family: "Hiragino Mincho ProN", "Yu Mincho", "Noto Serif JP", serif; }
+.p-card { background: #f1efe9; border: 2px solid #2b2219; }
+.p-poster { background: linear-gradient(#c0392b 0 10px, #fff8e6 10px); padding-top: 22px; border: 2px solid #2b2219; }
+.p-ticket { background: radial-gradient(circle at 0 50%, #b98a55 0 9px, transparent 10px), radial-gradient(circle at 100% 50%, #b98a55 0 9px, transparent 10px), #fde9c8;
+  border-left: 3px dashed #c0392b; padding-left: 18px; padding-right: 18px; }
+.p-flyer { background: linear-gradient(var(--flyer, #c0392b) 0 8px, #ffffff 8px); padding-top: 20px; }
+.p-slip { background: #fbf7ea; padding: 12px 12px 8px; }
+.news-gossip { background: transparent; border: 0; padding: 0; }
+.news-gossip h4 { display: inline-block; background: #fff6fa; padding: 2px 10px; border: 2px dashed #b04a7a; margin-bottom: 10px; }
+.news-art.hearted.paper, .news-tour.hearted.paper, .news-item.hearted.paper { box-shadow: 0 0 0 3px #ff8fa6, 0 3px 7px rgba(0,0,0,.38); padding-left: 14px; }
+.p-lined.hearted { padding-left: 30px !important; }
+/* 写真とチラシ風の絵 */
+.news-body { display: flex; gap: 12px; align-items: flex-start; }
+.news-text { flex: 1; min-width: 0; }
+.news-pic { flex: none; margin: 2px 0 6px; }
+.news-photo { background: #fff; padding: 6px 6px 4px; box-shadow: 0 2px 4px rgba(0,0,0,.3); transform: rotate(calc(var(--tilt, 0deg) * -1.6)); width: 104px; }
+.size-l .news-photo { width: 132px; }
+.news-photo img { display: block; width: 104px; height: 104px; object-fit: cover; background: #d6c7a5; }
+.size-l .news-photo img { width: 132px; height: 132px; }
+.news-photo figcaption { margin-top: 3px; }
+.news-photo figcaption a { color: #5a4a3a; font-size: 15px; line-height: 1.25; display: block; overflow-wrap: anywhere; }
+.news-flyer { width: 104px; min-height: 104px; box-sizing: border-box; padding: 6px 4px; display: flex; flex-direction: column; align-items: center; gap: 2px;
+  background: repeating-linear-gradient(45deg, rgba(255,255,255,.08) 0 6px, transparent 6px 12px), var(--room, #5a4a3a); color: #fbf7ea; text-align: center;
+  border: 3px solid #fbf7ea; outline: 1px solid rgba(0,0,0,.25); }
+.news-flyer img { width: 48px; height: 48px; image-rendering: pixelated; }
+.news-flyer b { font-size: 15px; line-height: 1.2; overflow-wrap: anywhere; max-width: 100%; font-family: var(--font); }
+.news-flyer small { font-size: 15px; opacity: .85; font-family: var(--font); }
+@media (max-width: 480px) {
+  /* スマホは写真を左に浮かせ、本文が写真の下へ回り込む（本文の幅を広く） */
+  .news-body { display: block; }
+  .news-body::after { content: ""; display: block; clear: both; }
+  .news-pic { float: left; margin: 2px 12px 6px 0; }
+  .news-text { min-width: 0; }
+  .size-l .news-photo, .size-l .news-photo img { width: 104px; }
+  .size-l .news-photo img { height: 104px; }
+}
+@media (prefers-reduced-motion: reduce) { .paper { transition: none; } }
+/* 廊下の校内News の掲示板（050）。板はキャンバスの絵、見出しの紙・写真・NEW は HTML */
+.news-obj { position: absolute; left: 0; top: 0; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 2px 3px 3px; box-sizing: border-box;
+  background: transparent; border: 0; color: #2b2219; cursor: pointer; font-family: var(--font); line-height: 1.15; z-index: 1; }
+.news-obj-title { background: #2e4a3a; color: #fbf7ea; padding: 0 6px; font-weight: 700; border-radius: 2px; white-space: nowrap; }
+.news-obj-paper { position: relative; display: flex; align-items: center; gap: 3px; width: 92%; flex: 1; min-height: 0; background: #fbf7ea; padding: 2px 3px;
+  box-shadow: 0 1px 2px rgba(0,0,0,.35); transform: rotate(-2deg); overflow: hidden; box-sizing: border-box; }
+.news-obj-paper::before { content: ""; position: absolute; top: 1px; left: 50%; width: 5px; height: 5px; margin-left: -2px; border-radius: 50%; background: #c0392b; }
+.news-obj-paper img { flex: none; height: 80%; max-height: 3.4em; aspect-ratio: 1; object-fit: cover; border: 2px solid #fff; box-shadow: 0 1px 1px rgba(0,0,0,.3); }
+.news-obj-paper b { font-size: .9em; font-weight: 700; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; text-align: left; }
+.news-obj-new { position: absolute; right: -4px; top: -6px; background: #e0262b; color: #fff; font-weight: 700; padding: 0 5px; border-radius: 3px; transform: rotate(8deg);
+  box-shadow: 0 1px 2px rgba(0,0,0,.4); font-size: .9em; }
+.news-obj-new[hidden] { display: none; }
+.news-obj:focus-visible { outline: 2px solid #f3d86b; }
+.news-obj.tap-pressed { filter: brightness(1.2); }
+/* 手に入れたときのお祝い（指示書 049）。押すのを止めない（pointer-events: none）。画面の真ん中に、学校のドット絵と同じ絵 */
+.celebrate { position: fixed; inset: 0; z-index: 90; pointer-events: none; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; }
+.celebrate.out .cel-name, .celebrate.out .cel-ring { opacity: 0; transition: opacity .4s ease-in; }
+.cel-ring { position: absolute; left: 50%; top: 50%; width: 40px; height: 40px; margin: -20px 0 0 -20px; border-radius: 50%;
+  border: 4px solid #ffd95a; box-shadow: 0 0 24px rgba(255,217,90,.8), inset 0 0 18px rgba(255,217,90,.6); animation: cel-ring .8s ease-out forwards; }
+.celebrate.big .cel-ring { border-color: #ff8fa6; box-shadow: 0 0 30px rgba(255,143,166,.9), inset 0 0 22px rgba(255,217,90,.7); animation-duration: 1s; }
+@keyframes cel-ring { from { transform: scale(.3); opacity: 1; } to { transform: scale(6); opacity: 0; } }
+.cel-bit { position: absolute; left: 50%; top: 50%; font: 700 22px/1 var(--font, sans-serif); text-shadow: 0 1px 0 #000; animation: cel-bit 1.3s cubic-bezier(.2,.7,.3,1) forwards; }
+@keyframes cel-bit { from { transform: translate(-50%, -50%) scale(.4); opacity: 1; } 70% { opacity: 1; } to { transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy) + 40px)) scale(1.1) rotate(25deg); opacity: 0; } }
+.cel-img { width: 96px; height: 96px; image-rendering: pixelated; filter: drop-shadow(0 4px 10px rgba(0,0,0,.6)); animation: cel-pop .6s cubic-bezier(.2,1.6,.4,1) both; }
+.celebrate.big .cel-img { width: 120px; height: 120px; }
+.cel-img.fly { transition: transform .55s cubic-bezier(.6,0,.9,.4), opacity .55s ease-in; transform: translate(var(--fx), var(--fy)) scale(.2); opacity: .2; }
+@keyframes cel-pop { from { transform: scale(.2) translateY(40px); } 60% { transform: scale(1.2) translateY(-14px); } to { transform: none; } }
+.cel-name { max-width: 88vw; box-sizing: border-box; padding: 8px 16px; border-radius: 12px; background: rgba(20,24,30,.92); border: 2px solid #ffd95a;
+  color: #fff; font: 700 18px/1.4 var(--font, sans-serif); text-align: center; animation: cel-name .35s .15s ease-out both; }
+.celebrate.big .cel-name { border-color: #ff8fa6; font-size: 20px; }
+@keyframes cel-name { from { transform: translateY(10px); opacity: 0; } to { transform: none; opacity: 1; } }
+@media (prefers-reduced-motion: reduce) {
+  .cel-ring, .cel-img, .cel-name { animation: none !important; }
+  .cel-ring { display: none; }
+  .cel-img.fly { transition: none; }
+}
 /* 右上の「×」（指示書 054）。上に重なって出るものに、同じ形・同じ場所で付ける。押せる範囲は 44×44px。
    今までの閉じるボタン（パネル・ハート・リクエスト・検索・深い解説・持ち物・謎解き）も、この形にそろえる */
 .pop-x, button.pop-x, .mys-close.pop-x, .items-close.pop-x, .deep-close.pop-x, .hall-search-close.pop-x {
