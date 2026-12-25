@@ -3212,7 +3212,8 @@
       "https://www.beatlesbible.com/songs/all-together-now/",
       "https://en.wikipedia.org/wiki/All_Together_Now_(Beatles_song)"
      ],
-     "pick": true
+     "pick": true,
+     "deep": "yellow-submarine--all-together-now"
     },
     {
      "side": "A",
@@ -3229,7 +3230,8 @@
       "https://www.beatlesbible.com/songs/hey-bulldog/",
       "https://en.wikipedia.org/wiki/Hey_Bulldog"
      ],
-     "pick": true
+     "pick": true,
+     "deep": "yellow-submarine--hey-bulldog"
     },
     {
      "side": "A",
@@ -3246,7 +3248,8 @@
       "https://www.beatlesbible.com/songs/its-all-too-much/",
       "https://en.wikipedia.org/wiki/It%27s_All_Too_Much"
      ],
-     "pick": true
+     "pick": true,
+     "deep": "yellow-submarine--its-all-too-much"
     },
     {
      "side": "A",
@@ -3377,7 +3380,8 @@
      ]
     }
    ],
-   "score_side": "B"
+   "score_side": "B",
+   "deep": "yellow-submarine"
   },
   {
    "title": "Abbey Road",
@@ -3445,7 +3449,8 @@
       "https://www.beatlesbible.com/songs/come-together/",
       "https://en.wikipedia.org/wiki/Come_Together"
      ],
-     "pick": true
+     "pick": true,
+     "deep": "abbey-road--come-together"
     },
     {
      "side": "A",
@@ -3462,7 +3467,8 @@
       "https://www.beatlesbible.com/songs/something/",
       "https://en.wikipedia.org/wiki/Something_(Beatles_song)"
      ],
-     "pick": true
+     "pick": true,
+     "deep": "abbey-road--something"
     },
     {
      "side": "A",
@@ -3543,7 +3549,8 @@
       "https://www.beatlesbible.com/songs/here-comes-the-sun/",
       "https://en.wikipedia.org/wiki/Here_Comes_the_Sun"
      ],
-     "pick": true
+     "pick": true,
+     "deep": "abbey-road--here-comes-the-sun"
     },
     {
      "side": "B",
@@ -3702,7 +3709,8 @@
       "https://en.wikipedia.org/wiki/Her_Majesty_(song)"
      ]
     }
-   ]
+   ],
+   "deep": "abbey-road"
   },
   {
    "title": "Let It Be",
@@ -3843,7 +3851,8 @@
       "https://www.beatlesbible.com/songs/let-it-be/",
       "https://en.wikipedia.org/wiki/Let_It_Be_(song)"
      ],
-     "pick": true
+     "pick": true,
+     "deep": "let-it-be--let-it-be"
     },
     {
      "side": "A",
@@ -3912,7 +3921,8 @@
       "https://www.beatlesbible.com/songs/the-long-and-winding-road/",
       "https://en.wikipedia.org/wiki/The_Long_and_Winding_Road"
      ],
-     "pick": true
+     "pick": true,
+     "deep": "let-it-be--the-long-and-winding-road"
     },
     {
      "side": "B",
@@ -3945,9 +3955,11 @@
       "https://www.beatlesbible.com/songs/get-back/",
       "https://en.wikipedia.org/wiki/Get_Back"
      ],
-     "pick": true
+     "pick": true,
+     "deep": "let-it-be--get-back"
     }
-   ]
+   ],
+   "deep": "let-it-be"
   }
  ],
  "summary": {
