@@ -34,6 +34,7 @@ DEEP_PICK = (200, 900)         # 聴きどころの曲（ふつうは500字か�
 DEEP_TRACK = (200, 600)        # ほかの曲（語ることがあるものだけ）
 DEEP_PARA = 200                # 1段落（スマホで4行ほど）の字数の上限
 DEEP_BANNED = ["名曲", "天才", "伝説的", "圧倒的", "唯一無二", "過言ではない", "魂の", "奇跡"]
+LEFTOVER = re.compile(r"[〇○]{2}|（年）|TODO|（[^（）]*(?:出典で|確かめて?[）、]|として書く|要確認|要出典)[^（）]*）")  # 書きかけのメモの消し忘れ
 FROZEN = ("period", "change", "about", "comment")
 
 
@@ -244,6 +245,8 @@ def check_deep(path, d, nodes):
             for wd in DEEP_BANNED:
                 if wd in body or wd in s.get("title", ""):
                     errs.append(f"{f.name}: 使わない言葉「{wd}」がある。何の音が、どこで、なぜ胸を打つのかを具体的に書く")
+            for m in LEFTOVER.finditer("\n".join([s.get("title", ""), s.get("lead", ""), body])):
+                errs.append(f"{f.name}: 書きかけのメモ「{m.group(0)}」が残っている")
             if re.search(r"<[a-zA-Z/!]", body):
                 errs.append(f"{f.name}: HTML のタグは使えない")
             for m in re.finditer(r"\[[^\]\n]*\]\(([^()\n]*(?:\([^()\n]*\)[^()\n]*)*)\)", body):

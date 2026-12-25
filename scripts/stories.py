@@ -36,6 +36,7 @@ SAMPLES = [
 LENGTH = {"A": (1500, 2500), "B": (800, 1500), "C": (200, 800)}
 MIN_SOURCES = {"A": 3, "B": 2, "C": 1}
 BANNED = ["名曲", "天才", "伝説的", "圧倒的", "唯一無二", "過言ではない", "魂の"]
+LEFTOVER = re.compile(r"[〇○]{2}|（年）|TODO|（[^（）]*(?:出典で|確かめて?[）、]|として書く|要確認|要出典)[^（）]*）")  # 書きかけのメモの消し忘れ
 FIELDS = ["id", "name", "tier", "title", "first_album", "first_year", "checked_at", "sources"]
 COLS = ["id", "name", "ja", "qid", "year", "genres", "albums", "influenced_by", "influenced", "rooms", "tier", "wiki"]
 WIKI = re.compile(r"wikipedia\.org", re.I)
@@ -172,6 +173,8 @@ def check_one(path, g, others):
     for w in BANNED:
         if w in body or w in title:
             errs.append(f"使わない言葉「{w}」があります。何の音が、どこで、なぜ胸を打つのかを具体的に書いてください")
+    for m in LEFTOVER.finditer(f"{title}\n{body}"):
+        errs.append(f"書きかけのメモ「{m.group(0)}」が残っています。書き上げるか、消してください")
     if re.search(r"<[a-zA-Z/!]", body):
         errs.append("HTML のタグ（< で始まるもの）は使えません。ただの文字として出ます")
     for m in re.finditer(r"\[[^\]]*\]\(([^)]*)\)", body):
