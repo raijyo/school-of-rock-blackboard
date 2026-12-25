@@ -4191,6 +4191,12 @@
   function corridorTouchables() {
     const list = [];
     { const bx = (doorX(0) + doorX(1)) / 2; list.push({ id: "reqbox", kind: "go", name: "リクエスト箱", verb: "リクエストする", rect: [bx - 10, 54, 20, 22], act: requestBox }); }
+    // 自分の生徒を押すと生徒手帳（指示書 052）。目印も札も付けない（いつも光っていると邪魔なので）
+    if (!corridor.entering) {
+      const m = corridor.me;
+      list.push({ id: "me", kind: "act", name: "自分", verb: "", mark: false, rect: [m.x - 7, m.y - 27, 14, 28],
+        act: () => { window.dispatchEvent(new CustomEvent("school:me")); return { result: "dialog" }; } });
+    }
     const nb = overlay.querySelector(".notice-board");
     const nw = overlay.querySelector(".news-obj");
     if (nw) list.push({ id: "news", kind: "go", name: "校内News", verb: "読む", rect: [newsX() - 19, 16, 38, 34], el: nw, act: () => { openNews(); return { result: "go" }; } });
@@ -4384,7 +4390,8 @@
     // 生徒どうしが重なっているときは、押した場所にいちばん近い生徒
     const npcs = list.filter((t) => t.rect && t.id.startsWith("npc-") && inRect(t.rect, wx, wy));
     const near = npcs.sort((a, b) => Math.hypot(a.rect[0] + a.rect[2] / 2 - wx, a.rect[1] + a.rect[3] / 2 - wy) - Math.hypot(b.rect[0] + b.rect[2] / 2 - wx, b.rect[1] + b.rect[3] / 2 - wy))[0];
-    return near || hit((t) => !t.person && t.id !== "board") || hit((t) => t.person) || hit((t) => t.id === "board") || null;
+    // 自分の生徒（生徒手帳。指示書 052）は、物・生徒・人のどれにも当たらないときだけ
+    return near || hit((t) => !t.person && t.id !== "board" && t.id !== "me") || hit((t) => t.person) || hit((t) => t.id === "board") || hit((t) => t.id === "me") || null;
   }
   // 押したものを動かし、起きたことを言葉で出す
   function fireTouch(t) {
@@ -4494,7 +4501,7 @@
     // 初めての人への案内（1回だけ）と「？」
     let glow = now < touch.glowUntil, seq = false;
     if (touch.tour && now >= touch.tour.at) {
-      if (!touch.tour.shown) { touch.tour.shown = true; TC().banner(overlay, "光っているものは押せます（「？」でもう一度見られます）。気になる物は、近づいて押してみよう", 5); TC().markTour(TOUR_KEY[scene]); }
+      if (!touch.tour.shown) { touch.tour.shown = true; TC().banner(overlay, `光っているものは押せます（「？」でもう一度見られます）。気になる物は、近づいて押してみよう${scene === "corridor" ? "。自分を押すと生徒手帳" : ""}`, 5); TC().markTour(TOUR_KEY[scene]); }
       if (now < touch.tour.at + 3800) { glow = true; seq = true; } else touch.tour = null;
     }
     // 案内図のボタンでドアの前に着いたら、そのドアの目印を光らせる（指示書 038）
@@ -4625,6 +4632,17 @@
     // 確認用: 教室の先生の ID（教室に入らずに、職員室と見比べる）
     _teacherOf(roomId) { const n = data && teacherFor(roomId); return n ? n.id : null; },
     // 確認用: 人の絵の見本（髪型・制服・向き・歩くコマ・座る・手を上げる）。半ドットを k 画素で描いた画像の data URL
+    // 生徒手帳に出す、自分の生徒の絵（指示書 052）。k 画素で1半ドット
+    meArt(k = 4) {
+      const cv = document.createElement("canvas");
+      cv.width = 30 * k; cv.height = 62 * k;
+      const g = cv.getContext("2d");
+      if (!g) return "";
+      g.imageSmoothingEnabled = false;
+      g.setTransform(k, 0, 0, k, 0, 0);
+      drawHD(g, 15, 58, { dir: "down", guitar: true });
+      return cv.toDataURL();
+    },
     _peopleSheet(k = 4) {
       const cols = 12, cw = 30, chh = 64, rows = 5;
       const cv = document.createElement("canvas");
