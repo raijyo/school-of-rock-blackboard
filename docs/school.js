@@ -2115,6 +2115,7 @@
     const oq = ownQuoteBlock(s.n.id); // その人自身の言葉があれば（指示書 039）
     if (oq) tag.append(oq);
     tag.append(go);
+    TC().closeX(tag, () => { tag.hidden = true; room.picked = null; }); // 右上の「×」（指示書 054）
     const half = 120;
     tag.style.left = `${Math.max(half, Math.min(root.clientWidth - half, sp.x * scale))}px`;
     // 先生の名札は先生の下に出す（上に出すと先生を覆い、指を離した所が名札のボタンになるため）
@@ -2748,8 +2749,8 @@
     const mkb = (label, cls, fn) => { const b = document.createElement("button"); b.type = "button"; b.className = cls; b.textContent = label; b.addEventListener("click", (e) => { e.stopPropagation(); fn(); }); row.append(b); return b; };
     if (!own && !d.satire && d.id && handlers.board) mkb("黒板で見る", "duty-board", () => { closeDutyBoxes(); handlers.board(d.room || room.id, d.id); });
     mkb("名前を変える", "duty-change", () => { closeDutyBoxes(); openDutyEdit(); });
-    mkb("閉じる", "duty-cancel", closeDutyBoxes);
     box.append(row);
+    TC().closeX(box, closeDutyBoxes).classList.add("duty-cancel"); // 「閉じる」は右上の同じ形の「×」にそろえた（指示書 054）
     box.addEventListener("pointerdown", (e) => e.stopPropagation());
     overlay.append(box);
   }
@@ -2780,6 +2781,7 @@
     });
     box.addEventListener("pointerdown", (e) => e.stopPropagation());
     box.append(h, row);
+    TC().closeX(box, close); // 右上の「×」（指示書 054。「やめる」もそのまま）
     overlay.append(box);
     inp.focus();
     inp.select();
@@ -3647,7 +3649,7 @@
     mk("黒板で見る", "to-board", () => handlers.board && handlers.board(q.room.id, q.n.id));
     if (data.lessons && data.lessons.includes(q.n.id)) mk("特別授業", "to-lesson", () => handlers.lesson && handlers.lesson(q.n.id));
     mk("この人で進路相談", "to-career", () => handlers.career && handlers.career(q.n.id)); // 指示書 024
-    mk("閉じる", "close", () => { menu.hidden = true; staff.picked = null; });
+    TC().closeX(menu, () => { menu.hidden = true; staff.picked = null; }).classList.add("close"); // 下の「閉じる」は、右上の同じ形の「×」にそろえた（指示書 054）
     menu.hidden = false;
     const sp = staffSeat(k);
     const half = 120;

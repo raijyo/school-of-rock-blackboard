@@ -316,7 +316,8 @@
   }
   function closeSheet() { const s = $("#search-sheet"); if (s) s.hidden = true; }
   function sheetHead(s) {
-    s.replaceChildren(h("button", { class: "sheet-close", "aria-label": "閉じる", onclick: closeSheet }, "×"));
+    s.replaceChildren(h("button", { class: "sheet-close pop-x", "aria-label": "閉じる", onclick: closeSheet }, "×"));
+    s.classList.add("has-x");
   }
   const period = (it) => (it.start ? `${it.start}年〜` : it.birth ? `${it.birth}年生まれ` : "");
   const label = (it) => it.ja || it.name;
@@ -442,7 +443,8 @@
     const bar = h("div", { class: "request-notice", role: "status" },
       `${came.map((n) => ctx.dispName(n)).join("、")}が黒板に来ました`,
       h("button", { class: "chip", onclick: () => { bar.remove(); ctx.goNode(came[0], !ctx.data().nodes.includes(came[0])); } }, "見る"),
-      h("button", { class: "sheet-close", "aria-label": "閉じる", onclick: () => bar.remove() }, "×"));
+      h("button", { class: "sheet-close pop-x", "aria-label": "閉じる", onclick: () => bar.remove() }, "×"));
+    bar.classList.add("has-x");
     document.body.append(bar);
   }
   function init(c) {
@@ -450,12 +452,13 @@
     if (!$("#requests")) {
       const p = h("div", { id: "requests", class: "hearts requests", hidden: "" },
         h("div", { class: "hearts-head" }, h("b", { class: "requests-title" }, "リクエスト"),
-          h("button", { class: "hearts-close", "aria-label": "閉じる", onclick: () => { p.hidden = true; } }, "×")),
+          h("button", { class: "hearts-close pop-x", "aria-label": "閉じる", onclick: () => { p.hidden = true; } }, "×")),
         h("div", { class: "hearts-list requests-list" }),
         h("p", { class: "hearts-msg requests-msg", "aria-live": "polite" }),
         h("div", { class: "requests-send" }),
         h("textarea", { class: "hearts-io requests-io", rows: "4", hidden: "", "aria-label": "Issue の題と本文" }),
         h("p", { class: "hearts-note" }, "リクエストはこの端末の中だけに保存します。「まとめて送る」で GitHub の Issue の画面が開き、そこで送ると届きます。"));
+      p.classList.add("has-x");
       document.body.append(p);
     }
     for (const b of document.querySelectorAll(".requests-open")) b.onclick = openPanel;

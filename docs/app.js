@@ -2341,7 +2341,7 @@
     hideMenu();
     if (navigator.vibrate) { try { navigator.vibrate(12); } catch (_) { /* ignore */ } }
     // 初めて人をタップしたときだけ、長押しで出るものが違うことを短く教える（指示書 023）
-    if (window.Touch && !window.Touch.tourDone("board")) { window.Touch.markTour("board"); note("長押し（PCは右クリック）すると、解説・聴く・♥ が出ます", 3.5); }
+    if (window.Touch && !window.Touch.tourDone("board")) { window.Touch.markTour("board"); note(`${pressKind === "touch" ? "長押し" : "右クリック"}すると、${MENU_WORDS}が出ます`, 3.5); }
     if (!inRoom(n)) return go(n.rooms[0], id);
     if (id !== state.center) return go(state.room, id);
     // すでに真ん中の人なら、その人へカメラを戻すだけ
@@ -2391,8 +2391,32 @@
         h("div", { class: "side-list" }, items.length ? items : [h("div", { class: "side-none" }, "まだ分かっていません")]));
     };
     box.replaceChildren(col("in", "影響を受けた"), col("out", "影響を与えた"));
+    // 選んだ人の「解説」のボタンと、長押し（右クリック）の案内（指示書 054）。長押しを知らなくても解説に行けるように
+    const tools = h("div", { class: "side-tools" },
+      h("button", { class: "side-deep", type: "button", onclick: (ev) => { ev.stopPropagation(); hideSides(); select(id); } }, `📖 ${dispName(state.byId.get(id))}の解説`),
+      h("small", { class: "press-hint-sel" }, pressHint()));
+    box.querySelector(".side.out").prepend(tools);
+    refreshPressHints();
     box.hidden = false;
   }
+
+  // ---- 長押し（PC は右クリック）でメニューが出ることの案内（指示書 054）。画面の幅でなく、指かマウスかで決める
+  const MENU_WORDS = "解説・聴く・ハート"; // 長押しで出るメニュー（▶ 聴く・📖 解説・♡ ハートを付ける）と同じ言葉（メニューを変えたらここも直す）
+  let pressKind = window.matchMedia && window.matchMedia("(pointer: coarse)").matches ? "touch" : "mouse";
+  const pressHint = () => `${pressKind === "touch" ? "長押し" : "右クリック"}で ${MENU_WORDS}`;
+  const LONG_KEY = "board.menuUsed";
+  const menuUsed = () => { try { return +localStorage.getItem(LONG_KEY) || 0; } catch (_) { return 0; } };
+  function countMenuUse() { try { localStorage.setItem(LONG_KEY, String(menuUsed() + 1)); } catch (_) { /* 数えられなくても動く */ } refreshPressHints(); }
+  function refreshPressHints() {
+    const a = $("#press-hint");
+    if (a) a.textContent = pressHint();
+    for (const e of document.querySelectorAll(".press-hint-sel")) { e.textContent = pressHint(); e.hidden = menuUsed() >= 3; } // 3回使ったら、選んだときの案内は出さない
+  }
+  document.addEventListener("pointerdown", (ev) => {
+    const k = ev.pointerType === "mouse" ? "mouse" : ev.pointerType === "touch" || ev.pointerType === "pen" ? "touch" : pressKind;
+    if (k !== pressKind) { pressKind = k; refreshPressHints(); }
+  }, { capture: true, passive: true });
+  refreshPressHints();
 
   // ---- タップしたら出るメニュー（その人の下に小さく）
   function nodeScreen(id) {
@@ -2404,6 +2428,7 @@
   function showMenu(id) {
     const box = $("#node-menu");
     if (!box) return;
+    countMenuUse();
     const n = state.byId.get(id);
     box.dataset.id = id;
     const items = [
@@ -2413,6 +2438,7 @@
     ];
     if (!inRoom(n)) items.push(h("button", { class: "nm-btn door", onclick: () => go(n.rooms[0], id) }, `🚪 ${roomName(n.rooms[0])}へ`));
     box.replaceChildren(h("div", { class: "nm-name" }, dispName(n)), h("div", { class: "nm-row" }, items));
+    if (window.Touch && window.Touch.closeX) window.Touch.closeX(box, hideMenu); // 右上の「×」（指示書 054）
     box.hidden = false;
     fitMenu(box);
   }
@@ -2843,7 +2869,7 @@
     if (v) return v;
     v = h("section", { id: "deep", class: "deep", hidden: "", role: "dialog", "aria-modal": "true", "aria-label": DEEP_NAME },
       h("div", { class: "deep-progress", "aria-hidden": "true" }, h("span", {})),
-      h("button", { class: "deep-close", type: "button", "aria-label": "閉じる", onclick: closeDeep }, "× 閉じる"),
+      h("button", { class: "deep-close pop-x", type: "button", "aria-label": "閉じる", onclick: closeDeep }, "×"), // 右上の同じ形の「×」（指示書 054）
       h("div", { class: "deep-scroll" }, h("article", { class: "deep-article" })));
     document.body.append(v);
     const sc = v.querySelector(".deep-scroll");

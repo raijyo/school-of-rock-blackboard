@@ -133,7 +133,10 @@
   }
   function head(title) {
     const h = el("div", "mys-head");
-    h.append(el("h2", "", title), btnEl("× 閉じる", "mys-close", close));
+    const x = btnEl("×", "mys-close pop-x", close); // 右上の同じ形の「×」（指示書 054）
+    x.setAttribute("aria-label", "閉じる");
+    if (panel) panel.classList.add("has-x");
+    h.append(el("h2", "", title), x);
     return h;
   }
 
