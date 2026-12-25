@@ -1288,3 +1288,45 @@ button.items-card { cursor: pointer; }
   font: 13px var(--font, sans-serif); cursor: pointer; min-height: 36px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .press-hint-sel { font-size: 11px; color: var(--yellow); text-align: center; line-height: 1.3; }
 .press-hint-sel[hidden] { display: none; }
+
+/* ---------- 生徒手帳（052）。ゲームの画面のように、学年と数がひと目で分かる ---------- */
+.handbook { position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 60; width: min(560px, calc(100vw - 16px)); max-height: calc(100dvh - 24px);
+  overflow-y: auto; box-sizing: border-box; padding: 14px 14px 16px; background: #1f3a2c; color: #f4f1e6; border: 3px solid #f4f1e6; border-radius: 12px;
+  box-shadow: 0 10px 30px rgba(0,0,0,.55); font-family: var(--font); }
+.handbook[hidden] { display: none; }
+.handbook h3 { margin: 14px 0 6px; font-size: 16px; color: #f3d86b; }
+.hb-head { display: flex; gap: 12px; align-items: center; }
+.hb-me { flex: none; width: 75px; height: 155px; image-rendering: pixelated; background: radial-gradient(circle at 50% 70%, rgba(243,216,107,.25), transparent 70%); border-radius: 10px; object-fit: contain; }
+.hb-title { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+.hb-title small { font-size: 15px; opacity: .85; }
+.hb-grade { font-size: 24px; color: #f3d86b; line-height: 1.2; }
+.hb-next { font-size: 15px; }
+.hb-bar { height: 12px; background: rgba(0,0,0,.35); border-radius: 6px; overflow: hidden; border: 1px solid rgba(244,241,230,.4); }
+.hb-bar span { display: block; height: 100%; min-width: 2px; background: linear-gradient(90deg, #f3d86b, #ff8fa6); }
+.hb-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin-top: 12px; }
+.hb-stat { background: rgba(0,0,0,.25); border-radius: 8px; padding: 6px 8px; display: flex; flex-direction: column; }
+.hb-stat.wide { grid-column: 1 / -1; }
+.hb-stat small { font-size: 15px; opacity: .85; }
+.hb-stat b { font-size: 20px; }
+.hb-rooms { display: flex; flex-direction: column; gap: 4px; }
+.hb-room { display: grid; grid-template-columns: 9em 1fr auto; gap: 8px; align-items: center; min-height: 36px; background: transparent; color: inherit; border: 1px solid transparent;
+  border-radius: 6px; padding: 2px 6px; font: 15px var(--font); cursor: pointer; text-align: left; }
+.hb-room.on { border-color: #f3d86b; background: rgba(243,216,107,.12); }
+.hb-room-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.hb-room-bar { height: 10px; background: rgba(0,0,0,.35); border-radius: 5px; overflow: hidden; }
+.hb-room-bar i { display: block; height: 100%; min-width: 1px; background: #8fd3ff; }
+.hb-room small { font-size: 15px; }
+.hb-go { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+.hb-go .btn { min-height: 44px; }
+.hb-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
+.hb-read { width: 100%; display: flex; align-items: center; gap: 10px; min-height: 48px; background: rgba(0,0,0,.2); color: inherit; border: 0; border-radius: 8px; padding: 4px 8px; cursor: pointer; text-align: left; }
+.hb-read .mini-face { flex: none; border-radius: 50%; background-repeat: no-repeat; background-color: #d6c7a5; display: inline-flex; align-items: center; justify-content: center; color: #2b2219; }
+.hb-read-name { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.hb-read-name b { font-size: 16px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.hb-read-name small { font-size: 15px; opacity: .85; }
+.hb-deep { font-size: 18px; }
+.hb-none { font-size: 15px; opacity: .9; }
+.hb-more { margin-top: 8px; min-height: 44px; }
+.hb-reset { margin-top: 14px; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; font-size: 15px; }
+.hb-reset .btn { min-height: 40px; }
+@media (max-width: 400px) { .hb-room { grid-template-columns: 7em 1fr auto; } .hb-grade { font-size: 21px; } }
