@@ -213,6 +213,7 @@
     me: { x: 60, y: 140, tx: 60, ty: 140, dir: "down", step: 0, stepT: 0, s: 1, a: 1 },
     camX: 0,
     target: null, // 入ろうとしているドア
+    pending: null, // 近くへ歩いてから反応させる物や生徒 { id, npc, x, y, at }（指示書 048）
     entering: 0, // 入っていくアニメーション 0→1
     openDoor: -1,
     freeCam: false, // なぞって景色を動かしたあと（自分が歩き出すまでカメラを追わせない）
@@ -349,7 +350,7 @@
       const parts = [["small", `今年で${note.age}年`], ["b", `『${note.a.t}』`], ["span", `${nm}・${note.a.y}年`]];
       for (const [tag, text] of parts) { const e = document.createElement(tag); e.textContent = text; nb.append(e); }
       nb.setAttribute("aria-label", `掲示板: 今年で${note.age}年『${note.a.t}』（${nm}、${note.a.y}年）。押すとこの人の黒板へ`);
-      nb._act = () => fireTouch(touchById("notice"));
+      nb._act = () => { const t = touchById("notice"); if (t) approach(t); }; // 掲示板の前まで歩いてから開く（指示書 048）
       nb._go = () => {
         if (corridor.entering || scene !== "corridor") return;
         stop();
@@ -384,6 +385,7 @@
   // 特別教室のドアへ歩いて入る
   function goToSpecial(sp) {
     if (corridor.entering) return;
+    cancelApproach();
     const me = corridor.me;
     corridor.stopAt = corridor.atDoor = null;
     corridor.target = sp;
@@ -399,6 +401,7 @@
   function goNearDoor(key) {
     if (corridor.entering) return;
     if (typeof key === "number" && data.rooms[key].count < 12) return;
+    cancelApproach();
     const me = corridor.me;
     const x = targetX(key);
     corridor.target = null;
@@ -416,6 +419,7 @@
   const doorTouchId = (key) => (typeof key === "object" ? `door-${key.id}` : `door-${data.rooms[key].id}`);
   function goToDoor(i) {
     if (data.rooms[i].count < 12 || corridor.entering) return;
+    cancelApproach();
     const me = corridor.me;
     corridor.stopAt = corridor.atDoor = null;
     corridor.target = i;
@@ -439,14 +443,79 @@
       t = touchables().find((q) => q.id === d.id) || t;
     }
     if (t) {
-      fireTouch(t);
-      if (t.spot) walkTo(p.x + corridor.camX, p.y);
-      keepView();
+      // 物・生徒・掲示板は、近くへ歩いて向き合ってから反応する（指示書 048）。ドアは今までどおり（前まで歩いて入る）
+      if (t.spot || t.id.startsWith("npc-") || t.id === "notice") approach(t);
+      else { fireTouch(t); keepView(); }
       return;
     }
     // 床をタップ
     walkTo(p.x + corridor.camX, p.y);
   }
+
+  // ---- 近くへ歩いてから、話す・触る（指示書 048）
+  // 押した物の手前（生徒なら隣の、近いほうの横）まで歩き、向きを合わせてから fireTouch する。
+  // 歩いている間に床や別の物を押したり、矢印キーで歩いたりしたら、前の物はやめる（cancelApproach）
+  const APPROACH_TIME = 1.1; // 遠くても、この秒数ほどで着く速さで走る（押してから始まるまで1.5秒ほどに収める）
+  function approach(t) {
+    cancelApproach();
+    const me = corridor.me;
+    let x, y, npc = null;
+    if (t.id.startsWith("npc-")) {
+      npc = corridor.npcs[+t.id.slice(4)];
+      if (!npc) return;
+      npc.talk = 99; // 着くまで待っていてもらう
+      // 隣の、近いほうの横（重ならない距離）
+      const side = me.x <= npc.x ? -1 : 1;
+      x = npc.x + side * 15;
+      if (x < 16 || x > worldW() - 16) x = npc.x - side * 15;
+      y = npc.y;
+    } else {
+      const r = t.rect;
+      x = r[0] + r[2] / 2;
+      // 物の手前の床（壁の物は壁ぎわ、床の物はその少し手前）
+      y = r[1] + r[3] + 3;
+    }
+    x = Math.max(16, Math.min(worldW() - 16, x));
+    y = Math.max(FLOOR_FAR, Math.min(floorNear(), y));
+    corridor.target = null;
+    corridor.stopAt = corridor.atDoor = null;
+    corridor.freeCam = false;
+    gesture.mode = gesture.mode === "hold" ? null : gesture.mode;
+    corridor.pending = { id: t.id, npc, x, y, at: performance.now() };
+    me.tx = x;
+    me.ty = y;
+    keepView(); // 画面の外にいるときは、画面の端から入ってくる（指示書 047）
+    const dist = Math.hypot(me.tx - me.x, me.ty - me.y);
+    me.speed = Math.max(SPEED, dist / APPROACH_TIME);
+    if (dist < 0.8) arriveApproach();
+  }
+  function cancelApproach() {
+    const pd = corridor.pending;
+    if (!pd) return;
+    corridor.pending = null;
+    if (pd.npc && pd.npc.talk > 5) pd.npc.talk = 0.6; // 待ってもらっていた生徒は、また歩き出す
+  }
+  // 着いた: 向きを合わせてから反応させる
+  function arriveApproach() {
+    const pd = corridor.pending, me = corridor.me;
+    corridor.pending = null;
+    const t = touchById(pd.id);
+    if (!t) { if (pd.npc) pd.npc.talk = 0.6; return; }
+    if (pd.npc) {
+      // 2人で顔を見合わせる（相手の向きは updateNPCs が、話しかけられている間こちらへ向ける）
+      me.dir = pd.npc.x > me.x ? "right" : "left";
+      pd.npc.dir = pd.npc.x > me.x ? "left" : "right";
+    } else {
+      const r = t.rect, cx = r[0] + r[2] / 2;
+      me.dir = Math.abs(cx - me.x) > 10 ? (cx > me.x ? "right" : "left") : "up";
+    }
+    me.step = 0;
+    const res = fireTouch(t) || {};
+    // 吹き出しが消えるまで向き合ったまま。消えたら相手はまた歩き出す
+    if (pd.npc) pd.npc.talk = res.text ? sayLength(res) + 0.3 : 1.5;
+  }
+  // 吹き出しが出ている秒数（fireTouch の say と同じ決め方）
+  const sayLength = (r) => Math.max(r.sec || (r.img || (r.buttons && r.buttons.length) ? 5 : 3.2), (r.text || "").length / 8);
 
   // 押した物を画面に残す（指示書 047）。廊下で物を押したら、画面はその場所に止めたままにする。
   // 自分の生徒が画面の外にいて、そこへ歩くときは、画面の外の道のりを省き、画面の端のすぐ外から歩いて入ってくる
@@ -463,6 +532,7 @@
   }
 
   function walkTo(wx, y) {
+    cancelApproach();
     corridor.target = null;
     corridor.stopAt = corridor.atDoor = null;
     corridor.freeCam = false;
@@ -556,6 +626,7 @@
     const k = (a, b) => keysHeld.has(a) || keysHeld.has(b);
     updateHold();
     if (!corridor.entering && (k("ArrowLeft", "a") || k("ArrowRight", "d") || k("ArrowUp", "w") || k("ArrowDown", "s"))) {
+      cancelApproach();
       corridor.target = null;
       corridor.stopAt = corridor.atDoor = null;
       corridor.freeCam = false;
@@ -585,7 +656,8 @@
       }
     } else {
       const arrived = walk(me, dt);
-      if (arrived && corridor.target != null && Math.abs(me.x - targetX(corridor.target)) < 1) {
+      if (arrived && corridor.pending && Math.hypot(me.x - corridor.pending.x, me.y - corridor.pending.y) < 1) arriveApproach();
+      else if (arrived && corridor.target != null && Math.abs(me.x - targetX(corridor.target)) < 1) {
         me.dir = "up";
         corridor.openDoor = typeof corridor.target === "object" ? -1 : corridor.target;
         corridor.entering = 0.001;
@@ -4317,7 +4389,13 @@
     TC().sync(overlay, items, { focus, avoid: avoidRects(), tagIds: glow ? [] : tagIds.filter((id) => !hot.includes(id)), glow, seq, hot, ready: readyTouchIds(all) });
     // 歩いてドアへ向かっている間は、行き先に「向かっています」。案内図のボタンで着いたら「ドアを押すと入ります」
     const goal = scene === "corridor" && !corridor.entering ? (corridor.target != null ? corridor.target : corridor.stopAt != null ? corridor.stopAt : corridor.atDoor) : null;
-    if (goal != null) {
+    const pend = scene === "corridor" && corridor.pending ? touchById(corridor.pending.id) : null;
+    if (pend && touchBox(pend)) {
+      // 物や生徒へ歩いている間も、行き先に「向かっています」（指示書 048）
+      const b = touchBox(pend);
+      TC().going(overlay, b.x + b.w / 2, b.y, "向かっています",
+        { avoid: [document.getElementById("school-top"), overlay.querySelector(":scope > .tap-help"), overlay.querySelector(".school-sign"), document.getElementById("items-open")] });
+    } else if (goal != null) {
       const x = (targetX(goal) - corridor.camX) * scale, y = (WALL_BASE - DOOR_H - 22) * scale;
       TC().going(overlay, x, y, corridor.atDoor != null && goal === corridor.atDoor ? `${doorName(goal)}: ドアを押すと入ります` : "向かっています",
         { avoid: [document.getElementById("school-top"), overlay.querySelector(":scope > .tap-help"), overlay.querySelector(".school-sign"), document.getElementById("items-open")] });
