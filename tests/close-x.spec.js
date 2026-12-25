@@ -64,6 +64,8 @@ test("「×」（054）: 廊下の短い言葉・長い言葉・ボタン付き�
   const say = "#school-overlay .touch-layer > .tap-say";
   let k = 0;
   for (const t of all.filter((q) => q.id.startsWith("spot-") || q.id.startsWith("npc-")).slice(0, 8)) {
+    // 押した物が画面の中にあるとき（歩いて近づいてから出る）と同じにする
+    if (t.world != null) { await page.evaluate((x) => window.School._look(x), t.world); await page.waitForTimeout(150); }
     await page.evaluate((id) => window.School._fire(id), t.id);
     if (!(await page.locator(say).count())) continue;
     const cls = await page.locator(say).getAttribute("class");
