@@ -4337,6 +4337,8 @@
     if (scene === "corridor") { updateCorridor(dt); drawCorridor(now); }
     else if (scene === "classroom") { updateClassroom(dt); drawClassroom(now); }
     else if (scene === "staff") { updateStaff(dt); drawStaff(now); }
+    // 押せるものの光と札を、景色と一緒に動かす（置き場所の計算は syncTouch が0.12秒ごと）
+    if (window.Touch && overlay && scene) TC().follow(overlay, scene === "corridor" ? corridor.camX * scale : 0);
     syncTouch(now);
     raf = requestAnimationFrame(frame);
   }
