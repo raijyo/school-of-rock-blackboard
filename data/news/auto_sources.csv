@@ -1,0 +1,2 @@
+name,use,url,robots_url,robots_result,terms_url,terms_result,checked_at,note
+MusicBrainz,新譜,https://musicbrainz.org/ws/2/release-group,https://musicbrainz.org/robots.txt,"/ws は検索ロボット向けに Disallow。API はロボットの巡回ではなく、下の API の決まりで使う",https://wiki.musicbrainz.org/MusicBrainz_API/Rate_Limiting,"API は連絡先の入った User-Agent を付け、1秒に1回まで。毎日同じ時刻にまとめて取りに来ないよう頼んでいる（始める前に0〜5分ずらす）。データの中心（作品名・発売日など）は CC0（https://musicbrainz.org/doc/About/Data_License）",2026-12-26,黒板の年表（scripts/collect.py）も同じ API を毎日使っている。載せるのは名義・作品名・発売日・MusicBrainz のページへのリンクだけ

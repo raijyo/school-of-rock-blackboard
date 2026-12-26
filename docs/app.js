@@ -832,7 +832,8 @@
     const n = newsNode(a.artist_id);
     const cls = NEWS_KIND[a.kind] || "etc";
     const card = h("article", { class: `news-art k-${cls} size-${size}${newsHearted(a) ? " hearted" : ""}`, "data-id": a.id, "data-artist": a.artist_id || "", "data-type": "news" });
-    const kick = h("div", { class: "news-kick" }, h("span", { class: `news-mark k-${cls}` }, a.kind), a.lang === "ja" ? h("span", { class: "news-mark ja" }, "日本語") : null, h("span", { class: "news-when" }, jpDate(a.date)));
+    const kick = h("div", { class: "news-kick" }, h("span", { class: `news-mark k-${cls}` }, a.kind), a.lang === "ja" ? h("span", { class: "news-mark ja" }, "日本語") : null,
+      a.auto ? h("span", { class: "news-mark auto", title: "公開のデータから自動で作った記事（人は書いていない）" }, "自動") : null, h("span", { class: "news-when" }, jpDate(a.date)));
     card.append(kick, h(size === "l" ? "h2" : "h3", { class: "news-headline" }, a.headline));
     let type = size === "l" ? "poster" : a.kind === "ゴシップ" ? "sticky" : a.kind === "訃報" ? "card" : a.kind === "インタビュー" ? "clip" : a.kind === "新譜" ? "note" : "lined";
     if (size !== "s") {
@@ -842,7 +843,7 @@
     }
     paperize(card, a.id, size === "s" && type !== "sticky" ? "slip" : type);
     const links = h("div", { class: "news-links" },
-      h("a", { href: a.source_url, target: "_blank", rel: "noopener" }, `元の記事（${a.source_name}）↗`),
+      h("a", { href: a.source_url, target: "_blank", rel: "noopener" }, a.auto ? `出どころ（${a.source_name}）↗` : `元の記事（${a.source_name}）↗`),
       a.source_url2 ? h("a", { href: a.source_url2, target: "_blank", rel: "noopener" }, `もう1つの出典 ↗`) : null,
       size !== "s" ? boardButton(n) : null);
     card.append(links);

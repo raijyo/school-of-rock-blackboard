@@ -99,6 +99,14 @@ jobs:
         continue-on-error: true
         run: python scripts/stories.py --batches
 
+      # 校内News の自動の記事（指示書 057）: 公開のデータ（MusicBrainz など）から新譜などを集め、data/news/auto.csv に書く。
+      # 鍵の要る API は使わない。取れなくても更新は止めない（次の「写真を確かめる」で news.json に入る）
+      - name: 校内News の記事を自動で集める
+        if: ${{ !cancelled() && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') }}
+        continue-on-error: true
+        timeout-minutes: 30
+        run: python scripts/news_auto.py
+
       # 校内News の写真: 黒板にいる人の公演が足されたら、作者・ライセンス・本人かを Commons で確かめて紙面に出す
       - name: 校内News の写真を確かめる（Wikimedia Commons）
         if: ${{ !cancelled() && github.event_name != 'pull_request' }}
