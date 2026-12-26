@@ -1120,10 +1120,17 @@
       const h = $("#lesson-title"); h.textContent = "";
       for (const t of ["特別授業", `${L.ja}先生`]) { const sp = document.createElement("span"); sp.className = "nb"; sp.textContent = t; h.append(sp, " "); }
     }
-    $("#lesson-scope").textContent = `${L.scope}を、発売順に1枚ずつ。`;
+    $("#lesson-scope").textContent = L.words ? `${L.scope}を、古い順に。` : `${L.scope}を、発売順に1枚ずつ。`;
     $("#lesson-note").textContent = L.note;
     const tl = $("#lesson-time");
     tl.replaceChildren();
+    // 枚数の多い先生（13枚より多い）は、年代のボタンで飛べるようにする（指示書 058）
+    if (L.albums.length > 13) {
+      const decades = [];
+      L.albums.forEach((a, i) => { const d = a.release.slice(0, 3); if (!decades.some((x) => x.d === d)) decades.push({ d, i }); });
+      tl.append(h("div", { class: "lesson-decades", role: "group", "aria-label": "年代で飛ぶ" },
+        decades.map((x) => h("button", { type: "button", class: "chip lesson-decade", onclick: () => lessonGo(x.i) }, `${x.d}0年代`))));
+    }
     L.albums.forEach((a, i) => tl.append(h("button", { class: "lesson-chip", "data-i": i, onclick: () => lessonGo(i) }, h("small", {}, a.release.slice(0, 4)), a.title_ja.replace(/（.*）$/, ""))));
     tl.append(h("button", { class: "lesson-chip summary", "data-i": L.albums.length, onclick: () => lessonGo(L.albums.length) }, h("small", {}, "まとめ"), "全体のまとめ"));
     $("#lesson-prev").onclick = () => lessonGo(state.lesson.i - 1);
@@ -1171,6 +1178,9 @@
     });
   }
   function lessonDate(s) { const [y, m, d] = s.split("-").map(Number); return `${y}年${m}月${d}日`; }
+  // 画面の言葉（指示書 058）: アームストロングは「録音のまとまり」、モーツァルトは「作品」「作曲・初演」「全楽章」など。lesson の words で切りかえる
+  const LESSON_WORDS = { album: "アルバム", count: "枚目", this: "この1枚", release: "発売", tracks: "全曲" };
+  const lessonWord = (L, k) => (L && L.words && L.words[k]) || LESSON_WORDS[k];
   const host = (u) => { try { return new URL(u).hostname.replace(/^www\./, ""); } catch (_) { return u; } };
   function lessonSources(list) {
     return h("div", { class: "lesson-sources" }, h("b", {}, "出典"), h("ul", {}, list.map((u) => h("li", {}, h("a", { href: u, target: "_blank", rel: "noopener" }, `${host(u)}: ${decodeURIComponent(u.split("/").pop() || u)}`)))));
@@ -1178,19 +1188,25 @@
   function renderLesson() {
     const { L, i } = state.lesson;
     const N = L.albums.length;
-    $("#lesson-count").textContent = i < N ? `${i + 1} / ${N}枚目` : "まとめ";
+    $("#lesson-count").textContent = i < N ? `${i + 1} / ${N}${lessonWord(L, "count")}` : "まとめ";
     $("#lesson-prev").disabled = i === 0;
     $("#lesson-next").disabled = i === N;
-    for (const b of $("#lesson-time").children) b.classList.toggle("on", +b.dataset.i === i);
-    const cur = $("#lesson-time").children[i];
+    const chips = [...$("#lesson-time").querySelectorAll(".lesson-chip")];
+    for (const b of chips) b.classList.toggle("on", +b.dataset.i === i);
+    const cur = chips[i];
     if (cur && cur.scrollIntoView) cur.scrollIntoView({ block: "nearest", inline: "center" });
     const card = $("#lesson-card");
     card.replaceChildren();
     if (i === N) {
-      const s = L.summary;
+      const s = L.summary || {};
+      // まだ全部そろっていない授業（ほかの生成AIから届いた分だけを組み上げたもの。指示書 058）は「準備中」
+      if (!s.title || !s.text) {
+        card.append(h("h2", { class: "lesson-album" }, "全体のまとめ"), chalkArt("summary"), h("p", { class: "lesson-text lesson-soon" }, "全体のまとめは準備中です。"), h("p", { class: "lesson-foot" }, L.note));
+        return;
+      }
       card.append(h("h2", { class: "lesson-album" }, s.title), chalkArt("summary"), h("p", { class: "lesson-text" }, s.text));
       if (L.others && L.others.length) {
-        card.append(h("h3", {}, "このほかのアルバム（編集盤・ライブ盤・アメリカ盤など）"),
+        card.append(h("h3", {}, L.words ? `このほかの${lessonWord(L, "album")}` : "このほかのアルバム（編集盤・ライブ盤・アメリカ盤など）"),
           h("ul", { class: "lesson-others" }, L.others.map((o) => h("li", {}, h("span", { class: "y" }, `${o.year}年`), ` ${o.title}`, h("small", {}, `（${o.kind}）`)))));
       }
       card.append(lessonSources([...s.sources, ...(L.others_sources || [])].filter((u, k, a) => a.indexOf(u) === k)), h("p", { class: "lesson-foot" }, L.note));
@@ -1198,26 +1214,26 @@
     }
     const a = L.albums[i];
     card.append(
-      h("p", { class: "lesson-no" }, `${i + 1}枚目`),
+      h("p", { class: "lesson-no" }, `${i + 1}${lessonWord(L, "count")}`),
       h("h2", { class: "lesson-album" }, a.title_ja, h("small", {}, a.title)),
-      h("p", { class: "lesson-date" }, `${lessonDate(a.release)}発売・${a.label}`),
+      h("p", { class: "lesson-date" }, `${lessonDate(a.release)}${lessonWord(L, "release")}・${a.label}`),
     );
     if (a.release_note) card.append(h("p", { class: "lesson-date-note" }, a.release_note));
-    card.append(lessonJacket(a));
+    card.append(lessonJacket(a, L));
     // 小さな目次（長くなったので、1枚の中の場所へ飛べるように）
-    const toc = [["解説", "lesson-s-text"], ["全曲", "lesson-s-tracks"], ["影響", "lesson-s-inf"], ["出典", "lesson-s-src"]];
+    const toc = [["解説", "lesson-s-text"], [lessonWord(L, "tracks"), "lesson-s-tracks"], ["影響", "lesson-s-inf"], ["出典", "lesson-s-src"]];
     card.append(h("nav", { class: "lesson-toc", "aria-label": "この1枚の目次" }, toc.map(([t, id]) =>
       h("button", { type: "button", class: "lesson-toc-b", "data-tip": `${t}へ移る`, onclick: () => lessonJump(id) }, t))));
     const sec = (title, text, cls = "") => h("section", { class: `lesson-sec ${cls}` }, h("h3", {}, title), h("p", { class: "lesson-text" }, text));
     const s1 = sec("そのころ", a.period); s1.id = "lesson-s-text";
-    card.append(s1, sec("前の作品から変わったこと", a.change), sec("この1枚", a.about));
+    card.append(s1, sec("前の作品から変わったこと", a.change), sec(lessonWord(L, "this"), a.about));
     if (a.comment) card.append(sec("解説者のひとこと（感想）", a.comment, "comment"));
-    const de = lessonDeepEntry(L, i, a.deep, "この1枚を深く読む");
+    const de = lessonDeepEntry(L, i, a.deep, `${lessonWord(L, "this")}を深く読む`);
     if (de) card.append(de);
     const pickDeep = (title) => { const t = (a.tracks || []).find((x) => x.pick && x.deep && x.title.toLowerCase() === String(title).toLowerCase()); return t ? lessonDeepButton(L, i, t.deep) : null; };
     card.append(h("section", { class: "lesson-sec" }, h("h3", {}, "聴きどころの曲"),
       h("ul", { class: "lesson-picks" }, a.picks.map((p) => h("li", {}, h("b", {}, p.title), h("span", {}, p.note), pickDeep(p.title))))));
-    card.append(lessonTracks(a, (t) => (t.deep ? lessonDeepButton(L, i, t.deep) : null)));
+    card.append(lessonTracks(a, (t) => (t.deep ? lessonDeepButton(L, i, t.deep) : null), L));
     const inf = h("section", { class: "lesson-sec", id: "lesson-s-inf" }, h("h3", {}, "影響"));
     if (a.influenced_by && a.influenced_by.length) inf.append(h("div", { class: "lesson-inf" }, h("span", { class: "k" }, "受けた"), lessonPeople(a.influenced_by)));
     if (a.influenced && a.influenced.length) inf.append(h("div", { class: "lesson-inf" }, h("span", { class: "k" }, "与えた"), lessonPeople(a.influenced)));
@@ -1250,11 +1266,16 @@
   }
   // ジャケット（指示書 018）: 画像は持たず、Spotify の公式の埋め込みプレーヤーの中に出す。
   // 読み込むのは開いている1枚の分だけ。つながらないときは、チョークの絵とアルバムのページへのリンクが残る
-  function lessonJacket(a) {
+  function lessonJacket(a, L) {
     const box = h("div", { class: "lesson-jacket" });
     const chalk = chalkArt(a.chalk);
     const msg = h("p", { class: "lesson-jacket-msg", role: "status" });
-    if (!a.spotify) { box.append(chalk); return box; }
+    if (!a.spotify) {
+      // Spotify の番号が分からない1枚は、チョークの絵と YouTube Music の検索（指示書 058）
+      box.append(chalk);
+      if (L) box.append(h("a", { class: "lesson-jacket-link", href: `https://music.youtube.com/search?q=${encodeURIComponent(`${L.name} ${a.title}`)}`, target: "_blank", rel: "noopener" }, "YouTube Music でこの1枚を探す ↗"));
+      return box;
+    }
     const page = `https://open.spotify.com/album/${a.spotify}`;
     const stage = h("div", { class: "lesson-jacket-stage loading" }, chalk, msg);
     box.append(stage, h("a", { class: "lesson-jacket-link", href: page, target: "_blank", rel: "noopener" }, "Spotify でアルバムのページを開く ↗"));
@@ -1274,10 +1295,12 @@
     return box;
   }
   // 全曲紹介（指示書 018）: A面・B面に分けた折りたたみの一覧。曲名を押すと紹介が開く
-  function lessonTracks(a, deepBtn) {
-    const box = h("section", { class: "lesson-sec lesson-tracks", id: "lesson-s-tracks" }, h("h3", {}, "全曲"));
+  function lessonTracks(a, deepBtn, L) {
+    const word = lessonWord(L, "tracks");
+    const box = h("section", { class: "lesson-sec lesson-tracks", id: "lesson-s-tracks" }, h("h3", {}, word));
     const T = a.tracks || [];
-    if (!T.length) { box.append(h("p", { class: "lesson-text lesson-soon" }, "全曲紹介は準備中です。")); return box; }
+    // 全曲紹介をしない1枚（データの no_tracks。指示書 058）と、まだ届いていない1枚
+    if (!T.length) { box.append(h("p", { class: "lesson-text lesson-soon" }, a.no_tracks ? "この1枚は、解説と聴きどころだけです。" : `${word}の紹介は準備中です。`)); return box; }
     const all = h("button", { type: "button", class: "chip lesson-allopen", "aria-pressed": "false" }, "全部開く");
     const list = h("div", { class: "lesson-tracklist" });
     const sync = () => {
@@ -1288,18 +1311,20 @@
     };
     all.onclick = () => { const open = all.getAttribute("aria-pressed") !== "true"; for (const d of list.querySelectorAll("details")) d.open = open; sync(); };
     box.append(h("div", { class: "lesson-tracks-head" }, h("span", {}, `${T.length}曲。曲名を押すと紹介が開きます。★は聴きどころ`), all), list);
+    const artist = (L && L.name) || "The Beatles";
     let side = "";
     T.forEach((t) => {
-      if (t.side !== side) { side = t.side; list.append(h("h4", { class: "lesson-side" }, `${side}面`)); }
-      const meta = [["作者", t.writers], ["歌", t.vocal], ["録音", t.recorded], ["演奏", t.players]].filter(([, v]) => v)
+      // 面のない CD は面の見出しを出さない（指示書 058）
+      if (t.side && t.side !== side) { side = t.side; list.append(h("h4", { class: "lesson-side" }, `${side}面`)); }
+      const meta = [["作者", t.writers], ["歌", t.instrumental ? "演奏のみ" : t.vocal], ["録音", t.recorded], ["演奏", t.players]].filter(([, v]) => v)
         .map(([k, v]) => h("div", { class: "lesson-meta" }, h("span", { class: "k" }, k), h("span", {}, v)));
       if (t.original) {
         meta.push(h("div", { class: "lesson-meta" }, h("span", { class: "k" }, "元の歌"), lessonPeople([t.original])[0]));
       }
-      const q = encodeURIComponent(`The Beatles ${t.title}`);
+      const q = encodeURIComponent(`${artist} ${t.title}`);
       const d = h("details", { class: "lesson-track" + (t.pick ? " pick" : "") },
         h("summary", { class: "tap" },
-          h("span", { class: "no" }, `${t.side}${t.no}`),
+          h("span", { class: "no" }, `${t.side || ""}${t.no}`),
           h("span", { class: "tt" }, h("b", {}, t.title_ja), h("small", {}, t.title)),
           t.pick ? h("span", { class: "star", "aria-label": "聴きどころ" }, "★") : "",
           h("span", { class: "len" }, t.length)),

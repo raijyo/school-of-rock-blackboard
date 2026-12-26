@@ -52,6 +52,75 @@ def date_ok(s):
         return False
 
 
+WORD_KEYS = {"album": "アルバム", "count": "枚目", "this": "この1枚", "release": "発売", "tracks": "全曲"}  # 画面の言葉の切りかえ（指示書 058）
+LENGTH = re.compile(r"\d{1,2}:\d{2}|約\d{1,3}分")  # 長さ。クラシックは「約12分」（演奏で変わる）
+
+
+def check_meta(d, where, nodes, partial=False):
+    """先生全体のこと（lesson.json、または組み上げた JSON の albums 以外）"""
+    errs = []
+    err = errs.append
+    if nodes and d.get("id") not in nodes:
+        err(f"{where}: id が graph.json にいない（{d.get('id')!r}）")
+    for k in ("name", "ja", "scope", "note", "checked_at"):
+        if not d.get(k):
+            err(f"{where}: {k} が空")
+    if not date_ok(d.get("checked_at")):
+        err(f"{where}: checked_at が YYYY-MM-DD ではない")
+    w = d.get("words")
+    if w is not None:
+        if not isinstance(w, dict) or set(w) - set(WORD_KEYS) or not all(isinstance(v, str) and 0 < len(v) <= 12 for v in w.values()):
+            err(f"{where}: words は {', '.join(WORD_KEYS)} の欄だけで、12字までの言葉を書く（{w!r}）")
+    s = d.get("summary") or {}
+    if not partial or s.get("title") or s.get("text"):
+        if not (s.get("title") and s.get("text")):
+            err(f"{where}: まとめ（summary の title と text）が空")
+        if not s.get("sources") or not all(url_ok(u) for u in s.get("sources")):
+            err(f"{where}: まとめの出典がない")
+    for o in d.get("others") or []:
+        if not o.get("title") or not isinstance(o.get("year"), int):
+            err(f"{where}: others は title と year（数字）を書く（{o}）")
+    if d.get("others") and not d.get("others_sources"):
+        err(f"{where}: others の出典（others_sources）がない")
+    return errs
+
+
+def check_album(w, a, nodes, notes_seen):
+    """1枚ごと（組み上げた JSON の albums の1つ、または parts/<id>/NN.json）"""
+    errs = []
+    err = errs.append
+    for k in ("title", "title_ja", "release", "label", "period", "change", "about"):
+        if not str(a.get(k) or "").strip():
+            err(f"{w}: {k} が空")
+    if not date_ok(a.get("release", "")):
+        err(f"{w}: release が YYYY-MM-DD の正しい日付ではない（{a.get('release')!r}）")
+    tracks = a.get("tracks") or []
+    if tracks and a.get("no_tracks"):
+        err(f"{w}: no_tracks（全曲紹介のない1枚）なのに tracks がある。どちらかにする")
+    lo, hi = (DEEP_MIN, DEEP_MAX) if tracks else (MIN_CHARS, MAX_CHARS)
+    n = sum(len(a.get(k) or "") for k in TEXT_PARTS)
+    if not lo <= n <= hi:
+        err(f"{w}: 解説が {n} 字（{lo}〜{hi}字にする）")
+    if a.get("spotify") and not re.fullmatch(r"[0-9A-Za-z]{22}", a.get("spotify") or ""):
+        err(f"{w}: spotify はアルバムの ID（22文字の英数字）だけを書く。分からなければ \"\"（{a.get('spotify')!r}）")
+    errs.extend(check_tracks(w, a, tracks, nodes, notes_seen))
+    picks = a.get("picks") or []
+    if not 2 <= len(picks) <= 3 or any(not (p.get("title") and p.get("note")) for p in picks):
+        err(f"{w}: 聴きどころの曲は2〜3曲で、title と note を書く")
+    src = a.get("sources") or []
+    if tracks and len(src) < 3:
+        err(f"{w}: 全曲紹介のある1枚は、出典を3つ以上にする")
+    if len(src) < 2 or not all(url_ok(u) for u in src) or len(set(src)) != len(src):
+        err(f"{w}: 出典は https の URL を2つ以上（重ならないように）")
+    for side in ("influenced_by", "influenced"):
+        for p in a.get(side) or []:
+            if not p.get("name"):
+                err(f"{w}: {side} に名前のない人がいる")
+            if p.get("id") and nodes and p["id"] not in nodes:
+                err(f"{w}: {side} の {p.get('name')} の id が graph.json にいない")
+    return errs
+
+
 def check_lesson(path, nodes):
     errs = []
     err = errs.append
@@ -61,13 +130,7 @@ def check_lesson(path, nodes):
         return [f"{path.name}: JSON として読めない（{e}）"]
     if path.stem != d.get("id"):
         err(f"{path.name}: ファイル名と id が違う（{d.get('id')}）")
-    if nodes and d.get("id") not in nodes:
-        err(f"{path.name}: id が graph.json にいない")
-    for k in ("name", "ja", "scope", "note", "checked_at"):
-        if not d.get(k):
-            err(f"{path.name}: {k} が空")
-    if not date_ok(d.get("checked_at")):
-        err(f"{path.name}: checked_at が YYYY-MM-DD ではない")
+    errs += check_meta(d, path.name, nodes, partial=bool(d.get("partial")))
     albums = d.get("albums") or []
     if not albums:
         err(f"{path.name}: albums が空")
@@ -75,71 +138,41 @@ def check_lesson(path, nodes):
     notes_seen = {}
     for i, a in enumerate(albums, 1):
         w = f"{path.name} {i}枚目（{a.get('title') or '題名なし'}）"
-        for k in ("title", "title_ja", "release", "label", "period", "change", "about"):
-            if not str(a.get(k) or "").strip():
-                err(f"{w}: {k} が空")
         r = a.get("release", "")
-        if not date_ok(r):
-            err(f"{w}: release が YYYY-MM-DD の正しい日付ではない（{r!r}）")
-        elif r < prev:
+        if date_ok(r) and r < prev:
             err(f"{w}: 発売日が前の1枚より前（{r} < {prev}）。発売順に並べる")
-        else:
+        elif date_ok(r):
             prev = r
-        tracks = a.get("tracks") or []
-        lo, hi = (DEEP_MIN, DEEP_MAX) if tracks else (MIN_CHARS, MAX_CHARS)
-        n = sum(len(a.get(k) or "") for k in TEXT_PARTS)
-        if not lo <= n <= hi:
-            err(f"{w}: 解説が {n} 字（{lo}〜{hi}字にする）")
-        if "spotify" in a and not re.fullmatch(r"[0-9A-Za-z]{22}", a.get("spotify") or ""):
-            err(f"{w}: spotify はアルバムの ID（22文字の英数字）だけを書く（{a.get('spotify')!r}）")
-        errs.extend(check_tracks(w, a, tracks, nodes, notes_seen))
-        picks = a.get("picks") or []
-        if not 2 <= len(picks) <= 3 or any(not (p.get("title") and p.get("note")) for p in picks):
-            err(f"{w}: 聴きどころの曲は2〜3曲で、title と note を書く")
-        src = a.get("sources") or []
-        if tracks and len(src) < 3:
-            err(f"{w}: 全曲紹介のある1枚は、出典を3つ以上にする")
-        if len(src) < 2 or not all(url_ok(u) for u in src) or len(set(src)) != len(src):
-            err(f"{w}: 出典は https の URL を2つ以上（重ならないように）")
-        for side in ("influenced_by", "influenced"):
-            for p in a.get(side) or []:
-                if not p.get("name"):
-                    err(f"{w}: {side} に名前のない人がいる")
-                if p.get("id") and nodes and p["id"] not in nodes:
-                    err(f"{w}: {side} の {p.get('name')} の id が graph.json にいない")
-    s = d.get("summary") or {}
-    if not (s.get("title") and s.get("text")):
-        err(f"{path.name}: まとめ（summary の title と text）が空")
-    if not s.get("sources") or not all(url_ok(u) for u in s.get("sources")):
-        err(f"{path.name}: まとめの出典がない")
-    for o in d.get("others") or []:
-        if not o.get("title") or not isinstance(o.get("year"), int):
-            err(f"{path.name}: others は title と year（数字）を書く（{o}）")
-    if d.get("others") and not d.get("others_sources"):
-        err(f"{path.name}: others の出典（others_sources）がない")
+        errs.extend(check_album(w, a, nodes, notes_seen))
     errs.extend(check_deep(path, d, nodes))
     return errs
 
 
 def check_tracks(w, a, tracks, nodes, notes_seen):
-    """全曲紹介（指示書 018）。曲順に、A面1曲目から並べる"""
+    """全曲紹介（指示書 018）。曲順に、A面1曲目から並べる。面のない CD は side を書かず、1曲目から（指示書 058）"""
     errs = []
     if not tracks:
         return errs
-    expect_side, expect_no = "A", 1
+    sideless = all(not t.get("side") for t in tracks)
+    if not sideless and any(not t.get("side") for t in tracks):
+        errs.append(f"{w}: side（面）を書く曲と書かない曲がまざっている。面のない CD は全部の曲で side を書かない")
+    expect_side, expect_no = ("", 1) if sideless else ("A", 1)
     for t in tracks:
-        tw = f"{w} {t.get('side')}{t.get('no')}「{t.get('title') or '曲名なし'}」"
+        tw = f"{w} {t.get('side') or ''}{t.get('no')}「{t.get('title') or '曲名なし'}」"
         for k in TRACK_KEYS:
+            if k == "side" and sideless or k == "vocal" and t.get("instrumental"):
+                continue
             if not str(t.get(k) or "").strip():
-                errs.append(f"{tw}: {k} が空")
-        side, no = t.get("side"), t.get("no")
-        if side != expect_side and side == chr(ord(expect_side) + 1) and no == 1:
+                errs.append(f"{tw}: {k} が空" + ("（演奏だけの曲なら \"instrumental\": true を書く）" if k == "vocal" else ""))
+        side, no = t.get("side") or "", t.get("no")
+        if not sideless and side != expect_side and side == chr(ord(expect_side) + 1) and no == 1:
             expect_side, expect_no = side, 1
         if (side, no) != (expect_side, expect_no):
-            errs.append(f"{tw}: 曲順が飛んでいる（{expect_side}面{expect_no}曲目のはず）")
+            where = f"{expect_no}曲目" if sideless else f"{expect_side}面{expect_no}曲目"
+            errs.append(f"{tw}: 曲順が飛んでいる（{where}のはず）")
         expect_side, expect_no = side or expect_side, (no or 0) + 1
-        if not re.fullmatch(r"\d{1,2}:\d{2}", str(t.get("length") or "")):
-            errs.append(f"{tw}: length は 2:52 の形で書く")
+        if not LENGTH.fullmatch(str(t.get("length") or "")):
+            errs.append(f"{tw}: length は 2:52 の形（クラシックは「約12分」）で書く")
         note = t.get("note") or ""
         # 演奏だけの映画音楽の面（『イエロー・サブマリン』のB面、score_side）は40字からでよい（指示書 020）
         lo = SCORE_NOTE_MIN if a.get("score_side") and side == a.get("score_side") else NOTE_MIN
@@ -300,6 +333,107 @@ def deep_index(path):
     return len(files)
 
 
+# ---------------------------------------------------------------- ほかの生成AIから届いた1枚分（指示書 058）
+PARTS = ROOT / "data" / "lessons" / "parts"
+PART_PATH = re.compile(r"^data/lessons/parts/([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})/(lesson|\d{2})\.json$")
+
+
+def check_part(path, nodes):
+    """1枚分（NN.json）か先生全体のこと（lesson.json）を確かめる。間違いは、書いた AI がそのまま直せる日本語で出す"""
+    path = Path(path)
+    where = f"{path.parent.name}/{path.name}"
+    if not re.fullmatch(r"lesson|\d{2}", path.stem):
+        return [f"{where}: ファイルの名前は lesson.json か、発売順の2けたの番号（01.json など）にする"]
+    try:
+        d = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError) as e:
+        return [f"{where}: JSON として読めない（{e}）。カンマの付けすぎ・付け忘れ、かっこの閉じ忘れを見る"]
+    if not isinstance(d, dict):
+        return [f"{where}: いちばん外側は {{ }} の1つの JSON にする"]
+    if path.stem == "lesson":
+        errs = []
+        if d.get("id") != path.parent.name:
+            errs.append(f"{where}: id は、フォルダの名前と同じ（{path.parent.name}）にする")
+        if "albums" in d:
+            errs.append(f"{where}: lesson.json には albums を書かない（1枚ずつ 01.json などに書く）")
+        return errs + check_meta(d, where, nodes, partial=True)
+    if "deep" in d:
+        return [f"{where}: deep の欄は書かない"]
+    return check_album(where, d, nodes, {})
+
+
+def part_albums(folder, nodes):
+    """フォルダの 01.json…から、決まりに合う1枚だけを発売順に。合わないものは理由と一緒に返す"""
+    good, bad = [], []
+    for p in sorted(folder.glob("[0-9][0-9].json")):
+        e = check_part(p, nodes)
+        if e:
+            bad.append((p.name, e))
+            continue
+        good.append(json.loads(p.read_text(encoding="utf-8")))
+    good.sort(key=lambda a: a["release"])
+    return good, bad
+
+
+def assemble(nodes, parts=PARTS, out=LESSONS):
+    """parts/<id>/ の lesson.json と1枚以上から docs/data/lessons/<id>.json を作り、index.json に足す。
+    全部そろっていなくても出す（まとめがまだなら partial: true で、画面は「準備中」）"""
+    made = []
+    for folder in sorted(p for p in parts.glob("*") if p.is_dir()):
+        meta_path = folder / "lesson.json"
+        if not meta_path.exists():
+            print(f"{folder.name}: lesson.json がまだないので組み上げない")
+            continue
+        e = check_part(meta_path, nodes)
+        if e:
+            print("\n".join(f"組み上げない: {x}" for x in e))
+            continue
+        albums, bad = part_albums(folder, nodes)
+        for name, errs in bad:
+            print(f"{folder.name}/{name}: 決まりに合わないので、まだ出さない（{len(errs)}件）: {errs[0]}")
+        if not albums:
+            print(f"{folder.name}: 出せる1枚がまだない")
+            continue
+        meta = json.loads(meta_path.read_text(encoding="utf-8"))
+        s = meta.get("summary") or {}
+        lesson = {**{k: v for k, v in meta.items() if k != "albums"}, "albums": albums}
+        lesson["partial"] = not (s.get("title") and s.get("text"))
+        (out / f"{folder.name}.json").write_text(json.dumps(lesson, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+        made.append(folder.name)
+        print(f"{folder.name}.json: {meta.get('ja')} {len(albums)}枚を組み上げた" + ("（まとめは準備中）" if lesson["partial"] else ""))
+    idx = out / "index.json"
+    data = json.loads(idx.read_text(encoding="utf-8")) if idx.exists() else {"ids": []}
+    for m in made:
+        if m not in data["ids"]:
+            data["ids"].append(m)
+    idx.write_text(json.dumps(data, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+    return made
+
+
+def import_issue(text, parts_root=ROOT):
+    """Issue の本文から parts のファイルを取り出す。「=== data/lessons/parts/<id>/01.json ===」の行に JSON が続く形"""
+    blocks = re.split(r"^===\s*(\S+)\s*===\s*$", text, flags=re.M)
+    wrote, errs = [], []
+    for i in range(1, len(blocks) - 1, 2):
+        rel_path, body = blocks[i], blocks[i + 1]
+        if not PART_PATH.match(rel_path):
+            errs.append(f"{rel_path}: 置けない場所（data/lessons/parts/<先生のid>/01.json か lesson.json だけ）")
+            continue
+        body = re.sub(r"^\s*(~~~~|```)[a-z]*\s*$", "", body.strip(), flags=re.M).strip()
+        try:
+            d = json.loads(body)
+        except ValueError as e:
+            errs.append(f"{rel_path}: JSON として読めない（{e}）")
+            continue
+        dest = parts_root / rel_path
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        dest.write_text(json.dumps(d, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+        wrote.append(rel_path)
+    if not wrote and not errs:
+        errs.append("「=== data/lessons/parts/<先生のid>/01.json ===」の行が見つからない")
+    return wrote, errs
+
+
 def check_teachers(nodes):
     """teachers.json の先生が graph.json にいるか（いないときは画面で自動の選び方になる）"""
     if not TEACHERS.exists():
@@ -313,12 +447,41 @@ def main():
     ap = argparse.ArgumentParser(description="特別授業の書き方を確かめる")
     ap.add_argument("--check", action="store_true", help="確かめる")
     ap.add_argument("--deep-index", action="store_true", help="深い解説の一覧（deep/<id>/index.json）を作り直す（指示書 043）")
+    ap.add_argument("--check-part", nargs="+", metavar="FILE", help="届いた1枚分（data/lessons/parts/<id>/NN.json か lesson.json）を確かめる（指示書 058）")
+    ap.add_argument("--assemble", action="store_true", help="届いた分から docs/data/lessons/<id>.json と index.json を作る（指示書 058）")
+    ap.add_argument("--import", dest="imp", metavar="FILE", help="Issue の本文から data/lessons/parts/ のファイルを取り出す（指示書 058）")
     ap.add_argument("files", nargs="*", help="確かめる JSON（初めは docs/data/lessons/*.json）")
     a = ap.parse_args()
     nodes = {}
     if GRAPH.exists():
         # 前の ID（別名 alt）で書いた先生・人も、その人とみなす（指示書 037）
         nodes = ids.by_id_with_alt(json.loads(GRAPH.read_text(encoding="utf-8")).get("nodes", []))
+    if a.imp:
+        wrote, errs = import_issue(Path(a.imp).read_text(encoding="utf-8"))
+        for w in wrote:
+            print(f"置いた: {w}")
+        for f in wrote:
+            for e in check_part(ROOT / f, nodes):
+                errs.append(e)
+        if errs:
+            print("\n".join(errs))
+            sys.exit(1)
+        return
+    if a.check_part:
+        errs = []
+        for f in a.check_part:
+            if Path(f).suffix == ".json" and (Path(f).exists()):
+                e = check_part(f, nodes)
+                print(f"{'✗' if e else '✓'} {f}" + (f"（直すところ {len(e)}件）" if e else ""))
+                errs += e
+        if errs:
+            print("\n".join(f"    - {e}" for e in errs))
+            print(f"直すところが {len(errs)} 件あります。data/lessons/README.md と docs/data/lessons/README.md の決まりを見てください")
+            sys.exit(1)
+        return
+    if a.assemble:
+        assemble(nodes)
+        return
     files = [Path(f) for f in a.files] or sorted(p for p in LESSONS.glob("*.json") if p.name != "index.json")
     if a.deep_index:
         for f in files:
