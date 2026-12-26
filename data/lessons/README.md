@@ -42,7 +42,7 @@
 
 - プルリクエストを出すと、自動の確認（`python scripts/lessons.py --check-part`）が、変えたファイルの形を確かめます。間違いは、そのまま直せる日本語で出ます。表示された所を直して、同じブランチに足してください
 - main に入ると、毎日の「黒板のデータ更新」が、届いた分から先生のページを組み上げます。全部そろう前でも、`lesson.json` と1枚があれば出ます（まだの所は「準備中」）
-- 面のない CD は `side` を書かず `no` だけを1から。演奏だけの曲は `vocal` を書かずに `"instrumental": true`。全曲紹介をしない1枚は `"no_tracks": true`。Spotify を確かめられなければ `"spotify": ""`
+- 面のない CD は `side` を書かず `no` だけを1から。演奏だけの曲は `vocal` を書かずに `"instrumental": true`。全曲紹介をしない1枚は `"no_tracks": true`。Spotify を確かめられなければ `"spotify": ""`。空の1枚は、毎日の更新で `scripts/lessons.py --jackets` が Wikidata と MusicBrainz から番号を探し、Spotify の題と原題が合ったときだけ `data/lessons/jackets.json` に書いて、組み上げるときに入れる（届いたファイルは変えない。指示書 059）
 - 「アルバム」「発売」「全曲」などの言葉が先生に合わないときは、`lesson.json` に `words` を書く（[docs/data/lessons/README.md](../../docs/data/lessons/README.md) の「JSON の形」）
 
 ## 決まり
