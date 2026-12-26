@@ -203,7 +203,7 @@
       const prev = last(s);
       s.entries.push({ date: today(), mood, heard: h });
       save();
-      if (!prev) { say(P.lines.again, [btn("閉じる", "prn-done", () => close())]); }
+      if (!prev) { say(P.lines.again, [btn("閉じる", "prn-done", () => close())]); ui.state = { kind: "posted", song: s.id }; }
       else compare(s, prev);
       renderWall();
     });
