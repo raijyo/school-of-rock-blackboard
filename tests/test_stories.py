@@ -104,3 +104,31 @@ class StoriesCheck(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class SourceCheck(unittest.TestCase):
+    """出典の確かめ（指示書 057）。ネットには行かず、ページの中身を差し替えて確かめる"""
+
+    def story(self):
+        return {"name": "Test Band", "body": "## 章\n\n1969年に始まり、1972年の作品で知られた。",
+                "sources": [{"lang": "en", "title": "a", "url": "https://a.example.com/"},
+                            {"lang": "ja", "title": "b", "url": "https://b.example.com/"}]}
+
+    def test_notes(self):
+        notes = S.source_notes(self.story(), {"name": "Test Band", "ja": "テスト・バンド"},
+                               {"https://a.example.com/": "Test Band formed in 1969.", "https://b.example.com/": None})
+        self.assertIn("開けなかった出典: https://b.example.com/", notes)
+        self.assertIn("どの出典にもない年: 1972", notes)
+        self.assertFalse(any("名前" in n for n in notes))
+        notes = S.source_notes(self.story(), {"ja": "テスト・バンド"},
+                               {"https://a.example.com/": "Other people 1969 1972", "https://b.example.com/": "テスト・バンドの話"})
+        self.assertEqual(notes, ["名前（Test Band／テスト・バンド）がページにない出典: https://a.example.com/"], "日本語名でも見つける")
+
+    def test_never_fails(self):
+        def broken(url):
+            raise OSError("403")
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            code = S.check_sources([f"docs/data/stories/{GOOD.name}", "docs/app.js"], fetch=broken, sleep=lambda s: None)
+        self.assertEqual(code, 0)
+        self.assertIn("開けなかった出典", out.getvalue())
