@@ -583,6 +583,8 @@ button.door:disabled { cursor: default; filter: grayscale(.7) brightness(.7); }
 .news-mark.k-live { color: #c0392b; } .news-mark.k-rel { color: #1d5e8a; } .news-mark.k-award { color: #9a6a00; } .news-mark.k-tour { color: #2e6b3f; }
 .news-mark.k-talk { color: #6b3fa0; } .news-mark.k-band { color: #a0522d; } .news-mark.k-etc { color: #5a4a3a; } .news-mark.k-gossip { color: #b04a7a; }
 .news-mark.k-obit { color: #2b2219; } .news-mark.ja { color: #fbf7ea; background: #1d5e8a; border-color: #1d5e8a; }
+/* 公開のデータから自動で作った記事（指示書 057）。人が書いた記事と見分ける */
+.news-mark.auto { color: #5a4a3a; border-style: dashed; }
 .news-when { color: #5a4a3a; }
 .news-headline { margin: 4px 0 4px; font-weight: bold; line-height: 1.35; font-size: 19px; }
 .size-l .news-headline { font-size: clamp(24px, 6vw, 34px); line-height: 1.3; }
