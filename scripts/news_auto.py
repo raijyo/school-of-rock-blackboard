@@ -13,6 +13,11 @@ GitHub Actions の「黒板のデータ更新」が毎日動かす。結果は d
 出どころ（上から順に作る。使ってよいかの確認は data/news/auto_sources.csv）:
   新譜: MusicBrainz の API。最初の発売日が最近30日の、公式のアルバムと EP（編集盤・ライブなどは除く）。
         黒板にいる人（MBID）が、名義の最初に出ているものだけ
+  記事: auto_sources.csv で「使ってよい」の媒体の RSS から、題・日付・リンクだけ。題に黒板の人の名前が1人だけあるものを
+        「媒体名の記事」として並べる。題に「来日」などがあれば「来日の知らせ」。一般の言葉と同じ名前・短い名前、
+        ゴシップや病気・裁判などの言葉がある題は載せない。前の日の記事は消さずに残す
+  来日: auto_sources.csv で「使ってよい」の公式ページの、機械向けの日程（schema.org の Event）だけ。出演者の名前が
+        黒板の名前と同じで、日本の会場の、これからの公演。結果は data/news/auto_visits.csv（人が書いた visits.csv は変えない）
   訃報: Wikidata（SPARQL）。黒板にいる人（QID）の亡くなった日が最近30日のもの。日まで分かり、出典（参照 URL か
         「記載元」）の付いた値だけ。書くのは名前・日付・年齢（生年月日が日まで分かるときだけ）。死因は書かない
 
@@ -27,6 +32,7 @@ import csv
 import datetime as dt
 import json
 import random
+import re
 import sys
 import time
 import urllib.parse
@@ -36,6 +42,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 GRAPH = ROOT / "docs" / "data" / "graph.json"
 AUTO = ROOT / "data" / "news" / "auto.csv"
+AUTO_VISITS = ROOT / "data" / "news" / "auto_visits.csv"
 STATE = ROOT / "data" / "news" / "auto_state.json"
 STATUS = ROOT / "data" / "news" / "auto_status.md"
 SOURCES_CSV = ROOT / "data" / "news" / "auto_sources.csv"
@@ -235,7 +242,279 @@ def fetch_deaths(nodes, today, post=wd_post, sleep=time.sleep):
     return death_rows(bindings, by_qid, since, today, today)
 
 
-SOURCES = {"新譜": fetch_releases, "訃報": fetch_deaths}
+# ---- メディアの記事（RSS の題・日付・リンクだけ） ----
+
+# 一般の言葉と同じ名前。題に出てきても、その人の話とは決められないので、題だけでは載せない
+COMMON_NAMES = {
+    "yes", "air", "free", "heart", "live", "love", "low", "kiss", "queen", "prince", "cream", "genesis", "journey",
+    "train", "europe", "america", "boston", "chicago", "kansas", "texas", "poison", "bush", "garbage", "japan",
+    "berlin", "asia", "ghost", "tool", "rush", "wire", "television", "suede", "spoon", "hole", "muse", "blur",
+    "oasis", "beck", "sting", "seal", "adele", "madonna", "cher", "drake", "future", "common", "nas", "eve",
+    "brandy", "monica", "lorde", "halsey", "phoenix", "gorillaz", "ladytron", "magazine", "the band", "the who",
+    "the cure", "the clash", "the jam", "the kills", "the national", "the smiths", "the fall", "the birthday",
+    "pulp", "slowdive", "cast", "ride", "lush", "wham!", "abc", "the the", "x", "u2", "m", "styx", "toto", "boc",
+    "editors", "elbow", "keane", "travis", "hurts", "years & years", "london grammar", "the specials", "the beat",
+    "the police", "the cars", "the doors", "television", "talk talk", "japan", "camel", "yes", "family", "free",
+    "traffic", "spirit", "love", "the move", "the creation", "the church", "the sound", "the wedding present",
+    "underworld", "orbital", "massive attack", "portishead", "tricky", "the prodigy", "chic", "space", "kraftwerk",
+    "mono", "toe", "lamp", "boris", "melt-banana", "envy", "salyu", "uru", "aimer", "milet", "ado", "eve", "yuki",
+}
+MIN_NAME = 5  # これより短い名前（英字。ABBA、Blur など4字まで）は題だけでは載せない
+MIN_NAME_JA = 3  # カタカナなどの日本語名
+# 題にこの言葉がある記事は載せない（ゴシップや、病気・裁判などの話は、題だけでは載せてよいか決められない）
+NG_WORDS = [
+    "病", "依存", "裁判", "逮捕", "訴", "薬物", "離婚", "不倫", "交際", "熱愛", "破局", "結婚", "妊娠", "死因", "入院", "がん",
+    "容疑", "疑惑", "炎上", "暴行", "事故", "急死", "死去", "訃報", "亡",
+    "arrest", "lawsuit", "sue", "sued", "court", "trial", "divorce", "rehab", "addiction", "cancer", "hospital",
+    "dating", "affair", "charged", "police", "allegation", "accused", "assault", "pregnan", "dies", "dead", "death",
+    "illness", "diagnos", "overdose", "crash", "split from", "girlfriend", "boyfriend", "wife", "husband",
+]
+KIND_WORDS = [
+    ("来日の知らせ", ["来日", "ジャパンツアー", "ジャパン・ツアー", "japan tour", "tokyo", "東京公演", "大阪公演"]),
+    ("インタビュー", ["インタビュー", "interview"]),
+    ("再結成・解散", ["再結成", "解散", "reunion", "reunite", "break up", "breakup", "disband"]),
+    ("ツアー", ["ツアー", "tour", "公演"]),
+    ("新譜", ["アルバム", "ニュー・アルバム", "新曲", "album", "single", "ep "]),
+]
+
+
+def plain(s):
+    import html
+    return " ".join(html.unescape(re.sub(r"<[^>]+>", " ", s or "")).split())
+
+
+def parse_feed(text):
+    """RSS 2.0 と Atom から、題・日付（YYYY-MM-DD）・リンクだけを取り出す。本文や要約は読まない"""
+    import xml.etree.ElementTree as ET
+    from email.utils import parsedate_to_datetime
+    root = ET.fromstring(text)
+    out = []
+
+    def tag(e):
+        return e.tag.rsplit("}", 1)[-1]
+    for it in root.iter():
+        if tag(it) not in ("item", "entry"):
+            continue
+        title = link = date = ""
+        for c in it:
+            t = tag(c)
+            if t == "title":
+                title = plain(c.text)
+            elif t == "link":
+                href = c.get("href")
+                if href and c.get("rel", "alternate") == "alternate":
+                    link = href.strip()
+                elif not href and (c.text or "").strip():
+                    link = c.text.strip()
+            elif t in ("pubDate", "published", "updated", "date") and not date:
+                v = (c.text or "").strip()
+                try:
+                    date = parsedate_to_datetime(v).date().isoformat() if t == "pubDate" else v[:10]
+                except (TypeError, ValueError):
+                    date = v[:10]
+        if title and link.startswith(("https://", "http://")) and re.match(r"^\d{4}-\d{2}-\d{2}$", date or ""):
+            out.append({"title": title, "link": link, "date": date})
+    return out
+
+
+def name_index(nodes):
+    """題で探す名前の一覧。一般の言葉と同じ名前、短い名前は外す"""
+    idx = []
+    for n in nodes:
+        for nm in {n.get("name") or "", n.get("ja") or ""}:
+            nm = nm.strip()
+            if not nm or nm.lower() in COMMON_NAMES:
+                continue
+            latin = bool(re.search(r"[A-Za-z]", nm)) and not re.search(r"[぀-ヿ一-鿿]", nm)
+            if len(nm) < (MIN_NAME if latin else MIN_NAME_JA):
+                continue
+            if latin:
+                pat = re.compile(r"(?<![A-Za-z0-9])" + re.escape(nm) + r"(?![A-Za-z0-9])")
+            else:
+                pat = re.compile(r"(?<![゠-ヿ])" + re.escape(nm) + r"(?![゠-ヿ])")
+            idx.append((pat, nm, n))
+    idx.sort(key=lambda x: -len(x[1]))  # 長い名前を先に（Black Sabbath と Sabbath なら前者）
+    return idx
+
+
+def match_title(title, idx):
+    """題にある黒板の人。2人以上いれば、だれの話か決められないので載せない"""
+    hits, spans = [], []
+    for pat, nm, n in idx:
+        for m in pat.finditer(title):
+            if any(m.start() < e and s < m.end() for s, e in spans):
+                continue  # もっと長い名前の一部
+            spans.append((m.start(), m.end()))
+            if n["id"] not in [h["id"] for h in hits]:
+                hits.append(n)
+    return hits[0] if len(hits) == 1 else None
+
+
+def title_kind(title):
+    low = title.lower()
+    if any(w in low for w in NG_WORDS):
+        return None
+    for kind, words in KIND_WORDS:
+        if any(w in low for w in words):
+            return kind
+    return "そのほか"
+
+
+def article_rows(items, idx, source, since, today, checked):
+    out = []
+    for it in items:
+        if not (since <= it["date"] <= today):
+            continue
+        kind = title_kind(it["title"])
+        n = match_title(it["title"], idx) if kind else None
+        if not n:
+            continue
+        head = it["title"] if len(it["title"]) <= 60 else it["title"][:59] + "…"
+        name = display_name(n)
+        import hashlib
+        rid = "auto-rss-" + hashlib.sha1(it["link"].encode()).hexdigest()[:12]
+        out.append({
+            "id": rid, "date": it["date"], "kind": kind, "artist": n.get("name") or name, "artist_id": n["id"],
+            "room": "", "headline": head,
+            "summary": f"{source['name']}の記事。題に{name}の名前があるので、自動で並べた。中身は元の記事で読める。",
+            "source_name": source["name"], "source_url": it["link"], "source_url2": "", "checked_at": checked,
+            "lang": "ja" if source.get("lang") == "ja" else ""})
+    return out
+
+
+def get_text(url):
+    req = urllib.request.Request(url, headers={"User-Agent": USER_AGENT, "Accept": "application/rss+xml, application/atom+xml, application/xml, text/xml"})
+    with urllib.request.urlopen(req, timeout=30) as r:
+        return r.read(5_000_000).decode(r.headers.get_content_charset() or "utf-8", "replace")
+
+
+def fetch_articles(nodes, today, sources=None, get=get_text, sleep=time.sleep, state=None):
+    """auto_sources.csv で「使ってよい」の RSS を1回ずつ読む。取れない媒体は飛ばして続け、媒体ごとの結果を state に残す"""
+    sources = allowed(read_sources(), "記事") if sources is None else sources
+    if not sources:
+        log("  記事: 使ってよい媒体がまだない（data/news/SOURCES_README.md）")
+        return []
+    idx = name_index(nodes)
+    since = (dt.date.fromisoformat(today) - dt.timedelta(days=DAYS)).isoformat()
+    rows, ok = [], 0
+    for s in sources:
+        key = f"記事:{s['name']}"
+        try:
+            items = parse_feed(get(s["url"]))
+        except Exception as e:  # noqa: BLE001 1つの媒体が止まっても、ほかは続ける
+            log(f"  記事: {s['name']} を取れなかった（{e}）")
+            if state is not None:
+                st = state.setdefault(key, {"fails": 0})
+                st["fails"] = st.get("fails", 0) + 1
+                st["last_error"] = str(e)[:200]
+            continue
+        got = article_rows(items, idx, s, since, today, today)
+        log(f"  記事: {s['name']} {len(items)}件のうち {len(got)}件")
+        if state is not None:
+            state[key] = {"fails": 0, "last_ok": today}
+        rows += got
+        ok += 1
+        sleep(2)
+    if not ok:
+        raise RuntimeError("どの媒体も取れなかった")
+    return rows
+
+
+# ---- 来日公演（公式ページの schema.org の Event だけ） ----
+
+V_COLS = ["artist", "artist_id", "start_date", "end_date", "city", "venue", "title", "official_url", "source_url",
+          "checked_at", "status", "room"]
+
+
+def json_ld(html_text):
+    """ページの <script type="application/ld+json"> を読む。読めないものは飛ばす"""
+    out = []
+    for m in re.finditer(r'(?is)<script[^>]+type=["\']application/ld\+json["\'][^>]*>(.*?)</script>', html_text):
+        try:
+            data = json.loads(m.group(1).strip())
+        except ValueError:
+            continue
+        stack = [data]
+        while stack:
+            x = stack.pop()
+            if isinstance(x, list):
+                stack += x
+            elif isinstance(x, dict):
+                if "@graph" in x:
+                    stack.append(x["@graph"])
+                out.append(x)
+    return out
+
+
+def ld_names(v):
+    if isinstance(v, list):
+        return [n for x in v for n in ld_names(x)]
+    if isinstance(v, dict):
+        return [str(v.get("name") or "").strip()]
+    return [str(v or "").strip()]
+
+
+def event_rows(blocks, by_name, page_url, today, checked):
+    """Event（MusicEvent など）から、黒板にいる人のこれからの公演を作る。出演者の名前が黒板の名前と同じときだけ"""
+    out = []
+    for e in blocks:
+        typ = e.get("@type")
+        types = typ if isinstance(typ, list) else [typ]
+        if not any(str(t).endswith("Event") for t in types):
+            continue
+        start = str(e.get("startDate") or "")[:10]
+        end = str(e.get("endDate") or "")[:10] or start
+        if not re.match(r"^\d{4}-\d{2}-\d{2}$", start) or not re.match(r"^\d{4}-\d{2}-\d{2}$", end) or end < today:
+            continue
+        loc = e.get("location") if isinstance(e.get("location"), dict) else {}
+        venue = str(loc.get("name") or "").strip()
+        addr = loc.get("address") if isinstance(loc.get("address"), dict) else {}
+        city = str(addr.get("addressLocality") or addr.get("addressRegion") or "").strip()
+        country = str(addr.get("addressCountry") or "JP")
+        if not venue or (country and country not in ("JP", "Japan", "日本")):
+            continue  # 会場が分からない、日本でない
+        names = [n for n in ld_names(e.get("performer")) if n]
+        hits = {by_name[n.lower()]["id"]: by_name[n.lower()] for n in names if n.lower() in by_name}
+        if len(hits) != 1:
+            continue  # 出演者が黒板にいない、2人以上いて決められない
+        n = next(iter(hits.values()))
+        url = str(e.get("url") or page_url)
+        out.append({"artist": n.get("name"), "artist_id": n["id"], "start_date": start, "end_date": end, "city": city,
+                    "venue": venue, "title": plain(str(e.get("name") or ""))[:80],
+                    "official_url": url if url.startswith("https://") else page_url, "source_url": page_url,
+                    "checked_at": checked, "status": "", "room": ""})
+    return out
+
+
+def fetch_events(nodes, today, sources=None, get=get_text, sleep=time.sleep):
+    sources = allowed(read_sources(), "来日") if sources is None else sources
+    if not sources:
+        log("  来日: 使ってよい公式ページがまだない（data/news/SOURCES_README.md）")
+        return []
+    by_name = {}
+    for n in nodes:
+        for nm in (n.get("name"), n.get("ja")):
+            if nm and nm.lower() not in COMMON_NAMES:
+                by_name.setdefault(nm.strip().lower(), n)
+    rows, ok = [], 0
+    for s in sources:
+        try:
+            blocks = json_ld(get(s["url"]))
+        except Exception as e:  # noqa: BLE001
+            log(f"  来日: {s['name']} を取れなかった（{e}）")
+            continue
+        got = event_rows(blocks, by_name, s["url"], today, today)
+        log(f"  来日: {s['name']} {len(blocks)}個のデータのうち公演 {len(got)}件")
+        rows += got
+        ok += 1
+        sleep(2)
+    if not ok:
+        raise RuntimeError("どの公式ページも取れなかった")
+    return rows
+
+
+fetch_articles.wants_state = True  # 媒体ごとの取れた・取れなかったを残す
+SOURCES = {"新譜": fetch_releases, "訃報": fetch_deaths, "記事": fetch_articles}
 
 
 # ---- 使ってよい出どころの一覧（auto_sources.csv） ----
@@ -355,7 +634,7 @@ def run(sources, nodes, today, state):
     rows, done, counts = [], set(), {}
     for name, fn in sources.items():
         try:
-            got = fn(nodes, today)
+            got = fn(nodes, today, state=state) if getattr(fn, "wants_state", False) else fn(nodes, today)
         except Exception as e:  # noqa: BLE001 1つが止まっても、ほかは続ける
             log(f"{name}: 取れなかった（{e}）")
             s = state.setdefault(name, {"fails": 0})
@@ -385,9 +664,46 @@ def status_md(state, today):
     return "\n".join(lines) + "\n"
 
 
+def read_visits(path=None):
+    path = path or AUTO_VISITS
+    if not path.exists():
+        return []
+    with open(path, encoding="utf-8-sig", newline="") as f:
+        return [{c: (r.get(c) or "").strip() for c in V_COLS} for r in csv.DictReader(f)]
+
+
+def write_visits(rows, path=None):
+    path = path or AUTO_VISITS
+    rows = sorted(rows, key=lambda r: (r["start_date"], r["artist"], r["venue"]))
+    with open(path, "w", encoding="utf-8", newline="") as f:
+        w = csv.DictWriter(f, fieldnames=V_COLS, lineterminator="\n")
+        w.writeheader()
+        w.writerows(rows)
+
+
+def visits_step(nodes, today, state, fetch=None):
+    """来日公演。取れたら今日の分で置きかえ、取れなかったら前の分のうち、これからの公演を残す"""
+    fetch = fetch or fetch_events
+    try:
+        got = fetch(nodes, today)
+    except Exception as e:  # noqa: BLE001
+        log(f"来日: 取れなかった（{e}）")
+        s = state.setdefault("来日", {"fails": 0})
+        s["fails"] = s.get("fails", 0) + 1
+        s["last_error"] = str(e)[:200]
+        old = [r for r in read_visits() if (r["end_date"] or r["start_date"]) >= today]
+        write_visits(old)
+        return None
+    state["来日"] = {"fails": 0, "last_ok": today}
+    uniq = {(r["artist_id"], r["start_date"], r["venue"]): r for r in got}
+    write_visits(list(uniq.values()))
+    log(f"来日: {len(uniq)}件")
+    return len(uniq)
+
+
 def main():
     ap = argparse.ArgumentParser(description="校内News の記事を公開のデータから自動で作る")
-    ap.add_argument("--only", choices=list(SOURCES), help="1つの出どころだけ動かす")
+    ap.add_argument("--only", choices=list(SOURCES) + ["来日"], help="1つの出どころだけ動かす")
     ap.add_argument("--no-wait", action="store_true", help="始める前の待ち時間を入れない")
     ap.add_argument("--check-sources", action="store_true", help="auto_sources.csv を確かめるだけ")
     ap.add_argument("--import-sources", metavar="FILE", help="Issue で届いた一覧を auto_sources.csv に足す")
@@ -414,10 +730,12 @@ def main():
     today = a.today or (dt.datetime.utcnow() + dt.timedelta(hours=9)).date().isoformat()
     nodes = board()
     state = json.loads(STATE.read_text(encoding="utf-8")) if STATE.exists() else {}
-    sources = {a.only: SOURCES[a.only]} if a.only else SOURCES
+    sources = {a.only: SOURCES[a.only]} if a.only in SOURCES else {} if a.only else SOURCES
     new, done, counts = run(sources, nodes, today, state)
     rows = merge(read_auto(), new, done, today)
     write_auto(rows)
+    if not a.only or a.only == "来日":
+        counts["来日"] = visits_step(nodes, today, state)
     STATE.write_text(json.dumps(state, ensure_ascii=False, indent=1, sort_keys=True) + "\n", encoding="utf-8")
     STATUS.write_text(status_md(state, today), encoding="utf-8")
     log("取れた件数: " + "、".join(f"{k} {'失敗' if v is None else v}" for k, v in counts.items()))

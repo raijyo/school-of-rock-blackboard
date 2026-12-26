@@ -207,3 +207,123 @@ class NewsJoin(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+RSS = """<?xml version="1.0" encoding="UTF-8"?><rss version="2.0"><channel><title>T</title>
+<item><title>Radiohead announce new album</title><link>https://news.example.com/1</link>
+<pubDate>Sun, 20 Dec 2026 10:00:00 +0900</pubDate><description>本文は読まない</description></item>
+<item><title>No date</title><link>https://news.example.com/2</link></item>
+</channel></rss>"""
+ATOM = """<?xml version="1.0" encoding="utf-8"?><feed xmlns="http://www.w3.org/2005/Atom"><title>T</title>
+<entry><title>レディオヘッド、来日公演を発表</title><link rel="alternate" href="https://ja.example.com/a"/>
+<published>2026-12-21T09:00:00+09:00</published><summary>要約は読まない</summary></entry></feed>"""
+NODES = [{"id": "rh", "name": "Radiohead", "ja": "レディオヘッド"}, {"id": "bs", "name": "Black Sabbath", "ja": "ブラック・サバス"},
+         {"id": "sb", "name": "Sabbath"}, {"id": "q", "name": "Queen", "ja": "クイーン"}, {"id": "abc", "name": "ABBA"},
+         {"id": "mu", "name": "Muse", "ja": "ミューズ"}]
+
+
+class Articles(unittest.TestCase):
+    idx = na.name_index(NODES)
+    media = {"name": "Test News", "url": "https://news.example.com/feed", "lang": "ja"}
+
+    def test_feeds_give_title_date_link_only(self):
+        self.assertEqual(na.parse_feed(RSS), [{"title": "Radiohead announce new album", "link": "https://news.example.com/1", "date": "2026-12-20"}])
+        self.assertEqual(na.parse_feed(ATOM), [{"title": "レディオヘッド、来日公演を発表", "link": "https://ja.example.com/a", "date": "2026-12-21"}])
+
+    def test_strict_names(self):
+        m = lambda t: (na.match_title(t, self.idx) or {}).get("id")  # noqa: E731
+        self.assertEqual(m("Radiohead announce new album"), "rh")
+        self.assertEqual(m("Black Sabbath reunion show"), "bs", "長い名前を先に")
+        self.assertIsNone(m("Queen of pop returns"), "一般の言葉と同じ名前")
+        self.assertIsNone(m("ドラァグクイーンの舞台"), "一般の言葉と同じ名前（日本語）")
+        self.assertIsNone(m("ABBA Voyage"), "短い名前")
+        self.assertIsNone(m("Radioheads fans"), "言葉の一部")
+        self.assertIsNone(m("Radiohead and Black Sabbath on one bill"), "2人いればだれの話か決めない")
+        self.assertIsNone(m("Muse at the museum"))
+
+    def test_kinds_and_ng_words(self):
+        self.assertEqual(na.title_kind("レディオヘッド、来日公演を発表"), "来日の知らせ")
+        self.assertEqual(na.title_kind("Radiohead announce 2027 tour"), "ツアー")
+        self.assertEqual(na.title_kind("An interview with Radiohead"), "インタビュー")
+        for t in ("Radiohead singer arrested", "レディオヘッドのメンバーが入院", "Radiohead lawsuit", "Radiohead dating rumours"):
+            self.assertIsNone(na.title_kind(t), t)
+
+    def test_rows(self):
+        rows = na.article_rows(na.parse_feed(RSS) + na.parse_feed(ATOM), self.idx, self.media, SINCE, TODAY, TODAY)
+        self.assertEqual([(r["kind"], r["artist_id"]) for r in rows], [("新譜", "rh"), ("来日の知らせ", "rh")])
+        self.assertEqual(rows[1]["source_name"], "Test News")
+        self.assertEqual(rows[1]["source_url"], "https://ja.example.com/a")
+        self.assertIn("元の記事で読める", rows[0]["summary"])
+        good, bad = news.good_auto(rows, {"rh": NODES[0]})
+        self.assertEqual((len(good), bad), (2, []))
+
+    def test_one_broken_media_does_not_stop_others(self):
+        def get(url):
+            if "broken" in url:
+                raise OSError("403")
+            return RSS
+        state = {}
+        srcs = [{"name": "Broken", "url": "https://broken.example.com/feed"}, self.media]
+        rows = na.fetch_articles(NODES, TODAY, sources=srcs, get=get, sleep=lambda s: None, state=state)
+        self.assertEqual(len(rows), 1)
+        self.assertEqual((state["記事:Broken"]["fails"], state["記事:Test News"]["fails"]), (1, 0))
+        with self.assertRaises(RuntimeError):
+            na.fetch_articles(NODES, TODAY, sources=srcs[:1], get=get, sleep=lambda s: None, state=state)
+        self.assertEqual(na.fetch_articles(NODES, TODAY, sources=[], get=get), [], "使ってよい媒体がなければ何もしない")
+
+    def test_notice_hidden_when_visit_is_listed(self):
+        notice = art(id="auto-rss-1", kind="来日の知らせ", artist="Radiohead", artist_id="rh", date="2026-12-21")
+        visit = {"artist": "Radiohead", "artist_id": "rh", "start_date": "2999-04-01", "end_date": "2999-04-02"}
+        self.assertEqual(news.drop_dupes([notice], [], [visit]), [])
+        self.assertEqual(len(news.drop_dupes([notice], [], [])), 1)
+
+
+PAGE = """<html><head><script type="application/ld+json">
+[{"@context":"https://schema.org","@type":"MusicEvent","name":"Radiohead Japan Tour 2027","startDate":"2027-04-01T19:00:00+09:00",
+  "location":{"@type":"Place","name":"テスト・アリーナ","address":{"@type":"PostalAddress","addressLocality":"東京","addressCountry":"JP"}},
+  "performer":{"@type":"MusicGroup","name":"Radiohead"},"url":"https://promoter.example.com/radiohead"},
+ {"@type":"MusicEvent","name":"Two acts","startDate":"2027-04-02","location":{"name":"会場"},
+  "performer":[{"name":"Radiohead"},{"name":"Black Sabbath"}]},
+ {"@type":"MusicEvent","name":"Old","startDate":"2026-01-01","location":{"name":"会場"},"performer":{"name":"Radiohead"}},
+ {"@type":"MusicEvent","name":"Abroad","startDate":"2027-05-01","location":{"name":"Hall","address":{"addressCountry":"US"}},"performer":{"name":"Radiohead"}},
+ {"@type":"Organization","name":"Promoter"}]
+</script><script type="application/ld+json">{broken</script></head></html>"""
+
+
+class Events(unittest.TestCase):
+    by = {"radiohead": NODES[0], "black sabbath": NODES[1]}
+
+    def test_only_future_japan_single_board_act(self):
+        rows = na.event_rows(na.json_ld(PAGE), self.by, "https://promoter.example.com/", TODAY, TODAY)
+        self.assertEqual(len(rows), 1)
+        r = rows[0]
+        self.assertEqual((r["artist_id"], r["start_date"], r["end_date"], r["city"], r["venue"]), ("rh", "2027-04-01", "2027-04-01", "東京", "テスト・アリーナ"))
+        self.assertEqual(r["official_url"], "https://promoter.example.com/radiohead")
+
+    def test_visit_step_keeps_future_rows_when_broken(self):
+        import tempfile
+        with tempfile.TemporaryDirectory() as d:
+            old = na.AUTO_VISITS
+            na.AUTO_VISITS = Path(d) / "auto_visits.csv"
+            try:
+                na.write_visits([{**{c: "" for c in na.V_COLS}, "artist": "A", "start_date": "2027-01-01", "end_date": "2027-01-01"},
+                                 {**{c: "" for c in na.V_COLS}, "artist": "B", "start_date": "2026-01-01", "end_date": "2026-01-01"}])
+                state = {}
+
+                def broken(nodes, today):
+                    raise RuntimeError("止まった")
+                self.assertIsNone(na.visits_step([], TODAY, state, fetch=broken))
+                self.assertEqual([r["artist"] for r in na.read_visits()], ["A"], "これからの公演だけ残す")
+                self.assertEqual(state["来日"]["fails"], 1)
+            finally:
+                na.AUTO_VISITS = old
+
+    def test_human_visit_wins(self):
+        auto = {"artist": "Radiohead", "artist_id": "rh", "start_date": "2027-04-01", "end_date": "2027-04-01", "venue": "テスト・アリーナ",
+                "official_url": "https://promoter.example.com/radiohead"}
+        human = {"artist": "Radiohead", "artist_id": "rh", "start_date": "2027-03-30", "end_date": "2027-04-02", "venue": "別の会場"}
+        self.assertEqual(news.good_auto_visits([auto], [human], {"rh": NODES[0]}), [])
+        self.assertEqual(len(news.good_auto_visits([auto], [], {"rh": NODES[0]})), 1)
+        self.assertEqual(news.good_auto_visits([{**auto, "artist_id": "nobody"}], [], {"rh": NODES[0]}), [])
+        out = news.build([], [], [], {"rh": NODES[0]}, None, None, [], [auto])
+        self.assertEqual((out["visits"][0]["auto"], out["checked_at"]), (1, ""), "確認日は人が確かめた公演だけ")

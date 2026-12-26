@@ -7,6 +7,7 @@
   python scripts/stories.py --stats                                    書いた人数・残り・飛ばした数
   python scripts/stories.py --next 30                                  次に書く人（まだ書いていない、飛ばしていない人を束の順に）
   python scripts/stories.py --import Issueの本文.txt                   Issue で届いた解説を1人1ファイルに分けて置く
+  python scripts/stories.py --sources --changed ファイル一覧           変わった解説の出典を開いて「見てほしい所」を出す（失敗にはしない。指示書 057）
 
 解説の形と書き方は data/stories/README.md。画面は docs/app.js の「深い解説」。
 """
@@ -444,6 +445,84 @@ def import_issue(path):
     return 1 if bad else 0
 
 
+# ---------------------------------------------------------------- 出典の確かめ（指示書 057）
+USER_AGENT = "school-of-rock-blackboard/1.0 (https://github.com/raijyo/school-of-rock-blackboard)"
+
+
+def fetch_text(url):
+    """出典のページを開いて、タグを除いた文字だけを返す。開けなければ例外"""
+    import html
+    import urllib.request
+    req = urllib.request.Request(url, headers={"User-Agent": USER_AGENT, "Accept": "text/html,*/*"})
+    with urllib.request.urlopen(req, timeout=20) as r:
+        raw = r.read(3_000_000).decode(r.headers.get_content_charset() or "utf-8", "replace")
+    raw = re.sub(r"(?is)<(script|style)[^>]*>.*?</\1>", " ", raw)
+    return html.unescape(re.sub(r"<[^>]+>", " ", raw))
+
+
+def name_variants(s, n):
+    out = set()
+    for x in (s.get("name", ""), (n or {}).get("name", ""), (n or {}).get("ja", "")):
+        x = (x or "").strip()
+        if x:
+            out.add(x)
+            if x.lower().startswith("the "):
+                out.add(x[4:])
+    return out
+
+
+def source_notes(s, n, pages):
+    """1人分の「見てほしい所」。pages は {URL: ページの文字、開けなかったら None}"""
+    notes = []
+    srcs = s.get("sources") or []
+    for src in srcs:
+        if pages.get(src["url"]) is None:
+            notes.append(f"開けなかった出典: {src['url']}")
+    names = name_variants(s, n)
+    for src in srcs:
+        t = pages.get(src["url"])
+        if t and not any(x.lower() in t.lower() for x in names):
+            notes.append(f"名前（{'／'.join(sorted(names))}）がページにない出典: {src['url']}")
+    texts = [t for t in pages.values() if t]
+    years = sorted(set(re.findall(r"(?<![0-9])(1[6-9][0-9]{2}|20[0-4][0-9])(?![0-9])", body_text(s.get("body", "")))))
+    if texts:
+        miss = [y for y in years if not any(y in t for t in texts)]
+        if miss:
+            notes.append(f"どの出典にもない年: {'、'.join(miss)}")
+    return notes
+
+
+def check_sources(changed, fetch=fetch_text, sleep=None):
+    """変わった解説の出典を開いて、開けないもの・名前がないもの・本文の年がどの出典にもないものを出す。
+    相手の都合で開けないこともあるので、失敗にはしない（いつも 0 で終わる）"""
+    import time
+    sleep = sleep or time.sleep
+    g = load_graph()
+    nodes = {x["id"]: x for x in g["nodes"]}
+    want = [c for c in changed if re.match(r"^docs/data/stories/[^/]+\.md$", c)]
+    if not want:
+        print("出典を確かめる解説はない")
+        return 0
+    print("## 出典の確かめ（見てほしい所。失敗にはしない）")
+    for c in want:
+        p = ROOT / c
+        if not p.exists():
+            continue
+        s = parse_story(p.read_text(encoding="utf-8"))
+        pages = {}
+        for src in s.get("sources") or []:
+            try:
+                pages[src["url"]] = fetch(src["url"])
+            except Exception:  # noqa: BLE001 開けない理由は相手の都合のこともある
+                pages[src["url"]] = None
+            sleep(1)
+        notes = source_notes(s, nodes.get(p.stem), pages)
+        print(f"- {c}（{s.get('name', '')}）: {'見てほしい所なし' if not notes else ''}")
+        for x in notes:
+            print(f"    - {x}")
+    return 0
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--check", action="store_true")
@@ -454,7 +533,11 @@ def main():
     ap.add_argument("--stats", action="store_true")
     ap.add_argument("--next", type=int)
     ap.add_argument("--import", dest="imp")
+    ap.add_argument("--sources", action="store_true", help="変わった解説の出典を開いて「見てほしい所」を出す（--changed と使う）")
     a = ap.parse_args()
+    if a.sources:
+        changed = Path(a.changed).read_text(encoding="utf-8").split() if a.changed else []
+        return check_sources(changed)
     STORIES.mkdir(parents=True, exist_ok=True)
     if a.batches:
         batches()

@@ -37,3 +37,21 @@ test("校内News（057）: 自動の記事に「自動」の印と出どころ�
   const o = await page.evaluate(() => ({ sw: document.documentElement.scrollWidth, w: window.innerWidth }));
   expect(o.sw, "横にはみ出していない").toBeLessThanOrEqual(o.w + 1);
 });
+
+test("校内News（057）: 来日の知らせ（メディアの記事）は来日の面と、ジャンル面の来日公演の列に出る", async ({ page }) => {
+  const notice = art({ id: "auto-rss-1", kind: "来日の知らせ", artist: "Auto Band", headline: "オート・バンド、来日公演を発表",
+    summary: "Test News の記事。題にオート・バンドの名前があるので、自動で並べた。中身は元の記事で読める。",
+    source_name: "Test News", source_url: "https://news.example.com/a", auto: 1 });
+  await page.route("**/data/news.json*", (r) => r.fulfill({ contentType: "application/json",
+    body: JSON.stringify({ checked_at: jst(0), count: 0, visits: [], articles: [art(), notice], big_acts: [] }) }));
+  await page.goto("index.html#/news/live");
+  const box = page.locator(".news-notices");
+  await expect(box).toBeVisible({ timeout: 30_000 });
+  await expect(box.locator('.news-art[data-id="auto-rss-1"] .news-mark.auto')).toHaveText("自動");
+  await expect(box.locator(".news-note")).toContainText("元の記事と公式ページで確かめてください");
+  await page.goto("index.html#/news/rock");
+  await expect(page.locator('.col-live .news-art[data-id="auto-rss-1"]')).toBeVisible();
+  await expect(page.locator(".col-live .news-none")).toHaveCount(0);
+  const o = await page.evaluate(() => ({ sw: document.documentElement.scrollWidth, w: window.innerWidth }));
+  expect(o.sw, "横にはみ出していない").toBeLessThanOrEqual(o.w + 1);
+});
