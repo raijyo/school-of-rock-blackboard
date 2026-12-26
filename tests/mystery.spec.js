@@ -154,8 +154,9 @@ async function solveFrames(page) {
 async function solveDoor(page, testInfo) {
   await corridor(page);
   const r = await press(page, "spot-principal");
-  await sayBtn(page, "扉を調べる");
+  await sayBtn(page, "レコードをはめる");
   await expect(panel(page).locator(".mys-slot.on")).toHaveCount(3);
+  await expect(panel(page).locator(".mys-last"), "次にすることが書いてある").toContainText("名前を当てると開く");
   const inp = panel(page).locator(".mys-name-in");
   await inp.fill(BYID.get(M.puzzles.name.three[0]).name);
   await panel(page).locator(".mys-answer").click();

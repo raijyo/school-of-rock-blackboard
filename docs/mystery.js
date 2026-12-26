@@ -182,6 +182,7 @@
     }
     // 小窓が開く
     addDoc("window-note");
+    body.append(el("p", "mys-note mys-last", "3枚ともはまり、扉の小窓が開いた。扉はまだ開かない。小窓の中にあるレコードがだれのものか、名前を当てると開く"));
     body.append(docCard("window-note"));
     const form = el("form", "mys-name");
     const inp = el("input", "mys-name-in");
@@ -628,8 +629,9 @@
         const first = start();
         if (opened()) return { text: "校長室の扉は開いている", buttons: [mbtn("校長室に入る", () => openOffice())] };
         const k = mem.placed.length + ["box", "lock", "frames"].filter((x) => has(D.puzzles[x].reward)).length;
-        const t = first ? `校長室の扉は開かない。レコードの形のくぼみが3つある。足もとの「校長の日誌 1」を拾った（謎解きが始まった）` : `校長室の扉。くぼみに合うレコード ${Math.min(3, k)} / 3`;
-        return { text: t, buttons: [mbtn("扉を調べる", () => show({ kind: "door" }))] };
+        const t = first ? `校長室の扉は開かない。レコードの形のくぼみが3つある。足もとの「校長の日誌 1」を拾った（謎解きが始まった）` : mem.placed.length >= 3 ? "校長室の扉。小窓が開いている。あとは、小窓の中のレコードがだれのものかを当てれば開く"
+          : k >= 3 ? "校長室の扉。レコードが3枚そろった。くぼみにはめてみよう" : `校長室の扉。くぼみに合うレコード ${k} / 3`;
+        return { text: t, buttons: [mbtn(mem.placed.length >= 3 ? "名前を答える" : k >= 3 ? "レコードをはめる" : "扉を調べる", () => show({ kind: "door" }))] };
       }
       case "corridor:frames":
         if (!started()) return null;
