@@ -158,7 +158,7 @@ test("掲示板（050）: 新しい記事が増えていたら「NEW」。News �
   await page.evaluate(() => { location.hash = "#/news"; });
   await expect(page.locator("#news")).toBeVisible();
   const latest = NEWS.articles.map((a) => a.date).sort().pop();
-  expect(await page.evaluate(() => localStorage.getItem("news.seen"))).toBe(latest);
+  await expect.poll(() => page.evaluate(() => localStorage.getItem("news.seen")), { timeout: 10_000 }).toBe(latest);
   await page.locator("#news-back").click();
   await expect.poll(async () => ((await dbg(page)) || {}).scene, { timeout: 15_000 }).toBe("corridor");
   await expect(page.locator(".news-obj-new")).toBeHidden();
