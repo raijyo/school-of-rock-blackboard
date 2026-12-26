@@ -35,7 +35,7 @@
       <button id="school-menu-open" class="chip school-top-btn" aria-expanded="false" aria-controls="school-menu">メニュー ▾</button>
     </div>
     <div id="school-menu" class="school-menu" hidden>
-      <button id="school-about" class="chip school-list school-about">ℹ このサイトについて</button>
+      <button id="school-about" class="chip school-list school-about">ℹ この学校について</button>
       <button id="school-edition" class="chip school-list school-edition">🗾 日本の学校へ</button>
       <button id="school-news" class="chip school-list school-news">📰 校内News</button>
     </div>
@@ -49,11 +49,11 @@
     <button type="button" class="hall-search-close pop-x" aria-label="検索を閉じる">×</button>
   </form>
 
-  <!-- このサイトについて（指示書 051）。中身は app.js の showAbout がデータから数えて書く -->
+  <!-- この学校について（指示書 051・061）。中身は app.js の showAbout がデータから数えて書く -->
   <section id="about" class="view about-view" hidden>
     <header class="about-head">
       <button id="about-back" class="chip about-back">← 戻る</button>
-      <h1 class="chalk-title about-title">このサイトについて</h1>
+      <h1 class="chalk-title about-title">この学校について</h1>
     </header>
     <div id="about-body" class="about-body"></div>
   </section>
@@ -181,6 +181,7 @@
         <button id="panel-more" class="panel-more" data-tip="説明を大きく広げる">▲ 詳しく</button>
         <div id="panel-body"></div>
       </aside>
+      <div id="panel-grip" class="panel-grip" role="separator" aria-orientation="vertical" aria-label="解説の幅（左右に動かすと変わる。ダブルクリックで元の幅）" tabindex="0"></div>
     </div>
   </section>
   <div id="loading" class="loading">読み込み中…</div>
