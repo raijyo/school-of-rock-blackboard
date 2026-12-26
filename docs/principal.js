@@ -65,6 +65,8 @@
     const R = (x, y, w, h, c) => { g.fillStyle = c; g.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h)); };
     const look = { ...LOOK, ...((ui && ui.look) || {}) };
     const part = partOfDay();
+    // スマホでは、窓と校長のところだけを切り出して大きく見せる（組んだ手が分かるように）
+    g.setTransform(1, 0, 0, 1, -(ui && ui.crop || 0), 0);
     // 壁と床
     R(0, 0, 480, 150, "#4a3a5a"); for (let x = 0; x < 480; x += 40) R(x, 0, 2, 150, "#54446a");
     R(0, 150, 480, 50, "#7a4a2a"); for (let y = 160; y < 200; y += 12) R(0, y, 480, 2, "#6a3e22"); R(0, 146, 480, 4, "#2a1f34");
@@ -109,6 +111,8 @@
     R(190, 136, 34, 34, "#3a1a10"); R(194, 140, 26, 28, "#7a1f2a"); R(192, 170, 4, 26, "#3a1a10"); R(218, 170, 4, 26, "#3a1a10");
     return { cx, top: base - 45 * S, bottom: base };
   }
+  const CROP = 150; // スマホで左を切る幅（机の端といすは残る）
+  const FIG = { x: 318, y: 28, w: 54, h: 146 }; // 絵の中の校長（押せる所）
   let anim = 0;
   function animate(cv) {
     cancelAnimationFrame(anim);
@@ -322,7 +326,8 @@
   // stage: 絵の入る箱（canvas を中に作る）、after: お礼と問いかけを出す場所（種明かしより先）、ctx: mystery.js の ctx
   function mount(stage, after, ctx, look) {
     const cv = el("canvas", "mys-room prn-room");
-    cv.width = 480; cv.height = 200;
+    const crop = window.innerWidth < 640 ? CROP : 0;
+    cv.width = 480 - crop; cv.height = 200;
     cv.setAttribute("aria-hidden", "true");
     stage.append(cv);
     const tag = el("button", "mys-pname prn-name", "校長 raijyo");
@@ -335,13 +340,16 @@
     const wall = el("section", "prn-wall");
     const ports = el("section", "prn-ports");
     after.append(talk, ports, wall);
-    ui = { stage, talk, wall, ctx, look: look || {}, state: null };
+    ui = { stage, talk, wall, ctx, look: look || {}, state: null, crop };
     draw(cv, 0);
     animate(cv);
     // 絵の中の校長も押せる（名札と同じ）
     const hit = el("button", "prn-hit");
     hit.type = "button";
     hit.setAttribute("aria-label", "校長 raijyo に話しかける");
+    // 押せる所は、絵の中の校長に重ねる（切り出した幅に合わせて、割合で置く）
+    const W = cv.width;
+    Object.assign(hit.style, { left: `${((FIG.x - crop) / W) * 100}%`, top: `${(FIG.y / 200) * 100}%`, width: `${(FIG.w / W) * 100}%`, height: `${(FIG.h / 200) * 100}%` });
     stage.append(hit);
     const speak = () => { if (P && !(ui.state && ui.state.kind === "thanks")) menu(); };
     tag.addEventListener("click", (e) => { e.stopPropagation(); speak(); });

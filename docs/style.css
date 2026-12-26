@@ -1271,7 +1271,7 @@ button.items-card { cursor: pointer; }
 .mys-listen { display: inline-flex; align-items: center; min-height: 44px; padding: 0 12px; border-radius: 8px; background: #e2b84a; color: #2a1f34; text-decoration: none; }
 /* 校長室の問いかけ（指示書 063）。校長は名札だけで話す（顔の絵は出さない） */
 .mys-stage .prn-name { position: absolute; left: 8px; top: 8px; background: #f4f1e6; color: #2b2219; font-weight: bold; }
-.mys-stage .prn-hit { position: absolute; left: 64%; top: 14%; width: 15%; height: 72%; min-width: 44px; min-height: 44px; padding: 0; background: transparent; border: 0; border-radius: 8px; }
+.mys-stage .prn-hit { position: absolute; min-width: 44px; min-height: 44px; padding: 0; background: transparent; border: 0; border-radius: 8px; }
 .mys-stage .prn-hit:focus-visible { outline: 3px solid #ffd95a; }
 .prn-talk { display: flex; flex-direction: column; gap: 6px; padding: 10px; border-radius: 10px; background: #f4f1e6; color: #2b2219; }
 .prn-talk[hidden] { display: none; }

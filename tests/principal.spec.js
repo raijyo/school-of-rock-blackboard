@@ -92,7 +92,7 @@ test("校長室（063）: 初めて入るとお礼が1文ずつ出て、その�
   await start(page);
   await office(page);
   await expect(page.locator(".mys-panel.office .prn-name")).toHaveText("校長 raijyo");
-  await expect(page.locator(".mys-panel.office .mys-board"), "この人の黒板へ は出ない").toHaveCount(0);
+  await expect(page.locator(".mys-panel.office button", { hasText: "この人の黒板へ" }), "この人の黒板へ は出ない").toHaveCount(0);
   await expect(page.locator(".mys-away"), "外出中の紙はない").toHaveCount(0);
   // お礼は種明かしより先（上）に出る
   const above = await page.evaluate(() => {
@@ -295,8 +295,14 @@ test("校長室（063）: 校長はいつも背を向けて立ち、動きを減
   const a = await cv.evaluate((c) => c.toDataURL());
   await page.waitForTimeout(1500);
   expect(await cv.evaluate((c) => c.toDataURL()), "止まっている").toBe(a);
-  // 組んだ手が分かる大きさ（絵が画面で 300px 以上の幅で出る）
-  expect((await cv.boundingBox()).width).toBeGreaterThanOrEqual(300);
+  // 組んだ手が分かる大きさ（絵の中で幅 18 の手が、画面で 12px 以上になる。スマホは窓と校長のところを切り出す）
+  const scale = (await cv.boundingBox()).width / (await cv.evaluate((c) => c.width));
+  expect(18 * scale, "組んだ手の幅（px）").toBeGreaterThanOrEqual(12);
+  // 押せる所が、絵の中の校長に重なる
+  const hb = await page.locator(".mys-panel.office .prn-hit").boundingBox(), cb = await cv.boundingBox();
+  const cx = cb.x + (345 - (await page.evaluate(() => (innerWidth < 640 ? 150 : 0)))) * scale;
+  expect(hb.x).toBeLessThan(cx);
+  expect(hb.x + hb.width).toBeGreaterThan(cx);
   await noFace(page);
   await shot(page, testInfo, "063_校長");
 });
