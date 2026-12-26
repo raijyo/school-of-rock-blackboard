@@ -1525,6 +1525,10 @@
 "at": 1797951978,
 "t": "Poets of the Fall (POTF) is a Finnish rock band from Helsinki. The group consists of Marko Saaresto, Olli Tukiainen, Markus \"Captain\" Kaarlonen, Jani Snellman (bass), Jaska Mäkinen, and Jari Salminen."
 },
+"https://en.wikipedia.org/api/rest_v1/page/summary/Omi_(singer)": {
+"at": 1798283478,
+"t": "Omar Samuel Pasley, known professionally as Omi, is a Jamaican singer. He is best known for his 2012 single \"Cheerleader\", the remixed version of which was a worldwide hit. He was signed to Ultra Music, a part of Sony Music, and released his album Me 4 U in 2015."
+},
 "https://en.wikipedia.org/api/rest_v1/page/summary/Ozuna": {
 "at": 1797839941,
 "t": "Juan Carlos Ozuna Rosado, known professionally as Ozuna, is a Puerto Rican singer. Five of his studio albums have topped the Billboard Top Latin Albums chart, with Aura (2018) reaching number seven on the Billboard 200. His musical style is primarily defined as reggaeton and Latin trap, although he has collaborated with several artists from different genres and his music takes influences from a wide variety of genres, including pop, rock, hip hop, R&B, reggae, bachata, dembow, and electronic, amongst others."
@@ -5772,6 +5776,11 @@
 "https://ja.wikipedia.org/api/rest_v1/page/summary/%E3%82%B8%E3%83%A7%E3%83%B3%E3%83%BB%E3%83%AA%E3%83%BC%E3%83%BB%E3%83%95%E3%83%83%E3%82%AB%E3%83%BC": {
 "at": 1797829649,
 "t": "ジョン・リー・フッカー は、アメリカ合衆国のブルース歌手、ギタリスト。50年以上に渡るキャリアの中で、独特のリズム感覚を持ったブギ・スタイルを確立し、「キング・オブ・ブギ」の名でも親しまれた。1984年には来日公演も行っている。代表曲は「Boom Boom」「Boogie Chillen」など。"
+},
+"https://ja.wikipedia.org/api/rest_v1/page/summary/%E3%82%B8%E3%83%A7%E3%83%B3%E3%83%BB%E3%83%AC%E3%82%B8%E3%82%A7%E3%83%B3%E3%83%89": {
+"at": 1798283478,
+"m": "大学卒業後、最初に就職したのは、ボストン・コンサルティング・グループであった。メジャー・デビュー前は本名のジョン・ステファンズ名義でライブ音源を数枚リリースしており、ブラック・アイド・ピーズのツアーに帯同していた時期もある。他のR&B系アーティスト（ローリン・ヒル、アリシア・キーズ、ジャネット・ジャクソン、メアリー・J・ブライジなど）のアルバムにも多数参加している。カニエ・ウェストとの出会いは、大学時代のジョンのクラスメートにカニエの従兄弟がおり、彼から紹介を受けたことに始まる。'05年と'07年には来日公演も果たしている。第48回グラミー賞ではBEST R＆B ALBUM、BEST MALE VOCAL PERFORMANCE、BEST NEW ARTISTの見事3部門受賞。2006年11月発売のCHEMISTRYのシングル「遠影 feat. John Legend」にてピアノ客演している。",
+"t": "ジョン・レジェンド こと、ジョン・ロジャー・スティーブンス は、アメリカ合衆国のR&B、ソウル歌手、ソングライター、ピアニスト。"
 },
 "https://ja.wikipedia.org/api/rest_v1/page/summary/%E3%82%B8%E3%83%A7%E3%83%B3%E3%83%BB%E3%83%AC%E3%83%8E%E3%83%B3": {
 "at": 1797829649,
