@@ -64,7 +64,8 @@
   const isMobile = () => window.innerWidth < 640;
   // 日本版では日本語の名前で表示する
   const dispName = (n) => (state.edition === "jp" && n.ja ? n.ja : n.name);
-  const roomName = (id) => (state.data.rooms.find((r) => r.id === id) || {}).name || id;
+  // 読み込みの途中（state.data がまだない）に呼ばれても落ちないようにする
+  const roomName = (id) => (((state.data && state.data.rooms) || []).find((r) => r.id === id) || {}).name || id;
   const inRoom = (n, room = state.room) => n.rooms.includes(room);
 
   // ---------------------------------------------------------------- データ
@@ -3090,7 +3091,8 @@
   }
   // 学年が上がったら、049 のお祝いと同じ仕組みで祝う（初めて数えたときは祝わない）
   function gradeCheck() {
-    if (!state.all) return;
+    // 持ち物（items.js）の読み込みが、教室のデータ（state.data）より先に終わることがある。そのときはまだ数えない
+    if (!state.all || !state.data) return;
     const s = myStats();
     const before = store.get(GRADE_KEY);
     store.set(GRADE_KEY, String(s.g));
