@@ -164,6 +164,11 @@ class Pipeline(TempRepo):
         # MusicBrainz の名前（mb_names.json）。Miley Cyrus は MusicBrainz でも「MILEY」
         self.write("data/raw/mb_names.json", {"names": {mb(1): TELEMANN, mb(2): "MILEY", mb(3): "Ye"}})
         self.write("data/name_fix.csv", "# 説明\nqid,name,note\nQ4235,Miley Cyrus,試し\n")
+        # 日本語ラベルが別の人の名前（指示書 056）
+        self.wd["artists"]["Q2"]["ja"] = "別の人"
+        self.wd["artists"]["Q1"]["ja"] = "ジャズの友だち"
+        self.write("data/raw/wikidata.json", self.wd)
+        self.write("data/ja_fix.csv", "# 説明\nqid,ja,note\nQ2,バロックの友だち,試し\n")
         # 前の回: テレマンも Ye も、前の名前が出ていた
         self.write("docs/data/graph.json", {"nodes": [{"id": mb(1), "qid": "Q75854", "name": TELEMANN},
                                                       {"id": mb(3), "qid": "Q15935", "name": "Kanye West"}]})
@@ -176,6 +181,13 @@ class Pipeline(TempRepo):
         self.assertEqual(n["Q75854"]["name"], TELEMANN, "壊れた名前は戻る")
         self.assertEqual(n["Q15935"]["name"], "Ye", "正しい改名は戻さない")
         self.assertEqual(n["Q4235"]["name"], "Miley Cyrus", "data/name_fix.csv の名前")
+
+    def test_ja_fix(self):
+        n = self.nodes(self.build())
+        self.assertEqual(n["Q2"]["ja"], "バロックの友だち", "data/ja_fix.csv の日本語名")
+        self.assertEqual(n["Q1"]["ja"], "ジャズの友だち", "表にない人は Wikidata の日本語ラベルのまま")
+        text = (self.t / "data" / "name_check.md").read_text(encoding="utf-8")
+        self.assertIn("## data/ja_fix.csv で決めた日本語名（1人）\n\n- バロックの友だち（Q2）: Wikidata の日本語ラベル「別の人」", text)
 
     def test_name_check_file(self):
         self.build()
@@ -231,6 +243,23 @@ class RepoData(unittest.TestCase):
             guard = build.NameGuard.load()
         self.assertEqual(build.display_name(guard.name("Q4235", dict(wd["Q4235"])), wd["Q4235"].get("enwiki")),
                          "Miley Cyrus")
+
+    def test_ja_fix_file(self):
+        lines = [ln for ln in (ROOT / "data" / "ja_fix.csv").read_text(encoding="utf-8").splitlines()
+                 if ln.strip() and not ln.startswith("#")]
+        rows = list(csv.DictReader(io.StringIO("\n".join(lines))))
+        self.assertTrue(rows)
+        for r in rows:
+            self.assertRegex(r["qid"], r"^Q\d+$")
+            self.assertTrue(r["ja"].strip())
+
+    def test_ja_fix_repo(self):
+        # 今の data/raw/wikidata.json の Smokie（Q815849）の日本語名が、data/ja_fix.csv で「スモーキー」になる
+        wd = json.loads((ROOT / "data" / "raw" / "wikidata.json").read_text(encoding="utf-8"))["artists"]
+        with mock.patch.object(build, "ROOT", ROOT), mock.patch.object(build, "RAW", ROOT / "data" / "raw"), \
+                mock.patch.object(build, "log", lambda *a: None):
+            guard = build.NameGuard.load()
+        self.assertEqual(guard.ja("Q815849", dict(wd["Q815849"])), "スモーキー")
 
     def test_name_fix_file(self):
         lines = [ln for ln in (ROOT / "data" / "name_fix.csv").read_text(encoding="utf-8").splitlines()
