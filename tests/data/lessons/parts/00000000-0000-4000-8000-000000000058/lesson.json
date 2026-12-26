@@ -1,0 +1,23 @@
+{
+ "id": "00000000-0000-4000-8000-000000000058",
+ "name": "Test Composer",
+ "ja": "テスト作曲家",
+ "room": "classical",
+ "scope": "テスト用の作り物の作品2つ",
+ "note": "テスト用の作り物のデータです。サイトには出しません。",
+ "checked_at": "2026-12-26",
+ "words": {
+  "album": "作品",
+  "count": "作目",
+  "this": "この作品",
+  "release": "作曲・初演",
+  "tracks": "全楽章"
+ },
+ "summary": {
+  "title": "",
+  "text": "",
+  "sources": []
+ },
+ "others": [],
+ "others_sources": []
+}
