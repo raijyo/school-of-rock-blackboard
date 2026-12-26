@@ -182,6 +182,7 @@
     }
     // 小窓が開く
     addDoc("window-note");
+    body.append(el("p", "mys-note mys-last", "3枚ともはまり、扉の小窓が開いた。扉はまだ開かない。小窓の中にあるレコードがだれのものか、名前を当てると開く"));
     body.append(docCard("window-note"));
     const form = el("form", "mys-name");
     const inp = el("input", "mys-name-in");
@@ -312,7 +313,7 @@
     body.append(hintBlock("lock"));
   }
 
-  // 謎3: 廊下の額の壁（2つ押して入れかえる）
+  // 謎3: 廊下の額の壁（動かす額と、入れたい場所を押す）
   function frameIds() {
     const P = D.puzzles.frames;
     if (!Array.isArray(mem.frames) || mem.frames.length !== 5) mem.frames = P.start.map((id) => (P.missing[id] ? null : id));
@@ -333,9 +334,17 @@
     p.append(head(P.name));
     const body = el("div", "mys-body");
     p.append(body);
-    if (solved("frames")) { body.append(el("p", "mys-note", "額は正しい順に並んでいる"), explain("frames")); return; }
-    addDoc("frames-note");
-    const { list, hung } = frameIds();
+    if (!solved("frames")) addDoc("frames-note");
+    const { list, hung } = solved("frames") ? { list: mem.frames, hung: 0 } : frameIds();
+    // 動かしたときだけでなく、持っていた額を掛けて順がそろったときや、そろったまま開き直したときも、ここで解ける
+    const lit = framesLit(list);
+    const now = !solved("frames") && lit === 4;
+    if (now) { mem.solved.frames = true; solvedCheer(); give(P.reward); save(); }
+    if (solved("frames")) {
+      body.append(el("p", "mys-note", "額は正しい順に並んでいる"), explain("frames"));
+      if (now) say(body, P.solved, "ok");
+      return;
+    }
     body.append(docCard("frames-note"));
     const row = el("div", "mys-frames");
     list.forEach((id, i) => {
@@ -352,9 +361,8 @@
         if (view.sel == null) { view.sel = i; render(); return; }
         const j = view.sel;
         view.sel = null;
-        if (j !== i) { [list[i], list[j]] = [list[j], list[i]]; save(); }
+        if (j !== i) { list.splice(i, 0, list.splice(j, 1)[0]); save(); } // 選んだ額を抜いて、押した所へ入れる（間の額はずれる）
         render();
-        checkFrames();
       });
       row.append(f);
       if (i < 4) {
@@ -363,22 +371,14 @@
       }
     });
     body.append(row);
-    body.append(el("p", "mys-note", view.sel != null ? "入れかえる額を、もう1つ押す" : "2つの額を押すと、入れかわる。線でつながる2つの間に明かりがつく"));
+    body.append(el("p", "mys-note", view.sel != null ? `${view.sel + 1}番の額を動かす。入れたい場所の額を押す` : "動かす額を押してから、入れたい場所の額を押す。1番から順に「教えた者、教わった者」と並べる。となりどうしに黒板の影響の線があると、間に明かりがつく"));
+    body.append(el("p", "mys-lit", `明かり ${lit} / 4${lit < 4 ? "（4つともつくと開く）" : ""}`));
     if (hung) say(body, `持っていた額を${hung}つ掛けた`);
     else if (list.includes(null)) say(body, `額が${list.filter((x) => !x).length}つ足りない。${Object.values(P.missing).filter((x) => !mem.have.includes(x)).map((x) => item(x).where).join("と、")}にありそう`);
     body.append(hintBlock("frames"));
   }
-  function checkFrames() {
-    const P = D.puzzles.frames, list = mem.frames;
-    if (list.includes(null)) return;
-    const allOn = list.every((id, i) => i === 4 || taught(id, list[i + 1]));
-    if (!allOn) return;
-    mem.solved.frames = true; solvedCheer();
-    give(P.reward);
-    save();
-    render();
-    say(panel.querySelector(".mys-body"), P.solved, "ok");
-  }
+  // となりどうしに影響の線がある所（明かり）の数
+  const framesLit = (list) => (Array.isArray(list) ? [0, 1, 2, 3].filter((i) => list[i] && list[i + 1] && taught(list[i], list[i + 1])).length : 0);
   function explain(k) {
     const x = D.explain[k];
     const box = el("div", "mys-explain");
@@ -629,8 +629,9 @@
         const first = start();
         if (opened()) return { text: "校長室の扉は開いている", buttons: [mbtn("校長室に入る", () => openOffice())] };
         const k = mem.placed.length + ["box", "lock", "frames"].filter((x) => has(D.puzzles[x].reward)).length;
-        const t = first ? `校長室の扉は開かない。レコードの形のくぼみが3つある。足もとの「校長の日誌 1」を拾った（謎解きが始まった）` : `校長室の扉。くぼみに合うレコード ${Math.min(3, k)} / 3`;
-        return { text: t, buttons: [mbtn("扉を調べる", () => show({ kind: "door" }))] };
+        const t = first ? `校長室の扉は開かない。レコードの形のくぼみが3つある。足もとの「校長の日誌 1」を拾った（謎解きが始まった）` : mem.placed.length >= 3 ? "校長室の扉。小窓が開いている。あとは、小窓の中のレコードがだれのものかを当てれば開く"
+          : k >= 3 ? "校長室の扉。レコードが3枚そろった。くぼみにはめてみよう" : `校長室の扉。くぼみに合うレコード ${k} / 3`;
+        return { text: t, buttons: [mbtn(mem.placed.length >= 3 ? "名前を答える" : k >= 3 ? "レコードをはめる" : "扉を調べる", () => show({ kind: "door" }))] };
       }
       case "corridor:frames":
         if (!started()) return null;

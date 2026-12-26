@@ -210,7 +210,7 @@ test("小窓の名前（047）: 「・」なし・空白入り・全角・英語
     await page.evaluate((x) => window.School._look(x), t.world);
     await page.waitForTimeout(250);
     await page.evaluate(() => window.School._fire("spot-principal"));
-    await page.locator("#school-overlay .tap-say button", { hasText: "扉を調べる" }).click();
+    await page.locator("#school-overlay .tap-say button", { hasText: /扉を調べる|レコードをはめる|名前を答える/ }).click();
     const p = page.locator(".mys-panel:not([hidden])");
     await p.locator(".mys-name-in").fill(v);
     await p.locator(".mys-answer").click();

@@ -139,14 +139,14 @@ async function solveFrames(page) {
   await sayBtn(page, "額を並べ替える");
   await expect(panel(page)).toBeVisible();
   await expect(panel(page).locator(".mys-frame.empty")).toHaveCount(0);
-  // 2つ押して入れかえる（引きずらない）。答えの順になるまで
+  // 動かす額、入れたい場所の順に押す（引きずらない）。答えの順になるまで
   const order = M.puzzles.frames.order;
   for (let i = 0; i < 5; i++) {
     const cur = (await mem(page)).frames;
     if (cur[i] === order[i]) continue;
     const j = cur.indexOf(order[i]);
-    await panel(page).locator(`.mys-frame[data-i="${i}"]`).click();
     await panel(page).locator(`.mys-frame[data-i="${j}"]`).click();
+    await panel(page).locator(`.mys-frame[data-i="${i}"]`).click();
   }
   await expect(panel(page).locator(".mys-say.ok")).toContainText("ブラインド・ウィリー・ジョンソン");
   await closePanel(page);
@@ -154,8 +154,9 @@ async function solveFrames(page) {
 async function solveDoor(page, testInfo) {
   await corridor(page);
   const r = await press(page, "spot-principal");
-  await sayBtn(page, "扉を調べる");
+  await sayBtn(page, "レコードをはめる");
   await expect(panel(page).locator(".mys-slot.on")).toHaveCount(3);
+  await expect(panel(page).locator(".mys-last"), "次にすることが書いてある").toContainText("名前を当てると開く");
   const inp = panel(page).locator(".mys-name-in");
   await inp.fill(BYID.get(M.puzzles.name.three[0]).name);
   await panel(page).locator(".mys-answer").click();
@@ -234,6 +235,33 @@ test("謎解き（042）: 何もない状態から、画面の操作だけで校
   await closePanel(page);
   const again = await press(page, "spot-principal");
   expect(again.buttons).toContain("校長室に入る");
+});
+
+test("謎解き（042）: 額が先に並べてあって、残りを掛けて順がそろったときも、レコードが手に入る。そろう前は明かりの数が出る", async ({ page }) => {
+  const P = M.puzzles.frames, miss = Object.keys(P.missing);
+  const put = async (frames) => {
+    await page.goto("about:blank");
+    await page.goto("index.html#/");
+    await expect.poll(() => ready(page), { timeout: 20_000 }).toBe(true);
+    await page.evaluate(([fr, have]) => { localStorage.setItem("mystery.v1", JSON.stringify({ started: true, have, docs: ["diary1"], frames: fr })); }, [frames, Object.values(P.missing)]);
+    await corridor(page);
+    await press(page, "spot-frames");
+    await sayBtn(page, "額を並べ替える");
+  };
+  await fresh(page);
+  const o = P.order;
+  await put([o[0], o[1], o[2], o[4], o[3]]);
+  await expect(panel(page).locator(".mys-lit"), "惜しい並び").toContainText("明かり 3 / 4");
+  expect((await mem(page)).have).not.toContain(P.reward);
+  // 最後の1枚を先頭へ、1回で動かせる（raijyo さんが止まった並び）
+  await put([o[1], o[2], o[3], o[4], o[0]]);
+  await expect(panel(page).locator(".mys-lit")).toContainText("明かり 3 / 4");
+  await panel(page).locator('.mys-frame[data-i="4"]').click();
+  await panel(page).locator('.mys-frame[data-i="0"]').click();
+  await expect(panel(page).locator(".mys-say.ok")).toContainText("ブラインド・ウィリー・ジョンソン");
+  await put(o.map((id) => (miss.includes(id) ? null : id)));
+  await expect(panel(page).locator(".mys-say.ok")).toContainText("ブラインド・ウィリー・ジョンソン");
+  expect((await mem(page)).have).toContain(P.reward);
 });
 
 test("謎解き（042）: 3つの謎は、6通りの順番のどれで解いても詰まない", async ({ page }) => {
