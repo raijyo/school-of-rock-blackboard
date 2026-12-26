@@ -18,6 +18,8 @@
   const DOOR_GAP = 84;
   const DOOR_W = 30;
   const DOOR_H = 50;
+  const FRAMES_GAP = 6; // 額の壁（謎解き。指示書 042）は、窓のあいだ6番目の壁に掛かる
+  const PLATE = { w: 104, h: 13, y: 108 + 26 + 3 }; // 額の壁の札（半ドット。y は札の上）
   const SPEED = 70; // ドット/秒
 
   // 年表の年の種類（指示書 012）。graph.json の since_by: release=最初のレコード、formed=結成、active=活動を始めた年、guess=見当
@@ -396,6 +398,12 @@
     });
     overlay.append(nw);
     fillNewsBoard(nw);
+    // 額の壁の札（指示書 064）。字は HTML で重ね、全部読めるように。札の板は廊下の絵が描く
+    const fp = document.createElement("div");
+    fp.className = "frames-plate";
+    fp.textContent = "教えた者から、教わった者へ";
+    fp.hidden = true;
+    overlay.prepend(fp);
     const sign = document.createElement("div");
     sign.className = "school-sign" + (data.edition === "jp" ? " jp" : "");
     sign.textContent = data.edition === "jp" ? "日本の学校" : "世界の学校";
@@ -1031,7 +1039,7 @@
       { kind: "diary", x: worldW() - 66, hit: [worldW() - 74, 106, 16, 14], label: "日誌", mystery: "corridor:diary" },
       { kind: "principal", x: worldW() - 40, hit: [worldW() - 40 - DOOR_W / 2 - 4, WALL_BASE - DOOR_H - 15, DOOR_W + 8, DOOR_H + 21], label: "校長室の扉", mystery: "corridor:door" },
       // 額の壁は窓の下の目の高さに、大きめの額を5つ（指示書 062）
-      { kind: "frames", x: gap(6), hit: [gap(6) - 28, 51, 56, 24], label: "額の壁", mystery: "corridor:frames" },
+      { kind: "frames", x: gap(FRAMES_GAP), hit: [gap(FRAMES_GAP) - 28, 51, 56, 24], label: "額の壁", mystery: "corridor:frames" },
     ];
     for (const s of list) s.t = -10; // 触ってからの秒数（-10 は触っていない）
     // 前に拾ったピックは、床にない（持ち物に残っている。指示書 041）
@@ -1191,6 +1199,8 @@
   }
 
   // ---- 動かない絵を描く
+  // 額の壁が出ているか（謎解きを始めてから）
+  const framesOn = () => { const s = hotspots().find((q) => q.kind === "frames"); return !!s && spotShown(s); };
   function buildStatic(key, part, month) {
     const jp = data.edition === "jp";
     const W = (worldW() + 8) * U;
@@ -1288,8 +1298,8 @@
       // 床に落ちる窓の光
       g.fillStyle = sky.pool;
       g.beginPath(); g.moveTo(mx - 24, WB + 4); g.lineTo(mx + 24, WB + 4); g.lineTo(mx + 64, H2); g.lineTo(mx - 8, H2); g.closePath(); g.fill();
-      // 窓の下の貼り紙（自販機の前は貼らない）
-      if (i !== vendingGap) {
+      // 窓の下の貼り紙（自販機の前は貼らない。額の壁が出ている所も貼らない。指示書 064）
+      if (i !== vendingGap && !(i === FRAMES_GAP && framesOn())) {
         const py = 104;
         if (jp) {
           R(g, mx - 12, py, 24, 34, "#f4f1e6"); R(g, mx - 12, py, 24, 1, "#d8d2c0");
@@ -1324,7 +1334,7 @@
         // 日本の学校は引き戸（戸の色はジャンルのまま）
         th.art(g, x0, y0);
         R(g, x0 + DW / 2 - 1, y0, 2, DH, "#00000055");
-        R(g, x0 + 4, y0 + 12, DW / 2 - 8, 30, "#3a2716"); R(g, x0 + DW / 2 + 4, y0 + 12, DW / 2 - 8, 30, "#3a2716");
+        for (const w of doorWindow(rm, x0, y0, jp)) R(g, w[0], w[1], w[2], w[3], "#3a2716");
       } else {
         th.art(g, x0, y0);
       }
@@ -1404,9 +1414,10 @@
   function doorWindow(rm, x0, y0, jp) {
     const th = DOORS[rm.id] || FALLBACK_DOOR;
     // 窓からのぞく写真の顔が入る大きさ（指示書 062。パソコンで直径 44px）
-    if (jp) return [[x0 + 4, y0 + 12, DW / 2 - 8, 30], [x0 + DW / 2 + 4, y0 + 12, DW / 2 - 8, 30]];
-    if (th.double) return [[x0 + 4, y0 + 6, DW / 2 - 8, 36], [x0 + DW / 2 + 4, y0 + 6, DW / 2 - 8, 36]];
-    return [[x0 + 10, y0 + 14, DW - 20, 28]];
+    // 指示書 064: パソコン（半ドット2画素）で直径 56px の丸が入るよう、窓は幅・高さとも半ドット30
+    if (jp) return [[x0 + 1, y0 + 10, DW / 2 - 2, 32], [x0 + DW / 2 + 1, y0 + 10, DW / 2 - 2, 32]];
+    if (th.double) return [[x0 + 1, y0 + 6, DW / 2 - 2, 36], [x0 + DW / 2 + 1, y0 + 6, DW / 2 - 2, 36]];
+    return [[x0 + 10, y0 + 12, DW - 20, 30]];
   }
 
   function drawSeason(g, W, month, jp) {
@@ -1526,11 +1537,9 @@
             R(g, fx + 6, top + 5, FW - 12, 7, "#7a6a5a"); R(g, fx + 5, top + 12, FW - 10, 6, "#7a6a5a"); // 肖像
             R(g, fx + 4, top + FH - 6, FW - 8, 1, "#9a8a6a");
           }
-          // 札「教えた者から、教わった者へ」
-          R(g, sx - 46, top + FH + 3, 92, 11, "#e9e1c8"); R(g, sx - 46, top + FH + 3, 92, 1, "#c9a24a"); R(g, sx - 46, top + FH + 13, 92, 1, "#b8ad90");
-          g.fillStyle = "#2b2219"; g.font = "bold 7px sans-serif"; g.textAlign = "center"; g.textBaseline = "middle";
-          g.fillText("教えた者から、教わった者へ", sx, top + FH + 9);
-          g.textAlign = "left"; g.textBaseline = "alphabetic";
+          // 札「教えた者から、教わった者へ」。字は HTML（.frames-plate）で重ねる（指示書 064）
+          R(g, sx - PLATE.w / 2, top + FH + 3, PLATE.w, PLATE.h, "#e9e1c8"); R(g, sx - PLATE.w / 2, top + FH + 3, PLATE.w, 1, "#c9a24a");
+          R(g, sx - PLATE.w / 2, top + FH + 2 + PLATE.h, PLATE.w, 1, "#b8ad90");
           break;
         }
         case "cowbell": {
@@ -1711,8 +1720,10 @@
     const P = corridor.peek;
     const all = data.nodes.filter((n) => n.rooms && n.rooms[0] === rm.id);
     // 写真のある人だけ（その教室に1人もいなければ、今までどおりドット絵の人。指示書 062）
+    // 1人の写真の人を先に。バンドの集合写真は顔が分からないので、1人の人がいない教室だけ（指示書 064）
     const withFace = all.filter((n) => faceOf(n));
-    const pool = (withFace.length ? withFace : all).sort((a, b) => (b.pop || 0) - (a.pop || 0)).slice(0, 40);
+    const solo = withFace.filter((n) => n.human === true);
+    const pool = (solo.length ? solo : withFace.length ? withFace : all).sort((a, b) => (b.pop || 0) - (a.pop || 0)).slice(0, 40);
     if (!pool.length) return null;
     const used = P.used.get(rm.id) || [];
     const fresh = pool.filter((n) => !used.includes(n.id));
@@ -1792,21 +1803,16 @@
     g.globalAlpha = alpha;
     const img = p.face && sheetImg(p.face.sheet);
     if (p.face && sheetReady(img)) {
-      // 写真の顔を丸く切り抜いて、窓の下からひょいと出す（指示書 062）。パソコンで直径 44px、スマホで 32px 以上
-      const pxPerHalf = K / (window.devicePixelRatio || 1);
-      const want = (window.innerWidth < 640 ? 32 : 44) / pxPerHalf;
-      const d = Math.min(Math.ceil(want), ww, wh); // 窓は、この大きさが入るように広げてある
-      const off = Math.round((1 - ease) * (d + 4));
+      // 写真の顔は、画面の細かさのまま HTML で重ねる（指示書 064。教室の席の写真と同じ）。ここでは位置だけ決める
+      // 大きさはパソコンで直径 56px、スマホで 40px 以上。窓（半ドット30）に入るだけ
+      const pxh = K / (window.devicePixelRatio || 1);
+      const want = window.innerWidth < 640 ? 40 : 56;
+      const dpx = Math.min(want, ww * pxh, wh * pxh);
+      const d = dpx / pxh;
+      const off = (1 - ease) * (d + 4);
       const look = dir === "left" ? -2 : dir === "right" ? 2 : 0;
-      const cx = wx + ww / 2 + look, cy = wy + wh - d / 2 - 1 + off;
-      p.shown = { off, alpha, dir, face: true, d, px: Math.round(d * pxPerHalf) };
-      const { tile, cols } = faces;
-      g.save();
-      g.beginPath(); g.arc(cx, cy, d / 2, 0, Math.PI * 2); g.clip();
-      g.imageSmoothingEnabled = true; g.imageSmoothingQuality = "high";
-      g.drawImage(img, (p.face.i % cols) * tile, Math.floor(p.face.i / cols) * tile, tile, tile, cx - d / 2, cy - d / 2, d, d);
-      g.restore();
-      g.strokeStyle = "#2a1a0e"; g.lineWidth = 1; g.beginPath(); g.arc(cx, cy, d / 2, 0, Math.PI * 2); g.stroke();
+      p.shown = { off: Math.round(off), alpha, dir, face: true, d: Math.round(d), px: Math.round(dpx) };
+      p.css = { x: wx * pxh, y: wy * pxh, w: ww * pxh, h: wh * pxh, d: dpx, fx: (ww / 2 + look) * pxh - dpx / 2, fy: (wh - 1 + off) * pxh - dpx, alpha };
     } else {
       const off = Math.round((1 - ease) * 34);
       p.shown = { off, alpha, dir, face: false }; // 確認用（指示書 053）: いま描いた位置のずれと薄さ
@@ -1872,7 +1878,7 @@
     const { hour, month } = jst();
     const part = partOfDay(hour);
     corridor.part = part; corridor.month = month;
-    const key = `${data.edition}|${data.rooms.map((r) => r.id + r.count).join(",")}|${H2}|${part}|${month}`;
+    const key = `${data.edition}|${data.rooms.map((r) => r.id + r.count).join(",")}|${H2}|${part}|${month}|${framesOn() ? "f" : ""}`;
     if (!stat || stat.key !== key) buildStatic(key, part, month);
     const fw = Math.ceil(canvas.width / K), fh = Math.ceil(canvas.height / K);
     if (!fb || fb.width !== fw || fb.height !== fh) { fb = document.createElement("canvas"); fb.width = fw; fb.height = fh; fctx = fb.getContext("2d"); }
@@ -1921,7 +1927,50 @@
   }
 
   // 名札・掲示板（HTML）の位置合わせと、案内図の「いまここ」
+  // 窓からのぞく写真の顔（指示書 064）: drawPeek が決めた位置に、faces のシートを背景にした丸を置く。窓の外は切る
+  const peekEls = new Map();
+  function placePeeks() {
+    const list = (corridor.peek && corridor.peek.list) || [];
+    const live = new Set();
+    const fade = corridor.entering > 0.4 ? Math.max(0, 1 - (corridor.entering - 0.4) / 0.6) : 1;
+    const cols = faces ? faces.cols : 16;
+    for (const p of list) {
+      const c = p.css;
+      p.css = null; // 次の絵で描かれなかったら（画面の外など）、隠す
+      if (!c || !p.face) continue;
+      live.add(p.i);
+      let e = peekEls.get(p.i);
+      if (!e || !e.win.isConnected) {
+        const win = document.createElement("div");
+        win.className = "peek-win";
+        win.dataset.i = p.i;
+        const face = document.createElement("div");
+        face.className = "peek-face";
+        win.append(face);
+        overlay.prepend(win); // 名札や吹き出しより後ろ
+        e = { win, face, key: "" };
+        peekEls.set(p.i, e);
+      }
+      const ws = e.win.style, fs = e.face.style;
+      ws.transform = `translate(${c.x}px, ${c.y}px)`;
+      ws.width = `${c.w}px`; ws.height = `${c.h}px`;
+      ws.opacity = String(c.alpha * fade);
+      fs.width = fs.height = `${c.d}px`;
+      fs.transform = `translate(${c.fx}px, ${c.fy}px)`;
+      const key = `${p.n.id}|${c.d}`;
+      if (e.key !== key) {
+        e.key = key;
+        fs.backgroundImage = `url(${sheetUrl(p.face.sheet)})`;
+        fs.backgroundSize = `${cols * c.d}px auto`;
+        fs.backgroundPosition = `-${(p.face.i % cols) * c.d}px -${Math.floor(p.face.i / cols) * c.d}px`;
+        e.face.dataset.id = p.n.id;
+      }
+      if (e.win.hidden) e.win.hidden = false;
+    }
+    for (const [i, e] of peekEls) if (!live.has(i)) { e.win.remove(); peekEls.delete(i); }
+  }
   function placeCorridorLabels(me) {
+    placePeeks();
     const cam = corridor.camX;
     for (const el of overlay.querySelectorAll(".plate-label")) {
       const sp = el.dataset.special && SPECIAL_DOORS.find((q) => q.id === el.dataset.special);
@@ -1938,6 +1987,18 @@
       nb.style.width = `${34 * scale}px`;
       nb.style.height = `${26 * scale}px`;
       nb.style.fontSize = `${Math.max(9, Math.min(13, scale * 2.6))}px`;
+    }
+    const fp = overlay.querySelector(".frames-plate");
+    if (fp) {
+      const s = hotspots().find((q) => q.kind === "frames"), on = !!s && spotShown(s);
+      if (fp.hidden === on) fp.hidden = !on;
+      if (on) {
+        const hs = scale / U; // 半ドット1つの CSS px
+        fp.style.transform = `translate(${(s.x - cam) * scale - (PLATE.w / 2) * hs}px, ${(PLATE.y + 1) * hs}px)`;
+        fp.style.width = `${PLATE.w * hs}px`;
+        fp.style.height = `${(PLATE.h - 1) * hs}px`;
+        fp.style.fontSize = `${Math.max(9, Math.min((PLATE.h - 3) * hs, (PLATE.w * hs) / 13.6))}px`;
+      }
     }
     const nw = overlay.querySelector(".news-obj");
     if (nw) {
