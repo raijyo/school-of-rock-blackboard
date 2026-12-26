@@ -82,6 +82,25 @@ class StoriesCheck(unittest.TestCase):
         self.assertEqual(r, 1)
         self.assertIn("束の CSV にいません", out)
 
+    def test_first(self):
+        # リクエストした人のいる束だけが「先に書く束」になり、解説ができたら消える
+        old = S.BATCHES, S.FIRST, S.SKIPPED
+        S.BATCHES, S.FIRST, S.SKIPPED = self.tmp / "b", self.tmp / "first.txt", self.tmp / "none"
+        try:
+            S.BATCHES.mkdir()
+            (S.BATCHES / "001.csv").write_text("id,name\naaa,A\n", encoding="utf-8")
+            (S.BATCHES / "002.csv").write_text("id,name\nbbb,B\n", encoding="utf-8")
+            by = {"aaa": {}, "bbb": {"asked": 1}}
+            with contextlib.redirect_stdout(io.StringIO()):
+                S.first(by)
+            self.assertEqual(S.FIRST.read_text(encoding="utf-8"), "002\n")
+            shutil.copy(GOOD, self.tmp / "bbb.md")
+            with contextlib.redirect_stdout(io.StringIO()):
+                S.first(by)
+            self.assertEqual(S.FIRST.read_text(encoding="utf-8"), "")
+        finally:
+            S.BATCHES, S.FIRST, S.SKIPPED = old
+
 
 if __name__ == "__main__":
     unittest.main()
