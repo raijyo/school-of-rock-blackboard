@@ -1,0 +1,36 @@
+name: 特別授業の確認
+
+# ほかの生成AIから届いた特別授業の1枚分（data/lessons/parts/。指示書 058）のプルリクエストで、
+# 変わったファイルの形を確かめる。間違いは、書いた AI がそのまま直せる日本語で出る
+on:
+  pull_request:
+    branches: [main]
+    paths: ["data/lessons/parts/**", "scripts/lessons.py", "tests/test_lessons_parts.py", ".github/workflows/lessons-check.yml"]
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: 変えたファイル
+        env:
+          BASE: ${{ github.base_ref }}
+        run: git diff --name-only --diff-filter=AM "origin/$BASE...HEAD" -- data/lessons/parts | tee /tmp/changed.txt
+      - name: 届いた1枚分を確かめる
+        run: |
+          if [ -s /tmp/changed.txt ]; then
+            python scripts/lessons.py --check-part $(cat /tmp/changed.txt)
+          else
+            echo "届いた1枚分の変更はない"
+          fi
+      - name: 確かめる仕組みの確認
+        run: python -m unittest tests/test_lessons_parts.py -v

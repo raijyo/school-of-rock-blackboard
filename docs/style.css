@@ -1460,3 +1460,6 @@ button.items-card { cursor: pointer; }
   .scale { left: 8px; transform: none; flex-wrap: wrap; justify-content: center; row-gap: 2px; white-space: normal; max-width: calc(100vw - 110px); box-sizing: border-box; border-radius: 14px; }
   .scale .press-hint { flex: 1 0 100%; text-align: center; white-space: nowrap; }
 }
+/* 特別授業: 枚数の多い先生の、年代で飛ぶボタン（指示書 058） */
+.lesson-decades { flex: none; display: flex; gap: 4px; align-items: center; padding-right: 6px; border-right: 2px dashed var(--chalk-dim); }
+.lesson-decade { flex: none; font-size: 13px; }
