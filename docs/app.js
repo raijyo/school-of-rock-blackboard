@@ -2965,12 +2965,15 @@
       p = h("div", { id: "handbook", class: "handbook has-x", role: "dialog", "aria-label": "生徒手帳" });
       p.addEventListener("pointerdown", (e) => e.stopPropagation());
       p.addEventListener("click", (e) => e.stopPropagation());
+      // 自分を押した指の「クリック」が、開いたばかりの手帳の中のボタン（教室で絞る など）に当たらないようにする
+      p.addEventListener("click", (e) => { if (performance.now() - (state.hbOpenAt || 0) < 450) { e.stopPropagation(); e.preventDefault(); } }, true);
       p.addEventListener("keydown", (e) => { if (e.key === "Escape") closeHandbook(); });
       document.body.append(p);
     }
     state.hbRoom = "";
     state.hbShown = HB_PAGE;
     state.hbConfirm = false;
+    state.hbOpenAt = performance.now();
     p.hidden = false;
     renderHandbook();
     const x = p.querySelector(".pop-x");
