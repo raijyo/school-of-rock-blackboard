@@ -1086,17 +1086,27 @@ def collect_mb_names(mbids: list[str], per_request: int = 40):
         save("mb_names.json", {"fetched": time.strftime("%Y-%m-%d"), "names": names})
 
 
+MB_RELEASE_PAGES = 10  # 1000件まで（前は300件までで、The Rolling Stones などの最初のシングルが漏れていた）
+
+
+def releases_to_redo(cache: dict) -> set[str]:
+    """300件で打ち切っていたころに取った人（full の印がない人）。一度だけ取り直す"""
+    return set(cache.get("first", {})) - set(cache.get("full", []))
+
+
 def first_release_year(mbid: str) -> int | None:
     """MusicBrainz の公式なアルバム・シングル・EP（編集盤・ライブ・リミックス・ブートレグだけのものは除く）の
-    発売日のうち、いちばん古い年。＝最初のディスクが出た年"""
+    発売日のうち、いちばん古い年。＝最初のディスクが出た年。
+    有名な人ほど盤が多くて何ページにもなり、1ページでも断られると（503）全体が取れず、The Beatles などが
+    何日も「まだ取っていない」ままだった。断られたページだけ、間を空けて取り直す"""
     years = []
     offset = 0
     skip_secondary = {"Compilation", "Live", "Remix", "DJ-mix", "Mixtape/Street", "Interview", "Spokenword",
                       "Audiobook", "Audio drama", "Demo"}
-    for _ in range(3):  # 300件まで
+    for _ in range(MB_RELEASE_PAGES):
         data = http_json(f"{MB_API}/release-group", {"artist": mbid, "type": "album|single|ep",
                                                      "release-group-status": "website-default",
-                                                     "limit": 100, "offset": offset, "fmt": "json"}, retries=1)
+                                                     "limit": 100, "offset": offset, "fmt": "json"}, retries=4)
         groups = data.get("release-groups", [])
         for rg in groups:
             if skip_secondary & set(rg.get("secondary-types") or []):
@@ -1122,7 +1132,11 @@ def collect_first_releases(details: dict, refresh: int = 50, budget: float = 270
     arts.sort(key=lambda d: -(d.get("sitelinks") or d.get("sl") or 0))
     no_year = [d["mb"] for d in arts if not (d.get("active") or (d.get("start") and not d.get("human")))]
     mbids = [d["mb"] for d in arts]
-    order = refresh_order(mbids, first, refresh)
+    full = set(cache.get("full", []))
+    redo = releases_to_redo(cache)
+    # まだの人と、打ち切っていたころに取った人を、合わせて有名な順に。そのあと、取ってある人を少しずつ
+    order = [m for m in mbids if m not in first or m in redo]
+    order += [m for m in refresh_order(mbids, first, refresh) if m in full]
     budget = float(os.environ.get("MB_RELEASE_BUDGET", budget))
     t0 = time.time()
     ok = fails_in_row = 0
@@ -1136,6 +1150,7 @@ def collect_first_releases(details: dict, refresh: int = 50, budget: float = 270
             break
         try:
             first[mbid] = first_release_year(mbid)
+            full.add(mbid)
             ok += 1
             fails_in_row = 0
         except Exception as e:  # noqa: BLE001
@@ -1146,11 +1161,11 @@ def collect_first_releases(details: dict, refresh: int = 50, budget: float = 270
         if i % 100 == 0:
             log(f"  MusicBrainz first release {i}/{len(order)}")
             if ok:
-                save("mb_releases.json", {"fetched": time.strftime("%Y-%m-%d"), "first": first})
+                save("mb_releases.json", {"fetched": time.strftime("%Y-%m-%d"), "first": first, "full": sorted(full)})
         time.sleep(1.1)
     log(f"  MusicBrainz first release ok {ok}/{len(order)}")
     if ok:
-        save("mb_releases.json", {"fetched": time.strftime("%Y-%m-%d"), "first": first})
+        save("mb_releases.json", {"fetched": time.strftime("%Y-%m-%d"), "first": first, "full": sorted(full)})
 
 
 def main():
@@ -1187,8 +1202,9 @@ def main():
             log(f"リクエストの人を集められなかった（次の回にまた試す）: {e}")
     if os.environ.get("MB_FIRST_ONLY") and "musicbrainz" not in args.skip:
         # 毎日の更新: まだ取っていない人の最初のリリース年だけを取る。取りきったら何もしない
-        cache = load("mb_releases.json", {"first": {}}).get("first", {})
-        missing = [d for d in details.values() if d.get("mb") and d["mb"] not in cache
+        cache = load("mb_releases.json", {"first": {}})
+        done = set(cache.get("first", {})) - releases_to_redo(cache)
+        missing = [d for d in details.values() if d.get("mb") and d["mb"] not in done
                    and not (d.get("birth") and d["birth"] < 1900)]
         if not missing:
             log("MusicBrainz: 最初のリリース年はすべて取ってあるので、毎日の更新では何もしない")
