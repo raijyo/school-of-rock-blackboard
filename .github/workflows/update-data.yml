@@ -101,6 +101,14 @@ jobs:
 
       # 特別授業（指示書 058）: ほかの生成AIから届いた data/lessons/parts/ の分から、先生ごとのページを組み上げる。
       # 決まりに合わない1枚は出さずに知らせる。組み上げられなくても更新は止めない
+      # 特別授業のジャケット（指示書 059）: spotify が空の1枚の番号を、Wikidata と MusicBrainz から探し、Spotify の公開の oEmbed で題を確かめる。
+      # 鍵は使わない。見つからない1枚は理由を記録に出して、空のまま（画面はチョークの絵）。止まっても更新は続ける
+      - name: 特別授業のジャケットを探す
+        if: ${{ !cancelled() && github.event_name != 'pull_request' }}
+        continue-on-error: true
+        timeout-minutes: 10
+        run: python scripts/lessons.py --jackets
+
       - name: 特別授業を組み上げる
         if: ${{ !cancelled() && github.event_name != 'pull_request' }}
         continue-on-error: true
