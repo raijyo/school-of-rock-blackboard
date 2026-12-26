@@ -434,7 +434,7 @@ def decide_since(q, d, albums, first_release, wd_first, bands_of_person, wd_grou
     raijyo さんの方針は「最初のディスクが出た年が活動開始」。次の順に決める（特定の人の名前や ID では決めない）。
     1. 最初の公式リリースの年。MusicBrainz（編集盤・ライブなどを除いた公式のアルバム・シングル・EP）と、
        Wikidata の作品（演奏者がその人のアルバム・シングル・EP の発売日。編集盤・ライブ・リミックス・映像は除く）の
-       2つから取る。食い違うときは早いほうを使う（片方だけ抜けや再発の年になっていることが多いため）。
+       2つから取る。食い違うときの選び方は下の choose（ふつうは MusicBrainz）。
        ただし、生まれて10年より前の年は、別人か間違いとして使わない
        （結成年は Wikidata の値がずれていることがあるので、ここでは使わない）
     2. 個人は、在籍したバンドの最初のリリースも含める（MusicBrainz のメンバー関係と Wikidata の所属グループ）。
@@ -477,10 +477,14 @@ def decide_since(q, d, albums, first_release, wd_first, bands_of_person, wd_grou
     # 1つの人やバンドで2つが食い違うときは MusicBrainz を使う（Wikidata の作品には、カバー曲の元の曲の日付やデモが混じる）。
     # ただし MusicBrainz の年が活動開始から10年以上あと（抜けや再発の年）のときは、Wikidata の早いほうを使う
     def choose(mb, wd, start):
+        # 活動開始の3年以上前の MusicBrainz の年は、私家録音や別人の盤のことが多い（Bob Dylan の 1956 など）。
+        # Wikidata に活動開始のころからの年があれば、そちらを使う
+        if mb and wd and start and mb <= start - 3 and wd >= start - 1:
+            mb = None
         if mb and wd and abs(mb - wd) > 1:
             return (wd if (start and mb - start > 10 and wd < mb) else mb), False
-        ys = [y for y in (mb, wd) if y]
-        return (min(ys) if ys else None), bool(mb and wd)
+        # 1年だけ違うときも MusicBrainz を使う（Wikidata の早いほうは、録音やデモの年のことが多い）
+        return (mb or wd), bool(mb and wd)
 
     # Wikidata の年は、活動開始（グループは結成）の2年前より古ければ使わない（Pearl Jam の 1961 など、元の曲の日付）
     def wd_ok(y, start):
