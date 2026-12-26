@@ -267,9 +267,28 @@ class Articles(unittest.TestCase):
         rows = na.fetch_articles(NODES, TODAY, sources=srcs, get=get, sleep=lambda s: None, state=state)
         self.assertEqual(len(rows), 1)
         self.assertEqual((state["記事:Broken"]["fails"], state["記事:Test News"]["fails"]), (1, 0))
+        later = na.dt.datetime.now(na.dt.timezone.utc) + na.dt.timedelta(hours=2)
         with self.assertRaises(RuntimeError):
-            na.fetch_articles(NODES, TODAY, sources=srcs[:1], get=get, sleep=lambda s: None, state=state)
+            na.fetch_articles(NODES, TODAY, sources=srcs[:1], get=get, sleep=lambda s: None, state=state, now=later)
         self.assertEqual(na.fetch_articles(NODES, TODAY, sources=[], get=get), [], "使ってよい媒体がなければ何もしない")
+
+    def test_same_media_is_not_read_again_within_60_minutes(self):
+        calls = []
+        def get(url):
+            calls.append(url)
+            return RSS
+        state, t0 = {}, na.dt.datetime(2026, 12, 26, 20, 0, tzinfo=na.dt.timezone.utc)
+        kw = dict(sources=[self.media], get=get, sleep=lambda s: None, state=state)
+        self.assertEqual(len(na.fetch_articles(NODES, TODAY, now=t0, **kw)), 1)
+        # 59分後に手で動かし直しても読まない。失敗にも数えない
+        self.assertEqual(na.fetch_articles(NODES, TODAY, now=t0 + na.dt.timedelta(minutes=59), **kw), [])
+        self.assertEqual((len(calls), state["記事:Test News"]["fails"]), (1, 0))
+        # 60分たてば読む
+        na.fetch_articles(NODES, TODAY, now=t0 + na.dt.timedelta(minutes=60), **kw)
+        self.assertEqual(len(calls), 2)
+        # 読み直さなかった媒体の前の記事は、auto.csv に残る
+        old = na.article_rows(na.parse_feed(RSS), self.idx, self.media, SINCE, TODAY, TODAY)
+        self.assertEqual(len(na.merge(old, [], {"記事"}, TODAY)), len(old))
 
     def test_notice_hidden_when_visit_is_listed(self):
         notice = art(id="auto-rss-1", kind="来日の知らせ", artist="Radiohead", artist_id="rh", date="2026-12-21")

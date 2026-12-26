@@ -55,6 +55,7 @@ MB_API = "https://musicbrainz.org/ws/2"
 DAYS = 30  # 最近何日の出来事を載せるか（紙面も30日で外す）
 KEEP_DAYS = 60  # auto.csv に残す日数
 FAIL_DAYS = 3  # 何日続けて取れなかったら auto_status.md に書くか
+MIN_GAP_MIN = 60  # 同じ媒体の RSS を読む間を、これより短くしない（BARKS は「更新間隔は最低60分以上」と案内している）
 COLS = ["id", "date", "kind", "artist", "artist_id", "room", "headline", "summary",
         "source_name", "source_url", "source_url2", "checked_at", "lang"]
 MB_CHUNK = 40  # 1回の問い合わせに入れる人の数（URL が長くなりすぎないように）
@@ -388,17 +389,32 @@ def get_text(url):
         return r.read(5_000_000).decode(r.headers.get_content_charset() or "utf-8", "replace")
 
 
-def fetch_articles(nodes, today, sources=None, get=get_text, sleep=time.sleep, state=None):
-    """auto_sources.csv で「使ってよい」の RSS を1回ずつ読む。取れない媒体は飛ばして続け、媒体ごとの結果を state に残す"""
+def too_soon(st, now, gap_min=MIN_GAP_MIN):
+    """前にその媒体を読んでから gap_min 分たっていなければ True。記録がない・読めないときは False"""
+    try:
+        last = dt.datetime.fromisoformat((st or {}).get("last_at", ""))
+    except ValueError:
+        return False
+    return now - last < dt.timedelta(minutes=gap_min)
+
+
+def fetch_articles(nodes, today, sources=None, get=get_text, sleep=time.sleep, state=None, now=None):
+    """auto_sources.csv で「使ってよい」の RSS を1回ずつ読む。取れない媒体は飛ばして続け、媒体ごとの結果を state に残す。
+    手で動かし直したときも、同じ媒体を MIN_GAP_MIN 分より短い間で読み直さない（前の記事はそのまま残る）"""
     sources = allowed(read_sources(), "記事") if sources is None else sources
     if not sources:
         log("  記事: 使ってよい媒体がまだない（data/news/SOURCES_README.md）")
         return []
+    now = now or dt.datetime.now(dt.timezone.utc)
     idx = name_index(nodes)
     since = (dt.date.fromisoformat(today) - dt.timedelta(days=DAYS)).isoformat()
-    rows, ok = [], 0
+    rows, ok, waited = [], 0, 0
     for s in sources:
         key = f"記事:{s['name']}"
+        if state is not None and too_soon(state.get(key), now):
+            log(f"  記事: {s['name']} は前に読んでから{MIN_GAP_MIN}分たっていないので、今回は読まない")
+            waited += 1
+            continue
         try:
             items = parse_feed(get(s["url"]))
         except Exception as e:  # noqa: BLE001 1つの媒体が止まっても、ほかは続ける
@@ -407,15 +423,16 @@ def fetch_articles(nodes, today, sources=None, get=get_text, sleep=time.sleep, s
                 st = state.setdefault(key, {"fails": 0})
                 st["fails"] = st.get("fails", 0) + 1
                 st["last_error"] = str(e)[:200]
+                st["last_at"] = now.isoformat(timespec="seconds")
             continue
         got = article_rows(items, idx, s, since, today, today)
         log(f"  記事: {s['name']} {len(items)}件のうち {len(got)}件")
         if state is not None:
-            state[key] = {"fails": 0, "last_ok": today}
+            state[key] = {"fails": 0, "last_ok": today, "last_at": now.isoformat(timespec="seconds")}
         rows += got
         ok += 1
         sleep(2)
-    if not ok:
+    if not ok and not waited:
         raise RuntimeError("どの媒体も取れなかった")
     return rows
 
