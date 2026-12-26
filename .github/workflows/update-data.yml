@@ -15,7 +15,7 @@ on:
 
   push:
     branches: [main]
-    paths: ["data/external/**", "scripts/build.py"]
+    paths: ["data/external/**", "data/bio/**", "scripts/build.py", "scripts/bio.py", "data/news/visits.csv"]
   pull_request:
     paths: ["data/external/**", "scripts/**"]
 
@@ -87,6 +87,17 @@ jobs:
       - name: ウンチクを集める（Wikipedia の要約）
         if: ${{ !cancelled() && github.event_name != 'pull_request' }}
         run: python scripts/about.py
+
+      # 解説の土台（どんな人・あゆみ・音楽の特徴）。初めの回は全員分で30分ほど、そのあとは新しい人の分だけ
+      - name: 解説の土台を集める（Wikipedia の本文）
+        if: ${{ !cancelled() && github.event_name != 'pull_request' }}
+        run: python scripts/bio.py
+
+      # 校内News の写真: 黒板にいる人の公演が足されたら、作者・ライセンス・本人かを Commons で確かめて紙面に出す
+      - name: 校内News の写真を確かめる（Wikimedia Commons）
+        if: ${{ !cancelled() && github.event_name != 'pull_request' }}
+        continue-on-error: true
+        run: python scripts/news.py --credits --thumbs
 
       - name: リポジトリに保存
         if: ${{ !cancelled() && github.event_name != 'pull_request' }}
