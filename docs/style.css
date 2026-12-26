@@ -167,10 +167,22 @@ button.door:disabled { cursor: default; filter: grayscale(.7) brightness(.7); }
 
 /* 詳細パネル */
 .panel {
-  position: absolute; right: 0; top: 0; bottom: 0; width: min(380px, 92vw); overflow-y: auto;
+  position: absolute; right: 0; top: 0; bottom: 0; width: min(var(--panel-w, 380px), 92vw); overflow-y: auto;
   background: rgba(20, 40, 28, .97); border-left: 6px solid var(--wood); padding: 18px 18px 40px; z-index: 5;
   box-shadow: -8px 0 20px rgba(0,0,0,.35);
 }
+/* 解説の幅のつまみ（060）。パソコンで右の横に出るときだけ。左の端（木の枠）をつかんで左右に動かす */
+.panel-grip { position: absolute; top: 0; bottom: 0; right: calc(min(var(--panel-w, 380px), 92vw) - 8px); width: 14px; z-index: 6;
+  cursor: ew-resize; touch-action: none; -webkit-user-select: none; user-select: none; display: flex; align-items: center; justify-content: center; }
+.panel-grip::before { content: ""; width: 6px; height: 44px; border-radius: 3px; background: #c9a24a;
+  box-shadow: inset 0 0 0 1px #5a3a1a, 0 0 0 2px rgba(20,40,28,.6); }
+.panel-grip::after { content: "◀▶"; position: absolute; top: calc(50% + 28px); font-size: 9px; letter-spacing: -1px; color: var(--chalk); opacity: .75; }
+.panel-grip:hover::before, .panel-grip:focus-visible::before, .panel-grip.drag::before { background: var(--yellow); }
+.panel-grip:focus-visible { outline: 2px solid var(--yellow); outline-offset: -2px; }
+.panel-grip[hidden], #panel[hidden] + .panel-grip { display: none; }
+body.panel-dragging, body.panel-dragging * { cursor: ew-resize !important; -webkit-user-select: none !important; user-select: none !important; }
+/* 広げても文は 45 文字くらいで折り返す（写真や一覧は広い幅を使う） */
+#panel-body p, #panel-body .since-note { max-width: 45em; }
 .panel-close { position: absolute; right: 10px; top: 8px; background: none; border: 0; color: var(--chalk); font-size: 30px; cursor: pointer; line-height: 1; }
 .panel h3 { margin: 0 28px 2px 0; font-size: 28px; font-weight: normal; }
 .panel .ja { color: var(--chalk-dim); margin: 0 0 6px; }
@@ -213,6 +225,7 @@ button.door:disabled { cursor: default; filter: grayscale(.7) brightness(.7); }
   .legend.collapsed label, .legend.collapsed .hint { display: none; }
   .legend-toggle { display: block; background: none; border: 0; color: var(--chalk); font-size: 12px; padding: 0; text-align: left; cursor: pointer; }
   .panel { top: auto; left: 0; right: 0; width: auto; max-height: 55%; border-left: 0; border-top: 6px solid var(--wood); border-radius: 14px 14px 0 0; }
+  .panel-grip { display: none !important; }
 }
 
 .node.hidden, .edge.hidden { display: none; }
@@ -802,6 +815,7 @@ button.door:disabled { cursor: default; filter: grayscale(.7) brightness(.7); }
 }
 @media (orientation: landscape) and (max-height: 500px) and (min-width: 641px) {
   .panel { top: auto; left: 0; right: 0; width: auto; max-height: 55%; border-left: 0; border-top: 6px solid var(--wood); border-radius: 14px 14px 0 0; padding: 10px 14px 30px; }
+  .panel-grip { display: none !important; }
   .panel.peek { max-height: min(240px, 36%); overflow: hidden; }
   .panel.full { max-height: 75%; }
   .panel-more { display: block; position: absolute; right: 48px; top: 10px; background: rgba(244,241,230,.12); border: 1px solid rgba(244,241,230,.3);
