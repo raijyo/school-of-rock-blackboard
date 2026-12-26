@@ -116,7 +116,7 @@ for (const [label, hash] of [["世界", "#/"], ["日本", "#/jp/"]]) {
         const want = FACES[p.id];
         expect(want, `${p.name} は写真のある人`).toBeTruthy();
         expect(p.face, `${p.name} の顔は、その人のシートの場所`).toEqual({ sheet: want[0], i: want[1] });
-        const min = testInfo.project.use.isMobile ? 32 : 44;
+        const min = testInfo.project.use.isMobile ? 40 : 56; // 指示書 064 で大きくした
         expect(p.shown.px, `${p.name} の顔の大きさ（px）`).toBeGreaterThanOrEqual(min);
         seen.set(p.id, p.name);
         if (!shotTaken && p.shown.off === 0) { shotTaken = true; await shot(page, testInfo, `062_窓の写真の顔_${label}`); }
