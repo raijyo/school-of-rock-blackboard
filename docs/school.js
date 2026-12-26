@@ -1810,7 +1810,9 @@
       const dpx = Math.min(want, ww * pxh, wh * pxh);
       const d = dpx / pxh;
       const off = (1 - ease) * (d + 4);
-      const look = dir === "left" ? -2 : dir === "right" ? 2 : 0;
+      // 左右を見回す動きは、顔が窓の横にはみ出さない分だけ（窓いっぱいの顔なら動かさない）
+      const room = Math.min(2, Math.max(0, (ww - d) / 2));
+      const look = dir === "left" ? -room : dir === "right" ? room : 0;
       p.shown = { off: Math.round(off), alpha, dir, face: true, d: Math.round(d), px: Math.round(dpx) };
       p.css = { x: wx * pxh, y: wy * pxh, w: ww * pxh, h: wh * pxh, d: dpx, fx: (ww / 2 + look) * pxh - dpx / 2, fy: (wh - 1 + off) * pxh - dpx, alpha };
     } else {
