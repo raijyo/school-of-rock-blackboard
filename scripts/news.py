@@ -35,6 +35,7 @@ ROOT = Path(__file__).resolve().parent.parent
 VISITS = ROOT / "data" / "news" / "visits.csv"
 ARTICLES = ROOT / "data" / "news" / "articles.csv"
 AUTO = ROOT / "data" / "news" / "auto.csv"  # scripts/news_auto.py が書く自動の記事（指示書 057）
+AUTO_VISITS = ROOT / "data" / "news" / "auto_visits.csv"  # 公式ページの機械向けの日程から自動で作った来日公演（指示書 057）
 BIG = ROOT / "data" / "news" / "big_acts.csv"
 OUT = ROOT / "docs" / "data" / "news.json"
 GRAPH = ROOT / "docs" / "data" / "graph.json"
@@ -231,6 +232,8 @@ def check_articles(rows, nodes):
 
 
 AUTO_HEAD_MAX, AUTO_SUM = 60, (20, 150)
+# 自動の記事の種類。ゴシップは自動では載せない。「来日の知らせ」はメディアの記事で、来日の面に出す（指示書 057）
+AUTO_KINDS = [k for k in KINDS if k != "ゴシップ"] + ["来日の知らせ"]
 SAME_EVENT_DAYS = 14  # 人が書いた記事と、この日数以内に同じ人・同じ種類なら、同じ出来事とみなす
 
 
@@ -248,7 +251,7 @@ def check_auto(rows, nodes):
         for c in ("date", "checked_at"):
             if not date_ok(r.get(c, "")):
                 errs.append(f"{where}: {c} が YYYY-MM-DD の正しい日付ではない（{r.get(c)!r}）")
-        if r.get("kind") not in KINDS or r.get("kind") == "ゴシップ":
+        if r.get("kind") not in AUTO_KINDS:
             errs.append(f"{where}: kind が使えない（{r.get('kind')!r}。ゴシップは自動では載せない）")
         aid = r.get("artist_id", "")
         if not r.get("artist") or not aid or (nodes and aid not in nodes and aid not in alt_ids(nodes)):
@@ -261,6 +264,25 @@ def check_auto(rows, nodes):
         if not r.get("source_name") or not url_ok(r.get("source_url", "")):
             errs.append(f"{where}: 出どころの名前とリンクが要る")
     return errs
+
+
+def good_auto_visits(rows, human, nodes):
+    """自動の来日公演のうち、決まりに合い、人が書いた公演（visits.csv）と重ならないものだけ"""
+    good = []
+    for r in rows:
+        aid = r.get("artist_id", "")
+        if not aid or (nodes and aid not in nodes and aid not in alt_ids(nodes)):
+            continue
+        if not (date_ok(r.get("start_date", "")) and date_ok(r.get("end_date", "")) and r["end_date"] >= r["start_date"]):
+            continue
+        if not r.get("venue") or not url_ok(r.get("official_url", "")):
+            continue
+        same = any((v.get("artist_id") == aid or norm(v.get("artist")) == norm(r.get("artist")))
+                   and v.get("start_date", "") <= r["end_date"] and r["start_date"] <= (v.get("end_date") or v.get("start_date", ""))
+                   for v in human)
+        if not same and not any(key(g) == key(r) for g in good):
+            good.append(r)
+    return good
 
 
 def good_auto(rows, nodes):
@@ -286,11 +308,16 @@ def same_event(a, b):
         return False
 
 
-def drop_dupes(auto, arts):
-    """人が書いた記事に同じ出来事があれば、人が書いた方だけを出す。自動の記事どうしも1本にする"""
+def drop_dupes(auto, arts, visits=()):
+    """人が書いた記事に同じ出来事があれば、人が書いた方だけを出す。自動の記事どうしも1本にする。
+    「来日の知らせ」は、その人のこれからの公演が visits.csv にあれば出さない（人が確かめた公演を出す）"""
     out = []
+    planned = {v.get("artist_id") for v in visits if v.get("artist_id") and (v.get("end_date") or v.get("start_date", "")) >= dt.date.today().isoformat()}
+    planned |= {norm(v.get("artist")) for v in visits if (v.get("end_date") or v.get("start_date", "")) >= dt.date.today().isoformat()}
     for r in sorted(auto, key=lambda r: (r.get("date", ""), r.get("id", ""))):
         if any(same_event(r, h) for h in arts) or any(same_event(r, o) for o in out):
+            continue
+        if r.get("kind") == "来日の知らせ" and (r.get("artist_id") in planned or norm(r.get("artist")) in planned):
             continue
         out.append(r)
     return out
@@ -535,20 +562,21 @@ def make_thumbs(rows, arts, nodes, fc):
     print(f"docs/img/news/: {made}枚を作り、{gone}枚を消した（使うのは{len(want)}人）")
 
 
-def build(rows, arts=(), big=(), nodes=None, fc=None, cr=None, auto=()):
+def build(rows, arts=(), big=(), nodes=None, fc=None, cr=None, auto=(), auto_visits=()):
     nodes = nodes or {}
     fc = fc or {"faces": {}, "files": {}}
     cr = cr or {}
     visits = [{c: r.get(c, "") for c in COLS} for r in rows]
+    visits += [{**{c: r.get(c, "") for c in COLS}, "auto": 1} for r in good_auto_visits(auto_visits, rows, nodes)]
     for v in visits:
         p = pic_of(v, nodes, fc, cr)
         if p:
             v["pic"] = p
     visits.sort(key=lambda r: (r["start_date"], norm(r["artist"]), norm(r["venue"])))
-    checked = max((r["checked_at"] for r in visits), default="")
+    checked = max((r["checked_at"] for r in visits if not r.get("auto")), default="")
     articles = [{c: r.get(c, "") for c in A_COLS} for r in arts]
     # 自動の記事（指示書 057）。画面で「自動」と出し、人が書いた記事と見分けられるようにする
-    articles += [{**{c: r.get(c, "") for c in A_COLS}, "auto": 1} for r in drop_dupes(auto, arts)]
+    articles += [{**{c: r.get(c, "") for c in A_COLS}, "auto": 1} for r in drop_dupes(auto, arts, rows)]
     for v in articles:
         p = pic_of(v, nodes, fc, cr)
         if p:
@@ -595,6 +623,7 @@ def main():
     auto = read_any(AUTO, A_COLS) if AUTO.exists() and not a.file else []
     # 自動の記事は、決まりに合わない行だけ外して知らせる（自動の分で人の記事の更新を止めない）
     auto, bad = good_auto(auto, nodes)
+    auto_visits = read_any(AUTO_VISITS, ["artist", "artist_id", "start_date", "end_date", "venue", "official_url"]) if AUTO_VISITS.exists() and not a.file else []
     for e in bad:
         print(f"外した自動の記事: {e}")
     errs = check(rows, nodes) + check_articles(arts, nodes) + check_big(big)
@@ -622,7 +651,7 @@ def main():
         print(f"作者・ライセンス・本人かを確かめていない黒板の写真が {len(nocredit)} 枚（確かめるまでチラシ風の絵。data/news/photo_credits.csv に書く）: {'、'.join(nocredit[:10])}")
     if a.check:
         return
-    text = dump(build(rows, arts, big, nodes, fc, cr, auto))
+    text = dump(build(rows, arts, big, nodes, fc, cr, auto, auto_visits))
     if a.json_is_current:
         if not OUT.exists() or OUT.read_text(encoding="utf-8") != text:
             print("docs/data/news.json が visits.csv と合っていません。python scripts/news.py で作り直してください")

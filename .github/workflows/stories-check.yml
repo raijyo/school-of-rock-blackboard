@@ -13,7 +13,7 @@ permissions:
 jobs:
   check:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
         with:
@@ -34,3 +34,10 @@ jobs:
           else
             python scripts/stories.py --check
           fi
+      # 出典を開いて、開けないもの・名前がないもの・本文の年がどの出典にもないものを出す（指示書 057）。
+      # 相手の都合で開けないこともあるので、失敗にはせず「見てほしい所」として記録に出す
+      - name: 出典を確かめる（見てほしい所）
+        if: ${{ !cancelled() }}
+        continue-on-error: true
+        timeout-minutes: 10
+        run: python scripts/stories.py --sources --changed /tmp/changed.txt
