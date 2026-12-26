@@ -27,7 +27,7 @@
 | checked_at | 公式ページで確かめた日（`YYYY-MM-DD`） |
 | status | 予定どおりなら空、日程や会場が変わったら `変更`、中止や延期（新しい日が未定）なら `中止` |
 | room | 黒板にいない人の教室（rock, blues, jazz, soul, hiphop, pop, electronic, folk, reggae, classical）。公式ページの紹介を読んで決める。黒板にいる人は空でよい（graph.json の本業の教室を使う）。決められないときだけ空にし、「そのほか」の面に入る |
-| image, image_author, image_license | 画像（指示書 050）。下の「画像を付ける」。たいていは空でよい |
+| image, image_author, image_license, image_note | 画像（指示書 050・055）。下の「画像を付ける」。黒板に写真がある人は空でよい |
 
 届いたファイルには、`old_start_date,old_venue`（変更前の初日と会場）が付くことがあります。`status` と画像の列はなくても読めます。
 
@@ -37,6 +37,10 @@
 
 1. **黒板にその人の写真があるとき**: 列は空のまま。`python scripts/news.py --thumbs` で、黒板と同じ写真（Wikimedia Commons）を1人1枚の小さな画像にして `docs/img/news/<id>.jpg` に置く（Pillow が要る）。その写真の Commons のページを開いて、本人か、作者、ライセンスを確かめ、`photo_credits.csv`（file, author, license, depicts, checked_at）に1行書く。書くまでは紙面に出さない（チラシ風の絵になる）。紙面には作者・ライセンスと Commons のページへのリンクが出る
 2. **黒板に写真がない人**: Wikimedia Commons で、その人本人の写真（演奏中、会場、楽器でもよい）を探す。ファイルのページを開いて、本人か、作者、ライセンスを確かめ、`image` にファイル名（`File:` は付けない）、`image_author` に作者、`image_license` にライセンス（例: `CC BY-SA 4.0`）を書く。同じ名前の別人に注意する
+   - グループや「○○トリオ」で、名前の出ている中心の人だけが写っている写真を使うときは、`image_note` にその人の名前（例: `スティーヴ・ガッド`）を書く。写真の下に「写真: スティーヴ・ガッド・作者・ライセンス」と出る
+   - 本人の写真がなく、Commons にある会場やその人の楽器の写真を使うときは、`image_note` に `会場の写真` か `楽器の写真` と書き、本人の写真と間違えないようにする
+   - 探し方の例（指示書 055）: 英語版 Wikipedia のその人のページの写真（API の `prop=pageimages`）を見つけ、Commons の API（`prop=imageinfo|categories`、`iiprop=extmetadata`）で、作者・ライセンスと、分類か説明にその人の名前があるかを確かめる。分類が「削除の依頼」に入っているものは使わない
+   - 確かめた写真は `photo_credits.csv` にも1行書いておく（file, author, license, depicts, checked_at）
 3. **どれもなければ**: 列は空のまま。画面が、教室の色と楽器のドット絵で「イラスト」と書いたチラシ風の絵を描く
 
 ニュースサイトの写真、公演の公式チラシ、アーティストの SNS の画像は使わない。写真を使わない行は `image` に `-` と書く。`--check` は、`image` があるのに作者かライセンスが空の行を間違いにし、黒板に写真があるのに `docs/img/news/` のファイルがない人（`--thumbs` で作る）と、`photo_credits.csv` にまだない写真を知らせる。

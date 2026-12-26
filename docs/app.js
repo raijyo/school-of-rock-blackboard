@@ -780,8 +780,9 @@
     if (used) used.add(p.src);
     const page = `https://commons.wikimedia.org/wiki/File:${encodeURIComponent(p.file.replace(/ /g, "_"))}`;
     const size = big ? 132 : 104;
-    const img = h("img", { src: p.src, alt: `${x.artist}の写真`, width: size, height: size, loading: "lazy", decoding: "async" });
-    const credit = p.author && p.license ? `写真: ${p.author}・${p.license}（Wikimedia Commons）↗` : "写真: Wikimedia Commons ↗";
+    // 写っているのが本人そのものでないとき（グループの中心の人、会場、楽器）は、その説明を先に書く（指示書 055）
+    const img = h("img", { src: p.src, alt: p.note ? `${x.artist}（写真は${p.note}）` : `${x.artist}の写真`, width: size, height: size, loading: "lazy", decoding: "async" });
+    const credit = `写真: ${p.note ? `${p.note}・` : ""}${p.author && p.license ? `${p.author}・${p.license}（Wikimedia Commons）` : "Wikimedia Commons"} ↗`;
     const fig = h("figure", { class: "news-pic news-photo", "data-pic": p.board ? "board" : "commons" }, img,
       h("figcaption", {}, h("a", { href: page, target: "_blank", rel: "noopener", title: "撮影者とライセンスのページ" }, credit)));
     img.addEventListener("error", () => fig.replaceWith(flyerPic(x, room)), { once: true });
