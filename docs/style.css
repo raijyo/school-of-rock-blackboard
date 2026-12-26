@@ -653,6 +653,14 @@ body.panel-dragging, body.panel-dragging * { cursor: ew-resize !important; -webk
 .school-map { grid-template-columns: repeat(11, minmax(0, 1fr)); }
 @media (max-width: 700px) { .school-map { grid-template-columns: repeat(6, minmax(0, 1fr)); } }
 .map-room.special { background: #dfe9e4; border-color: #3a4a3e; }
+/* 案内図の近道（062）: 教室ではない物。藤色で、絵を添えて、教室のボタンと別の種類だと分かるようにする */
+.map-go { font-family: var(--font); font-size: 13px; line-height: 1.15; color: #2b2219; background: #ece4f6; border: 2px dashed #4a3a6a;
+  border-radius: 6px; padding: 4px 2px; cursor: pointer; min-height: 44px; display: flex; flex-direction: column; align-items: center;
+  justify-content: center; text-align: center; overflow-wrap: anywhere; }
+.map-go[hidden] { display: none; }
+.map-go:hover { background: #f6f0ff; }
+.map-go-ic { font-size: 14px; line-height: 1; }
+@media (max-width: 700px) { .map-go { font-size: 11px; } .map-go-ic { font-size: 13px; } }
 .plate-label.special small { color: #3a4a3e; }
 .staff-name { display: flex; flex-direction: column; align-items: center; line-height: 1.2; padding: 1px 4px; }
 .staff-name b { font-weight: normal; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
