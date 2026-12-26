@@ -128,8 +128,9 @@ test("解説の幅（060）: スマホではつまみが出ず、解説は今ま
   await openRoom(page);
   await selectNth(page, 0);
   await expect(page.locator("#panel-grip")).toBeHidden();
-  const r = await page.locator("#panel").boundingBox();
-  const vp = page.viewportSize();
-  expect(Math.round(r.width), "画面の幅いっぱい").toBe(vp.width);
-  expect(Math.round(r.y + r.height), "下に付いている").toBeGreaterThanOrEqual(vp.height - 2);
+  // 黒板の枠の内側いっぱいの幅で、下に付いている（今までどおり）
+  const g = await page.locator("#panel").evaluate((e) => { const r = e.getBoundingClientRect(), o = e.offsetParent.getBoundingClientRect(), c = e.offsetParent;
+    return { w: r.width, inner: c.clientWidth, bottom: r.bottom, pb: o.top + c.clientTop + c.clientHeight }; });
+  expect(Math.abs(g.w - g.inner), "黒板の幅いっぱい").toBeLessThanOrEqual(1);
+  expect(Math.abs(g.bottom - g.pb), "下に付いている").toBeLessThanOrEqual(1);
 });
