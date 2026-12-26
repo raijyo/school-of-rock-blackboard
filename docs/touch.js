@@ -162,11 +162,24 @@
     setTimeout(() => r.remove(), 900);
     return r;
   }
+  // 物を押した瞬間に箱（ふきだしなど）を出すと、その指を離したときの「クリック」が、出たばかりの箱の
+  // 「×」やボタンに当たり、すぐ消えたり別の画面へ移ったりする。箱の上で押しはじめたクリックだけを通す
+  // （detail が 0 のクリックは、キーボードや読み上げから押したもの）
+  let lastDown = null;
+  window.addEventListener("pointerdown", (e) => { lastDown = e.target; }, { capture: true, passive: true });
+  function ownClicksOnly(el) {
+    if (el._own) return;
+    el._own = true;
+    el.addEventListener("click", (e) => {
+      if (e.detail > 0 && lastDown && !el.contains(lastDown)) { e.stopPropagation(); e.preventDefault(); }
+    }, true);
+  }
   // 起きたことを短い言葉で（buttons: [{ label, act }]）。前の言葉は消す
   // img: 言葉の上に大きく出す絵（拾ったアイテム。指示書 041）
   // 右上の「×」（指示書 054）。上に重なって出るものに、同じ形・同じ場所で付ける。押せる範囲は 44×44px。
   // 押しても後ろの物や床が押されたことにならない（指・マウスの押し始めから離すまで、外へ伝えない）
   function closeX(el, onClose) {
+    ownClicksOnly(el);
     let x = el.querySelector(":scope > .pop-x");
     if (!x) {
       x = doc.createElement("button");
@@ -186,6 +199,7 @@
     const L = layer(host);
     for (const o of L.querySelectorAll(".tap-say")) o.remove();
     const b = div("tap-say");
+    ownClicksOnly(b);
     if (cls) for (const c of cls.split(" ").filter(Boolean)) b.classList.add(c);
     b.dataset.id = id;
     b.setAttribute("role", "status");
