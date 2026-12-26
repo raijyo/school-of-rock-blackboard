@@ -12,6 +12,9 @@
   空なら、黒板にその人の写真があれば docs/img/news/<id>.jpg（Wikimedia Commons。黒板と同じ出どころ）、なければ画面で描くチラシ風の絵。
   黒板にない写真を使うときは、image に Wikimedia Commons のファイル名（File: は付けない）、image_author に作者、
   image_license にライセンス（例: CC BY-SA 4.0）を、ファイルのページを開いて確かめて書く。本人の写真だけにする。
+  image_note（指示書 055。なくてもよい）: 写真に写っているのが本人そのものでないとき、写真の下に出す説明。
+  グループや「○○トリオ」の、名前の出ている中心の人だけが写っているときはその人の名前（例: スティーヴ・ガッド）、
+  本人の写真がなく会場や楽器の写真を使うときは「会場の写真」「楽器の写真」と書き、本人の写真と間違えないようにする。
 
 同じ公演: アーティスト・初日・会場が同じもの（大文字と小文字、前後の空白は区別しない）。
 status: 予定どおりなら空、日程や会場が変わったら「変更」、中止や延期（新しい日が未定）なら「中止」。
@@ -34,17 +37,17 @@ FACES = ROOT / "docs" / "data" / "faces.json"
 THUMBS = ROOT / "data" / "thumbs"
 PICS = ROOT / "docs" / "img" / "news"
 CREDITS = ROOT / "data" / "news" / "photo_credits.csv"
-IMG_COLS = ["image", "image_author", "image_license"]
+IMG_COLS = ["image", "image_author", "image_license", "image_note"]
 IMG_EXT = (".jpg", ".jpeg", ".png", ".gif", ".webp", ".svg", ".tif", ".tiff")
 COLS = ["artist", "artist_id", "start_date", "end_date", "city", "venue", "title",
-        "official_url", "source_url", "checked_at", "status", "room", "image", "image_author", "image_license"]
+        "official_url", "source_url", "checked_at", "status", "room", "image", "image_author", "image_license", "image_note"]
 OLD_COLS = ["old_start_date", "old_venue"]
 STATUSES = {"", "変更", "中止"}
 # 教室（指示書 016）。黒板にいる人は graph.json の rooms[0]、いない人は room の列。空は「そのほか」の面
 ROOMS = ["rock", "blues", "jazz", "soul", "hiphop", "pop", "electronic", "folk", "reggae", "classical"]
 # ニュース（指示書 016）
 A_COLS = ["id", "date", "kind", "artist", "artist_id", "room", "headline", "summary",
-          "source_name", "source_url", "source_url2", "checked_at", "lang", "image", "image_author", "image_license"]
+          "source_name", "source_url", "source_url2", "checked_at", "lang", "image", "image_author", "image_license", "image_note"]
 KINDS = ["新譜", "再結成・解散", "受賞", "ツアー", "インタビュー", "ゴシップ", "訃報", "そのほか"]
 HEAD_MAX, SUM_MIN, SUM_MAX = 30, 60, 150
 B_COLS = ["artist", "venue", "capacity", "source_url", "checked_at"]
@@ -116,8 +119,8 @@ def check_image(r, where):
             errs.append(f"{where}: image_author（写真の作者）が空")
         if not li:
             errs.append(f"{where}: image_license（写真のライセンス）が空")
-    elif au or li:
-        errs.append(f"{where}: image が空なのに、作者かライセンスが書いてある")
+    elif au or li or r.get("image_note"):
+        errs.append(f"{where}: image が空なのに、作者・ライセンス・説明のどれかが書いてある")
     return errs
 
 
@@ -335,8 +338,11 @@ def pic_of(r, nodes, fc, cr=None):
     """その行の画像（指示書 050）。image の列 → 黒板の写真（docs/img/news/<id>.jpg）→ なし（画面でチラシ風の絵）"""
     img = r.get("image", "")
     if img:
-        return {"src": "https://commons.wikimedia.org/wiki/Special:FilePath/" + img.replace(" ", "_") + "?width=320",
-                "file": img, "author": r.get("image_author", ""), "license": r.get("image_license", "")}
+        p = {"src": "https://commons.wikimedia.org/wiki/Special:FilePath/" + img.replace(" ", "_") + "?width=320",
+             "file": img, "author": r.get("image_author", ""), "license": r.get("image_license", "")}
+        if r.get("image_note"):
+            p["note"] = r["image_note"]
+        return p
     if img == "-":
         return None  # 写真を使わない（チラシ風の絵）
     aid = canon(r.get("artist_id", ""), nodes)

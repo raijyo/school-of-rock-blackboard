@@ -15,9 +15,16 @@
    "checked_at": "2026-12-24",
    "status": "",
    "room": "soul",
-   "image": "",
-   "image_author": "",
-   "image_license": ""
+   "image": "The Stylistics on Soul Train 1974.jpg",
+   "image_author": "Soul Train",
+   "image_license": "Public domain",
+   "image_note": "",
+   "pic": {
+    "src": "https://commons.wikimedia.org/wiki/Special:FilePath/The_Stylistics_on_Soul_Train_1974.jpg?width=320",
+    "file": "The Stylistics on Soul Train 1974.jpg",
+    "author": "Soul Train",
+    "license": "Public domain"
+   }
   },
   {
    "artist": "MATT BIANCO",
@@ -32,9 +39,17 @@
    "checked_at": "2026-12-24",
    "status": "",
    "room": "jazz",
-   "image": "",
-   "image_author": "",
-   "image_license": ""
+   "image": "Mark Reilly of Matt Bianco.jpg",
+   "image_author": "Andrew D. Hurley",
+   "image_license": "CC BY-SA 4.0",
+   "image_note": "マーク・ライリー",
+   "pic": {
+    "src": "https://commons.wikimedia.org/wiki/Special:FilePath/Mark_Reilly_of_Matt_Bianco.jpg?width=320",
+    "file": "Mark Reilly of Matt Bianco.jpg",
+    "author": "Andrew D. Hurley",
+    "license": "CC BY-SA 4.0",
+    "note": "マーク・ライリー"
+   }
   },
   {
    "artist": "Bruno Mars",
@@ -52,6 +67,7 @@
    "image": "",
    "image_author": "",
    "image_license": "",
+   "image_note": "",
    "pic": {
     "src": "img/news/afb680f2-b6eb-4cd7-a70b-a63b25c763d5.jpg",
     "file": "BrunoMars24KMagicWorldTourLive (cropped).jpg",
@@ -76,6 +92,7 @@
    "image": "",
    "image_author": "",
    "image_license": "",
+   "image_note": "",
    "pic": {
     "src": "img/news/afb680f2-b6eb-4cd7-a70b-a63b25c763d5.jpg",
     "file": "BrunoMars24KMagicWorldTourLive (cropped).jpg",
@@ -97,9 +114,17 @@
    "checked_at": "2026-12-24",
    "status": "",
    "room": "classical",
-   "image": "",
-   "image_author": "",
-   "image_license": ""
+   "image": "Smetana Hall at the Municipal House (Obecni Dum), Prague - 9006.jpg",
+   "image_author": "Jorge Royan",
+   "image_license": "CC BY-SA 3.0",
+   "image_note": "本拠地のスメタナ・ホール（会場の写真）",
+   "pic": {
+    "src": "https://commons.wikimedia.org/wiki/Special:FilePath/Smetana_Hall_at_the_Municipal_House_(Obecni_Dum),_Prague_-_9006.jpg?width=320",
+    "file": "Smetana Hall at the Municipal House (Obecni Dum), Prague - 9006.jpg",
+    "author": "Jorge Royan",
+    "license": "CC BY-SA 3.0",
+    "note": "本拠地のスメタナ・ホール（会場の写真）"
+   }
   },
   {
    "artist": "Wiener Ring-Ensemble",
@@ -116,7 +141,8 @@
    "room": "classical",
    "image": "",
    "image_author": "",
-   "image_license": ""
+   "image_license": "",
+   "image_note": ""
   },
   {
    "artist": "JOSÉ JAMES",
@@ -131,9 +157,16 @@
    "checked_at": "2026-12-24",
    "status": "",
    "room": "jazz",
-   "image": "",
-   "image_author": "",
-   "image_license": ""
+   "image": "Jose James at Binuu (29405504927).jpg",
+   "image_author": "iZilla",
+   "image_license": "CC0",
+   "image_note": "",
+   "pic": {
+    "src": "https://commons.wikimedia.org/wiki/Special:FilePath/Jose_James_at_Binuu_(29405504927).jpg?width=320",
+    "file": "Jose James at Binuu (29405504927).jpg",
+    "author": "iZilla",
+    "license": "CC0"
+   }
   },
   {
    "artist": "Prague Symphony Orchestra",
@@ -148,9 +181,17 @@
    "checked_at": "2026-12-24",
    "status": "",
    "room": "classical",
-   "image": "",
-   "image_author": "",
-   "image_license": ""
+   "image": "Smetana Hall at the Municipal House (Obecni Dum), Prague - 9006.jpg",
+   "image_author": "Jorge Royan",
+   "image_license": "CC BY-SA 3.0",
+   "image_note": "本拠地のスメタナ・ホール（会場の写真）",
+   "pic": {
+    "src": "https://commons.wikimedia.org/wiki/Special:FilePath/Smetana_Hall_at_the_Municipal_House_(Obecni_Dum),_Prague_-_9006.jpg?width=320",
+    "file": "Smetana Hall at the Municipal House (Obecni Dum), Prague - 9006.jpg",
+    "author": "Jorge Royan",
+    "license": "CC BY-SA 3.0",
+    "note": "本拠地のスメタナ・ホール（会場の写真）"
+   }
   },
   {
    "artist": "Wiener Ring-Ensemble",
@@ -167,7 +208,8 @@
    "room": "classical",
    "image": "",
    "image_author": "",
-   "image_license": ""
+   "image_license": "",
+   "image_note": ""
   },
   {
    "artist": "Prague Symphony Orchestra",
@@ -182,9 +224,17 @@
    "checked_at": "2026-12-24",
    "status": "",
    "room": "classical",
-   "image": "",
-   "image_author": "",
-   "image_license": ""
+   "image": "Smetana Hall at the Municipal House (Obecni Dum), Prague - 9006.jpg",
+   "image_author": "Jorge Royan",
+   "image_license": "CC BY-SA 3.0",
+   "image_note": "本拠地のスメタナ・ホール（会場の写真）",
+   "pic": {
+    "src": "https://commons.wikimedia.org/wiki/Special:FilePath/Smetana_Hall_at_the_Municipal_House_(Obecni_Dum),_Prague_-_9006.jpg?width=320",
+    "file": "Smetana Hall at the Municipal House (Obecni Dum), Prague - 9006.jpg",
+    "author": "Jorge Royan",
+    "license": "CC BY-SA 3.0",
+    "note": "本拠地のスメタナ・ホール（会場の写真）"
+   }
   },
   {
    "artist": "Wiener Ring-Ensemble",
@@ -201,7 +251,8 @@
    "room": "classical",
    "image": "",
    "image_author": "",
-   "image_license": ""
+   "image_license": "",
+   "image_note": ""
   },
   {
    "artist": "Bruno Mars",
@@ -219,6 +270,7 @@
    "image": "",
    "image_author": "",
    "image_license": "",
+   "image_note": "",
    "pic": {
     "src": "img/news/afb680f2-b6eb-4cd7-a70b-a63b25c763d5.jpg",
     "file": "BrunoMars24KMagicWorldTourLive (cropped).jpg",
@@ -240,9 +292,17 @@
    "checked_at": "2026-12-24",
    "status": "",
    "room": "classical",
-   "image": "",
-   "image_author": "",
-   "image_license": ""
+   "image": "Smetana Hall at the Municipal House (Obecni Dum), Prague - 9006.jpg",
+   "image_author": "Jorge Royan",
+   "image_license": "CC BY-SA 3.0",
+   "image_note": "本拠地のスメタナ・ホール（会場の写真）",
+   "pic": {
+    "src": "https://commons.wikimedia.org/wiki/Special:FilePath/Smetana_Hall_at_the_Municipal_House_(Obecni_Dum),_Prague_-_9006.jpg?width=320",
+    "file": "Smetana Hall at the Municipal House (Obecni Dum), Prague - 9006.jpg",
+    "author": "Jorge Royan",
+    "license": "CC BY-SA 3.0",
+    "note": "本拠地のスメタナ・ホール（会場の写真）"
+   }
   },
   {
    "artist": "Anne-Sophie Mutter",
@@ -257,9 +317,16 @@
    "checked_at": "2026-12-24",
    "status": "",
    "room": "classical",
-   "image": "",
-   "image_author": "",
-   "image_license": ""
+   "image": "Anne-Sophie Mutter B10-13.jpg",
+   "image_author": "A.Savin",
+   "image_license": "CC BY-SA 3.0",
+   "image_note": "",
+   "pic": {
+    "src": "https://commons.wikimedia.org/wiki/Special:FilePath/Anne-Sophie_Mutter_B10-13.jpg?width=320",
+    "file": "Anne-Sophie Mutter B10-13.jpg",
+    "author": "A.Savin",
+    "license": "CC BY-SA 3.0"
+   }
   },
   {
    "artist": "Bruno Mars",
@@ -277,6 +344,7 @@
    "image": "",
    "image_author": "",
    "image_license": "",
+   "image_note": "",
    "pic": {
     "src": "img/news/afb680f2-b6eb-4cd7-a70b-a63b25c763d5.jpg",
     "file": "BrunoMars24KMagicWorldTourLive (cropped).jpg",
@@ -298,9 +366,17 @@
    "checked_at": "2026-12-24",
    "status": "",
    "room": "jazz",
-   "image": "",
-   "image_author": "",
-   "image_license": ""
+   "image": "20180719 Jeff Parker.jpg",
+   "image_author": "TonyTheTiger",
+   "image_license": "CC BY-SA 4.0",
+   "image_note": "ジェフ・パーカー",
+   "pic": {
+    "src": "https://commons.wikimedia.org/wiki/Special:FilePath/20180719_Jeff_Parker.jpg?width=320",
+    "file": "20180719 Jeff Parker.jpg",
+    "author": "TonyTheTiger",
+    "license": "CC BY-SA 4.0",
+    "note": "ジェフ・パーカー"
+   }
   },
   {
    "artist": "Prague Symphony Orchestra",
@@ -315,9 +391,17 @@
    "checked_at": "2026-12-24",
    "status": "",
    "room": "classical",
-   "image": "",
-   "image_author": "",
-   "image_license": ""
+   "image": "Smetana Hall at the Municipal House (Obecni Dum), Prague - 9006.jpg",
+   "image_author": "Jorge Royan",
+   "image_license": "CC BY-SA 3.0",
+   "image_note": "本拠地のスメタナ・ホール（会場の写真）",
+   "pic": {
+    "src": "https://commons.wikimedia.org/wiki/Special:FilePath/Smetana_Hall_at_the_Municipal_House_(Obecni_Dum),_Prague_-_9006.jpg?width=320",
+    "file": "Smetana Hall at the Municipal House (Obecni Dum), Prague - 9006.jpg",
+    "author": "Jorge Royan",
+    "license": "CC BY-SA 3.0",
+    "note": "本拠地のスメタナ・ホール（会場の写真）"
+   }
   },
   {
    "artist": "Wiener Ring-Ensemble",
@@ -334,7 +418,8 @@
    "room": "classical",
    "image": "",
    "image_author": "",
-   "image_license": ""
+   "image_license": "",
+   "image_note": ""
   },
   {
    "artist": "Against The Current",
@@ -349,9 +434,16 @@
    "checked_at": "2026-12-24",
    "status": "",
    "room": "rock",
-   "image": "",
-   "image_author": "",
-   "image_license": ""
+   "image": "Against The Current 04-21-2017 -9 (34987509940).jpg",
+   "image_author": "Justin Higuchi",
+   "image_license": "CC BY 2.0",
+   "image_note": "",
+   "pic": {
+    "src": "https://commons.wikimedia.org/wiki/Special:FilePath/Against_The_Current_04-21-2017_-9_(34987509940).jpg?width=320",
+    "file": "Against The Current 04-21-2017 -9 (34987509940).jpg",
+    "author": "Justin Higuchi",
+    "license": "CC BY 2.0"
+   }
   },
   {
    "artist": "Charlie Hunter Trio",
@@ -366,9 +458,17 @@
    "checked_at": "2026-12-24",
    "status": "",
    "room": "jazz",
-   "image": "",
-   "image_author": "",
-   "image_license": ""
+   "image": "Charliehunter.jpg",
+   "image_author": "Thomas Sly",
+   "image_license": "CC BY 2.0",
+   "image_note": "チャーリー・ハンター",
+   "pic": {
+    "src": "https://commons.wikimedia.org/wiki/Special:FilePath/Charliehunter.jpg?width=320",
+    "file": "Charliehunter.jpg",
+    "author": "Thomas Sly",
+    "license": "CC BY 2.0",
+    "note": "チャーリー・ハンター"
+   }
   },
   {
    "artist": "Converge",
@@ -386,6 +486,7 @@
    "image": "",
    "image_author": "",
    "image_license": "",
+   "image_note": "",
    "pic": {
     "src": "img/news/fa31e7d4-a03a-4110-98fc-f8826e95ec25.jpg",
     "file": "Converge on 16 February 2019 in Tokyo, Japan (cropped).jpg",
@@ -410,6 +511,7 @@
    "image": "",
    "image_author": "",
    "image_license": "",
+   "image_note": "",
    "pic": {
     "src": "img/news/ccfe7a3c-1a45-4984-a8d0-644549cefe61.jpg",
     "file": "Europe the band in Stockholm 2016.jpg",
@@ -431,9 +533,17 @@
    "checked_at": "2026-12-24",
    "status": "",
    "room": "classical",
-   "image": "",
-   "image_author": "",
-   "image_license": ""
+   "image": "Smetana Hall at the Municipal House (Obecni Dum), Prague - 9006.jpg",
+   "image_author": "Jorge Royan",
+   "image_license": "CC BY-SA 3.0",
+   "image_note": "本拠地のスメタナ・ホール（会場の写真）",
+   "pic": {
+    "src": "https://commons.wikimedia.org/wiki/Special:FilePath/Smetana_Hall_at_the_Municipal_House_(Obecni_Dum),_Prague_-_9006.jpg?width=320",
+    "file": "Smetana Hall at the Municipal House (Obecni Dum), Prague - 9006.jpg",
+    "author": "Jorge Royan",
+    "license": "CC BY-SA 3.0",
+    "note": "本拠地のスメタナ・ホール（会場の写真）"
+   }
   },
   {
    "artist": "Converge",
@@ -451,6 +561,7 @@
    "image": "",
    "image_author": "",
    "image_license": "",
+   "image_note": "",
    "pic": {
     "src": "img/news/fa31e7d4-a03a-4110-98fc-f8826e95ec25.jpg",
     "file": "Converge on 16 February 2019 in Tokyo, Japan (cropped).jpg",
@@ -475,6 +586,7 @@
    "image": "",
    "image_author": "",
    "image_license": "",
+   "image_note": "",
    "pic": {
     "src": "img/news/ccfe7a3c-1a45-4984-a8d0-644549cefe61.jpg",
     "file": "Europe the band in Stockholm 2016.jpg",
@@ -496,9 +608,17 @@
    "checked_at": "2026-12-24",
    "status": "",
    "room": "classical",
-   "image": "",
-   "image_author": "",
-   "image_license": ""
+   "image": "Smetana Hall at the Municipal House (Obecni Dum), Prague - 9006.jpg",
+   "image_author": "Jorge Royan",
+   "image_license": "CC BY-SA 3.0",
+   "image_note": "本拠地のスメタナ・ホール（会場の写真）",
+   "pic": {
+    "src": "https://commons.wikimedia.org/wiki/Special:FilePath/Smetana_Hall_at_the_Municipal_House_(Obecni_Dum),_Prague_-_9006.jpg?width=320",
+    "file": "Smetana Hall at the Municipal House (Obecni Dum), Prague - 9006.jpg",
+    "author": "Jorge Royan",
+    "license": "CC BY-SA 3.0",
+    "note": "本拠地のスメタナ・ホール（会場の写真）"
+   }
   },
   {
    "artist": "Bruno Mars",
@@ -516,6 +636,7 @@
    "image": "",
    "image_author": "",
    "image_license": "",
+   "image_note": "",
    "pic": {
     "src": "img/news/afb680f2-b6eb-4cd7-a70b-a63b25c763d5.jpg",
     "file": "BrunoMars24KMagicWorldTourLive (cropped).jpg",
@@ -540,6 +661,7 @@
    "image": "",
    "image_author": "",
    "image_license": "",
+   "image_note": "",
    "pic": {
     "src": "img/news/fa31e7d4-a03a-4110-98fc-f8826e95ec25.jpg",
     "file": "Converge on 16 February 2019 in Tokyo, Japan (cropped).jpg",
@@ -564,6 +686,7 @@
    "image": "",
    "image_author": "",
    "image_license": "",
+   "image_note": "",
    "pic": {
     "src": "img/news/ccfe7a3c-1a45-4984-a8d0-644549cefe61.jpg",
     "file": "Europe the band in Stockholm 2016.jpg",
@@ -585,9 +708,16 @@
    "checked_at": "2026-12-24",
    "status": "",
    "room": "soul",
-   "image": "",
-   "image_author": "",
-   "image_license": ""
+   "image": "Incognito Bangkok.jpg",
+   "image_author": "Vairoj Arunyaangkul",
+   "image_license": "CC BY 2.0",
+   "image_note": "",
+   "pic": {
+    "src": "https://commons.wikimedia.org/wiki/Special:FilePath/Incognito_Bangkok.jpg?width=320",
+    "file": "Incognito Bangkok.jpg",
+    "author": "Vairoj Arunyaangkul",
+    "license": "CC BY 2.0"
+   }
   },
   {
    "artist": "Prague Symphony Orchestra",
@@ -602,9 +732,17 @@
    "checked_at": "2026-12-24",
    "status": "",
    "room": "classical",
-   "image": "",
-   "image_author": "",
-   "image_license": ""
+   "image": "Smetana Hall at the Municipal House (Obecni Dum), Prague - 9006.jpg",
+   "image_author": "Jorge Royan",
+   "image_license": "CC BY-SA 3.0",
+   "image_note": "本拠地のスメタナ・ホール（会場の写真）",
+   "pic": {
+    "src": "https://commons.wikimedia.org/wiki/Special:FilePath/Smetana_Hall_at_the_Municipal_House_(Obecni_Dum),_Prague_-_9006.jpg?width=320",
+    "file": "Smetana Hall at the Municipal House (Obecni Dum), Prague - 9006.jpg",
+    "author": "Jorge Royan",
+    "license": "CC BY-SA 3.0",
+    "note": "本拠地のスメタナ・ホール（会場の写真）"
+   }
   },
   {
    "artist": "Bruno Mars",
@@ -622,6 +760,7 @@
    "image": "",
    "image_author": "",
    "image_license": "",
+   "image_note": "",
    "pic": {
     "src": "img/news/afb680f2-b6eb-4cd7-a70b-a63b25c763d5.jpg",
     "file": "BrunoMars24KMagicWorldTourLive (cropped).jpg",
@@ -645,7 +784,8 @@
    "room": "jazz",
    "image": "",
    "image_author": "",
-   "image_license": ""
+   "image_license": "",
+   "image_note": ""
   },
   {
    "artist": "Europe",
@@ -663,6 +803,7 @@
    "image": "",
    "image_author": "",
    "image_license": "",
+   "image_note": "",
    "pic": {
     "src": "img/news/ccfe7a3c-1a45-4984-a8d0-644549cefe61.jpg",
     "file": "Europe the band in Stockholm 2016.jpg",
@@ -684,9 +825,17 @@
    "checked_at": "2026-12-24",
    "status": "",
    "room": "classical",
-   "image": "",
-   "image_author": "",
-   "image_license": ""
+   "image": "Smetana Hall at the Municipal House (Obecni Dum), Prague - 9006.jpg",
+   "image_author": "Jorge Royan",
+   "image_license": "CC BY-SA 3.0",
+   "image_note": "本拠地のスメタナ・ホール（会場の写真）",
+   "pic": {
+    "src": "https://commons.wikimedia.org/wiki/Special:FilePath/Smetana_Hall_at_the_Municipal_House_(Obecni_Dum),_Prague_-_9006.jpg?width=320",
+    "file": "Smetana Hall at the Municipal House (Obecni Dum), Prague - 9006.jpg",
+    "author": "Jorge Royan",
+    "license": "CC BY-SA 3.0",
+    "note": "本拠地のスメタナ・ホール（会場の写真）"
+   }
   },
   {
    "artist": "Blue",
@@ -701,9 +850,16 @@
    "checked_at": "2026-12-24",
    "status": "変更",
    "room": "pop",
-   "image": "",
-   "image_author": "",
-   "image_license": ""
+   "image": "Blue - Live in Malaysia.jpg",
+   "image_author": "Syfuel",
+   "image_license": "CC BY-SA 4.0",
+   "image_note": "",
+   "pic": {
+    "src": "https://commons.wikimedia.org/wiki/Special:FilePath/Blue_-_Live_in_Malaysia.jpg?width=320",
+    "file": "Blue - Live in Malaysia.jpg",
+    "author": "Syfuel",
+    "license": "CC BY-SA 4.0"
+   }
   },
   {
    "artist": "Bruno Mars",
@@ -721,6 +877,7 @@
    "image": "",
    "image_author": "",
    "image_license": "",
+   "image_note": "",
    "pic": {
     "src": "img/news/afb680f2-b6eb-4cd7-a70b-a63b25c763d5.jpg",
     "file": "BrunoMars24KMagicWorldTourLive (cropped).jpg",
@@ -742,9 +899,16 @@
    "checked_at": "2026-12-24",
    "status": "変更",
    "room": "pop",
-   "image": "",
-   "image_author": "",
-   "image_license": ""
+   "image": "Blue - Live in Malaysia.jpg",
+   "image_author": "Syfuel",
+   "image_license": "CC BY-SA 4.0",
+   "image_note": "",
+   "pic": {
+    "src": "https://commons.wikimedia.org/wiki/Special:FilePath/Blue_-_Live_in_Malaysia.jpg?width=320",
+    "file": "Blue - Live in Malaysia.jpg",
+    "author": "Syfuel",
+    "license": "CC BY-SA 4.0"
+   }
   },
   {
    "artist": "Bruno Mars",
@@ -762,6 +926,7 @@
    "image": "",
    "image_author": "",
    "image_license": "",
+   "image_note": "",
    "pic": {
     "src": "img/news/afb680f2-b6eb-4cd7-a70b-a63b25c763d5.jpg",
     "file": "BrunoMars24KMagicWorldTourLive (cropped).jpg",
@@ -783,9 +948,16 @@
    "checked_at": "2026-12-24",
    "status": "",
    "room": "jazz",
-   "image": "",
-   "image_author": "",
-   "image_license": ""
+   "image": "The Messthetics and James Brandon Lewis.jpg",
+   "image_author": "BanjoZebra",
+   "image_license": "CC BY 4.0",
+   "image_note": "",
+   "pic": {
+    "src": "https://commons.wikimedia.org/wiki/Special:FilePath/The_Messthetics_and_James_Brandon_Lewis.jpg?width=320",
+    "file": "The Messthetics and James Brandon Lewis.jpg",
+    "author": "BanjoZebra",
+    "license": "CC BY 4.0"
+   }
   },
   {
    "artist": "BOBBY SPARKS II",
@@ -802,7 +974,8 @@
    "room": "jazz",
    "image": "",
    "image_author": "",
-   "image_license": ""
+   "image_license": "",
+   "image_note": ""
   },
   {
    "artist": "The Lemon Twigs",
@@ -817,9 +990,16 @@
    "checked_at": "2026-12-24",
    "status": "",
    "room": "rock",
-   "image": "",
-   "image_author": "",
-   "image_license": ""
+   "image": "The Lemon Twigs – July 2024.png",
+   "image_author": "Chris Koerner",
+   "image_license": "CC BY-SA 2.0",
+   "image_note": "",
+   "pic": {
+    "src": "https://commons.wikimedia.org/wiki/Special:FilePath/The_Lemon_Twigs_–_July_2024.png?width=320",
+    "file": "The Lemon Twigs – July 2024.png",
+    "author": "Chris Koerner",
+    "license": "CC BY-SA 2.0"
+   }
   },
   {
    "artist": "THE MESSTHETICS AND JAMES BRANDON LEWIS",
@@ -834,9 +1014,16 @@
    "checked_at": "2026-12-24",
    "status": "",
    "room": "jazz",
-   "image": "",
-   "image_author": "",
-   "image_license": ""
+   "image": "The Messthetics and James Brandon Lewis.jpg",
+   "image_author": "BanjoZebra",
+   "image_license": "CC BY 4.0",
+   "image_note": "",
+   "pic": {
+    "src": "https://commons.wikimedia.org/wiki/Special:FilePath/The_Messthetics_and_James_Brandon_Lewis.jpg?width=320",
+    "file": "The Messthetics and James Brandon Lewis.jpg",
+    "author": "BanjoZebra",
+    "license": "CC BY 4.0"
+   }
   },
   {
    "artist": "Bruno Mars",
@@ -854,6 +1041,7 @@
    "image": "",
    "image_author": "",
    "image_license": "",
+   "image_note": "",
    "pic": {
     "src": "img/news/afb680f2-b6eb-4cd7-a70b-a63b25c763d5.jpg",
     "file": "BrunoMars24KMagicWorldTourLive (cropped).jpg",
@@ -875,9 +1063,16 @@
    "checked_at": "2026-12-24",
    "status": "",
    "room": "pop",
-   "image": "",
-   "image_author": "",
-   "image_license": ""
+   "image": "신지훈 가수.jpg",
+   "image_author": "Studio FLO",
+   "image_license": "CC BY 3.0",
+   "image_note": "",
+   "pic": {
+    "src": "https://commons.wikimedia.org/wiki/Special:FilePath/신지훈_가수.jpg?width=320",
+    "file": "신지훈 가수.jpg",
+    "author": "Studio FLO",
+    "license": "CC BY 3.0"
+   }
   },
   {
    "artist": "The Lemon Twigs",
@@ -892,9 +1087,16 @@
    "checked_at": "2026-12-24",
    "status": "",
    "room": "rock",
-   "image": "",
-   "image_author": "",
-   "image_license": ""
+   "image": "The Lemon Twigs – July 2024.png",
+   "image_author": "Chris Koerner",
+   "image_license": "CC BY-SA 2.0",
+   "image_note": "",
+   "pic": {
+    "src": "https://commons.wikimedia.org/wiki/Special:FilePath/The_Lemon_Twigs_–_July_2024.png?width=320",
+    "file": "The Lemon Twigs – July 2024.png",
+    "author": "Chris Koerner",
+    "license": "CC BY-SA 2.0"
+   }
   },
   {
    "artist": "Blicher Hemmer Gadd",
@@ -909,9 +1111,17 @@
    "checked_at": "2026-12-24",
    "status": "",
    "room": "jazz",
-   "image": "",
-   "image_author": "",
-   "image_license": ""
+   "image": "Steve Gadd at Bodø Jazz Open 2014.jpg",
+   "image_author": "Henrik Dvergsdal",
+   "image_license": "CC BY-SA 3.0",
+   "image_note": "スティーヴ・ガッド",
+   "pic": {
+    "src": "https://commons.wikimedia.org/wiki/Special:FilePath/Steve_Gadd_at_Bodø_Jazz_Open_2014.jpg?width=320",
+    "file": "Steve Gadd at Bodø Jazz Open 2014.jpg",
+    "author": "Henrik Dvergsdal",
+    "license": "CC BY-SA 3.0",
+    "note": "スティーヴ・ガッド"
+   }
   },
   {
    "artist": "Bruno Mars",
@@ -929,6 +1139,7 @@
    "image": "",
    "image_author": "",
    "image_license": "",
+   "image_note": "",
    "pic": {
     "src": "img/news/afb680f2-b6eb-4cd7-a70b-a63b25c763d5.jpg",
     "file": "BrunoMars24KMagicWorldTourLive (cropped).jpg",
@@ -950,9 +1161,16 @@
    "checked_at": "2026-12-24",
    "status": "",
    "room": "rock",
-   "image": "",
-   "image_author": "",
-   "image_license": ""
+   "image": "The Lemon Twigs – July 2024.png",
+   "image_author": "Chris Koerner",
+   "image_license": "CC BY-SA 2.0",
+   "image_note": "",
+   "pic": {
+    "src": "https://commons.wikimedia.org/wiki/Special:FilePath/The_Lemon_Twigs_–_July_2024.png?width=320",
+    "file": "The Lemon Twigs – July 2024.png",
+    "author": "Chris Koerner",
+    "license": "CC BY-SA 2.0"
+   }
   },
   {
    "artist": "Rodrigo y Gabriela",
@@ -967,9 +1185,16 @@
    "checked_at": "2026-12-24",
    "status": "",
    "room": "folk",
-   "image": "",
-   "image_author": "",
-   "image_license": ""
+   "image": "Rodrigo y gabriela cropped.jpg",
+   "image_author": "SMMphitiMusic",
+   "image_license": "CC BY 4.0",
+   "image_note": "",
+   "pic": {
+    "src": "https://commons.wikimedia.org/wiki/Special:FilePath/Rodrigo_y_gabriela_cropped.jpg?width=320",
+    "file": "Rodrigo y gabriela cropped.jpg",
+    "author": "SMMphitiMusic",
+    "license": "CC BY 4.0"
+   }
   },
   {
    "artist": "Seal",
@@ -987,6 +1212,7 @@
    "image": "",
    "image_author": "",
    "image_license": "",
+   "image_note": "",
    "pic": {
     "src": "img/news/f053ae01-dae6-4aae-9883-e8c279fdbef4.jpg",
     "file": "Seal 2012 (cropped).jpg",
@@ -1008,9 +1234,17 @@
    "checked_at": "2026-12-24",
    "status": "",
    "room": "jazz",
-   "image": "",
-   "image_author": "",
-   "image_license": ""
+   "image": "Steve Gadd at Bodø Jazz Open 2014.jpg",
+   "image_author": "Henrik Dvergsdal",
+   "image_license": "CC BY-SA 3.0",
+   "image_note": "スティーヴ・ガッド",
+   "pic": {
+    "src": "https://commons.wikimedia.org/wiki/Special:FilePath/Steve_Gadd_at_Bodø_Jazz_Open_2014.jpg?width=320",
+    "file": "Steve Gadd at Bodø Jazz Open 2014.jpg",
+    "author": "Henrik Dvergsdal",
+    "license": "CC BY-SA 3.0",
+    "note": "スティーヴ・ガッド"
+   }
   },
   {
    "artist": "Minsoo Sohn",
@@ -1027,7 +1261,8 @@
    "room": "classical",
    "image": "",
    "image_author": "",
-   "image_license": ""
+   "image_license": "",
+   "image_note": ""
   },
   {
    "artist": "Rodrigo y Gabriela",
@@ -1042,9 +1277,16 @@
    "checked_at": "2026-12-24",
    "status": "",
    "room": "folk",
-   "image": "",
-   "image_author": "",
-   "image_license": ""
+   "image": "Rodrigo y gabriela cropped.jpg",
+   "image_author": "SMMphitiMusic",
+   "image_license": "CC BY 4.0",
+   "image_note": "",
+   "pic": {
+    "src": "https://commons.wikimedia.org/wiki/Special:FilePath/Rodrigo_y_gabriela_cropped.jpg?width=320",
+    "file": "Rodrigo y gabriela cropped.jpg",
+    "author": "SMMphitiMusic",
+    "license": "CC BY 4.0"
+   }
   },
   {
    "artist": "Blicher Hemmer Gadd",
@@ -1059,9 +1301,17 @@
    "checked_at": "2026-12-24",
    "status": "",
    "room": "jazz",
-   "image": "",
-   "image_author": "",
-   "image_license": ""
+   "image": "Steve Gadd at Bodø Jazz Open 2014.jpg",
+   "image_author": "Henrik Dvergsdal",
+   "image_license": "CC BY-SA 3.0",
+   "image_note": "スティーヴ・ガッド",
+   "pic": {
+    "src": "https://commons.wikimedia.org/wiki/Special:FilePath/Steve_Gadd_at_Bodø_Jazz_Open_2014.jpg?width=320",
+    "file": "Steve Gadd at Bodø Jazz Open 2014.jpg",
+    "author": "Henrik Dvergsdal",
+    "license": "CC BY-SA 3.0",
+    "note": "スティーヴ・ガッド"
+   }
   },
   {
    "artist": "Bruno Mars",
@@ -1079,6 +1329,7 @@
    "image": "",
    "image_author": "",
    "image_license": "",
+   "image_note": "",
    "pic": {
     "src": "img/news/afb680f2-b6eb-4cd7-a70b-a63b25c763d5.jpg",
     "file": "BrunoMars24KMagicWorldTourLive (cropped).jpg",
@@ -1100,9 +1351,16 @@
    "checked_at": "2026-12-24",
    "status": "",
    "room": "pop",
-   "image": "",
-   "image_author": "",
-   "image_license": ""
+   "image": "KATSEYE at Wango Tango 2025.jpg",
+   "image_author": "Abby V",
+   "image_license": "CC BY-SA 4.0",
+   "image_note": "",
+   "pic": {
+    "src": "https://commons.wikimedia.org/wiki/Special:FilePath/KATSEYE_at_Wango_Tango_2025.jpg?width=320",
+    "file": "KATSEYE at Wango Tango 2025.jpg",
+    "author": "Abby V",
+    "license": "CC BY-SA 4.0"
+   }
   },
   {
    "artist": "Minsoo Sohn",
@@ -1119,7 +1377,8 @@
    "room": "classical",
    "image": "",
    "image_author": "",
-   "image_license": ""
+   "image_license": "",
+   "image_note": ""
   },
   {
    "artist": "NATHAN EAST",
@@ -1134,9 +1393,16 @@
    "checked_at": "2026-12-24",
    "status": "",
    "room": "jazz",
-   "image": "",
-   "image_author": "",
-   "image_license": ""
+   "image": "NathanEast2.jpg",
+   "image_author": "Reservoirhill",
+   "image_license": "Public domain",
+   "image_note": "",
+   "pic": {
+    "src": "https://commons.wikimedia.org/wiki/Special:FilePath/NathanEast2.jpg?width=320",
+    "file": "NathanEast2.jpg",
+    "author": "Reservoirhill",
+    "license": "Public domain"
+   }
   },
   {
    "artist": "Rodrigo y Gabriela",
@@ -1151,9 +1417,16 @@
    "checked_at": "2026-12-24",
    "status": "",
    "room": "folk",
-   "image": "",
-   "image_author": "",
-   "image_license": ""
+   "image": "Rodrigo y gabriela cropped.jpg",
+   "image_author": "SMMphitiMusic",
+   "image_license": "CC BY 4.0",
+   "image_note": "",
+   "pic": {
+    "src": "https://commons.wikimedia.org/wiki/Special:FilePath/Rodrigo_y_gabriela_cropped.jpg?width=320",
+    "file": "Rodrigo y gabriela cropped.jpg",
+    "author": "SMMphitiMusic",
+    "license": "CC BY 4.0"
+   }
   },
   {
    "artist": "Seal",
@@ -1171,6 +1444,7 @@
    "image": "",
    "image_author": "",
    "image_license": "",
+   "image_note": "",
    "pic": {
     "src": "img/news/f053ae01-dae6-4aae-9883-e8c279fdbef4.jpg",
     "file": "Seal 2012 (cropped).jpg",
@@ -1195,6 +1469,7 @@
    "image": "",
    "image_author": "",
    "image_license": "",
+   "image_note": "",
    "pic": {
     "src": "img/news/afb680f2-b6eb-4cd7-a70b-a63b25c763d5.jpg",
     "file": "BrunoMars24KMagicWorldTourLive (cropped).jpg",
@@ -1219,6 +1494,7 @@
    "image": "",
    "image_author": "",
    "image_license": "",
+   "image_note": "",
    "pic": {
     "src": "img/news/0ab49580-c84f-44d4-875f-d83760ea2cfe.jpg",
     "file": "Maroon 5 2016.jpg",
@@ -1240,9 +1516,16 @@
    "checked_at": "2026-12-24",
    "status": "",
    "room": "jazz",
-   "image": "",
-   "image_author": "",
-   "image_license": ""
+   "image": "Gretchen Parlato.jpg",
+   "image_author": "Jalylah Burrell",
+   "image_license": "CC BY-SA 2.0",
+   "image_note": "",
+   "pic": {
+    "src": "https://commons.wikimedia.org/wiki/Special:FilePath/Gretchen_Parlato.jpg?width=320",
+    "file": "Gretchen Parlato.jpg",
+    "author": "Jalylah Burrell",
+    "license": "CC BY-SA 2.0"
+   }
   },
   {
    "artist": "Maroon 5",
@@ -1260,6 +1543,7 @@
    "image": "",
    "image_author": "",
    "image_license": "",
+   "image_note": "",
    "pic": {
     "src": "img/news/0ab49580-c84f-44d4-875f-d83760ea2cfe.jpg",
     "file": "Maroon 5 2016.jpg",
@@ -1281,9 +1565,16 @@
    "checked_at": "2026-12-24",
    "status": "",
    "room": "rock",
-   "image": "",
-   "image_author": "",
-   "image_license": ""
+   "image": "Snuts 1.jpg",
+   "image_author": "Bruce Baker",
+   "image_license": "CC BY 2.0",
+   "image_note": "",
+   "pic": {
+    "src": "https://commons.wikimedia.org/wiki/Special:FilePath/Snuts_1.jpg?width=320",
+    "file": "Snuts 1.jpg",
+    "author": "Bruce Baker",
+    "license": "CC BY 2.0"
+   }
   },
   {
    "artist": "Maroon 5",
@@ -1301,6 +1592,7 @@
    "image": "",
    "image_author": "",
    "image_license": "",
+   "image_note": "",
    "pic": {
     "src": "img/news/0ab49580-c84f-44d4-875f-d83760ea2cfe.jpg",
     "file": "Maroon 5 2016.jpg",
@@ -1324,7 +1616,8 @@
    "room": "jazz",
    "image": "",
    "image_author": "",
-   "image_license": ""
+   "image_license": "",
+   "image_note": ""
   },
   {
    "artist": "The Snuts",
@@ -1339,9 +1632,16 @@
    "checked_at": "2026-12-24",
    "status": "",
    "room": "rock",
-   "image": "",
-   "image_author": "",
-   "image_license": ""
+   "image": "Snuts 1.jpg",
+   "image_author": "Bruce Baker",
+   "image_license": "CC BY 2.0",
+   "image_note": "",
+   "pic": {
+    "src": "https://commons.wikimedia.org/wiki/Special:FilePath/Snuts_1.jpg?width=320",
+    "file": "Snuts 1.jpg",
+    "author": "Bruce Baker",
+    "license": "CC BY 2.0"
+   }
   },
   {
    "artist": "Jo Jelly",
@@ -1358,7 +1658,8 @@
    "room": "jazz",
    "image": "",
    "image_author": "",
-   "image_license": ""
+   "image_license": "",
+   "image_note": ""
   },
   {
    "artist": "Kevin Morby",
@@ -1373,9 +1674,16 @@
    "checked_at": "2026-12-24",
    "status": "",
    "room": "folk",
-   "image": "",
-   "image_author": "",
-   "image_license": ""
+   "image": "Kevin Morby John Dee 2019 203855.jpg",
+   "image_author": "Stian Schløsser Møller",
+   "image_license": "CC BY-SA 4.0",
+   "image_note": "",
+   "pic": {
+    "src": "https://commons.wikimedia.org/wiki/Special:FilePath/Kevin_Morby_John_Dee_2019_203855.jpg?width=320",
+    "file": "Kevin Morby John Dee 2019 203855.jpg",
+    "author": "Stian Schløsser Møller",
+    "license": "CC BY-SA 4.0"
+   }
   },
   {
    "artist": "Stick Men",
@@ -1390,9 +1698,16 @@
    "checked_at": "2026-12-24",
    "status": "",
    "room": "rock",
-   "image": "",
-   "image_author": "",
-   "image_license": ""
+   "image": "Stick Men (2940960429).jpg",
+   "image_author": "Kuba Bożanowski",
+   "image_license": "CC BY 2.0",
+   "image_note": "",
+   "pic": {
+    "src": "https://commons.wikimedia.org/wiki/Special:FilePath/Stick_Men_(2940960429).jpg?width=320",
+    "file": "Stick Men (2940960429).jpg",
+    "author": "Kuba Bożanowski",
+    "license": "CC BY 2.0"
+   }
   },
   {
    "artist": "Kevin Morby",
@@ -1407,9 +1722,16 @@
    "checked_at": "2026-12-24",
    "status": "",
    "room": "folk",
-   "image": "",
-   "image_author": "",
-   "image_license": ""
+   "image": "Kevin Morby John Dee 2019 203855.jpg",
+   "image_author": "Stian Schløsser Møller",
+   "image_license": "CC BY-SA 4.0",
+   "image_note": "",
+   "pic": {
+    "src": "https://commons.wikimedia.org/wiki/Special:FilePath/Kevin_Morby_John_Dee_2019_203855.jpg?width=320",
+    "file": "Kevin Morby John Dee 2019 203855.jpg",
+    "author": "Stian Schløsser Møller",
+    "license": "CC BY-SA 4.0"
+   }
   },
   {
    "artist": "TYREEK McDOLE",
@@ -1426,7 +1748,8 @@
    "room": "jazz",
    "image": "",
    "image_author": "",
-   "image_license": ""
+   "image_license": "",
+   "image_note": ""
   },
   {
    "artist": "Stick Men",
@@ -1441,9 +1764,16 @@
    "checked_at": "2026-12-24",
    "status": "",
    "room": "rock",
-   "image": "",
-   "image_author": "",
-   "image_license": ""
+   "image": "Stick Men (2940960429).jpg",
+   "image_author": "Kuba Bożanowski",
+   "image_license": "CC BY 2.0",
+   "image_note": "",
+   "pic": {
+    "src": "https://commons.wikimedia.org/wiki/Special:FilePath/Stick_Men_(2940960429).jpg?width=320",
+    "file": "Stick Men (2940960429).jpg",
+    "author": "Kuba Bożanowski",
+    "license": "CC BY 2.0"
+   }
   },
   {
    "artist": "Finn Wolfhard",
@@ -1460,7 +1790,8 @@
    "room": "rock",
    "image": "",
    "image_author": "",
-   "image_license": ""
+   "image_license": "",
+   "image_note": ""
   },
   {
    "artist": "Yunchan Lim",
@@ -1475,9 +1806,16 @@
    "checked_at": "2026-12-24",
    "status": "中止",
    "room": "classical",
-   "image": "",
-   "image_author": "",
-   "image_license": ""
+   "image": "Yunchan Lim Sofrolimsky.jpg",
+   "image_author": "Parisgirl562",
+   "image_license": "CC0",
+   "image_note": "",
+   "pic": {
+    "src": "https://commons.wikimedia.org/wiki/Special:FilePath/Yunchan_Lim_Sofrolimsky.jpg?width=320",
+    "file": "Yunchan Lim Sofrolimsky.jpg",
+    "author": "Parisgirl562",
+    "license": "CC0"
+   }
   },
   {
    "artist": "DOLPHIN HYPERSPACE featuring LUKE TITUS",
@@ -1494,7 +1832,8 @@
    "room": "jazz",
    "image": "",
    "image_author": "",
-   "image_license": ""
+   "image_license": "",
+   "image_note": ""
   },
   {
    "artist": "Finn Wolfhard",
@@ -1511,7 +1850,8 @@
    "room": "rock",
    "image": "",
    "image_author": "",
-   "image_license": ""
+   "image_license": "",
+   "image_note": ""
   },
   {
    "artist": "Stick Men",
@@ -1526,9 +1866,16 @@
    "checked_at": "2026-12-24",
    "status": "",
    "room": "rock",
-   "image": "",
-   "image_author": "",
-   "image_license": ""
+   "image": "Stick Men (2940960429).jpg",
+   "image_author": "Kuba Bożanowski",
+   "image_license": "CC BY 2.0",
+   "image_note": "",
+   "pic": {
+    "src": "https://commons.wikimedia.org/wiki/Special:FilePath/Stick_Men_(2940960429).jpg?width=320",
+    "file": "Stick Men (2940960429).jpg",
+    "author": "Kuba Bożanowski",
+    "license": "CC BY 2.0"
+   }
   },
   {
    "artist": "András Schiff",
@@ -1543,9 +1890,16 @@
    "checked_at": "2026-12-24",
    "status": "",
    "room": "classical",
-   "image": "",
-   "image_author": "",
-   "image_license": ""
+   "image": "András Schiff (2026).jpg",
+   "image_author": "Aliaksei Lastouski",
+   "image_license": "CC0",
+   "image_note": "",
+   "pic": {
+    "src": "https://commons.wikimedia.org/wiki/Special:FilePath/András_Schiff_(2026).jpg?width=320",
+    "file": "András Schiff (2026).jpg",
+    "author": "Aliaksei Lastouski",
+    "license": "CC0"
+   }
   },
   {
    "artist": "MOLLY TUTTLE + KETCH SECOR",
@@ -1560,9 +1914,17 @@
    "checked_at": "2026-12-24",
    "status": "",
    "room": "folk",
-   "image": "",
-   "image_author": "",
-   "image_license": ""
+   "image": "Molly Tuttle.jpg",
+   "image_author": "Filberthockey (Forrest L. Smith, III)",
+   "image_license": "CC BY-SA 4.0",
+   "image_note": "モリー・タトル",
+   "pic": {
+    "src": "https://commons.wikimedia.org/wiki/Special:FilePath/Molly_Tuttle.jpg?width=320",
+    "file": "Molly Tuttle.jpg",
+    "author": "Filberthockey (Forrest L. Smith, III)",
+    "license": "CC BY-SA 4.0",
+    "note": "モリー・タトル"
+   }
   },
   {
    "artist": "András Schiff",
@@ -1577,9 +1939,16 @@
    "checked_at": "2026-12-24",
    "status": "",
    "room": "classical",
-   "image": "",
-   "image_author": "",
-   "image_license": ""
+   "image": "András Schiff (2026).jpg",
+   "image_author": "Aliaksei Lastouski",
+   "image_license": "CC0",
+   "image_note": "",
+   "pic": {
+    "src": "https://commons.wikimedia.org/wiki/Special:FilePath/András_Schiff_(2026).jpg?width=320",
+    "file": "András Schiff (2026).jpg",
+    "author": "Aliaksei Lastouski",
+    "license": "CC0"
+   }
   },
   {
    "artist": "Night Tempo",
@@ -1596,7 +1965,8 @@
    "room": "electronic",
    "image": "",
    "image_author": "",
-   "image_license": ""
+   "image_license": "",
+   "image_note": ""
   },
   {
    "artist": "BRENNA WHITAKER",
@@ -1613,7 +1983,8 @@
    "room": "jazz",
    "image": "",
    "image_author": "",
-   "image_license": ""
+   "image_license": "",
+   "image_note": ""
   },
   {
    "artist": "András Schiff",
@@ -1628,9 +1999,16 @@
    "checked_at": "2026-12-24",
    "status": "",
    "room": "classical",
-   "image": "",
-   "image_author": "",
-   "image_license": ""
+   "image": "András Schiff (2026).jpg",
+   "image_author": "Aliaksei Lastouski",
+   "image_license": "CC0",
+   "image_note": "",
+   "pic": {
+    "src": "https://commons.wikimedia.org/wiki/Special:FilePath/András_Schiff_(2026).jpg?width=320",
+    "file": "András Schiff (2026).jpg",
+    "author": "Aliaksei Lastouski",
+    "license": "CC0"
+   }
   },
   {
    "artist": "Lang Lang",
@@ -1645,9 +2023,16 @@
    "checked_at": "2026-12-24",
    "status": "",
    "room": "classical",
-   "image": "",
-   "image_author": "",
-   "image_license": ""
+   "image": "Lang Lang - World Economic Forum Annual Meeting 2010 Davos cropped (cropped).jpg",
+   "image_author": "World Economic Forum（Michael Wuertenberg）",
+   "image_license": "CC BY-SA 2.0",
+   "image_note": "",
+   "pic": {
+    "src": "https://commons.wikimedia.org/wiki/Special:FilePath/Lang_Lang_-_World_Economic_Forum_Annual_Meeting_2010_Davos_cropped_(cropped).jpg?width=320",
+    "file": "Lang Lang - World Economic Forum Annual Meeting 2010 Davos cropped (cropped).jpg",
+    "author": "World Economic Forum（Michael Wuertenberg）",
+    "license": "CC BY-SA 2.0"
+   }
   },
   {
    "artist": "The Inspector Cluzo",
@@ -1662,9 +2047,16 @@
    "checked_at": "2026-12-24",
    "status": "",
    "room": "rock",
-   "image": "",
-   "image_author": "",
-   "image_license": ""
+   "image": "The Inspector Cluzo @ Kade Rock.jpg",
+   "image_author": "Marco Raaphorst",
+   "image_license": "CC BY 2.0",
+   "image_note": "",
+   "pic": {
+    "src": "https://commons.wikimedia.org/wiki/Special:FilePath/The_Inspector_Cluzo_@_Kade_Rock.jpg?width=320",
+    "file": "The Inspector Cluzo @ Kade Rock.jpg",
+    "author": "Marco Raaphorst",
+    "license": "CC BY 2.0"
+   }
   },
   {
    "artist": "IVAN LINS",
@@ -1679,9 +2071,16 @@
    "checked_at": "2026-12-24",
    "status": "",
    "room": "jazz",
-   "image": "",
-   "image_author": "",
-   "image_license": ""
+   "image": "Ivan Lins.jpg",
+   "image_author": "José Goulão",
+   "image_license": "CC BY-SA 2.0",
+   "image_note": "",
+   "pic": {
+    "src": "https://commons.wikimedia.org/wiki/Special:FilePath/Ivan_Lins.jpg?width=320",
+    "file": "Ivan Lins.jpg",
+    "author": "José Goulão",
+    "license": "CC BY-SA 2.0"
+   }
   },
   {
    "artist": "The Inspector Cluzo",
@@ -1696,9 +2095,16 @@
    "checked_at": "2026-12-24",
    "status": "",
    "room": "rock",
-   "image": "",
-   "image_author": "",
-   "image_license": ""
+   "image": "The Inspector Cluzo @ Kade Rock.jpg",
+   "image_author": "Marco Raaphorst",
+   "image_license": "CC BY 2.0",
+   "image_note": "",
+   "pic": {
+    "src": "https://commons.wikimedia.org/wiki/Special:FilePath/The_Inspector_Cluzo_@_Kade_Rock.jpg?width=320",
+    "file": "The Inspector Cluzo @ Kade Rock.jpg",
+    "author": "Marco Raaphorst",
+    "license": "CC BY 2.0"
+   }
   },
   {
    "artist": "Freya Skye",
@@ -1713,9 +2119,16 @@
    "checked_at": "2026-12-24",
    "status": "",
    "room": "pop",
-   "image": "",
-   "image_author": "",
-   "image_license": ""
+   "image": "Freya Skye on EurWeb.jpg",
+   "image_author": "EURweb",
+   "image_license": "CC BY-SA 3.0",
+   "image_note": "",
+   "pic": {
+    "src": "https://commons.wikimedia.org/wiki/Special:FilePath/Freya_Skye_on_EurWeb.jpg?width=320",
+    "file": "Freya Skye on EurWeb.jpg",
+    "author": "EURweb",
+    "license": "CC BY-SA 3.0"
+   }
   },
   {
    "artist": "Lang Lang",
@@ -1730,9 +2143,16 @@
    "checked_at": "2026-12-24",
    "status": "",
    "room": "classical",
-   "image": "",
-   "image_author": "",
-   "image_license": ""
+   "image": "Lang Lang - World Economic Forum Annual Meeting 2010 Davos cropped (cropped).jpg",
+   "image_author": "World Economic Forum（Michael Wuertenberg）",
+   "image_license": "CC BY-SA 2.0",
+   "image_note": "",
+   "pic": {
+    "src": "https://commons.wikimedia.org/wiki/Special:FilePath/Lang_Lang_-_World_Economic_Forum_Annual_Meeting_2010_Davos_cropped_(cropped).jpg?width=320",
+    "file": "Lang Lang - World Economic Forum Annual Meeting 2010 Davos cropped (cropped).jpg",
+    "author": "World Economic Forum（Michael Wuertenberg）",
+    "license": "CC BY-SA 2.0"
+   }
   },
   {
    "artist": "Budapest Festival Orchestra",
@@ -1747,9 +2167,16 @@
    "checked_at": "2026-12-24",
    "status": "",
    "room": "classical",
-   "image": "",
-   "image_author": "",
-   "image_license": ""
+   "image": "Budapest Fesztiválzenekar TértTánc koncert 2.JPG",
+   "image_author": "Kispados",
+   "image_license": "CC BY-SA 3.0",
+   "image_note": "",
+   "pic": {
+    "src": "https://commons.wikimedia.org/wiki/Special:FilePath/Budapest_Fesztiválzenekar_TértTánc_koncert_2.JPG?width=320",
+    "file": "Budapest Fesztiválzenekar TértTánc koncert 2.JPG",
+    "author": "Kispados",
+    "license": "CC BY-SA 3.0"
+   }
   },
   {
    "artist": "RON CARTER FOURSIGHT QUARTET",
@@ -1764,9 +2191,17 @@
    "checked_at": "2026-12-24",
    "status": "",
    "room": "jazz",
-   "image": "",
-   "image_author": "",
-   "image_license": ""
+   "image": "Ron Carter Berkeley1.jpg",
+   "image_author": "Brianmcmillen",
+   "image_license": "CC BY-SA 4.0",
+   "image_note": "ロン・カーター",
+   "pic": {
+    "src": "https://commons.wikimedia.org/wiki/Special:FilePath/Ron_Carter_Berkeley1.jpg?width=320",
+    "file": "Ron Carter Berkeley1.jpg",
+    "author": "Brianmcmillen",
+    "license": "CC BY-SA 4.0",
+    "note": "ロン・カーター"
+   }
   },
   {
    "artist": "Budapest Festival Orchestra",
@@ -1781,9 +2216,16 @@
    "checked_at": "2026-12-24",
    "status": "",
    "room": "classical",
-   "image": "",
-   "image_author": "",
-   "image_license": ""
+   "image": "Budapest Fesztiválzenekar TértTánc koncert 2.JPG",
+   "image_author": "Kispados",
+   "image_license": "CC BY-SA 3.0",
+   "image_note": "",
+   "pic": {
+    "src": "https://commons.wikimedia.org/wiki/Special:FilePath/Budapest_Fesztiválzenekar_TértTánc_koncert_2.JPG?width=320",
+    "file": "Budapest Fesztiválzenekar TértTánc koncert 2.JPG",
+    "author": "Kispados",
+    "license": "CC BY-SA 3.0"
+   }
   },
   {
    "artist": "Megadeth",
@@ -1801,6 +2243,7 @@
    "image": "",
    "image_author": "",
    "image_license": "",
+   "image_note": "",
    "pic": {
     "src": "img/news/a9044915-8be3-4c7e-b11f-9e2d2ea0a91e.jpg",
     "file": "Megadeth - Wacken Open Air 2023 12.jpg",
@@ -1822,9 +2265,16 @@
    "checked_at": "2026-12-24",
    "status": "",
    "room": "rock",
-   "image": "",
-   "image_author": "",
-   "image_license": ""
+   "image": "Peter Cat Recording Co ICW Mumbai.jpg",
+   "image_author": "KnockOnWoodGrain",
+   "image_license": "CC0",
+   "image_note": "",
+   "pic": {
+    "src": "https://commons.wikimedia.org/wiki/Special:FilePath/Peter_Cat_Recording_Co_ICW_Mumbai.jpg?width=320",
+    "file": "Peter Cat Recording Co ICW Mumbai.jpg",
+    "author": "KnockOnWoodGrain",
+    "license": "CC0"
+   }
   },
   {
    "artist": "RON CARTER FOURSIGHT QUARTET",
@@ -1839,9 +2289,17 @@
    "checked_at": "2026-12-24",
    "status": "",
    "room": "jazz",
-   "image": "",
-   "image_author": "",
-   "image_license": ""
+   "image": "Ron Carter Berkeley1.jpg",
+   "image_author": "Brianmcmillen",
+   "image_license": "CC BY-SA 4.0",
+   "image_note": "ロン・カーター",
+   "pic": {
+    "src": "https://commons.wikimedia.org/wiki/Special:FilePath/Ron_Carter_Berkeley1.jpg?width=320",
+    "file": "Ron Carter Berkeley1.jpg",
+    "author": "Brianmcmillen",
+    "license": "CC BY-SA 4.0",
+    "note": "ロン・カーター"
+   }
   },
   {
    "artist": "The Big Star Quintet",
@@ -1858,7 +2316,8 @@
    "room": "rock",
    "image": "",
    "image_author": "",
-   "image_license": ""
+   "image_license": "",
+   "image_note": ""
   },
   {
    "artist": "DIIV",
@@ -1873,9 +2332,16 @@
    "checked_at": "2026-12-24",
    "status": "",
    "room": "rock",
-   "image": "",
-   "image_author": "",
-   "image_license": ""
+   "image": "DIIV Here At Outernet 030925-6.jpg",
+   "image_author": "DavidPMaynard",
+   "image_license": "CC BY-SA 4.0",
+   "image_note": "",
+   "pic": {
+    "src": "https://commons.wikimedia.org/wiki/Special:FilePath/DIIV_Here_At_Outernet_030925-6.jpg?width=320",
+    "file": "DIIV Here At Outernet 030925-6.jpg",
+    "author": "DavidPMaynard",
+    "license": "CC BY-SA 4.0"
+   }
   },
   {
    "artist": "Megadeth",
@@ -1893,6 +2359,7 @@
    "image": "",
    "image_author": "",
    "image_license": "",
+   "image_note": "",
    "pic": {
     "src": "img/news/a9044915-8be3-4c7e-b11f-9e2d2ea0a91e.jpg",
     "file": "Megadeth - Wacken Open Air 2023 12.jpg",
@@ -1914,9 +2381,17 @@
    "checked_at": "2026-12-24",
    "status": "",
    "room": "jazz",
-   "image": "",
-   "image_author": "",
-   "image_license": ""
+   "image": "Ron Carter Berkeley1.jpg",
+   "image_author": "Brianmcmillen",
+   "image_license": "CC BY-SA 4.0",
+   "image_note": "ロン・カーター",
+   "pic": {
+    "src": "https://commons.wikimedia.org/wiki/Special:FilePath/Ron_Carter_Berkeley1.jpg?width=320",
+    "file": "Ron Carter Berkeley1.jpg",
+    "author": "Brianmcmillen",
+    "license": "CC BY-SA 4.0",
+    "note": "ロン・カーター"
+   }
   },
   {
    "artist": "The Big Star Quintet",
@@ -1933,7 +2408,8 @@
    "room": "rock",
    "image": "",
    "image_author": "",
-   "image_license": ""
+   "image_license": "",
+   "image_note": ""
   },
   {
    "artist": "Bon Jovi",
@@ -1951,6 +2427,7 @@
    "image": "",
    "image_author": "",
    "image_license": "",
+   "image_note": "",
    "pic": {
     "src": "img/news/5dcdb5eb-cb72-4e6e-9e63-b7bace604965.jpg",
     "file": "Bon Jovi 1.jpg",
@@ -1972,9 +2449,16 @@
    "checked_at": "2026-12-24",
    "status": "",
    "room": "rock",
-   "image": "",
-   "image_author": "",
-   "image_license": ""
+   "image": "DIIV Here At Outernet 030925-6.jpg",
+   "image_author": "DavidPMaynard",
+   "image_license": "CC BY-SA 4.0",
+   "image_note": "",
+   "pic": {
+    "src": "https://commons.wikimedia.org/wiki/Special:FilePath/DIIV_Here_At_Outernet_030925-6.jpg?width=320",
+    "file": "DIIV Here At Outernet 030925-6.jpg",
+    "author": "DavidPMaynard",
+    "license": "CC BY-SA 4.0"
+   }
   },
   {
    "artist": "Gurriers",
@@ -1991,7 +2475,8 @@
    "room": "rock",
    "image": "",
    "image_author": "",
-   "image_license": ""
+   "image_license": "",
+   "image_note": ""
   },
   {
    "artist": "Megadeth",
@@ -2009,6 +2494,7 @@
    "image": "",
    "image_author": "",
    "image_license": "",
+   "image_note": "",
    "pic": {
     "src": "img/news/a9044915-8be3-4c7e-b11f-9e2d2ea0a91e.jpg",
     "file": "Megadeth - Wacken Open Air 2023 12.jpg",
@@ -2032,7 +2518,8 @@
    "room": "electronic",
    "image": "",
    "image_author": "",
-   "image_license": ""
+   "image_license": "",
+   "image_note": ""
   },
   {
    "artist": "RON CARTER FOURSIGHT QUARTET",
@@ -2047,9 +2534,17 @@
    "checked_at": "2026-12-24",
    "status": "",
    "room": "jazz",
-   "image": "",
-   "image_author": "",
-   "image_license": ""
+   "image": "Ron Carter Berkeley1.jpg",
+   "image_author": "Brianmcmillen",
+   "image_license": "CC BY-SA 4.0",
+   "image_note": "ロン・カーター",
+   "pic": {
+    "src": "https://commons.wikimedia.org/wiki/Special:FilePath/Ron_Carter_Berkeley1.jpg?width=320",
+    "file": "Ron Carter Berkeley1.jpg",
+    "author": "Brianmcmillen",
+    "license": "CC BY-SA 4.0",
+    "note": "ロン・カーター"
+   }
   },
   {
    "artist": "CHICO & THE GYPSIES",
@@ -2064,9 +2559,17 @@
    "checked_at": "2026-12-24",
    "status": "",
    "room": "folk",
-   "image": "",
-   "image_author": "",
-   "image_license": ""
+   "image": "2018 Lieder am See - The Original Gypsies - Chico Bouchikhi - by 2eight - DSC1292.jpg",
+   "image_author": "Stefan Brending (2eight)",
+   "image_license": "CC BY-SA 3.0 de",
+   "image_note": "チコ・ブシキ",
+   "pic": {
+    "src": "https://commons.wikimedia.org/wiki/Special:FilePath/2018_Lieder_am_See_-_The_Original_Gypsies_-_Chico_Bouchikhi_-_by_2eight_-_DSC1292.jpg?width=320",
+    "file": "2018 Lieder am See - The Original Gypsies - Chico Bouchikhi - by 2eight - DSC1292.jpg",
+    "author": "Stefan Brending (2eight)",
+    "license": "CC BY-SA 3.0 de",
+    "note": "チコ・ブシキ"
+   }
   },
   {
    "artist": "NOTD",
@@ -2083,7 +2586,8 @@
    "room": "electronic",
    "image": "",
    "image_author": "",
-   "image_license": ""
+   "image_license": "",
+   "image_note": ""
   },
   {
    "artist": "Bon Jovi",
@@ -2101,6 +2605,7 @@
    "image": "",
    "image_author": "",
    "image_license": "",
+   "image_note": "",
    "pic": {
     "src": "img/news/5dcdb5eb-cb72-4e6e-9e63-b7bace604965.jpg",
     "file": "Bon Jovi 1.jpg",
@@ -2122,9 +2627,17 @@
    "checked_at": "2026-12-24",
    "status": "",
    "room": "jazz",
-   "image": "",
-   "image_author": "",
-   "image_license": ""
+   "image": "Joscho Stephan 1.jpg",
+   "image_author": "Thomas Eder",
+   "image_license": "CC BY 3.0",
+   "image_note": "ヨショ・ステファン",
+   "pic": {
+    "src": "https://commons.wikimedia.org/wiki/Special:FilePath/Joscho_Stephan_1.jpg?width=320",
+    "file": "Joscho Stephan 1.jpg",
+    "author": "Thomas Eder",
+    "license": "CC BY 3.0",
+    "note": "ヨショ・ステファン"
+   }
   },
   {
    "artist": "GORO ITO + PAULA MORELENBAUM + JAQUES MORELENBAUM",
@@ -2139,9 +2652,17 @@
    "checked_at": "2026-12-24",
    "status": "",
    "room": "jazz",
-   "image": "",
-   "image_author": "",
-   "image_license": ""
+   "image": "Jacques Morelembaum, Santiago, Chile, 2025.jpg",
+   "image_author": "Tommy Boy",
+   "image_license": "CC BY-SA 4.0",
+   "image_note": "ジャキス・モレレンバウム",
+   "pic": {
+    "src": "https://commons.wikimedia.org/wiki/Special:FilePath/Jacques_Morelembaum,_Santiago,_Chile,_2025.jpg?width=320",
+    "file": "Jacques Morelembaum, Santiago, Chile, 2025.jpg",
+    "author": "Tommy Boy",
+    "license": "CC BY-SA 4.0",
+    "note": "ジャキス・モレレンバウム"
+   }
   },
   {
    "artist": "Westside Cowboy",
@@ -2156,9 +2677,16 @@
    "checked_at": "2026-12-24",
    "status": "",
    "room": "rock",
-   "image": "",
-   "image_author": "",
-   "image_license": ""
+   "image": "Westside Cowboy at Clwb Ifor Bach Nov 2025.jpg",
+   "image_author": "Porplemuncher",
+   "image_license": "CC BY 4.0",
+   "image_note": "",
+   "pic": {
+    "src": "https://commons.wikimedia.org/wiki/Special:FilePath/Westside_Cowboy_at_Clwb_Ifor_Bach_Nov_2025.jpg?width=320",
+    "file": "Westside Cowboy at Clwb Ifor Bach Nov 2025.jpg",
+    "author": "Porplemuncher",
+    "license": "CC BY 4.0"
+   }
   },
   {
    "artist": "MAYA DELILAH",
@@ -2175,7 +2703,8 @@
    "room": "soul",
    "image": "",
    "image_author": "",
-   "image_license": ""
+   "image_license": "",
+   "image_note": ""
   },
   {
    "artist": "Thomanerchor Leipzig & Gewandhausorchester Leipzig",
@@ -2192,7 +2721,8 @@
    "room": "classical",
    "image": "",
    "image_author": "",
-   "image_license": ""
+   "image_license": "",
+   "image_note": ""
   },
   {
    "artist": "Thomanerchor Leipzig & Gewandhausorchester Leipzig",
@@ -2209,7 +2739,8 @@
    "room": "classical",
    "image": "",
    "image_author": "",
-   "image_license": ""
+   "image_license": "",
+   "image_note": ""
   },
   {
    "artist": "Thomanerchor Leipzig & Gewandhausorchester Leipzig",
@@ -2226,7 +2757,8 @@
    "room": "classical",
    "image": "",
    "image_author": "",
-   "image_license": ""
+   "image_license": "",
+   "image_note": ""
   },
   {
    "artist": "feeble little horse",
@@ -2241,9 +2773,16 @@
    "checked_at": "2026-12-24",
    "status": "",
    "room": "rock",
-   "image": "",
-   "image_author": "",
-   "image_license": ""
+   "image": "Feeble Little Horse, 2025-04-26.jpg",
+   "image_author": "Redolta",
+   "image_license": "CC0",
+   "image_note": "",
+   "pic": {
+    "src": "https://commons.wikimedia.org/wiki/Special:FilePath/Feeble_Little_Horse,_2025-04-26.jpg?width=320",
+    "file": "Feeble Little Horse, 2025-04-26.jpg",
+    "author": "Redolta",
+    "license": "CC0"
+   }
   },
   {
    "artist": "KURT ROSENWINKEL",
@@ -2258,9 +2797,16 @@
    "checked_at": "2026-12-24",
    "status": "",
    "room": "jazz",
-   "image": "",
-   "image_author": "",
-   "image_license": ""
+   "image": "Jeff 'Tain' Watts Trio 25 november 2018 BIM Amsterdam - Kurt Rosenwinkel (51430761926).jpg",
+   "image_author": "Dirk Neven",
+   "image_license": "CC BY 2.0",
+   "image_note": "",
+   "pic": {
+    "src": "https://commons.wikimedia.org/wiki/Special:FilePath/Jeff_'Tain'_Watts_Trio_25_november_2018_BIM_Amsterdam_-_Kurt_Rosenwinkel_(51430761926).jpg?width=320",
+    "file": "Jeff 'Tain' Watts Trio 25 november 2018 BIM Amsterdam - Kurt Rosenwinkel (51430761926).jpg",
+    "author": "Dirk Neven",
+    "license": "CC BY 2.0"
+   }
   },
   {
    "artist": "feeble little horse",
@@ -2275,9 +2821,16 @@
    "checked_at": "2026-12-24",
    "status": "",
    "room": "rock",
-   "image": "",
-   "image_author": "",
-   "image_license": ""
+   "image": "Feeble Little Horse, 2025-04-26.jpg",
+   "image_author": "Redolta",
+   "image_license": "CC0",
+   "image_note": "",
+   "pic": {
+    "src": "https://commons.wikimedia.org/wiki/Special:FilePath/Feeble_Little_Horse,_2025-04-26.jpg?width=320",
+    "file": "Feeble Little Horse, 2025-04-26.jpg",
+    "author": "Redolta",
+    "license": "CC0"
+   }
   },
   {
    "artist": "Asia",
@@ -2294,7 +2847,8 @@
    "room": "rock",
    "image": "",
    "image_author": "",
-   "image_license": ""
+   "image_license": "",
+   "image_note": ""
   },
   {
    "artist": "HYUKOH",
@@ -2311,7 +2865,8 @@
    "room": "rock",
    "image": "",
    "image_author": "",
-   "image_license": ""
+   "image_license": "",
+   "image_note": ""
   },
   {
    "artist": "NAI PALM",
@@ -2326,9 +2881,16 @@
    "checked_at": "2026-12-24",
    "status": "",
    "room": "soul",
-   "image": "",
-   "image_author": "",
-   "image_license": ""
+   "image": "Nai Palm HK 15.jpg",
+   "image_author": "Sarah B.",
+   "image_license": "CC BY 2.0",
+   "image_note": "",
+   "pic": {
+    "src": "https://commons.wikimedia.org/wiki/Special:FilePath/Nai_Palm_HK_15.jpg?width=320",
+    "file": "Nai Palm HK 15.jpg",
+    "author": "Sarah B.",
+    "license": "CC BY 2.0"
+   }
   },
   {
    "artist": "Asia",
@@ -2345,7 +2907,8 @@
    "room": "rock",
    "image": "",
    "image_author": "",
-   "image_license": ""
+   "image_license": "",
+   "image_note": ""
   },
   {
    "artist": "BILL CHARLAP & RENEE ROSNES",
@@ -2360,9 +2923,17 @@
    "checked_at": "2026-12-24",
    "status": "",
    "room": "jazz",
-   "image": "",
-   "image_author": "",
-   "image_license": ""
+   "image": "Bill Charlap Trio @ Dimitriou's Jazz Alley (8121370837).jpg",
+   "image_author": "Johan Broberg",
+   "image_license": "CC BY 2.0",
+   "image_note": "ビル・チャーラップ",
+   "pic": {
+    "src": "https://commons.wikimedia.org/wiki/Special:FilePath/Bill_Charlap_Trio_@_Dimitriou's_Jazz_Alley_(8121370837).jpg?width=320",
+    "file": "Bill Charlap Trio @ Dimitriou's Jazz Alley (8121370837).jpg",
+    "author": "Johan Broberg",
+    "license": "CC BY 2.0",
+    "note": "ビル・チャーラップ"
+   }
   },
   {
    "artist": "HYUKOH",
@@ -2379,7 +2950,8 @@
    "room": "rock",
    "image": "",
    "image_author": "",
-   "image_license": ""
+   "image_license": "",
+   "image_note": ""
   },
   {
    "artist": "Tinariwen",
@@ -2394,9 +2966,16 @@
    "checked_at": "2026-12-24",
    "status": "",
    "room": "blues",
-   "image": "",
-   "image_author": "",
-   "image_license": ""
+   "image": "Tinariwen-Bardentreffen 2010.jpg",
+   "image_author": "UlrichAAB",
+   "image_license": "CC BY-SA 3.0",
+   "image_note": "",
+   "pic": {
+    "src": "https://commons.wikimedia.org/wiki/Special:FilePath/Tinariwen-Bardentreffen_2010.jpg?width=320",
+    "file": "Tinariwen-Bardentreffen 2010.jpg",
+    "author": "UlrichAAB",
+    "license": "CC BY-SA 3.0"
+   }
   },
   {
    "artist": "Tinariwen",
@@ -2411,9 +2990,16 @@
    "checked_at": "2026-12-24",
    "status": "",
    "room": "blues",
-   "image": "",
-   "image_author": "",
-   "image_license": ""
+   "image": "Tinariwen-Bardentreffen 2010.jpg",
+   "image_author": "UlrichAAB",
+   "image_license": "CC BY-SA 3.0",
+   "image_note": "",
+   "pic": {
+    "src": "https://commons.wikimedia.org/wiki/Special:FilePath/Tinariwen-Bardentreffen_2010.jpg?width=320",
+    "file": "Tinariwen-Bardentreffen 2010.jpg",
+    "author": "UlrichAAB",
+    "license": "CC BY-SA 3.0"
+   }
   },
   {
    "artist": "BEN WENDEL",
@@ -2428,9 +3014,16 @@
    "checked_at": "2026-12-24",
    "status": "",
    "room": "jazz",
-   "image": "",
-   "image_author": "",
-   "image_license": ""
+   "image": "Ben Wendel Nasjonal Jazzscene 2022 (205733).jpg",
+   "image_author": "Tore Sætre",
+   "image_license": "CC BY-SA 4.0",
+   "image_note": "",
+   "pic": {
+    "src": "https://commons.wikimedia.org/wiki/Special:FilePath/Ben_Wendel_Nasjonal_Jazzscene_2022_(205733).jpg?width=320",
+    "file": "Ben Wendel Nasjonal Jazzscene 2022 (205733).jpg",
+    "author": "Tore Sætre",
+    "license": "CC BY-SA 4.0"
+   }
   },
   {
    "artist": "EKEP NKWELLE",
@@ -2447,7 +3040,8 @@
    "room": "jazz",
    "image": "",
    "image_author": "",
-   "image_license": ""
+   "image_license": "",
+   "image_note": ""
   },
   {
    "artist": "TOTO",
@@ -2465,6 +3059,7 @@
    "image": "",
    "image_author": "",
    "image_license": "",
+   "image_note": "",
    "pic": {
     "src": "img/news/aab5c954-cabe-432e-899e-1c4f99757327.jpg",
     "file": "TOTO live 2010 in Copenhagen in KB Hallen.JPG",
@@ -2486,9 +3081,17 @@
    "checked_at": "2026-12-24",
    "status": "",
    "room": "jazz",
-   "image": "",
-   "image_author": "",
-   "image_license": ""
+   "image": "Bill Bruford Utrecht 2008.jpg",
+   "image_author": "Steven Rieder",
+   "image_license": "CC BY-SA 3.0",
+   "image_note": "ビル・ブルーフォード",
+   "pic": {
+    "src": "https://commons.wikimedia.org/wiki/Special:FilePath/Bill_Bruford_Utrecht_2008.jpg?width=320",
+    "file": "Bill Bruford Utrecht 2008.jpg",
+    "author": "Steven Rieder",
+    "license": "CC BY-SA 3.0",
+    "note": "ビル・ブルーフォード"
+   }
   },
   {
    "artist": "The Hu",
@@ -2506,6 +3109,7 @@
    "image": "",
    "image_author": "",
    "image_license": "",
+   "image_note": "",
    "pic": {
     "src": "img/news/8601a656-4830-457c-a3f1-f25b105d1629.jpg",
     "file": "2019 RiP The Hu - by 2eight - ZSC2060.jpg",
@@ -2530,6 +3134,7 @@
    "image": "",
    "image_author": "",
    "image_license": "",
+   "image_note": "",
    "pic": {
     "src": "img/news/aab5c954-cabe-432e-899e-1c4f99757327.jpg",
     "file": "TOTO live 2010 in Copenhagen in KB Hallen.JPG",
@@ -2554,6 +3159,7 @@
    "image": "",
    "image_author": "",
    "image_license": "",
+   "image_note": "",
    "pic": {
     "src": "img/news/8601a656-4830-457c-a3f1-f25b105d1629.jpg",
     "file": "2019 RiP The Hu - by 2eight - ZSC2060.jpg",
@@ -2577,7 +3183,8 @@
    "room": "folk",
    "image": "",
    "image_author": "",
-   "image_license": ""
+   "image_license": "",
+   "image_note": ""
   },
   {
    "artist": "TOTO",
@@ -2595,6 +3202,7 @@
    "image": "",
    "image_author": "",
    "image_license": "",
+   "image_note": "",
    "pic": {
     "src": "img/news/aab5c954-cabe-432e-899e-1c4f99757327.jpg",
     "file": "TOTO live 2010 in Copenhagen in KB Hallen.JPG",
@@ -2616,9 +3224,16 @@
    "checked_at": "2026-12-24",
    "status": "",
    "room": "classical",
-   "image": "",
-   "image_author": "",
-   "image_license": ""
+   "image": "2017 RiP - 2Cellos - Luka Sulic - by 2eight - 8SC1287.jpg",
+   "image_author": "Stefan Brending (2eight)",
+   "image_license": "CC BY-SA 4.0",
+   "image_note": "",
+   "pic": {
+    "src": "https://commons.wikimedia.org/wiki/Special:FilePath/2017_RiP_-_2Cellos_-_Luka_Sulic_-_by_2eight_-_8SC1287.jpg?width=320",
+    "file": "2017 RiP - 2Cellos - Luka Sulic - by 2eight - 8SC1287.jpg",
+    "author": "Stefan Brending (2eight)",
+    "license": "CC BY-SA 4.0"
+   }
   },
   {
    "artist": "Luka Sulic",
@@ -2633,9 +3248,16 @@
    "checked_at": "2026-12-24",
    "status": "",
    "room": "classical",
-   "image": "",
-   "image_author": "",
-   "image_license": ""
+   "image": "2017 RiP - 2Cellos - Luka Sulic - by 2eight - 8SC1287.jpg",
+   "image_author": "Stefan Brending (2eight)",
+   "image_license": "CC BY-SA 4.0",
+   "image_note": "",
+   "pic": {
+    "src": "https://commons.wikimedia.org/wiki/Special:FilePath/2017_RiP_-_2Cellos_-_Luka_Sulic_-_by_2eight_-_8SC1287.jpg?width=320",
+    "file": "2017 RiP - 2Cellos - Luka Sulic - by 2eight - 8SC1287.jpg",
+    "author": "Stefan Brending (2eight)",
+    "license": "CC BY-SA 4.0"
+   }
   },
   {
    "artist": "Mogwai",
@@ -2650,9 +3272,16 @@
    "checked_at": "2026-12-24",
    "status": "",
    "room": "rock",
-   "image": "",
-   "image_author": "",
-   "image_license": ""
+   "image": "Mogwai rock city 140223.jpg",
+   "image_author": "Black Kite",
+   "image_license": "CC BY-SA 4.0",
+   "image_note": "",
+   "pic": {
+    "src": "https://commons.wikimedia.org/wiki/Special:FilePath/Mogwai_rock_city_140223.jpg?width=320",
+    "file": "Mogwai rock city 140223.jpg",
+    "author": "Black Kite",
+    "license": "CC BY-SA 4.0"
+   }
   },
   {
    "artist": "Pete Roth Trio featuring Bill Bruford",
@@ -2667,9 +3296,17 @@
    "checked_at": "2026-12-24",
    "status": "",
    "room": "jazz",
-   "image": "",
-   "image_author": "",
-   "image_license": ""
+   "image": "Bill Bruford Utrecht 2008.jpg",
+   "image_author": "Steven Rieder",
+   "image_license": "CC BY-SA 3.0",
+   "image_note": "ビル・ブルーフォード",
+   "pic": {
+    "src": "https://commons.wikimedia.org/wiki/Special:FilePath/Bill_Bruford_Utrecht_2008.jpg?width=320",
+    "file": "Bill Bruford Utrecht 2008.jpg",
+    "author": "Steven Rieder",
+    "license": "CC BY-SA 3.0",
+    "note": "ビル・ブルーフォード"
+   }
   },
   {
    "artist": "BILL EVANS & THE VANSBAND ALLSTARS with ROBBEN FORD",
@@ -2684,9 +3321,17 @@
    "checked_at": "2026-12-24",
    "status": "",
    "room": "jazz",
-   "image": "",
-   "image_author": "",
-   "image_license": ""
+   "image": "Bill Evans (saxophonist) 2004-07-24.jpg",
+   "image_author": "Robert Drózd",
+   "image_license": "CC BY 2.5",
+   "image_note": "ビル・エヴァンス（サックス）",
+   "pic": {
+    "src": "https://commons.wikimedia.org/wiki/Special:FilePath/Bill_Evans_(saxophonist)_2004-07-24.jpg?width=320",
+    "file": "Bill Evans (saxophonist) 2004-07-24.jpg",
+    "author": "Robert Drózd",
+    "license": "CC BY 2.5",
+    "note": "ビル・エヴァンス（サックス）"
+   }
   },
   {
    "artist": "beabadoobee",
@@ -2704,6 +3349,7 @@
    "image": "",
    "image_author": "",
    "image_license": "",
+   "image_note": "",
    "pic": {
     "src": "img/news/88d17133-abbc-42db-9526-4e2c1db60336.jpg",
     "file": "MitskiAPE180824 (15 of 116) (53940847601) (cropped 2).jpg",
@@ -2728,6 +3374,7 @@
    "image": "",
    "image_author": "",
    "image_license": "",
+   "image_note": "",
    "pic": {
     "src": "img/news/525f1f1c-03f0-4bc8-8dfd-e7521f87631b.jpg",
     "file": "Charlie Puth 2017 (cropped).jpg",
@@ -2752,6 +3399,7 @@
    "image": "",
    "image_author": "",
    "image_license": "",
+   "image_note": "",
    "pic": {
     "src": "img/news/05517043-ff78-4988-9c22-88c68588ebb9.jpg",
     "file": "Paul Simon 2007.jpg",
@@ -2776,6 +3424,7 @@
    "image": "",
    "image_author": "",
    "image_license": "",
+   "image_note": "",
    "pic": {
     "src": "img/news/05517043-ff78-4988-9c22-88c68588ebb9.jpg",
     "file": "Paul Simon 2007.jpg",
@@ -2800,6 +3449,7 @@
    "image": "",
    "image_author": "",
    "image_license": "",
+   "image_note": "",
    "pic": {
     "src": "img/news/05517043-ff78-4988-9c22-88c68588ebb9.jpg",
     "file": "Paul Simon 2007.jpg",
@@ -2823,7 +3473,8 @@
    "room": "soul",
    "image": "",
    "image_author": "",
-   "image_license": ""
+   "image_license": "",
+   "image_note": ""
   },
   {
    "artist": "Paul Simon",
@@ -2841,6 +3492,7 @@
    "image": "",
    "image_author": "",
    "image_license": "",
+   "image_note": "",
    "pic": {
     "src": "img/news/05517043-ff78-4988-9c22-88c68588ebb9.jpg",
     "file": "Paul Simon 2007.jpg",
@@ -2864,7 +3516,8 @@
    "room": "soul",
    "image": "",
    "image_author": "",
-   "image_license": ""
+   "image_license": "",
+   "image_note": ""
   },
   {
    "artist": "Paul Simon",
@@ -2882,6 +3535,7 @@
    "image": "",
    "image_author": "",
    "image_license": "",
+   "image_note": "",
    "pic": {
     "src": "img/news/05517043-ff78-4988-9c22-88c68588ebb9.jpg",
     "file": "Paul Simon 2007.jpg",
@@ -2903,9 +3557,16 @@
    "checked_at": "2026-12-24",
    "status": "",
    "room": "rock",
-   "image": "",
-   "image_author": "",
-   "image_license": ""
+   "image": "Eric Johnson (55288020769).jpg",
+   "image_author": "Ian Abbott",
+   "image_license": "CC BY 4.0",
+   "image_note": "",
+   "pic": {
+    "src": "https://commons.wikimedia.org/wiki/Special:FilePath/Eric_Johnson_(55288020769).jpg?width=320",
+    "file": "Eric Johnson (55288020769).jpg",
+    "author": "Ian Abbott",
+    "license": "CC BY 4.0"
+   }
   },
   {
    "artist": "Eric Johnson",
@@ -2920,9 +3581,16 @@
    "checked_at": "2026-12-24",
    "status": "",
    "room": "rock",
-   "image": "",
-   "image_author": "",
-   "image_license": ""
+   "image": "Eric Johnson (55288020769).jpg",
+   "image_author": "Ian Abbott",
+   "image_license": "CC BY 4.0",
+   "image_note": "",
+   "pic": {
+    "src": "https://commons.wikimedia.org/wiki/Special:FilePath/Eric_Johnson_(55288020769).jpg?width=320",
+    "file": "Eric Johnson (55288020769).jpg",
+    "author": "Ian Abbott",
+    "license": "CC BY 4.0"
+   }
   },
   {
    "artist": "Eric Johnson",
@@ -2937,9 +3605,16 @@
    "checked_at": "2026-12-24",
    "status": "",
    "room": "rock",
-   "image": "",
-   "image_author": "",
-   "image_license": ""
+   "image": "Eric Johnson (55288020769).jpg",
+   "image_author": "Ian Abbott",
+   "image_license": "CC BY 4.0",
+   "image_note": "",
+   "pic": {
+    "src": "https://commons.wikimedia.org/wiki/Special:FilePath/Eric_Johnson_(55288020769).jpg?width=320",
+    "file": "Eric Johnson (55288020769).jpg",
+    "author": "Ian Abbott",
+    "license": "CC BY 4.0"
+   }
   },
   {
    "artist": "Black Label Society / Zakk Sabbath",
@@ -2954,9 +3629,16 @@
    "checked_at": "2026-12-24",
    "status": "",
    "room": "rock",
-   "image": "",
-   "image_author": "",
-   "image_license": ""
+   "image": "Black Label Society – Tons of Rock 2026-1.jpg",
+   "image_author": "Birgit Fostervold",
+   "image_license": "CC BY-SA 4.0",
+   "image_note": "",
+   "pic": {
+    "src": "https://commons.wikimedia.org/wiki/Special:FilePath/Black_Label_Society_–_Tons_of_Rock_2026-1.jpg?width=320",
+    "file": "Black Label Society – Tons of Rock 2026-1.jpg",
+    "author": "Birgit Fostervold",
+    "license": "CC BY-SA 4.0"
+   }
   },
   {
    "artist": "Black Label Society / Zakk Sabbath",
@@ -2971,9 +3653,16 @@
    "checked_at": "2026-12-24",
    "status": "",
    "room": "rock",
-   "image": "",
-   "image_author": "",
-   "image_license": ""
+   "image": "Black Label Society – Tons of Rock 2026-1.jpg",
+   "image_author": "Birgit Fostervold",
+   "image_license": "CC BY-SA 4.0",
+   "image_note": "",
+   "pic": {
+    "src": "https://commons.wikimedia.org/wiki/Special:FilePath/Black_Label_Society_–_Tons_of_Rock_2026-1.jpg?width=320",
+    "file": "Black Label Society – Tons of Rock 2026-1.jpg",
+    "author": "Birgit Fostervold",
+    "license": "CC BY-SA 4.0"
+   }
   },
   {
    "artist": "Disturbed",
@@ -2991,6 +3680,7 @@
    "image": "",
    "image_author": "",
    "image_license": "",
+   "image_note": "",
    "pic": {
     "src": "img/news/4bb4e4e4-5f66-4509-98af-62dbb90c45c5.jpg",
     "file": "2016 RiP Disturbed - by 2eight - DSC7890.jpg",
@@ -3014,7 +3704,8 @@
    "room": "jazz",
    "image": "",
    "image_author": "",
-   "image_license": ""
+   "image_license": "",
+   "image_note": ""
   },
   {
    "artist": "Mikhail Pletnev",
@@ -3029,9 +3720,16 @@
    "checked_at": "2026-12-24",
    "status": "",
    "room": "classical",
-   "image": "",
-   "image_author": "",
-   "image_license": ""
+   "image": "Mikhail Pletnev 2007.jpg",
+   "image_author": "Russian National Orchestra",
+   "image_license": "CC BY-SA 4.0",
+   "image_note": "",
+   "pic": {
+    "src": "https://commons.wikimedia.org/wiki/Special:FilePath/Mikhail_Pletnev_2007.jpg?width=320",
+    "file": "Mikhail Pletnev 2007.jpg",
+    "author": "Russian National Orchestra",
+    "license": "CC BY-SA 4.0"
+   }
   },
   {
    "artist": "Mikhail Pletnev",
@@ -3046,9 +3744,16 @@
    "checked_at": "2026-12-24",
    "status": "",
    "room": "classical",
-   "image": "",
-   "image_author": "",
-   "image_license": ""
+   "image": "Mikhail Pletnev 2007.jpg",
+   "image_author": "Russian National Orchestra",
+   "image_license": "CC BY-SA 4.0",
+   "image_note": "",
+   "pic": {
+    "src": "https://commons.wikimedia.org/wiki/Special:FilePath/Mikhail_Pletnev_2007.jpg?width=320",
+    "file": "Mikhail Pletnev 2007.jpg",
+    "author": "Russian National Orchestra",
+    "license": "CC BY-SA 4.0"
+   }
   },
   {
    "artist": "Mikhail Pletnev",
@@ -3063,9 +3768,16 @@
    "checked_at": "2026-12-24",
    "status": "",
    "room": "classical",
-   "image": "",
-   "image_author": "",
-   "image_license": ""
+   "image": "Mikhail Pletnev 2007.jpg",
+   "image_author": "Russian National Orchestra",
+   "image_license": "CC BY-SA 4.0",
+   "image_note": "",
+   "pic": {
+    "src": "https://commons.wikimedia.org/wiki/Special:FilePath/Mikhail_Pletnev_2007.jpg?width=320",
+    "file": "Mikhail Pletnev 2007.jpg",
+    "author": "Russian National Orchestra",
+    "license": "CC BY-SA 4.0"
+   }
   },
   {
    "artist": "Mikhail Pletnev",
@@ -3080,9 +3792,16 @@
    "checked_at": "2026-12-24",
    "status": "",
    "room": "classical",
-   "image": "",
-   "image_author": "",
-   "image_license": ""
+   "image": "Mikhail Pletnev 2007.jpg",
+   "image_author": "Russian National Orchestra",
+   "image_license": "CC BY-SA 4.0",
+   "image_note": "",
+   "pic": {
+    "src": "https://commons.wikimedia.org/wiki/Special:FilePath/Mikhail_Pletnev_2007.jpg?width=320",
+    "file": "Mikhail Pletnev 2007.jpg",
+    "author": "Russian National Orchestra",
+    "license": "CC BY-SA 4.0"
+   }
   },
   {
    "artist": "Igor Levit",
@@ -3097,9 +3816,16 @@
    "checked_at": "2026-12-24",
    "status": "",
    "room": "classical",
-   "image": "",
-   "image_author": "",
-   "image_license": ""
+   "image": "190514 KultAb 13 (cropped).jpg",
+   "image_author": "Bundestagsfraktion Bündnis 90/Die Grünen",
+   "image_license": "CC BY 2.0",
+   "image_note": "",
+   "pic": {
+    "src": "https://commons.wikimedia.org/wiki/Special:FilePath/190514_KultAb_13_(cropped).jpg?width=320",
+    "file": "190514 KultAb 13 (cropped).jpg",
+    "author": "Bundestagsfraktion Bündnis 90/Die Grünen",
+    "license": "CC BY 2.0"
+   }
   },
   {
    "artist": "City of Birmingham Symphony Orchestra",
@@ -3114,9 +3840,16 @@
    "checked_at": "2026-12-24",
    "status": "",
    "room": "classical",
-   "image": "",
-   "image_author": "",
-   "image_license": ""
+   "image": "CBSO Symphony Hall.jpg",
+   "image_author": "Amanda Slater",
+   "image_license": "CC BY-SA 2.0",
+   "image_note": "",
+   "pic": {
+    "src": "https://commons.wikimedia.org/wiki/Special:FilePath/CBSO_Symphony_Hall.jpg?width=320",
+    "file": "CBSO Symphony Hall.jpg",
+    "author": "Amanda Slater",
+    "license": "CC BY-SA 2.0"
+   }
   },
   {
    "artist": "City of Birmingham Symphony Orchestra",
@@ -3131,9 +3864,16 @@
    "checked_at": "2026-12-24",
    "status": "",
    "room": "classical",
-   "image": "",
-   "image_author": "",
-   "image_license": ""
+   "image": "CBSO Symphony Hall.jpg",
+   "image_author": "Amanda Slater",
+   "image_license": "CC BY-SA 2.0",
+   "image_note": "",
+   "pic": {
+    "src": "https://commons.wikimedia.org/wiki/Special:FilePath/CBSO_Symphony_Hall.jpg?width=320",
+    "file": "CBSO Symphony Hall.jpg",
+    "author": "Amanda Slater",
+    "license": "CC BY-SA 2.0"
+   }
   },
   {
    "artist": "City of Birmingham Symphony Orchestra",
@@ -3148,9 +3888,16 @@
    "checked_at": "2026-12-24",
    "status": "",
    "room": "classical",
-   "image": "",
-   "image_author": "",
-   "image_license": ""
+   "image": "CBSO Symphony Hall.jpg",
+   "image_author": "Amanda Slater",
+   "image_license": "CC BY-SA 2.0",
+   "image_note": "",
+   "pic": {
+    "src": "https://commons.wikimedia.org/wiki/Special:FilePath/CBSO_Symphony_Hall.jpg?width=320",
+    "file": "CBSO Symphony Hall.jpg",
+    "author": "Amanda Slater",
+    "license": "CC BY-SA 2.0"
+   }
   },
   {
    "artist": "City of Birmingham Symphony Orchestra",
@@ -3165,9 +3912,16 @@
    "checked_at": "2026-12-24",
    "status": "",
    "room": "classical",
-   "image": "",
-   "image_author": "",
-   "image_license": ""
+   "image": "CBSO Symphony Hall.jpg",
+   "image_author": "Amanda Slater",
+   "image_license": "CC BY-SA 2.0",
+   "image_note": "",
+   "pic": {
+    "src": "https://commons.wikimedia.org/wiki/Special:FilePath/CBSO_Symphony_Hall.jpg?width=320",
+    "file": "CBSO Symphony Hall.jpg",
+    "author": "Amanda Slater",
+    "license": "CC BY-SA 2.0"
+   }
   },
   {
    "artist": "City of Birmingham Symphony Orchestra",
@@ -3182,9 +3936,16 @@
    "checked_at": "2026-12-24",
    "status": "",
    "room": "classical",
-   "image": "",
-   "image_author": "",
-   "image_license": ""
+   "image": "CBSO Symphony Hall.jpg",
+   "image_author": "Amanda Slater",
+   "image_license": "CC BY-SA 2.0",
+   "image_note": "",
+   "pic": {
+    "src": "https://commons.wikimedia.org/wiki/Special:FilePath/CBSO_Symphony_Hall.jpg?width=320",
+    "file": "CBSO Symphony Hall.jpg",
+    "author": "Amanda Slater",
+    "license": "CC BY-SA 2.0"
+   }
   },
   {
    "artist": "City of Birmingham Symphony Orchestra",
@@ -3199,9 +3960,16 @@
    "checked_at": "2026-12-24",
    "status": "",
    "room": "classical",
-   "image": "",
-   "image_author": "",
-   "image_license": ""
+   "image": "CBSO Symphony Hall.jpg",
+   "image_author": "Amanda Slater",
+   "image_license": "CC BY-SA 2.0",
+   "image_note": "",
+   "pic": {
+    "src": "https://commons.wikimedia.org/wiki/Special:FilePath/CBSO_Symphony_Hall.jpg?width=320",
+    "file": "CBSO Symphony Hall.jpg",
+    "author": "Amanda Slater",
+    "license": "CC BY-SA 2.0"
+   }
   },
   {
    "artist": "City of Birmingham Symphony Orchestra",
@@ -3216,9 +3984,16 @@
    "checked_at": "2026-12-24",
    "status": "",
    "room": "classical",
-   "image": "",
-   "image_author": "",
-   "image_license": ""
+   "image": "CBSO Symphony Hall.jpg",
+   "image_author": "Amanda Slater",
+   "image_license": "CC BY-SA 2.0",
+   "image_note": "",
+   "pic": {
+    "src": "https://commons.wikimedia.org/wiki/Special:FilePath/CBSO_Symphony_Hall.jpg?width=320",
+    "file": "CBSO Symphony Hall.jpg",
+    "author": "Amanda Slater",
+    "license": "CC BY-SA 2.0"
+   }
   }
  ],
  "articles_checked_at": "2026-12-26",
@@ -3240,6 +4015,7 @@
    "image": "",
    "image_author": "",
    "image_license": "",
+   "image_note": "",
    "pic": {
     "src": "img/news/9ce674b7-5180-41f7-9ac2-95dc0d8a0ed2.jpg",
     "file": "Mrs. Green Apple ミセスグリーンアップル in Seoul, Korea 2025 05.jpg",
@@ -3264,7 +4040,8 @@
    "lang": "",
    "image": "",
    "image_author": "",
-   "image_license": ""
+   "image_license": "",
+   "image_note": ""
   },
   {
    "id": "2026-12-22-phoebe-bridgers",
@@ -3283,6 +4060,7 @@
    "image": "",
    "image_author": "",
    "image_license": "",
+   "image_note": "",
    "pic": {
     "src": "img/news/96855c21-b832-4366-ba12-0d2330c36a86.jpg",
     "file": "BoygeniusKingstonEarly240823 (29 of 45) (53138924957) Cropped.jpg",
@@ -3305,9 +4083,16 @@
    "source_url2": "",
    "checked_at": "2026-12-24",
    "lang": "",
-   "image": "",
-   "image_author": "",
-   "image_license": ""
+   "image": "LovanoVlcsnap-2024-09-14-10h00m42s153.png",
+   "image_author": "Alex Lozupone",
+   "image_license": "CC BY 4.0",
+   "image_note": "",
+   "pic": {
+    "src": "https://commons.wikimedia.org/wiki/Special:FilePath/LovanoVlcsnap-2024-09-14-10h00m42s153.png?width=320",
+    "file": "LovanoVlcsnap-2024-09-14-10h00m42s153.png",
+    "author": "Alex Lozupone",
+    "license": "CC BY 4.0"
+   }
   },
   {
    "id": "2026-12-21-official-hige-dandism",
@@ -3325,7 +4110,8 @@
    "lang": "",
    "image": "",
    "image_author": "",
-   "image_license": ""
+   "image_license": "",
+   "image_note": ""
   },
   {
    "id": "2026-12-21-mariah-carey",
@@ -3344,6 +4130,7 @@
    "image": "",
    "image_author": "",
    "image_license": "",
+   "image_note": "",
    "pic": {
     "src": "img/news/494e8d09-f85b-4543-892f-a5096aed1cd4.jpg",
     "file": "Mariah Carey Library of Congress 2023 2 (cropped)02.jpg",
@@ -3369,6 +4156,7 @@
    "image": "",
    "image_author": "",
    "image_license": "",
+   "image_note": "",
    "pic": {
     "src": "img/news/cbfb9bcd-c5a0-4d7c-865f-2c641c171e1c.jpg",
     "file": "Damian Marley Summerjam 20150704 IMG 0167 cropped by Emha.jpg",
@@ -3393,7 +4181,8 @@
    "lang": "",
    "image": "",
    "image_author": "",
-   "image_license": ""
+   "image_license": "",
+   "image_note": ""
   },
   {
    "id": "2026-12-18-larc-en-ciel",
@@ -3412,6 +4201,7 @@
    "image": "",
    "image_author": "",
    "image_license": "",
+   "image_note": "",
    "pic": {
     "src": "img/news/62b61409-d13e-4281-9e3f-06941c2c5f5f.jpg",
     "file": "L'arc En Ciel @ MSG - 3-25-12 - 040.jpg",
@@ -3437,6 +4227,7 @@
    "image": "",
    "image_author": "",
    "image_license": "",
+   "image_note": "",
    "pic": {
     "src": "img/news/b15ebd71-a252-417d-9e1c-3e6863da68f8.jpg",
     "file": "Faith No More 2009.jpg",
@@ -3459,9 +4250,16 @@
    "source_url2": "",
    "checked_at": "2026-12-24",
    "lang": "",
-   "image": "",
-   "image_author": "",
-   "image_license": ""
+   "image": "Dominic et Rufus Miller (Sting) aux Arènes de Nîmes, juillet 2022 (cropped).jpg",
+   "image_author": "Tilly antoine",
+   "image_license": "CC BY-SA 4.0",
+   "image_note": "",
+   "pic": {
+    "src": "https://commons.wikimedia.org/wiki/Special:FilePath/Dominic_et_Rufus_Miller_(Sting)_aux_Arènes_de_Nîmes,_juillet_2022_(cropped).jpg?width=320",
+    "file": "Dominic et Rufus Miller (Sting) aux Arènes de Nîmes, juillet 2022 (cropped).jpg",
+    "author": "Tilly antoine",
+    "license": "CC BY-SA 4.0"
+   }
   },
   {
    "id": "2026-12-16-dai-fujikura",
@@ -3479,7 +4277,8 @@
    "lang": "ja",
    "image": "",
    "image_author": "",
-   "image_license": ""
+   "image_license": "",
+   "image_note": ""
   },
   {
    "id": "2026-12-11-kenny-garrett",
@@ -3495,9 +4294,16 @@
    "source_url2": "",
    "checked_at": "2026-12-24",
    "lang": "",
-   "image": "",
-   "image_author": "",
-   "image_license": ""
+   "image": "Kenny Garrett (2013) (retouched).jpg",
+   "image_author": "Jens Vajen",
+   "image_license": "CC BY-SA 4.0",
+   "image_note": "",
+   "pic": {
+    "src": "https://commons.wikimedia.org/wiki/Special:FilePath/Kenny_Garrett_(2013)_(retouched).jpg?width=320",
+    "file": "Kenny Garrett (2013) (retouched).jpg",
+    "author": "Jens Vajen",
+    "license": "CC BY-SA 4.0"
+   }
   },
   {
    "id": "2026-12-10-don-mclean",
@@ -3513,9 +4319,16 @@
    "source_url2": "https://www.loudersound.com/bands-artists/don-mclean-american-pie-singer-songwriter-dead-at-81",
    "checked_at": "2026-12-24",
    "lang": "",
-   "image": "",
-   "image_author": "",
-   "image_license": ""
+   "image": "Don McLean 1976.JPG",
+   "image_author": "Herbert S. Gart, management",
+   "image_license": "Public domain",
+   "image_note": "",
+   "pic": {
+    "src": "https://commons.wikimedia.org/wiki/Special:FilePath/Don_McLean_1976.JPG?width=320",
+    "file": "Don McLean 1976.JPG",
+    "author": "Herbert S. Gart, management",
+    "license": "Public domain"
+   }
   },
   {
    "id": "2026-12-09-billie-eilish",
@@ -3534,6 +4347,7 @@
    "image": "",
    "image_author": "",
    "image_license": "",
+   "image_note": "",
    "pic": {
     "src": "img/news/f4abc0b5-3f7a-4eff-8f78-ac078dbce533.jpg",
     "file": "BillieEilishO2140725-39 - 54665577407 (cropped).jpg",
@@ -3559,6 +4373,7 @@
    "image": "",
    "image_author": "",
    "image_license": "",
+   "image_note": "",
    "pic": {
     "src": "img/news/29730ee3-e1c7-4e28-9ccd-3a0e6b0e8103.jpg",
     "file": "TootsMaytals2011.jpg",
@@ -3581,9 +4396,16 @@
    "source_url2": "",
    "checked_at": "2026-12-24",
    "lang": "",
-   "image": "",
-   "image_author": "",
-   "image_license": ""
+   "image": "Barbara Mandrell 1991 U.S.O. Show.jpg",
+   "image_author": "United States Department of Defense",
+   "image_license": "Public domain",
+   "image_note": "",
+   "pic": {
+    "src": "https://commons.wikimedia.org/wiki/Special:FilePath/Barbara_Mandrell_1991_U.S.O._Show.jpg?width=320",
+    "file": "Barbara Mandrell 1991 U.S.O. Show.jpg",
+    "author": "United States Department of Defense",
+    "license": "Public domain"
+   }
   },
   {
    "id": "2026-12-05-paul-mccandless",
@@ -3599,9 +4421,16 @@
    "source_url2": "https://www.legacy.com/legacy/notable-deaths/paul-mccandless",
    "checked_at": "2026-12-24",
    "lang": "",
-   "image": "",
-   "image_author": "",
-   "image_license": ""
+   "image": "Paul Mc Candless.JPG",
+   "image_author": "Svíčková",
+   "image_license": "CC BY-SA 3.0",
+   "image_note": "",
+   "pic": {
+    "src": "https://commons.wikimedia.org/wiki/Special:FilePath/Paul_Mc_Candless.JPG?width=320",
+    "file": "Paul Mc Candless.JPG",
+    "author": "Svíčková",
+    "license": "CC BY-SA 3.0"
+   }
   },
   {
    "id": "2026-12-04-yonezu",
@@ -3619,7 +4448,8 @@
    "lang": "",
    "image": "",
    "image_author": "",
-   "image_license": ""
+   "image_license": "",
+   "image_note": ""
   },
   {
    "id": "2026-12-04-mrs-green-apple",
@@ -3638,6 +4468,7 @@
    "image": "",
    "image_author": "",
    "image_license": "",
+   "image_note": "",
    "pic": {
     "src": "img/news/9ce674b7-5180-41f7-9ac2-95dc0d8a0ed2.jpg",
     "file": "Mrs. Green Apple ミセスグリーンアップル in Seoul, Korea 2025 05.jpg",
@@ -3660,9 +4491,16 @@
    "source_url2": "https://www.wunc.org/2026-12-08/a-king-of-drone-is-dead-at-91",
    "checked_at": "2026-12-24",
    "lang": "",
-   "image": "",
-   "image_author": "",
-   "image_license": ""
+   "image": "La Monte Young 1953.jpg",
+   "image_author": "Woro Studios",
+   "image_license": "Public domain",
+   "image_note": "",
+   "pic": {
+    "src": "https://commons.wikimedia.org/wiki/Special:FilePath/La_Monte_Young_1953.jpg?width=320",
+    "file": "La Monte Young 1953.jpg",
+    "author": "Woro Studios",
+    "license": "Public domain"
+   }
   },
   {
    "id": "2026-12-04-kruder-dorfmeister",
@@ -3680,7 +4518,8 @@
    "lang": "",
    "image": "",
    "image_author": "",
-   "image_license": ""
+   "image_license": "",
+   "image_note": ""
   },
   {
    "id": "2026-12-04-don-toliver",
@@ -3696,9 +4535,16 @@
    "source_url2": "",
    "checked_at": "2026-12-24",
    "lang": "",
-   "image": "",
-   "image_author": "",
-   "image_license": ""
+   "image": "Don Toliver at nitrous octane world tour leg 2 in Oslo (cropped).jpg",
+   "image_author": "Premeditated",
+   "image_license": "CC BY-SA 4.0",
+   "image_note": "",
+   "pic": {
+    "src": "https://commons.wikimedia.org/wiki/Special:FilePath/Don_Toliver_at_nitrous_octane_world_tour_leg_2_in_Oslo_(cropped).jpg?width=320",
+    "file": "Don Toliver at nitrous octane world tour leg 2 in Oslo (cropped).jpg",
+    "author": "Premeditated",
+    "license": "CC BY-SA 4.0"
+   }
   },
   {
    "id": "2026-12-03-ella-langley",
@@ -3714,9 +4560,16 @@
    "source_url2": "",
    "checked_at": "2026-12-24",
    "lang": "",
-   "image": "",
-   "image_author": "",
-   "image_license": ""
+   "image": "Ella Langley 2026 (cropped).jpg",
+   "image_author": "Rick Munroe",
+   "image_license": "CC BY-SA 4.0",
+   "image_note": "",
+   "pic": {
+    "src": "https://commons.wikimedia.org/wiki/Special:FilePath/Ella_Langley_2026_(cropped).jpg?width=320",
+    "file": "Ella Langley 2026 (cropped).jpg",
+    "author": "Rick Munroe",
+    "license": "CC BY-SA 4.0"
+   }
   },
   {
    "id": "2026-12-02-bad-bunny",
@@ -3735,6 +4588,7 @@
    "image": "",
    "image_author": "",
    "image_license": "",
+   "image_note": "",
    "pic": {
     "src": "img/news/89aa5ecb-59ad-46f5-b3eb-2d424e941f19.jpg",
     "file": "Bad Bunny 2019 by Glenn Francis (cropped).jpg",
@@ -3760,6 +4614,7 @@
    "image": "",
    "image_author": "",
    "image_license": "",
+   "image_note": "",
    "pic": {
     "src": "img/news/c5f42b91-82b9-466c-891c-a9cc391b50bc.jpg",
     "file": "Kenny Wayne Shepherd - Leverkusener Jazztage 2019-1887.jpg",
@@ -3785,6 +4640,7 @@
    "image": "",
    "image_author": "",
    "image_license": "",
+   "image_note": "",
    "pic": {
     "src": "img/news/c296e10c-110a-4103-9e77-47bfebb7fb2e.jpg",
     "file": "Bob-marley-wailers-crystal-palace.jpg",
@@ -3810,6 +4666,7 @@
    "image": "",
    "image_author": "",
    "image_license": "",
+   "image_note": "",
    "pic": {
     "src": "img/news/ebfc1398-8d96-47e3-82c3-f782abcdb13d.jpg",
     "file": "The Beach Boys, May 29, 2012.jpg",
@@ -3835,6 +4692,7 @@
    "image": "",
    "image_author": "",
    "image_license": "",
+   "image_note": "",
    "pic": {
     "src": "img/news/900e9144-019d-4043-86cb-ec0e127c39d0.jpg",
     "file": "Chaka Khan in Chris March 01 (cropped).jpg",
@@ -3860,6 +4718,7 @@
    "image": "",
    "image_author": "",
    "image_license": "",
+   "image_note": "",
    "pic": {
     "src": "img/news/b539e453-c4fe-47e3-8a07-8517eac74429.jpg",
     "file": "Hikaru Utada at Spotify Tokyo.png",
@@ -3885,6 +4744,7 @@
    "image": "Andy Taylor - Duran Duran 1983.jpg",
    "image_author": "Brian Aris（Capitol Records）",
    "image_license": "Public domain",
+   "image_note": "",
    "pic": {
     "src": "https://commons.wikimedia.org/wiki/Special:FilePath/Andy_Taylor_-_Duran_Duran_1983.jpg?width=320",
     "file": "Andy Taylor - Duran Duran 1983.jpg",
@@ -3909,6 +4769,7 @@
    "image": "",
    "image_author": "",
    "image_license": "",
+   "image_note": "",
    "pic": {
     "src": "img/news/a3cb23fc-acd3-4ce0-8f36-1e5aa6a18432.jpg",
     "file": "U2 on Joshua Tree Tour 2017 Brussels 8-1-17.jpg",

@@ -1329,7 +1329,8 @@ button.items-card { cursor: pointer; }
 .news-obj.tap-pressed { filter: brightness(1.2); }
 /* 手に入れたときのお祝い（指示書 049）。押すのを止めない（pointer-events: none）。画面の真ん中に、学校のドット絵と同じ絵 */
 .celebrate { position: fixed; inset: 0; z-index: 90; pointer-events: none; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; }
-.celebrate.out .cel-name, .celebrate.out .cel-ring { opacity: 0; transition: opacity .4s ease-in; }
+.celebrate.out .cel-ring { opacity: 0; transition: opacity .4s ease-in; }
+.celebrate.out .cel-name { visibility: hidden; } /* 055: 吹き出しと同じ時に出ないように、すぐ消す */
 .cel-ring { position: absolute; left: 50%; top: 50%; width: 40px; height: 40px; margin: -20px 0 0 -20px; border-radius: 50%;
   border: 4px solid #ffd95a; box-shadow: 0 0 24px rgba(255,217,90,.8), inset 0 0 18px rgba(255,217,90,.6); animation: cel-ring .8s ease-out forwards; }
 .celebrate.big .cel-ring { border-color: #ff8fa6; box-shadow: 0 0 30px rgba(255,143,166,.9), inset 0 0 22px rgba(255,217,90,.7); animation-duration: 1s; }
@@ -1340,7 +1341,7 @@ button.items-card { cursor: pointer; }
 .celebrate.big .cel-img { width: 120px; height: 120px; }
 .cel-img.fly { transition: transform .55s cubic-bezier(.6,0,.9,.4), opacity .55s ease-in; transform: translate(var(--fx), var(--fy)) scale(.2); opacity: .2; }
 @keyframes cel-pop { from { transform: scale(.2) translateY(40px); } 60% { transform: scale(1.2) translateY(-14px); } to { transform: none; } }
-.cel-name { max-width: 88vw; box-sizing: border-box; padding: 8px 16px; border-radius: 12px; background: rgba(20,24,30,.92); border: 2px solid #ffd95a;
+.cel-name { max-width: 88vw; box-sizing: border-box; padding: 8px 16px; border-radius: 12px; background: #14181e; border: 2px solid #ffd95a; /* 055: 後ろが透けない */
   color: #fff; font: 700 18px/1.4 var(--font, sans-serif); text-align: center; animation: cel-name .35s .15s ease-out both; }
 .celebrate.big .cel-name { border-color: #ff8fa6; font-size: 20px; }
 @keyframes cel-name { from { transform: translateY(10px); opacity: 0; } to { transform: none; opacity: 1; } }
@@ -1438,3 +1439,16 @@ button.items-card { cursor: pointer; }
 .hb-reset { margin-top: 14px; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; font-size: 15px; }
 .hb-reset .btn { min-height: 40px; }
 @media (max-width: 400px) { .hb-room { grid-template-columns: 7em 1fr auto; } .hb-grade { font-size: 21px; } }
+/* 055: 列の中身の高さを測れるように、列は上に寄せる（下まで伸ばさない）。大きな記事の列にも紙を足せるように、縦に並べる */
+.news-front > .news-lead, .news-front > .news-mids, .news-cols > .news-col { align-self: start; }
+.news-lead { display: flex; flex-direction: column; gap: 10px; }
+.news-col-name.news-cont { margin-top: 10px; }
+
+/* 055: お祝いが出ている間の吹き出しは、隠して待つ */
+.tap-say.cel-wait { visibility: hidden; }
+/* 055: 狭い画面では、下のバーを2段にして、長押しの案内も「横向き」「地域」も全部が画面に入るようにする */
+@media (max-width: 600px) {
+  /* 左に寄せ、右下の「ズーム」と重ならない幅にする（真ん中に置くと、使える幅が画面の半分になって3段になった） */
+  .scale { left: 8px; transform: none; flex-wrap: wrap; justify-content: center; row-gap: 2px; white-space: normal; max-width: calc(100vw - 110px); box-sizing: border-box; border-radius: 14px; }
+  .scale .press-hint { flex: 1 0 100%; text-align: center; white-space: nowrap; }
+}

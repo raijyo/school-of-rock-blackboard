@@ -218,7 +218,10 @@
     b.style.left = `${Math.round(bx)}px`;
     b.style.top = `${Math.round(by)}px`;
     clearTimeout(b._t);
-    b._t = setTimeout(() => b.remove(), (buttons.length ? sec + 3 : sec) * 1000);
+    const life = (buttons.length ? sec + 3 : sec) * 1000;
+    // お祝い（指示書 049）が出ている間は、吹き出しを隠して待たせ、お祝いが終わってから出す（重なって読めないので。指示書 055）
+    if (celQ || (celEl && celEl.isConnected)) { b.classList.add("cel-wait"); celWait.push({ b, life }); return b; }
+    b._t = setTimeout(() => b.remove(), life);
     return b;
   }
   // 押したものが動いたことを、元の大きさの1.35倍まで広がる枠で見せる（1.6秒）
@@ -386,16 +389,31 @@
   // ---- 手に入れたときのお祝い（指示書 049）。光の輪と音符・星の紙吹雪、絵が跳ねて出て名前、最後に「🎒 持ち物」へ吸い込まれる。
   // 全部で2秒ほど。押すのを止めない（指でどこかを押すと、すぐ終わる。押したものはそのまま動く）。
   // 続けて呼ばれたら（0.3秒以内）1回だけ出す（豪華なほうを残す）。動きを減らす設定では、紙吹雪なしで絵と名前だけ
-  let celEl = null, celT = [], celQ = null;
+  let celEl = null, celT = [], celQ = null, celWait = [];
   const reduced = () => !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
-  function endCelebrate() { for (const t of celT) clearTimeout(t); celT = []; if (celEl) { celEl.remove(); celEl = null; } }
+  function clearCelebrate() {
+    for (const t of celT) clearTimeout(t);
+    celT = [];
+    if (celEl) { celEl.remove(); celEl = null; }
+  }
+  function endCelebrate() {
+    clearCelebrate();
+    releaseSays();
+  }
+  // 待たせていた吹き出しを出す（お祝いの名前が消えたとき。押して終わらせたときも、すぐ出る）
+  function releaseSays() {
+    if (celQ) return; // 次のお祝いが控えているときは、吹き出しはまだ待つ
+    const w = celWait;
+    celWait = [];
+    for (const { b, life } of w) { if (!b.isConnected) continue; b.classList.remove("cel-wait"); clearTimeout(b._t); b._t = setTimeout(() => b.remove(), life); }
+  }
   function celebrate(o) {
     if (celQ) { if (o.big && !celQ.big) celQ = o; return; }
     celQ = o;
     setTimeout(() => { const q = celQ; celQ = null; showCelebrate(q); }, 300);
   }
   function showCelebrate({ name = "", img = "", text = "", big = false }) {
-    endCelebrate();
+    clearCelebrate();
     const box = div(`celebrate${big ? " big" : ""}`);
     box.setAttribute("role", "status");
     box.setAttribute("aria-live", "polite");
@@ -426,7 +444,8 @@
         im.style.setProperty("--fy", `${Math.round(b.top + b.height / 2 - (a.top + a.height / 2))}px`);
         im.classList.add("fly");
       }
-      box.classList.add("out");
+      box.classList.add("out"); // 名前はここで消し、待たせていた吹き出しを出す
+      releaseSays();
     }, 1400));
     celT.push(setTimeout(endCelebrate, 2000));
   }
