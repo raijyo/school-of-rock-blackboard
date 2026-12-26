@@ -34,6 +34,7 @@ from urllib.parse import urlencode, urlparse
 ROOT = Path(__file__).resolve().parent.parent
 VISITS = ROOT / "data" / "news" / "visits.csv"
 ARTICLES = ROOT / "data" / "news" / "articles.csv"
+AUTO = ROOT / "data" / "news" / "auto.csv"  # scripts/news_auto.py が書く自動の記事（指示書 057）
 BIG = ROOT / "data" / "news" / "big_acts.csv"
 OUT = ROOT / "docs" / "data" / "news.json"
 GRAPH = ROOT / "docs" / "data" / "graph.json"
@@ -227,6 +228,72 @@ def check_articles(rows, nodes):
         else:
             seen[k] = i
     return errs
+
+
+AUTO_HEAD_MAX, AUTO_SUM = 60, (20, 150)
+SAME_EVENT_DAYS = 14  # 人が書いた記事と、この日数以内に同じ人・同じ種類なら、同じ出来事とみなす
+
+
+def check_auto(rows, nodes):
+    """自動の記事（auto.csv。指示書 057）を確かめる。決まった形で作るので、見出しと本文の長さの決まりは人の記事と別"""
+    errs, ids = [], set()
+    for i, r in enumerate(rows, start=2):
+        where = f"auto {i}行目（{r.get('id') or 'ID なし'}）"
+        rid = r.get("id", "")
+        if not rid.startswith("auto-"):
+            errs.append(f"{where}: id は auto- で始める")
+        elif rid in ids:
+            errs.append(f"{where}: id が重なっている")
+        ids.add(rid)
+        for c in ("date", "checked_at"):
+            if not date_ok(r.get(c, "")):
+                errs.append(f"{where}: {c} が YYYY-MM-DD の正しい日付ではない（{r.get(c)!r}）")
+        if r.get("kind") not in KINDS or r.get("kind") == "ゴシップ":
+            errs.append(f"{where}: kind が使えない（{r.get('kind')!r}。ゴシップは自動では載せない）")
+        aid = r.get("artist_id", "")
+        if not r.get("artist") or not aid or (nodes and aid not in nodes and aid not in alt_ids(nodes)):
+            errs.append(f"{where}: 黒板にいる人（artist_id）だけを載せる（{aid!r}）")
+        hd, sm = r.get("headline", ""), r.get("summary", "")
+        if not hd or len(hd) > AUTO_HEAD_MAX:
+            errs.append(f"{where}: 見出しが {len(hd)} 字（1〜{AUTO_HEAD_MAX}字）")
+        if not AUTO_SUM[0] <= len(sm) <= AUTO_SUM[1]:
+            errs.append(f"{where}: 本文が {len(sm)} 字（{AUTO_SUM[0]}〜{AUTO_SUM[1]}字）")
+        if not r.get("source_name") or not url_ok(r.get("source_url", "")):
+            errs.append(f"{where}: 出どころの名前とリンクが要る")
+    return errs
+
+
+def good_auto(rows, nodes):
+    """決まりに合う自動の記事と、外した行の理由"""
+    good, bad = [], []
+    for r in rows:
+        e = check_auto([r], nodes)
+        if e:
+            bad += [x.replace("auto 2行目", f"auto（{r.get('id')}）") for x in e]
+        elif r["id"] not in {g["id"] for g in good}:
+            good.append(r)
+    return good, bad
+
+
+def same_event(a, b):
+    """同じ出来事か: 同じ人（ID か名前）・同じ種類で、日付が SAME_EVENT_DAYS 日以内"""
+    who = (a.get("artist_id") and a.get("artist_id") == b.get("artist_id")) or norm(a.get("artist")) == norm(b.get("artist"))
+    if not who or a.get("kind") != b.get("kind"):
+        return False
+    try:
+        return abs((dt.date.fromisoformat(a["date"]) - dt.date.fromisoformat(b["date"])).days) <= SAME_EVENT_DAYS
+    except (KeyError, ValueError):
+        return False
+
+
+def drop_dupes(auto, arts):
+    """人が書いた記事に同じ出来事があれば、人が書いた方だけを出す。自動の記事どうしも1本にする"""
+    out = []
+    for r in sorted(auto, key=lambda r: (r.get("date", ""), r.get("id", ""))):
+        if any(same_event(r, h) for h in arts) or any(same_event(r, o) for o in out):
+            continue
+        out.append(r)
+    return out
 
 
 def check_big(rows):
@@ -468,7 +535,7 @@ def make_thumbs(rows, arts, nodes, fc):
     print(f"docs/img/news/: {made}枚を作り、{gone}枚を消した（使うのは{len(want)}人）")
 
 
-def build(rows, arts=(), big=(), nodes=None, fc=None, cr=None):
+def build(rows, arts=(), big=(), nodes=None, fc=None, cr=None, auto=()):
     nodes = nodes or {}
     fc = fc or {"faces": {}, "files": {}}
     cr = cr or {}
@@ -480,13 +547,15 @@ def build(rows, arts=(), big=(), nodes=None, fc=None, cr=None):
     visits.sort(key=lambda r: (r["start_date"], norm(r["artist"]), norm(r["venue"])))
     checked = max((r["checked_at"] for r in visits), default="")
     articles = [{c: r.get(c, "") for c in A_COLS} for r in arts]
+    # 自動の記事（指示書 057）。画面で「自動」と出し、人が書いた記事と見分けられるようにする
+    articles += [{**{c: r.get(c, "") for c in A_COLS}, "auto": 1} for r in drop_dupes(auto, arts)]
     for v in articles:
         p = pic_of(v, nodes, fc, cr)
         if p:
             v["pic"] = p
     articles.sort(key=lambda r: (r["date"], r["id"]), reverse=True)
     return {"checked_at": checked, "count": len(visits), "visits": visits,
-            "articles_checked_at": max((r["checked_at"] for r in articles), default=""),
+            "articles_checked_at": max((r["checked_at"] for r in articles if not r.get("auto")), default=""),
             "articles": articles, "big_acts": [{c: r.get(c, "") for c in B_COLS} for r in big]}
 
 
@@ -523,12 +592,17 @@ def main():
     rows = read(VISITS)
     arts = read_any(ARTICLES, A_COLS) if ARTICLES.exists() else []
     big = read_any(BIG, B_COLS) if BIG.exists() else []
+    auto = read_any(AUTO, A_COLS) if AUTO.exists() and not a.file else []
+    # 自動の記事は、決まりに合わない行だけ外して知らせる（自動の分で人の記事の更新を止めない）
+    auto, bad = good_auto(auto, nodes)
+    for e in bad:
+        print(f"外した自動の記事: {e}")
     errs = check(rows, nodes) + check_articles(arts, nodes) + check_big(big)
     if errs:
         print("\n".join(errs))
         print(f"間違いが {len(errs)} 件あります")
         sys.exit(1)
-    print(f"{VISITS.name}: {len(rows)}件、{ARTICLES.name}: {len(arts)}件、{BIG.name}: {len(big)}件、間違いなし")
+    print(f"{VISITS.name}: {len(rows)}件、{ARTICLES.name}: {len(arts)}件、{BIG.name}: {len(big)}件、{AUTO.name}: {len(auto)}件、間違いなし")
     print(room_report(rows, arts, nodes))
     if a.missing:
         on, off = not_listed(Path(a.missing).read_text(encoding="utf-8").splitlines(), rows, nodes)
@@ -548,7 +622,7 @@ def main():
         print(f"作者・ライセンス・本人かを確かめていない黒板の写真が {len(nocredit)} 枚（確かめるまでチラシ風の絵。data/news/photo_credits.csv に書く）: {'、'.join(nocredit[:10])}")
     if a.check:
         return
-    text = dump(build(rows, arts, big, nodes, fc, cr))
+    text = dump(build(rows, arts, big, nodes, fc, cr, auto))
     if a.json_is_current:
         if not OUT.exists() or OUT.read_text(encoding="utf-8") != text:
             print("docs/data/news.json が visits.csv と合っていません。python scripts/news.py で作り直してください")
