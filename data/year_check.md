@@ -47,4 +47,4 @@ The Fall、The B-52's
 
 | 名前 | 前 | 後 | 年の種類 |
 |---|---:|---:|---|
-| Ray Brown | 1957 | 1956 | release |
+| Otis Spann | 1960 | 1961 | release |
