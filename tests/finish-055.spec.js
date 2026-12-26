@@ -74,6 +74,31 @@ test("お祝いと吹き出し（055）: アイテムを手に入れたとき、
   await expect(page.locator(".celebrate")).toHaveCount(0);
 });
 
+// 自己点検（2026-12-26）: 055 と #203（押した指のクリックが、出たばかりの吹き出しに当たらないようにする）が一緒に入った状態
+test("お祝いと吹き出し（055 と #203）: お祝いを、あとで吹き出しの「×」が出る所で押して終わらせても、吹き出しはすぐには消えず、読める", async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== "スマホ", "スマホ 360×740 で確かめる");
+  test.setTimeout(60_000);
+  const item = D.items.filter((x) => x.scene === "corridor")[2];
+  await page.goto("index.html#/");
+  await expect.poll(async () => ((await dbg(page)) || {}).scene, { timeout: 30_000 }).toBe("corridor");
+  await expect.poll(() => page.evaluate(() => !!(window.Items && window.Items.ready())), { timeout: 10_000 }).toBe(true);
+  await page.evaluate((id) => window.School._fire(id), `spot-${item.spot}`);
+  await expect(page.locator(".celebrate .cel-name")).toBeVisible({ timeout: 2000 });
+  // 待っている（まだ見えない）吹き出しの「×」の場所
+  const x = await page.evaluate(() => { const b = document.querySelector("#school-overlay .tap-say.cel-wait .pop-x"); if (!b) return null; const r = b.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; });
+  expect(x, "吹き出しはお祝いの間は待っている").not.toBeNull();
+  await page.touchscreen.tap(Math.round(x.x), Math.round(x.y));
+  await expect(page.locator(".celebrate")).toHaveCount(0, { timeout: 1000 });
+  await page.waitForTimeout(600);
+  const say = await seen(page);
+  console.log(`CEL ×の所で押した: 吹き出しが見えている=${!!say.say}`);
+  expect(say.say, "お祝いを終わらせた指で、吹き出しが消えていない").not.toBeNull();
+  await shot(page, testInfo, "055_お祝いを押したあとの吹き出し");
+  // 吹き出しの「×」を改めて押すと消える
+  await page.touchscreen.tap(Math.round(x.x), Math.round(x.y));
+  await expect(page.locator("#school-overlay .tap-say")).toHaveCount(0, { timeout: 1500 });
+});
+
 for (const [label, hash] of [["世界のロック", "#/room/rock/"], ["日本のロック", "#/jp/room/rock/"]]) {
   test(`長押しの案内（055）: ${label}の黒板で、下の案内・横向き・地域の字が全部、黒板の中にある`, async ({ page }, testInfo) => {
     test.skip(testInfo.project.name !== "スマホ", "スマホ 360×740 で確かめる");
