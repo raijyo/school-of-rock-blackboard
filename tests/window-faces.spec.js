@@ -99,3 +99,35 @@ test("窓の顔（053）: 顔を押すと近くまで歩いて名前が出て、
   await say.locator("button", { hasText: "この人の黒板へ" }).click();
   await expect(page.locator("#classroom")).toBeVisible({ timeout: 30_000 });
 });
+
+// 053 の報告で「自動の確認では見ていない」としたところ（2026-12-26 の自己点検で足した）
+for (const reduce of [true, false]) {
+  test(`窓の顔（053）: 動きを減らす設定${reduce ? "では、上下に動かず薄く入れ替わる" : "でないときは、下から出て見回す"}`, async ({ page }, testInfo) => {
+    test.setTimeout(90_000);
+    if (reduce) await page.emulateMedia({ reducedMotion: "reduce" });
+    await corridor(page, "#/");
+    const offs = [], alphas = [], dirs = new Set();
+    let shotTaken = false;
+    const until = Date.now() + 15_000;
+    while (Date.now() < until) {
+      const now = (await peeks(page)).now.filter((p) => p.shown);
+      for (const p of now) { offs.push(p.shown.off); alphas.push(p.shown.alpha); dirs.add(p.shown.dir); }
+      if (reduce && !shotTaken && now.some((p) => p.shown.alpha > 0.99)) {
+        shotTaken = true;
+        await shot(page, testInfo, "053_動きを減らす設定");
+      }
+      await page.waitForTimeout(80);
+    }
+    console.log(`PEEKMOTION reduce=${reduce} 見た回数=${offs.length} ずれの最大=${Math.max(...offs)} 薄さ=${Math.min(...alphas).toFixed(2)}〜${Math.max(...alphas).toFixed(2)} 向き=${[...dirs].join(",")}`);
+    expect(offs.length, "顔が出た").toBeGreaterThan(5);
+    if (reduce) {
+      expect(Math.max(...offs), "上下に動かない").toBe(0);
+      expect(Math.min(...alphas), "薄く出入りする").toBeLessThan(0.9);
+      expect([...dirs], "見回さない").toEqual(["down"]);
+    } else {
+      expect(Math.max(...offs), "下から出る").toBeGreaterThan(0);
+      expect(Math.min(...alphas), "薄くしない").toBe(1);
+      expect(dirs.size, "見回す").toBeGreaterThan(1);
+    }
+  });
+}
