@@ -664,14 +664,16 @@ def status_md(state, today):
     return "\n".join(lines) + "\n"
 
 
-def read_visits(path=AUTO_VISITS):
+def read_visits(path=None):
+    path = path or AUTO_VISITS
     if not path.exists():
         return []
     with open(path, encoding="utf-8-sig", newline="") as f:
         return [{c: (r.get(c) or "").strip() for c in V_COLS} for r in csv.DictReader(f)]
 
 
-def write_visits(rows, path=AUTO_VISITS):
+def write_visits(rows, path=None):
+    path = path or AUTO_VISITS
     rows = sorted(rows, key=lambda r: (r["start_date"], r["artist"], r["venue"]))
     with open(path, "w", encoding="utf-8", newline="") as f:
         w = csv.DictWriter(f, fieldnames=V_COLS, lineterminator="\n")
