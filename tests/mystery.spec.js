@@ -139,14 +139,14 @@ async function solveFrames(page) {
   await sayBtn(page, "額を並べ替える");
   await expect(panel(page)).toBeVisible();
   await expect(panel(page).locator(".mys-frame.empty")).toHaveCount(0);
-  // 2つ押して入れかえる（引きずらない）。答えの順になるまで
+  // 動かす額、入れたい場所の順に押す（引きずらない）。答えの順になるまで
   const order = M.puzzles.frames.order;
   for (let i = 0; i < 5; i++) {
     const cur = (await mem(page)).frames;
     if (cur[i] === order[i]) continue;
     const j = cur.indexOf(order[i]);
-    await panel(page).locator(`.mys-frame[data-i="${i}"]`).click();
     await panel(page).locator(`.mys-frame[data-i="${j}"]`).click();
+    await panel(page).locator(`.mys-frame[data-i="${i}"]`).click();
   }
   await expect(panel(page).locator(".mys-say.ok")).toContainText("ブラインド・ウィリー・ジョンソン");
   await closePanel(page);
@@ -252,6 +252,12 @@ test("謎解き（042）: 額が先に並べてあって、残りを掛けて順
   await put([o[0], o[1], o[2], o[4], o[3]]);
   await expect(panel(page).locator(".mys-lit"), "惜しい並び").toContainText("明かり 3 / 4");
   expect((await mem(page)).have).not.toContain(P.reward);
+  // 最後の1枚を先頭へ、1回で動かせる（raijyo さんが止まった並び）
+  await put([o[1], o[2], o[3], o[4], o[0]]);
+  await expect(panel(page).locator(".mys-lit")).toContainText("明かり 3 / 4");
+  await panel(page).locator('.mys-frame[data-i="4"]').click();
+  await panel(page).locator('.mys-frame[data-i="0"]').click();
+  await expect(panel(page).locator(".mys-say.ok")).toContainText("ブラインド・ウィリー・ジョンソン");
   await put(o.map((id) => (miss.includes(id) ? null : id)));
   await expect(panel(page).locator(".mys-say.ok")).toContainText("ブラインド・ウィリー・ジョンソン");
   expect((await mem(page)).have).toContain(P.reward);

@@ -312,7 +312,7 @@
     body.append(hintBlock("lock"));
   }
 
-  // 謎3: 廊下の額の壁（2つ押して入れかえる）
+  // 謎3: 廊下の額の壁（動かす額と、入れたい場所を押す）
   function frameIds() {
     const P = D.puzzles.frames;
     if (!Array.isArray(mem.frames) || mem.frames.length !== 5) mem.frames = P.start.map((id) => (P.missing[id] ? null : id));
@@ -335,7 +335,7 @@
     p.append(body);
     if (!solved("frames")) addDoc("frames-note");
     const { list, hung } = solved("frames") ? { list: mem.frames, hung: 0 } : frameIds();
-    // 入れかえたときだけでなく、持っていた額を掛けて順がそろったときや、そろったまま開き直したときも、ここで解ける
+    // 動かしたときだけでなく、持っていた額を掛けて順がそろったときや、そろったまま開き直したときも、ここで解ける
     const lit = framesLit(list);
     const now = !solved("frames") && lit === 4;
     if (now) { mem.solved.frames = true; solvedCheer(); give(P.reward); save(); }
@@ -360,7 +360,7 @@
         if (view.sel == null) { view.sel = i; render(); return; }
         const j = view.sel;
         view.sel = null;
-        if (j !== i) { [list[i], list[j]] = [list[j], list[i]]; save(); }
+        if (j !== i) { list.splice(i, 0, list.splice(j, 1)[0]); save(); } // 選んだ額を抜いて、押した所へ入れる（間の額はずれる）
         render();
       });
       row.append(f);
@@ -370,7 +370,7 @@
       }
     });
     body.append(row);
-    body.append(el("p", "mys-note", view.sel != null ? "入れかえる額を、もう1つ押す" : "2つの額を押すと、入れかわる。1番から順に「教えた者、教わった者」と並べる。となりどうしに黒板の影響の線があると、間に明かりがつく"));
+    body.append(el("p", "mys-note", view.sel != null ? `${view.sel + 1}番の額を動かす。入れたい場所の額を押す` : "動かす額を押してから、入れたい場所の額を押す。1番から順に「教えた者、教わった者」と並べる。となりどうしに黒板の影響の線があると、間に明かりがつく"));
     body.append(el("p", "mys-lit", `明かり ${lit} / 4${lit < 4 ? "（4つともつくと開く）" : ""}`));
     if (hung) say(body, `持っていた額を${hung}つ掛けた`);
     else if (list.includes(null)) say(body, `額が${list.filter((x) => !x).length}つ足りない。${Object.values(P.missing).filter((x) => !mem.have.includes(x)).map((x) => item(x).where).join("と、")}にありそう`);
