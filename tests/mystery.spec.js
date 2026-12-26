@@ -251,7 +251,8 @@ test("謎解き（042）: 何もない状態から、画面の操作だけで校
   await shot(page, testInfo, "042_持ち物の謎解き");
   await page.locator(".items-close").click();
   await solveDoor(page, testInfo);
-  await expect(page.locator(".mys-away"), "校長はまだ決まっていない").toContainText("外出中");
+  await expect(page.locator(".mys-panel.office .prn-name"), "校長は raijyo（指示書 063）").toContainText("校長 raijyo");
+  await expect(page.locator(".mys-away"), "「外出中」の紙はもうない").toHaveCount(0);
   // 開いたあとはいつでも入れる
   await closePanel(page);
   const again = await press(page, "spot-principal");
@@ -303,7 +304,7 @@ test("謎解き（042）: 3つの謎は、6通りの順番のどれで解いて�
   }
 });
 
-test("謎解き（042）: 校長の id を変えると部屋の人が変わる（空なら「外出中」）", async ({ page }) => {
+test("謎解き（042）: 校長を id の形で書くと、黒板の人が校長になる（063 で name の形も足した）", async ({ page }) => {
   test.setTimeout(120_000);
   const pid = M.puzzles.lock.person;
   await page.route("**/data/mystery.json*", async (route) => {
