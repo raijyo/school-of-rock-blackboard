@@ -773,30 +773,66 @@ def requested_qids() -> set[str]:
 JAPANESE = re.compile(r"[ぁ-ゟ一-鿿々]")  # ひらがな・漢字（カタカナだけの名前は、海外の人の読みと区別できない）
 
 
-def mark_japanese(nodes, edges):
-    """国が Wikidata に書かれていない日本の人（NUMBER GIRL・ZAZEN BOYS・奥田民生 など）にも、日本の印を付ける。
-    印がないと、日本の学校（#/jp/）に出ない。影響・似ている線の相手の半分以上が日本の人で、さらに
-    相手が2人以上いる・日本語版 Wikipedia に記事がある・名前にひらがなか漢字がある、のどれかに合う人だけ。
-    バンドのメンバーの線は数えない（大人数のグループの全員が増えるため）"""
+def name_list(fname: str) -> set[str]:
+    """data/ の名前の一覧（1行に1人。# の行は説明）"""
+    p = ROOT / "data" / fname
+    if not p.exists():
+        return set()
+    return {norm(ln) for ln in p.read_text(encoding="utf-8").splitlines() if ln.strip() and not ln.startswith("#")}
+
+
+def mark_japanese(nodes, edges, names: set[str] | None = None):
+    """国が Wikidata に書かれていない日本の人（NUMBER GIRL・奥田民生・AKB48 のメンバーなど）にも、日本の印を付ける。
+    印がないと、世界の学校の教室に出てしまう（raijyo さん 2026-12-26「世界のポップの教室に akb48 とかはおかしい」）。
+    - つながりの相手が全員日本の人で、日本のグループのメンバーである人
+    - 影響・似ている線の相手の半分以上が日本の人で、さらに、相手が2人以上いる・日本語版 Wikipedia に記事がある・
+      名前にひらがなか漢字がある、のどれかに合う人
+    - data/jp_names.txt に書いた人
+    印を付けた人のつながりで決まる人もいるので、増えなくなるまで繰り返す"""
+    names = name_list("jp_names.txt") if names is None else names
     jp = {n["id"] for n in nodes if n.get("jp")}
-    nbr = {}
+    near, bands = {}, {}
     for e in edges:
-        if e["type"] != "member":
-            nbr.setdefault(e["s"], set()).add(e["t"])
-            nbr.setdefault(e["t"], set()).add(e["s"])
+        for a, b in ((e["s"], e["t"]), (e["t"], e["s"])):
+            (bands if e["type"] == "member" else near).setdefault(a, set()).add(b)
     found = []
-    for n in nodes:
-        if n.get("jp") or n.get("area"):
-            continue
-        near = nbr.get(n["id"], set())
-        k = len(near & jp)
-        if k and k * 2 >= len(near) and (k >= 2 or "//ja.wikipedia.org" in (n.get("wiki") or "") or
-                                         JAPANESE.search(n.get("name") or "")):
-            found.append(n)
-    for n in found:
-        n["jp"], n["area"] = 1, area_of("JP")
+    while True:
+        new = []
+        for n in nodes:
+            i = n["id"]
+            if i in jp or n.get("area"):
+                continue
+            m, b = near.get(i, set()), bands.get(i, set())
+            k = len(m & jp)
+            if (norm(n.get("name") or "") in names or (b and b <= jp and m <= jp) or
+                    (k and k * 2 >= len(m) and (k >= 2 or "//ja.wikipedia.org" in (n.get("wiki") or "") or
+                                                JAPANESE.search(n.get("name") or "")))):
+                new.append(n)
+        if not new:
+            break
+        for n in new:
+            n["jp"], n["area"] = 1, area_of("JP")
+            jp.add(n["id"])
+        found += new
     log(f"国が分からない日本の人に印を付けた: {len(found)}")
     return found
+
+
+def mark_abroad(nodes, edges, names: set[str] | None = None):
+    """海外で活動する日本の人（世界の学校に残す人）に abroad の印を付ける。
+    海外のバンドのメンバー（ダモ鈴木 = Can など）と、data/jp_abroad.txt に書いた人（スティーヴ・アオキ など）"""
+    names = name_list("jp_abroad.txt") if names is None else names
+    by_id = {n["id"]: n for n in nodes}
+    for e in edges:
+        if e["type"] != "member":
+            continue
+        for me, band in ((e["s"], e["t"]), (e["t"], e["s"])):
+            m, b = by_id.get(me), by_id.get(band)
+            if m and b and m.get("jp") and m.get("human") and not b.get("human") and b.get("area") and not b.get("jp"):
+                m["abroad"] = 1
+    for n in nodes:
+        if n.get("jp") and norm(n.get("name") or "") in names:
+            n["abroad"] = 1
 
 
 def finish(g: Graph, keep: set | None = None):
@@ -893,6 +929,7 @@ def finish(g: Graph, keep: set | None = None):
         n["genres"] = n["genres"][:8]
     edges = [e for e in g.edges.values() if e["s"] in by_id and e["t"] in by_id]
     mark_japanese(nodes, edges)
+    mark_abroad(nodes, edges)
     # 印: aa = アーティスト's アーティスト（3組以上に影響を与え、知名度＝言語版の数が 50 以下で、
     #          影響を与えた数が言語版の数の 1 割以上。有名なわりに挙げられる数が少ない人は外す）
     #     gem = 掘り出し（言語版の数が 15 未満の、まだあまり知られていない人）

@@ -132,6 +132,10 @@
   // 日本版（#/jp/...）は日本のアーティストだけで学校を作る
   // 音楽室（#/music/...。指示書 010）も、楽器を教室にした学校として作る
   const editionOf = (hash) => (/^#\/jp(\/|$)/.test(hash || "") ? "jp" : /^#\/music(\/|$)/.test(hash || "") ? "music" : "world");
+  // その人の教室の URL。今の学校（音楽室も）にいればその中で、いなければその人の学校で開く
+  const homeOf = (n) => `#${schools().worldIds.has(n.id) ? "" : "/jp"}/room/${n.rooms[0]}/${encodeURIComponent(n.id)}`;
+  const roomHash = (n) => (state.byId.has(n.id) ? H(`/room/${state.byId.get(n.id).rooms[0]}/${encodeURIComponent(n.id)}`) : homeOf(n));
+  const schoolName = (n) => (schools().worldIds.has(n.id) ? "世界" : "日本"); // その人の学校
   const H = (path) => {
     if (state.edition === "music") {
       const m = path.match(/^\/room\/(.*)$/);
@@ -182,15 +186,7 @@
     for (const e of edges) { deg.set(e.s, (deg.get(e.s) || 0) + 1); deg.set(e.t, (deg.get(e.t) || 0) + 1); }
     // 名手でない人との直接のつながり。人を選んだときの左右の列にだけ出し、押すと教室の黒板へ移る（指示書 040）
     const fullIds = new Set(state.full.nodes.map((n) => n.id));
-    const outside = new Map();
-    for (const e of all.edges) {
-      if (e.type !== "influence") continue;
-      for (const [me, other, dir] of [[e.t, e.s, "in"], [e.s, e.t, "out"]]) {
-        if (!ids.has(me) || ids.has(other) || !fullIds.has(other)) continue;
-        if (!outside.has(me)) outside.set(me, []);
-        outside.get(me).push({ to: other, dir });
-      }
-    }
+    const outside = outsideOf(all.edges, ids, fullIds);
     // music: 学校ではバンドのメンバーとしてだけ出ている名手の、音楽室で使う年など（scripts/build.py。指示書 037）
     const nodes = sel.map((n) => ({ ...n, ...(n.music || {}), rooms: n.inst.slice(), groom: groom(n), deg: deg.get(n.id) || 0 }));
     const rooms = INSTS.map(([id, name]) => ({ id, name, count: nodes.filter((n) => n.rooms.includes(id)).length }));
@@ -198,46 +194,70 @@
     for (const n of players) genres[groom(n)] = (genres[groom(n)] || 0) + 1;
     return { ...all, nodes, edges, rooms, genres, outside };
   }
-  // 日本の学校にいる人（members）と、日本の人どうしの線
-  function jpSchool() {
-    if (state.jpSchool && state.jpSchool.full === state.full) return state.jpSchool;
+  // 日本の学校と世界の学校に、だれがいるか（raijyo さん 2026-12-26「世界のポップの教室に akb48 とかはおかしい」）。
+  // 日本の人は日本の学校だけ。世界の学校にいるのは、海外の人と、海外で活動する日本の人（abroad。scripts/build.py）。
+  // abroad の人は、日本の人とのつながりもあれば両方の学校にいる
+  function schools() {
+    if (state.schools && state.schools.full === state.full) return state.schools;
     const full = state.full;
-    const ids = new Set(full.nodes.filter((n) => n.jp).map((n) => n.id));
+    const jp = new Set(full.nodes.filter((n) => n.jp).map((n) => n.id));
+    const linked = new Set(full.edges.filter((e) => jp.has(e.s) && jp.has(e.t)).flatMap((e) => [e.s, e.t]));
+    const jpIds = new Set(full.nodes.filter((n) => n.jp && (!n.abroad || linked.has(n.id) || n.asked)).map((n) => n.id));
+    const worldIds = new Set(full.nodes.filter((n) => !n.jp || n.abroad).map((n) => n.id));
+    return (state.schools = { full, jpIds, worldIds });
+  }
+  // 片方の学校だけのデータ。もう片方の学校の人との影響の線は outside に残し、人を選んだときの左右の列にドアとして出す
+  function schoolData(ids) {
+    const full = state.full;
     const edges = full.edges.filter((e) => ids.has(e.s) && ids.has(e.t));
     const deg = new Map();
     for (const e of edges) { deg.set(e.s, (deg.get(e.s) || 0) + 1); deg.set(e.t, (deg.get(e.t) || 0) + 1); }
-    // リクエストされた人（asked。scripts/build.py）と、日本の学校の先生（teachers.json の jp。指示書 036）は、
-    // 日本の人とのつながりがなくても入れる（指示書 015）
-    const tj = new Set(Object.values((full.teachers && full.teachers.jp) || {}).filter((id) => ids.has(id)));
-    const members = new Set(full.nodes.filter((n) => deg.get(n.id) || (n.jp && n.asked) || tj.has(n.id)).map((n) => n.id));
-    return (state.jpSchool = { full, edges, deg, members });
+    const nodes = full.nodes.filter((n) => ids.has(n.id)).map((n) => ({ ...n, deg: deg.get(n.id) || 0 }));
+    const rooms = full.rooms.map((r) => ({ ...r, count: nodes.filter((n) => n.rooms.includes(r.id)).length }));
+    return { ...full, nodes, edges, rooms, outside: outsideOf(full.edges, ids, new Set(full.nodes.map((n) => n.id))) };
+  }
+  function outsideOf(edges, ids, known) {
+    const outside = new Map();
+    for (const e of edges) {
+      if (e.type !== "influence") continue;
+      for (const [me, other, dir] of [[e.t, e.s, "in"], [e.s, e.t, "out"]]) {
+        if (!ids.has(me) || ids.has(other) || !known.has(other)) continue;
+        if (!outside.has(me)) outside.set(me, []);
+        outside.get(me).push({ to: other, dir });
+      }
+    }
+    return outside;
+  }
+  // 人の引き当てと、つながりの一覧
+  function indexData(data) {
+    const byId = new Map(), adj = new Map();
+    for (const n of data.nodes) { byId.set(n.id, n); adj.set(n.id, []); }
+    for (const e of data.edges) {
+      if (!byId.has(e.s) || !byId.has(e.t)) continue;
+      adj.get(e.s).push({ to: e.t, e });
+      adj.get(e.t).push({ to: e.s, e });
+    }
+    for (const list of adj.values()) list.sort((a, b) => b.e.w - a.e.w);
+    return { data, byId, adj };
+  }
+  // 世界と日本の両方の人がいるデータ（進路相談室と校内Newsの順番に使う。学校の教室は分けても、おすすめは分けない）
+  function wide() {
+    if (!state.wide || state.wide.data.full !== state.full) {
+      state.wide = indexData({ ...state.full, edition: "world", full: state.full });
+      state.wide.importance = importanceOf(state.wide, "world");
+    }
+    return state.wide;
   }
   function applyEdition(ed) {
     state.edition = ed;
     const full = state.full;
-    let data = full;
-    if (ed === "music") data = musicData();
-    else if (ed === "jp") {
-      const { edges, deg, members } = jpSchool();
-      const nodes = full.nodes.filter((n) => members.has(n.id)).map((n) => ({ ...n, deg: deg.get(n.id) || 0 }));
-      const rooms = full.rooms.map((r) => ({ ...r, count: nodes.filter((n) => n.rooms.includes(r.id)).length }));
-      data = { ...full, nodes, edges, rooms };
-    }
+    const data = ed === "music" ? musicData() : schoolData(ed === "jp" ? schools().jpIds : schools().worldIds);
     // 学校の絵（school.js）にも、日本版かどうかを伝える。full は日直（指示書 021）がバンドのメンバーを探すのに使う
-    state.data = { ...data, edition: ed, full };
-    state.byId = new Map();
-    state.adj = new Map();
-    for (const n of data.nodes) {
-      state.byId.set(n.id, n);
-      state.adj.set(n.id, []);
-    }
-    for (const e of data.edges) {
-      if (!state.byId.has(e.s) || !state.byId.has(e.t)) continue;
-      state.adj.get(e.s).push({ to: e.t, e });
-      state.adj.get(e.t).push({ to: e.s, e });
-    }
-    for (const list of state.adj.values()) list.sort((a, b) => b.e.w - a.e.w);
-    computeImportance();
+    const ix = indexData({ ...data, edition: ed, full });
+    state.data = ix.data;
+    state.byId = ix.byId;
+    state.adj = ix.adj;
+    state.importance = ed === "world" ? wide().importance : importanceOf(ix, ed);
     state.hasAreas = state.data.nodes.filter((n) => n.area).length > state.data.nodes.length * 0.2;
     const rb = $("#region-toggle");
     if (rb) rb.hidden = !state.hasAreas || ed === "jp";
@@ -253,35 +273,36 @@
   // 本当に重要な人の順（ズームアウトしたとき残す順）。
   // 知名度（Wikipedia の言語版の数）× 影響を与えた数 × つながりの多さ。
   // バンドのメンバー個人は、バンドの方が有名ならバンドに譲る（例: フレディ・マーキュリーより Queen）
-  function computeImportance() {
+  function importanceOf({ data, byId, adj }, ed) {
     const infl = new Map();
-    for (const e of state.data.edges) {
+    for (const e of data.edges) {
       if (e.type === "influence") infl.set(e.s, (infl.get(e.s) || 0) + 1);
     }
     const base = new Map();
-    for (const n of state.data.nodes) {
+    for (const n of data.nodes) {
       const f = 1 + Math.log2(1 + (infl.get(n.id) || 0));
       // 日本版は海外での知名度（言語版の数）に引っぱられないよう、国内のつながりを重く見る
-      base.set(n.id, state.edition === "jp"
+      base.set(n.id, ed === "jp"
         ? Math.sqrt(n.pop || 5) * f * Math.pow(n.deg || 1, 0.7)
         : (n.pop || 5) * f * Math.log2(2 + (n.deg || 0)));
     }
-    state.importance = new Map();
-    for (const n of state.data.nodes) {
+    const out = new Map();
+    for (const n of data.nodes) {
       let v = base.get(n.id);
       // 定番リスト（data/canon*.txt）に載っている人は底上げ。日本版はとくに強く
       // （日本版は国内のデータが薄い名盤バンドも残るよう、下駄もはかせる）
-      if (n.canon) v = state.edition === "jp" ? (v + 50) * 6 : v * 1.5;
+      if (n.canon) v = ed === "jp" ? (v + 50) * 6 : v * 1.5;
       // アーティスト's アーティストは知名度の割に大事なので、引いて見ても残るように底上げ
       if (n.aa) v *= 2.5;
       if (n.human) {
-        for (const { to, e } of state.adj.get(n.id)) {
-          const g = state.byId.get(to);
+        for (const { to, e } of adj.get(n.id)) {
+          const g = byId.get(to);
           if (e.type === "member" && g && !g.human && base.get(to) >= v * 0.6) { v *= 0.3; break; }
         }
       }
-      state.importance.set(n.id, v);
+      out.set(n.id, v);
     }
+    return out;
   }
   // ハートを付けた人は、引いて見たときも残りやすいように重要度を上げる
   const importance = (id) => ((state.importance && state.importance.get(id)) || 0) * (isHearted(id) ? 4 : 1);
@@ -369,12 +390,12 @@
     setHeartButton(b, id);
     return b;
   }
-  // 一覧から人へ移る（日本の学校にいない人は世界の学校で開く）
+  // 一覧から人へ移る（今の学校にいない人は、その人の学校で開く）
   function goHeart(n) {
     $("#hearts").hidden = true;
     if (state.byId.has(n.id)) return go(inRoom(n) ? state.room : n.rooms[0], n.id);
     state.pendingSelect = true;
-    location.hash = `#/room/${n.rooms[0]}/${encodeURIComponent(n.id)}`;
+    location.hash = homeOf(n);
   }
   function fillHearts(message) {
     const box = $("#hearts-list");
@@ -384,7 +405,7 @@
       const n = resolveHeart(x);
       const row = h("div", { class: "heart-row" });
       if (n) {
-        const where = state.byId.has(n.id) ? roomName(n.rooms[0]) : `世界の学校・${roomName(n.rooms[0])}`;
+        const where = state.byId.has(n.id) ? roomName(n.rooms[0]) : `${schoolName(n)}の学校・${roomName(n.rooms[0])}`;
         row.append(h("button", { class: "heart-go", onclick: () => goHeart(n) }, h("b", {}, dispName(n)), h("small", {}, where)));
       } else {
         row.append(h("span", { class: "heart-go missing" }, h("b", {}, x.ja || x.name || x.id), h("small", {}, "今のデータに見つかりません")));
@@ -642,11 +663,12 @@
   function newsFame() {
     if (state.newsFame && state.newsFame.ed === state.edition) return state.newsFame;
     const imp = (n) => (state.importance && state.importance.get(n.id)) || 0;
-    const ranked = [...state.data.nodes].sort((a, b) => imp(b) - imp(a));
+    const newsWho = state.edition === "world" ? wide() : state; // 日本の人の来日・話題も、有名な順に入れる
+    const ranked = [...newsWho.data.nodes].sort((a, b) => imp(b) - imp(a));
     const rank = new Map(ranked.map((n, i) => [n.id, i + 1]));
     const floor = ranked[FAMOUS_TOP - 1] ? imp(ranked[FAMOUS_TOP - 1]) : 1;
     const big = new Map(state.news.big_acts.map((b) => [nkey(b.artist), b]));
-    state.newsFame = { ed: state.edition, rank, floor, big, imp: (id) => { const n = state.byId.get(id); return n ? imp(n) : 0; } };
+    state.newsFame = { ed: state.edition, rank, floor, big, imp: (id) => { const n = newsWho.byId.get(id); return n ? imp(n) : 0; } };
     return state.newsFame;
   }
   function famous(x) {
@@ -728,7 +750,7 @@
     return h("button", { class: "news-board", type: "button", onclick: () => {
       state.newsAway = true; // 校内News から黒板へ行った（戻ってきたとき、「← 戻る」の行き先を変えない）
       state.pendingSelect = true;
-      location.hash = H(`/room/${n.rooms[0]}/${encodeURIComponent(n.id)}`);
+      location.hash = roomHash(n);
     } }, "黒板で見る");
   }
   // ---- 掲示板の紙と画像（指示書 050）
@@ -1135,7 +1157,7 @@
     return list.map((p) => {
       const n = p.id && state.fullById.get(p.id);
       if (!n) return h("span", { class: "lesson-person" }, p.name);
-      return h("button", { class: "lesson-person link", type: "button", onclick: () => { state.pendingSelect = true; location.hash = `#/room/${n.rooms[0]}/${encodeURIComponent(n.id)}`; } }, p.name);
+      return h("button", { class: "lesson-person link", type: "button", onclick: () => { state.pendingSelect = true; location.hash = homeOf(n); } }, p.name);
     });
   }
   function lessonDate(s) { const [y, m, d] = s.split("-").map(Number); return `${y}年${m}月${d}日`; }
@@ -1346,7 +1368,12 @@
     // 深い解説（指示書 044）: #/deep/<id>。下の画面はそのまま、上に広げて開く
     const dm = location.hash.match(/^#(?:\/jp)?\/deep\/([^/?]+)\/?$/);
     if (dm) { showDeep(decodeURIComponent(dm[1]), prev); return; }
-    if ($("#deep") && !$("#deep").hidden) hideDeep();
+    if ($("#deep") && !$("#deep").hidden) {
+      // 端末の「戻る」で閉じたときも、× と同じく、その人の解説を開き直す
+      if (state.deepFromApp && state.deepFor && !state.deepLesson) state.reopen = state.deepFor;
+      state.deepFromApp = false;
+      hideDeep();
+    }
     const ed = editionOf(location.hash);
     if (ed !== state.edition) { applyEdition(ed); $("#classroom").hidden = true; }
     let hash = ed === "jp" ? "#" + (location.hash.slice(4) || "/") : location.hash;
@@ -1413,6 +1440,11 @@
       const fixed = H(`/room/${room}/${encodeURIComponent(center)}`);
       history.replaceState(null, "", fixed);
       state.curHash = location.hash;
+    }
+    // 学校が分かれる前の URL（世界の教室にいた日本の人）は、その人の学校で開き直す。履歴は増やさない
+    if (center && !state.byId.has(center) && state.edition === "world" && schools().jpIds.has(center)) {
+      location.replace(`${location.pathname}${location.search}#/jp/room/${room}/${encodeURIComponent(center)}`);
+      return;
     }
     if (!state.byId.has(center)) center = defaultCenter(room);
     if (!center) return showHallway();
@@ -2522,13 +2554,13 @@
           onclick: (ev) => { ev.stopPropagation(); hop(to); } },
           miniFace(m, 34), h("span", { class: "sn" }, dispName(m)), door ? h("span", { class: "sr" }, door) : null);
       });
-      // 音楽室: どの楽器の年表にもいない人とのつながり。押すと世界の学校の教室の黒板へ（指示書 040）
-      const outs = music ? outsideList(id, dir) : [];
+      // この学校（音楽室ならどの楽器の年表）にもいない人とのつながり。押すとその人の学校の教室の黒板へ（指示書 040）
+      const outs = outsideList(id, dir);
       for (const m of outs.slice(0, Math.max(0, 30 - items.length))) {
         const room = m.rooms[0];
         items.push(h("button", { class: "side-chip other-room outside", title: m.name, "data-id": m.id,
-          onclick: (ev) => { ev.stopPropagation(); state.pendingSelect = true; location.hash = `#/room/${room}/${encodeURIComponent(m.id)}`; } },
-          miniFace(m, 34), h("span", { class: "sn" }, m.name), h("span", { class: "sr" }, `🚪${genreName(room)}の教室へ`)));
+          onclick: (ev) => { ev.stopPropagation(); state.pendingSelect = true; location.hash = homeOf(m); } },
+          miniFace(m, 34), h("span", { class: "sn" }, dispName(m)), h("span", { class: "sr" }, `🚪${music ? "" : `${schoolName(m)}の`}${genreName(room)}の教室へ`)));
       }
       const count = list.length + outs.length;
       return h("div", { class: `side ${dir}` }, h("div", { class: "side-h" }, `${title}（${count}）`),
@@ -2910,13 +2942,25 @@
     ].filter(Boolean));
     const panel = $("#panel");
     // スマホは下に小さく出す（黒板が見えたまま次々渡れるように）。「詳しく」で広げる
-    if (panel.hidden || !panel.classList.contains("full")) panel.classList.add("peek");
+    // 深い解説から戻ったときは、開く前の大きさと、読んでいた所に戻す
+    const back = state.panelBack && state.panelBack.id === id ? state.panelBack : null;
+    state.panelBack = null;
+    if (panel.hidden) setPanelFull(!!(back && back.full));
     panel.hidden = false;
-    panel.scrollTop = 0;
+    panel.scrollTop = back ? back.top : 0;
     // 10秒開いていたら「読んだ」（指示書 052）
     state.panelFor = id;
     watchRead("artist", id, panel, () => !panel.hidden && state.panelFor === id);
     glideTo(id); // 開いたら、選んだ人をパネルの上の空きの真ん中へ
+  }
+
+  // スマホの解説パネルの大きさ。小さい表示（peek）はスクロールしないので、full と必ずどちらか一方だけにする
+  // （両方付くと、大きいのにスクロールできなくなる。raijyo さん 2026-12-26）
+  function setPanelFull(full) {
+    const p = $("#panel"), more = $("#panel-more");
+    p.classList.toggle("full", full);
+    p.classList.toggle("peek", !full);
+    if (more) more.textContent = full ? "▼ 小さく" : "▲ 詳しく";
   }
 
   function panelFace(n) {
@@ -3075,7 +3119,7 @@
       ul.append(h("li", {}, h("button", { class: "hb-read", type: "button", onclick: () => {
         closeHandbook();
         state.reopen = x.n.id;
-        location.hash = H(`/room/${x.n.rooms[0]}/${encodeURIComponent(x.n.id)}`);
+        location.hash = roomHash(x.n);
       } }, miniFace(x.n, 40), h("span", { class: "hb-read-name" }, h("b", {}, dispName(x.n)), h("small", {}, `${roomName(x.n.rooms[0])}・${d.getMonth() + 1}月${d.getDate()}日`)),
         x.deep ? h("span", { class: "hb-deep", title: `${DEEP_NAME}まで読んだ` }, "📖") : null)));
     }
@@ -3170,7 +3214,7 @@
     hideDeep();
     const room = n.rooms[0];
     state.pendingSelect = true;
-    location.hash = n.music_only && n.inst ? `#/music/${n.inst[0]}/${encodeURIComponent(n.id)}` : `#${n.jp && state.edition === "jp" ? "/jp" : ""}/room/${room}/${encodeURIComponent(n.id)}`;
+    location.hash = n.music_only && n.inst ? `#/music/${n.inst[0]}/${encodeURIComponent(n.id)}` : state.edition === "jp" && state.byId.has(n.id) ? roomHash(n) : homeOf(n);
   }
   function deepView() {
     let v = $("#deep");
@@ -3280,12 +3324,14 @@
     // URL で直接開いたとき: 下にその人の黒板を開いておく（閉じると、その人の解説に戻れるように）
     if (!prev && n && $("#classroom").hidden) {
       const target = location.hash;
-      history.replaceState(null, "", `#${state.edition === "jp" ? "/jp" : ""}/room/${n.rooms[0]}/${encodeURIComponent(n.id)}`);
+      history.replaceState(null, "", state.edition === "jp" && state.byId.has(n.id) ? roomHash(n) : homeOf(n));
       route();
       history.pushState(null, "", target);
       state.curHash = target;
       state.deepFromApp = true;
     }
+    const pn = $("#panel");
+    if (n && !pn.hidden && state.panelFor === n.id) state.panelBack = { id: n.id, full: pn.classList.contains("full"), top: pn.scrollTop };
     const v = deepView();
     const art = v.querySelector(".deep-article");
     // 読んでいた所は、中身を入れ替える前に読む（入れ替えで位置が0に戻り、それが保存されないように）
@@ -3347,7 +3393,7 @@
     hideDeep();
     if (LK) { location.hash = `#/lesson/${encodeURIComponent(LK.lid)}/${LK.i}`; return; }
     const n = back && (state.allById || new Map()).get(back);
-    if (n) { state.reopen = n.id; location.hash = `#/room/${n.rooms[0]}/${encodeURIComponent(n.id)}`; } else location.hash = "#/";
+    if (n) { state.reopen = n.id; location.hash = homeOf(n); } else location.hash = "#/";
   }
 
   // ウンチク: Wikipedia の要約と、黒板のデータから分かること
@@ -3493,14 +3539,9 @@
       lesson: (id) => { location.hash = `#/lesson/${encodeURIComponent(id)}`; },
       career: (id) => { location.hash = H(`/career/${encodeURIComponent(id)}`); },
     });
-    $("#panel-close").onclick = () => { $("#panel").hidden = true; $("#panel").classList.remove("full"); };
+    $("#panel-close").onclick = () => { $("#panel").hidden = true; setPanelFull(false); };
     const more = $("#panel-more");
-    if (more) more.onclick = () => {
-      const p = $("#panel");
-      const full = p.classList.toggle("full");
-      p.classList.toggle("peek", !full);
-      more.textContent = full ? "▼ 小さく" : "▲ 詳しく";
-    };
+    if (more) more.onclick = () => setPanelFull(!$("#panel").classList.contains("full"));
     $("#search").addEventListener("submit", (ev) => {
       ev.preventDefault();
       const q = $("#search-input").value;
@@ -3524,17 +3565,19 @@
       setTimeout(() => { if (Date.now() - (state.lastSubmitAt || 0) > 300 && $("#search-input").value === v) $("#search").requestSubmit(); }, 60);
     });
     if (window.Requests) window.Requests.init({ data: () => state.data, full: () => state.full, importance, dispName, goNode });
+    const careerIx = () => (state.edition === "world" ? wide() : state);
     if (window.Career) window.Career.init({
-      data: () => state.data, full: () => state.full, byId: () => state.byId, adj: () => state.adj, imp: (id) => (state.importance && state.importance.get(id)) || 0,
+      // 世界の学校の進路相談では、日本の人も入れて相談できる（教室が分かれても、おすすめは分けない）
+      data: () => careerIx().data, full: () => state.full, byId: () => careerIx().byId, adj: () => careerIx().adj, imp: (id) => (state.importance && state.importance.get(id)) || 0,
       dispName, roomName, miniFace, heartButton, teacherOf: careerTeacher,
-      hearts: () => state.hearts.map((x) => resolveHeart(x)).filter((n) => n && state.byId.has(n.id)).map((n) => state.byId.get(n.id)),
-      toBoard: (n) => go(n.rooms[0], n.id),
+      hearts: () => state.hearts.map((x) => resolveHeart(x)).filter((n) => n && careerIx().byId.has(n.id)).map((n) => careerIx().byId.get(n.id)),
+      toBoard: (n) => { if (state.byId.has(n.id)) return go(n.rooms[0], n.id); state.pendingSelect = true; location.hash = homeOf(n); },
       back: () => { const b = state.careerBack; if (!b || /^#(\/jp)?\/?$/.test(b)) state.lastRoom = "career"; location.hash = b || H("/"); }, // 廊下へ戻るときは、進路相談室のドアの前
     });
     // トリビア帳の「この人の黒板へ」（指示書 041）。世界と日本の両方の人がいるので、全部のデータから探す
     const boardOf = (id) => {
       const n = (state.full.nodes || []).find((x) => x.id === id);
-      if (n && n.rooms && n.rooms.length) location.hash = `${n.jp && state.edition === "jp" ? "#/jp" : "#"}/room/${n.rooms[0]}/${encodeURIComponent(n.id)}`;
+      if (n && n.rooms && n.rooms.length) location.hash = state.edition === "jp" && state.byId.has(n.id) ? roomHash(n) : homeOf(n);
     };
     if (window.Items) window.Items.setBoard(boardOf);
     // 謎解き（指示書 042）: 黒板の人と影響の線、顔写真、名前の出し方を渡す
@@ -3577,7 +3620,7 @@
     hallListKey = key;
     const list = $("#hall-list");
     list.replaceChildren();
-    for (const n of state.data.nodes) if (n.rooms && n.rooms.length) list.append(h("option", { value: n.ja && n.ja !== n.name ? `${n.name}（${n.ja}）` : n.name }));
+    for (const n of (state.edition === "world" ? wide().data : state.data).nodes) if (n.rooms && n.rooms.length) list.append(h("option", { value: n.ja && n.ja !== n.name ? `${n.name}（${n.ja}）` : n.name }));
   }
   function openHallSearch() {
     const f = $("#hall-search");
@@ -3625,16 +3668,10 @@
     window.addEventListener("popstate", () => { if (hallOpen) closeHallSearch("back"); });
   }
 
-  // その人の学校の教室。日本の人は日本の学校へ（世界の学校のロックの教室では、日本のバンドは
-  // 仲間のいない所に1人で座ることになり、「教室が違う」と感じるため。raijyo さん 2026-12-26）
-  const homeOf = (n) => `#${jpSchool().members.has(n.id) ? "/jp" : ""}/room/${n.rooms[0]}/${encodeURIComponent(n.id)}`;
   // 検索・リクエストの案内から人へ移る（今の学校にいなければ、その人の学校へ）
   function goNode(n) {
-    // 教室の黒板から探したときは今の教室のまま。廊下・職員室・校内News から探したときは、その人の教室へ（指示書 022）。
-    // ただし、世界の学校でだれともつながっていない日本の人は、黒板から探したときも日本の学校へ
-    const onBoard = !$("#classroom").hidden;
-    const away = state.edition === "world" && jpSchool().members.has(n.id) && (!onBoard || !(state.adj.get(n.id) || []).some((x) => !(state.byId.get(x.to) || {}).jp));
-    if (state.byId.has(n.id) && !away) return go(onBoard && inRoom(n) ? state.room : n.rooms[0], n.id);
+    // 教室の黒板から探したときは今の教室のまま。廊下・職員室・校内News から探したときは、その人の教室へ（指示書 022）
+    if (state.byId.has(n.id)) return go(!$("#classroom").hidden && inRoom(n) ? state.room : n.rooms[0], n.id);
     state.pendingSelect = true;
     location.hash = homeOf(n);
   }

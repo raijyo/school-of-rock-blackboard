@@ -1,0 +1,24 @@
+# 日本のアーティストだが、Wikidata に国がなく、つながりも少なくて自動では決められない人（scripts/build.py の mark_japanese）
+Syudou
+Yukihiro
+キタニタツヤ
+コブクロ
+コーネリアス
+ジャックス
+スキマスイッチ
+チャットモンチー
+ハヌマーン
+ピノキオピー
+フリッパーズ・ギター
+メガテラ・ゼロ
+ヨエコ
+リーガルリリー
+レベッカ
+8otto
+ART-SCHOOL
+bloodthirsty butchers
+Crypt City
+GEZAN
+吉井和哉
+山内テツ
+アクション

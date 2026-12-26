@@ -15,7 +15,7 @@ test.afterEach(async ({}, testInfo) => {
 const JP = JSON.parse(fs.readFileSync(path.join(__dirname, "..", "docs", "data", "teachers.json"), "utf8")).jp;
 const HIROMI = "8472f0ce-c57d-46f2-93db-d4a6f6e6473a";
 const scene = (page) => page.evaluate(() => window.School && window.School._debug && window.School._debug().scene);
-const staff = (page) => page.evaluate(() => window.School._staff());
+const staff = (page) => page.evaluate(() => window.School && window.School._staff());
 async function shot(page, testInfo, name) {
   const dir = path.join(__dirname, "screens", testInfo.project.name);
   fs.mkdirSync(dir, { recursive: true });
@@ -26,7 +26,7 @@ async function shot(page, testInfo, name) {
   }
 }
 // 日本の学校で開いている教室（12人以上）
-const openRooms = (page) => page.evaluate(() => window.School._debug().doors.filter((d) => d.open).map((d) => d.id));
+const openRooms = (page) => page.evaluate(() => window.School && window.School._debug().doors.filter((d) => d.open).map((d) => d.id));
 
 test("日本の先生（036）: 職員室・教室・進路相談室の先生が表のとおり", async ({ page }, testInfo) => {
   await page.goto("index.html#/jp/");
@@ -41,7 +41,7 @@ test("日本の先生（036）: 職員室・教室・進路相談室の先生が
   await shot(page, testInfo, "036_日本のジャズの教室");
   // 職員室
   await page.goto("index.html#/jp/staff/");
-  await expect.poll(async () => (await staff(page)).scene, { timeout: 30_000 }).toBe("staff");
+  await expect.poll(async () => ((await staff(page)) || {}).scene, { timeout: 30_000 }).toBe("staff");
   const s = await staff(page);
   expect(s.teachers.length).toBe(open.length);
   for (const t of s.teachers) expect(t.id, t.room).toBe(JP[t.room]);
@@ -76,7 +76,7 @@ test("日本の先生（036）: 表の人をデータから外すと、その教
     await route.fulfill({ response: res, body });
   });
   await page.goto("index.html#/jp/staff/");
-  await expect.poll(async () => (await staff(page)).scene, { timeout: 30_000 }).toBe("staff");
+  await expect.poll(async () => ((await staff(page)) || {}).scene, { timeout: 30_000 }).toBe("staff");
   const s = await staff(page);
   const t = s.teachers.find((x) => x.room === "jazz");
   expect(t, "ジャズの先生がいる").toBeTruthy();
