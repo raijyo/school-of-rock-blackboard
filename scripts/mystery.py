@@ -4,6 +4,8 @@
 
 確かめること: 番号の鍵の年が黒板の年と同じ、5つの額の順番が1通りだけ、3組に共通する人が1人だけ、
 1685 年の人にバッハがいて、4文字の名前を音で書けるのはその人だけ、出てくる人がみな graph.json にいる、文書は100字まで。
+指示書 061: ヒントは2段で答え（番号・並び・名前）を書かない。アイテムの一言と日誌 1 に、使う場所や探す場所を書かない。
+どの謎にも、ノートに書かれる手掛かり（clues）が1つ以上あり、その中に答えにつながる言葉がある。
 答えが2つになったら、ここで止まる（画面では当てはまるものを全部正解にする）。
 """
 import argparse
@@ -92,8 +94,8 @@ def check(d, g):
         errs.append(f"名前: 3組に共通する人が {[byid[x]['name'] for x in com]} です（{byid.get(nm['answer'], {}).get('name')} の1人だけのはず）")
     # ごほうびとデータ
     for k, p in P.items():
-        if len(p.get("hints", [])) != 3:
-            errs.append(f"{k}: ヒントは3段です")
+        if len(p.get("hints", [])) != 2:
+            errs.append(f"{k}: ヒントは2段です（1段目は考え方、2段目は黒板のどこを見るか）")
         if p.get("reward") and p["reward"] not in items:
             errs.append(f"{k}: ごほうび {p['reward']} が items にありません")
     for c in d.get("combine", []):
@@ -113,6 +115,67 @@ def check(d, g):
     for x in d["items"]:
         if x.get("doc") and x["doc"] not in d["docs"]:
             errs.append(f"アイテム {x['id']}: 文書 {x['doc']} がありません")
+    errs += check_guidance(d, byid)
+    return errs
+
+
+# 案内の減らし方（指示書 061）
+PLACES = ("教室", "音楽室", "職員室", "廊下", "校長室", "扉", "引き出し", "額の壁", "箱")
+
+
+def answers(d, byid):
+    """謎ごとの答えの言葉（ヒントに書いてはいけないもの）"""
+    P = d["puzzles"]
+    out = {"box": ["".join(NOTE.get(x, "?") for x in P["box"]["answer"]), "・".join(NOTE.get(x, "?") for x in P["box"]["answer"]), "バッハ"],
+           "lock": [P["lock"]["answer"]], "name": [], "frames": []}
+    for i in [P["name"]["answer"]]:
+        n = byid.get(i, {})
+        out["name"] += [s for s in (n.get("name"), n.get("ja")) if s]
+    for i in P["frames"]["order"]:
+        n = byid.get(i, {})
+        out["frames"] += [s for s in (n.get("name"), n.get("ja")) if s]
+    return out
+
+
+def check_guidance(d, byid):
+    errs = []
+    P = d["puzzles"]
+    ans = answers(d, byid)
+    for k, p in P.items():
+        for i, h in enumerate(p.get("hints", []), start=1):
+            bad = [a for a in ans[k] if a and a in h]
+            # 額は、名前を1つ出すだけなら並び順にならないので、2つ以上を答えとみなす
+            if (k == "frames" and len(bad) >= 2) or (k != "frames" and bad):
+                errs.append(f"{k}: ヒント{i} に答え {bad} が書いてあります")
+        clues = p.get("clues") or []
+        if not clues:
+            errs.append(f"{k}: ノートに書かれる手掛かり（clues）がありません")
+        for c in clues:
+            if c.startswith("back:"):
+                if c != "back:box" or not P["box"].get("back"):
+                    errs.append(f"{k}: 手掛かり {c} の文がありません")
+            elif c not in d["docs"]:
+                errs.append(f"{k}: 手掛かり {c} が docs にありません")
+    for x in d["items"]:
+        hit = [w for w in PLACES if w in x.get("hint", "")]
+        if hit:
+            errs.append(f"アイテム {x['id']}: 一言に場所 {hit} が書いてあります（見た目だけにする）")
+    diary = d["docs"].get("diary1", {}).get("text", "")
+    for w in ("音楽室", "職員室", "額の壁", "引き出し", "箱"):
+        if w in diary:
+            errs.append(f"日誌 1: 場所「{w}」を名指ししています")
+    # 手掛かりの中に、答えにつながる言葉があるか（手掛かりだけで解ける）
+    text = lambda ids: " ".join(P["box"]["back"] if c == "back:box" else d["docs"][c]["text"] for c in ids if c == "back:box" or c in d["docs"])
+    need = {"box": ["ドイツ", str(P["box"]["year"])], "lock": ["ジャズの先生", "生まれた年"], "frames": ["教えた者から、教わった者へ"],
+            "name": [byid.get(i, {}).get("ja") or byid.get(i, {}).get("name", "") for i in P["name"]["three"]]}
+    for k, words in need.items():
+        t = text(P[k].get("clues") or [])
+        miss = [w for w in words if w and w not in t]
+        if miss:
+            errs.append(f"{k}: 手掛かりの文に、答えにつながる言葉 {miss} がありません")
+    for k, doc in d["docs"].items():
+        if not doc.get("where"):
+            errs.append(f"文書 {k}: 見つけた場所（where）がありません（ノートに書く）")
     return errs
 
 

@@ -8,7 +8,8 @@
   const doc = document;
   let D = null;
   const waiters = [];
-  const blank = () => ({ started: false, have: [], used: [], docs: [], solved: {}, placed: [], frames: null, hints: {}, doneAt: null, lastSay: "" });
+  // notes: ノート（指示書 061）。見つけた手掛かりを、見つけた順に { k: 種類と id, t: 言葉 } で残す。noteSeen: ノートを開いたときの数
+  const blank = () => ({ started: false, have: [], used: [], docs: [], solved: {}, placed: [], frames: null, hints: {}, doneAt: null, lastSay: "", notes: [], noteSeen: 0 });
   let mem = blank();
   let ctx = { board: null, nodes: () => [], edges: () => [], face: null, name: (n) => n.name };
 
@@ -20,6 +21,7 @@
         for (const k of Object.keys(b)) if (v[k] !== undefined && typeof v[k] === typeof b[k]) b[k] = v[k];
         if (Array.isArray(v.frames)) b.frames = v.frames;
         if (typeof v.doneAt === "string") b.doneAt = v.doneAt;
+        if (!Array.isArray(b.notes)) b.notes = [];
         mem = b;
       }
     } catch (_) { /* 読めなくても、その場では遊べる */ }
@@ -32,6 +34,7 @@
   try {
     fetch("data/mystery.json", { cache: "no-cache" }).then((r) => (r.ok ? r.json() : null)).then((j) => {
       D = j && j.puzzles ? j : null;
+      if (D) migrateNotes();
       while (waiters.length) waiters.shift()();
       changed();
     }).catch(() => { D = null; });
@@ -48,8 +51,42 @@
   // 手に入れたときのお祝い（指示書 049）。謎が1つ解けたときは少し豪華に
   const cheer = (o) => { if (window.Touch && window.Touch.celebrate) window.Touch.celebrate(o); };
   function give(id) { if (!item(id) || mem.have.includes(id)) return false; mem.have.push(id); const it = item(id); cheer({ name: it.name, img: artURL(it.art, 8) }); return true; }
-  function addDoc(id) { if (!D || !D.docs[id] || mem.docs.includes(id)) return false; mem.docs.push(id); cheer({ name: `「${D.docs[id].title}」`, img: artURL("diary", 8) }); return true; }
+  function addDoc(id) { if (!D || !D.docs[id] || mem.docs.includes(id)) return false; mem.docs.push(id); addNote(`doc:${id}`); cheer({ name: `「${D.docs[id].title}」`, img: artURL("diary", 8) }); return true; }
   function solvedCheer() { cheer({ text: "謎が1つ解けた！", big: true, img: artURL("diary", 8) }); }
+  // 謎が解けた（記録して、ノートに「解けた」と分かったことを足す）
+  function markSolved(k) { mem.solved[k] = true; addNote(`solved:${k}`); solvedCheer(); }
+
+  // ---------------------------------------------------------------- ノート（指示書 061）
+  // 本人が見つけた手掛かりを、見つけた順に書く。書くのは、見つけた場所と、そこにあった言葉や物だけ
+  function addNote(k, t) {
+    if (!Array.isArray(mem.notes)) mem.notes = [];
+    if (mem.notes.some((x) => x.k === k)) return false;
+    mem.notes.push(t ? { k, t } : { k });
+    return true;
+  }
+  // 前の版の途中の記録（文書だけがある）から、ノートを作る。文書は見つけた順に残っている
+  function migrateNotes() {
+    if (!mem.started || (mem.notes && mem.notes.length)) return;
+    mem.notes = [];
+    for (const id of mem.docs) addNote(`doc:${id}`);
+    for (const it of D.items) if (mem.have.includes(it.id) && FIND_ITEMS.includes(it.id) && !it.doc) addNote(`item:${it.id}`);
+    for (const k of ["box", "lock", "frames", "name"]) if (mem.solved[k]) addNote(`solved:${k}`);
+    mem.noteSeen = mem.notes.length; // 前からあった分は、新しい印を付けない
+    save();
+  }
+  const FIND_ITEMS = ["m-paper-a", "m-paper-b", "m-frame-rj", "m-frame-ae"];
+  // その手掛かりが、どの謎のものか（解けたら「解けた」の印を付ける）
+  function notePuzzle(k) {
+    if (k.startsWith("say:")) return k.split(":")[1];
+    if (k.startsWith("solved:")) return null;
+    for (const [pid, P] of Object.entries(D.puzzles)) {
+      const ids = (P.clues || []).concat(pid === "box" ? ["paper-a", "paper-b"] : [], pid === "frames" ? ["m-frame-rj", "m-frame-ae"] : []);
+      if (ids.some((x) => k === `doc:${x}` || k === x || k === `item:${x}` || k === `back:${x}`)) return pid;
+    }
+    return null;
+  }
+  // 間違えたときの返事も、種類ごとに1回だけノートに書く
+  function noteSay(pid, kind, text) { if (addNote(`say:${pid}:${kind}`, text)) save(); }
   function start() {
     if (!D) return false;
     if (mem.started) return false;
@@ -98,7 +135,11 @@
     panel.classList.toggle("office", v.kind === "office");
     render();
   }
-  function close() { if (panel) panel.hidden = true; view = null; changed(); }
+  function close() {
+    // ノートを仕掛けの画面から開いたときは、閉じると元の仕掛けに戻る
+    if (view && view.kind === "note" && view.back) { const b = view.back; view = b; render(); changed(); return; }
+    if (panel) panel.hidden = true; view = null; changed();
+  }
   const isOpen = () => !!(panel && !panel.hidden);
   function srcLink(key) {
     const s = D.sources[key];
@@ -125,21 +166,25 @@
     p.setAttribute("role", "status");
     if (!p.parentNode) box.append(p);
   }
-  // ヒント（3段。押した人にだけ出す）
+  // ヒント（2段。仕掛けの画面で押した人にだけ出す。1段目は考え方、2段目は黒板のどこを見るか。答えは書かない。指示書 061）
   function hintBlock(pid) {
     const P = D.puzzles[pid];
     const wrap = el("div", "mys-hints");
-    const lv = mem.hints[pid] || 0;
+    const n = P.hints.length;
+    const lv = Math.min(n, mem.hints[pid] || 0);
     for (let i = 0; i < lv; i++) wrap.append(el("p", "mys-hint", `ヒント${i + 1}: ${P.hints[i]}`));
-    if (lv < 3) wrap.append(btnEl(lv ? `ヒント${lv + 1}を見る${lv === 2 ? "（ほぼ答え）" : ""}` : "ヒントを見る", "mys-hint-btn", () => { mem.hints[pid] = lv + 1; save(); render(); }));
+    if (lv < n) wrap.append(btnEl(lv ? `ヒント${lv + 1}を見る` : "ヒントを見る", "mys-hint-btn", () => { mem.hints[pid] = lv + 1; save(); render(); }));
     return wrap;
   }
-  function head(title) {
+  function head(title, withNote = false) {
     const h = el("div", "mys-head");
     const x = btnEl("×", "mys-close pop-x", close); // 右上の同じ形の「×」（指示書 054）
     x.setAttribute("aria-label", "閉じる");
     if (panel) panel.classList.add("has-x");
-    h.append(el("h2", "", title), x);
+    h.append(el("h2", "", title));
+    // 仕掛けの画面からもノートを開ける。閉じると元の仕掛けに戻る（入れかけの番号や並びは残る）
+    if (withNote && started()) h.append(btnEl("📓 ノート", "mys-note-btn", () => openNote()));
+    h.append(x);
     return h;
   }
 
@@ -147,14 +192,14 @@
   function render() {
     if (!panel || !view || !D) return;
     panel.replaceChildren();
-    const f = { door: renderDoor, box: renderBox, lock: renderLock, frames: renderFrames, examine: renderExamine, doc: renderDoc, office: renderOffice }[view.kind];
+    const f = { door: renderDoor, box: renderBox, lock: renderLock, frames: renderFrames, examine: renderExamine, doc: renderDoc, office: renderOffice, note: renderNote }[view.kind];
     if (f) f(panel);
   }
 
   // 校長室の扉: レコードをはめる → 小窓 → 名前
   function renderDoor(p) {
     p.setAttribute("aria-label", "校長室の扉");
-    p.append(head("校長室の扉"));
+    p.append(head("校長室の扉", true));
     const body = el("div", "mys-body");
     p.append(body);
     if (opened()) {
@@ -176,8 +221,7 @@
     body.append(row);
     if (mem.placed.length < 3) {
       body.append(docCard("door-note"));
-      body.append(el("p", "mys-note", added ? `持っていたレコードを${added}枚はめた。あと${3 - mem.placed.length}枚` : `はめたレコード ${mem.placed.length} / 3。日誌 1 に、探す場所が書いてある`));
-      body.append(nextBlock());
+      body.append(el("p", "mys-note", added ? `持っていたレコードを${added}枚はめた。あと${3 - mem.placed.length}枚` : `はめたレコード ${mem.placed.length} / 3。レコードを見つけたら、ここにはめる`));
       return;
     }
     // 小窓が開く
@@ -219,7 +263,7 @@
     // データが変わって答えが2つになったら、当てはまる人を全部正解にする（指示書 042）
     const ok = hits.find((n) => P.three.every((t) => taught(n.id, t)));
     if (ok) {
-      mem.solved.name = true; solvedCheer();
+      markSolved("name");
       mem.answerName = ok.id;
       if (!mem.doneAt) mem.doneAt = new Date().toISOString().slice(0, 10);
       save();
@@ -228,7 +272,9 @@
     }
     const n = hits[0];
     const linked = P.three.filter((t) => taught(n.id, t)).map(nm);
-    say(body, linked.length ? `${ctx.name(n)}は、${linked.join("と")}に影響を与えた。でも3組全部ではない` : `${ctx.name(n)}から3組への影響の線は、黒板にない`);
+    const t = linked.length ? `${ctx.name(n)}は、${linked.join("と")}に影響を与えた。でも3組全部ではない` : `${ctx.name(n)}から3組への影響の線は、黒板にない`;
+    say(body, t);
+    noteSay("name", linked.length ? "part" : "none", t);
   }
 
   // 謎1: 音楽室の小さな箱（裏返す・鍵盤）
@@ -239,14 +285,14 @@
   function renderBox(p) {
     const P = D.puzzles.box;
     p.setAttribute("aria-label", P.name);
-    p.append(head(P.name));
+    p.append(head(P.name, true));
     const body = el("div", "mys-body");
     p.append(body);
     if (solved("box")) { body.append(el("p", "mys-note", "箱は開いている。中は空っぽ"), explain("box")); return; }
     addDoc("box-note");
     const card = el("div", `mys-box${view.flip ? " flipped" : ""}`);
     card.append(el("p", "", view.flip ? P.back : "ふたに「作った人の名前を弾け」。鍵盤がついている"));
-    if (view.flip) addDoc("box-note");
+    if (view.flip && addNote("back:box", P.back)) save(); // 裏返して見つけた字
     body.append(card, btnEl(view.flip ? "表に戻す" : "裏返す", "mys-flip", () => { view.flip = !view.flip; render(); }));
     const seq = view.seq || (view.seq = []);
     body.append(el("p", "mys-seq", `弾いた音: ${seq.length ? seq.map((x) => JA[x]).join("・") : "（まだ）"}`));
@@ -257,7 +303,7 @@
       if (seq.length < 4) { render(); return; }
       const ans = P.answer;
       if (seq.every((x, i) => x === ans[i])) {
-        mem.solved.box = true; solvedCheer();
+        markSolved("box");
         give(P.reward);
         save();
         view.seq = [];
@@ -267,12 +313,14 @@
       }
       const letters = seq.map((x) => LETTER[x] || "?").join("");
       const right = seq.findIndex((x, i) => x !== ans[i]);
-      const hint = !has("m-paper") && !mem.used.includes("m-paper")
-        ? "開かない。音を文字で書く国があるらしい。クラシックの教室に、破れた紙があった"
-        : letters.includes("?") ? `開かない。弾いた音の中に、ドイツの音の名前で1文字にならない音がある（${letters}）` : `開かない。弾いた音をドイツの文字にすると「${letters}」。1685年の、4文字の人の名前にしよう`;
+      // 間違えたときの返事は残す（試した人への手応え）。使う場所は書かない（指示書 061）
+      const kind = !has("m-paper") && !mem.used.includes("m-paper") ? "nopaper" : letters.includes("?") ? "notletter" : "letters";
+      const hint = kind === "nopaper" ? "開かない。音を文字で書く国があるらしい"
+        : kind === "notletter" ? `開かない。弾いた音の中に、ドイツの音の名前で1文字にならない音がある（${letters}）` : `開かない。弾いた音をドイツの文字にすると「${letters}」。1685年の、4文字の人の名前にしよう`;
       view.seq = [];
       render();
       say(panel.querySelector(".mys-body"), right > 0 ? `${hint}（最初の${right}音は合っていそう）` : hint);
+      noteSay("box", kind, hint);
     };
     for (const [v, j] of KEYS_B) bl.append(btnEl(j, "mys-key black", () => press(v)));
     for (const [v, j] of KEYS_W) wh.append(btnEl(j, "mys-key", () => press(v)));
@@ -285,7 +333,7 @@
   function renderLock(p) {
     const P = D.puzzles.lock;
     p.setAttribute("aria-label", P.name);
-    p.append(head(P.name));
+    p.append(head(P.name, true));
     const body = el("div", "mys-body");
     p.append(body);
     if (solved("lock")) { body.append(el("p", "mys-note", "引き出しは開いている。中は空っぽ"), explain("lock")); return; }
@@ -302,13 +350,14 @@
     });
     body.append(dials, btnEl("開ける", "mys-open", () => {
       const s = v.join("");
-      if (s === P.answer) { mem.solved.lock = true; solvedCheer(); give(P.reward); save(); render(); say(panel.querySelector(".mys-body"), P.solved, "ok"); return; }
+      if (s === P.answer) { markSolved("lock"); give(P.reward); save(); render(); say(panel.querySelector(".mys-body"), P.solved, "ok"); return; }
       const n = nodeById(P.person);
-      let t = "開かない。ジャズの先生が生まれた年を、ジャズの教室で確かめよう";
-      if (s === P.trap) t = P.trapSay;
-      else if (n && String(n.since) === s) t = "開かない。それはその人が活動を始めた年。生まれた年は？";
-      else if (Math.abs(+s - +P.answer) <= 5) t = "開かない。近いけれど、ちがう。黒板で先生を押すと、生まれた年が出る";
+      let t = "開かない。ジャズの先生が生まれた年を確かめよう", kind = "other";
+      if (s === P.trap) { t = P.trapSay; kind = "trap"; }
+      else if (n && String(n.since) === s) { t = "開かない。それはその人が活動を始めた年。生まれた年は？"; kind = "since"; }
+      else if (Math.abs(+s - +P.answer) <= 5) { t = "開かない。近いけれど、ちがう。黒板で先生を押すと、生まれた年が出る"; kind = "near"; }
       say(body, t);
+      noteSay("lock", kind, t);
     }));
     body.append(hintBlock("lock"));
   }
@@ -331,7 +380,7 @@
   function renderFrames(p) {
     const P = D.puzzles.frames;
     p.setAttribute("aria-label", P.name);
-    p.append(head(P.name));
+    p.append(head(P.name, true));
     const body = el("div", "mys-body");
     p.append(body);
     if (!solved("frames")) addDoc("frames-note");
@@ -339,7 +388,7 @@
     // 動かしたときだけでなく、持っていた額を掛けて順がそろったときや、そろったまま開き直したときも、ここで解ける
     const lit = framesLit(list);
     const now = !solved("frames") && lit === 4;
-    if (now) { mem.solved.frames = true; solvedCheer(); give(P.reward); save(); }
+    if (now) { markSolved("frames"); give(P.reward); save(); }
     if (solved("frames")) {
       body.append(el("p", "mys-note", "額は正しい順に並んでいる"), explain("frames"));
       if (now) say(body, P.solved, "ok");
@@ -374,7 +423,7 @@
     body.append(el("p", "mys-note", view.sel != null ? `${view.sel + 1}番の額を動かす。入れたい場所の額を押す` : "動かす額を押してから、入れたい場所の額を押す。1番から順に「教えた者、教わった者」と並べる。となりどうしに黒板の影響の線があると、間に明かりがつく"));
     body.append(el("p", "mys-lit", `明かり ${lit} / 4${lit < 4 ? "（4つともつくと開く）" : ""}`));
     if (hung) say(body, `持っていた額を${hung}つ掛けた`);
-    else if (list.includes(null)) say(body, `額が${list.filter((x) => !x).length}つ足りない。${Object.values(P.missing).filter((x) => !mem.have.includes(x)).map((x) => item(x).where).join("と、")}にありそう`);
+    else if (list.includes(null)) say(body, `額が${list.filter((x) => !x).length}つ足りない。掛かっていない所が空いている`); // どこにあるかは書かない（指示書 061）
     body.append(hintBlock("frames"));
   }
   // となりどうしに影響の線がある所（明かり）の数
@@ -398,6 +447,7 @@
     const big = el("div", `mys-big${view.flip ? " flipped" : ""}`);
     if (view.flip) big.append(el("p", "", it.back || (it.doc ? D.docs[it.doc].text : "裏には何も書いていない")));
     else big.append(art(it.art, 12));
+    if (view.flip && it.back && addNote(`back:${it.id}`, it.back)) save(); // 裏返して見つけた字
     body.append(big, el("p", "mys-note", it.hint), btnEl(view.flip ? "表に戻す" : "裏返す", "mys-flip", () => { view.flip = !view.flip; render(); }));
     if (it.doc) body.append(docCard(it.doc));
   }
@@ -523,32 +573,105 @@
     return im;
   }
 
-  // ---------------------------------------------------------------- 持ち物の中の「謎解き」
-  let combineFrom = null, tabSay = "";
+  // ---------------------------------------------------------------- 次に調べる場所（指示書 061）
+  // ノートで「次に調べる場所を見る」を押した人にだけ、1か所ずつ出す。書くのは場所と、そこにある物まで。
+  // 今の進み具合で意味のある場所だけ（もう用の済んだ場所は出さない）
   function nextPlaces() {
     const out = [];
-    if (!solved("box")) out.push(has("m-paper") || mem.used.includes("m-paper") ? "音楽室の小さな箱（鍵盤で弾く）" : (has("m-paper-a") && has("m-paper-b")) ? "持ち物の破れた紙を2枚、組み合わせる" : "クラシックの教室（破れた紙）と、音楽室の小さな箱");
-    if (!solved("lock")) out.push(mem.docs.includes("clipping") ? "職員室の引き出し（4けたの番号）" : "職員室の引き出しと、ジャズの教室");
-    if (!solved("frames")) out.push(Object.values(D.puzzles.frames.missing).every((x) => mem.have.includes(x)) ? "廊下の額の壁（並べ替える）" : "廊下の額の壁と、ブルース・ロックの教室（足りない額）");
-    if (solved("box") && solved("lock") && solved("frames") && !opened()) out.push("廊下の端の校長室の扉");
-    return out;
+    const recs = ["box", "lock", "frames"].map((k) => D.puzzles[k].reward);
+    if (recs.some((r) => has(r) && !mem.placed.includes(r))) out.push("廊下の端の校長室の扉");
+    if (!solved("box")) {
+      if (has("m-paper") || mem.used.includes("m-paper")) out.push("音楽室の小さな箱");
+      else if (has("m-paper-a") && has("m-paper-b")) out.push("持ち物の中の、破れた紙");
+      else { out.push("クラシックの教室"); if (!mem.docs.includes("box-note")) out.push("音楽室の小さな箱"); }
+    }
+    if (!solved("lock")) {
+      if (!mem.docs.includes("clipping")) out.push("ジャズの教室");
+      out.push(mem.docs.includes("drawer-note") ? "ジャズの教室の黒板" : "職員室の引き出し");
+      if (mem.docs.includes("drawer-note") && mem.docs.includes("clipping")) out.push("職員室の引き出し");
+    }
+    if (!solved("frames")) {
+      const miss = Object.values(D.puzzles.frames.missing).filter((x) => !mem.have.includes(x));
+      for (const x of miss) out.push(x === "m-frame-rj" ? "ブルースの教室" : "ロックの教室");
+      if (!miss.length || !mem.docs.includes("frames-note")) out.push("廊下の額の壁");
+    }
+    if (mem.placed.length >= 3 && !opened()) out.push("校長室の扉の小窓の中");
+    return [...new Set(out)];
   }
-  function nextBlock() {
+  // 進み具合: 見つけた仕掛けの分だけ（まだ見つけていない謎を、名前で並べない）
+  const FOUND_BY = { box: "box-note", lock: "drawer-note", frames: "frames-note", name: "window-note" };
+  function foundPuzzles() { return Object.keys(FOUND_BY).filter((k) => mem.docs.includes(FOUND_BY[k]) || solved(k)); }
+
+  // ---------------------------------------------------------------- ノートの画面
+  function openNote() {
+    if (!started()) return;
+    const back = view && view.kind !== "note" && panel && !panel.hidden ? view : null;
+    show({ kind: "note", back, next: 0 });
+  }
+  function noteText(n) {
+    const [kind, a, b] = n.k.split(":");
+    if (kind === "doc") { const d = D.docs[a]; return d ? { where: d.where || d.title, text: d.text, title: d.title } : null; }
+    if (kind === "item") { const it = item(a); return it ? { where: it.where, text: `${it.name}があった` } : null; }
+    if (kind === "back") {
+      if (a === "box") return { where: `${D.puzzles.box.name}の底`, text: n.t || D.puzzles.box.back };
+      const it = item(a); return it ? { where: `${it.name}の裏`, text: n.t || it.back } : null;
+    }
+    if (kind === "say") { const P = D.puzzles[a]; return P ? { where: `${P.name}（試したときの返事）`, text: n.t || "", say: true } : null; }
+    if (kind === "solved") { const P = D.puzzles[a], x = D.explain[a]; return P ? { where: P.name, text: x ? x.text : "", solved: a, src: x && x.src } : null; }
+    return null;
+  }
+  function renderNote(p) {
+    p.setAttribute("aria-label", "ノート");
+    p.append(head("📓 ノート"));
+    const body = el("div", "mys-body mys-notebook");
+    p.append(body);
+    if (mem.noteSeen !== mem.notes.length) { mem.noteSeen = mem.notes.length; save(); }
+    // 今どこまで進んだか（見つけた仕掛けだけ）
+    const prog = el("section", "mys-note-prog");
+    const found = foundPuzzles();
+    const ul = el("ul", "mys-progress");
+    ul.append(el("li", mem.placed.length >= 3 ? "done" : "", `校長室の扉: はめたレコード ${mem.placed.length} / 3`));
+    for (const k of found) ul.append(el("li", solved(k) ? "done" : "", `${solved(k) ? "✓" : "○"} ${D.puzzles[k].name}${solved(k) ? "（解けた）" : ""}`));
+    prog.append(ul);
+    if (opened()) prog.append(btnEl("校長室に入る", "mys-go", () => openOffice()));
+    body.append(prog);
+    // 見つけた順の手掛かり
+    const ol = el("ol", "mys-notes");
+    for (const n of mem.notes) {
+      const x = noteText(n);
+      if (!x) continue;
+      const pid = notePuzzle(n.k);
+      const li = el("li", `mys-entry${x.solved ? " solved" : ""}${pid && solved(pid) && !x.solved ? " done" : ""}${x.say ? " say" : ""}`);
+      li.dataset.note = n.k;
+      li.append(el("b", "mys-where", x.where));
+      if (x.solved) li.append(el("span", "mys-solved-tag", "解けた"));
+      else if (pid && solved(pid)) li.append(el("span", "mys-done-tag", "解けた"));
+      li.append(el("p", "", x.solved ? `分かったこと: ${x.text}` : x.say ? x.text : `「${x.text}」`));
+      if (x.solved && x.src) { const s = srcLink(x.src); if (s) li.append(s); }
+      ol.append(li);
+    }
+    body.append(ol);
+    // 次に調べる場所（押した人にだけ、1か所ずつ）
     const nx = nextPlaces();
-    return el("p", "mys-next items-note", nx.length ? `次に調べる場所: ${nx.join("、")}` : "");
+    const nb = el("div", "mys-next-box");
+    if (view.next > 0 && nx.length) nb.append(el("p", "mys-next", `次に調べる場所: ${nx[(view.next - 1) % nx.length]}`));
+    if (nx.length) nb.append(btnEl(view.next > 0 ? (nx.length > 1 ? "ほかの場所を見る" : "次に調べる場所を見る") : "次に調べる場所を見る", "mys-next-btn", () => { view.next += 1; render(); }));
+    body.append(nb);
+    // 最初から（041 の持ち物とは別に消す）
+    const foot = el("div", "mys-reset");
+    if (!view.confirm) foot.append(btnEl("謎解きを最初から", "mys-reset-btn", () => { view.confirm = true; render(); }));
+    else {
+      foot.append(el("span", "items-note", "謎解きの記録を全部消します（トリビアの持ち物は残ります）。いいですか？"));
+      foot.append(btnEl("消す", "mys-reset-yes", () => { reset(); view = null; panel.hidden = true; changed(); }), btnEl("やめる", "mys-reset-no", () => { view.confirm = false; render(); }));
+    }
+    body.append(foot);
   }
+
+  // ---------------------------------------------------------------- 持ち物の中の「謎解き」（アイテムだけ。文書と記録はノートへ。指示書 061）
+  let combineFrom = null, tabSay = "";
   function renderTab(body, rerender) {
     if (!D) { body.append(el("p", "items-note", "読み込み中…")); return; }
-    const rec = el("section", "mys-record");
-    rec.append(el("h3", "", "謎解きの記録"));
-    const st = [["box", "音の名前"], ["lock", "本当の誕生日"], ["frames", "受けつがれた順番"], ["name", "4枚目のラベル"]];
-    const ul = el("ul", "mys-progress");
-    for (const [k, label] of st) ul.append(el("li", solved(k) ? "done" : "", `${solved(k) ? "✓" : "○"} ${label}`));
-    rec.append(ul);
-    const nx = nextPlaces();
-    if (opened()) rec.append(el("p", "items-note", "校長室の扉は開いている"), btnEl("校長室に入る", "mys-go", () => openOffice()));
-    else rec.append(el("p", "items-note", `次に調べる場所: ${nx.join("、")}`));
-    body.append(rec);
+    if (started()) body.append(btnEl("📓 ノートを開く（見つけた手掛かり）", "mys-open-note", () => openNote()));
     // アイテム（調べる・組み合わせる）
     const own = D.items.filter((x) => has(x.id));
     const sec = el("section", "mys-items");
@@ -573,38 +696,12 @@
     }
     sec.append(grid);
     body.append(sec);
-    // 文書
-    const ds = el("section", "mys-docs");
-    ds.append(el("h3", "", `文書（${mem.docs.length}）`));
-    for (const id of mem.docs) ds.append(docCard(id));
-    body.append(ds);
-    // ヒント
-    const hs = el("section", "mys-hintsec");
-    hs.append(el("h3", "", "ヒント"));
-    for (const [k] of st) {
-      if (solved(k)) continue;
-      const w = el("div", "mys-hintrow");
-      w.append(el("b", "", D.puzzles[k].name));
-      const blk = hintBlock(k);
-      for (const b of blk.querySelectorAll("button")) b.addEventListener("click", () => setTimeout(rerender, 0));
-      w.append(blk);
-      hs.append(w);
-    }
-    body.append(hs);
-    // 最初から（041 の持ち物とは別に消す）
-    const foot = el("div", "mys-reset");
-    if (!renderTab.confirm) foot.append(btnEl("謎解きを最初から", "mys-reset-btn", () => { renderTab.confirm = true; rerender(); }));
-    else {
-      foot.append(el("span", "items-note", "謎解きの記録を全部消します（トリビアの持ち物は残ります）。いいですか？"));
-      foot.append(btnEl("消す", "mys-reset-yes", () => { renderTab.confirm = false; reset(); rerender(); }), btnEl("やめる", "mys-reset-no", () => { renderTab.confirm = false; rerender(); }));
-    }
-    body.append(foot);
   }
   function combine(a, b) {
     const c = (D.combine || []).find((x) => (x.a === a && x.b === b) || (x.a === b && x.b === a));
     if (!c) {
       const A = item(a), B = item(b);
-      return `${A.name}と${B.name}は、組み合わせられない。${A.hint}`;
+      return `${A.name}と${B.name}は、組み合わせられない`; // 使う場所は教えない（指示書 061）
     }
     mem.used.push(a, b);
     give(c.make);
@@ -623,15 +720,17 @@
       case "corridor:diary": {
         if (mem.started) return null;
         start();
-        return { text: `「校長の日誌 1」を拾った。${D.docs.diary1.text}\n（この日誌はこの学校のお話。持ち物の「謎解き」で読み返せる）`, buttons: [mbtn("扉を調べる", () => show({ kind: "door" }))], img: artURL("diary", 5) };
+        return { text: `「校長の日誌 1」を拾った。${D.docs.diary1.text}\nここから謎解きが始まる。見つけた手掛かりは、ノートに書かれていく`, buttons: [mbtn("扉を調べる", () => show({ kind: "door" })), mbtn("この学校について", () => { location.hash = "#/about"; })], img: artURL("diary", 5) };
       }
       case "corridor:door": {
         const first = start();
         if (opened()) return { text: "校長室の扉は開いている", buttons: [mbtn("校長室に入る", () => openOffice())] };
         const k = mem.placed.length + ["box", "lock", "frames"].filter((x) => has(D.puzzles[x].reward)).length;
-        const t = first ? `校長室の扉は開かない。レコードの形のくぼみが3つある。足もとの「校長の日誌 1」を拾った（謎解きが始まった）` : mem.placed.length >= 3 ? "校長室の扉。小窓が開いている。あとは、小窓の中のレコードがだれのものかを当てれば開く"
+        const t = first ? `校長室の扉は開かない。レコードの形のくぼみが3つある。足もとの「校長の日誌 1」を拾った。ここから謎解きが始まる（手掛かりはノートに書かれる）` : mem.placed.length >= 3 ? "校長室の扉。小窓が開いている。あとは、小窓の中のレコードがだれのものかを当てれば開く"
           : k >= 3 ? "校長室の扉。レコードが3枚そろった。くぼみにはめてみよう" : `校長室の扉。くぼみに合うレコード ${k} / 3`;
-        return { text: t, buttons: [mbtn(mem.placed.length >= 3 ? "名前を答える" : k >= 3 ? "レコードをはめる" : "扉を調べる", () => show({ kind: "door" }))] };
+        const bs = [mbtn(mem.placed.length >= 3 ? "名前を答える" : k >= 3 ? "レコードをはめる" : "扉を調べる", () => show({ kind: "door" }))];
+        if (first) bs.push(mbtn("この学校について", () => { location.hash = "#/about"; })); // 謎解きがあることと始め方（指示書 061）
+        return { text: t, buttons: bs };
       }
       case "corridor:frames":
         if (!started()) return null;
@@ -659,6 +758,7 @@
     give(id);
     const it = item(id);
     if (it.doc) addDoc(it.doc);
+    else addNote(`item:${id}`);
     save();
     return { text: `${where}${it.name}があった。${it.hint}`, img: artURL(it.art, 5) };
   }
@@ -682,10 +782,60 @@
   function openOffice(first) { if (!opened()) { show({ kind: "door" }); return; } show({ kind: "office", first: !!first }); }
 
   let listeners = [];
-  function changed() { for (const f of listeners) try { f(); } catch (_) { /* ignore */ } }
+  function changed() { for (const f of listeners) try { f(); } catch (_) { /* ignore */ } placeNoteBtn(); }
+
+  // ---------------------------------------------------------------- 「📓 ノート」のボタン（指示書 061）
+  // 謎解きを始めたら、学校の中の画面に出す（「🎒 持ち物」が出ている画面）。新しく書き足されたら小さな印。
+  // スマホでも「持ち物」や案内図に重ならない所に置く: 持ち物の左 → 持ち物の上 → 案内図の上の右
+  let noteBtn = null;
+  function placeNoteBtn() {
+    const ib = doc.getElementById("items-open") || doc.querySelector(".items-open");
+    const r = ib && !ib.hidden ? ib.getBoundingClientRect() : null;
+    const show = !!(D && started() && r && r.width);
+    if (!noteBtn) {
+      if (!show) return;
+      noteBtn = el("button", "mys-note-open");
+      noteBtn.type = "button";
+      noteBtn.append(el("span", "", "📓 ノート"), el("i", "mys-note-new"));
+      noteBtn.addEventListener("pointerdown", (e) => e.stopPropagation());
+      noteBtn.addEventListener("click", (e) => { e.stopPropagation(); openNote(); });
+      doc.body.append(noteBtn);
+    }
+    noteBtn.hidden = !show || isOpen();
+    if (noteBtn.hidden) return;
+    const fresh = mem.notes.length > (mem.noteSeen || 0);
+    noteBtn.classList.toggle("has-new", fresh);
+    noteBtn.setAttribute("aria-label", fresh ? "ノート（新しい手掛かりあり）" : "ノート");
+    const w = noteBtn.offsetWidth || 96, hgt = noteBtn.offsetHeight || 40;
+    const map = doc.querySelector("#school .school-map");
+    const blocks = [...(map ? map.querySelectorAll("button") : [])].map((e) => e.getBoundingClientRect()).filter((q) => q.width);
+    const hits = (x, y) => blocks.some((q) => x < q.right + 4 && x + w > q.left - 4 && y < q.bottom + 4 && y + hgt > q.top - 4);
+    let x = r.left - w - 8, y = r.top + (r.height - hgt) / 2;
+    if (x < 8 || hits(x, y)) { x = r.right - w; y = r.top - hgt - 8; }
+    if (hits(x, y) && map) { const m = map.getBoundingClientRect(); x = m.right - w; y = m.top - hgt - 8; }
+    noteBtn.style.left = `${Math.round(Math.max(8, x))}px`;
+    noteBtn.style.top = `${Math.round(Math.max(8, y))}px`;
+  }
+  setInterval(placeNoteBtn, 400);
+
+  // ---------------------------------------------------------------- デバッグ（指示書 061）。app.js の「この学校について」から呼ぶ
+  // 謎解きのアイテムを全部持ち、文書を全部ノートに入れた状態にする。謎は解けたことにしない。お祝いは出さない（呼んだ側が1回だけ出す）
+  function debugFill() {
+    if (!D) return false;
+    const b = blank();
+    b.started = true;
+    b.have = D.items.map((x) => x.id);
+    for (const id of Object.keys(D.docs)) { b.docs.push(id); b.notes.push({ k: `doc:${id}` }); }
+    for (const id of FIND_ITEMS) if (!item(id).doc) b.notes.push({ k: `item:${id}` });
+    b.noteSeen = 0;
+    mem = b;
+    save();
+    return true;
+  }
 
   window.Mystery = {
-    ready, whenReady, started, solved, opened, has, spot, spotLive, pending, finds, open: (kind, o) => show({ kind, ...(o || {}) }), close, isOpen, openOffice,
+    ready, whenReady, started, solved, opened, has, spot, spotLive, pending, finds, open: (kind, o) => show({ kind, ...(o || {}) }), close, isOpen, openOffice, openNote, debugFill,
+    _next: () => (D ? nextPlaces() : []), _reload: () => { load(); if (D) migrateNotes(); changed(); },
     renderTab, reset, data: () => D, onChange(f) { listeners.push(f); },
     init(c) { ctx = { ...ctx, ...c }; infl = null; },
     peek: () => mem, _mem: () => JSON.parse(JSON.stringify(mem)), _view: () => view && { ...view }, _taught: taught,

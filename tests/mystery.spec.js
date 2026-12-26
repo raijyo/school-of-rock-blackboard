@@ -74,7 +74,13 @@ const closePanel = (page) => panel(page).locator(".mys-close").click();
 async function openMysteryTab(page) {
   await page.locator("#items-open").click();
   await page.locator(".items-tab[data-tab=mystery]").click();
-  await expect(page.locator(".mys-record")).toBeVisible();
+  await expect(page.locator(".mys-items")).toBeVisible();
+}
+// ノート（指示書 061）を学校の中の「📓 ノート」のボタンから開く
+async function openNote(page) {
+  await expect(page.locator(".mys-note-open")).toBeVisible({ timeout: 5000 });
+  await page.locator(".mys-note-open").click();
+  await expect(panel(page).locator(".mys-notebook")).toBeVisible();
 }
 
 // ---- 謎ごとの手順（画面の操作だけ）
@@ -170,9 +176,9 @@ async function solveDoor(page, testInfo) {
   return r;
 }
 
-test("謎解き（042）: データの決まり（謎4つ、ヒント3段、文書は100字まで、ゴールデンレコード27曲、出てくる人が graph.json にいる）", async () => {
+test("謎解き（042・061）: データの決まり（謎4つ、ヒント2段、文書は100字まで、ゴールデンレコード27曲、出てくる人が graph.json にいる）", async () => {
   expect(Object.keys(M.puzzles).sort()).toEqual(["box", "frames", "lock", "name"]);
-  for (const p of Object.values(M.puzzles)) expect(p.hints.length).toBe(3);
+  for (const p of Object.values(M.puzzles)) expect(p.hints.length).toBe(2);
   for (const d of Object.values(M.docs)) expect(d.text.length).toBeLessThanOrEqual(100);
   expect(M.golden.length).toBe(27);
   for (const t of M.golden) for (const id of t.ids || []) expect(BYID.get(id), `ゴールデンレコード ${t.n}`).toBeTruthy();
@@ -208,8 +214,16 @@ test("謎解き（042）: 何もない状態から、画面の操作だけで校
   expect(door.text, "足りないとき").toContain("0 / 3");
   await sayBtn(page, "扉を調べる");
   await expect(panel(page)).toContainText("はめたレコード 0 / 3");
-  await expect(panel(page).locator(".mys-next")).toBeVisible();
+  // 次に調べる場所は、扉には出ない。ノートで押した人にだけ、1か所ずつ（指示書 061）
+  await expect(panel(page).locator(".mys-next")).toHaveCount(0);
   await shot(page, testInfo, "042_扉");
+  await panel(page).locator(".mys-note-btn").click();
+  await expect(panel(page).locator(".mys-notebook")).toBeVisible();
+  await expect(panel(page).locator(".mys-next")).toHaveCount(0);
+  await panel(page).locator(".mys-next-btn").click();
+  await expect(panel(page).locator(".mys-next")).toHaveCount(1);
+  await closePanel(page);
+  await expect(panel(page), "ノートを閉じると扉に戻る").toContainText("はめたレコード 0 / 3");
   await closePanel(page);
   // 額が足りないときの額の壁
   await press(page, "spot-frames");
@@ -223,10 +237,17 @@ test("謎解き（042）: 何もない状態から、画面の操作だけで校
   expect((await mem(page)).solved.frames, "開き直しても残る").toBe(true);
   await solveBox(page, true);
   await solveLock(page, true);
-  // 持ち物の「謎解き」に、記録・文書・ヒント
+  // ノートに、記録（解けた3つ）と、見つけた手掛かり（解けた印と分かったこと）（指示書 061）
+  await corridor(page);
+  await openNote(page);
+  await expect(panel(page).locator(".mys-progress li.done")).toHaveCount(3);
+  await expect(panel(page).locator(".mys-entry").first()).toBeVisible();
+  await expect(panel(page).locator(".mys-entry.solved")).toHaveCount(3);
+  await closePanel(page);
+  // 持ち物の「謎解き」はアイテムだけ
   await openMysteryTab(page);
-  await expect(page.locator(".mys-progress li.done")).toHaveCount(3);
-  await expect(page.locator(".mys-docs .mys-doc").first()).toBeVisible();
+  await expect(page.locator(".mys-items .mys-card").first()).toBeVisible();
+  await expect(page.locator(".items-panel .mys-next, .items-panel .mys-doc, .items-panel .mys-hint-btn")).toHaveCount(0);
   await shot(page, testInfo, "042_持ち物の謎解き");
   await page.locator(".items-close").click();
   await solveDoor(page, testInfo);
@@ -313,7 +334,7 @@ test("謎解き（042）: localStorage が使えなくてもエラーになら�
   expect((await mem(page)).started).toBe(true);
 });
 
-test("謎解き（042）: 仕掛けの画面のボタンは44px以上、文字は15px以上。持ち物の「謎解きを最初から」は 041 の持ち物を残して消す", async ({ page }) => {
+test("謎解き（042・061）: 仕掛けの画面のボタンは44px以上、文字は15px以上。ノートの「謎解きを最初から」は 041 の持ち物を残して消す", async ({ page }) => {
   await fresh(page);
   await corridor(page);
   await press(page, "spot-locker"); // 041 のアイテム（ドラムのスティック）
@@ -329,10 +350,12 @@ test("謎解き（042）: 仕掛けの画面のボタンは44px以上、文字�
     expect(b.w, `「${b.t}」の幅`).toBeGreaterThanOrEqual(44);
     expect(b.fs, `「${b.t}」の文字`).toBeGreaterThanOrEqual(15);
   }
-  await closePanel(page);
-  await openMysteryTab(page);
-  await page.locator(".mys-reset-btn").click();
-  await page.locator(".mys-reset-yes").click();
+  // ノート（仕掛けの画面から開ける）の文字も15px以上
+  await panel(page).locator(".mys-note-btn").click();
+  const fs = await panel(page).locator(".mys-notes").evaluate((e) => parseFloat(getComputedStyle(e).fontSize));
+  expect(fs, "ノートの文字").toBeGreaterThanOrEqual(15);
+  await panel(page).locator(".mys-reset-btn").click();
+  await panel(page).locator(".mys-reset-yes").click();
   expect((await mem(page)).started).toBe(false);
   expect(await page.evaluate(() => window.Items.has("sticks")), "041 の持ち物は残る").toBe(true);
 });

@@ -1495,3 +1495,38 @@ button.items-card { cursor: pointer; }
 /* 特別授業: 枚数の多い先生の、年代で飛ぶボタン（指示書 058） */
 .lesson-decades { flex: none; display: flex; gap: 4px; align-items: center; padding-right: 6px; border-right: 2px dashed var(--chalk-dim); }
 .lesson-decade { flex: none; font-size: 13px; }
+
+/* ---------- 謎解きのノート（061）: 紙のノート。見つけた手掛かりを、見つけた順に ---------- */
+.mys-note-open { position: fixed; z-index: 6; height: 40px; padding: 0 12px; border-radius: 20px; border: 2px solid #2b2219; background: #f7f0d8; color: #2b2219;
+  font: 15px var(--font, sans-serif); box-shadow: 0 2px 8px rgba(0,0,0,.4); cursor: pointer; white-space: nowrap; }
+.mys-note-open[hidden] { display: none; }
+.mys-note-open .mys-note-new { display: none; position: absolute; top: -3px; right: -3px; width: 12px; height: 12px; border-radius: 50%; background: #e8443a; border: 2px solid #fffbea; }
+.mys-note-open.has-new .mys-note-new { display: block; }
+.mys-notebook { background: #fbf6e4; color: #2b2219; border-radius: 8px; padding: 10px 12px;
+  background-image: repeating-linear-gradient(transparent 0 29px, #d9cfb0 29px 30px); }
+.mys-notebook .mys-progress { grid-template-columns: 1fr; font-size: 15px; }
+.mys-notebook .mys-progress li.done { color: #2e7a3e; }
+.mys-notes { margin: 10px 0; padding-left: 1.6em; font-size: 15px; line-height: 1.75; }
+.mys-entry { margin: 0 0 10px; }
+.mys-entry .mys-where { display: inline; font-weight: bold; }
+.mys-entry p { margin: 2px 0 0; }
+.mys-entry.done p { text-decoration: line-through; text-decoration-color: rgba(43,34,25,.45); }
+.mys-entry.say p { color: #6a4a2a; }
+.mys-solved-tag, .mys-done-tag { display: inline-block; margin-left: 6px; padding: 0 6px; border-radius: 6px; background: #2e7a3e; color: #fff; font-size: 12px; line-height: 1.6; vertical-align: 2px; }
+.mys-entry.solved { background: rgba(46,122,62,.08); border-radius: 6px; padding: 4px 6px; }
+.mys-entry .mys-src { display: block; font-size: 13px; color: #2d5a9a; }
+.mys-next-box { margin: 8px 0; }
+.mys-next-box .mys-next { font-size: 15px; font-weight: bold; margin: 0 0 6px; }
+.mys-notebook button, .mys-open-note, .mys-note-btn { font: 15px var(--font, sans-serif); min-height: 44px; min-width: 44px; padding: 6px 12px; border-radius: 8px; border: 0; cursor: pointer;
+  background: #3a5a7a; color: #fff; }
+.mys-head .mys-note-btn { margin-left: auto; margin-right: 6px; background: #f7f0d8; color: #2b2219; border: 2px solid #2b2219; }
+.mys-open-note { margin: 4px 0 8px; }
+/* デバッグ（061）: 「この学校について」のいちばん下の小さな入り口と、どの画面にも出る「デバッグ中」の印 */
+.about-debug { border-top: 1px dashed rgba(244,241,230,.25); padding-top: 8px; }
+.about-debug-open { background: none; border: 0; color: var(--chalk-dim); font-size: 12px; text-decoration: underline; cursor: pointer; padding: 4px; }
+.debug-form { display: flex; gap: 6px; flex-wrap: wrap; }
+.debug-word { font-size: 16px; padding: 6px 10px; border-radius: 8px; border: 1px solid rgba(244,241,230,.4); background: rgba(0,0,0,.25); color: var(--chalk); min-height: 40px; }
+/* 案内図（下から 38px より上）や持ち物に重ならないよう、左下の隅に低く出す */
+.debug-badge { position: fixed; z-index: 60; left: 4px; bottom: max(2px, env(safe-area-inset-bottom)); display: flex; align-items: center; gap: 4px; height: 28px;
+  background: #5a1a1a; color: #fff; border: 1px solid #ffd95a; border-radius: 8px; padding: 0 2px 0 6px; font-size: 11px; box-shadow: 0 2px 6px rgba(0,0,0,.4); }
+.debug-badge button { font-size: 11px; height: 22px; border-radius: 6px; border: 0; background: #ffd95a; color: #2b2219; cursor: pointer; padding: 0 6px; }

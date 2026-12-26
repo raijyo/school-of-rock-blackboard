@@ -46,6 +46,38 @@ class MysteryCheck(unittest.TestCase):
         d["docs"]["diary1"]["text"] = "あ" * 101
         self.assertTrue(any("101 字" in e for e in mystery.check(d, self.g)))
 
+    # ---- 指示書 061: 案内を減らす
+    def test_hint_with_answer(self):
+        d = copy.deepcopy(self.d)
+        d["puzzles"]["lock"]["hints"][1] = "答えは " + d["puzzles"]["lock"]["answer"]
+        self.assertTrue(any("ヒント2 に答え" in e for e in mystery.check(d, self.g)))
+
+    def test_three_hints_are_too_many(self):
+        d = copy.deepcopy(self.d)
+        d["puzzles"]["box"]["hints"].append("もう1段")
+        self.assertTrue(any("ヒントは2段" in e for e in mystery.check(d, self.g)))
+
+    def test_item_hint_with_place(self):
+        d = copy.deepcopy(self.d)
+        d["items"][0]["hint"] = "音楽室の箱で使えそう"
+        self.assertTrue(any("一言に場所" in e for e in mystery.check(d, self.g)))
+
+    def test_diary_names_place(self):
+        d = copy.deepcopy(self.d)
+        d["docs"]["diary1"]["text"] += "職員室を探しなさい。"
+        self.assertTrue(any("日誌 1" in e for e in mystery.check(d, self.g)))
+
+    def test_clue_missing_words(self):
+        # 手掛かりから答えにつながる言葉が消えたら止まる（手掛かりだけで解けなくなる）
+        d = copy.deepcopy(self.d)
+        d["docs"]["drawer-note"]["text"] = "番号を合わせよ。"
+        self.assertTrue(any("lock: 手掛かりの文" in e for e in mystery.check(d, self.g)))
+
+    def test_doc_without_where(self):
+        d = copy.deepcopy(self.d)
+        del d["docs"]["clipping"]["where"]
+        self.assertTrue(any("where" in e for e in mystery.check(d, self.g)))
+
 
 if __name__ == "__main__":
     unittest.main()
