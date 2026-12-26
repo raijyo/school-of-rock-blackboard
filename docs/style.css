@@ -317,6 +317,13 @@ body.panel-dragging, body.panel-dragging * { cursor: ew-resize !important; -webk
 .seat-face { position: absolute; border-radius: 4px; background-repeat: no-repeat; box-shadow: 0 0 0 2px #1d2030;
   pointer-events: none !important; }
 .seat-face[hidden] { display: none; }
+/* 窓からのぞく写真の顔（指示書 064）。画面の細かさのまま、窓の外は切る。押す判定は廊下の絵のほうでする */
+.peek-win { position: absolute; left: 0; top: 0; overflow: hidden; pointer-events: none !important; }
+.peek-win[hidden] { display: none; }
+.frames-plate { position: absolute; left: 0; top: 0; display: flex; align-items: center; justify-content: center; box-sizing: border-box;
+  color: #2b2219; font-weight: bold; white-space: nowrap; line-height: 1; pointer-events: none !important; font-family: var(--font); }
+.frames-plate[hidden] { display: none; }
+.peek-face { position: absolute; left: 0; top: 0; border-radius: 50%; background-repeat: no-repeat; box-shadow: 0 0 0 1px #2a1a0e; }
 .seat-name { position: absolute; transform: translateX(-50%); color: #fff; background: rgba(0,0,0,.5); border-radius: 4px;
   padding: 0 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; pointer-events: none !important; line-height: 1.35; }
 
