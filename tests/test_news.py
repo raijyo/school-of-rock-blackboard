@@ -208,5 +208,36 @@ class ArticlesCheck(unittest.TestCase):
         self.assertIn("room は", p.stdout)
 
 
+class CreditsAndMissing(unittest.TestCase):
+    def setUp(self):
+        sys.path.insert(0, str(ROOT / "scripts"))
+        import news
+        self.news = news
+
+    def info(self, **kw):
+        return {"author": "A", "license": "CC BY-SA 4.0", "desc": "", "cats": ["Radiohead in 2025"], **kw}
+
+    def test_credit_needs_name_license_author(self):
+        c = self.news.credit_of
+        self.assertEqual(c(["Radiohead"], self.info())[:2], ("A", "CC BY-SA 4.0"))
+        self.assertIsNone(c(["Suede"], self.info()), "名前がどこにもない")
+        self.assertIsNone(c(["Jet"], self.info(cats=["Jets in 2020"])), "別の言葉の一部")
+        self.assertIsNone(c(["Radiohead"], self.info(license="CC BY-NC 2.0")))
+        self.assertIsNone(c(["Radiohead"], self.info(author="")))
+        self.assertIsNone(c(["Radiohead"], self.info(cats=["Radiohead", "Deletion requests/2026"])))
+
+    def test_missing_lists_board_people_first(self):
+        nodes = {"1": {"name": "Radiohead"}, "2": {"name": "Weezer"}}
+        on, off = self.news.not_listed(["Weezer", "Radiohead", "Someone", ""], [row(artist="Radiohead", end_date="2999-01-01")], nodes)
+        self.assertEqual((on, off), (["Weezer"], ["Someone"]))
+
+    def test_band_with_own_name_keeps_id(self):
+        r = {"artist": "Dave Matthews", "artist_id": "b"}
+        self.news.fix_id(r, {"b": {"name": "Dave Matthews Band"}}, {}, print)
+        self.assertEqual(r["artist_id"], "b")
+        r = {"artist": "Who", "artist_id": "b"}
+        self.news.fix_id(r, {"b": {"name": "The Whole"}}, {}, lambda *_: None)
+        self.assertEqual(r["artist_id"], "")
+
 if __name__ == "__main__":
     unittest.main()

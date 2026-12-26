@@ -86,7 +86,7 @@ for (const [label, body] of [["形2", () => v2], ["元の形", () => v1]]) {
     // 解説を開くと、ウンチク（about.json）がそのときに読み込まれて出る
     const beatles = g0.nodes.find((n) => n.name === "The Beatles").id;
     await page.evaluate((id) => window.__board.select(id), beatles);
-    await expect(page.locator("#panel .trivia .about")).toBeVisible({ timeout: 15_000 });
+    await expect(page.locator("#panel .bio, #panel .trivia .about").first()).toBeVisible({ timeout: 15_000 });
     // 廊下と、ドット絵の教室の生徒にも写真の顔
     await page.goto("index.html#/");
     await expect.poll(() => page.evaluate(() => window.School && window.School._debug && window.School._debug().scene), { timeout: 30_000 }).toBe("corridor");

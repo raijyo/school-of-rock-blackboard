@@ -317,6 +317,12 @@ button.door:disabled { cursor: default; filter: grayscale(.7) brightness(.7); }
 #edges path, .decade-line { vector-effect: non-scaling-stroke; }
 
 /* ウンチク */
+.bio p { line-height: 1.8; margin: 6px 0 10px; overflow-wrap: anywhere; }
+.bio h5 { margin: 12px 0 4px; font-size: 15px; font-weight: normal; color: #ffe27a; }
+.bio ul { padding-left: 1.2em; margin: 4px 0 10px; }
+.bio li { line-height: 1.7; margin: 5px 0; overflow-wrap: anywhere; }
+.bio .bio-src { color: var(--chalk-dim); font-size: .85em; }
+.bio .bio-src a { color: inherit; }
 .trivia .about { line-height: 1.75; margin: 6px 0 8px; }
 .trivia .src { color: var(--chalk-dim); font-size: .85em; }
 .trivia ul { padding-left: 1.2em; margin: 4px 0; }

@@ -2927,6 +2927,7 @@
         h("a", { class: "btn", href: youtube(n), target: "_blank", rel: "noopener" }, "YouTube で探す"),
         heartButton(id, "btn heart"),
         ...actions),
+      bioBlock(n),
       deepBlock(n),
       triviaBlock(n),
       nextBlock(id),
@@ -3404,11 +3405,44 @@
       .then((a) => { state.about = a || {}; }).catch(() => { state.about = {}; });
     return state.aboutP;
   }
+  // 解説の土台（どんな人・あゆみ・音楽の特徴。scripts/bio.py が Wikipedia から作る。raijyo さん 2026-12-26）。
+  // 全員分は大きいので256個に分けてあり、開いた人の分だけ読む
+  const bioShard = (id) => (/^[0-9a-f]{8}-/.test(id) ? id.slice(0, 2) : ([...id].reduce((s, c) => s + c.codePointAt(0), 0) & 255).toString(16).padStart(2, "0"));
+  const bios = new Map(); // ファイル名 → 読んだ中身（まだなら Promise）
+  function loadBio(id) {
+    const k = bioShard(id);
+    if (!bios.has(k)) {
+      bios.set(k, fetch(`data/bio/${k}.json`, { cache: "no-cache" }).then((r) => (r.ok ? r.json() : {})).catch(() => ({}))
+        .then((d) => { bios.set(k, d); return d; }));
+    }
+    return bios.get(k);
+  }
+  const bioOf = (id) => { const d = bios.get(bioShard(id)); return d && !(d instanceof Promise) ? d[id] || null : undefined; }; // undefined = まだ読んでいない
+  function bioBlock(n) {
+    const b = bioOf(n.id);
+    if (b === undefined) {
+      const slot = h("div", { class: "bio-wait" });
+      loadBio(n.id).then(() => { if (slot.isConnected) { const x = bioBlock(n); if (x) slot.replaceWith(x); else slot.remove(); } });
+      return slot;
+    }
+    if (!b || !b.s) return null;
+    const english = !/[ぁ-ゟ゠-ヿ一-鿿]/.test(b.s);
+    return h("div", { class: "rel bio", lang: english ? "en" : "ja" },
+      h("h4", {}, "解説"),
+      h("p", {}, b.s),
+      b.h && b.h.length ? h("h5", {}, "あゆみ") : null,
+      b.h && b.h.length ? h("ul", {}, b.h.map((x) => h("li", {}, x))) : null,
+      b.m ? h("h5", {}, "音楽の特徴") : null,
+      b.m ? h("p", {}, b.m) : null,
+      b.u ? h("p", { class: "bio-src", lang: "ja" }, "出典: ", h("a", { href: b.u, target: "_blank", rel: "noopener" }, "Wikipedia"), "（CC BY-SA）から短くまとめたもの",
+        english ? "。日本語の記事がないため、英語です" : "") : null);
+  }
+
   function triviaBlock(n) {
-    if (!state.about) {
+    if (!state.about || bioOf(n.id) === undefined) {
       // まだ読み込んでいないときは、場所だけ取っておき、読み終わったらウンチクに入れ替える
       const slot = h("div", { class: "trivia-wait" });
-      loadAbout().then(() => { if (slot.isConnected) { const b = triviaBlock(n); if (b) slot.replaceWith(b); else slot.remove(); } });
+      Promise.all([loadAbout(), loadBio(n.id)]).then(() => { if (slot.isConnected) { const b = triviaBlock(n); if (b) slot.replaceWith(b); else slot.remove(); } });
       return slot;
     }
     const id = n.id;
@@ -3437,7 +3471,7 @@
       if (e.type === "member") continue;
       for (const note of (e.notes || []).filter((x) => !/サンプル|手入力/.test(x))) facts.push(`${dispName(state.byId.get(to) || { name: to })}との関係: ${note}`);
     }
-    const about = state.about && state.about[id];
+    const about = bioOf(id) ? null : state.about && state.about[id]; // 「解説」がある人は、同じ文を2回出さない
     if (!about && !facts.length) return null;
     return h("div", { class: "rel trivia" }, h("h4", {}, "ウンチク"),
       about ? h("p", { class: "about" }, about, n.wiki ? h("a", { class: "src", href: n.wiki, target: "_blank", rel: "noopener" }, " （Wikipedia）") : null) : null,

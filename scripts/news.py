@@ -7,6 +7,8 @@
   python scripts/news.py --json-is-current  # docs/data/news.json が CSV から作り直したものと同じか
   python scripts/news.py --check --articles FILE.csv  # ニュースの CSV を1つ確かめる（確認の仕組みの確認用）
   python scripts/news.py --thumbs        # 記事と公演の人の写真（黒板の写真）を docs/img/news/ に小さく切り出す（Pillow が要る）
+  python scripts/news.py --credits       # 黒板の写真の作者・ライセンス・本人かを Commons で確かめて photo_credits.csv に足す（Actions が毎日動かす）
+  python scripts/news.py --missing FILE  # 名前の一覧（1行に1人）のうち、visits.csv にこれからの公演がない人を出す（漏れの確認）
 
 画像（指示書 050）: image・image_author・image_license の列。
   空なら、黒板にその人の写真があれば docs/img/news/<id>.jpg（Wikimedia Commons。黒板と同じ出どころ）、なければ画面で描くチラシ風の絵。
@@ -23,9 +25,11 @@ import argparse
 import csv
 import datetime as dt
 import json
+import re
 import sys
+import urllib.request
 from pathlib import Path
-from urllib.parse import urlparse
+from urllib.parse import urlencode, urlparse
 
 ROOT = Path(__file__).resolve().parent.parent
 VISITS = ROOT / "data" / "news" / "visits.csv"
@@ -37,6 +41,7 @@ FACES = ROOT / "docs" / "data" / "faces.json"
 THUMBS = ROOT / "data" / "thumbs"
 PICS = ROOT / "docs" / "img" / "news"
 CREDITS = ROOT / "data" / "news" / "photo_credits.csv"
+USER_AGENT = "school-of-rock-blackboard/1.0 (https://github.com/raijyo/school-of-rock-blackboard)"
 IMG_COLS = ["image", "image_author", "image_license", "image_note"]
 IMG_EXT = (".jpg", ".jpeg", ".png", ".gif", ".webp", ".svg", ".tif", ".tiff")
 COLS = ["artist", "artist_id", "start_date", "end_date", "city", "venue", "title",
@@ -252,6 +257,8 @@ def fix_id(r, nodes, by_name, log):
     aid = r.get("artist_id", "")
     if aid in nodes and norm(r["artist"]) in (norm(nodes[aid]["name"]), norm(nodes[aid].get("ja"))):
         return
+    if aid in nodes and len(norm(r["artist"])) >= 5 and norm(r["artist"]) in norm(nodes[aid]["name"]):
+        return  # 自分の名前の付いたバンドの id（Dave Matthews のソロ公演に Dave Matthews Band）
     cand = by_name.get(norm(r["artist"]), [])
     new = cand[0] if len(cand) == 1 else ""
     if new != aid:
@@ -367,6 +374,77 @@ def missing_pics(rows, arts, nodes, fc, cr):
     return sorted(files), sorted(credit)
 
 
+def plain(html):
+    """Commons の説明（HTML）を文字だけにする"""
+    return " ".join(re.sub(r"<[^>]+>", " ", html or "").replace("&amp;", "&").replace("&nbsp;", " ").split())
+
+
+def commons_info(file):
+    """Commons のファイルの作者・ライセンス・説明・分類。なければ None"""
+    q = urlencode({"action": "query", "format": "json", "titles": "File:" + file, "prop": "imageinfo|categories",
+                   "iiprop": "extmetadata", "cllimit": "max", "redirects": 1})
+    req = urllib.request.Request("https://commons.wikimedia.org/w/api.php?" + q, headers={"User-Agent": USER_AGENT})
+    with urllib.request.urlopen(req, timeout=30) as res:
+        page = next(iter(json.load(res)["query"]["pages"].values()))
+    if "imageinfo" not in page:
+        return None
+    m = {k: plain(str(v.get("value", ""))) for k, v in page["imageinfo"][0].get("extmetadata", {}).items()}
+    return {"author": m.get("Artist", ""), "license": m.get("LicenseShortName", ""), "desc": m.get("ImageDescription", ""),
+            "cats": [c["title"].split(":", 1)[-1] for c in page.get("categories", [])]}
+
+
+def credit_of(names, info):
+    """使ってよい写真なら (作者, ライセンス, 本人だと分かった所)。決まりは data/news/README.md「画像を付ける」"""
+    if not info or not info["author"] or len(info["author"]) > 120:
+        return None
+    if not re.match(r"(CC BY(-SA)? \d|CC0|Public domain|Attribution)", info["license"], re.I):
+        return None
+    if any("deletion" in c.lower() for c in info["cats"]):
+        return None
+    for nm in names:
+        pat = re.compile(r"(?<!\w)" + re.escape(norm(nm).rstrip(".")) + r"(?!\w)")
+        for c in info["cats"]:
+            if pat.search(norm(c)):
+                return info["author"], info["license"], f"分類「{c}」"
+        if pat.search(norm(info["desc"])):
+            return info["author"], info["license"], f"説明「{info['desc'][:60]}」"
+    return None
+
+
+def make_credits(rows, arts, nodes, fc, cr):
+    """まだ確かめていない黒板の写真を Commons で確かめて、photo_credits.csv に足す。確かめられない写真は足さない"""
+    todo = {}
+    for r in list(rows) + list(arts):
+        aid = canon(r.get("artist_id", ""), nodes)
+        f = fc.get("files", {}).get(aid) if aid and not r.get("image") else None
+        if f and f not in cr:
+            todo[f] = [x for x in (nodes[aid]["name"], nodes[aid].get("ja")) if x]
+    new = []
+    for f, names in sorted(todo.items()):
+        try:
+            c = credit_of(names, commons_info(f))
+        except (OSError, ValueError, KeyError) as e:
+            print(f"  読めなかった: {f}（{e}）")
+            continue
+        if c:
+            new.append([f, *c, dt.date.today().isoformat()])
+        else:
+            print(f"  確かめられない（チラシ風の絵のまま）: {names[0]}: {f}")
+    if new:
+        with open(CREDITS, "a", encoding="utf-8", newline="") as out:
+            csv.writer(out, lineterminator="\n").writerows(new)
+    print(f"photo_credits.csv: {len(new)}枚を足した（確かめたのは{len(todo)}枚）")
+
+
+def not_listed(names, rows, nodes):
+    """名前の一覧のうち、これからの公演が visits.csv にない人。黒板にいる人を先に出す"""
+    today = dt.date.today().isoformat()
+    have = [norm(r["artist"]) for r in rows if r["end_date"] >= today]
+    board = {norm(x) for n in nodes.values() for x in (n["name"], n.get("ja")) if x}
+    out = [n for n in dict.fromkeys(x.strip() for x in names) if n and not any(norm(n) in h or h in norm(n) for h in have)]
+    return [n for n in out if norm(n) in board], [n for n in out if norm(n) not in board]
+
+
 def make_thumbs(rows, arts, nodes, fc):
     """記事と公演の人の黒板の写真を、1人1枚の小さな画像にする（スマホで読む量を減らすため。指示書 050）"""
     from PIL import Image
@@ -425,6 +503,8 @@ def main():
     ap.add_argument("--articles", default=None, help="確かめるニュースの CSV（初めは data/news/articles.csv）")
     ap.add_argument("--big", default=None, help="確かめる大きな会場の CSV（初めは data/news/big_acts.csv）")
     ap.add_argument("--thumbs", action="store_true", help="記事と公演の人の写真を docs/img/news/ に作る（Pillow が要る）")
+    ap.add_argument("--credits", action="store_true", help="黒板の写真の作者とライセンスを Commons で確かめて photo_credits.csv に足す")
+    ap.add_argument("--missing", metavar="FILE", help="名前の一覧（1行に1人）のうち、これからの公演がない人を出す")
     a = ap.parse_args()
     global VISITS, ARTICLES, BIG
     if a.file:
@@ -450,7 +530,14 @@ def main():
         sys.exit(1)
     print(f"{VISITS.name}: {len(rows)}件、{ARTICLES.name}: {len(arts)}件、{BIG.name}: {len(big)}件、間違いなし")
     print(room_report(rows, arts, nodes))
+    if a.missing:
+        on, off = not_listed(Path(a.missing).read_text(encoding="utf-8").splitlines(), rows, nodes)
+        print(f"載っていない人（黒板にいる {len(on)}人）: {'、'.join(on) or 'なし'}")
+        print(f"載っていない人（黒板にいない {len(off)}人）: {'、'.join(off) or 'なし'}")
+        return
     fc = faces()
+    if a.credits:
+        make_credits(rows, arts, nodes, fc, credits())
     if a.thumbs:
         make_thumbs(rows, arts, nodes, fc)
     cr = credits()
