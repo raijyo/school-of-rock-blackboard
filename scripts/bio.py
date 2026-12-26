@@ -33,7 +33,7 @@ HAND = ROOT / "data" / "bio"
 COUNTRIES = ROOT / "data" / "raw" / "countries.json"
 CACHE = ROOT / "data" / "bio_cache.json"
 OUT = ROOT / "docs" / "data" / "bio"
-VERSION = 2       # 作り方を変えたら増やす（全員分を作り直す）
+VERSION = 3       # 作り方を変えたら増やす（全員分を作り直す）
 REFRESH_DAYS = 90
 STEPS = 9         # あゆみの数
 # 字数の上限（どんな人・音楽の特徴・あゆみ1つ）。英語は同じ中身でも字数が2倍ほどになる
@@ -46,13 +46,13 @@ SKIP = re.compile(r"作品|ディスコグラフィ|シングル|アルバム|�
                   r"discography|references|external|see also|members|awards|tours|filmography|notes|"
                   r"personal|death|illness|health|controvers|legal|arrest|lawsuit|relationship|family", re.I)
 # 節の名前に出ない、書かないと決めたこと（data/stories/README.md「うわさ、裁判、病気、家族の私生活は書かない」）
-PRIVATE = re.compile(r"逮捕|起訴|裁判|訴訟|薬物|麻薬|覚醒剤|大麻|自殺|自死|離婚|不倫|入籍|結婚|妊娠|中毒|依存症|暴行|性的|わいせつ|癌|がん(?:を|の|と|で|が)|闘病|"
-                     r"arrest|lawsuit|sued|rape|assault|suicide|overdose|addict|heroin|cocaine|divorc|married|cancer|abuse", re.I)
+PRIVATE = re.compile(r"逮捕|起訴|裁判|訴訟|薬物|麻薬|覚醒剤|大麻|自殺|自死|離婚|不倫|入籍|結婚|妊娠|中毒|依存症|暴行|性的|わいせつ|癌|肺炎|呼吸不全|合併症|入院|肥満|ドラッグ|差し止め|プロポーズ|がん(?:を|の|と|で|が)|闘病|"
+                     r"arrest|lawsuit|sued|rape|assault|suicide|overdose|addict|heroin|cocaine|divorc|married|cancer|abuse|mental health|rehab|\bdrugs?\b|hospital", re.I)
 # あゆみに入れない話（音楽の歩みではないもの、亡くなり方）
 OFF = re.compile(r"サポーター|アンバサダー|大使|応援団|消防団|スポンサー|義援金|コロナ|肝炎|握手会|恋愛|銃|殺害|殺され|襲わ|遺体|葬儀|埋葬|"
                  r"ambassador|sponsor|charity|covid|murder|killed|shot dead|funeral|buried", re.I)
 # 音楽の特徴の節がないとき、冒頭と来歴から拾う言葉
-SOUND = re.compile(r"音楽性|サウンド|作風|奏法|歌声|影響を受け|影響を与え|取り入れ|融合|スタイルを|"
+SOUND = re.compile(r"音楽性|サウンド(?!トラック|・エフェクト)|作風|奏法|歌声|影響を受け|影響を与え|取り入れ|融合|スタイルを|"
                    r"\bsound\b|musical style|influenced|influences|pioneer|blend", re.I)
 MUSIC = re.compile(r"音楽|歌手|バンド|ミュージシャン|ギタリスト|ベーシスト|ドラマー|ピアニスト|作曲|シンガー|ラッパー|アイドル|グループ|ユニット|演奏|DJ|ボーカル|奏者|"
                    r"musician|singer|\bband\b|rapper|songwriter|composer|guitarist|drummer|pianist|duo\b|record producer")
@@ -173,7 +173,8 @@ def style(sections, limit: int, intro: list[str], used: list[str]) -> str:
     if got:
         return fit(got, limit)
     seen = "".join(used)
-    pick = [s for s in intro + rest if SOUND.search(s) and not OFF.search(s) and s not in seen and s[-1] in "。."][:3]
+    # 前の文の続き（だが、この作品は…）は、1文だけ抜くと意味が分からないので使わない
+    pick = [re.sub(r"^(?:また|そして|さらに)、?", "", s) for s in intro + rest if SOUND.search(s) and not re.match(r"だが|しかし|その|この|これ|それ|一方|But|However|This|These|That|It ", s) and not OFF.search(s) and s not in seen and s[-1] in "。."][:3]
     return fit(pick, limit)
 
 
@@ -288,7 +289,9 @@ def main():
     fresh = lambda c, days: c and c.get("v") == VERSION and now - c.get("at", 0) < days * 86400
 
     # 1. 記事が分からない人の記事を探す
-    lost = [n for n in graph["nodes"] if not n.get("wiki") and not fresh(where.get(n["id"]), REFRESH_DAYS)]
+    # 黒板の記事が空だった人（記事の名前が変わったなど。Suede）も探し直す
+    empty = lambda n: n.get("wiki") and pages.get(n["wiki"], {"s": 1}).get("s") is None
+    lost = [n for n in graph["nodes"] if (not n.get("wiki") or empty(n)) and not fresh(where.get(n["id"]), REFRESH_DAYS)]
     got = pages_by_mbid([n["mbid"] for n in lost if n.get("mbid")])
     for n in lost:
         if n.get("mbid") and n["mbid"] not in got:
@@ -306,7 +309,7 @@ def main():
     log(f"記事を探した人 {len(lost)}、MusicBrainz の ID で見つかった {sum(1 for u in got.values() if u)}")
 
     # 2. 本文を取り、短くまとめる
-    page_of = {n["id"]: (n["wiki"], 0) if n.get("wiki") else (where[n["id"]]["u"], where[n["id"]]["g"])
+    page_of = {n["id"]: (n["wiki"], 0) if n.get("wiki") and not (empty(n) and where.get(n["id"], {}).get("g") == 0) else (where[n["id"]]["u"], where[n["id"]]["g"])
                for n in graph["nodes"] if n.get("wiki") or n["id"] in where}
     second = {i: w["en"] for i, w in where.items() if w.get("en") and i in page_of}
     todo = sorted({u for u in [*(u for u, _ in page_of.values()), *second.values()] if extract_url(u) and not fresh(pages.get(u), REFRESH_DAYS)})

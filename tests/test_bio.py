@@ -49,6 +49,9 @@ class Digest(unittest.TestCase):
         self.assertEqual(bio.digest("四人組。\n== 来歴 ==\nブルースに強く影響を受けた、重いギターの音で知られるようになった。")["m"],
                          "ブルースに強く影響を受けた、重いギターの音で知られるようになった。")
 
+    def test_sentence_that_needs_the_one_before_is_not_picked(self):
+        self.assertNotIn("m", bio.digest("四人組。\n== 来歴 ==\nだが、音楽性の違いが表面化して、ギターの担当が抜けていった。\n映画のサウンドトラックに曲を提供して話題になった。"))
+
     def test_group_article_is_not_the_person(self):
         band = {"id": "b", "name": "Blue Band", "ja": "ブルー・バンド"}
         adj = [("member", "in", band)]
