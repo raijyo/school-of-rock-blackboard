@@ -847,7 +847,50 @@
     return card;
   }
   const anyCard = (c, size, used) => (c.type === "live" ? tourCard(c.item, size, c.why, used) : artCard(c.item, size, c.why, used));
+  // 2つの列へ紙を貼る（指示書 055）。それぞれの列は自分の紙から貼るが、自分の紙がなくなって、もう一方の列より300px近く短いときは、
+  // もう一方の紙の続きを「（つづき）」の見出しの下に貼る。1列の幅（スマホ）では、それぞれの列に全部を貼る
+  function newsBalance(colA, colB, listA, listB, contNames) {
+    const two = getComputedStyle(colA.parentElement).gridTemplateColumns.split(" ").filter(Boolean).length >= 2 && colA.offsetParent !== null;
+    if (!two) { listA.forEach((e) => colA.append(e)); listB.forEach((e) => colB.append(e)); return; }
+    let a = 0, b = 0, contA = null, contB = null;
+    const end = (col) => col.getBoundingClientRect().bottom;
+    while (a < listA.length || b < listB.length) {
+      const aShort = end(colA) <= end(colB);
+      if (aShort) {
+        if (a < listA.length) colA.append(listA[a++]);
+        else if (contNames && end(colB) - end(colA) > 240) { if (!contB && contNames) { contB = h("h3", { class: "news-col-name news-cont" }, contNames[1]); colA.append(contB); } colA.append(listB[b++]); }
+        else colB.append(listB[b++]);
+      } else {
+        if (b < listB.length) colB.append(listB[b++]);
+        else if (contNames && end(colA) - end(colB) > 240) { if (!contA) { contA = h("h3", { class: "news-col-name news-cont" }, contNames[0]); colB.append(contA); } colB.append(listA[a++]); }
+        else colA.append(listA[a++]);
+      }
+    }
+  }
+  // 一面: pool の紙を短いほうの列へ貼り、そのあと filler の紙を、2つの列の差が小さくなるまで短いほうに貼る。残りの filler を返す
+  function newsFill(colA, colB, pool, filler, fillName) {
+    const two = getComputedStyle(colA.parentElement).gridTemplateColumns.split(" ").filter(Boolean).length >= 2 && colA.offsetParent !== null;
+    if (!two) { pool.forEach((e) => colB.append(e)); return filler; }
+    const end = (col) => col.getBoundingClientRect().bottom;
+    const shorter = () => (end(colA) <= end(colB) ? colA : colB);
+    for (const e of pool) shorter().append(e);
+    let i = 0, head = null;
+    while (i < filler.length && Math.abs(end(colA) - end(colB)) > 120) {
+      const col = shorter();
+      if (!head || head.parentElement !== col) { head = h("h3", { class: "news-col-name news-cont" }, fillName); col.append(head); }
+      col.append(filler[i++]);
+    }
+    return filler.slice(i);
+  }
+  // 1列と2列が入れ替わる幅をまたいだら、貼り直す
+  let newsWide = null;
+  window.addEventListener("resize", () => {
+    const w = innerWidth > 700;
+    if (newsWide !== null && w !== newsWide && !$("#news").hidden && state.news) renderNews();
+    newsWide = w;
+  });
   function renderNews() {
+    newsWide = innerWidth > 700;
     const box = $("#news-list");
     box.replaceChildren();
     box.className = `news-list page-${state.newsPage}`;
@@ -860,10 +903,15 @@
       if (F.lead) {
       const front = h("section", { class: "news-front", "aria-label": "一面" }, h("h2", { class: "news-page-name" }, "一面"));
       const used = new Set();
-      front.append(h("div", { class: "news-lead" }, anyCard(F.lead, "l", used)));
-      if (F.mids.length) front.append(h("div", { class: "news-mids" }, F.mids.map((c) => anyCard(c, "m", used))));
-      if (F.smalls.length) front.append(h("div", { class: "news-smalls" }, h("h3", { class: "news-col-name" }, "ほかの見出し"), F.smalls.map((c) => anyCard(c, "s", used))));
+      const lead = h("div", { class: "news-lead" }, anyCard(F.lead, "l", used));
+      const mids = h("div", { class: "news-mids" });
+      front.append(lead, mids);
       box.append(front);
+      // 大きな記事の下があかないように、中くらいの記事は、そのときに短いほうの列へ貼る。
+      // まだ差が残るときは、小さな見出しの紙を短いほうの列に足してから、残りを下の段に並べる（指示書 055）
+      const midCards = F.mids.map((c) => anyCard(c, "m", used)), smallCards = F.smalls.map((c) => anyCard(c, "s", used));
+      const rest = newsFill(lead, mids, midCards, smallCards, "ほかの見出し");
+      if (rest.length) front.append(h("div", { class: "news-smalls" }, h("h3", { class: "news-col-name" }, "ほかの見出し"), rest));
       state.newsFrontPicks = [F.lead, ...F.mids, ...F.smalls].map((c) => ({ type: c.type, artist: c.item.artist, artist_id: c.item.artist_id || "", id: c.item.id || "", kind: c.item.kind || "来日", why: c.why }));
       }
     }
@@ -879,12 +927,14 @@
       const sec = h("section", { class: "news-page", "data-room": r, "aria-label": `${newsRoomName(r)}の面` }, h("h2", { class: "news-page-name" }, `${newsRoomName(r)}の面`));
       const used = new Set();
       const live = h("div", { class: "news-col col-live" }, h("h3", { class: "news-col-name" }, "来日公演"));
-      if (T.length) T.forEach((g) => live.append(tourCard(g, "m", "", used))); else live.append(h("p", { class: "news-none" }, "今はありません"));
       const news = h("div", { class: "news-col col-news" }, h("h3", { class: "news-col-name" }, "ニュース"));
-      if (normal.length) normal.forEach((a) => news.append(artCard(a, "m", "", used))); else news.append(h("p", { class: "news-none" }, "今はありません"));
-      if (gossip.length) news.append(h("aside", { class: "news-gossip" }, h("h4", {}, "放課後のうわさ話"), gossip.map((a) => artCard(a, "s", "", used))));
+      if (!T.length) live.append(h("p", { class: "news-none" }, "今はありません"));
+      if (!normal.length) news.append(h("p", { class: "news-none" }, "今はありません"));
       sec.append(h("div", { class: "news-cols" }, live, news));
       box.append(sec);
+      // 片方の列だけが長くならないように、短いほうの列の下へ、長いほうの続きを貼る（指示書 055）
+      const extra = gossip.length ? [h("aside", { class: "news-gossip" }, h("h4", {}, "放課後のうわさ話"), gossip.map((a) => artCard(a, "s", "", used)))] : [];
+      newsBalance(live, news, T.map((g) => tourCard(g, "m", "", used)), [...normal.map((a) => artCard(a, "m", "", used)), ...extra], ["来日公演（つづき）", "ニュース（つづき）"]);
     }
     if (!shown && !box.children.length) box.append(h("p", { class: "news-empty" }, page === "front" ? "今はお知らせがありません" : "この面には、今はお知らせがありません"));
   }

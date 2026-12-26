@@ -1438,3 +1438,7 @@ button.items-card { cursor: pointer; }
 .hb-reset { margin-top: 14px; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; font-size: 15px; }
 .hb-reset .btn { min-height: 40px; }
 @media (max-width: 400px) { .hb-room { grid-template-columns: 7em 1fr auto; } .hb-grade { font-size: 21px; } }
+/* 055: 列の中身の高さを測れるように、列は上に寄せる（下まで伸ばさない）。大きな記事の列にも紙を足せるように、縦に並べる */
+.news-front > .news-lead, .news-front > .news-mids, .news-cols > .news-col { align-self: start; }
+.news-lead { display: flex; flex-direction: column; gap: 10px; }
+.news-col-name.news-cont { margin-top: 10px; }
