@@ -17,7 +17,7 @@
 | 列 | 書き方 |
 |---|---|
 | artist | アーティスト名（公式ページの書き方） |
-| artist_id | `docs/data/graph.json` の人の `id`。黒板にいない人は空 |
+| artist_id | `docs/data/graph.json` の人の `id`。黒板にいない人は空。自分の名前の付いたバンドが黒板にいる人（デイヴ・マシューズ → Dave Matthews Band）は、そのバンドの `id` でよい |
 | start_date, end_date | `YYYY-MM-DD`。1日だけなら同じ日。同じ会場で何日か続けて出るときは1行にまとめ、最後の日を end_date に |
 | city | 都市（東京、大阪、名古屋など） |
 | venue | 会場（会場の公式の書き方） |
@@ -35,7 +35,7 @@
 
 記事と公演には、紙面で画像を1つ付ける。次の順で選ぶ（`articles.csv` も同じ列）。
 
-1. **黒板にその人の写真があるとき**: 列は空のまま。`python scripts/news.py --thumbs` で、黒板と同じ写真（Wikimedia Commons）を1人1枚の小さな画像にして `docs/img/news/<id>.jpg` に置く（Pillow が要る）。その写真の Commons のページを開いて、本人か、作者、ライセンスを確かめ、`photo_credits.csv`（file, author, license, depicts, checked_at）に1行書く。書くまでは紙面に出さない（チラシ風の絵になる）。紙面には作者・ライセンスと Commons のページへのリンクが出る
+1. **黒板にその人の写真があるとき**: 列は空のまま。`python scripts/news.py --thumbs` で、黒板と同じ写真（Wikimedia Commons）を1人1枚の小さな画像にして `docs/img/news/<id>.jpg` に置く（Pillow が要る）。その写真の Commons のページを開いて、本人か、作者、ライセンスを確かめ、`photo_credits.csv`（file, author, license, depicts, checked_at）に1行書く。書くまでは紙面に出さない（チラシ風の絵になる）。書いていない分は、毎日の Actions が Commons で確かめて足す（`--credits`）。紙面には作者・ライセンスと Commons のページへのリンクが出る
 2. **黒板に写真がない人**: Wikimedia Commons で、その人本人の写真（演奏中、会場、楽器でもよい）を探す。ファイルのページを開いて、本人か、作者、ライセンスを確かめ、`image` にファイル名（`File:` は付けない）、`image_author` に作者、`image_license` にライセンス（例: `CC BY-SA 4.0`）を書く。同じ名前の別人に注意する
    - グループや「○○トリオ」で、名前の出ている中心の人だけが写っている写真を使うときは、`image_note` にその人の名前（例: `スティーヴ・ガッド`）を書く。写真の下に「写真: スティーヴ・ガッド・作者・ライセンス」と出る
    - 本人の写真がなく、Commons にある会場やその人の楽器の写真を使うときは、`image_note` に `会場の写真` か `楽器の写真` と書き、本人の写真と間違えないようにする
@@ -47,11 +47,22 @@
 
 ## 毎週の更新のしかた
 
-1. 招聘元と会場の公式のスケジュールを見て、今日より後の来日公演を探す。これまでに見たところ:
-   - ロック・ポップ: ウドー音楽事務所（udo.jp）、クリエイティブマン（creativeman.co.jp）、スマッシュ（smash-jpn.com）、ライブ・ネイション・ジャパン（livenationhip.co.jp）
-   - ジャズなど: ブルーノート東京（bluenote.co.jp）、コットンクラブ（cottonclubjapan.co.jp）、ブルーノート・プレイス（bluenoteplace.jp）、ビルボードライブ東京・横浜・大阪（billboard-live.com）
-   - クラシック: ジャパン・アーツ（japanarts.co.jp）、KAJIMOTO（kajimotomusic.com）
-   - フェス: サマーソニック、フジロックなど（出演者が発表されたら）
+1. 招聘元と会場の公式のスケジュールを、**月ごとの一覧の最後の月まで**見て、今日より後の来日公演を探す。
+   **トップページだけで済ませない**。トップの「発売中」には、売り切れた公演や先の公演が出ない（2026-12-26、これでデイヴ・マシューズ、Radiohead、Weezer など24組が漏れていた）。**売り切れの公演も載せる**
+
+   | 主催・会場 | 見るページ |
+   |---|---|
+   | スマッシュ | `https://smash-jpn.com/calendar/?year=2027&month=1` を月を変えて、公演のない月まで |
+   | クリエイティブマン | `creativeman.co.jp/event/`（月のカレンダー）、`/upcoming/`、トップの上の大きな絵（`/artist/年/…` の公演はここにしか出ないことがある）、`rockinonsonic.com` |
+   | ウドー音楽事務所 | `udo.jp/shows/western-music` |
+   | ライブ・ネイション・ジャパン | `livenationhip.co.jp`（トップの注目公演と `all-events`） |
+   | ビルボード | `billboard-live.com`（東京・横浜・大阪の月ごと）と、ホール公演の `billboard-japan.com` |
+   | ブルーノートなど | `bluenote.co.jp`、`cottonclubjapan.co.jp`、`bluenoteplace.jp` の月ごと |
+   | クラシック | `japanarts.co.jp`、`kajimotomusic.com` |
+   | そのほかの主催 | 東京音協（`t-onkyo.co.jp`）、BEATINK（`beatink.com`）、ホットスタッフ（`red-hot.ne.jp`）、AEGX（`aegx.jp/news/`）、ソリッドサウンドファーム（`solidsoundfirm.jp`）、キョードー東京（`kyodotokyo.com`） |
+   | フェス | rockin'on sonic、GREENROOM、GMO SONIC、サマーソニック、フジロック（出演者が発表されたら1人1行） |
+
+   **最後に漏れを確かめる（必ず）**: 来日公演の一覧サイトを2つ（例: `yougaku-live.com/calendar/2027`、`marutoamu.com/live/raigo`）読み、名前を1行に1人で書いたファイルを作って `python scripts/news.py --missing 名前.txt` を動かす。「黒板にいる」と出た人は全員、いない人も大きな会場の人は、公式ページを探して載せる。公式ページが見つからなかった人は、プルリクエストの本文に名前を書く（一覧サイトは気づく手がかりだけに使い、写さない）
 2. 公演ごとに公式ページを開き、日付と会場を確かめてから1行書く。確かめられない公演は載せない。推測の日付や URL は書かない
 3. 事実（だれが、いつ、どこで、公式のリンク）だけを書く。記事の文章や写真は写さない
 4. チケット販売サイトやニュースサイトは、公演に気づく手がかりとしてだけ使う。一覧を丸ごと写したり、プログラムで自動取得したりしない
