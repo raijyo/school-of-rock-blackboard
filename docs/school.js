@@ -341,6 +341,23 @@
       b.addEventListener("click", (ev) => { ev.stopPropagation(); goNearDoor(sp); });
       map.append(b);
     }
+    // 近道（指示書 062）: 教室ではない物の前まで走り、着いたら物を押したときと同じように反応する
+    for (const sc of SHORTCUTS) {
+      const b = document.createElement("button");
+      b.className = "map-go";
+      b.dataset.go = sc.id;
+      if (sc.kind) { b.dataset.kind = sc.kind; b.hidden = true; } // 謎解きのしかけは、出ているときだけ（毎コマ見直す）
+      const ic = document.createElement("span");
+      ic.className = "map-go-ic";
+      ic.setAttribute("aria-hidden", "true");
+      ic.textContent = sc.icon;
+      const nm = document.createElement("span");
+      nm.textContent = sc.name;
+      b.append(ic, nm);
+      b.setAttribute("aria-label", `${sc.name}へ`);
+      b.addEventListener("click", (ev) => { ev.stopPropagation(); goShortcut(sc.id); });
+      map.append(b);
+    }
     overlay.append(map);
     // 掲示板の貼り紙（graph.json のアルバムから。押すとその人の黒板へ）
     const note = pickNotice();
@@ -411,13 +428,33 @@
     const dist = Math.hypot(me.tx - me.x, me.ty - me.y);
     me.speed = dist > RUN_FROM ? Math.max(SPEED, dist / RUN_TIME) : SPEED;
   }
+  // 案内図の近道（指示書 062）。kind があるものは、その物が廊下に出ているときだけボタンを出す
+  const SHORTCUTS = [{ id: "news", name: "校内News", icon: "📰" }, { id: "spot-principal", name: "校長室", icon: "🚪", kind: "principal" },
+    { id: "spot-frames", name: "額の壁", icon: "🖼", kind: "frames" }];
+  // 近道のボタン: 物の前まで走り、着いたら押したときと同じ反応（吹き出し）。走っている間にもう一度押すと、すぐ着く
+  function goShortcut(id) {
+    if (corridor.entering) return;
+    const me = corridor.me, pd = corridor.pending;
+    if (pd && pd.id === id && pd.map) { me.x = me.tx = pd.x; me.y = me.ty = pd.y; arriveApproach(); return; }
+    const t = touchById(id);
+    if (!t) return;
+    approach(t);
+    const p = corridor.pending;
+    if (!p) return; // もう前にいて、すぐ反応した
+    p.map = true;
+    corridor.freeCam = false; // 案内図から行くときは、画面が自分についていく
+    const dist = Math.hypot(me.tx - me.x, me.ty - me.y);
+    me.speed = Math.max(SPEED, dist / APPROACH_TIME);
+  }
   // 校内案内図のボタン: ドアの前まで歩いて（遠ければ走って）止まる。自動では入らない（指示書 038）。
   // 着いたら「○○: ドアを押すと入ります」を出し、ドアの目印を光らせる。ドアか名札を押すと入る
   function goNearDoor(key) {
     if (corridor.entering) return;
     if (typeof key === "number" && data.rooms[key].count < 12) return;
-    cancelApproach();
     const me = corridor.me;
+    // 走っている間に同じボタンをもう一度押すと、すぐ着く（指示書 062）
+    if (corridor.stopAt === key && Math.hypot(me.tx - me.x, me.ty - me.y) > 1) { me.x = me.tx; me.y = me.ty; return; }
+    cancelApproach();
     const x = targetX(key);
     corridor.target = null;
     corridor.freeCam = false;
@@ -993,7 +1030,8 @@
       // 謎解き（指示書 042）: 廊下の端の校長室の扉と、足もとの日誌。額の壁は謎解きを始めてから出る
       { kind: "diary", x: worldW() - 66, hit: [worldW() - 74, 106, 16, 14], label: "日誌", mystery: "corridor:diary" },
       { kind: "principal", x: worldW() - 40, hit: [worldW() - 40 - DOOR_W / 2 - 4, WALL_BASE - DOOR_H - 15, DOOR_W + 8, DOOR_H + 21], label: "校長室の扉", mystery: "corridor:door" },
-      { kind: "frames", x: gap(6), hit: [gap(6) - 26, 20, 52, 26], label: "額の壁", mystery: "corridor:frames" },
+      // 額の壁は窓の下の目の高さに、大きめの額を5つ（指示書 062）
+      { kind: "frames", x: gap(6), hit: [gap(6) - 28, 51, 56, 24], label: "額の壁", mystery: "corridor:frames" },
     ];
     for (const s of list) s.t = -10; // 触ってからの秒数（-10 は触っていない）
     // 前に拾ったピックは、床にない（持ち物に残っている。指示書 041）
@@ -1365,8 +1403,9 @@
   // 戸の窓（半ドットの矩形の一覧）
   function doorWindow(rm, x0, y0, jp) {
     const th = DOORS[rm.id] || FALLBACK_DOOR;
-    if (jp) return [[x0 + 6, y0 + 14, DW / 2 - 12, 26], [x0 + DW / 2 + 6, y0 + 14, DW / 2 - 12, 26]];
-    if (th.double) return [[x0 + 6, y0 + 8, 18, 30], [x0 + DW - 24, y0 + 8, 18, 30]];
+    // 窓からのぞく写真の顔が入る大きさ（指示書 062。パソコンで直径 44px）
+    if (jp) return [[x0 + 4, y0 + 12, DW / 2 - 8, 30], [x0 + DW / 2 + 4, y0 + 12, DW / 2 - 8, 30]];
+    if (th.double) return [[x0 + 4, y0 + 6, DW / 2 - 8, 36], [x0 + DW / 2 + 4, y0 + 6, DW / 2 - 8, 36]];
     return [[x0 + 10, y0 + 14, DW - 20, 28]];
   }
 
@@ -1472,12 +1511,26 @@
         case "frames": { // 額の壁（謎解きを始めてから。指示書 042）
           if (!spotShown(s)) break;
           const M = MY(), mm = M && M.peek(), ids = mm && Array.isArray(mm.frames) ? mm.frames : [1, 1, null, 1, null];
+          const ok = !!(M && M.solved("frames")), FW = 20, FH = 26, STEP = 22, top = 108, left = sx - 53;
+          R(g, left - 2, top - 6, 5 * STEP + 2, 2, "#5a4a3a"); // 額を掛ける横木
           for (let k = 0; k < 5; k++) {
-            const fx = sx - 50 + k * 21, fy = 44;
-            R(g, fx, fy - 4, 1, 4, "#5a4a3a");
-            if (!ids[k]) { R(g, fx - 2, fy, 5, 2, "#5a4a3a"); continue; }
-            R(g, fx - 8, fy, 17, 20, "#8a5a2a"); R(g, fx - 6, fy + 2, 13, 16, M && M.solved("frames") ? "#f3d86b" : "#d8cfb4"); R(g, fx - 3, fy + 5, 7, 7, "#7a6a5a");
+            const fx = left + k * STEP, cx = fx + FW / 2;
+            R(g, cx, top - 4, 1, 4, "#5a4a3a");
+            if (!ids[k]) { // 掛かっていない所は、うすい跡
+              R(g, fx + 1, top, FW - 2, 1, "#00000026"); R(g, fx + 1, top + FH - 1, FW - 2, 1, "#00000026");
+              R(g, fx, top + 1, 1, FH - 2, "#00000026"); R(g, fx + FW - 1, top + 1, 1, FH - 2, "#00000026");
+              continue;
+            }
+            R(g, fx, top, FW, FH, "#6e4420"); R(g, fx + 1, top + 1, FW - 2, 1, "#a8743e");
+            R(g, fx + 2, top + 2, FW - 4, FH - 4, ok ? "#f3d86b" : "#e2d9bc");
+            R(g, fx + 6, top + 5, FW - 12, 7, "#7a6a5a"); R(g, fx + 5, top + 12, FW - 10, 6, "#7a6a5a"); // 肖像
+            R(g, fx + 4, top + FH - 6, FW - 8, 1, "#9a8a6a");
           }
+          // 札「教えた者から、教わった者へ」
+          R(g, sx - 46, top + FH + 3, 92, 11, "#e9e1c8"); R(g, sx - 46, top + FH + 3, 92, 1, "#c9a24a"); R(g, sx - 46, top + FH + 13, 92, 1, "#b8ad90");
+          g.fillStyle = "#2b2219"; g.font = "bold 7px sans-serif"; g.textAlign = "center"; g.textBaseline = "middle";
+          g.fillText("教えた者から、教わった者へ", sx, top + FH + 9);
+          g.textAlign = "left"; g.textBaseline = "alphabetic";
           break;
         }
         case "cowbell": {
@@ -1649,11 +1702,17 @@
   // 1つの窓はだいたい10〜25秒おき、画面の中で同時に2人まで。着いて5秒以内に1人は出る。押されそうな間は出たまま
   const PEEK_UP = 0.45, PEEK_HOLD = [2.6, 4.2], PEEK_GAP = [10, 25], PEEK_MAX = 2;
   const peekRnd = (a, b) => a + Math.random() * (b - a);
-  function peekReset() { corridor.peek = { list: [], next: new Map(), used: new Map(), first: 2.5 + Math.random(), seen: [] }; }
+  function peekReset() { corridor.peek = { list: [], next: new Map(), used: new Map(), wait: new Map(), first: 2.5 + Math.random(), seen: [] }; }
+  // 写真の顔（指示書 062）: 黒板や席と同じ faces のシート。読み終わる前は出さない（その窓は少し待つ）
+  const sheetReady = (img) => !!(img && img.complete && img.naturalWidth > 0);
+  const peekFaceReady = (n) => { const f = faceOf(n); return !f || sheetReady(sheetImg(f.sheet)); };
   // その教室の、有名な人を中心に毎回違う人（日本の学校では日本の人。data はその学校の人だけ）
   function peekPick(rm) {
     const P = corridor.peek;
-    const pool = data.nodes.filter((n) => n.rooms && n.rooms[0] === rm.id).sort((a, b) => (b.pop || 0) - (a.pop || 0)).slice(0, 40);
+    const all = data.nodes.filter((n) => n.rooms && n.rooms[0] === rm.id);
+    // 写真のある人だけ（その教室に1人もいなければ、今までどおりドット絵の人。指示書 062）
+    const withFace = all.filter((n) => faceOf(n));
+    const pool = (withFace.length ? withFace : all).sort((a, b) => (b.pop || 0) - (a.pop || 0)).slice(0, 40);
     if (!pool.length) return null;
     const used = P.used.get(rm.id) || [];
     const fresh = pool.filter((n) => !used.includes(n.id));
@@ -1683,11 +1742,18 @@
     // 着いて5秒以内に、画面の中のどこかで1人
     if (P.first != null) {
       P.first -= dt;
+      const cand = () => data.rooms.map((rm, i) => ({ rm, i })).filter(({ rm, i }) => rm.count >= 12 && peekOnScreen(i) && !live(i))
+        .sort((a, b) => Math.abs(doorX(a.i) - corridor.me.x) - Math.abs(doorX(b.i) - corridor.me.x))[0];
+      // 最初の人は少し前に決めて、写真のシートを読み始めておく（廊下を開いた直後の速さは変えない）
+      if (P.first <= 1.2 && !P.warm) {
+        P.warm = true;
+        const c = cand();
+        if (c && !P.wait.has(c.i)) { const n = peekPick(c.rm); if (n) { P.wait.set(c.i, n); peekFaceReady(n); } }
+      }
       if (P.first <= 0) {
-        P.first = null;
-        const cand = data.rooms.map((rm, i) => ({ rm, i })).filter(({ rm, i }) => rm.count >= 12 && peekOnScreen(i) && !live(i));
-        const c = cand.sort((a, b) => Math.abs(doorX(a.i) - corridor.me.x) - Math.abs(doorX(b.i) - corridor.me.x))[0];
-        if (c) startPeek(c.i, c.rm);
+        const c = cand();
+        if (!c || startPeek(c.i, c.rm)) P.first = null;
+        else P.first = 0.3; // 写真がまだ読めていない
       }
     }
     data.rooms.forEach((rm, i) => {
@@ -1700,13 +1766,17 @@
     });
   }
   function startPeek(i, rm) {
-    const n = peekPick(rm);
-    if (!n) return;
     const P = corridor.peek;
-    P.list.push({ i, n, look: lookOf(n.id), t: 0, dur: PEEK_UP * 2 + peekRnd(PEEK_HOLD[0], PEEK_HOLD[1]) });
+    const n = P.wait.get(i) || peekPick(rm);
+    if (!n) return false;
+    // 写真のシートが読めるまでは出さない。同じ人のまま、少しあとでもう一度
+    if (!peekFaceReady(n)) { P.wait.set(i, n); P.next.set(i, 0.4); return false; }
+    P.wait.delete(i);
+    P.list.push({ i, n, face: faceOf(n), look: lookOf(n.id), t: 0, dur: PEEK_UP * 2 + peekRnd(PEEK_HOLD[0], PEEK_HOLD[1]) });
     P.seen.push({ room: rm.id, id: n.id, at: performance.now() });
     if (P.seen.length > 300) P.seen.shift();
     P.next.set(i, peekRnd(PEEK_GAP[0], PEEK_GAP[1]));
+    return true;
   }
   // 窓の中に描く。下から出て、左・前・右と見回し、引っ込む。動きを減らす設定では、出入りせず薄く入れ替わる
   function drawPeek(g, p, wx, wy, ww, wh) {
@@ -1720,9 +1790,28 @@
     g.save();
     g.beginPath(); g.rect(wx, wy, ww, wh); g.clip();
     g.globalAlpha = alpha;
-    const off = Math.round((1 - ease) * 34);
-    p.shown = { off, alpha, dir }; // 確認用（指示書 053）: いま描いた位置のずれと薄さ
-    drawKid(g, wx + ww / 2, wy + wh + 22 + off, { dir, look: p.look });
+    const img = p.face && sheetImg(p.face.sheet);
+    if (p.face && sheetReady(img)) {
+      // 写真の顔を丸く切り抜いて、窓の下からひょいと出す（指示書 062）。パソコンで直径 44px、スマホで 32px 以上
+      const pxPerHalf = K / (window.devicePixelRatio || 1);
+      const want = (window.innerWidth < 640 ? 32 : 44) / pxPerHalf;
+      const d = Math.min(Math.ceil(want), ww, wh); // 窓は、この大きさが入るように広げてある
+      const off = Math.round((1 - ease) * (d + 4));
+      const look = dir === "left" ? -2 : dir === "right" ? 2 : 0;
+      const cx = wx + ww / 2 + look, cy = wy + wh - d / 2 - 1 + off;
+      p.shown = { off, alpha, dir, face: true, d, px: Math.round(d * pxPerHalf) };
+      const { tile, cols } = faces;
+      g.save();
+      g.beginPath(); g.arc(cx, cy, d / 2, 0, Math.PI * 2); g.clip();
+      g.imageSmoothingEnabled = true; g.imageSmoothingQuality = "high";
+      g.drawImage(img, (p.face.i % cols) * tile, Math.floor(p.face.i / cols) * tile, tile, tile, cx - d / 2, cy - d / 2, d, d);
+      g.restore();
+      g.strokeStyle = "#2a1a0e"; g.lineWidth = 1; g.beginPath(); g.arc(cx, cy, d / 2, 0, Math.PI * 2); g.stroke();
+    } else {
+      const off = Math.round((1 - ease) * 34);
+      p.shown = { off, alpha, dir, face: false }; // 確認用（指示書 053）: いま描いた位置のずれと薄さ
+      drawKid(g, wx + ww / 2, wy + wh + 22 + off, { dir, look: p.look });
+    }
     g.restore();
     g.globalAlpha = 1;
   }
@@ -1856,6 +1945,11 @@
       nw.style.width = `${34 * scale}px`;
       nw.style.height = `${31 * scale}px`;
       nw.style.fontSize = `${Math.max(9, Math.min(13, scale * 2.5))}px`;
+    }
+    // 近道の「額の壁」「校長室」は、その物が出ているときだけ（謎解きを始めたその場で増える。指示書 062）
+    for (const b of overlay.querySelectorAll(".map-go[data-kind]")) {
+      const s = hotspots().find((q) => q.kind === b.dataset.kind), on = !!s && spotShown(s);
+      if (b.hidden === on) b.hidden = !on;
     }
     let here = 0;
     for (let i = 1; i < data.rooms.length; i++) if (Math.abs(doorX(i) - me.x) < Math.abs(doorX(here) - me.x)) here = i;
@@ -4670,6 +4764,7 @@
         specials: SPECIAL_DOORS.map((sp) => ({ id: sp.id, x: specialX(sp) })), // 職員室など（入れるドア）
         windows: data.rooms.slice(0, -1).map((_, i) => (doorX(i) + doorX(i + 1)) / 2).filter((_, i) => i !== 0 && i !== NEWS_GAP),
         floorFar: FLOOR_FAR, wallBase: WALL_BASE,
+        pending: corridor.pending ? corridor.pending.id : null, // 近くへ歩いている途中の物（指示書 048・062）
         atDoor: corridor.atDoor == null ? null : doorTouchId(corridor.atDoor), stopAt: corridor.stopAt == null ? null : doorTouchId(corridor.stopAt), // 案内図のボタンで止まったドア（指示書 038）
       };
     },
@@ -4693,7 +4788,7 @@
     _peeks() {
       const P = corridor.peek;
       if (!P) return { now: [], seen: [] };
-      return { now: P.list.map((p) => ({ i: p.i, room: data.rooms[p.i].id, id: p.n.id, name: nm(p.n), t: p.t, dur: p.dur, jp: !!p.n.jp, rooms: p.n.rooms, shown: p.shown || null })), seen: P.seen.slice() };
+      return { now: P.list.map((p) => ({ i: p.i, room: data.rooms[p.i].id, id: p.n.id, name: nm(p.n), t: p.t, dur: p.dur, jp: !!p.n.jp, rooms: p.n.rooms, shown: p.shown || null, face: p.face || null })), seen: P.seen.slice() };
     },
     // 確認用（指示書 023）: 登録した押せるもの（画面の中心の座標）、押したときの記録、名札などを閉じる、歩くのを止める、先生を止める
     _touchables() {
