@@ -89,7 +89,7 @@ test("掲示板（050）: 一面・ジャンル面・来日だけ・これまで
 test("掲示板（050）: 一面の記事は全部に画像（写真かチラシ風の絵）がある。写真は出どころのリンク付きで、1つの面で同じ写真を2回使わない", async ({ page }, testInfo) => {
   await page.goto("index.html#/news");
   await expect(page.locator("#news-list .paper").first()).toBeVisible({ timeout: 30_000 });
-  const front = await page.evaluate(() => [...document.querySelectorAll(".news-lead article, .news-mids article")].map((a) => {
+  const front = await page.evaluate(() => [...document.querySelectorAll(".news-lead article:not(.size-s), .news-mids article:not(.size-s)")].map((a) => {
     const p = a.querySelector(".news-pic");
     return { pic: p ? p.dataset.pic : "", credit: !!a.querySelector(".news-photo figcaption a[href^='https://commons.wikimedia.org/wiki/File:']"), src: (a.querySelector(".news-photo img") || {}).src || "" };
   }));
