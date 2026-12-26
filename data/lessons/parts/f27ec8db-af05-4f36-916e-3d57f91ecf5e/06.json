@@ -1,0 +1,206 @@
+{
+ "title": "Thriller",
+ "title_ja": "スリラー",
+ "release": "1982-11-29",
+ "release_note": "日本語版ウィキペディアは発売を1982年12月1日としている",
+ "label": "Epic",
+ "chalk": "film",
+ "period": "前作『Off the Wall』（1979年）の商業的・批評的成功にもかかわらず、1980年のグラミー賞で主要部門の候補に入らなかった悔しさをバネに、マイケル・ジャクソンは次作でさらなる高みを目指した。1982年4月から11月にかけて、ロサンゼルスのウエストレイク・スタジオで制作。プロデューサーには引き続きクインシー・ジョーンズを迎え、マイケル自身が共同プロデューサーに名を連ねた。制作費は約75万ドルと伝えられる。1982年11月29日にEpic Recordsから発売された。",
+ "change": "当時広がっていたディスコへの反動を受け、本作ではポスト・ディスコやシンセ・ポップを軸に、ファンクやロックまで幅広く取り込んだ。マイケル自身が主要曲の多くを書き下ろし、前作に続いてロッド・テンパートンも3曲を提供。ゲストにポール・マッカートニー（マイケルのアルバムで初めてクレジットされた客演）やギタリストのエディ・ヴァン・ヘイレンを迎え、黒人音楽と白人ロックの境界を越える作りとした。さらに「Billie Jean」「Beat It」「Thriller」では物語性やダンスを前面に出した映像がMTVで大きく流され、音楽の届き方そのものを変えた。",
+ "about": "全9曲のうち7曲がシングルとして発売され、すべてがBillboard Hot 100のトップ10に入る記録を樹立。なかでも「Billie Jean」と「Beat It」が全米1位を獲得した。アルバムはBillboard 200で通算37週1位を記録し、1983年・1984年の2年連続で全米年間1位となったほか、イギリスや日本、カナダ、オーストラリアなど世界各国でも1位に立った。1984年の第26回グラミー賞では、最優秀アルバム賞・最優秀レコード賞を含む史上最多（当時）の8部門を受賞。全世界で7000万枚を売り上げたギネス記録を持つ史上最も売れたアルバムであり、アメリカでは2015年に史上初めて3000万枚認定を突破した（英語版ディスコグラフィー記事時点では34×プラチナ）。「Thriller」の約14分のホラー映画風ビデオ（ジョン・ランディス監督）は、音楽ビデオを一大イベントへ押し上げた。",
+ "comment": "わずか9曲・42分の中に、ファンク、ロック、ポップ、バラード、ホラー演出までがぎっしり詰まっている。音と映像とダンスをひとつに結びつけた時代の転換点が、この1枚からはっきり見える。",
+ "picks": [
+  {
+   "title": "Thriller",
+   "note": "ロッド・テンパートン作、約14分の映像でも有名な表題曲"
+  },
+  {
+   "title": "Beat It",
+   "note": "エディ・ヴァン・ヘイレン参加、グラミー賞最優秀レコードの1曲"
+  },
+  {
+   "title": "Billie Jean",
+   "note": "全米1位・MTVでも大きく話題になったマイケル自作曲"
+  }
+ ],
+ "influenced_by": [
+  {
+   "name": "Quincy Jones",
+   "id": "5803c81e-739a-4057-9a5c-cf84e55db630"
+  },
+  {
+   "name": "Paul McCartney",
+   "id": "ba550d0e-adac-4864-b88b-407cab5e76af"
+  },
+  {
+   "name": "Eddie Van Halen",
+   "id": "2a66baa5-9832-4fbc-8365-c9f607a89e47"
+  }
+ ],
+ "influenced": [
+  {
+   "name": "Janet Jackson",
+   "id": "6be2828f-6c0d-4059-99d4-fa18acf1a296"
+  },
+  {
+   "name": "MTV以降のポップ音楽とミュージック・ビデオ文化",
+   "id": ""
+  }
+ ],
+ "sources": [
+  "https://ja.wikipedia.org/wiki/%E3%82%B9%E3%83%AA%E3%83%A9%E3%83%BC_(%E3%82%A2%E3%83%AB%E3%83%90%E3%83%A0)",
+  "https://simple.wikipedia.org/wiki/Thriller_(album)",
+  "https://en.wikipedia.org/wiki/Thriller_(album)",
+  "https://en.wikipedia.org/wiki/Billie_Jean"
+ ],
+ "spotify": "",
+ "tracks": [
+  {
+   "side": "A",
+   "no": 1,
+   "title": "Wanna Be Startin' Somethin'",
+   "title_ja": "スタート・サムシング",
+   "length": "6:02",
+   "writers": "Michael Jackson",
+   "vocal": "マイケル・ジャクソン",
+   "recorded": "1982年",
+   "players": "クインシー・ジョーンズ（制作）、マイケル・ジャクソン（共同制作）",
+   "note": "マイケル自身が作詞作曲し、6分2秒にわたるエネルギッシュなリズムでアルバムの幕を開ける1曲。1983年5月にアルバム4枚目のシングルとして発売され、Billboard Hot 100で5位を記録した。1984年のグラミー賞では最優秀R&B楽曲賞にノミネートされ、以降のソロ・ツアーでも定番曲として歌われ続けた。",
+   "sources": [
+    "https://simple.wikipedia.org/wiki/Thriller_(album)",
+    "https://ja.wikipedia.org/wiki/%E3%82%B9%E3%83%AA%E3%83%A9%E3%83%BC_(%E3%82%A2%E3%83%AB%E3%83%90%E3%83%A0)"
+   ]
+  },
+  {
+   "side": "A",
+   "no": 2,
+   "title": "Baby Be Mine",
+   "title_ja": "ベイビー・ビー・マイン",
+   "length": "4:20",
+   "writers": "Rod Temperton",
+   "vocal": "マイケル・ジャクソン",
+   "recorded": "1982年",
+   "players": "クインシー・ジョーンズ（制作）",
+   "note": "前作『Off the Wall』に続いて参加したロッド・テンパートンが書いた1曲。全9曲のうちシングル・カットされなかった2曲のひとつだが、A面2曲目としてアルバム前半の勢いを保っている。テンパートンの端正なコード進行とクインシー・ジョーンズの制作が組み合わさった4分20秒のダンス・ポップ。",
+   "sources": [
+    "https://simple.wikipedia.org/wiki/Thriller_(album)",
+    "https://ja.wikipedia.org/wiki/%E3%82%B9%E3%83%AA%E3%83%A9%E3%83%BC_(%E3%82%A2%E3%83%AB%E3%83%90%E3%83%A0)"
+   ]
+  },
+  {
+   "side": "A",
+   "no": 3,
+   "title": "The Girl Is Mine",
+   "title_ja": "ガール・イズ・マイン",
+   "length": "3:42",
+   "writers": "Michael Jackson",
+   "vocal": "マイケル・ジャクソン、ポール・マッカートニー",
+   "recorded": "1982年",
+   "players": "クインシー・ジョーンズ（制作）、マイケル・ジャクソン（共同制作）",
+   "note": "ポール・マッカートニーをゲストに迎えたデュエット曲。マイケルのアルバムで初めてクレジットされた客演アーティストとなった。1982年10月に先行シングル第1弾として発売され、Billboard Hot 100で2位を記録。軽やかな掛け合いで、大ヒットへとつながる助走を作った。",
+   "sources": [
+    "https://simple.wikipedia.org/wiki/Thriller_(album)",
+    "https://en.wikipedia.org/wiki/Thriller_(album)"
+   ]
+  },
+  {
+   "side": "A",
+   "no": 4,
+   "title": "Thriller",
+   "title_ja": "スリラー",
+   "length": "5:57",
+   "writers": "Rod Temperton",
+   "vocal": "マイケル・ジャクソン（語り：ヴィンセント・プライス）",
+   "recorded": "1982年",
+   "players": "クインシー・ジョーンズ（制作）",
+   "note": "ロッド・テンパートンが作詞作曲した表題曲で、A面の最後を飾る。俳優ヴィンセント・プライスの語りがホラー映画の雰囲気を添える。1983年11月に7枚目のシングルとして出るとともに、ジョン・ランディス監督による約14分のホラー映画風ビデオが公開され、アルバムの売上を大きく押し上げた。",
+   "pick": true,
+   "sources": [
+    "https://ja.wikipedia.org/wiki/%E3%82%B9%E3%83%AA%E3%83%A9%E3%83%BC_(%E3%82%A2%E3%83%AB%E3%83%90%E3%83%A0)",
+    "https://simple.wikipedia.org/wiki/Thriller_(album)"
+   ]
+  },
+  {
+   "side": "B",
+   "no": 1,
+   "title": "Beat It",
+   "title_ja": "今夜はビート・イット",
+   "length": "4:18",
+   "writers": "Michael Jackson",
+   "vocal": "マイケル・ジャクソン",
+   "recorded": "1982年",
+   "players": "エディ・ヴァン・ヘイレン（ギター）、クインシー・ジョーンズ（制作）、マイケル・ジャクソン（共同制作）",
+   "note": "マイケルが書き、ギタリストのエディ・ヴァン・ヘイレンを迎えてロックの迫力を持ち込んだ1曲。1983年2月に3枚目のシングルとして発売され、Billboard Hot 100で1位。翌年のグラミー賞で最優秀レコード賞と最優秀男性ロック歌唱賞を受賞した。群衆が踊るMVも1983年3月にMTVで初公開された。",
+   "pick": true,
+   "sources": [
+    "https://en.wikipedia.org/wiki/Beat_It",
+    "https://simple.wikipedia.org/wiki/Thriller_(album)"
+   ]
+  },
+  {
+   "side": "B",
+   "no": 2,
+   "title": "Billie Jean",
+   "title_ja": "ビリー・ジーン",
+   "length": "4:54",
+   "writers": "Michael Jackson",
+   "vocal": "マイケル・ジャクソン",
+   "recorded": "1982年",
+   "players": "クインシー・ジョーンズ（制作）、マイケル・ジャクソン（共同制作）",
+   "note": "マイケルが作詞作曲したポスト・ディスコとファンクの代表曲。身に覚えのない訴えを否定する物語を、緊張感のあるビートに乗せて歌う。1983年1月に2枚目のシングルとして出て全米・全英ほかで1位となり、グラミー賞2部門を受賞。スティーヴ・バロン監督のMVはMTVで大きく取り上げられ、黒人アーティストの映像放送の壁を押し広げた。",
+   "pick": true,
+   "sources": [
+    "https://en.wikipedia.org/wiki/Billie_Jean",
+    "https://ja.wikipedia.org/wiki/%E3%82%B9%E3%83%AA%E3%83%A9%E3%83%BC_(%E3%82%A2%E3%83%AB%E3%83%90%E3%83%A0)"
+   ]
+  },
+  {
+   "side": "B",
+   "no": 3,
+   "title": "Human Nature",
+   "title_ja": "ヒューマン・ネイチャー",
+   "length": "4:06",
+   "writers": "Steve Porcaro, John Bettis",
+   "vocal": "マイケル・ジャクソン",
+   "recorded": "1982年",
+   "players": "クインシー・ジョーンズ（制作）",
+   "note": "TOTOのキーボーディストであるスティーヴ・ポーカロが作曲し、ジョン・ベティスが作詞した静かなバラード。1983年7月にアルバム5枚目のシングルとして発売され、Billboard Hot 100で7位を記録した。激しいB面1〜2曲目のあとで空気をがらりと変え、アルバムの陰影を際立たせる4分6秒。",
+   "sources": [
+    "https://simple.wikipedia.org/wiki/Thriller_(album)",
+    "https://ja.wikipedia.org/wiki/%E3%82%B9%E3%83%AA%E3%83%A9%E3%83%BC_(%E3%82%A2%E3%83%AB%E3%83%90%E3%83%A0)"
+   ]
+  },
+  {
+   "side": "B",
+   "no": 4,
+   "title": "P.Y.T. (Pretty Young Thing)",
+   "title_ja": "P.Y.T. (Pretty Young Thing)",
+   "length": "3:59",
+   "writers": "James Ingram, Quincy Jones",
+   "vocal": "マイケル・ジャクソン",
+   "recorded": "1982年",
+   "players": "クインシー・ジョーンズ（制作）",
+   "note": "ジェームス・イングラムとクインシー・ジョーンズが共作したアップテンポなダンス曲。1983年9月に6枚目のシングルとして発売され、Billboard Hot 100で10位を記録した。マイケルとグレッグ・フィリンゲインズによる別構成のデモ・バージョンも存在し、のちの記念盤などに収録されている。",
+   "sources": [
+    "https://simple.wikipedia.org/wiki/Thriller_(album)",
+    "https://ja.wikipedia.org/wiki/%E3%82%B9%E3%83%AA%E3%83%A9%E3%83%BC_(%E3%82%A2%E3%83%AB%E3%83%90%E3%83%A0)"
+   ]
+  },
+  {
+   "side": "B",
+   "no": 5,
+   "title": "The Lady in My Life",
+   "title_ja": "レディ・イン・マイ・ライフ",
+   "length": "4:59",
+   "writers": "Rod Temperton",
+   "vocal": "マイケル・ジャクソン",
+   "recorded": "1982年",
+   "players": "クインシー・ジョーンズ（制作）",
+   "note": "ロッド・テンパートンが本作に提供した3曲目のナンバーで、アルバムの最後を飾る4分59秒のバラード。シングル・カットはされていない2曲のうちの1曲だが、前半から疾走してきた大作の幕を穏やかに下ろす役割を担っている。出典の日本語版旧表では3分58秒の表記もあるが、Thriller 40および英語版では4分59秒。",
+   "sources": [
+    "https://simple.wikipedia.org/wiki/Thriller_(album)",
+    "https://ja.wikipedia.org/wiki/%E3%82%B9%E3%83%AA%E3%83%A9%E3%83%BC_(%E3%82%A2%E3%83%AB%E3%83%90%E3%83%A0)"
+   ]
+  }
+ ]
+}
