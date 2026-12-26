@@ -3434,6 +3434,10 @@
       b.h && b.h.length ? h("ul", {}, b.h.map((x) => h("li", {}, x))) : null,
       b.m ? h("h5", {}, "音楽の特徴") : null,
       b.m ? h("p", {}, b.m) : null,
+      b.g ? h("h5", {}, `${b.g[0]} について`) : null, // 本人の記事がなく、グループの記事にまとめられている人
+      b.g ? h("p", {}, b.g[1]) : null,
+      b.k === "board" ? h("p", { class: "bio-src" }, "日本語版・英語版の Wikipedia に記事が見つからないため、この黒板のデータからまとめました") : null,
+      b.k === "later" ? h("p", { class: "bio-src" }, "Wikipedia の記事を読み込めていないため、いまはこの黒板のデータからのまとめです") : null,
       b.u ? h("p", { class: "bio-src", lang: "ja" }, "出典: ", h("a", { href: b.u, target: "_blank", rel: "noopener" }, "Wikipedia"), "（CC BY-SA）から短くまとめたもの",
         english ? "。日本語の記事がないため、英語です" : "") : null);
   }
