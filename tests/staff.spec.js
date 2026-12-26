@@ -15,7 +15,8 @@ test.afterEach(async ({}, testInfo) => {
 
 const BEATLES = "b10bbbfc-cf9e-42e0-be17-e2c3e1d2600d";
 const scene = (page) => page.evaluate(() => window.School && window.School._debug && window.School._debug().scene);
-const staff = (page) => page.evaluate(() => window.School._staff());
+// 読み込みの途中（School がまだない）では空を返し、待つ側（expect.poll）が続けて見られるようにする
+const staff = (page) => page.evaluate(() => (window.School && window.School._staff ? window.School._staff() : {}));
 
 async function corridor(page, hash = "#/") {
   await page.goto(`index.html${hash}`);
