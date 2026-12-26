@@ -11217,6 +11217,22 @@
 "s": "Thomas Andrew Dorsey (July 1, 1899 – January 23, 1993) was an American musician, composer, and Christian evangelist influential in the development of early blues and 20th-century gospel music. He penned 3,000 songs, a third of them gospel, including \"Take My Hand, Precious Lord\" and \"Peace in the Valley\". Recordings of these sold millions of copies in both gospel and secular markets in the 20th century. Born in rural Georgia, Dorsey grew up in a religious family but gained most of his musical experience playing blues piano at barrelhouses and parties in Atlanta. He moved to Chicago and became a proficient composer and arranger of jazz and vaudeville just as blues was becoming popular.",
 "v": 3
 },
+"https://en.wikipedia.org/wiki/Thomas_Gabriel_Fischer": {
+"at": 1798288146,
+"h": [
+"Fischer started his musical career in 1981 in two short-lived heavy metal bands with the same members: Tarot and Grave Hill.",
+"In late 1983, bassist and songwriter Martin Eric Ain joined Hellhammer, and the lineup of Fischer, Ain, and Day recorded the EP Apocalyptic Raids, as well as a series of demos for the German label Noise Records…",
+"In 1985, Fischer was invited to co-produce and sing on the first demo, titled Death Cult, by fellow Swiss group Coroner.",
+"Celtic Frost eventually disbanded in 1993.",
+"Sometime in 2001, Fischer and Martin Eric Ain reconnected and began collaborating on music, aiming to create a new, dark, and heavy Celtic Frost album reminiscent of their work on To Mega Therion and Into the Pandemonium.",
+"In 2005, Fischer produced vocal tracks (performed by Martin Eric Ain) and guitar tracks (Erol Uenala) for a \"gothicized\" version of Slayer's classic \"Black Magic,\" recorded by the Los Angeles–based gothic rock band Hatesex.",
+"In 2008, Fischer played guitars and bass for a cover of \"Set the Controls for the Heart of the Sun\" on the album Revelations of the Black Flame by 1349, a Norwegian black metal band.",
+"In 2010, Fischer was honored with the Inspiration Award at the Metal Hammer Golden Gods Awards.",
+"In 2019, Fischer established the band Triumph of Death as a tribute to Hellhammer's legacy."
+],
+"s": "Thomas Gabriel Fischer (born 19 July 1963), also known by the stage names Tom Warrior and Satanic Slaughter, is a Swiss musician. He led the extreme metal bands Hellhammer and Celtic Frost, and is currently the frontman of the bands Triptykon and Triumph of Death.",
+"v": 3
+},
 "https://en.wikipedia.org/wiki/Thomas_Pridgen": {
 "at": 1798285026,
 "h": [
@@ -25590,6 +25606,21 @@
 ],
 "m": "ヴィアンの歌唱を聞き、その反骨精神に感銘を受けたことが後の作風に影響したという。当時日本で普通「シャンソン」と呼ばれるようなジャック・プレヴェールに代表される情緒豊かな作品が主流だったフランス音楽界において、それらと比べテンポが速く音数も多い作風であることが一線を画したゆえ一部の反発を受けるが、若い層を中心に絶大な人気を集め、ギャルとともにセルジュの名を一気に高める。",
 "s": "セルジュ・ゲンスブール（Serge Gainsbourg 、1928年4月2日 - 1991年3月2日）は、フランスの作曲家、作詞家、歌手、映画監督、俳優。",
+"v": 3
+},
+"https://ja.wikipedia.org/wiki/%E3%82%BB%E3%83%AB%E3%83%86%E3%82%A3%E3%83%83%E3%82%AF%E3%83%BB%E3%83%95%E3%83%AD%E3%82%B9%E3%83%88": {
+"at": 1798288146,
+"h": [
+"1984年、前身バンド「Hellhammer」の解散後、トム・G・ウォリアーとマーティン・エリック・アインらを中心に「ケルティック・フロスト」を結成。",
+"1985年、ファースト・アルバム『トゥ・メガ・セリオン』をリリース。",
+"1993年、金銭トラブルや、バンド内の関係の悪化、レコード会社とのトラブルが続き、ついにバンドは解散へと追い込まれる。",
+"2006年、アルバム『モノシイスト』をリリース。",
+"2007年、初訪日公演。",
+"2008年、新グループ「トリプティコン」結成のためトムが脱退。",
+"2017年、創設メンバー マーティン・エリック・アインが50歳で死去。"
+],
+"m": "先述の通り、バンドは数々のブラックメタル、デスメタル、スラッシュメタルバンドに影響を与えている。たとえば、シンフォニックメタル・バンド「セリオン」は彼らのファースト・アルバム『トゥ・メガ・セリオン』からバンド名をとっている。セルティック・フロストの楽曲をカバーしているミュージシャンも多く存在する。例えば「ディム・ボルギル」「オビチュアリー」「ゴルゴロス」「セパルトゥラ」「ゴートホア」「ギャルハマー」等である。「ニルヴァーナ」のカート・コバーン、クリス・ノヴォセリック は彼らのファンだった。「デイヴ・グロール」や「アルター・ブリッジ」のリードギタリストであるマーク・トレモンティもことあるごとにセルティック・フロストから影響を受けたと語っている。",
+"s": "セルティック・フロスト（Celtic Frost）は、スイス出身のエクストリームメタル・バンド。「ブラックメタル」「デスメタル」「スラッシュメタル」等の派生ジャンルにおいて、多大な影響を与えたパイオニアとして知られる。",
 "v": 3
 },
 "https://ja.wikipedia.org/wiki/%E3%82%BB%E3%83%AC%E3%83%BC%E3%83%8A%E3%83%BB%E3%82%B4%E3%83%A1%E3%82%B9": {
@@ -57599,6 +57630,12 @@
 "at": 1798285026,
 "g": 1,
 "u": "https://ja.wikipedia.org/wiki/James_Richardson",
+"v": 3
+},
+"44af2538-558d-4645-83a0-be58763248a6": {
+"at": 1798288146,
+"g": 0,
+"u": "https://en.wikipedia.org/wiki/Thomas_Gabriel_Fischer",
 "v": 3
 },
 "44b0bd3f-2dde-475d-810d-eeb09a9faee3": {
