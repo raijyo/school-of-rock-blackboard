@@ -79,5 +79,56 @@ class MysteryCheck(unittest.TestCase):
         self.assertTrue(any("where" in e for e in mystery.check(d, self.g)))
 
 
+
+class PrincipalCheck(unittest.TestCase):
+    """校長室（指示書 063）の言葉の確かめ。作り物のデータで試す"""
+
+    def setUp(self):
+        self.p = json.loads(mystery.PRINCIPAL.read_text(encoding="utf-8"))
+        self.g = json.loads(mystery.GRAPH.read_text(encoding="utf-8"))
+        self.fake = {"id": self.g["nodes"][0]["id"], "ja": "作り物の言葉", "en": "A made-up line.", "src": {"name": "作り物", "url": "https://example.com/x"}}
+
+    def test_current_data_passes(self):
+        self.assertEqual(mystery.check_principal(self.p, self.g), [])
+
+    def test_only_two_portraits(self):
+        # Duet が入れるのは指示書の2人だけ（ほかの人の言葉は集めない）
+        self.assertEqual(len(self.p["portraits"]), 2)
+
+    def test_portrait_without_source_stops(self):
+        p = copy.deepcopy(self.p)
+        q = dict(self.fake)
+        q["src"] = {"name": "", "url": ""}
+        p["portraits"].append(q)
+        self.assertTrue(any("出典" in e for e in mystery.check_principal(p, self.g)))
+
+    def test_long_quote_stops(self):
+        p = copy.deepcopy(self.p)
+        q = dict(self.fake)
+        q["en"] = "One. Two. Three."
+        p["portraits"].append(q)
+        self.assertTrue(any("2文まで" in e for e in mystery.check_principal(p, self.g)))
+
+    def test_unknown_person_stops(self):
+        p = copy.deepcopy(self.p)
+        q = dict(self.fake)
+        q["id"] = "not-on-the-board"
+        p["portraits"].append(q)
+        self.assertTrue(any("graph.json" in e for e in mystery.check_principal(p, self.g)))
+
+    def test_principal_lines(self):
+        p = copy.deepcopy(self.p)
+        p["lines"]["mood"] = "それは正解だ。"
+        p["thanks"].append("一。二。三。")
+        errs = mystery.check_principal(p, self.g)
+        self.assertTrue(any("正解" in e for e in errs))
+        self.assertTrue(any("2文まで" in e for e in errs))
+
+    def test_fake_portrait_passes(self):
+        p = copy.deepcopy(self.p)
+        p["portraits"].append(dict(self.fake))
+        self.assertEqual(mystery.check_principal(p, self.g), [])
+
+
 if __name__ == "__main__":
     unittest.main()

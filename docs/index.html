@@ -187,9 +187,9 @@
   <div id="loading" class="loading">読み込み中…</div>
 </div>
 <script>
-  // touch.js（押せるものの決まり）→ items.js（持ち物とトリビア。指示書 041）→ mystery.js（謎解き。指示書 042）→ school.js → request.js → career.js（進路相談室）→ music.js（音楽室）→ app.js の順に、どちらも最新を確かめてから動かす（2つは同時に取りに行く）
+  // touch.js（押せるものの決まり）→ items.js（持ち物とトリビア。指示書 041）→ mystery.js（謎解き。指示書 042）→ principal.js（校長室の問いかけ。指示書 063）→ school.js → request.js → career.js（進路相談室）→ music.js（音楽室）→ app.js の順に、どちらも最新を確かめてから動かす（2つは同時に取りに行く）
   (async () => {
-    const files = ["touch.js", "items.js", "mystery.js", "school.js", "request.js", "career.js", "music.js", "app.js"];
+    const files = ["touch.js", "items.js", "mystery.js", "principal.js", "school.js", "request.js", "career.js", "music.js", "app.js"];
     const texts = files.map((f) => loadFresh(f).catch(() => null));
     for (const [i, src] of files.entries()) {
       const s = document.createElement("script");
