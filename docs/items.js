@@ -321,9 +321,11 @@
   // 謎解きの記録が変わったら、開いている持ち物も描き直す（mystery.js はこのあとに読み込まれる）
   setTimeout(function hook() { if (window.Mystery) window.Mystery.onChange(() => { if (panel && !panel.hidden && tab === "mystery") render(); }); else setTimeout(hook, 300); }, 0);
 
+  // デバッグ（指示書 061）: トリビアのアイテムを全部持っている状態にする。1つずつのお祝いは出さない
+  function fillAll() { if (!D) return false; mem.have = D.items.map((x) => x.id); mem.sel = null; save(); return true; }
   window.Items = {
     ready, whenReady, item, target, has, give, select, sel: () => mem.sel, have: () => mem.have.slice(), itemsFor, targetsOf, triviaFor, plan,
     heardCount, total, artURL, artImg, open, close, setBoard(fn) { onBoard = fn; },
-    data: () => D, _mem: () => JSON.parse(JSON.stringify(mem)), _place: place,
+    data: () => D, _mem: () => JSON.parse(JSON.stringify(mem)), _place: place, fillAll,
   };
 })();
