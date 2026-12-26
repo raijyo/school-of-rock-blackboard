@@ -236,6 +236,27 @@ test("謎解き（042）: 何もない状態から、画面の操作だけで校
   expect(again.buttons).toContain("校長室に入る");
 });
 
+test("謎解き（042）: 額が先に並べてあって、残りを掛けて順がそろったときも、レコードが手に入る。そろう前は明かりの数が出る", async ({ page }) => {
+  const P = M.puzzles.frames, miss = Object.keys(P.missing);
+  const put = async (frames) => {
+    await page.goto("about:blank");
+    await page.goto("index.html#/");
+    await expect.poll(() => ready(page), { timeout: 20_000 }).toBe(true);
+    await page.evaluate(([fr, have]) => { localStorage.setItem("mystery.v1", JSON.stringify({ started: true, have, docs: ["diary1"], frames: fr })); }, [frames, Object.values(P.missing)]);
+    await corridor(page);
+    await press(page, "spot-frames");
+    await sayBtn(page, "額を並べ替える");
+  };
+  await fresh(page);
+  const o = P.order;
+  await put([o[0], o[1], o[2], o[4], o[3]]);
+  await expect(panel(page).locator(".mys-lit"), "惜しい並び").toContainText("明かり 3 / 4");
+  expect((await mem(page)).have).not.toContain(P.reward);
+  await put(o.map((id) => (miss.includes(id) ? null : id)));
+  await expect(panel(page).locator(".mys-say.ok")).toContainText("ブラインド・ウィリー・ジョンソン");
+  expect((await mem(page)).have).toContain(P.reward);
+});
+
 test("謎解き（042）: 3つの謎は、6通りの順番のどれで解いても詰まない", async ({ page }) => {
   test.skip(test.info().project.name !== "PC", "順番を全部試すのは PC だけ（スマホは上の確認で最後まで行く）");
   test.setTimeout(600_000);

@@ -333,9 +333,17 @@
     p.append(head(P.name));
     const body = el("div", "mys-body");
     p.append(body);
-    if (solved("frames")) { body.append(el("p", "mys-note", "額は正しい順に並んでいる"), explain("frames")); return; }
-    addDoc("frames-note");
-    const { list, hung } = frameIds();
+    if (!solved("frames")) addDoc("frames-note");
+    const { list, hung } = solved("frames") ? { list: mem.frames, hung: 0 } : frameIds();
+    // 入れかえたときだけでなく、持っていた額を掛けて順がそろったときや、そろったまま開き直したときも、ここで解ける
+    const lit = framesLit(list);
+    const now = !solved("frames") && lit === 4;
+    if (now) { mem.solved.frames = true; solvedCheer(); give(P.reward); save(); }
+    if (solved("frames")) {
+      body.append(el("p", "mys-note", "額は正しい順に並んでいる"), explain("frames"));
+      if (now) say(body, P.solved, "ok");
+      return;
+    }
     body.append(docCard("frames-note"));
     const row = el("div", "mys-frames");
     list.forEach((id, i) => {
@@ -354,7 +362,6 @@
         view.sel = null;
         if (j !== i) { [list[i], list[j]] = [list[j], list[i]]; save(); }
         render();
-        checkFrames();
       });
       row.append(f);
       if (i < 4) {
@@ -363,22 +370,14 @@
       }
     });
     body.append(row);
-    body.append(el("p", "mys-note", view.sel != null ? "入れかえる額を、もう1つ押す" : "2つの額を押すと、入れかわる。線でつながる2つの間に明かりがつく"));
+    body.append(el("p", "mys-note", view.sel != null ? "入れかえる額を、もう1つ押す" : "2つの額を押すと、入れかわる。1番から順に「教えた者、教わった者」と並べる。となりどうしに黒板の影響の線があると、間に明かりがつく"));
+    body.append(el("p", "mys-lit", `明かり ${lit} / 4${lit < 4 ? "（4つともつくと開く）" : ""}`));
     if (hung) say(body, `持っていた額を${hung}つ掛けた`);
     else if (list.includes(null)) say(body, `額が${list.filter((x) => !x).length}つ足りない。${Object.values(P.missing).filter((x) => !mem.have.includes(x)).map((x) => item(x).where).join("と、")}にありそう`);
     body.append(hintBlock("frames"));
   }
-  function checkFrames() {
-    const P = D.puzzles.frames, list = mem.frames;
-    if (list.includes(null)) return;
-    const allOn = list.every((id, i) => i === 4 || taught(id, list[i + 1]));
-    if (!allOn) return;
-    mem.solved.frames = true; solvedCheer();
-    give(P.reward);
-    save();
-    render();
-    say(panel.querySelector(".mys-body"), P.solved, "ok");
-  }
+  // となりどうしに影響の線がある所（明かり）の数
+  const framesLit = (list) => (Array.isArray(list) ? [0, 1, 2, 3].filter((i) => list[i] && list[i + 1] && taught(list[i], list[i + 1])).length : 0);
   function explain(k) {
     const x = D.explain[k];
     const box = el("div", "mys-explain");

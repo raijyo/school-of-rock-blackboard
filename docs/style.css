@@ -1219,8 +1219,18 @@ button.items-card { cursor: pointer; }
 .mys-frame small { font-size: 15px; line-height: 1.15; word-break: normal; overflow-wrap: normal; hyphens: none; }
 .mys-frame.sel { border-color: #ffd95a; box-shadow: 0 0 0 3px #ffd95a; }
 .mys-frame.empty { background: rgba(244,241,230,.15); color: #f4f1e6; border-style: dashed; }
-.mys-light { width: 10px; text-align: center; color: #5a4a3a; font-size: 15px; }
+/* 折り返しても順番が分かるように番号を付ける。広い画面では1列に並べる */
+.mys-frames { counter-reset: frame; }
+.mys-frame { counter-increment: frame; }
+.mys-frame::before { content: counter(frame); font-size: 15px; line-height: 1; color: #6b4a22; }
+@media (min-width: 640px) {
+  .mys-frames { flex-wrap: nowrap; }
+  .mys-panel .mys-frame { flex: 1 1 0; min-width: 0; }
+  .mys-light { flex: none; }
+}
+.mys-light { width: 14px; text-align: center; color: #8d8672; font-size: 18px; }
 .mys-light.on { color: #ffd95a; text-shadow: 0 0 6px #ffd95a; }
+.mys-lit { text-align: center; font-size: 16px; color: #ffd95a; margin: 4px 0; }
 .mys-big { display: flex; justify-content: center; align-items: center; min-height: 160px; border-radius: 10px; background: rgba(244,241,230,.08); padding: 10px; }
 .mys-big p { margin: 0; font-size: 17px; }
 .mys-explain { padding: 8px 10px; border-radius: 8px; background: rgba(244,241,230,.08); }
