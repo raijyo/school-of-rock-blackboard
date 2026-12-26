@@ -2187,7 +2187,71 @@
     }
     ruler.innerHTML = marks.join("");
   }
-  const panelWidth = () => (window.innerWidth >= 900 && !$("#panel").hidden ? Math.min(380, window.innerWidth * 0.92) : 0);
+  const panelWidth = () => (window.innerWidth >= 900 && !$("#panel").hidden ? Math.min(panelW.cur, window.innerWidth * 0.92) : 0);
+  // ---- 解説の幅（指示書 060）。パソコンで右の横に出るとき、左の端のつまみで変えられる。決めた幅は端末に残す
+  const PW_KEY = "panel.w", PW_DEF = 380, PW_MIN = 300, PW_STEP = 20;
+  const panelW = { want: (() => { const v = Number(store.get(PW_KEY)); return v >= PW_MIN && v < 5000 ? v : PW_DEF; })(), cur: PW_DEF };
+  // 右の横に出る形か（スマホと、下から出る低い横画面では false）
+  const panelSide = () => window.innerWidth > 640 && !window.matchMedia("(orientation: landscape) and (max-height: 500px)").matches;
+  // 広いほうは画面の 70% まで。黒板の側に 320px は残す
+  const panelMax = () => Math.max(PW_MIN, Math.min(window.innerWidth * 0.7, window.innerWidth - 320));
+  function applyPanelW(w, save = false) {
+    const v = Math.round(Math.max(PW_MIN, Math.min(panelMax(), w)));
+    panelW.cur = v;
+    if (save) { panelW.want = v; if (v === PW_DEF) store.del(PW_KEY); else store.set(PW_KEY, String(v)); }
+    document.documentElement.style.setProperty("--panel-w", `${v}px`);
+    const g = $("#panel-grip");
+    if (g) { g.setAttribute("aria-valuenow", String(v)); g.setAttribute("aria-valuemin", String(PW_MIN)); g.setAttribute("aria-valuemax", String(Math.round(panelMax()))); }
+    return v;
+  }
+  // 幅を変えたあと、選んでいる人の顔と名前が解説の下に隠れたときだけ、黒板を動かす（017・030・052 の「隠さない」）
+  function panelUncover() {
+    const id = state.panelFor, pn = $("#panel");
+    if (!id || pn.hidden || !currentTree || !currentTree.has(id)) return;
+    const box = nodeBox(id), r = pn.getBoundingClientRect();
+    if (box && box.right > r.left && box.left < r.right && box.bottom > r.top && box.top < r.bottom) glideTo(id, 260);
+  }
+  function initPanelGrip() {
+    const g = $("#panel-grip");
+    if (!g) return;
+    applyPanelW(panelW.want);
+    let drag = null;
+    g.addEventListener("pointerdown", (ev) => {
+      if (!panelSide() || ev.button > 0) return;
+      ev.preventDefault(); ev.stopPropagation(); // 黒板が動いたり、文字が選ばれたりしないように
+      drag = { x: ev.clientX, w: panelW.cur, id: ev.pointerId };
+      try { g.setPointerCapture(ev.pointerId); } catch (_) { /* ignore */ }
+      g.classList.add("drag");
+      document.body.classList.add("panel-dragging");
+    });
+    g.addEventListener("pointermove", (ev) => {
+      if (!drag || ev.pointerId !== drag.id) return;
+      ev.preventDefault();
+      applyPanelW(drag.w + (drag.x - ev.clientX)); // 左へ動かすと広がる
+    });
+    const end = (ev) => {
+      if (!drag || (ev && ev.pointerId !== drag.id)) return;
+      drag = null;
+      g.classList.remove("drag");
+      document.body.classList.remove("panel-dragging");
+      applyPanelW(panelW.cur, true);
+      panelUncover();
+    };
+    g.addEventListener("pointerup", end);
+    g.addEventListener("pointercancel", end);
+    g.addEventListener("lostpointercapture", end);
+    for (const t of ["click", "mousedown"]) g.addEventListener(t, (ev) => ev.stopPropagation());
+    g.addEventListener("dblclick", (ev) => { ev.preventDefault(); ev.stopPropagation(); applyPanelW(PW_DEF, true); panelUncover(); });
+    g.addEventListener("keydown", (ev) => {
+      const k = { ArrowLeft: PW_STEP, ArrowRight: -PW_STEP, Home: -1e5, End: 1e5 }[ev.key];
+      if (k == null) return;
+      ev.preventDefault(); ev.stopPropagation();
+      applyPanelW(panelW.cur + k, true);
+      panelUncover();
+    });
+    // 窓を小さくしたら、決めた幅を今の範囲に収める（広げ直したら、決めた幅に戻る）
+    window.addEventListener("resize", () => applyPanelW(panelW.want));
+  }
   // 中心の人が見やすい位置に来るように（文字は等倍）
   function focusCenter(tree, keepZoom = false) {
     const r = svg().getBoundingClientRect();
@@ -3614,6 +3678,7 @@
       lesson: (id) => { location.hash = `#/lesson/${encodeURIComponent(id)}`; },
       career: (id) => { location.hash = H(`/career/${encodeURIComponent(id)}`); },
     });
+    initPanelGrip();
     $("#panel-close").onclick = () => { $("#panel").hidden = true; setPanelFull(false); };
     const more = $("#panel-more");
     if (more) more.onclick = () => setPanelFull(!$("#panel").classList.contains("full"));
