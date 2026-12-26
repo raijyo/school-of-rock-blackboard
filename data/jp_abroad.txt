@@ -1,0 +1,7 @@
+# 日本の国籍や生まれだが、活動の中心が海外の人。世界の学校の教室に出す（scripts/build.py の mark_abroad）
+# 海外のバンドのメンバーは、書かなくても自動で世界の学校に出る
+Yoko Ono
+Sean Lennon
+Steve Aoki
+Rina Sawayama
+Matt Heafy

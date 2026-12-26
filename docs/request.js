@@ -76,10 +76,13 @@
     const exactIn = (nodes) => nodes.filter((n) => key(n).includes(t)).sort((a, b) => imp(b) - imp(a))[0] || null;
     const exact = exactIn(data.nodes);
     if (exact) return { exact, world: null, maybe: [] };
+    // 世界の学校で日本の人を探したときは、そのまま日本の学校へ（raijyo さん 2026-12-26）
+    const jp = data.edition === "world" && full ? exactIn(full.nodes) : null;
+    if (jp) return { exact: jp, world: null, maybe: [] };
     const world = data.edition === "jp" && full ? exactIn(full.nodes) : null;
     const max = allowed(t);
     const scored = [];
-    for (const n of data.nodes) {
+    for (const n of (data.edition === "world" && full ? full : data).nodes) {
       let d = 99;
       for (const k of key(n)) {
         if (k.length >= 3 && t.length >= 3 && (k.startsWith(t) || k.includes(t))) d = Math.min(d, 1.5);

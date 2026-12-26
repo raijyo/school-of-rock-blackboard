@@ -38,11 +38,20 @@ class Japanese(unittest.TestCase):
     def test_marks_only_when_sure(self):
         nodes = [{"id": "j1", "jp": 1}, {"id": "j2", "jp": 1}, {"id": "ng", "name": "Number Girl"},
                  {"id": "tamio", "name": "奥田民生"}, {"id": "kevin", "name": "Kevin Shields"},
-                 {"id": "us", "name": "X", "area": "na"}, {"id": "idol", "name": "山田花子"}]
+                 {"id": "us", "name": "X", "area": "na"}, {"id": "idol", "name": "Hanako"},
+                 {"id": "damo", "name": "Damo"}, {"id": "can", "name": "Can", "area": "eu"}, {"id": "list", "name": "GEZAN"}]
         e = lambda s, t, k="similar": {"s": s, "t": t, "type": k}
         edges = [e("ng", "j1"), e("j2", "ng"), e("tamio", "j1"), e("kevin", "j1"), e("us", "j1"), e("us", "j2"),
-                 e("idol", "j1", "member")]
-        self.assertEqual({n["id"] for n in build.mark_japanese(nodes, edges)}, {"ng", "tamio"})
+                 e("idol", "j1", "member"), e("damo", "can", "member"), e("damo", "j1", "member"), e("list", "us")]
+        self.assertEqual({n["id"] for n in build.mark_japanese(nodes, edges, {"gezan"})}, {"ng", "tamio", "idol", "list"})
+
+
+    def test_abroad(self):
+        nodes = [{"id": "damo", "name": "Damo", "jp": 1, "human": True}, {"id": "can", "name": "Can", "area": "eu"},
+                 {"id": "steve", "name": "Steve", "jp": 1}, {"id": "kid", "name": "Kid", "jp": 1, "human": True}, {"id": "akb", "jp": 1, "area": "as"}]
+        m = lambda s, t: {"s": s, "t": t, "type": "member"}
+        build.mark_abroad(nodes, [m("can", "damo"), m("akb", "kid")], {"steve"})
+        self.assertEqual({n["id"] for n in nodes if n.get("abroad")}, {"damo", "steve"})
 
 
 class About(unittest.TestCase):
