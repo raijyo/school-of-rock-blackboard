@@ -1,0 +1,44 @@
+{
+ "id": "f27ec8db-af05-4f36-916e-3d57f91ecf5e",
+ "name": "Michael Jackson",
+ "ja": "マイケル・ジャクソン",
+ "room": "soul",
+ "scope": "アメリカで出たソロのスタジオ・アルバム10枚（『HIStory』は新しく録った2枚目のみ全曲紹介）",
+ "note": "出典をもとに書いた解説です。本人の言葉ではありません。",
+ "checked_at": "2026-12-26",
+ "summary": {
+  "title": "",
+  "text": "",
+  "sources": []
+ },
+ "others": [
+  {
+   "title": "Blood on the Dance Floor: HIStory in the Mix",
+   "year": 1997,
+   "kind": "リミックス盤"
+  },
+  {
+   "title": "Number Ones",
+   "year": 2003,
+   "kind": "ベスト盤"
+  },
+  {
+   "title": "The Essential Michael Jackson",
+   "year": 2005,
+   "kind": "ベスト盤"
+  },
+  {
+   "title": "Michael",
+   "year": 2010,
+   "kind": "没後に出たアルバム"
+  },
+  {
+   "title": "Xscape",
+   "year": 2014,
+   "kind": "没後に出たアルバム"
+  }
+ ],
+ "others_sources": [
+  "https://en.wikipedia.org/wiki/Michael_Jackson_albums_discography"
+ ]
+}

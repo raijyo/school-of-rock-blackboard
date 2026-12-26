@@ -1,0 +1,233 @@
+{
+ "title": "Got to Be There",
+ "title_ja": "ガット・トゥ・ビー・ゼア",
+ "release": "1972-01-24",
+ "label": "Motown",
+ "chalk": "mic",
+ "period": "ジャクソン5のヒットが続いていた1971年、当時13歳だったマイケル・ジャクソンのソロ活動をモータウンが進めた。グループのベスト盤が出た4週間後の1972年1月24日に発売された、最初のソロ・スタジオ・アルバムである。これに先立って1971年10月7日に表題曲「Got to Be There」がソロ最初のシングルとして出て、全米のBillboard Hot 100とR&Bチャートの両方で4位、全英5位を記録していた。録音は1971年6月から12月にかけて、ロサンゼルスのモータウンのスタジオ（Hitsville West）などで行われた。",
+ "change": "ジャクソン5の看板ボーカルとして歌ってきたマイケルが、初めて自分名義で1枚のアルバムを背負った作品。製作総指揮はベリー・ゴーディ、プロデューサーにはハル・デイヴィス、ザ・コーポレーション、ウィリー・ハッチが名を連ねた。編曲はザ・コーポレーション、エディ・マンソン、ジェームズ・アンソニー・カーマイケル、ジーン・ペイジ、デイヴ・ブランバーグが分け持っている。変声期前の高い声にストリングスとコーラスを厚く重ね、ポップスからソウル、バラードまで幅広い曲調を1枚に収めた。曲の速さも、ゆったりした「Ain't No Sunshine」から駆け足の「Rockin' Robin」まで幅が広い。",
+ "about": "全10曲のうち、同時代に流行していた曲やレーベルの先輩のカバーが目を引く。ビル・ウィザース「Ain't No Sunshine」、キャロル・キング「You've Got a Friend」、スプリームス「Love Is Here and Now You're Gone」、ボビー・デイ「Rockin' Robin」を取り上げ、そのあいだにモータウンの作家陣によるオリジナル曲を並べた。先行の表題曲に続いて出た「Rockin' Robin」はBillboard Hot 100で2位、Cash Boxで1位になり、「I Wanna Be Where You Are」も全米16位・R&Bチャート2位を記録。イギリスでは3枚目のシングルとして「Ain't No Sunshine」が選ばれ、全英8位に入った。アルバムは全米Billboard 200で14位、R&Bアルバム・チャートで3位。発売3週間で75万枚を超え、2013年にはRIAAのゴールド認定を受けた。1972年のRolling Stone誌は、ジャクソン5の通常作と同等に洗練された作風と評し、のちにAllMusicは全体のまとまりにはばらつきがあるとしながらも、カバー曲で幅広い歌唱力が分かると書いている。",
+ "comment": "10代の入り口の声に、モータウンの分厚い弦楽器とコーラスが寄り添う1枚。オリジナルのバラードと1950年代ロックンロールのカバーが同じレコードに並んでいるのが、この時期ならではだ。",
+ "picks": [
+  {
+   "title": "I Wanna Be Where You Are",
+   "note": "アーサー・ロスとレオン・ウェアが書いた、全米R&B 2位の代表曲"
+  },
+  {
+   "title": "Got to Be There",
+   "note": "ソロ最初のシングルとして全米4位に入った表題曲"
+  },
+  {
+   "title": "Rockin' Robin",
+   "note": "1958年のボビー・デイのヒットを軽快にカバーした全米2位の曲"
+  }
+ ],
+ "influenced_by": [
+  {
+   "name": "The Jackson Five",
+   "id": "e5257dc5-1edd-4fca-b7e6-1158e00522c8"
+  },
+  {
+   "name": "The Supremes",
+   "id": "c1aa2ec9-53e7-4d90-8d36-bac75832e986"
+  },
+  {
+   "name": "Bill Withers",
+   "id": "fd1a2d9d-9bb6-44de-83a3-41560658aba9"
+  },
+  {
+   "name": "Carole King",
+   "id": "bf6c29f5-b69f-4842-9031-37f9645d365d"
+  }
+ ],
+ "influenced": [
+  {
+   "name": "Beyoncé（『I Wanna Be Where You Are』をカバー）",
+   "id": "859d0860-d480-4efd-970c-c05d5f1776b8"
+  },
+  {
+   "name": "Chaka Khan（『Got to Be There』をカバー）",
+   "id": "900e9144-019d-4043-86cb-ec0e127c39d0"
+  }
+ ],
+ "sources": [
+  "https://en.wikipedia.org/wiki/Got_to_Be_There",
+  "https://ja.wikipedia.org/wiki/%E3%82%AC%E3%83%83%E3%83%88%E3%83%BB%E3%83%88%E3%82%A5%E3%83%BB%E3%83%93%E3%83%BC%E3%83%BB%E3%82%BC%E3%82%A2",
+  "https://en.wikipedia.org/wiki/Got_to_Be_There_(song)"
+ ],
+ "spotify": "",
+ "tracks": [
+  {
+   "side": "A",
+   "no": 1,
+   "title": "Ain't No Sunshine",
+   "title_ja": "エイント・ノー・サンシャイン",
+   "length": "4:09",
+   "writers": "Bill Withers",
+   "vocal": "マイケル・ジャクソン",
+   "recorded": "1971年11月",
+   "original": {
+    "name": "Bill Withers",
+    "id": "fd1a2d9d-9bb6-44de-83a3-41560658aba9"
+   },
+   "note": "ビル・ウィザースが1971年に発表した曲のカバー。元の録音は2分4秒だが、マイケル版は4分9秒に広げられ、ハル・デイヴィスの制作でロサンゼルスのHitsville Westで録られた。イギリスではアルバムから3枚目のシングルとして1972年7月に発売され、全英8位を3週記録した。アルバムの中でいちばんゆっくりした曲。",
+   "sources": [
+    "https://en.wikipedia.org/wiki/Ain%27t_No_Sunshine",
+    "https://en.wikipedia.org/wiki/Got_to_Be_There"
+   ]
+  },
+  {
+   "side": "A",
+   "no": 2,
+   "title": "I Wanna Be Where You Are",
+   "title_ja": "ボクはキミのマスコット",
+   "length": "3:00",
+   "writers": "Arthur \"T-Boy\" Ross, Leon Ware",
+   "vocal": "マイケル・ジャクソン（コーラス：ジャッキー、ティト、ジャーメイン、マーロン）",
+   "recorded": "1971年11月",
+   "players": "ジェームズ・アンソニー・カーマイケル（編曲）、レオン・ウェアとアーサー・ロス（掛け声）、ロサンゼルスのスタジオ演奏者",
+   "note": "ダイアナ・ロスの弟アーサー・ロスとレオン・ウェアが初めて組んでマイケルに書いた曲。ハル・デイヴィスが制作し、兄弟4人がコーラスで支えた。1972年5月に全米3枚目のシングルとして発売され、Billboard Hot 100で16位、R&Bチャートで2位を記録した。のちの2人がマーヴィン・ゲイのヒット曲も手掛ける出発点になり、後年ビヨンセらにもカバーされた。",
+   "pick": true,
+   "sources": [
+    "https://en.wikipedia.org/wiki/I_Wanna_Be_Where_You_Are",
+    "https://en.wikipedia.org/wiki/Got_to_Be_There"
+   ]
+  },
+  {
+   "side": "A",
+   "no": 3,
+   "title": "Girl Don't Take Your Love from Me",
+   "title_ja": "ガール・ドント・テイク・ユア・ラヴ",
+   "length": "3:46",
+   "writers": "Willie Hutch",
+   "vocal": "マイケル・ジャクソン",
+   "recorded": "1971年11月",
+   "note": "モータウンの作家・プロデューサーとして知られるウィリー・ハッチが書いたソウル・ナンバー。恋人に心が離れないよう訴える内容を、3分46秒の尺で丁寧に歌い上げている。1971年11月に録音され、のちに1981年のコンピレーション盤『One Day in Your Life』のイギリス盤にも選ばれて再び収録された。",
+   "sources": [
+    "https://en.wikipedia.org/wiki/Got_to_Be_There",
+    "https://ja.wikipedia.org/wiki/%E3%82%AC%E3%83%83%E3%83%88%E3%83%BB%E3%83%88%E3%82%A5%E3%83%BB%E3%83%93%E3%83%BC%E3%83%BB%E3%82%BC%E3%82%A2"
+   ]
+  },
+  {
+   "side": "A",
+   "no": 4,
+   "title": "In Our Small Way",
+   "title_ja": "二人の道",
+   "length": "3:34",
+   "writers": "Beatrice Verdi, Christine Yarian",
+   "vocal": "マイケル・ジャクソン",
+   "recorded": "1971年12月",
+   "note": "ベアトリス・ヴェルディとクリスティーン・ヤリアンが作詞・作曲した1曲。アルバム発売直前の1971年12月に録音された。1曲だけの収録にとどまらず、約半年後の1972年8月に発売された2枚目のソロ・アルバム『Ben』にも同じ音源が再び収められた珍しい経歴を持つ。英語版ウィキペディアのLP表記では3分34秒。",
+   "sources": [
+    "https://en.wikipedia.org/wiki/Got_to_Be_There",
+    "https://es.wikipedia.org/wiki/In_Our_Small_Way"
+   ]
+  },
+  {
+   "side": "A",
+   "no": 5,
+   "title": "Got to Be There",
+   "title_ja": "ガット・トゥ・ビー・ゼア",
+   "length": "3:23",
+   "writers": "Elliot Willensky",
+   "vocal": "マイケル・ジャクソン（コーラス：ジャッキー、ティト、ジャーメイン、マーロン）",
+   "recorded": "1971年6〜7月",
+   "players": "デイヴ・ブランバーグ（編曲）、ウィリー・ハッチ（ボーカル編曲）",
+   "note": "エリオット・ウィレンスキーが書いた、ソウルとソフト・ロックの色合いを持つポップ・バラード。ハル・デイヴィスの制作でロサンゼルスで録音され、1971年10月7日にマイケルのソロ・デビュー・シングルとして先行発売された。全米Billboard Hot 100とR&Bチャートでともに4位、Cash Boxで1位、全英5位を記録。後年チャカ・カーンやボーイズIIメンらにもカバーされた。",
+   "pick": true,
+   "sources": [
+    "https://en.wikipedia.org/wiki/Got_to_Be_There_(song)",
+    "https://en.wikipedia.org/wiki/Got_to_Be_There"
+   ]
+  },
+  {
+   "side": "B",
+   "no": 1,
+   "title": "Rockin' Robin",
+   "title_ja": "ロッキン・ロビン",
+   "length": "2:30",
+   "writers": "Leon René（Jimmie Thomas 名義）",
+   "vocal": "マイケル・ジャクソン",
+   "recorded": "1971年10月",
+   "players": "メル・ラーソン、ジェリー・マルチェリーノ（プロデューサー）",
+   "original": {
+    "name": "Bobby Day",
+    "id": ""
+   },
+   "note": "1958年にボビー・デイがヒットさせたロックンロール曲のカバー。作者のレオン・ルネはジミー・トーマスの別名でクレジットされている。メル・ラーソンとジェリー・マルチェリーノの制作で1971年10月に録音。1972年2月にアルバム2枚目のシングルとして出ると、Billboard Hot 100とR&Bチャートで2位、Cash Boxで1位、全英3位と、アルバム最大のヒットになった。",
+   "pick": true,
+   "sources": [
+    "https://en.wikipedia.org/wiki/Rockin%27_Robin_(song)",
+    "https://en.wikipedia.org/wiki/Got_to_Be_There"
+   ]
+  },
+  {
+   "side": "B",
+   "no": 2,
+   "title": "Wings of My Love",
+   "title_ja": "愛の鳥",
+   "length": "3:32",
+   "writers": "The Corporation（Alphonzo Mizell, Berry Gordy Jr., Deke Richards, Freddie Perren）",
+   "vocal": "マイケル・ジャクソン",
+   "recorded": "1971年11月",
+   "note": "ジャクソン5のヒット曲を数多く手掛けたモータウンの制作チーム、ザ・コーポレーションが書いた1曲。1971年11月に録音された。シングル・カットはされていないが、B面2曲目としてアルバムの中で明るいポップ・ソウルの色を担っている。出典によって収録時間の表記がやや異なり、英語版ウィキペディアのアルバム記事は3分32秒としている。",
+   "sources": [
+    "https://en.wikipedia.org/wiki/Got_to_Be_There",
+    "https://ja.wikipedia.org/wiki/%E3%82%AC%E3%83%83%E3%83%88%E3%83%BB%E3%83%88%E3%82%A5%E3%83%BB%E3%83%93%E3%83%BC%E3%83%BB%E3%82%BC%E3%82%A2"
+   ]
+  },
+  {
+   "side": "B",
+   "no": 3,
+   "title": "Maria (You Were the Only One)",
+   "title_ja": "マリア",
+   "length": "3:41",
+   "writers": "Lawrence Brown, Linda Glover, George Gordy, Allen Story",
+   "vocal": "マイケル・ジャクソン",
+   "recorded": "1971年7〜9月",
+   "note": "ローレンス・ブラウン、リンダ・グローヴァー、ジョージ・ゴーディ、アレン・ストーリーの4人が手掛けたバラード。1971年7月から9月にかけて録音され、表題曲「Got to Be There」のシングル盤のB面にも収められた。アルバム本編ではB面3曲目に置かれ、去った相手を思う静かな歌を、10代前半の真っすぐな声で聴かせる。",
+   "sources": [
+    "https://en.wikipedia.org/wiki/Got_to_Be_There",
+    "https://en.wikipedia.org/wiki/Got_to_Be_There_(song)"
+   ]
+  },
+  {
+   "side": "B",
+   "no": 4,
+   "title": "Love Is Here and Now You're Gone",
+   "title_ja": "恋ははかなく",
+   "length": "2:51",
+   "writers": "Holland-Dozier-Holland",
+   "vocal": "マイケル・ジャクソン",
+   "recorded": "1971年12月",
+   "original": {
+    "name": "The Supremes",
+    "id": "c1aa2ec9-53e7-4d90-8d36-bac75832e986"
+   },
+   "note": "モータウンの作家チーム、ホーランド＝ドジャー＝ホーランドが書き、スプリームスが1967年に全米1位にした曲のカバー。1971年12月に録音され、シングル「Rockin' Robin」のB面にも収録された。1972年にはアニメ『The Jackson 5ive』でも使われている。ダイアナ・ロスが歌った劇的な別れの歌を、先輩のレーベル曲として引き継いだ1曲。",
+   "sources": [
+    "https://en.wikipedia.org/wiki/Love_Is_Here_and_Now_You%27re_Gone",
+    "https://en.wikipedia.org/wiki/Got_to_Be_There"
+   ]
+  },
+  {
+   "side": "B",
+   "no": 5,
+   "title": "You've Got a Friend",
+   "title_ja": "きみの友達",
+   "length": "4:45",
+   "writers": "Carole King",
+   "vocal": "マイケル・ジャクソン",
+   "recorded": "1971年11月",
+   "original": {
+    "name": "Carole King",
+    "id": "bf6c29f5-b69f-4842-9031-37f9645d365d"
+   },
+   "note": "キャロル・キングが1971年1月に書き、自身のアルバム『Tapestry』とジェームス・テイラーのシングル（全米1位）で同年に広く知られた曲のカバー。のちに1972年のグラミー賞で最優秀楽曲賞を受賞する曲を、アルバムの最後を飾る4分45秒の長尺で収録した。1971年11月録音で、トルコやベネズエラではシングルとしても発売されている。",
+   "sources": [
+    "https://en.wikipedia.org/wiki/You%27ve_Got_a_Friend",
+    "https://en.wikipedia.org/wiki/Got_to_Be_There"
+   ]
+  }
+ ]
+}
