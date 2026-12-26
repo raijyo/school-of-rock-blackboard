@@ -43,11 +43,9 @@
 
 The Fall、The B-52's
 
-## 前回から年が変わった人（4 組）
+## 前回から年が変わった人（2 組）
 
 | 名前 | 前 | 後 | 年の種類 |
 |---|---:|---:|---|
-| Carabao | 1984 | 1981 | release |
-| Steve Coleman | 1987 | 1986 | release |
-| Mark Turner | 1995 | 1997 | release |
-| Daiki Tsuneta | — | 2015 | release |
+| Ray Brown | 1956 | 1957 | release |
+| Mark Turner | 1997 | 1995 | release |
