@@ -6,6 +6,9 @@
 - `articles.csv`: 来日以外のニュース（新譜、受賞、インタビューなど）。1行に1本
 - `big_acts.csv`: 黒板にいないが、1万人以上入る会場で公演する人（一面に出せる人）
 - `photo_credits.csv`: 紙面に使う黒板の写真の、作者・ライセンス・本人かを確かめた記録（指示書 050）
+- `auto.csv`: 公開のデータから自動で作った記事（指示書 057）。`scripts/news_auto.py` が毎日書く。人は変えない
+- `auto_sources.csv`: 自動の記事に使ってよい所の一覧。Muse が robots.txt と利用規約を確かめて書く（[SOURCES_README.md](SOURCES_README.md)）
+- `auto_status.md`: 3日続けて取れなかった出どころ（`scripts/news_auto.py` が書く）
 - `articles_checked.txt`: ニュースを最後に探した日（足すものがなかった日も書く）
 - `inbox/日付.csv`: 新しく届いた調査結果（Claude が抜き取りで確かめて置いたもの）。`--add` で `visits.csv` に足す
 - `docs/data/news.json`: ページが読むファイル。`scripts/news.py` が `visits.csv` から作る

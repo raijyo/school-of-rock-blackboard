@@ -69,6 +69,82 @@ class Releases(unittest.TestCase):
             na.fetch_releases(many, TODAY, fetch=broken, sleep=lambda s: None)
 
 
+def wd(q, death, birth="", bprec="11"):
+    b = {"item": {"value": f"http://www.wikidata.org/entity/{q}"}, "death": {"value": f"{death}T00:00:00Z"}}
+    if birth:
+        b["birth"], b["bprec"] = {"value": f"{birth}T00:00:00Z"}, {"value": bprec}
+    return b
+
+
+class Deaths(unittest.TestCase):
+    by = {"Q1": {"id": "p1", "qid": "Q1", "name": "Old Singer", "ja": "オールド・シンガー"}, "Q2": {"id": "p2", "qid": "Q2", "name": "Two Dates"}}
+
+    def rows(self, *b):
+        return na.death_rows(list(b), self.by, SINCE, TODAY, TODAY)
+
+    def test_name_date_age_only(self):
+        r = self.rows(wd("Q1", "2026-12-10", "1950-12-11"))[0]
+        self.assertEqual(r["headline"], "オールド・シンガーさん死去")
+        self.assertEqual(r["summary"], "オールド・シンガーさんが2026年12月10日に亡くなった。75歳。Wikidata の記録（出典つき）から自動で作った記事。")
+        self.assertEqual((r["kind"], r["artist_id"], r["source_url"]), ("訃報", "p1", "https://www.wikidata.org/wiki/Q1"))
+
+    def test_no_age_without_exact_birthday(self):
+        r = self.rows(wd("Q1", "2026-12-10", "1950-01-01", bprec="9"))[0]
+        self.assertNotIn("歳", r["summary"])
+
+    def test_skips_unsure_and_outside(self):
+        self.assertEqual(self.rows(wd("Q2", "2026-12-01"), wd("Q2", "2026-12-02")), [], "亡くなった日が2つある")
+        self.assertEqual(self.rows(wd("Q1", "2026-10-01"), wd("Q9", "2026-12-10")), [], "30日より前、黒板にいない人")
+        self.assertEqual(len(self.rows(wd("Q1", "2026-12-10"), wd("Q1", "2026-12-10"))), 1, "出典が2つでも1本")
+
+    def test_query_needs_reference_and_day_precision(self):
+        q = na.wd_query(["Q1", "Q2"], SINCE, TODAY)
+        for part in ("wd:Q1 wd:Q2", "prov:wasDerivedFrom", "pr:P854", "pr:P248", "timePrecision 11", "DeprecatedRank"):
+            self.assertIn(part, q)
+        calls = []
+        rows = na.fetch_deaths([{"id": "p1", "qid": "Q1", "name": "Old Singer"}, {"id": "g", "qid": "Q3", "human": False}],
+                               TODAY, post=lambda q: calls.append(q) or [wd("Q1", "2026-12-10")], sleep=lambda s: None)
+        self.assertEqual(len(rows), 1)
+        self.assertNotIn("wd:Q3", calls[0], "人でないものは問い合わせない")
+
+
+def src(**kw):
+    r = {c: "" for c in na.S_COLS}
+    r.update(name="Test News", use="記事", url="https://news.example.com/feed/", robots_url="https://news.example.com/robots.txt",
+             robots_result="User-agent: * / Disallow: /admin/ のみ", terms_url="https://news.example.com/terms",
+             terms_result="「リンクは自由です」。自動で読むことを禁じる文はない", verdict="使ってよい", lang="ja",
+             checked_at="2026-12-27", checked_by="Muse")
+    r.update(kw)
+    return r
+
+
+class Sources(unittest.TestCase):
+    def test_repo_list_passes(self):
+        self.assertEqual(na.check_sources(na.read_sources()), [])
+
+    def test_ok_needs_robots_and_terms(self):
+        self.assertEqual(na.check_sources([src()]), [])
+        errs = na.check_sources([src(terms_url="", robots_result="")])
+        self.assertEqual(len(errs), 2)
+        self.assertIn("terms_url に利用規約のページの URL", errs[0])
+        self.assertEqual(na.check_sources([src(verdict="分からない", robots_url="", robots_result="", terms_url="",
+                                                terms_result="", note="利用規約が開けなかった")]), [])
+        self.assertTrue(na.check_sources([src(verdict="たぶん")]))
+        self.assertTrue(na.check_sources([src(url="http://news.example.com/feed")]), "https だけ")
+        self.assertTrue(na.check_sources([src(), src(name="同じ")]), "同じ使い道・同じ URL")
+
+    def test_only_allowed_are_read(self):
+        rows = [src(), src(url="https://b.example.com/rss", verdict="使わない", note="禁じている"), src(use="来日", url="https://c.example.com/")]
+        self.assertEqual([r["url"] for r in na.allowed(rows, "記事")], ["https://news.example.com/feed/"])
+
+    def test_import_from_issue(self):
+        body = "確かめた結果です\n~~~~\n" + ",".join(na.S_COLS) + "\n" + ",".join(f'"{src()[c]}"' for c in na.S_COLS) + "\n~~~~\n"
+        rows, n = na.import_sources(body, [src(verdict="分からない", note="前の行")])
+        self.assertEqual((n, len(rows), rows[0]["verdict"]), (1, 1, "使ってよい"), "同じ URL は新しい方")
+        with self.assertRaises(SystemExit):
+            na.import_sources("囲みがない", [])
+
+
 class RunAndMerge(unittest.TestCase):
     def test_one_broken_source_does_not_stop_others(self):
         def bad(nodes, today):
