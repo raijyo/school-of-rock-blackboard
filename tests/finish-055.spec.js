@@ -96,6 +96,11 @@ for (const [label, hash] of [["世界のロック", "#/room/rock/"], ["日本の
     console.log(`HINT ${label}: ${JSON.stringify(r)}`);
     await shot(page, testInfo, `055_長押しの案内_${label}`);
     const hint = r.find((x) => x.sel === "#press-hint");
+    // 2段まで。右下の「ズーム」と重ならない
+    const bar = await page.evaluate(() => { const b = document.querySelector(".scale").getBoundingClientRect(); const z = document.querySelector(".zoom-toggle:not([hidden])"); const zr = z && z.offsetParent ? z.getBoundingClientRect() : null; return { h: b.height, l: b.left, r: b.right, t: b.top, b: b.bottom, z: zr && { l: zr.left, r: zr.right, t: zr.top, b: zr.bottom } }; });
+    console.log(`HINTBAR ${label}: ${JSON.stringify(bar)}`);
+    expect(bar.h, "下のバーは2段まで").toBeLessThan(62);
+    if (bar.z) expect(bar.r <= bar.z.l || bar.b <= bar.z.t, "下のバーが「ズーム」と重ならない").toBe(true);
     expect(hint.shown, "長押しの案内が出ている").toBe(true);
     for (const x of r.filter((y) => y.shown)) {
       expect(x.l, `${x.sel} の左が切れていない`).toBeGreaterThanOrEqual(x.L);

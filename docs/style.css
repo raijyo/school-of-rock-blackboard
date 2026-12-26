@@ -1448,6 +1448,7 @@ button.items-card { cursor: pointer; }
 .tap-say.cel-wait { visibility: hidden; }
 /* 055: 狭い画面では、下のバーを2段にして、長押しの案内も「横向き」「地域」も全部が画面に入るようにする */
 @media (max-width: 600px) {
-  .scale { flex-wrap: wrap; justify-content: center; row-gap: 2px; white-space: normal; max-width: calc(100vw - 16px); box-sizing: border-box; border-radius: 14px; }
+  /* 左に寄せ、右下の「ズーム」と重ならない幅にする（真ん中に置くと、使える幅が画面の半分になって3段になった） */
+  .scale { left: 8px; transform: none; flex-wrap: wrap; justify-content: center; row-gap: 2px; white-space: normal; max-width: calc(100vw - 110px); box-sizing: border-box; border-radius: 14px; }
   .scale .press-hint { flex: 1 0 100%; text-align: center; white-space: nowrap; }
 }
