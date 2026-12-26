@@ -43,9 +43,9 @@ class Fetch(unittest.TestCase):
         with mock.patch.object(collect, "load", lambda *a: cache), \
                 mock.patch.object(collect, "save", lambda n, v: saved.update(v)), \
                 mock.patch.object(collect.time, "sleep"), \
-                mock.patch.object(collect, "first_release_year", lambda m: seen.append(m) or 1970):
+                mock.patch.object(collect, "first_release_year", lambda m, albums=None: seen.append(m) or 1970):
             collect.collect_first_releases(details, refresh=0)
-        self.assertEqual(seen, ["old", "new"])
+        self.assertEqual(seen, ["old", "new", "done"])  # done は年が済んでいるが、アルバムがまだ
         self.assertEqual(saved["full"], ["done", "new", "old"])
 
 

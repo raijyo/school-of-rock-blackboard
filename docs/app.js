@@ -198,20 +198,28 @@
     for (const n of players) genres[groom(n)] = (genres[groom(n)] || 0) + 1;
     return { ...all, nodes, edges, rooms, genres, outside };
   }
+  // 日本の学校にいる人（members）と、日本の人どうしの線
+  function jpSchool() {
+    if (state.jpSchool && state.jpSchool.full === state.full) return state.jpSchool;
+    const full = state.full;
+    const ids = new Set(full.nodes.filter((n) => n.jp).map((n) => n.id));
+    const edges = full.edges.filter((e) => ids.has(e.s) && ids.has(e.t));
+    const deg = new Map();
+    for (const e of edges) { deg.set(e.s, (deg.get(e.s) || 0) + 1); deg.set(e.t, (deg.get(e.t) || 0) + 1); }
+    // リクエストされた人（asked。scripts/build.py）と、日本の学校の先生（teachers.json の jp。指示書 036）は、
+    // 日本の人とのつながりがなくても入れる（指示書 015）
+    const tj = new Set(Object.values((full.teachers && full.teachers.jp) || {}).filter((id) => ids.has(id)));
+    const members = new Set(full.nodes.filter((n) => deg.get(n.id) || (n.jp && n.asked) || tj.has(n.id)).map((n) => n.id));
+    return (state.jpSchool = { full, edges, deg, members });
+  }
   function applyEdition(ed) {
     state.edition = ed;
     const full = state.full;
     let data = full;
     if (ed === "music") data = musicData();
     else if (ed === "jp") {
-      const ids = new Set(full.nodes.filter((n) => n.jp).map((n) => n.id));
-      const edges = full.edges.filter((e) => ids.has(e.s) && ids.has(e.t));
-      const deg = new Map();
-      for (const e of edges) { deg.set(e.s, (deg.get(e.s) || 0) + 1); deg.set(e.t, (deg.get(e.t) || 0) + 1); }
-      // リクエストされた人（asked。scripts/build.py）と、日本の学校の先生（teachers.json の jp。指示書 036）は、
-      // 日本の人とのつながりがなくても入れる（指示書 015）
-      const tj = new Set(Object.values((full.teachers && full.teachers.jp) || {}).filter((id) => ids.has(id)));
-      const nodes = full.nodes.filter((n) => deg.get(n.id) || (n.jp && n.asked) || tj.has(n.id)).map((n) => ({ ...n, deg: deg.get(n.id) || 0 }));
+      const { edges, deg, members } = jpSchool();
+      const nodes = full.nodes.filter((n) => members.has(n.id)).map((n) => ({ ...n, deg: deg.get(n.id) || 0 }));
       const rooms = full.rooms.map((r) => ({ ...r, count: nodes.filter((n) => n.rooms.includes(r.id)).length }));
       data = { ...full, nodes, edges, rooms };
     }
@@ -3617,12 +3625,18 @@
     window.addEventListener("popstate", () => { if (hallOpen) closeHallSearch("back"); });
   }
 
-  // 検索・リクエストの案内から人へ移る（今の学校にいなければ世界の学校へ）
+  // その人の学校の教室。日本の人は日本の学校へ（世界の学校のロックの教室では、日本のバンドは
+  // 仲間のいない所に1人で座ることになり、「教室が違う」と感じるため。raijyo さん 2026-12-26）
+  const homeOf = (n) => `#${jpSchool().members.has(n.id) ? "/jp" : ""}/room/${n.rooms[0]}/${encodeURIComponent(n.id)}`;
+  // 検索・リクエストの案内から人へ移る（今の学校にいなければ、その人の学校へ）
   function goNode(n) {
-    // 教室の黒板から探したときは今の教室のまま。廊下・職員室・校内News から探したときは、その人の教室へ（指示書 022）
-    if (state.byId.has(n.id)) return go(!$("#classroom").hidden && inRoom(n) ? state.room : n.rooms[0], n.id);
+    // 教室の黒板から探したときは今の教室のまま。廊下・職員室・校内News から探したときは、その人の教室へ（指示書 022）。
+    // ただし、世界の学校でだれともつながっていない日本の人は、黒板から探したときも日本の学校へ
+    const onBoard = !$("#classroom").hidden;
+    const away = state.edition === "world" && jpSchool().members.has(n.id) && (!onBoard || !(state.adj.get(n.id) || []).some((x) => !(state.byId.get(x.to) || {}).jp));
+    if (state.byId.has(n.id) && !away) return go(onBoard && inRoom(n) ? state.room : n.rooms[0], n.id);
     state.pendingSelect = true;
-    location.hash = `#/room/${n.rooms[0]}/${encodeURIComponent(n.id)}`;
+    location.hash = homeOf(n);
   }
   function toast(msg) {
     const t = h("div", { class: "toast" }, msg);
