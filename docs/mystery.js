@@ -467,20 +467,28 @@
     const cv = el("canvas", "mys-room");
     cv.width = 480; cv.height = 200;
     cv.setAttribute("aria-hidden", "true");
-    drawOffice(cv);
     const stage = el("div", "mys-stage");
-    stage.append(cv);
-    const pid = D.principal && D.principal.id;
-    const pn = pid && nodeById(pid);
-    const seat = el("div", "mys-principal");
-    if (pn) {
+    const pr = D.principal || {};
+    const pn = pr.id && nodeById(pr.id);
+    body.append(stage);
+    if (view.first) body.append(el("p", "mys-say ok", "扉が開いた。校長室に入った"));
+    if (pn) { // 黒板の人が校長（id の形）
+      drawOffice(cv);
+      stage.append(cv);
+      const seat = el("div", "mys-principal");
       if (ctx.face) { const im = ctx.face(pn, 56); if (im) seat.append(im); }
       seat.append(el("b", "mys-pname", `${ctx.name(pn)}校長`));
       if (ctx.board) seat.append(btnEl("この人の黒板へ", "mys-board", () => { close(); ctx.board(pn.id); }));
-    } else seat.append(el("p", "mys-away", D.principal.away));
-    stage.append(seat);
-    body.append(stage);
-    if (view.first) body.append(el("p", "mys-say ok", "扉が開いた。校長室に入った"));
+      stage.append(seat);
+    } else if (pr.name && window.Principal) { // このサイトを作った人が校長（指示書 063）。お礼と問いかけは種明かしより先に出す
+      const talk = el("div", "prn-box");
+      body.append(talk);
+      window.Principal.mount(stage, talk, ctx, pr.look);
+    } else {
+      drawOffice(cv);
+      stage.append(cv);
+      if (pr.away) stage.append(el("p", "mys-away", pr.away));
+    }
     const rv = el("section", "mys-reveal");
     rv.append(el("h3", "", D.reveal.title), el("p", "", D.reveal.text));
     for (const k of [].concat(D.reveal.src)) { const s = srcLink(k); if (s) rv.append(s); }
