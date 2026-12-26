@@ -26,6 +26,7 @@ TEACHERS = ROOT / "docs" / "data" / "teachers.json"
 STORIES = ROOT / "docs" / "data" / "stories"
 INDEX = STORIES / "index.json"
 BATCHES = ROOT / "data" / "stories" / "batches"
+FIRST = ROOT / "data" / "stories" / "first.txt"
 SKIPPED = ROOT / "data" / "stories" / "skipped"
 PER_BATCH = 10
 # 見本の5人（Duet が書いた。束には入れない）
@@ -334,7 +335,8 @@ def batches():
     done = batch_ids()
     files = sorted(BATCHES.glob("*.csv"))
     nxt = int(files[-1].stem) + 1 if files else 1
-    rest = [n for n in people if n["id"] not in done]
+    # リクエストした人（graph.json の asked）は、新しい束の先頭に入れる
+    rest = sorted([n for n in people if n["id"] not in done], key=lambda n: 0 if n.get("asked") else 1)
     made = 0
     for i in range(0, len(rest), PER_BATCH):
         part = rest[i : i + PER_BATCH]
@@ -347,6 +349,20 @@ def batches():
         nxt += 1
         made += 1
     print(f"束: 前からあった {len(files)} 束はそのまま、新しく {made} 束（{len(rest)} 人）を足しました")
+    first(by)
+
+
+def first(by):
+    """先に書く束: リクエストした人で、まだ解説がない人のいる束の番号を first.txt に書く（書く人がいちばんに見る）"""
+    written, skipped = written_and_skipped()
+    have = written | skipped
+    want = []
+    for f in sorted(BATCHES.glob("*.csv")):
+        with f.open(encoding="utf-8", newline="") as fh:
+            if any(by.get(r["id"], {}).get("asked") and r["id"] not in have for r in csv.DictReader(fh)):
+                want.append(f.stem)
+    FIRST.write_text("".join(f"{x}\n" for x in want), encoding="utf-8")
+    print(f"先に書く束: {'、'.join(want) or 'なし'}")
 
 
 # ---------------------------------------------------------------- 一覧と数

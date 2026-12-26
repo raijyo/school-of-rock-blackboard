@@ -93,6 +93,12 @@ jobs:
         if: ${{ !cancelled() && github.event_name != 'pull_request' }}
         run: python scripts/bio.py
 
+      # 深い解説の束: 新しく黒板に来た人を足し、リクエストした人のいる束を「先に書く束」にする（書くのは Muse）
+      - name: 深い解説の束を足す
+        if: ${{ !cancelled() && github.event_name != 'pull_request' }}
+        continue-on-error: true
+        run: python scripts/stories.py --batches
+
       # 校内News の写真: 黒板にいる人の公演が足されたら、作者・ライセンス・本人かを Commons で確かめて紙面に出す
       - name: 校内News の写真を確かめる（Wikimedia Commons）
         if: ${{ !cancelled() && github.event_name != 'pull_request' }}
