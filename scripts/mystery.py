@@ -7,16 +7,20 @@
 指示書 061: ヒントは2段で答え（番号・並び・名前）を書かない。アイテムの一言と日誌 1 に、使う場所や探す場所を書かない。
 どの謎にも、ノートに書かれる手掛かり（clues）が1つ以上あり、その中に答えにつながる言葉がある。
 答えが2つになったら、ここで止まる（画面では当てはまるものを全部正解にする）。
+指示書 063: 校長室の principal.json も確かめる。肖像画の言葉は出典（名前と https の URL）と原文が要り、原文は2文まで。
+校長の言葉（thanks と lines）は1つの吹き出しが2文まで、「まちがい」「正解」を言わない。肖像画の人は graph.json にいる。
 """
 import argparse
 import itertools
 import json
+import re
 import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 MYSTERY = ROOT / "docs" / "data" / "mystery.json"
 GRAPH = ROOT / "docs" / "data" / "graph.json"
+PRINCIPAL = ROOT / "docs" / "data" / "principal.json"
 NOTE = {"A": "A", "Bb": "B", "C": "C", "D": "D", "E": "E", "F": "F", "G": "G", "H": "H"}
 GERMAN = set("ABCDEFGH")
 
@@ -179,6 +183,50 @@ def check_guidance(d, byid):
     return errs
 
 
+def sentences_ja(t):
+    return len([x for x in re.split(r"[。！？!?]", t) if x.strip()])
+
+
+def sentences_en(t):
+    return len([x for x in re.split(r"(?<=[.!?])['\"’”]?\s+", t.strip()) if x.strip()])
+
+
+def check_principal(p, g=None):
+    """校長室（指示書 063）の言葉を確かめる。直すところを文の並びで返す"""
+    errs = []
+    byid = {n["id"] for n in (g or {}).get("nodes", [])}
+    thanks = p.get("thanks") or []
+    if not thanks:
+        errs.append("校長のお礼（thanks）がありません")
+    said = [("お礼", t) for t in thanks]
+    for k, v in (p.get("lines") or {}).items():
+        for t in (v.values() if isinstance(v, dict) else [v]):
+            said.append((f"問いかけ {k}", t))
+    for where, t in said:
+        if sentences_ja(t) > 2:
+            errs.append(f"{where}: 1つの吹き出しは2文まで「{t}」")
+        for w in ("まちがい", "間違い", "正解"):
+            if w in t:
+                errs.append(f"{where}: 「{w}」と言わない「{t}」")
+    for i, q in enumerate(p.get("portraits") or []):
+        who = q.get("id") or f"{i + 1}人目"
+        src = q.get("src") or {}
+        if not q.get("ja") or not q.get("en"):
+            errs.append(f"肖像画 {who}: 言葉（ja）と原文（en）が要ります")
+        if not src.get("name") or not str(src.get("url", "")).startswith("https://"):
+            errs.append(f"肖像画 {who}: 出典（名前と https の URL）がありません")
+        if q.get("en") and sentences_en(q["en"]) > 2:
+            errs.append(f"肖像画 {who}: 原文は2文までの短い引用にする")
+        if g is not None and q.get("id") not in byid:
+            errs.append(f"肖像画 {who}: graph.json にいません")
+        v = q.get("video")
+        if v is not None and not str(v.get("url", "")).startswith("https://"):
+            errs.append(f"肖像画 {who}: 動画の URL が https ではありません")
+        if q.get("talk") is not None and not all(isinstance(x, str) and x for x in q["talk"]):
+            errs.append(f"肖像画 {who}: あらすじ（talk）は文の並びにする")
+    return errs
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--check", action="store_true", help="mystery.json を graph.json と照らす")
@@ -189,6 +237,8 @@ def main(argv=None):
     d = json.loads(MYSTERY.read_text(encoding="utf-8"))
     g = json.loads(GRAPH.read_text(encoding="utf-8"))
     errs = check(d, g)
+    if PRINCIPAL.exists():
+        errs += check_principal(json.loads(PRINCIPAL.read_text(encoding="utf-8")), g)
     for e in errs:
         print(f"✗ {e}")
     print(f"謎 {len(d['puzzles'])} つ、文書 {len(d['docs'])} 枚、直すところ {len(errs)}")

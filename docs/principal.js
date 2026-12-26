@@ -1,0 +1,363 @@
+// 校長室（指示書 063）: 校長 raijyo（このサイトを作った人）と、「君にとって音楽とは何か」の問いかけ。
+// 校長は窓の外を見て立ち、顔は最後まで見せない。初めて入ったときにお礼を言い、そのあと「君の1曲」を聞く。
+// 同じ曲を別の日に聴くと、前の日の答えと並べる（書くまで前の答えは見せない）。壁には、考えの違う人たちの肖像画。
+// 答えは localStorage の "principal.v1" だけに残す（どこにも送らない）。謎解きを最初からにしても消えない。
+// mystery.js の校長室（renderOffice）が mount() を呼ぶ。データは docs/data/principal.json
+(function () {
+  "use strict";
+  const KEY = "principal.v1";
+  const MAX_SONGS = 5, HEARD_MAX = 60;
+  const doc = document;
+  let P = null;
+  const blank = () => ({ thanked: false, songs: [] });
+  let mem = blank();
+  let todayOverride = null; // 確認用（日付を動かす）
+
+  function load() {
+    try {
+      const v = JSON.parse(localStorage.getItem(KEY) || "null");
+      if (v && typeof v === "object") {
+        mem = blank();
+        mem.thanked = !!v.thanked;
+        if (Array.isArray(v.songs)) mem.songs = v.songs.filter((s) => s && typeof s.title === "string").slice(0, MAX_SONGS)
+          .map((s) => ({ id: String(s.id || Math.random().toString(36).slice(2)), title: s.title, artist: String(s.artist || ""), artistId: s.artistId || "",
+            entries: (Array.isArray(s.entries) ? s.entries : []).filter((e) => e && /^\d{4}-\d{2}-\d{2}$/.test(e.date)).map((e) => ({ date: e.date, mood: String(e.mood || ""), heard: String(e.heard || "") })) }));
+      }
+    } catch (_) { /* 読めなくても、その場では使える */ }
+  }
+  function save() { try { localStorage.setItem(KEY, JSON.stringify(mem)); } catch (_) { /* 書けなくても、その場では使える */ } }
+  load();
+  const ready = fetch("data/principal.json", { cache: "no-cache" }).then((r) => (r.ok ? r.json() : null)).then((j) => { P = j; return j; }).catch(() => null);
+
+  // 見ている人の日付（その端末の時刻）
+  function today() {
+    if (todayOverride) return todayOverride;
+    const d = new Date();
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+  }
+  const days = (a, b) => Math.round((Date.parse(`${b}T00:00:00Z`) - Date.parse(`${a}T00:00:00Z`)) / 86400000);
+  // 暦の上で何か月たったか（日付がまだ前の日に届いていなければ、その月は数えない）
+  const months = (a, b) => { const [y1, m1, d1] = a.split("-").map(Number), [y2, m2, d2] = b.split("-").map(Number); return (y2 - y1) * 12 + (m2 - m1) - (d2 < d1 ? 1 : 0); };
+  const jpDate = (s) => { const [y, m, d] = s.split("-").map(Number); return `${y}年${m}月${d}日`; };
+  const last = (s) => s.entries[s.entries.length - 1] || null;
+  const doneToday = (s) => !!(last(s) && last(s).date === today());
+  const due = () => mem.songs.filter((s) => s.entries.length && !doneToday(s));
+
+  const el = (tag, cls, text) => { const x = doc.createElement(tag); if (cls) x.className = cls; if (text != null) x.textContent = text; return x; };
+  const btn = (label, cls, fn) => { const b = el("button", cls, label); b.type = "button"; b.addEventListener("click", (e) => { e.stopPropagation(); fn(e); }); return b; };
+  const listenURL = (s) => `https://music.youtube.com/search?q=${encodeURIComponent(`${s.title} ${s.artist}`.trim())}`;
+
+  // ---------------------------------------------------------------- 部屋の絵（窓の前に、背を向けて立つ校長）
+  // 顔は描かない（窓ガラスにも映さない）。ときどき頭が少し動き、肩が息で上下する。動きを減らす設定では止める
+  const reduce = () => window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  function partOfDay() {
+    const h = todayOverride && window.__principalHour != null ? window.__principalHour : new Date().getHours();
+    return h >= 5 && h < 10 ? "morning" : h >= 10 && h < 16 ? "noon" : h >= 16 && h < 19 ? "evening" : "night";
+  }
+  const SKY = {
+    morning: ["#f7c9a0", "#f3dcb8", "#cfe3f0"], noon: ["#6aa8e0", "#8cc0ec", "#b4d8f4"],
+    evening: ["#e8743a", "#f0a050", "#f6c878"], night: ["#0c1430", "#16204a", "#22305e"],
+  };
+  const LOOK = { suit: "#2e3444", suitHi: "#3e4658", shirt: "#e8e4d8", hair: "#2a2420", skin: "#d8a880", shoe: "#1a1a1a" };
+  function draw(cv, t) {
+    const g = cv.getContext("2d");
+    if (!g) return;
+    const R = (x, y, w, h, c) => { g.fillStyle = c; g.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h)); };
+    const look = { ...LOOK, ...((ui && ui.look) || {}) };
+    const part = partOfDay();
+    // 壁と床
+    R(0, 0, 480, 150, "#4a3a5a"); for (let x = 0; x < 480; x += 40) R(x, 0, 2, 150, "#54446a");
+    R(0, 150, 480, 50, "#7a4a2a"); for (let y = 160; y < 200; y += 12) R(0, y, 480, 2, "#6a3e22"); R(0, 146, 480, 4, "#2a1f34");
+    // 大きな窓（校庭と空）
+    const wx = 250, wy = 12, ww = 190, wh = 116;
+    R(wx - 6, wy - 6, ww + 12, wh + 14, "#2e1a10");
+    const sky = SKY[part];
+    for (let k = 0; k < 3; k++) R(wx, wy + (k * wh * 0.6) / 3, ww, (wh * 0.6) / 3 + 1, sky[k]);
+    if (part === "night") { for (let k = 0; k < 22; k++) { const sx = (k * 53) % ww, sy = (k * 29) % Math.round(wh * 0.55); if (reduce() || Math.floor(t / 600 + k) % 5) R(wx + sx, wy + 2 + sy, 2, 2, "#fff8d0"); } R(wx + 150, wy + 10, 10, 10, "#f4f1c8"); }
+    else R(wx + (part === "morning" ? 24 : part === "evening" ? 140 : 90), wy + (part === "noon" ? 8 : 34), 14, 14, part === "evening" ? "#ffd06a" : "#fff4c0");
+    R(wx, wy + wh * 0.6, ww, wh * 0.4, part === "night" ? "#1a3020" : "#5a9a4a"); // 校庭
+    R(wx, wy + wh * 0.6, ww, 3, part === "night" ? "#24402c" : "#7ab86a");
+    for (let k = 0; k < 5; k++) R(wx + 12 + k * 40, wy + wh * 0.6 - 14, 6, 14, part === "night" ? "#10201a" : "#3a7a3a"); // 木
+    R(wx + 120, wy + wh * 0.6 + 10, 40, 16, part === "night" ? "#2a2a3a" : "#c9a05a"); // 遠くの校舎
+    R(wx + ww / 2 - 2, wy, 4, wh, "#2e1a10"); R(wx, wy + wh * 0.45, ww, 3, "#2e1a10"); // 窓枠
+    // 額（ゴールデンレコード）と棚
+    R(40, 18, 88, 70, "#c9a24a"); R(46, 24, 76, 58, "#1a1a1a");
+    g.fillStyle = "#e2b84a"; g.beginPath(); g.arc(84, 53, 24, 0, Math.PI * 2); g.fill();
+    g.fillStyle = "#1a1a1a"; g.beginPath(); g.arc(84, 53, 4, 0, Math.PI * 2); g.fill();
+    R(150, 92, 80, 54, "#5a3418"); for (const y of [106, 122, 138]) R(150, y, 80, 3, "#3a2010");
+    for (let k = 0; k < 6; k++) R(156 + k * 12, 96, 8, 10, ["#c0392b", "#2d6a9a", "#e2b84a", "#3a9a4a"][k % 4]);
+    // 校長（窓の前。こちらに背を向けて立つ。3倍のドット）
+    const still = reduce();
+    const breath = still ? 0 : Math.round((Math.sin(t / 1400) + 1) * 0.6); // 肩が息で上下する
+    const nod = still ? 0 : (Math.floor(t / 4200) % 5 === 2 ? 2 : 0); // ときどき頭が少し動く
+    const S = 3, cx = 345, base = 168;
+    const B = (x, y, w, h, c) => R(cx + x * S, base + y * S, w * S, h * S, c);
+    B(-5, -2, 4, 2, look.shoe); B(1, -2, 4, 2, look.shoe); // 靴
+    B(-5, -16, 4, 14, look.suit); B(1, -16, 4, 14, look.suit); // 脚
+    R(cx - 7 * S, base - 34 * S - breath, 14 * S, 19 * S + breath, look.suit); // 背中
+    R(cx - 1 * S, base - 34 * S - breath, 2 * S, 16 * S + breath, look.suitHi); // 背中の縫い目
+    R(cx - 8 * S, base - 33 * S - breath, 2 * S, 11 * S, look.suit); R(cx + 6 * S, base - 33 * S - breath, 2 * S, 11 * S, look.suit); // 腕
+    R(cx - 6 * S, base - 22 * S - breath, 12 * S, 2 * S, look.suitHi); // 後ろで組んだ腕
+    R(cx - 3 * S, base - 21 * S - breath, 6 * S, 3 * S, look.skin); R(cx - 1 * S, base - 21 * S - breath, 1 * S, 3 * S, "#b88860"); // 組んだ手
+    R(cx - 3 * S, base - 36 * S - breath, 6 * S, 2 * S, look.shirt); // 襟
+    R(cx - 2 * S, base - 38 * S - breath, 4 * S, 2 * S, look.skin); // 首の後ろ
+    R(cx - 4 * S + nod, base - 45 * S - breath, 8 * S, 8 * S, look.hair); // 後ろ頭（顔は見せない）
+    R(cx - 5 * S + nod, base - 42 * S - breath, 1 * S, 3 * S, look.skin); R(cx + 4 * S + nod, base - 42 * S - breath, 1 * S, 3 * S, look.skin); // 耳
+    // 手前の机と、空いたいす
+    R(20, 150, 150, 14, "#8a5028"); R(20, 146, 150, 6, "#a06030"); R(26, 164, 10, 32, "#4a2410"); R(154, 164, 10, 32, "#4a2410");
+    R(70, 138, 30, 8, "#f4f1e6");
+    R(190, 136, 34, 34, "#3a1a10"); R(194, 140, 26, 28, "#7a1f2a"); R(192, 170, 4, 26, "#3a1a10"); R(218, 170, 4, 26, "#3a1a10");
+    return { cx, top: base - 45 * S, bottom: base };
+  }
+  let anim = 0;
+  function animate(cv) {
+    cancelAnimationFrame(anim);
+    const step = (t) => {
+      if (!cv.isConnected) return;
+      draw(cv, t);
+      if (!reduce()) anim = requestAnimationFrame(step);
+    };
+    anim = requestAnimationFrame(step);
+  }
+
+  // ---------------------------------------------------------------- 話す（名札だけ。顔の絵は出さない）
+  let ui = null; // { box, talk, wall, ctx, state }
+  function say(lines, buttons, who = "校長 raijyo") {
+    const t = ui.talk;
+    t.replaceChildren();
+    if (who) t.append(el("b", "prn-tag", who));
+    for (const l of [].concat(lines)) t.append(el("p", "prn-line", l));
+    if (buttons && buttons.length) { const row = el("div", "prn-acts"); for (const b of buttons) row.append(b); t.append(row); }
+    t.hidden = false;
+  }
+  function close() { ui.talk.hidden = true; ui.talk.replaceChildren(); ui.state = null; renderWall(); }
+
+  // お礼（1文ずつ押して進む。最後の文から「初めての日」につながる。やらずに閉じてもよい）
+  function thanks(i = 0) {
+    const T = (P && P.thanks) || [];
+    if (!T.length) return menu();
+    const lastLine = i >= T.length - 1;
+    if (lastLine && !mem.thanked) { mem.thanked = true; save(); }
+    say(T[i], lastLine ? [btn("1曲教える", "prn-go", () => pick()), btn("あとで", "prn-later", () => close())] : [btn("次へ", "prn-next", () => thanks(i + 1))]);
+    ui.state = { kind: "thanks", i };
+  }
+  // 校長を押したとき（校長は話さず、できることのボタンだけ出す。別の日なら、同じ曲をもう一度すすめる）
+  function menu() {
+    const acts = [];
+    for (const s of due()) acts.push(btn(`「${s.title}」をもう一度聴く`, "prn-again", () => listen(s)));
+    if (mem.songs.length < MAX_SONGS) acts.push(btn(mem.songs.length ? "もう1曲教える" : "1曲教える", "prn-go", () => pick()));
+    acts.push(btn("お礼を読み返す", "prn-reread", () => thanks(0)));
+    say([], acts, "");
+    ui.state = { kind: "menu" };
+  }
+  // 1曲選んで
+  function pick() {
+    const t = el("input", "prn-title"); t.type = "text"; t.placeholder = "曲名"; t.setAttribute("aria-label", "曲名"); t.maxLength = 80;
+    const a = el("input", "prn-artist"); a.type = "text"; a.placeholder = "アーティスト（黒板の人から選べる）"; a.setAttribute("aria-label", "アーティスト"); a.maxLength = 80;
+    const listId = "prn-names";
+    a.setAttribute("list", listId);
+    const dl = el("datalist"); dl.id = listId;
+    for (const n of (ui.ctx.nodes() || []).slice(0, 6000)) { const o = el("option"); o.value = ui.ctx.name(n); dl.append(o); }
+    const go = btn("決める", "prn-decide", () => {
+      const title = t.value.trim();
+      if (!title) { t.focus(); return; }
+      const artist = a.value.trim();
+      const hit = (ui.ctx.nodes() || []).find((n) => [n.name, n.ja, ui.ctx.name(n)].includes(artist));
+      const s = { id: Math.random().toString(36).slice(2, 10), title, artist, artistId: hit ? hit.id : "", entries: [] };
+      mem.songs.push(s);
+      save();
+      listen(s);
+    });
+    say(P.lines.pick, [go]);
+    ui.talk.insertBefore(el("div", "prn-form", null), ui.talk.querySelector(".prn-acts")).append(t, a, dl);
+    t.focus();
+    ui.state = { kind: "pick" };
+  }
+  // 聴いてから2つ聞く
+  function listen(s) {
+    const a = el("a", "prn-listen", "▶ 聴く");
+    a.href = listenURL(s); a.target = "_blank"; a.rel = "noopener";
+    say([], [a, btn("聴いた", "prn-heard-btn", () => ask(s))], "");
+    ui.talk.prepend(el("p", "prn-song", `「${s.title}」${s.artist ? ` ${s.artist}` : ""}`));
+    ui.state = { kind: "listen", song: s.id };
+    renderWall();
+  }
+  function ask(s) {
+    let mood = "";
+    const chips = el("div", "prn-moods");
+    const free = el("input", "prn-mood-free"); free.type = "text"; free.placeholder = "自分で書く"; free.setAttribute("aria-label", "今日の気分（自分で書く）"); free.maxLength = 20;
+    for (const m of P.moods || []) {
+      const c = btn(m, "prn-mood", () => { mood = m; free.value = ""; for (const x of chips.querySelectorAll(".prn-mood")) x.classList.toggle("on", x === c); });
+      chips.append(c);
+    }
+    free.addEventListener("input", () => { mood = free.value.trim(); for (const x of chips.querySelectorAll(".prn-mood")) x.classList.remove("on"); });
+    const heard = el("input", "prn-heard"); heard.type = "text"; heard.maxLength = HEARD_MAX; heard.setAttribute("aria-label", "今日は何の曲に聞こえたか（60字まで）"); heard.placeholder = `${HEARD_MAX}字まで`;
+    const post = btn("壁に貼る", "prn-post", () => {
+      const h = heard.value.trim().slice(0, HEARD_MAX);
+      if (!mood) { chips.classList.add("need"); return; }
+      if (!h) { heard.focus(); return; }
+      const prev = last(s);
+      s.entries.push({ date: today(), mood, heard: h });
+      save();
+      if (!prev) { say(P.lines.again, [btn("閉じる", "prn-done", () => close())]); }
+      else compare(s, prev);
+      renderWall();
+    });
+    say([P.lines.mood], [post]);
+    const acts = ui.talk.querySelector(".prn-acts");
+    ui.talk.insertBefore(chips, acts);
+    ui.talk.insertBefore(free, acts);
+    ui.talk.insertBefore(el("p", "prn-line", P.lines.heard), acts);
+    ui.talk.insertBefore(heard, acts);
+    ui.state = { kind: "ask", song: s.id };
+  }
+  // 前の答えと今日の答えを並べる
+  function compare(s, prev) {
+    const now = last(s);
+    const pair = el("div", "prn-pair");
+    for (const e of [prev, now]) pair.append(paper(e, s));
+    const n = days(prev.date, now.date), mo = months(prev.date, now.date);
+    const G = P.lines.gap || {};
+    const [k, v] = mo >= 12 ? ["year", Math.floor(mo / 12)] : mo >= 1 ? ["month", mo] : ["day", n];
+    const gap = String(G[k] || "").replace("{n}", v);
+    say([gap, P.lines.compare].filter(Boolean), [btn("閉じる", "prn-done", () => close())]);
+    ui.talk.insertBefore(pair, ui.talk.querySelector(".prn-line"));
+    ui.talk.querySelector(".prn-line").dataset.gap = k;
+    ui.state = { kind: "compare", song: s.id };
+  }
+  function paper(e, s, del) {
+    const p = el("div", "prn-paper");
+    p.dataset.date = e.date;
+    p.append(el("small", "prn-date", jpDate(e.date)), el("b", "prn-mood-v", e.mood), el("p", "prn-heard-v", e.heard));
+    if (del) p.append(del);
+    if (s) p.dataset.song = s.id;
+    return p;
+  }
+
+  // ---------------------------------------------------------------- 壁（曲ごとに、日付の順の紙）
+  function renderWall() {
+    const w = ui.wall;
+    w.replaceChildren();
+    w.append(el("h3", "", "君の1曲の紙"));
+    if (!mem.songs.length) { w.append(el("p", "prn-note", "まだ貼っていない。校長に話しかけると、1曲教えられる。")); }
+    const writing = ui.state && (ui.state.kind === "listen" || ui.state.kind === "ask") ? ui.state.song : null;
+    for (const s of mem.songs) {
+      const sec = el("section", "prn-songwall");
+      sec.dataset.song = s.id;
+      sec.append(el("b", "prn-song", `「${s.title}」${s.artist ? ` ${s.artist}` : ""}`));
+      // 別の日に来たら、聴いて答えを書くまで、前の答えを見せない
+      if ((!doneToday(s) && s.entries.length && due().includes(s)) || writing === s.id) {
+        sec.append(el("p", "prn-note prn-hidden", "今日の答えを書くと、前の紙が見られる"));
+      } else {
+        const row = el("div", "prn-papers");
+        s.entries.forEach((e, i) => {
+          const del = btn("消す", "prn-del", () => {
+            if (del.dataset.sure !== "1") { del.dataset.sure = "1"; del.textContent = "本当に消す"; return; }
+            s.entries.splice(i, 1);
+            if (!s.entries.length) mem.songs = mem.songs.filter((x) => x !== s);
+            save(); renderWall();
+          });
+          row.append(paper(e, s, del));
+        });
+        sec.append(row);
+      }
+      w.append(sec);
+    }
+    if (mem.songs.length) w.append(btn("全部を文字でコピー", "prn-copy", () => copyAll()));
+    w.append(el("p", "prn-note", "この紙は、この端末の中だけに残ります。どこにも送りません"));
+  }
+  function textAll() {
+    return mem.songs.map((s) => [`「${s.title}」${s.artist ? ` ${s.artist}` : ""}`, ...s.entries.map((e) => `  ${e.date} ${e.mood}: ${e.heard}`)].join("\n")).join("\n\n");
+  }
+  function copyAll() {
+    const txt = textAll();
+    const done = () => { const b = ui.wall.querySelector(".prn-copy"); if (b) b.textContent = "コピーした"; };
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(done, () => fallback(txt, done));
+    else fallback(txt, done);
+  }
+  function fallback(txt, done) {
+    const ta = el("textarea", "prn-copytext"); ta.value = txt; ta.readOnly = true;
+    ui.wall.append(ta); ta.select();
+    try { doc.execCommand("copy"); } catch (_) { /* 選んであるので、手でコピーできる */ }
+    done();
+  }
+
+  // ---------------------------------------------------------------- 肖像画（考えの違う人たち。どれが正しいとは言わない）
+  function renderPortraits(box) {
+    const list = ((P && P.portraits) || []).filter((x) => x && x.ja && x.src && x.src.url);
+    const nodes = ui.ctx.nodes() || [];
+    const row = el("div", "prn-portraits");
+    for (const q of list) {
+      const n = nodes.find((x) => x.id === q.id);
+      if (!n) continue; // 黒板にいない人、言葉のない人は出さない
+      const b = el("button", "prn-portrait");
+      b.type = "button";
+      b.dataset.id = q.id;
+      if (ui.ctx.face) { const im = ui.ctx.face(n, 56); if (im) b.append(im); }
+      b.append(el("small", "", ui.ctx.name(n)));
+      b.addEventListener("click", (e) => { e.stopPropagation(); quote(q, n); });
+      row.append(b);
+    }
+    if (!row.children.length) return;
+    box.append(el("h3", "", "壁の肖像画"), row);
+  }
+  function quote(q, n, i = -1) {
+    const acts = [];
+    if (q.talk && q.talk.length) acts.push(btn(i < 0 ? "この授業のあらすじ" : i < q.talk.length - 1 ? "次へ" : "最初の言葉に戻る", "prn-talk-next", () => quote(q, n, i < q.talk.length - 1 ? i + 1 : -1)));
+    if (q.video && q.video.url) { const a = el("a", "prn-video", `▶ ${q.video.name || "動画"} ↗`); a.href = q.video.url; a.target = "_blank"; a.rel = "noopener"; acts.push(a); }
+    if (i < 0) {
+      say([`「${q.ja}」`], acts, ui.ctx.name(n));
+      const t = ui.talk;
+      const acts0 = t.querySelector(".prn-acts");
+      if (q.en) t.insertBefore(el("p", "prn-en", q.en), acts0);
+      const a = el("a", "prn-src", `出典: ${q.src.name} ↗`); a.href = q.src.url; a.target = "_blank"; a.rel = "noopener";
+      t.insertBefore(a, acts0);
+    } else {
+      say([q.talk[i]], acts, `この授業のあらすじ（${i + 1} / ${q.talk.length}）`);
+    }
+    ui.state = { kind: "portrait", id: q.id };
+  }
+
+  // ---------------------------------------------------------------- 校長室に置く
+  // stage: 絵の入る箱（canvas を中に作る）、after: お礼と問いかけを出す場所（種明かしより先）、ctx: mystery.js の ctx
+  function mount(stage, after, ctx, look) {
+    const cv = el("canvas", "mys-room prn-room");
+    cv.width = 480; cv.height = 200;
+    cv.setAttribute("aria-hidden", "true");
+    stage.append(cv);
+    const tag = el("button", "mys-pname prn-name", "校長 raijyo");
+    tag.type = "button";
+    tag.setAttribute("aria-label", "校長 raijyo に話しかける");
+    stage.append(tag);
+    const talk = el("div", "prn-talk");
+    talk.setAttribute("role", "status");
+    talk.hidden = true;
+    const wall = el("section", "prn-wall");
+    const ports = el("section", "prn-ports");
+    after.append(talk, ports, wall);
+    ui = { stage, talk, wall, ctx, look: look || {}, state: null };
+    draw(cv, 0);
+    animate(cv);
+    // 絵の中の校長も押せる（名札と同じ）
+    const hit = el("button", "prn-hit");
+    hit.type = "button";
+    hit.setAttribute("aria-label", "校長 raijyo に話しかける");
+    stage.append(hit);
+    const speak = () => { if (P && !(ui.state && ui.state.kind === "thanks")) menu(); };
+    tag.addEventListener("click", (e) => { e.stopPropagation(); speak(); });
+    hit.addEventListener("click", (e) => { e.stopPropagation(); speak(); });
+    ready.then(() => {
+      if (!P || !ui || ui.talk !== talk) return;
+      renderPortraits(ports);
+      renderWall();
+      // 初めて入ったとき（すでに謎を解いた人も、次に入ったとき1回）お礼を言う
+      if (!mem.thanked) thanks(0);
+    });
+  }
+
+  window.Principal = {
+    mount, ready: () => !!P, data: () => P,
+    _mem: () => JSON.parse(JSON.stringify(mem)), _today: (s) => { todayOverride = s || null; }, _reload: () => load(),
+    _state: () => (ui && ui.state ? { ...ui.state } : null), _text: textAll,
+  };
+})();
