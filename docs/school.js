@@ -1720,7 +1720,9 @@
     g.save();
     g.beginPath(); g.rect(wx, wy, ww, wh); g.clip();
     g.globalAlpha = alpha;
-    drawKid(g, wx + ww / 2, wy + wh + 22 + Math.round((1 - ease) * 34), { dir, look: p.look });
+    const off = Math.round((1 - ease) * 34);
+    p.shown = { off, alpha, dir }; // 確認用（指示書 053）: いま描いた位置のずれと薄さ
+    drawKid(g, wx + ww / 2, wy + wh + 22 + off, { dir, look: p.look });
     g.restore();
     g.globalAlpha = 1;
   }
@@ -4691,7 +4693,7 @@
     _peeks() {
       const P = corridor.peek;
       if (!P) return { now: [], seen: [] };
-      return { now: P.list.map((p) => ({ i: p.i, room: data.rooms[p.i].id, id: p.n.id, name: nm(p.n), t: p.t, dur: p.dur, jp: !!p.n.jp, rooms: p.n.rooms })), seen: P.seen.slice() };
+      return { now: P.list.map((p) => ({ i: p.i, room: data.rooms[p.i].id, id: p.n.id, name: nm(p.n), t: p.t, dur: p.dur, jp: !!p.n.jp, rooms: p.n.rooms, shown: p.shown || null })), seen: P.seen.slice() };
     },
     // 確認用（指示書 023）: 登録した押せるもの（画面の中心の座標）、押したときの記録、名札などを閉じる、歩くのを止める、先生を止める
     _touchables() {

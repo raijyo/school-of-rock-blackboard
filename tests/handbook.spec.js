@@ -69,7 +69,9 @@ for (const [label, hash] of [["世界", "#/"], ["日本", "#/jp/"]]) {
     await expect(page.locator("#handbook")).toBeVisible({ timeout: 5000 });
     await expect(page.locator("#handbook .hb-grade")).toContainText(/年|卒業生/);
     await expect(page.locator("#handbook .hb-me")).toBeVisible();
-    await page.waitForTimeout(300);
+    await page.waitForTimeout(600);
+    // 自分を押した指が、開いた手帳の中の「教室で絞る」に当たっていない（2026-12-26 の自己点検で見つけた）
+    await expect(page.locator("#handbook .hb-room.on"), "開いただけで教室が絞られていない").toHaveCount(0);
     const fit = await page.evaluate(() => { const r = document.querySelector("#handbook").getBoundingClientRect(); return r.left >= 0 && r.top >= 0 && r.right <= innerWidth + 0.5 && r.bottom <= innerHeight + 0.5; });
     expect(fit, "手帳が画面の中").toBe(true);
     await shot(page, testInfo, `052_生徒手帳_${label}`);
