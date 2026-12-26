@@ -602,7 +602,7 @@ button.door:disabled { cursor: default; filter: grayscale(.7) brightness(.7); }
 .page-live .news-item:nth-child(even) { transform: rotate(.5deg); }
 .page-live .news-item::before { content: ""; position: absolute; top: -6px; left: 50%; width: 14px; height: 14px; margin-left: -7px; border-radius: 50%;
   background: radial-gradient(circle at 35% 35%, #ff8a8a, #c0392b 60%, #7a1f16); box-shadow: 0 1px 2px rgba(0,0,0,.5); }
-.news-tour.news-item { background: transparent; box-shadow: none; transform: none; padding: 8px 0 10px; border-radius: 0; gap: 2px; }
+.news-tour.news-item:not(.paper) { background: transparent; box-shadow: none; transform: none; padding: 8px 0 10px; border-radius: 0; gap: 2px; }
 .news-item.hearted:not(.news-tour) { box-shadow: 0 0 0 3px #ff8fa6, 0 3px 6px rgba(0,0,0,.3); }
 .news-item.cancel:not(.news-tour) { background: #e9e4d6; color: #6b6358; }
 .news-item.cancel .news-artist, .page-live .news-item.cancel .news-date { text-decoration: line-through; }
