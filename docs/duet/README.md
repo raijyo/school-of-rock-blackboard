@@ -168,6 +168,7 @@ raijyo さん 2026-12-26「claudeやduerがやるのはプログラム開発で�
 | 質問あり | Claude の回答待ち | Duet（作業ブランチ） |
 | 完了 | できたが main に入れられず、Claude 待ち | Duet（作業ブランチ） |
 | 取り込み済み | main に入った | Duet（プルリクエストの中で）か Claude |
+| 取り下げ | やらないことにした。選ばない | Claude（main） |
 | 戻した | main に入ったあと、Claude が元に戻した。直す指示書を待つ | Claude（main） |
 
 Duet が作業している間も、main の状態は「未着手」のままです。
