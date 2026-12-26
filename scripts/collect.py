@@ -1094,8 +1094,23 @@ def releases_to_redo(cache: dict) -> set[str]:
     return set(cache.get("first", {})) - set(cache.get("full", []))
 
 
-def first_release_year(mbid: str) -> int | None:
-    """MusicBrainz の公式なアルバム・シングル・EP（編集盤・ライブ・リミックス・ブートレグだけのものは除く）の
+MB_ALBUMS = 6  # MusicBrainz から控えておくアルバムの数（古い順）
+
+
+def albums_missing(cache: dict, details: dict) -> list[str]:
+    """Wikidata に代表アルバムが1枚もなく、MusicBrainz のアルバムもまだ見ていない人。
+    （LOSTAGE のような、Wikidata に作品の項目がない人の解説に「代表アルバム」が出なかったため）"""
+    have = cache.get("albums", {})
+    out = [d for d in details.values() if d.get("mb") and not d.get("albums") and d["mb"] not in have
+           and not (d.get("birth") and d["birth"] < 1900)]
+    out.sort(key=lambda d: (not d.get("request"), -(d.get("sitelinks") or d.get("sl") or 0)))
+    return [d["mb"] for d in out]
+
+
+def first_release_year(mbid: str, albums: list | None = None) -> int | None:
+    """albums に空の一覧を渡すと、オリジナル・アルバムの題と年（古い順に MB_ALBUMS 枚）を入れて返す。
+
+    MusicBrainz の公式なアルバム・シングル・EP（編集盤・ライブ・リミックス・ブートレグだけのものは除く）の
     発売日のうち、いちばん古い年。＝最初のディスクが出た年。
     有名な人ほど盤が多くて何ページにもなり、1ページでも断られると（503）全体が取れず、The Beatles などが
     何日も「まだ取っていない」ままだった。断られたページだけ、間を空けて取り直す"""
@@ -1114,10 +1129,14 @@ def first_release_year(mbid: str) -> int | None:
             d = (rg.get("first-release-date") or "")[:4]
             if d.isdigit():
                 years.append(int(d))
+                if albums is not None and rg.get("primary-type") == "Album" and rg.get("title"):
+                    albums.append({"t": rg["title"], "y": int(d)})
         offset += len(groups)
         if not groups or offset >= data.get("release-group-count", 0):
             break
         time.sleep(1.1)
+    if albums is not None:
+        albums[:] = sorted(albums, key=lambda a: a["y"])[:MB_ALBUMS]
     return min(years) if years else None
 
 
@@ -1136,7 +1155,13 @@ def collect_first_releases(details: dict, refresh: int = 50, budget: float = 270
     redo = releases_to_redo(cache)
     # まだの人と、打ち切っていたころに取った人を、合わせて有名な順に。そのあと、取ってある人を少しずつ
     order = [m for m in mbids if m not in first or m in redo]
-    order += [m for m in refresh_order(mbids, first, refresh) if m in full]
+    albums = cache.get("albums", {})
+    no_album = albums_missing(cache, details)
+    want_albums = set(no_album)
+    # 年が済んだ人のうち、アルバムがない人
+    order += [m for m in no_album if m not in set(order)]
+    order += [m for m in refresh_order(mbids, first, refresh) if m in full and m not in want_albums]
+    saved = lambda: {"fetched": time.strftime("%Y-%m-%d"), "first": first, "full": sorted(full), "albums": albums}
     budget = float(os.environ.get("MB_RELEASE_BUDGET", budget))
     t0 = time.time()
     ok = fails_in_row = 0
@@ -1149,7 +1174,10 @@ def collect_first_releases(details: dict, refresh: int = 50, budget: float = 270
             log("  MusicBrainz first release: 失敗が続くので打ち切り（前回のデータを使う）")
             break
         try:
-            first[mbid] = first_release_year(mbid)
+            got: list = []
+            first[mbid] = first_release_year(mbid, got)
+            if mbid in want_albums:
+                albums[mbid] = got  # 1枚もなくても「見た」印として空で残す
             full.add(mbid)
             ok += 1
             fails_in_row = 0
@@ -1161,11 +1189,11 @@ def collect_first_releases(details: dict, refresh: int = 50, budget: float = 270
         if i % 100 == 0:
             log(f"  MusicBrainz first release {i}/{len(order)}")
             if ok:
-                save("mb_releases.json", {"fetched": time.strftime("%Y-%m-%d"), "first": first, "full": sorted(full)})
+                save("mb_releases.json", saved())
         time.sleep(1.1)
     log(f"  MusicBrainz first release ok {ok}/{len(order)}")
     if ok:
-        save("mb_releases.json", {"fetched": time.strftime("%Y-%m-%d"), "first": first, "full": sorted(full)})
+        save("mb_releases.json", saved())
 
 
 def main():
@@ -1204,7 +1232,8 @@ def main():
         # 毎日の更新: まだ取っていない人の最初のリリース年だけを取る。取りきったら何もしない
         cache = load("mb_releases.json", {"first": {}})
         done = set(cache.get("first", {})) - releases_to_redo(cache)
-        missing = [d for d in details.values() if d.get("mb") and d["mb"] not in done
+        no_album = set(albums_missing(cache, details))
+        missing = [d for d in details.values() if d.get("mb") and (d["mb"] not in done or d["mb"] in no_album)
                    and not (d.get("birth") and d["birth"] < 1900)]
         if not missing:
             log("MusicBrainz: 最初のリリース年はすべて取ってあるので、毎日の更新では何もしない")

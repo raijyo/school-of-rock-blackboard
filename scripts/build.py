@@ -555,6 +555,8 @@ def add_wikidata(g: Graph, school: bool = True, names: NameGuard | None = None):
                 d.pop("sitelinks", None)
     countries = load("countries.json", {})
     first_release = load("mb_releases.json", {}).get("first", {})  # MBID → 最初のリリース年（collect.py が取る）
+    mb_albums = load("mb_releases.json", {}).get("albums", {})  # MBID → アルバム（Wikidata に1枚もない人の分）
+    by_hand = read_albums()
     wdr = load("wd_releases.json", {})
     wd_first = wdr.get("first", {})  # QID → Wikidata の作品のいちばん古い発売年（collect.py が取る）
     wd_groups = wdr.get("groups", {})  # QID → 在籍したグループの QID（Wikidata の所属グループ）
@@ -588,7 +590,7 @@ def add_wikidata(g: Graph, school: bool = True, names: NameGuard | None = None):
         g.add_node(nid, name=d.get("en") or d.get("ja") or q, ja=d.get("ja"), qid=q, mbid=d.get("mb"),
                    alt=[a for a in d.get("alt") or [] if a != nid],
                    genres=d.get("genres", []), year=d.get("start") or d.get("birth"), since=since, since_by=since_by,
-                   albums=albums[:4],
+                   albums=albums_for(q, d, by_hand, mb_albums),
                    human=bool(d.get("human")), wiki=wiki, core=bool(d.get("core")), pop=d.get("sitelinks") or d.get("sl"),
                    jp=1 if d.get("japan") else None,
                    area=area_of(countries.get(q) or ("JP" if d.get("japan") else None)))
@@ -742,10 +744,59 @@ def add_external(g: Graph, rows):
 
 
 # ---------------------------------------------------------------- 仕上げ
+def read_albums(path: Path | None = None) -> dict:
+    """data/albums.csv（qid,title,year,source_url）→ {QID: [{"t", "y"}]}。
+    Wikidata にも MusicBrainz にも代表アルバムがない人の分を、出典で確かめて手で書く。書いた順に全部出す"""
+    path = path or ROOT / "data" / "albums.csv"
+    out: dict[str, list] = {}
+    if path.exists():
+        with path.open(encoding="utf-8", newline="") as f:
+            for r in csv.DictReader(f):
+                out.setdefault(r["qid"], []).append({"t": r["title"], "y": int(r["year"])})
+    return out
+
+
+def albums_for(q: str, d: dict, by_hand: dict, mb_albums: dict) -> list[dict]:
+    """代表アルバム: 手で書いた表 → Wikidata → MusicBrainz（Wikidata に1枚もない人だけ。古い順）"""
+    if q in by_hand:
+        return by_hand[q]
+    wd = [{"t": a.get("en") or a.get("ja"), "y": a.get("year")} for a in d.get("albums", []) if a.get("en") or a.get("ja")]
+    return (wd or mb_albums.get(d.get("mb")) or [])[:4]
+
+
 def requested_qids() -> set[str]:
     """リクエストで受け付けた人の QID（指示書 015）"""
     from artist_requests import accepted  # noqa: PLC0415
     return {r["qid"] for r in accepted()}
+
+
+JAPANESE = re.compile(r"[ぁ-ゟ一-鿿々]")  # ひらがな・漢字（カタカナだけの名前は、海外の人の読みと区別できない）
+
+
+def mark_japanese(nodes, edges):
+    """国が Wikidata に書かれていない日本の人（NUMBER GIRL・ZAZEN BOYS・奥田民生 など）にも、日本の印を付ける。
+    印がないと、日本の学校（#/jp/）に出ない。影響・似ている線の相手の半分以上が日本の人で、さらに
+    相手が2人以上いる・日本語版 Wikipedia に記事がある・名前にひらがなか漢字がある、のどれかに合う人だけ。
+    バンドのメンバーの線は数えない（大人数のグループの全員が増えるため）"""
+    jp = {n["id"] for n in nodes if n.get("jp")}
+    nbr = {}
+    for e in edges:
+        if e["type"] != "member":
+            nbr.setdefault(e["s"], set()).add(e["t"])
+            nbr.setdefault(e["t"], set()).add(e["s"])
+    found = []
+    for n in nodes:
+        if n.get("jp") or n.get("area"):
+            continue
+        near = nbr.get(n["id"], set())
+        k = len(near & jp)
+        if k and k * 2 >= len(near) and (k >= 2 or "//ja.wikipedia.org" in (n.get("wiki") or "") or
+                                         JAPANESE.search(n.get("name") or "")):
+            found.append(n)
+    for n in found:
+        n["jp"], n["area"] = 1, area_of("JP")
+    log(f"国が分からない日本の人に印を付けた: {len(found)}")
+    return found
 
 
 def finish(g: Graph, keep: set | None = None):
@@ -841,6 +892,7 @@ def finish(g: Graph, keep: set | None = None):
             n.pop("area", None)
         n["genres"] = n["genres"][:8]
     edges = [e for e in g.edges.values() if e["s"] in by_id and e["t"] in by_id]
+    mark_japanese(nodes, edges)
     # 印: aa = アーティスト's アーティスト（3組以上に影響を与え、知名度＝言語版の数が 50 以下で、
     #          影響を与えた数が言語版の数の 1 割以上。有名なわりに挙げられる数が少ない人は外す）
     #     gem = 掘り出し（言語版の数が 15 未満の、まだあまり知られていない人）
