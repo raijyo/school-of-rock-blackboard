@@ -14,6 +14,11 @@ import datetime as dt
 import json
 import re
 import sys
+import time
+import unicodedata
+import urllib.error
+import urllib.parse
+import urllib.request
 from pathlib import Path
 from urllib.parse import urlparse
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -362,23 +367,31 @@ def check_part(path, nodes):
     return check_album(where, d, nodes, {})
 
 
-def part_albums(folder, nodes):
-    """フォルダの 01.json…から、決まりに合う1枚だけを発売順に。合わないものは理由と一緒に返す"""
+def part_albums(folder, nodes, jackets=None):
+    """フォルダの 01.json…から、決まりに合う1枚だけを発売順に。合わないものは理由と一緒に返す。
+    spotify が空の1枚には、jackets.json で見つけた番号を入れる（届いたファイルは変えない。指示書 059）"""
     good, bad = [], []
+    found = (jackets or {}).get(folder.name) or {}
     for p in sorted(folder.glob("[0-9][0-9].json")):
         e = check_part(p, nodes)
         if e:
             bad.append((p.name, e))
             continue
-        good.append(json.loads(p.read_text(encoding="utf-8")))
+        a = json.loads(p.read_text(encoding="utf-8"))
+        j = found.get(p.stem) or {}
+        if not a.get("spotify") and SPOTIFY_ID.fullmatch(j.get("spotify") or ""):
+            a["spotify"] = j["spotify"]
+        good.append(a)
     good.sort(key=lambda a: a["release"])
     return good, bad
 
 
-def assemble(nodes, parts=PARTS, out=LESSONS):
+def assemble(nodes, parts=PARTS, out=LESSONS, jackets=None):
     """parts/<id>/ の lesson.json と1枚以上から docs/data/lessons/<id>.json を作り、index.json に足す。
     全部そろっていなくても出す（まとめがまだなら partial: true で、画面は「準備中」）"""
     made = []
+    if jackets is None:
+        jackets = read_jackets(JACKETS) if parts == PARTS else {}
     for folder in sorted(p for p in parts.glob("*") if p.is_dir()):
         meta_path = folder / "lesson.json"
         if not meta_path.exists():
@@ -388,7 +401,7 @@ def assemble(nodes, parts=PARTS, out=LESSONS):
         if e:
             print("\n".join(f"組み上げない: {x}" for x in e))
             continue
-        albums, bad = part_albums(folder, nodes)
+        albums, bad = part_albums(folder, nodes, jackets)
         for name, errs in bad:
             print(f"{folder.name}/{name}: 決まりに合わないので、まだ出さない（{len(errs)}件）: {errs[0]}")
         if not albums:
@@ -408,6 +421,188 @@ def assemble(nodes, parts=PARTS, out=LESSONS):
             data["ids"].append(m)
     idx.write_text(json.dumps(data, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
     return made
+
+
+# ---- ジャケット（指示書 059）: spotify が空の1枚の番号を、公開のデータからプログラムで探す
+# Wikidata の「Spotify アルバム ID」（P2205）→ なければ MusicBrainz の盤に付いた open.spotify.com/album/ のリンク。
+# 題と先生が合い、候補が1つの作品に決まるときだけ使う。見つけた番号は Spotify の公開の oEmbed（鍵なし）で題を確かめる。
+# 迷ったら空のまま（画面はチョークの絵と YouTube Music の検索）
+JACKETS = ROOT / "data" / "lessons" / "jackets.json"
+SPOTIFY_ID = re.compile(r"[0-9A-Za-z]{22}")
+UA = "school-of-rock-blackboard/1.0 (https://github.com/raijyo/school-of-rock-blackboard)"
+WDQS = "https://query.wikidata.org/sparql"
+MB = "https://musicbrainz.org/ws/2"
+OEMBED = "https://open.spotify.com/oembed?url="
+NOT_STUDIO = {"Q222910", "Q209939", "Q2031291", "Q1092563"}  # ベスト盤（編集盤）、ライブ盤、リミックス盤、DJミックス
+MB_NOT_STUDIO = {"Compilation", "Live", "Remix", "DJ-mix", "Mixtape/Street", "Interview", "Spokenword", "Audiobook", "Demo"}
+EDITION = re.compile(r"\s*(?:[\(\[][^\)\]]*(?:remaster|edition|deluxe|expanded|anniversary|version|mono|stereo|bonus)[^\)\]]*[\)\]]"
+                     r"|\s[-–—:]\s.*(?:remaster|edition|deluxe|expanded|anniversary|version).*$)", re.I)
+MISS_RETRY_DAYS = 7  # 見つからなかった1枚は、7日たってから探し直す（毎日は聞かない）
+
+
+def title_key(s):
+    """題の比べ方: 大文字と小文字、全角と半角、記号、空白、& と and の違いを見ない"""
+    s = unicodedata.normalize("NFKC", str(s or "")).casefold().replace("&", "and")
+    return "".join(ch for ch in s if ch.isalnum())
+
+
+def same_work(cand, title):
+    """候補の題が、届いた1枚の原題と同じ作品か。版違い（リマスター、記念盤など）の飾りは外して比べる。
+    返す値: 0 = 違う、2 = 同じ題（通常の盤）、1 = 版違い"""
+    if title_key(cand) == title_key(title):
+        return 2
+    base = EDITION.sub("", str(cand or "")).strip()
+    return 1 if base and title_key(base) == title_key(title) else 0
+
+
+def http_json(url, data=None, tries=3, wait=1.1):
+    """公開のデータを読む（鍵は使わない）。混んでいるときは少し待って読み直す"""
+    for k in range(tries):
+        req = urllib.request.Request(url, data=data, headers={"User-Agent": UA, "Accept": "application/json",
+                                                              **({"Content-Type": "application/x-www-form-urlencoded"} if data else {})})
+        try:
+            with urllib.request.urlopen(req, timeout=40) as r:
+                return json.loads(r.read().decode("utf-8"))
+        except urllib.error.HTTPError as e:
+            if e.code == 404:
+                return None
+            if k == tries - 1 or e.code not in (429, 500, 502, 503, 504):
+                raise
+        time.sleep(wait * (k + 2))
+    return None
+
+
+def wd_albums(qid, get=http_json):
+    """先生（Wikidata の QID）が演奏者のアルバムのうち、Spotify アルバム ID のあるもの"""
+    q = f"""SELECT ?album ?label ?sp (YEAR(MIN(?d)) AS ?y) (GROUP_CONCAT(DISTINCT STRAFTER(STR(?k), "entity/")) AS ?kinds) WHERE {{
+  ?album wdt:P175 wd:{qid} ; wdt:P2205 ?sp ; rdfs:label ?label . FILTER(LANG(?label) = "en")
+  OPTIONAL {{ ?album wdt:P577 ?d }} OPTIONAL {{ ?album wdt:P31|wdt:P7937 ?k }}
+}} GROUP BY ?album ?label ?sp"""
+    j = get(WDQS, data=urllib.parse.urlencode({"query": q, "format": "json"}).encode())
+    out = []
+    for b in ((j or {}).get("results") or {}).get("bindings") or []:
+        v = lambda k: (b.get(k) or {}).get("value", "")
+        y = v("y")
+        out.append({"item": v("album").rsplit("/", 1)[-1], "title": v("label"), "spotify": v("sp"), "year": int(y) if y.isdigit() else None,
+                    "kinds": set(v("kinds").split()) if v("kinds") else set()})
+    return out
+
+
+def mb_spotify(mbid, title, year, get=http_json, sleep=time.sleep):
+    """MusicBrainz: 先生のアルバム（作品のまとまり）で題が合うものを1つに決め、その盤に付いた Spotify のリンクを集める"""
+    q = f'arid:{mbid} AND releasegroup:"{title}" AND primarytype:album'
+    j = get(f"{MB}/release-group/?query={urllib.parse.quote(q)}&limit=25&fmt=json")
+    sleep(1.1)
+    rgs = []
+    for rg in (j or {}).get("release-groups") or []:
+        if not same_work(rg.get("title"), title):
+            continue
+        if set(rg.get("secondary-types") or []) & MB_NOT_STUDIO:
+            continue
+        credit = [((c.get("artist") or {}).get("id")) for c in rg.get("artist-credit") or []]
+        if mbid not in credit:
+            continue  # 同じ題の、別の人の作品
+        ry = (rg.get("first-release-date") or "")[:4]
+        if year and ry.isdigit() and abs(int(ry) - year) > 1:
+            continue
+        rgs.append(rg)
+    if len({rg["id"] for rg in rgs}) != 1:
+        return [], ("MusicBrainz に合う作品がない" if not rgs else f"MusicBrainz に合う作品が {len(rgs)} つあり、1つに決まらない")
+    rg = rgs[0]
+    r = get(f"{MB}/release?release-group={rg['id']}&inc=url-rels&limit=100&fmt=json")
+    sleep(1.1)
+    cands = []
+    for rel in (r or {}).get("releases") or []:
+        normal = same_work(rel.get("title"), title) == 2 and not re.search(r"deluxe|edition|anniversary|remaster|expanded", rel.get("disambiguation") or "", re.I)
+        for u in rel.get("relations") or []:
+            m = re.search(r"open\.spotify\.com/album/([0-9A-Za-z]{22})", (u.get("url") or {}).get("resource") or "")
+            if m:
+                cands.append((0 if normal else 1, rel.get("date") or "9999", m.group(1)))
+    seen, out = set(), []
+    for _, _, sid in sorted(cands):
+        if sid not in seen:
+            seen.add(sid)
+            out.append(sid)
+    return out, ("" if out else "MusicBrainz の盤に Spotify のリンクがない")
+
+
+def oembed_title(sid, get=http_json):
+    j = get(OEMBED + urllib.parse.quote(f"https://open.spotify.com/album/{sid}", safe=""))
+    return (j or {}).get("title") or ""
+
+
+def find_jacket(qid, mbid, album, get=http_json, sleep=time.sleep):
+    """1枚の番号を探す。返す値: {spotify, found, checked_title} か {spotify: "", reason}"""
+    title, year = album.get("title") or "", int((album.get("release") or "0")[:4] or 0) or None
+    tried, why = [], []
+    if qid:
+        wd = [x for x in wd_albums(qid, get) if same_work(x["title"], title) and not (x["kinds"] & NOT_STUDIO)
+              and not (year and x["year"] and abs(x["year"] - year) > 1)]
+        if len({x["item"] for x in wd}) > 1:
+            why.append(f"Wikidata に合う作品が {len({x['item'] for x in wd})} つあり、1つに決まらない")
+        else:
+            tried += [("Wikidata", x["spotify"]) for x in sorted(wd, key=lambda x: -same_work(x["title"], title))]
+            if not wd:
+                why.append("Wikidata に Spotify アルバム ID がない")
+        sleep(1.1)
+    if not tried and mbid:
+        ids_, r = mb_spotify(mbid, title, year, get, sleep)
+        tried += [("MusicBrainz", s) for s in ids_]
+        if r:
+            why.append(r)
+    for src, sid in tried:
+        if not SPOTIFY_ID.fullmatch(sid or ""):
+            continue
+        try:
+            got = oembed_title(sid, get)
+        except Exception as e:  # noqa: BLE001 確かめられないものは使わない
+            why.append(f"Spotify で題を確かめられない（{e}）")
+            continue
+        sleep(0.5)
+        if same_work(got, title):
+            return {"spotify": sid, "found": src, "checked_title": got}
+        why.append(f"{src} の番号の題が「{got}」で、原題と合わない")
+    return {"spotify": "", "reason": "、".join(why) or "候補がない"}
+
+
+def read_jackets(path=JACKETS):
+    if not path.exists():
+        return {}
+    d = json.loads(path.read_text(encoding="utf-8"))
+    return {k: v for k, v in d.items() if not k.startswith("_")}
+
+
+def jackets(nodes, parts=PARTS, path=JACKETS, get=http_json, sleep=time.sleep, today=None):
+    """parts/<id>/ の spotify が空の1枚について探し、jackets.json に残す。一度確かめたものは取り直さない"""
+    today = today or dt.date.today().isoformat()
+    data = read_jackets(path)
+    for folder in sorted(p for p in parts.glob("*") if p.is_dir()):
+        n = nodes.get(folder.name) or {}
+        mine = data.setdefault(folder.name, {})
+        for p in sorted(folder.glob("[0-9][0-9].json")):
+            try:
+                a = json.loads(p.read_text(encoding="utf-8"))
+            except ValueError:
+                continue
+            if a.get("spotify"):
+                continue
+            old = mine.get(p.stem) or {}
+            if old.get("spotify"):
+                continue  # 確かめ済み
+            if old.get("checked_at") and (dt.date.fromisoformat(today) - dt.date.fromisoformat(old["checked_at"])).days < MISS_RETRY_DAYS:
+                print(f"{folder.name}/{p.name}「{a.get('title')}」: 見つからなかった（{old.get('reason')}）。{old['checked_at']} に探したので、今日は探さない")
+                continue
+            try:
+                r = find_jacket(n.get("qid"), n.get("mbid") or folder.name, a, get, sleep)
+            except Exception as e:  # noqa: BLE001 1枚が止まっても、ほかは続ける
+                print(f"{folder.name}/{p.name}「{a.get('title')}」: 探せなかった（{e}）")
+                continue
+            mine[p.stem] = {"title": a.get("title"), **r, "checked_at": today}
+            print(f"{folder.name}/{p.name}「{a.get('title')}」: " + (f"{r['found']} で見つけた（Spotify の題「{r['checked_title']}」）" if r["spotify"] else f"見つからない（{r['reason']}）"))
+    out = {"_": "特別授業のジャケット（指示書 059）。scripts/lessons.py --jackets が、spotify が空の1枚の番号を公開のデータから探して書く。--assemble が空の欄にだけ入れる"}
+    out.update({k: v for k, v in sorted(data.items()) if v})
+    path.write_text(json.dumps(out, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+    return data
 
 
 def import_issue(text, parts_root=ROOT):
@@ -450,6 +645,7 @@ def main():
     ap.add_argument("--check-part", nargs="+", metavar="FILE", help="届いた1枚分（data/lessons/parts/<id>/NN.json か lesson.json）を確かめる（指示書 058）")
     ap.add_argument("--assemble", action="store_true", help="届いた分から docs/data/lessons/<id>.json と index.json を作る（指示書 058）")
     ap.add_argument("--import", dest="imp", metavar="FILE", help="Issue の本文から data/lessons/parts/ のファイルを取り出す（指示書 058）")
+    ap.add_argument("--jackets", action="store_true", help="spotify が空の1枚のジャケットの番号を、公開のデータから探して data/lessons/jackets.json に書く（指示書 059）")
     ap.add_argument("files", nargs="*", help="確かめる JSON（初めは docs/data/lessons/*.json）")
     a = ap.parse_args()
     nodes = {}
@@ -478,6 +674,9 @@ def main():
             print("\n".join(f"    - {e}" for e in errs))
             print(f"直すところが {len(errs)} 件あります。data/lessons/README.md と docs/data/lessons/README.md の決まりを見てください")
             sys.exit(1)
+        return
+    if a.jackets:
+        jackets(nodes)
         return
     if a.assemble:
         assemble(nodes)

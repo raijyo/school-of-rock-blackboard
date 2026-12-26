@@ -5,7 +5,7 @@ name: 特別授業の確認
 on:
   pull_request:
     branches: [main]
-    paths: ["data/lessons/parts/**", "scripts/lessons.py", "tests/test_lessons_parts.py", ".github/workflows/lessons-check.yml"]
+    paths: ["data/lessons/parts/**", "scripts/lessons.py", "tests/test_lessons_parts.py", "tests/test_lessons_jackets.py", ".github/workflows/lessons-check.yml"]
 
 permissions:
   contents: read
@@ -33,4 +33,4 @@ jobs:
             echo "届いた1枚分の変更はない"
           fi
       - name: 確かめる仕組みの確認
-        run: python -m unittest tests/test_lessons_parts.py -v
+        run: python -m unittest tests/test_lessons_parts.py tests/test_lessons_jackets.py -v
