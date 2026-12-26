@@ -7,6 +7,7 @@
 - `big_acts.csv`: 黒板にいないが、1万人以上入る会場で公演する人（一面に出せる人）
 - `photo_credits.csv`: 紙面に使う黒板の写真の、作者・ライセンス・本人かを確かめた記録（指示書 050）
 - `auto.csv`: 公開のデータから自動で作った記事（指示書 057）。`scripts/news_auto.py` が毎日書く。人は変えない
+- `auto_visits.csv`: 公式ページの機械向けの日程（schema.org の Event）から自動で作った来日公演（指示書 057）。人は変えない。`visits.csv` に同じ人の同じころの公演があれば、人が書いた方だけを出す
 - `auto_sources.csv`: 自動の記事に使ってよい所の一覧。Muse が robots.txt と利用規約を確かめて書く（[SOURCES_README.md](SOURCES_README.md)）
 - `auto_status.md`: 3日続けて取れなかった出どころ（`scripts/news_auto.py` が書く）
 - `articles_checked.txt`: ニュースを最後に探した日（足すものがなかった日も書く）
