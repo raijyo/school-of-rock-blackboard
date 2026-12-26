@@ -277,6 +277,7 @@ def display_name(label: str | None, enwiki: str | None) -> str | None:
 # - 正しい改名を戻さないよう、今の記事名か MusicBrainz の名前のどちらかが Wikidata と同じなら、Wikidata のままにする
 #   （前の回の名前は、改名の前の名前なので、Wikidata の味方には数えない）。別の名前どうしが割れたときも Wikidata のまま
 # - data/name_fix.csv に QID で書いた人は、その名前にする（上で直らない人だけ。Miley Cyrus）
+# - 日本語名（Wikidata の日本語ラベル）がメンバーや別の人の名前になっている人は、data/ja_fix.csv に QID で書いた名前にする
 NAME_SOURCES = {"enwiki": "英語版ウィキペディアの記事名", "musicbrainz": "MusicBrainz", "previous": "前の回"}
 NAME_PREFER = ["enwiki", "previous", "musicbrainz"]  # 置き換えるときに使う名前の順（前の回は、画面に出ていた書き方）
 
@@ -354,13 +355,26 @@ def read_name_fix(path: Path | None = None) -> dict:
             if (r.get("qid") or "").strip() and (r.get("name") or "").strip()}
 
 
+def read_ja_fix(path: Path | None = None) -> dict:
+    """data/ja_fix.csv（qid,ja,note。# で始まる行は説明）→ {QID: 日本語名}。
+    Wikidata の日本語ラベルが、メンバーや別の人・会社の名前になっている人だけを書く（指示書 056）"""
+    path = path or ROOT / "data" / "ja_fix.csv"
+    if not path.exists():
+        return {}
+    lines = [ln for ln in path.read_text(encoding="utf-8").splitlines() if ln.strip() and not ln.startswith("#")]
+    return {r["qid"].strip(): r["ja"].strip() for r in csv.DictReader(lines)
+            if (r.get("qid") or "").strip() and (r.get("ja") or "").strip()}
+
+
 class NameGuard:
     """名前を確かめるための材料と、確かめた結果（data/name_check.md に書く）"""
 
-    def __init__(self, mb_names=None, previous=None, fixes=None):
+    def __init__(self, mb_names=None, previous=None, fixes=None, ja_fixes=None):
         self.mb_names = dict(mb_names or {})   # MBID → MusicBrainz の名前
         self.previous = dict(previous or {})   # QID → 前の回の名前
         self.fixes = dict(fixes or {})         # QID → data/name_fix.csv の名前
+        self.ja_fixes = dict(ja_fixes or {})   # QID → data/ja_fix.csv の日本語名
+        self.ja_log: dict[str, dict] = {}      # QID → {"wd": Wikidata の日本語ラベル, "ja": 表の名前}
         self.log: dict[str, dict] = {}         # QID → 記録
         self.seen: set[str] = set()            # 比べた人の QID
         self.seen_mb: set[str] = set()         # そのうち MusicBrainz の名前があった人
@@ -389,7 +403,14 @@ class NameGuard:
                         previous.setdefault(q, n["name"])
             except (OSError, ValueError) as e:
                 log(f"前の回の graph.json を読めない（前の回の名前は使わない）: {e}")
-        return cls(mb_names, previous, read_name_fix())
+        return cls(mb_names, previous, read_name_fix(), read_ja_fix())
+
+    def ja(self, q: str, d: dict) -> str | None:
+        """その人の日本語名（Wikidata の日本語ラベル。data/ja_fix.csv に書いた人は、その名前）"""
+        if q in self.ja_fixes:
+            self.ja_log[q] = {"wd": d.get("ja"), "ja": self.ja_fixes[q]}
+            return self.ja_fixes[q]
+        return d.get("ja")
 
     def name(self, q: str, d: dict) -> str | None:
         """その人の英語名（Wikidata のラベル）を確かめて返す"""
@@ -424,6 +445,10 @@ class NameGuard:
                  f"## 置き換えた名前（{len(rep)}人）", "", *(rep or ["- （いない）"]), "",
                  f"## 迷って置き換えなかった名前（{len(kept)}人）", "", *(kept or ["- （いない）"]), "",
                  f"## data/name_fix.csv で決めた名前（{len(fix)}人）", "", *(fix or ["- （いない）"])]
+        jafix = sorted((f"- {r['ja']}（{q}）: Wikidata の日本語ラベル「{r['wd'] or 'なし'}」"
+                        + ("（Wikidata が同じになったので、表から消してよい）" if r["wd"] == r["ja"] else "")
+                        for q, r in self.ja_log.items()), key=str.casefold)
+        lines += ["", f"## data/ja_fix.csv で決めた日本語名（{len(jafix)}人）", "", *(jafix or ["- （いない）"])]
         path.write_text("\n".join(lines) + "\n", encoding="utf-8")
         log(f"名前の確かめ: 置き換え {len(rep)}、迷って置き換えなかった {len(kept)}、表で決めた {len(fix)}")
 
@@ -580,6 +605,7 @@ def add_wikidata(g: Graph, school: bool = True, names: NameGuard | None = None):
             continue
         wd_label = d.get("en")
         d["en"] = display_name(names.name(q, d), d.get("enwiki"))
+        d["ja"] = names.ja(q, d)  # 日本語ラベルが別の人の名前の人は data/ja_fix.csv で直す（指示書 056）
         nid = d.get("mb") or q
         wiki = d.get("jawiki") or d.get("enwiki")
         albums = [{"t": a.get("en") or a.get("ja"), "y": a.get("year")}
