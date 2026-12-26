@@ -40,6 +40,28 @@ class Digest(unittest.TestCase):
         self.assertEqual(len(h), bio.STEPS)
         self.assertTrue(h[0].startswith("1980") and h[-1].startswith("2019"))
 
+    def test_history_stays_in_order_and_on_music(self):
+        body = ("x\n== 来歴 ==\n2001年、最初のアルバムを発表して注目された。\n2019年、あとから当時を振り返る番組に出演した。\n"
+                "2005年、海外でも演奏し、作品も発表した。\n2008年、市の広報大使に選ばれて活動した。\n11月2日、大きな催しに出演したことがある。\n2012年、新しい作品を発表した。")
+        self.assertEqual([x[:4] for x in bio.digest(body)["h"]], ["2001", "2005", "2012"])
+
+    def test_sound_is_picked_from_the_history(self):
+        self.assertEqual(bio.digest("四人組。\n== 来歴 ==\nブルースに強く影響を受けた、重いギターの音で知られるようになった。")["m"],
+                         "ブルースに強く影響を受けた、重いギターの音で知られるようになった。")
+
+    def test_group_article_is_not_the_person(self):
+        band = {"id": "b", "name": "Blue Band", "ja": "ブルー・バンド"}
+        adj = [("member", "in", band)]
+        g = lambda name, text: bio.group_page({"id": "p", "name": name}, "u", text, adj, {"b": ("w", 0)}, {"w": {"s": "日本語の説明。"}})
+        self.assertEqual(g("山田 花子", "ブルー・バンド（Blue Band）は、日本のバンド。山田花子が歌う。"), ["ブルー・バンド", "日本語の説明。"])
+        self.assertEqual(g("山田 花子", "山田花子は、ブルー・バンドの歌手。"), [])
+        self.assertEqual(g("Debbie Doe", "Deborah Doe is the bassist of Blue Band."), [])
+
+    def test_board_summary(self):
+        n = {"id": "p", "name": "P", "human": True, "rooms": ["rock"], "genres": ["blues rock"], "jp": 1}
+        self.assertEqual(bio.board_summary(n, [("member", "in", {"id": "b", "name": "B"})], "", {"rock": "ロック"}),
+                         "Pは、日本のロックのミュージシャン。Bのメンバーとして活動。ジャンルは blues rock。")
+
     def test_english_sentences(self):
         self.assertEqual(bio.sentences("Dr. John was born in 1941. He played piano."), ["Dr. John was born in 1941.", "He played piano."])
 

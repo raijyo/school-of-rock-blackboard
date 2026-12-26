@@ -28,3 +28,9 @@ test("解説の土台が読めなくても、Wikipedia の短い要約が出る"
   await expect(page.locator("#panel .trivia .about")).toBeVisible({ timeout: 10_000 });
   await expect(page.locator("#panel .bio")).toHaveCount(0);
 });
+
+test("Wikipedia に記事がない人も、黒板のデータからのまとめと、その断りが出る", async ({ page }, testInfo) => {
+  await page.route("**/data/bio/07.json*", (r) => r.fulfill({ json: { [PRINCE]: { s: "プリンスは、アメリカのミュージシャン。", k: "board" } } }));
+  await open(page, testInfo.project.name === "スマホ");
+  await expect(page.locator("#panel .bio")).toContainText("黒板のデータからまとめました", { timeout: 10_000 });
+});
