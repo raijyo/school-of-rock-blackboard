@@ -1,0 +1,222 @@
+{
+ "title": "Off the Wall",
+ "title_ja": "オフ・ザ・ウォール",
+ "release": "1979-08-10",
+ "label": "Epic",
+ "chalk": "tape",
+ "period": "モータウンを離れたマイケル・ジャクソンと兄弟たちは、1975年にCBS Records（のちにEpic Records）へ移り、グループ名をザ・ジャクソンズと改めて活動を続けていた。1978年、マイケルは映画『The Wiz』でかかし役を演じ、その音楽監督だったクインシー・ジョーンズと出会った。映画の撮影後、ソロ作のプロデューサーを探していたマイケルにクインシーが名乗りを上げ、1978年12月から1979年6月にかけてロサンゼルスの3つのスタジオ（Allen Zentz、Westlake Audio、Cherokee Studios）で制作。1979年8月10日に発売された。",
+ "change": "それまでのモータウン時代のソロ作はレーベル主導だったが、本作で初めてマイケルが制作の主導権を握り、自作曲を3曲収めてクインシー・ジョーンズと共同プロデュースにも名を連ねた。ミキシングはエンジニアのブルース・スウェディーンが担当し、のちの『Thriller』へと続く布陣がここでそろった。ディスコ、ファンク、ポップ、R&B、バラードが同居し、ロッド・テンパートン（Heatwave）やスティーヴィー・ワンダー、ポール・マッカートニーら外部作家と、グレッグ・フィリンゲインズやルイス・ジョンソン、ザ・シーウィンド・ホーンズら名だたる演奏者が音に厚みを加えた。",
+ "about": "「Don't Stop 'Til You Get Enough」と「Rock with You」の2曲がBillboard Hot 100で1位になり、「Off the Wall」と「She's Out of My Life」もトップ10入り。1枚のアルバムから4曲のトップ10ヒットを生んだ、史上初のソロ・アーティストとなった。アルバムはBillboard 200で最高3位ながら8か月以上トップ10にとどまり、ブラック・アルバム・チャートでは16週1位。2025年にはRIAAからダイヤモンド（米国1000万枚）認定を受け、世界で2000万枚以上を売り上げている。映像面でも「Don't Stop 'Til You Get Enough」ではマイケルが3人に分身する合成演出、「Rock with You」ではレーザーを背に歌う演出が使われ、音楽と視覚表現の結びつきが強まった。1980年のグラミー賞では最優秀男性R&B歌唱賞を受賞したが、年間最優秀アルバムなどの主要部門に候補入りしなかった悔しさが、次作『Thriller』への原動力になったと伝えられる。",
+ "comment": "モータウン期の少年スターから、大人として自立したシンガー・ソングライターへ大きく飛び出した転機の1枚。ディスコの高揚感と静かなバラードの落差が、最後まで飽きさせない。",
+ "picks": [
+  {
+   "title": "Don't Stop 'Til You Get Enough",
+   "note": "マイケル自身が作詞作曲を手掛け、グラミー賞を受賞した1位曲"
+  },
+  {
+   "title": "Rock with You",
+   "note": "ロッド・テンパートン作曲、4週連続全米1位のダンス・ナンバー"
+  },
+  {
+   "title": "She's Out of My Life",
+   "note": "録音の最後に涙声のまま収められた、全米10位のバラード"
+  }
+ ],
+ "influenced_by": [
+  {
+   "name": "Quincy Jones",
+   "id": "5803c81e-739a-4057-9a5c-cf84e55db630"
+  },
+  {
+   "name": "Stevie Wonder",
+   "id": "1ee18fb3-18a6-4c7f-8ba0-bc41cdd0462e"
+  },
+  {
+   "name": "Paul McCartney",
+   "id": "ba550d0e-adac-4864-b88b-407cab5e76af"
+  }
+ ],
+ "influenced": [
+  {
+   "name": "The Weeknd（ファルセットやボーカルに影響を受けたと公言）",
+   "id": "c8b03190-306c-4120-bb0b-6f2ebfc06ea9"
+  },
+  {
+   "name": "Pharrell Williams（「I Can't Help It」の影響が指摘される）",
+   "id": "149f91ef-1287-46da-9a8e-87fee02f1471"
+  },
+  {
+   "name": "Beyoncé",
+   "id": "859d0860-d480-4efd-970c-c05d5f1776b8"
+  }
+ ],
+ "sources": [
+  "https://en.wikipedia.org/wiki/Off_the_Wall",
+  "https://ja.wikipedia.org/wiki/%E3%82%AA%E3%83%95%E3%83%BB%E3%82%B6%E3%83%BB%E3%82%A6%E3%82%A9%E3%83%BC%E3%83%AB_(%E3%83%9E%E3%82%A4%E3%82%B1%E3%83%AB%E3%83%BB%E3%82%B8%E3%83%A3%E3%82%AF%E3%82%BD%E3%83%B3%E3%81%AE%E3%82%A2%E3%83%AB%E3%83%90%E3%83%A0)",
+  "https://en.wikipedia.org/wiki/Don%27t_Stop_%27Til_You_Get_Enough"
+ ],
+ "spotify": "",
+ "tracks": [
+  {
+   "side": "A",
+   "no": 1,
+   "title": "Don't Stop 'Til You Get Enough",
+   "title_ja": "今夜はドント・ストップ",
+   "length": "6:04",
+   "writers": "Michael Jackson（日本語版記事は Greg Phillinganes も記載）",
+   "vocal": "マイケル・ジャクソン",
+   "recorded": "1978年12月",
+   "players": "弟ランディ・ジャクソン（パーカッション）、シーラ・E（パーカッション／冒頭ボトル音との証言）、ベン・ライト（弦編曲）、6人編成ホーン隊",
+   "note": "マイケルが自宅で口ずさんだ旋律を、弟ランディにピアノで弾かせて作ったデモから生まれた曲。冒頭の語りと水ボトルの打音から一気に6分超のディスコ・ファンクへ突入し、ファルセットや独特の掛け声で存在感を示した。全米1位・ソウルチャート6週1位、グラミー賞初受賞。ニック・サクストン監督のMVではマイケルが3人に分身する。",
+   "pick": true,
+   "sources": [
+    "https://en.wikipedia.org/wiki/Don%27t_Stop_%27Til_You_Get_Enough",
+    "https://en.wikipedia.org/wiki/Off_the_Wall"
+   ]
+  },
+  {
+   "side": "A",
+   "no": 2,
+   "title": "Rock with You",
+   "title_ja": "ロック・ウィズ・ユー",
+   "length": "3:39",
+   "writers": "Rod Temperton",
+   "vocal": "マイケル・ジャクソン",
+   "recorded": "1978年12月",
+   "players": "ボビー・ワトソン（ベース）、ジョン・ロビンソン（ドラム）、デヴィッド・ウィリアムズ＆マーロ・ヘンダーソン（ギター）、グレッグ・フィリンゲインズ（シンセ）、シーウィンド・ホーンズ",
+   "note": "ロッド・テンパートンが書き、当初はカレン・カーペンターに提案されたが断られてマイケルに回った曲。滑らかな弦楽器と控えめなギターにマイケルの多重コーラスが溶け合う。1979年10月に2枚目のシングルとして出て、全米で4週連続1位、R&Bチャートで5週連続1位。ブルース・ガワーズ監督のMVではレーザー光線の前で歌い踊る。",
+   "pick": true,
+   "sources": [
+    "https://en.wikipedia.org/wiki/Rock_with_You",
+    "https://en.wikipedia.org/wiki/Off_the_Wall"
+   ]
+  },
+  {
+   "side": "A",
+   "no": 3,
+   "title": "Workin' Day and Night",
+   "title_ja": "ワーキング・デイ・アンド・ナイト",
+   "length": "5:12",
+   "writers": "Michael Jackson",
+   "vocal": "マイケル・ジャクソン",
+   "recorded": "1978年12月",
+   "note": "マイケルが作詞・作曲し、クインシー・ジョーンズと共同で制作したアップテンポなファンク・ナンバー。このアルバムの中で最も速い曲。デモ音源は2001年のスペシャル・エディション盤に収められた。アメリカではシングル「Rock with You」のB面にも採用されている。",
+   "sources": [
+    "https://en.wikipedia.org/wiki/Off_the_Wall",
+    "https://ja.wikipedia.org/wiki/%E3%82%AA%E3%83%95%E3%83%BB%E3%82%B6%E3%83%BB%E3%82%A6%E3%82%A9%E3%83%BC%E3%83%AB_(%E3%83%9E%E3%82%A4%E3%82%B1%E3%83%AB%E3%83%BB%E3%82%B8%E3%83%A3%E3%82%AF%E3%82%BD%E3%83%B3%E3%81%AE%E3%82%A2%E3%83%AB%E3%83%90%E3%83%A0)"
+   ]
+  },
+  {
+   "side": "A",
+   "no": 4,
+   "title": "Get on the Floor",
+   "title_ja": "ゲット・オン・ザ・フロアー",
+   "length": "4:37",
+   "writers": "Michael Jackson, Louis Johnson",
+   "vocal": "マイケル・ジャクソン",
+   "recorded": "1979年4月",
+   "players": "ルイス・ジョンソン（共作・ベース）",
+   "note": "ベーシストのルイス・ジョンソンとマイケルが共作したディスコ・チューン。アルバム本編の大半が1978年12月に録られたあと、1979年4月に追加で録音された。うねるベースラインが主役のダンス・トラックで、全米シングル「Off the Wall」や「She's Out of My Life」のB面にも収録された。",
+   "sources": [
+    "https://en.wikipedia.org/wiki/Off_the_Wall",
+    "https://ja.wikipedia.org/wiki/%E3%82%AA%E3%83%95%E3%83%BB%E3%82%B6%E3%83%BB%E3%82%A6%E3%82%A9%E3%83%BC%E3%83%AB_(%E3%83%9E%E3%82%A4%E3%82%B1%E3%83%AB%E3%83%BB%E3%82%B8%E3%83%A3%E3%82%AF%E3%82%BD%E3%83%B3%E3%81%AE%E3%82%A2%E3%83%AB%E3%83%90%E3%83%A0)"
+   ]
+  },
+  {
+   "side": "A",
+   "no": 5,
+   "title": "Off the Wall",
+   "title_ja": "オフ・ザ・ウォール",
+   "length": "4:05",
+   "writers": "Rod Temperton",
+   "vocal": "マイケル・ジャクソン",
+   "recorded": "1978年12月",
+   "players": "ルイス・ジョンソン（ベース）、ジョン・ロビンソン（ドラム）、グレッグ・フィリンゲインズ（ローズ／シンセ）、ジョージ・デューク（シンセ・効果音）、シーウィンド・ホーンズ",
+   "note": "ロッド・テンパートンが書いたアルバム表題曲。日常の悩みから解き放たれて音楽とダンスに身をゆだねる気分を、ホーンと多重録音のコーラスが華やかに包む。全米10位、R&Bチャート5位、全英7位を記録した。のちにマライア・キャリーの楽曲での引用や、ピンクパンサレスによるサンプリングなど次世代にも受け継がれている。",
+   "sources": [
+    "https://en.wikipedia.org/wiki/Off_the_Wall_(Michael_Jackson_song)",
+    "https://en.wikipedia.org/wiki/Off_the_Wall"
+   ]
+  },
+  {
+   "side": "B",
+   "no": 1,
+   "title": "Girlfriend",
+   "title_ja": "ガールフレンド",
+   "length": "3:04",
+   "writers": "Paul McCartney",
+   "vocal": "マイケル・ジャクソン",
+   "recorded": "1979年5〜6月",
+   "original": {
+    "name": "Paul McCartney / Wings",
+    "id": "ba550d0e-adac-4864-b88b-407cab5e76af"
+   },
+   "note": "ポール・マッカートニーが率いたウイングスの1978年作『London Town』収録曲のカバー。もともとポールがマイケルに歌わせることを念頭に書いていた曲でもあった。1979年5〜6月に録音され、1980年7月にはイギリス限定でアルバム5枚目のシングルとして発売された。",
+   "sources": [
+    "https://en.wikipedia.org/wiki/Girlfriend_(Paul_McCartney_song)",
+    "https://en.wikipedia.org/wiki/Off_the_Wall"
+   ]
+  },
+  {
+   "side": "B",
+   "no": 2,
+   "title": "She's Out of My Life",
+   "title_ja": "あの娘が消えた",
+   "length": "3:38",
+   "writers": "Tom Bahler",
+   "vocal": "マイケル・ジャクソン",
+   "recorded": "1978年12月",
+   "note": "トム・バーラーがクインシーのために書いていた別れのバラード。テンポはとても遅い。マイケルの年齢に合わせて結婚に触れる表現を別の言い回しに変え、何度も録り直しても最後で泣き崩れてしまったため、クインシーの判断でその涙声がそのまま採用された。全米10位・全英3位となり、同一作からソロ初の4曲トップ10を達成した。",
+   "pick": true,
+   "sources": [
+    "https://en.wikipedia.org/wiki/She%27s_Out_of_My_Life",
+    "https://en.wikipedia.org/wiki/Off_the_Wall"
+   ]
+  },
+  {
+   "side": "B",
+   "no": 3,
+   "title": "I Can't Help It",
+   "title_ja": "アイ・キャント・ヘルプ・イット",
+   "length": "4:29",
+   "writers": "Stevie Wonder, Susaye Greene",
+   "vocal": "マイケル・ジャクソン",
+   "recorded": "1979年5〜6月",
+   "note": "スティーヴィー・ワンダーとスザエ・グリーンが共作し、1979年5〜6月に録音されたジャズ色の濃いミドル・ナンバー。全米先行シングル「Don't Stop 'Til You Get Enough」のB面に収められた。Pitchforkの評では、のちにファレル・ウィリアムスが手掛けるファンクへの影響が指摘されている。",
+   "sources": [
+    "https://en.wikipedia.org/wiki/Off_the_Wall",
+    "https://ja.wikipedia.org/wiki/%E3%82%AA%E3%83%95%E3%83%BB%E3%82%B6%E3%83%BB%E3%82%A6%E3%82%A9%E3%83%BC%E3%83%AB_(%E3%83%9E%E3%82%A4%E3%82%B1%E3%83%AB%E3%83%BB%E3%82%B8%E3%83%A3%E3%82%AF%E3%82%BD%E3%83%B3%E3%81%AE%E3%82%A2%E3%83%AB%E3%83%90%E3%83%A0)"
+   ]
+  },
+  {
+   "side": "B",
+   "no": 4,
+   "title": "It's the Falling in Love",
+   "title_ja": "それが恋だから",
+   "length": "3:48",
+   "writers": "Carole Bayer Sager, David Foster",
+   "vocal": "マイケル・ジャクソン",
+   "recorded": "1978年12月〜1979年6月",
+   "note": "キャロル・ベイヤー・セイガーとデイヴィッド・フォスターの共作による、3分48秒のポップ・ソウル。アルバムの後半、静かな「I Can't Help It」からラストのダンス曲へと橋渡しをする役割を持つ。オーストラリアではシングル「She's Out of My Life」のB面にも採用された。",
+   "sources": [
+    "https://en.wikipedia.org/wiki/Off_the_Wall",
+    "https://ja.wikipedia.org/wiki/%E3%82%AA%E3%83%95%E3%83%BB%E3%82%B6%E3%83%BB%E3%82%A6%E3%82%A9%E3%83%BC%E3%83%AB_(%E3%83%9E%E3%82%A4%E3%82%B1%E3%83%AB%E3%83%BB%E3%82%B8%E3%83%A3%E3%82%AF%E3%82%BD%E3%83%B3%E3%81%AE%E3%82%A2%E3%83%AB%E3%83%90%E3%83%A0)"
+   ]
+  },
+  {
+   "side": "B",
+   "no": 5,
+   "title": "Burn This Disco Out",
+   "title_ja": "ディスコで燃えて",
+   "length": "3:41",
+   "writers": "Rod Temperton",
+   "vocal": "マイケル・ジャクソン",
+   "recorded": "1979年5〜6月",
+   "note": "ロッド・テンパートンが本作に提供した3曲目の楽曲。クインシーは当初1曲だけ選ぶつもりだったが、マイケルが3曲とも気に入りすべて採用された。1979年5〜6月に録音され、3分41秒の躍動感あるディスコ・ナンバーとしてアルバムの幕を華やかに閉じている。",
+   "sources": [
+    "https://en.wikipedia.org/wiki/Off_the_Wall",
+    "https://ja.wikipedia.org/wiki/%E3%82%AA%E3%83%95%E3%83%BB%E3%82%B6%E3%83%BB%E3%82%A6%E3%82%A9%E3%83%BC%E3%83%AB_(%E3%83%9E%E3%82%A4%E3%82%B1%E3%83%AB%E3%83%BB%E3%82%B8%E3%83%A3%E3%82%AF%E3%82%BD%E3%83%B3%E3%81%AE%E3%82%A2%E3%83%AB%E3%83%90%E3%83%A0)"
+   ]
+  }
+ ]
+}

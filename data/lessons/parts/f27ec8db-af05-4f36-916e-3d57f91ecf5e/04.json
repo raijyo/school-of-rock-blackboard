@@ -1,0 +1,213 @@
+{
+ "title": "Forever, Michael",
+ "title_ja": "フォーエヴァー・マイケル",
+ "release": "1975-01-16",
+ "release_note": "日本語版ウィキペディアは発売時期を1975年3月としている",
+ "label": "Motown",
+ "chalk": "mic",
+ "period": "1975年1月16日にモータウンから発売された、マイケル・ジャクソンのソロ4作目であり、モータウン時代の最後のスタジオ・アルバム。録音は1973年12月および1974年10〜12月にかけてハリウッドのモータウンのスタジオで行われた。当初は1974年中の発売が予定されていたが、ジャクソン5の「Dancing Machine」が大きくヒットしていた影響で遅れた。このあとジャクソン5はジャーメインを除くメンバーでCBS Recordsへ移籍し、マイケルの次作『Off the Wall』（1979年）からはEpic Recordsでの時代が始まる。",
+ "change": "前作『Music & Me』で始まりつつあった声の変化がさらに進み、ボーイ・ソプラノではなくテノール歌手として歌われた最初のソロ・アルバムとなった。ブライアン・ホランドとエドワード・ホランドの兄弟が復帰して3曲を提供し、ほかにサム・ブラウン3世、ハル・デイヴィス、フレディ・ペレン、フォンス・マイゼルがプロデュースを担当。フィラデルフィア・ソウルやファンクの要素を取り入れた、滑らかで大人びたソウル・サウンドへと舵を切った。編曲にはデイヴ・ブランバーグ、アーサー・G・ライトらが参加している。",
+ "about": "アメリカでは先行シングル「We're Almost There」（Billboard Hot 100で54位、R&Bチャート7位）に続き、「Just a Little Bit of You」がトップ40入りを果たした。アルバム自体はBillboard 200で101位、R&Bアルバム・チャートで10位にとどまり、当時はアメリカ国外でのチャート入りを逃した。しかし『Off the Wall』の成功後の1981年、モータウンが本作の収録曲を中心とした編集盤『One Day in Your Life』を発売し、同名の収録曲をシングルカットしたところ、イギリスやアイルランド、オランダなどで1位を記録する大ヒットとなった。批評面では概ね好意的で、Village Voiceのロバート・クリストガウはA−の評価を与え、16歳のマイケルの声とブライアン・ホランドの制作を褒めている。AllMusicとEntertainment Weeklyは、大人びたサウンドへの前進を認めつつも、のちの『Off the Wall』の飛躍を予感させるほどの冒険はまだ見られないと評している。",
+ "comment": "モータウン期を締めくくる1枚で、少年時代のポップから大人のソウルへ渡る橋の途中にある作品。当時よりも『Off the Wall』のあとで再評価された「One Day in Your Life」の存在が大きい。",
+ "picks": [
+  {
+   "title": "We're Almost There",
+   "note": "ホランド兄弟が書いた、全米R&B 7位の先行シングル"
+  },
+  {
+   "title": "One Day in Your Life",
+   "note": "1981年に再発され全英1位に輝いたバラード"
+  },
+  {
+   "title": "Just a Little Bit of You",
+   "note": "ホランド兄弟による、トップ40に返り咲いたシングル曲"
+  }
+ ],
+ "influenced_by": [
+  {
+   "name": "The Jackson Five",
+   "id": "e5257dc5-1edd-4fca-b7e6-1158e00522c8"
+  },
+  {
+   "name": "Holland–Dozier–Holland（ホランド兄弟）",
+   "id": ""
+  }
+ ],
+ "influenced": [
+  {
+   "name": "Alicia Keys（2009年に『We're Almost There』をカバー）",
+   "id": "8ef1df30-ae4f-4dbd-9351-1a32b208a01e"
+  }
+ ],
+ "sources": [
+  "https://en.wikipedia.org/wiki/Forever,_Michael",
+  "https://ja.wikipedia.org/wiki/%E3%83%95%E3%82%A9%E3%83%BC%E3%82%A8%E3%83%B4%E3%82%A1%E3%83%BC%E3%83%BB%E3%83%9E%E3%82%A4%E3%82%B1%E3%83%AB",
+  "https://en.wikipedia.org/wiki/One_Day_in_Your_Life_(Michael_Jackson_song)"
+ ],
+ "spotify": "",
+ "tracks": [
+  {
+   "side": "A",
+   "no": 1,
+   "title": "We're Almost There",
+   "title_ja": "ウィアー・オールモスト・ゼア",
+   "length": "3:41",
+   "writers": "Eddie Holland, Brian Holland",
+   "vocal": "マイケル・ジャクソン",
+   "recorded": "1974年12月",
+   "players": "ブライアン・ホランド（プロデューサー）",
+   "note": "モータウンの黄金期を支えたホランド兄弟が、16歳のマイケルのテノール声に合わせて書き下ろした曲。1975年2月6日にアルバム先行シングルとして発売され、Billboard Hot 100で54位、R&Bチャート7位を記録した。1981年には編集盤『One Day in Your Life』からもヨーロッパで再発売され、全英46位に入った。",
+   "pick": true,
+   "sources": [
+    "https://en.wikipedia.org/wiki/We%27re_Almost_There",
+    "https://en.wikipedia.org/wiki/Forever,_Michael"
+   ]
+  },
+  {
+   "side": "A",
+   "no": 2,
+   "title": "Take Me Back",
+   "title_ja": "テイク・ミー・バック",
+   "length": "3:29",
+   "writers": "Eddie Holland, Brian Holland",
+   "vocal": "マイケル・ジャクソン",
+   "recorded": "1973年12月〜1974年12月",
+   "players": "ブライアン・ホランド（プロデューサー）",
+   "note": "1曲目と同じくホランド兄弟が書き、ブライアン・ホランドが制作したトラック。先行シングル「We're Almost There」のB面にも収められた。3分29秒の尺で、本作全体の滑らかなソウル路線をA面序盤からしっかり支えている。のちに1981年のイギリス編集盤『One Day in Your Life』にも再収録された。",
+   "sources": [
+    "https://en.wikipedia.org/wiki/Forever,_Michael",
+    "https://en.wikipedia.org/wiki/We%27re_Almost_There"
+   ]
+  },
+  {
+   "side": "A",
+   "no": 3,
+   "title": "One Day in Your Life",
+   "title_ja": "想い出の一日",
+   "length": "4:15",
+   "writers": "Sam Brown III, Renée Armand",
+   "vocal": "マイケル・ジャクソン",
+   "recorded": "1974年12月",
+   "players": "サム・ブラウン3世（プロデューサー）",
+   "note": "サム・ブラウン3世とレネー・アーマンドが書き、1974年12月に録音されたバラード。1975年にイギリスでシングル化されたあと、『Off the Wall』のヒットに乗せて1981年に編集盤から再発売されると、全英で2週1位、アイルランドやオランダ、南アフリカでも1位を記録した。全米では55位だった。",
+   "pick": true,
+   "sources": [
+    "https://en.wikipedia.org/wiki/One_Day_in_Your_Life_(Michael_Jackson_song)",
+    "https://en.wikipedia.org/wiki/Forever,_Michael"
+   ]
+  },
+  {
+   "side": "A",
+   "no": 4,
+   "title": "Cinderella Stay Awhile",
+   "title_ja": "シンデレラ・ステイ・アホワイル",
+   "length": "3:11",
+   "writers": "Mack David, Michael Burnett Sutton",
+   "vocal": "マイケル・ジャクソン",
+   "recorded": "1973年12月〜1974年12月",
+   "players": "ハル・デイヴィス（プロデューサー）",
+   "note": "マック・デイヴィッドとマイケル・バーネット・サットンが書き、1作目からマイケルを手掛けてきたハル・デイヴィスが制作した1曲。3分11秒のメロディアスなナンバーで、1990年代のCD編集盤『Music & Me』にもボーナス・トラックとして収められた。",
+   "sources": [
+    "https://en.wikipedia.org/wiki/Forever,_Michael",
+    "https://en.wikipedia.org/wiki/Music_%26_Me"
+   ]
+  },
+  {
+   "side": "A",
+   "no": 5,
+   "title": "We've Got Forever",
+   "title_ja": "ウィヴ・ガット・フォーエヴァー",
+   "length": "3:12",
+   "writers": "Mack David, Elliot Willensky",
+   "vocal": "マイケル・ジャクソン",
+   "recorded": "1973年12月〜1974年12月",
+   "players": "ハル・デイヴィス（プロデューサー）",
+   "note": "マック・デイヴィッドと、ソロ・デビュー曲「Got to Be There」を書いたエリオット・ウィレンスキーの共作。ハル・デイヴィスの制作によるA面最後の1曲で、3分12秒の穏やかなバラード。こちらも1990年代の編集盤『Music & Me』CD再発に収録されている。",
+   "sources": [
+    "https://en.wikipedia.org/wiki/Forever,_Michael",
+    "https://en.wikipedia.org/wiki/Music_%26_Me"
+   ]
+  },
+  {
+   "side": "B",
+   "no": 1,
+   "title": "Just a Little Bit of You",
+   "title_ja": "ジャスト・ア・リトル・ビット・オブ・ユー",
+   "length": "3:14",
+   "writers": "Eddie Holland, Brian Holland",
+   "vocal": "マイケル・ジャクソン",
+   "recorded": "1973年12月〜1974年12月",
+   "players": "ブライアン・ホランド（プロデューサー）",
+   "note": "ホランド兄弟が提供した3曲目のナンバーで、B面の1曲目を飾る。1975年4月29日にアルバム2枚目のシングルとしてアメリカで発売され、マイケルを全米トップ40に返り咲かせた。ブライアン・ホランドが制作を手掛け、モータウン在籍中に現役アーティストとして出した最後のアメリカでのシングルになった。",
+   "pick": true,
+   "sources": [
+    "https://en.wikipedia.org/wiki/Forever,_Michael",
+    "https://en.wikipedia.org/wiki/We%27re_Almost_There"
+   ]
+  },
+  {
+   "side": "B",
+   "no": 2,
+   "title": "You Are There",
+   "title_ja": "ユー・アー・ゼア",
+   "length": "3:23",
+   "writers": "Sam Brown III, Randy Meitzenheimer, Christine Yarian",
+   "vocal": "マイケル・ジャクソン",
+   "recorded": "1973年12月〜1974年12月",
+   "players": "ブライアン・ホランド（プロデューサー）",
+   "note": "「One Day in Your Life」のサム・ブラウン3世、ランディ・マイツェンハイマー、そして初期ソロ作の常連作家クリスティーン・ヤリアンの共作曲。プロデュースはブライアン・ホランドが担当している。のちに1981年の編集盤『One Day in Your Life』のイギリス盤にも選ばれて収録された。",
+   "sources": [
+    "https://en.wikipedia.org/wiki/Forever,_Michael",
+    "https://ja.wikipedia.org/wiki/%E3%83%95%E3%82%A9%E3%83%BC%E3%82%A8%E3%83%B4%E3%82%A1%E3%83%BC%E3%83%BB%E3%83%9E%E3%82%A4%E3%82%B1%E3%83%AB"
+   ]
+  },
+  {
+   "side": "B",
+   "no": 3,
+   "title": "Dapper Dan",
+   "title_ja": "ダッパー・ダン",
+   "length": "3:08",
+   "writers": "Hal Davis, Royce Esters, Don Fletcher",
+   "vocal": "マイケル・ジャクソン",
+   "recorded": "1973年12月〜1974年12月",
+   "players": "ハル・デイヴィス（プロデューサー）",
+   "note": "ハル・デイヴィス、ロイス・エスターズ、ドン・フレッチャーが書いた3分8秒のトラック。制作もハル・デイヴィスが担当した。バラードが多い後半の並びの中で軽快な味を添えており、シングル「One Day in Your Life」のB面曲としても世に出ている。",
+   "sources": [
+    "https://en.wikipedia.org/wiki/Forever,_Michael",
+    "https://en.wikipedia.org/wiki/One_Day_in_Your_Life_(Michael_Jackson_song)"
+   ]
+  },
+  {
+   "side": "B",
+   "no": 4,
+   "title": "Dear Michael",
+   "title_ja": "ディア・マイケル",
+   "length": "2:37",
+   "writers": "Hal Davis, Elliot Willensky",
+   "vocal": "マイケル・ジャクソン",
+   "recorded": "1973年12月〜1974年12月",
+   "players": "ハル・デイヴィス（プロデューサー）",
+   "note": "ハル・デイヴィスと「Got to Be There」の作者エリオット・ウィレンスキーが書いた2分37秒の短い曲。アルバムの中で最も尺が短く、タイトルに本人の名前を冠している。1984年にはキム・フィールズによってカバーされており、1981年の編集盤『One Day in Your Life』にも収められた。",
+   "sources": [
+    "https://en.wikipedia.org/wiki/Forever,_Michael",
+    "https://ja.wikipedia.org/wiki/%E3%83%95%E3%82%A9%E3%83%BC%E3%82%A8%E3%83%B4%E3%82%A1%E3%83%BC%E3%83%BB%E3%83%9E%E3%82%A4%E3%82%B1%E3%83%AB"
+   ]
+  },
+  {
+   "side": "B",
+   "no": 5,
+   "title": "I'll Come Home to You",
+   "title_ja": "アイル・カム・ホーム・トゥ・ユー",
+   "length": "3:05",
+   "writers": "Freddie Perren, Christine Yarian",
+   "vocal": "マイケル・ジャクソン",
+   "recorded": "1973年12月〜1974年12月",
+   "players": "フォンス・マイゼル、フレディ・ペレン（プロデューサー）",
+   "note": "前作の「Up Again」と同じフレディ・ペレンとクリスティーン・ヤリアンのコンビが書き、フォンス・マイゼルとペレンが共同で制作したラスト・トラック。3分5秒の尺でアルバムを締めくくり、同時にマイケルのモータウンでのソロ・スタジオ・アルバムの歴史にも一区切りを打った。",
+   "sources": [
+    "https://en.wikipedia.org/wiki/Forever,_Michael",
+    "https://ja.wikipedia.org/wiki/%E3%83%95%E3%82%A9%E3%83%BC%E3%82%A8%E3%83%B4%E3%82%A1%E3%83%BC%E3%83%BB%E3%83%9E%E3%82%A4%E3%82%B1%E3%83%AB"
+   ]
+  }
+ ]
+}

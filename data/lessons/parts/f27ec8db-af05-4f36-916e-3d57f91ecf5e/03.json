@@ -1,0 +1,217 @@
+{
+ "title": "Music & Me",
+ "title_ja": "ミュージック・アンド・ミー",
+ "release": "1973-04-13",
+ "label": "Motown",
+ "chalk": "mic",
+ "period": "1973年4月13日にモータウンから発売された、マイケル・ジャクソンのソロ3作目。録音は1972年3月から1973年1月にかけて行われた。当時14歳のマイケルは声変わりの時期を迎えており、同じモータウンに所属するマーヴィン・ゲイやスティーヴィー・ワンダーの影響を受けて、自作曲の収録や楽器演奏への参加を希望していた。しかしレーベル側がそれを認めず、のちに父ジョー・ジャクソンに不満を伝えたことが、後年のEpic Recordsへの移籍へとつながっていく。",
+ "change": "製作総指揮のベリー・ゴーディのもと、ハル・デイヴィス、フレディ・ペレン、フォンス・マイゼル、メル・ラーソン、ジェリー・マルチェリーノ、ボブ・ゴーディオがプロデューサーを務めた。編曲はデイヴ・ブランバーグ、フレディ・ペレン、ジーン・ペイジ、ジェームズ・アンソニー・カーマイケルが担当。前2作と比べるとアコースティックな曲調や落ち着いたバラード、ミュージカルやスタンダードのカバーが増え、大人の歌唱へと移り変わる途中の表情が収められた。",
+ "about": "1973年3月から始まったジャクソン5のワールドツアーと時期が重なったため、本作の宣伝活動は限られていた。アメリカではスティーヴィー・ワンダーのカバー「With a Child's Heart」が1973年5月にシングルとして出て、Billboard Hot 100で50位、R&Bチャートで14位止まり。イギリスでは「Music and Me」と「Morning Glow」が、オーストラリアでは「Happy」が、オランダでは「Doggin' Around」が、イタリアでは「Too Young」がシングル化されたが、アルバムは全米Billboard 200で92位、R&Bアルバム・チャートで24位にとどまり、マイケルのスタジオ盤の中で最も売上が低い作品となった。批評も分かれ、AllMusicは曲が印象に残りにくく歌に迷いがあると厳しく評した一方、Entertainment WeeklyはB評価とし、深みを増した声で大人向けの素材へ移行し始めた転換点として「Music and Me」や「With a Child's Heart」を挙げている。",
+ "comment": "商業的には目立たない1枚だが、少年期の明るいポップから一歩踏み出そうとする時期の記録として聴くと、静かなバラードの並びが味わい深い。モータウンの制作体制と本人の希望がすれ違い始めた時期でもあった。",
+ "picks": [
+  {
+   "title": "With a Child's Heart",
+   "note": "スティーヴィー・ワンダーの曲をカバーした全米先行シングル"
+  },
+  {
+   "title": "Happy",
+   "note": "映画『ビリー・ホリデイ物語』のテーマに詞を付けた楽曲"
+  },
+  {
+   "title": "Music and Me",
+   "note": "歌うことそのものを静かに歌い上げる表題曲"
+  }
+ ],
+ "influenced_by": [
+  {
+   "name": "Stevie Wonder",
+   "id": "1ee18fb3-18a6-4c7f-8ba0-bc41cdd0462e"
+  },
+  {
+   "name": "Marvin Gaye",
+   "id": "afdb7919-059d-43c1-b668-ba1d265e7e42"
+  },
+  {
+   "name": "Smokey Robinson",
+   "id": "c19ff12b-058f-44a8-b245-b0efb4752925"
+  }
+ ],
+ "influenced": [
+  {
+   "name": "Raven-Symoné（『With a Child's Heart』をカバー）",
+   "id": ""
+  }
+ ],
+ "sources": [
+  "https://en.wikipedia.org/wiki/Music_%26_Me",
+  "https://ja.wikipedia.org/wiki/%E3%83%9F%E3%83%A5%E3%83%BC%E3%82%B8%E3%83%83%E3%82%AF%E3%83%BB%E3%82%A2%E3%83%B3%E3%83%89%E3%83%BB%E3%83%9F%E3%83%BC",
+  "https://en.wikipedia.org/wiki/With_a_Child%27s_Heart"
+ ],
+ "spotify": "",
+ "tracks": [
+  {
+   "side": "A",
+   "no": 1,
+   "title": "With a Child's Heart",
+   "title_ja": "ウィズ・ア・チャイルズ・ハート",
+   "length": "3:34",
+   "writers": "Sylvia Moy, Henry Cosby, Vicki Basemore",
+   "vocal": "マイケル・ジャクソン",
+   "recorded": "1972年3月",
+   "players": "フレディ・ペレン、フォンス・マイゼル（プロデューサー）",
+   "original": {
+    "name": "Stevie Wonder",
+    "id": "1ee18fb3-18a6-4c7f-8ba0-bc41cdd0462e"
+   },
+   "note": "スティーヴィー・ワンダーが1966年のアルバム『Up-Tight』に収録し、R&Bチャート8位を記録した曲のカバー。フレディ・ペレンとフォンス・マイゼルの制作で1972年3月に録音され、アルバムからの先行シングルとして1973年5月に発売された。全米50位、R&Bチャート14位、アダルト・コンテンポラリー23位を記録している。",
+   "pick": true,
+   "sources": [
+    "https://en.wikipedia.org/wiki/With_a_Child%27s_Heart",
+    "https://en.wikipedia.org/wiki/Music_%26_Me"
+   ]
+  },
+  {
+   "side": "A",
+   "no": 2,
+   "title": "Up Again",
+   "title_ja": "アップ・アゲイン",
+   "length": "2:47",
+   "writers": "Freddie Perren, Christine Yarian",
+   "vocal": "マイケル・ジャクソン",
+   "recorded": "1972年3月〜1973年1月",
+   "note": "ザ・コーポレーションの一員としても知られるフレディ・ペレンと、1・2作目の「In Our Small Way」を手掛けたクリスティーン・ヤリアンの共作。2分47秒のコンパクトな尺でA面2曲目に置かれ、落ち着いた曲が多い本作の序盤に軽やかなリズムを添えている。シングル・カットはされていない。",
+   "sources": [
+    "https://en.wikipedia.org/wiki/Music_%26_Me",
+    "https://ja.wikipedia.org/wiki/%E3%83%9F%E3%83%A5%E3%83%BC%E3%82%B8%E3%83%83%E3%82%AF%E3%83%BB%E3%82%A2%E3%83%B3%E3%83%89%E3%83%BB%E3%83%9F%E3%83%BC"
+   ]
+  },
+  {
+   "side": "A",
+   "no": 3,
+   "title": "All the Things You Are",
+   "title_ja": "オール・ザ・シングズ・ユー・アー",
+   "length": "2:55",
+   "writers": "Oscar Hammerstein II, Jerome Kern",
+   "vocal": "マイケル・ジャクソン",
+   "recorded": "1972年3月〜1973年1月",
+   "note": "ジェローム・カーン作曲、オスカー・ハマースタイン2世作詞によるスタンダード曲のカバー。1990年代にアメリカ国外で出たコンピレーション盤『Music & Me』では「All the Things You Are, Are Mine」という題で収録された。マイケルに大人向けのポピュラー曲やスタンダードを歌わせる方針がよく表れた1曲。",
+   "sources": [
+    "https://en.wikipedia.org/wiki/Music_%26_Me",
+    "https://ja.wikipedia.org/wiki/%E3%83%9F%E3%83%A5%E3%83%BC%E3%82%B8%E3%83%83%E3%82%AF%E3%83%BB%E3%82%A2%E3%83%B3%E3%83%89%E3%83%BB%E3%83%9F%E3%83%BC"
+   ]
+  },
+  {
+   "side": "A",
+   "no": 4,
+   "title": "Happy",
+   "title_ja": "ハッピー",
+   "length": "3:19",
+   "writers": "Michel Legrand, Smokey Robinson",
+   "vocal": "マイケル・ジャクソン",
+   "recorded": "1972年8月",
+   "players": "ハル・デイヴィス（プロデューサー）",
+   "original": {
+    "name": "Bobby Darin",
+    "id": ""
+   },
+   "note": "映画『Lady Sings the Blues』のミシェル・ルグランによる旋律に、スモーキー・ロビンソンが詞を付けた曲。ボビー・ダーリンが1972年に最初に録音した。マイケル版は1972年8月に録音され、1973年7月にオーストラリアでシングル発売。1983年にはベスト盤の宣伝で全英シングルにもなり、52位を記録した。",
+   "pick": true,
+   "sources": [
+    "https://en.wikipedia.org/wiki/Happy_(Bobby_Darin_song)",
+    "https://en.wikipedia.org/wiki/Music_%26_Me"
+   ]
+  },
+  {
+   "side": "A",
+   "no": 5,
+   "title": "Too Young",
+   "title_ja": "トゥー・ヤング",
+   "length": "3:37",
+   "writers": "Sidney Lippman, Sylvia Dee",
+   "vocal": "マイケル・ジャクソン",
+   "recorded": "1972年3月〜1973年1月",
+   "note": "シドニー・リップマンとシルヴィア・ディーが書いたポピュラー・スタンダード曲のカバー。A面の最後を飾る3分37秒のトラックで、若さや恋愛の切なさを歌う内容が、14歳のマイケルの当時の立ち位置と重なる。英語版ウィキペディアによればイタリアほか一部地域でシングルとして発売された。",
+   "sources": [
+    "https://en.wikipedia.org/wiki/Music_%26_Me",
+    "https://ja.wikipedia.org/wiki/%E3%83%9F%E3%83%A5%E3%83%BC%E3%82%B8%E3%83%83%E3%82%AF%E3%83%BB%E3%82%A2%E3%83%B3%E3%83%89%E3%83%BB%E3%83%9F%E3%83%BC"
+   ]
+  },
+  {
+   "side": "B",
+   "no": 1,
+   "title": "Doggin' Around",
+   "title_ja": "ドッギン・アラウンド",
+   "length": "2:52",
+   "writers": "Lena Agree",
+   "vocal": "マイケル・ジャクソン",
+   "recorded": "1972年3月〜1973年1月",
+   "note": "レナ・アグリーが書いた2分52秒のブルース調のR&Bナンバー。B面の1曲目に置かれ、落ち着いたバラードが並ぶアルバムの中でリズムのある変化をつけている。オランダでは1974年に限定シングルとして発売され、1990年代の編集盤『Music & Me』CD再発からは外された。",
+   "sources": [
+    "https://en.wikipedia.org/wiki/Music_%26_Me",
+    "https://ja.wikipedia.org/wiki/%E3%83%9F%E3%83%A5%E3%83%BC%E3%82%B8%E3%83%83%E3%82%AF%E3%83%BB%E3%82%A2%E3%83%B3%E3%83%89%E3%83%BB%E3%83%9F%E3%83%BC"
+   ]
+  },
+  {
+   "side": "B",
+   "no": 2,
+   "title": "Euphoria",
+   "title_ja": "ユーフォリア",
+   "length": "3:31",
+   "writers": "Leon Ware, Jacqueline Hilliard",
+   "vocal": "マイケル・ジャクソン",
+   "recorded": "1972年3月〜1973年1月",
+   "note": "1作目の「I Wanna Be Where You Are」を書いたレオン・ウェアと、ジャクリーン・ヒリアードの共作曲。1973年LP原盤の曲順ではB面2曲目（通算7曲目）に置かれているが、のちの再発盤では「Johnny Raven」と順番が入れ替えられた。出典によって演奏時間の表記に差がある。",
+   "sources": [
+    "https://en.wikipedia.org/wiki/Music_%26_Me",
+    "https://ja.wikipedia.org/wiki/%E3%83%9F%E3%83%A5%E3%83%BC%E3%82%B8%E3%83%83%E3%82%AF%E3%83%BB%E3%82%A2%E3%83%B3%E3%83%89%E3%83%BB%E3%83%9F%E3%83%BC"
+   ]
+  },
+  {
+   "side": "B",
+   "no": 3,
+   "title": "Morning Glow",
+   "title_ja": "モーニング・グロウ",
+   "length": "2:48",
+   "writers": "Stephen Schwartz",
+   "vocal": "マイケル・ジャクソン",
+   "recorded": "1972年3月〜1973年1月",
+   "note": "作曲家スティーヴン・シュワルツが手掛けた楽曲。アメリカでは先行シングル「With a Child's Heart」のB面に収められ、イギリスでは1973年7月にシングルA面として発売されたがチャート入りは果たせなかった。英語版ウィキペディアでは原盤の表記を2分48秒、再発CD表記を3分36秒としている。",
+   "sources": [
+    "https://en.wikipedia.org/wiki/Music_%26_Me",
+    "https://en.wikipedia.org/wiki/With_a_Child%27s_Heart"
+   ]
+  },
+  {
+   "side": "B",
+   "no": 4,
+   "title": "Johnny Raven",
+   "title_ja": "ジョニー・レイヴン",
+   "length": "3:36",
+   "writers": "Billy Page",
+   "vocal": "マイケル・ジャクソン",
+   "recorded": "1972年3月〜1973年1月",
+   "note": "ビリー・ペイジが書いた物語仕立ての1曲。イギリスなどで出たシングル「Music and Me」のB面にも収録された。1973年のオリジナルLPでは通算9曲目（B面4曲目）だが、のちの再発盤や日本語版ウィキペディアの曲順では7曲目に移動している。",
+   "sources": [
+    "https://en.wikipedia.org/wiki/Music_%26_Me",
+    "https://en.wikipedia.org/wiki/Music_and_Me_(Michael_Jackson_song)"
+   ]
+  },
+  {
+   "side": "B",
+   "no": 5,
+   "title": "Music and Me",
+   "title_ja": "ミュージック・アンド・ミー",
+   "length": "2:35",
+   "writers": "Jerry Marcellino, Mel Larson, Don Fenceton, Mike Cannon",
+   "vocal": "マイケル・ジャクソン",
+   "recorded": "1972年3月",
+   "players": "メル・ラーソン、ジェリー・マルチェリーノ（プロデューサー）",
+   "note": "ジェリー・マルチェリーノとメル・ラーソンの制作チームら4人が書き、1972年3月に録音されたアルバム表題曲。2分35秒と短く、音楽への思いを落ち着いた声で歌い上げるラスト・ナンバーである。1973年10月にシングルとして発売され、オランダで29位、トルコで49位を記録した。",
+   "pick": true,
+   "sources": [
+    "https://en.wikipedia.org/wiki/Music_and_Me_(Michael_Jackson_song)",
+    "https://en.wikipedia.org/wiki/Music_%26_Me"
+   ]
+  }
+ ]
+}
