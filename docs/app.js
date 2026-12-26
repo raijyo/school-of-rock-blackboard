@@ -2959,7 +2959,7 @@
   }
   document.addEventListener("items:changed", () => gradeCheck());
   const HB_PAGE = 30;
-  function openHandbook() {
+  function openHandbook(byTap) {
     let p = $("#handbook");
     if (!p) {
       p = h("div", { id: "handbook", class: "handbook has-x", role: "dialog", "aria-label": "生徒手帳" });
@@ -2973,7 +2973,7 @@
     state.hbRoom = "";
     state.hbShown = HB_PAGE;
     state.hbConfirm = false;
-    state.hbOpenAt = performance.now();
+    state.hbOpenAt = byTap ? performance.now() : 0;
     p.hidden = false;
     renderHandbook();
     const x = p.querySelector(".pop-x");
@@ -3031,7 +3031,7 @@
       h("h3", {}, state.hbRoom ? `${roomName(state.hbRoom)}で読んだ人` : "読んだ解説（新しい順）"), ul, none, more, reset);
     if (window.Touch && window.Touch.closeX) window.Touch.closeX(p, closeHandbook);
   }
-  window.addEventListener("school:me", () => openHandbook());
+  window.addEventListener("school:me", () => openHandbook(true)); // 指で自分を押して開いたときだけ、すぐのクリックを受け付けない
   window.__handbook = { stats: () => { const s = myStats(); return { read: s.read.map((x) => x.id), items: s.items, trivia: s.trivia, solved: s.solved, lessons: s.lessons, hearts: s.hearts, grade: s.grade, club: s.club, points: s.points }; }, open: openHandbook, mark: markRead };
 
   // ---------------------------------------------------------------- 深い解説（指示書 044）
