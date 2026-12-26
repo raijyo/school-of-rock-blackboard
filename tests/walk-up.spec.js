@@ -61,14 +61,16 @@ async function bring(page, id) {
 async function tapAndWatch(page, testInfo, t) {
   const n0 = (await log(page)).length;
   const me0 = (await dbg(page)).me;
-  const t0 = Date.now();
+  // 時間はページの中の時計で測る（掲示板は反応のあと黒板の画面を描くので、外から見つけるまでの時間には、その描く時間が入ってしまう）
+  const t0 = await page.evaluate(() => performance.now());
   await tap(page, testInfo, t.x, t.y);
   const early = (await log(page)).slice(n0).filter((e) => e.id === t.id).length;
   const me1 = (await dbg(page)).me;
   let ms = null, me = null;
   for (let k = 0; k < 40; k++) {
     const l = (await log(page)).slice(n0);
-    if (l.some((e) => e.id === t.id)) { ms = Date.now() - t0; me = (await dbg(page)).me; break; }
+    const hit = l.find((e) => e.id === t.id);
+    if (hit) { ms = Math.round(hit.at - t0); me = (await dbg(page)).me; break; }
     await page.waitForTimeout(80);
   }
   return { early, ms, me, me0, me1, far: Math.hypot(me1.tx - me1.x, me1.ty - me1.y) };
