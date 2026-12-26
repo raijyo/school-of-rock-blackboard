@@ -1999,7 +1999,7 @@
         fp.style.transform = `translate(${(s.x - cam) * scale - (PLATE.w / 2) * hs}px, ${(PLATE.y + 1) * hs}px)`;
         fp.style.width = `${PLATE.w * hs}px`;
         fp.style.height = `${(PLATE.h - 1) * hs}px`;
-        fp.style.fontSize = `${Math.max(9, Math.min((PLATE.h - 3) * hs, (PLATE.w * hs) / 13.6))}px`;
+        fp.style.fontSize = `${Math.max(9, Math.min((PLATE.h - 3) * hs, (PLATE.w * hs) / 14.5))}px`;
       }
     }
     const nw = overlay.querySelector(".news-obj");
