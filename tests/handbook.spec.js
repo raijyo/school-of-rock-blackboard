@@ -101,7 +101,8 @@ test("生徒手帳（052）: 解説を10秒読むと一覧に入り、すぐ閉�
   await page.waitForTimeout(10_600);
   expect((await stats(page)).read).toContain(ids[0]);
   await page.reload();
-  await expect(page.locator("#classroom")).toBeVisible({ timeout: 30_000 });
+  // 教室の枠はデータより先に出ることがある。黒板の人が並ぶ（データを読み終わる）まで待ってから記録を見る
+  await expect.poll(async () => page.locator("#nodes g.node:not(.hidden)").count(), { timeout: 30_000 }).toBeGreaterThan(3);
   expect((await stats(page)).read, "開き直しても残る").toContain(ids[0]);
 });
 
