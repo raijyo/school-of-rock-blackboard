@@ -503,7 +503,7 @@
     if (window.School) window.School.hide();
     const box = $("#about");
     box.hidden = false;
-    document.title = "このサイトについて — 音楽の学校";
+    document.title = "この学校について — 音楽の学校";
     window.scrollTo({ top: 0 });
     $("#about-back").onclick = () => { location.hash = state.aboutBack || H("/"); };
     renderAbout();
@@ -529,6 +529,11 @@
       sec("何のサイト？",
         h("p", {}, `音楽の学校です。教室の黒板に、アーティストどうしのつながりが年表で描いてあります。気になる人から、影響を受けた人・与えた人をたどって、時代をさかのぼれます。`),
         h("p", { class: "about-count" }, `黒板にいるのは ${fmt(people.length)} 組（そのうち日本の学校に ${fmt(jp)} 組）、教室は ${rooms}、つながりの線は ${fmt(lines)} 本です。`)),
+      // 謎解きがあることと始め方（指示書 061）。手掛かりのある場所、解き方、人の名前、校長室の中のことは書かない
+      sec("開かずの校長室（謎解き）",
+        h("p", {}, "この学校には謎解きがあります。廊下の端の校長室は鍵がかかっていて、校内に隠された手掛かりを集めて解くと入れます。"),
+        h("p", {}, "廊下の端の、校長室の扉から始まります。見つけた手掛かりは「📓 ノート」に書かれていきます。途中でやめても、続きから始められます。"),
+        h("p", { class: "about-note" }, "解かなくても、教室、黒板、授業などは全部使えます。")),
       sec("遊び方",
         h("ul", { class: "about-list" },
           li(a("#/", "廊下"), "（", a("#/jp/", "日本の学校"), "もある）: 床を押すと歩きます。ドアを押すと教室へ。物や生徒を押すと、近づいて話したり調べたりします"),
@@ -568,7 +573,77 @@
           toast(next ? "この端末でリクエストできるようにしました" : "この端末のリクエストをやめました");
           renderAbout();
         } }, on ? "係をやめる" : "リクエスト係の端末にする")),
+      debugSection(),
     );
+  }
+
+  // ---------------------------------------------------------------- デバッグ（指示書 061）
+  // 合言葉が合ったら、トリビアと謎解きのアイテムを全部持った状態にする（謎は解けたことにしない）。
+  // 合言葉はリポジトリに書かない。docs/data/debug.json の照らし合わせの値（PBKDF2-HMAC-SHA256）とだけ比べる。
+  // 入れる前の持ち物と記録は debug.backup に残し、「デバッグをやめる」で戻す
+  const DEBUG_KEY = "debug.backup", DEBUG_KEYS = ["items.v1", "mystery.v1", "school.grade"];
+  const debugOn = () => !!store.get(DEBUG_KEY);
+  async function debugMatch(word) {
+    const cfg = await fetch("data/debug.json", { cache: "no-cache" }).then((r) => (r.ok ? r.json() : null)).catch(() => null);
+    if (!cfg || !cfg.salt || !cfg.hash || !(window.crypto && crypto.subtle)) return false;
+    const salt = new Uint8Array((cfg.salt.match(/../g) || []).map((x) => parseInt(x, 16)));
+    const key = await crypto.subtle.importKey("raw", new TextEncoder().encode(String(word).trim().normalize("NFKC")), "PBKDF2", false, ["deriveBits"]);
+    const bits = await crypto.subtle.deriveBits({ name: "PBKDF2", salt, iterations: cfg.iterations || 300000, hash: "SHA-256" }, key, 256);
+    return [...new Uint8Array(bits)].map((b) => b.toString(16).padStart(2, "0")).join("") === String(cfg.hash).toLowerCase();
+  }
+  function debugStart() {
+    if (!window.Items || !window.Items.ready() || !window.Mystery || !window.Mystery.ready()) return false;
+    if (!debugOn()) store.set(DEBUG_KEY, JSON.stringify(Object.fromEntries(DEBUG_KEYS.map((k) => [k, store.get(k)]))));
+    state.quietGrade = true; // 学年のお祝いも出さない（お祝いはまとめて1回）
+    window.Items.fillAll();
+    window.Mystery.debugFill();
+    gradeCheck();
+    state.quietGrade = false;
+    if (window.Touch && window.Touch.celebrate) window.Touch.celebrate({ text: "デバッグ: アイテムを全部入れた", big: true });
+    debugBadge();
+    return true;
+  }
+  function debugStop() {
+    let b = null;
+    try { b = JSON.parse(store.get(DEBUG_KEY) || "null"); } catch (_) { b = null; }
+    if (b) for (const k of DEBUG_KEYS) { if (b[k] == null) store.del(k); else store.set(k, b[k]); }
+    store.del(DEBUG_KEY);
+    location.reload(); // 持ち物と謎解きを、入れる前の記録から読み直す
+  }
+  // 「デバッグ中」の小さな印（どの画面にも出す）
+  function debugBadge() {
+    let b = $("#debug-badge");
+    if (!debugOn()) { if (b) b.remove(); return; }
+    if (b) return;
+    b = h("div", { id: "debug-badge", class: "debug-badge", role: "status" }, h("span", {}, "🛠 デバッグ中"),
+      h("button", { type: "button", class: "debug-stop", onclick: (e) => { e.stopPropagation(); debugStop(); } }, "デバッグをやめる"));
+    document.body.append(b);
+  }
+  function debugSection() {
+    const box = h("section", { class: "about-sec about-debug" });
+    const open = h("button", { type: "button", class: "about-debug-open" }, "デバッグ");
+    open.onclick = () => {
+      open.hidden = true;
+      if (debugOn()) { box.append(h("button", { type: "button", class: "chip debug-stop", onclick: debugStop }, "デバッグをやめる")); return; }
+      const inp = h("input", { type: "password", class: "debug-word", autocomplete: "off", "aria-label": "合言葉" });
+      const msg = h("p", { class: "about-note debug-msg", role: "status" });
+      const go = h("button", { type: "submit", class: "chip debug-go" }, "入れる");
+      const form = h("form", { class: "debug-form" }, inp, go);
+      form.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        go.disabled = true;
+        msg.textContent = "確かめています…";
+        const ok = await debugMatch(inp.value).catch(() => false);
+        go.disabled = false;
+        inp.value = "";
+        if (!ok) { msg.textContent = "合言葉がちがいます"; return; }
+        msg.textContent = debugStart() ? "全部のアイテムを入れました。謎は解けていません" : "まだ読み込み中です。少し待ってからもう一度";
+      });
+      box.append(form, msg);
+      inp.focus();
+    };
+    box.append(open);
+    return box;
   }
 
   // ---------------------------------------------------------------- 校内News（新聞。指示書 009・016）
@@ -3096,7 +3171,7 @@
     const s = myStats();
     const before = store.get(GRADE_KEY);
     store.set(GRADE_KEY, String(s.g));
-    if (before !== null && s.g > +before && window.Touch && window.Touch.celebrate) window.Touch.celebrate({ text: `${s.grade}に上がった！（${s.club}）`, big: true });
+    if (before !== null && s.g > +before && !state.quietGrade && window.Touch && window.Touch.celebrate) window.Touch.celebrate({ text: `${s.grade}に上がった！（${s.club}）`, big: true });
   }
   document.addEventListener("items:changed", () => gradeCheck());
   const HB_PAGE = 30;
@@ -3614,6 +3689,7 @@
       lesson: (id) => { location.hash = `#/lesson/${encodeURIComponent(id)}`; },
       career: (id) => { location.hash = H(`/career/${encodeURIComponent(id)}`); },
     });
+    debugBadge(); // デバッグ中なら、どの画面にも小さな印（指示書 061）
     $("#panel-close").onclick = () => { $("#panel").hidden = true; setPanelFull(false); };
     const more = $("#panel-more");
     if (more) more.onclick = () => setPanelFull(!$("#panel").classList.contains("full"));
