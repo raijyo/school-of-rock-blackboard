@@ -9,11 +9,11 @@
 
 | 年の種類 | 人数 |
 |---|---:|
-| 最初のリリース（`release`） | 2510 |
-| 活動開始（`active`） | 389 |
-| 結成（`formed`） | 26 |
+| 最初のリリース（`release`） | 2517 |
+| 活動開始（`active`） | 391 |
+| 結成（`formed`） | 27 |
 | 生年+20 の目安（`guess`） | 126 |
-| 年なし | 1411 |
+| 年なし | 1412 |
 
 ## 正解データと違う人（19 組）
 
@@ -43,10 +43,11 @@
 
 The Fall、The B-52's
 
-## 前回から年が変わった人（3 組）
+## 前回から年が変わった人（4 組）
 
 | 名前 | 前 | 後 | 年の種類 |
 |---|---:|---:|---|
-| Otis Spann | 1961 | 1960 | release |
-| Carabao | 1981 | 1984 | release |
-| Steve Coleman | 1986 | 1987 | release |
+| Carabao | 1984 | 1981 | release |
+| Steve Coleman | 1987 | 1986 | release |
+| Mark Turner | 1995 | 1997 | release |
+| Daiki Tsuneta | — | 2015 | release |
