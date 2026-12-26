@@ -176,3 +176,14 @@ test("生徒手帳（052）: localStorage が使えなくてもエラーにな�
   expect(errs).toEqual([]);
   await ctx.close();
 });
+
+test("生徒手帳（052）: 読んだ記録があるとき、持ち物が教室のデータより先に読み込まれてもエラーにならない", async ({ page }) => {
+  const id = people[0].id;
+  await page.addInitScript((id) => {
+    try { localStorage.setItem("school.read", JSON.stringify({ v: 1, people: { [id]: { at: Date.now(), deep: false } }, lessons: {} })); } catch (_) { /* 使えなくてもよい */ }
+  }, id);
+  // graph.json のあと、先生の一覧を遅らせて、持ち物（trivia.json）が先に読み終わるようにする
+  await page.route("**/data/teachers.json", async (route) => { await new Promise((r) => setTimeout(r, 2500)); await route.continue(); });
+  await corridor(page);
+  expect((await stats(page)).read).toContain(id);
+});
