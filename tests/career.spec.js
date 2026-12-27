@@ -77,7 +77,7 @@ test("進路相談室（024）: 廊下のドア・案内図・URL から入れ�
 
 test("進路相談室（024）: 職員室の先生のメニューと、年表の解説から、名前が入った状態で始められる", async ({ page }) => {
   await page.goto("index.html#/staff/");
-  await expect.poll(async () => (await page.evaluate(() => window.School && window.School._staff())).scene, { timeout: 30_000 }).toBe("staff");
+  await expect.poll(async () => ((await page.evaluate(() => window.School && window.School._staff())) || {}).scene, { timeout: 30_000 }).toBe("staff");
   const s = await page.evaluate(() => window.School && window.School._staff());
   const k = s.teachers.findIndex((t) => t.id === BEATLES);
   await page.mouse.click(s.screen[k].x, s.screen[k].y);
@@ -87,7 +87,7 @@ test("進路相談室（024）: 職員室の先生のメニューと、年表の
   await expect(page.locator("#career-who")).toContainText("ロック");
   // 戻るで職員室へ
   await page.locator("#career-back").click();
-  await expect.poll(async () => (await page.evaluate(() => window.School && window.School._staff())).scene, { timeout: 20_000 }).toBe("staff");
+  await expect.poll(async () => ((await page.evaluate(() => window.School && window.School._staff())) || {}).scene, { timeout: 20_000 }).toBe("staff");
   // 年表の解説
   await page.goto(`index.html#/room/rock/${QUEEN}`);
   await expect(page.locator("#classroom")).toBeVisible({ timeout: 30_000 });
