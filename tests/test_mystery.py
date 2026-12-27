@@ -146,9 +146,9 @@ class Mystery2Check(unittest.TestCase):
     def test_current_data_passes(self):
         self.assertEqual(mystery.check_mystery2(self.d, self.g), [])
 
-    def test_not_open_until_part_two(self):
-        # 2回に分けて入れる。1回目の間は、第2章を始められない（指示書 065）
-        self.assertFalse(self.d["open"])
+    def test_open_after_part_two(self):
+        # 2回に分けて入れた。2回目で、だれでも始められるようにした（指示書 065）
+        self.assertTrue(self.d["open"])
 
     def test_tape_order_change_is_caught(self):
         d = copy.deepcopy(self.d)

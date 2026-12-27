@@ -1,6 +1,5 @@
 // 指示書 065 の確認（1回目）: 謎解き 第2章の始まりと3つの謎。
-// 2回に分けて入れるので、1回目の間（データの open が false）は第2章を始められないことを確かめる。
-// 3つの謎の画面は、データを open: true に差し替えて試す。答えはこのファイルにはあるが、画面の写真には出さない
+// 2回に分けて入れたので、データの open が false の間は第2章を始められないことも確かめる（差し替えて試す）。答えはこのファイルにはあるが、画面の写真には出さない
 // （写真は答えを入れる前の画面だけを撮る）。
 const { test, expect } = require("@playwright/test");
 const fs = require("fs");
@@ -100,11 +99,11 @@ async function guided(page) {
   await expect(panel(page).locator(".mys-prog")).toHaveCount(1);
 }
 
-test("065: 1回目の間は、第1章を解いても第2章は始められない（ラジオも放送室の扉も出ない）", async ({ page }) => {
+test("065: データの open が false の間は、第1章を解いても第2章は始められない（ラジオも放送室の扉も出ない）", async ({ page }) => {
   test.setTimeout(90_000);
   await fresh(page);
+  await page.route(/data\/mystery2\.json/, (route) => route.fulfill({ contentType: "application/json", body: JSON.stringify({ ...D2, open: false }) }));
   await corridor(page);
-  expect(D2.open, "1回目のデータは open: false").toBe(false);
   await solveChapter1(page);
   expect(await page.evaluate(() => window.Mystery2.canStart())).toBe(false);
   await page.evaluate(() => window.Mystery.openOffice());
