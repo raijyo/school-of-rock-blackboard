@@ -24,7 +24,7 @@ for (const id of IDS) {
       return { side: document.documentElement.scrollWidth > W + 1, out: out.slice(0, 8), h2: h2.length, srcs: srcs.length, raw, fs: parseFloat(getComputedStyle(art.querySelector("p")).fontSize), artW: Math.round(box.width), W };
     });
     console.log("RES", testInfo.project.name, id, JSON.stringify(r));
-    await page.screenshot({ path: `tests/screens/${testInfo.project.name}/003_${id.slice(0, 8)}.png`, scale: "css" });
+    await page.screenshot({ path: require("path").join(__dirname, "screens", testInfo.project.name, `003_${id.slice(0, 8)}.png`), scale: "css" });
     expect(errs).toEqual([]);
     expect(r.side, "横にはみ出さない").toBe(false);
     expect(r.out, "画面からはみ出す部品").toEqual([]);
