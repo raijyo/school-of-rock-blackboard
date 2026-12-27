@@ -252,6 +252,7 @@
     const b = btn(n ? c.name(n) : "？", "mys-person", () => { if (n && c.board) { const back = { ...view() }; K.close(); resume = back; c.board(n.id); } });
     if (n && c.face) { const im = c.face(n, 32); if (im) b.prepend(im); }
     b.setAttribute("aria-label", `${n ? c.name(n) : "？"}の黒板へ`);
+    if (n) b.dataset.id = n.id;
     return b;
   }
   // 名前から黒板へ行って廊下へ戻ったら、配電盤の続きを開く（選んだ印はそのまま。指示書 065）
@@ -546,7 +547,7 @@
   }
   const listenURL = (id) => `https://music.youtube.com/search?q=${encodeURIComponent(nameOf2(id))}`;
   function listenLink(id) {
-    const a = el("a", "mys-listen", "▶ 聴く");
+    const a = el("a", "mys-listen", `▶ ${nameOf2(id)} を聴く`); // だれの曲か分かるように名前を入れる
     a.href = listenURL(id); a.target = "_blank"; a.rel = "noopener";
     a.setAttribute("aria-label", `${nameOf2(id)}を聴く（外のサービスが開く）`);
     return a;
@@ -620,28 +621,37 @@
     v.reverse = !v.paths.length && a !== b && between(b, a) >= 0;
     K.render();
   }
-  // おまかせ: つながる2人を選ぶ（毎回ちがう2人。間が2〜6人になるように）
+  // おまかせ: つながる2人を選ぶ。両端は黒板でよく知られた人（pop が高い人）から。間の人はそのまま。毎回ちがう2人
+  let famous = null;
+  function famousSet() {
+    if (famous && famous.n === graph().n) return famous;
+    const ids = new Set([...graph().out.keys(), ...graph().inn.keys()]);
+    const ranked = [...ids].map((id) => K.nodeById(id)).filter((n) => n && n.pop).sort((x, y) => y.pop - x.pop || (x.id < y.id ? -1 : 1)).slice(0, 300).map((n) => n.id);
+    famous = { n: graph().n, list: ranked, set: new Set(ranked) };
+    return famous;
+  }
   function omakase() {
-    const out = graph().out, keys = [...out.keys()];
-    for (let tries = 0; tries < 40; tries++) {
-      const a = keys[Math.floor(Math.random() * keys.length)];
+    const out = graph().out, F = famousSet();
+    const starts = F.list.filter((id) => (out.get(id) || []).length);
+    const v = view();
+    for (let tries = 0; tries < 60; tries++) {
+      const a = starts[Math.floor(Math.random() * starts.length)];
+      if (!a) break;
       const dist = new Map([[a, 0]]);
       let front = [a];
       const far = [];
       while (front.length) {
         const nx = [];
-        for (const x of front) for (const y of out.get(x) || []) if (!dist.has(y)) { dist.set(y, dist.get(x) + 1); nx.push(y); if (dist.get(y) >= 3 && dist.get(y) <= 7) far.push(y); }
+        for (const x of front) for (const y of out.get(x) || []) if (!dist.has(y)) { dist.set(y, dist.get(x) + 1); nx.push(y); if (dist.get(y) >= 3 && dist.get(y) <= 7 && F.set.has(y)) far.push(y); }
         front = nx;
       }
       if (!far.length) continue;
       const b = far[Math.floor(Math.random() * far.length)];
-      const v = view();
       if (v.a === a && v.b === b) continue;
       broadcast(a, b);
       return;
     }
   }
-
   // ---------------------------------------------------------------- 学校の中の場所
   const sbtn = (label, fn) => ({ label, act: fn });
   function pickup(id) {
