@@ -9,11 +9,11 @@
 
 | 年の種類 | 人数 |
 |---|---:|
-| 最初のリリース（`release`） | 2524 |
-| 活動開始（`active`） | 389 |
+| 最初のリリース（`release`） | 2544 |
+| 活動開始（`active`） | 403 |
 | 結成（`formed`） | 27 |
-| 生年+20 の目安（`guess`） | 126 |
-| 年なし | 1413 |
+| 生年+20 の目安（`guess`） | 128 |
+| 年なし | 1441 |
 
 ## 正解データと違う人（18 組）
 
@@ -46,8 +46,8 @@ The Fall、The B-52's
 
 | 名前 | 前 | 後 | 年の種類 |
 |---|---:|---:|---|
-| Nirvana | 1985 | 1988 | release |
-| Charles Aznavour | 1953 | 1948 | release |
-| Drake | 2006 | 2009 | release |
-| Sabrina Carpenter | 2014 | 2011 | release |
-| Krist Novoselic | 1987 | 1988 | release |
+| Chris Cornell | 1987 | 1992 | release |
+| Otis Spann | 1960 | 1961 | release |
+| Carabao | 1984 | 1981 | release |
+| Sly Dunbar | 1978 | 1977 | release |
+| RPWL | 1993 | 1997 | active |
