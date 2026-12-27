@@ -67,6 +67,15 @@ class Fetch(unittest.TestCase):
             collect.collect_first_releases(details, refresh=0)
         self.assertEqual(saved["first"], {"a": 1975})
 
+    def test_no_query_after_deadline(self):
+        # 時間の上限を過ぎたら、1人の途中でも次の問い合わせをしない
+        asked = []
+        with mock.patch.object(collect, "MB_SEARCH_DEADLINE", 1.0), \
+                mock.patch.object(collect, "http_json", lambda *a, **k: asked.append(1)):
+            with self.assertRaises(TimeoutError):
+                collect.mb_search("q", sleep=lambda s: None)
+        self.assertEqual(asked, [])
+
     def test_stops_early_when_refused(self):
         # 3人続けて断られ続けたら、その日は打ち切る（あとの人には問い合わせない）
         asked = []
