@@ -67,7 +67,15 @@ async function tappable(page, scope) {
     const btns = [...root.querySelectorAll("button")].filter((b) => b.offsetParent);
     return {
       bg,
-      btns: btns.map((b) => { const s = getComputedStyle(b), q = b.getBoundingClientRect(); return { t: b.textContent.trim().slice(0, 12), h: q.height, w: q.width, f: parseFloat(s.fontSize), bg: s.backgroundColor, cur: s.cursor }; }),
+      btns: btns.map((b) => {
+        const s = getComputedStyle(b), q = b.getBoundingClientRect();
+        // すぐ外側の、色のついた地（吹き出しの中なら吹き出しの色）
+        let up = b.parentElement, under = bg;
+        while (up) { const c = getComputedStyle(up).backgroundColor; if (c && c !== "rgba(0, 0, 0, 0)" && c !== "transparent") { under = c; break; } up = up.parentElement; }
+        const clear = s.backgroundColor === "rgba(0, 0, 0, 0)" || s.backgroundColor === "transparent";
+        const edge = parseFloat(s.borderTopWidth) > 0 && s.borderTopColor !== under;
+        return { t: b.textContent.trim().slice(0, 12), h: q.height, w: q.width, f: parseFloat(s.fontSize), stands: (!clear && s.backgroundColor !== under) || edge, cur: s.cursor };
+      }),
       texts: [...root.querySelectorAll(".mys-what, .mys-prog, .mys-note")].map((x) => ({ tag: x.tagName, cur: getComputedStyle(x).cursor, f: parseFloat(getComputedStyle(x).fontSize) })),
     };
   }, scope);
@@ -76,7 +84,7 @@ async function tappable(page, scope) {
     expect(b.h, `「${b.t}」の高さ`).toBeGreaterThanOrEqual(44);
     expect(b.w, `「${b.t}」の幅`).toBeGreaterThanOrEqual(44);
     expect(b.f, `「${b.t}」の字`).toBeGreaterThanOrEqual(15);
-    expect(b.bg, `「${b.t}」は地の色と違う`).not.toBe(r.bg);
+    expect(b.stands, `「${b.t}」は地の色と違う色か枠で、押せると分かる`).toBe(true);
     expect(b.cur, `「${b.t}」は指の形`).toBe("pointer");
   }
   for (const x of r.texts) {
@@ -286,11 +294,11 @@ test("065: 3本の線を扉に差すと 3 / 3本。第2章だけを最初から�
   await corridor(page);
   await solveChapter1(page);
   await page.evaluate(() => { localStorage.setItem("debug.backup", "test"); window.Mystery.debugFill(); });
-  const ch1 = await page.evaluate(() => localStorage.getItem("mystery.v1"));
   await page.evaluate(() => window.Mystery.open("bdoor"));
   await expect(panel(page).locator(".mys-prog")).toContainText("3 / 3本");
   expect(await page.evaluate(() => window.Mystery2.opened())).toBe(true);
   await page.evaluate(() => window.Mystery.openNote());
+  const ch1 = await page.evaluate(() => localStorage.getItem("mystery.v1"));
   await panel(page).locator(".mys-reset2 button", { hasText: "第2章を最初から" }).click();
   await panel(page).locator(".mys-reset2 .mys-reset-yes").click();
   expect(await page.evaluate(() => window.Mystery2.started())).toBe(false);

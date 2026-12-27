@@ -1595,6 +1595,7 @@ button.items-card { cursor: pointer; }
 .mys-panel .mys-wire.sel .mys-wire-pick { background: #ffd95a; color: #2a1f34; }
 .mys-panel .mys-person { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px 4px 4px; }
 .mys-person img, .mys-person canvas { width: 32px; height: 32px; border-radius: 4px; }
+.mys-to { display: inline-flex; align-items: center; gap: 6px; }
 .mys-arrow { font-size: 20px; font-weight: bold; }
 .mys-wire-ok { flex-basis: 100%; font-size: 15px; color: #8fd08f; }
 .mys-panel .mys-pull { background: #ffd95a; color: #2a1f34; font-weight: bold; }

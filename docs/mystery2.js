@@ -233,7 +233,9 @@
       const pick = btn(`${i + 1}`, "mys-wire-pick", () => { v.sel = v.sel === i ? null : i; K.render(); });
       pick.setAttribute("aria-label", `${i + 1}番の線を選ぶ`);
       pick.setAttribute("aria-pressed", v.sel === i ? "true" : "false");
-      li.append(pick, person(a), el("span", "mys-arrow", "→"), person(b));
+      const to = el("span", "mys-to"); // 矢印と行き先は、折り返しても離れない
+      to.append(el("span", "mys-arrow", "→"), person(b));
+      li.append(pick, person(a), to);
       if (mem.marks.includes(i)) li.append(el("small", "mys-wire-ok", "この線は正しい向きだった"));
       list.append(li);
     });

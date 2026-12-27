@@ -165,6 +165,10 @@
   }
   function say(box, text, cls = "") {
     mem.lastSay = text;
+    sayBox(box, text, cls);
+  }
+  // 返事を画面に出すだけ（第2章と共通。第1章の記録には残さない。指示書 065）
+  function sayBox(box, text, cls = "") {
     const p = box.querySelector(".mys-say") || el("p", "mys-say");
     p.className = `mys-say ${cls}`;
     p.textContent = text;
@@ -883,7 +887,7 @@
 
   // 第2章（docs/mystery2.js）と共通に使う部品（指示書 065: 調べる、名前を入れる、ノート、返事は写しを作らない）
   const kit = {
-    el, btnEl, head, say, docCard, srcLink, hintsOf, art, artURL, cheer, findNodes, nameKey, taught, nodeById, nm,
+    el, btnEl, head, say: sayBox, docCard, srcLink, hintsOf, art, artURL, cheer, findNodes, nameKey, taught, nodeById, nm,
     ctx: () => ctx, show, close, render, isOpen, view: () => view, panel: () => panel, changed, openNote, openOffice, opened, started,
     names(listId) { // 名前を入れる欄の候補（第1章の最後の仕掛けと同じ。検索と同じ候補）
       const dl = el("datalist");
