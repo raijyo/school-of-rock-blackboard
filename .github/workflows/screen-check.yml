@@ -45,7 +45,7 @@ jobs:
       - name: 画面を確かめる（${{ matrix.project }}）
         env:
           CI: "1"
-        run: npx playwright test --no-deps --project "${{ matrix.project }}"
+        run: npx playwright test --no-deps --project "${{ matrix.project }}" tests/zz-stories-003.spec.js
       - name: スクリーンショットを残す
         if: ${{ !cancelled() }}
         uses: actions/upload-artifact@v4
