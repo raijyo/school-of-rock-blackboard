@@ -140,7 +140,7 @@ test("065: 校長室のラジオで始まり、廊下の端に放送室の扉と
   await solveChapter1(page);
   await page.evaluate(() => window.Mystery.openOffice());
   await expect(page.locator(".mys-radio")).toBeVisible();
-  await tappable(page, ".mys-panel");
+  await tappable(page, ".mys-radio"); // 校長室のほかの所（063）は、そちらの試験で見ている
   await page.locator(".mys-radio-btn").click();
   await expect(panel(page).locator(".mys-doc")).toContainText(D2.docs.memo1.text.slice(0, 8));
   await guided(page);
