@@ -1090,8 +1090,8 @@ MB_RELEASE_PAGES = 10  # 1000件まで（前は300件までで、The Rolling Sto
 
 
 def releases_to_redo(cache: dict) -> set[str]:
-    """300件で打ち切っていたころに取った人（full の印がない人）。一度だけ取り直す"""
-    return set(cache.get("first", {})) - set(cache.get("full", []))
+    """前のやり方（作品のまとまりを全部読む）で取った人。検索のやり方（指示書 066）の印 search がない人は、一度取り直す"""
+    return set(cache.get("first", {})) - set(cache.get("search", []))
 
 
 MB_ALBUMS = 6  # MusicBrainz から控えておくアルバムの数（古い順）
@@ -1105,6 +1105,87 @@ def albums_missing(cache: dict, details: dict) -> list[str]:
            and not (d.get("birth") and d["birth"] < 1900)]
     out.sort(key=lambda d: (not d.get("request"), -(d.get("sitelinks") or d.get("sl") or 0)))
     return [d["mb"] for d in out]
+
+
+# ---------------------------------------------------------------- 最初のリリース年を検索で取る（指示書 066）
+# 作品のまとまり（release-group）には「公式かどうか」がなく、デモや私家盤の年を拾うことがあった。
+# 盤（release）の検索なら status:official で絞れる。「この年までに公式の盤があるか」を、件数（count）で聞く。
+# 全部が答えに入っていれば（count が100以下）、その中のいちばん古い年がそのまま答え（たいていの人は1回で決まる）。
+# 入らないときは、答えの中のいちばん古い年を上限にして、年の範囲を半分ずつ狭める（0件ならその年より前はない）
+MB_SEARCH_STEPS = 10  # 1人に使う検索の回数の上限（範囲を半分ずつ狭めても、1900年から今年まで7回で足りる）
+MB_SEARCH_FLOOR = 1900  # これより前の盤はない（1900年より前に生まれた人は、そもそも取らない）
+MB_SEARCH_BACKOFF = 30  # 混んでいると断られたときに待つ秒（1回目30秒、2回目60秒…）。校内News の新譜（#251）と同じやり直し方
+MB_SEARCH_GIVE_UP = 4  # 続けてこの回数断られたら、その人は今日はやめる（前の年のまま）
+MB_SKIP_SECONDARY = ("Compilation", "Live", "Remix", "DJ-mix", "Mixtape/Street", "Interview", "Spokenword",
+                     "Audiobook", "Audio drama", "Demo")
+MB_SEARCH_COUNT = {"queries": 0, "refused": 0}  # 記録用: 検索を何回使ったか、そのうち何回断られたか
+
+
+def search_query(mbid: str, before: int) -> str:
+    """その人（artist credit に入っている人）の、公式なアルバム・シングル・EP で、before 年の12月31日までに出た盤"""
+    skip = " OR ".join(f'"{t.lower()}"' for t in MB_SKIP_SECONDARY)
+    return (f"arid:{mbid} AND status:official AND primarytype:(album OR single OR ep) "
+            f"AND NOT secondarytype:({skip}) AND date:[* TO {before}-12-31]")
+
+
+def release_year_ok(r: dict) -> int | None:
+    """検索の答えの1枚を、こちらでも確かめる（公式・種類・除外・年）。使えるなら年を返す"""
+    if (r.get("status") or "").lower() != "official":
+        return None
+    rg = r.get("release-group") or {}
+    if (rg.get("primary-type") or "") not in ("Album", "Single", "EP"):
+        return None
+    if set(MB_SKIP_SECONDARY) & set(rg.get("secondary-types") or []):
+        return None
+    d = (r.get("date") or "")[:4]
+    return int(d) if d.isdigit() else None
+
+
+def mb_search(query: str, sleep=time.sleep) -> dict:
+    """盤の検索を1回。断られたら（503 など）間を空けて同じ問い合わせをやり直す"""
+    fails = 0
+    while True:
+        MB_SEARCH_COUNT["queries"] += 1
+        try:
+            return http_json(f"{MB_API}/release", {"query": query, "limit": 100, "fmt": "json"}, retries=1)
+        except Exception:  # noqa: BLE001
+            fails += 1
+            MB_SEARCH_COUNT["refused"] += 1
+            if fails >= MB_SEARCH_GIVE_UP:
+                raise
+            sleep(MB_SEARCH_BACKOFF * fails)
+        finally:
+            sleep(1.1)  # 1秒に1回まで（やり直しも含めて）
+
+
+def first_release_year_search(mbid: str, sleep=time.sleep, this_year: int | None = None) -> int | None:
+    """公式な盤のうち、いちばん古い年。公式な盤が1枚もなければ None。
+    答えの100件に全部が入らないときは、年の範囲を半分ずつ狭める（その年までに公式な盤が何枚あるか、を聞く）"""
+    data = mb_search(search_query(mbid, this_year or int(time.strftime("%Y"))), sleep)
+    lo, hi = MB_SEARCH_FLOOR, None
+    for _ in range(MB_SEARCH_STEPS):
+        rel = data.get("releases") or []
+        count = int(data.get("count") or 0)
+        ys = [y for y in (release_year_ok(r) for r in rel) if y]
+        if count and ys:
+            hi = min(ys) if hi is None else min(hi, min(ys))
+            if count <= len(rel):  # その範囲の盤が全部答えに入っている
+                return hi
+        elif count == 0:
+            if hi is None:
+                return None  # 公式な盤が1枚もない
+        else:  # 答えはあるのに、こちらの確かめを1枚も通らない。これ以上は狭められない
+            return hi
+        if hi is None or lo >= hi:
+            return hi
+        mid = (lo + hi - 1) // 2  # lo 〜 hi-1 のまん中まで、公式な盤があるか
+        data = mb_search(search_query(mbid, mid), sleep)
+        if int(data.get("count") or 0) == 0:
+            lo = mid + 1
+            data = {"count": 0, "releases": []}
+            if lo >= hi:
+                return hi
+    return hi
 
 
 def first_release_year(mbid: str, albums: list | None = None) -> int | None:
@@ -1140,32 +1221,42 @@ def first_release_year(mbid: str, albums: list | None = None) -> int | None:
     return min(years) if years else None
 
 
+# 1日目（2026-12-28）は、新しく取った年を search_first に残すだけで、黒板に出る年（first）は今のままにする。
+# 正解データとの一致と、10年以上変わる人を確かめてから、False にして黒板に出す（指示書 066）
+MB_SEARCH_SHADOW = True
+MB_SEARCH_STOP_PEOPLE = 3  # 続けてこの人数が断られ続けたら、その日の年の取得を打ち切る（あとの手順は止めない）
+
+
 def collect_first_releases(details: dict, refresh: int = 50, budget: float = 2700):
     """年表に置く年のため、MusicBrainz から最初のリリース年を取る（1秒1回まで）。
-    活動開始年が分からない人を先に取る。1回の実行で使う時間は MB_RELEASE_BUDGET 秒まで（残りは次回）。"""
+    有名な順に取る。1回の実行で使う時間は MB_RELEASE_BUDGET 秒まで（残りは次回）。続けて断られたら早めに打ち切る"""
     cache = load("mb_releases.json", {"first": {}})
     first = cache.get("first", {})
+    found = cache.get("search_first", {})  # 検索のやり方で取った年（指示書 066）
     # 1900年より前に生まれた人はレコード以前の人なので年表の年に使わない。取らずに時間を節約する
     arts = [d for d in details.values() if d.get("mb") and not (d.get("birth") and d["birth"] < 1900)]
     # まだ取っていない人は、有名な順（Wikipedia の言語版が多い順）に取る。年表で目に入る人から正しい年になるように
     arts.sort(key=lambda d: -(d.get("sitelinks") or d.get("sl") or 0))
-    no_year = [d["mb"] for d in arts if not (d.get("active") or (d.get("start") and not d.get("human")))]
+    names = {d["mb"]: d.get("en") or d.get("ja") or d["mb"] for d in arts}
     mbids = [d["mb"] for d in arts]
     full = set(cache.get("full", []))
-    redo = releases_to_redo(cache)
-    # まだの人と、打ち切っていたころに取った人を、合わせて有名な順に。そのあと、取ってある人を少しずつ
-    order = [m for m in mbids if m not in first or m in redo]
+    searched = set(cache.get("search", []))
+    # 検索のやり方（指示書 066）でまだ取っていない人を、有名な順に。取れるまでは前の年のまま使う（一度に空にしない）。
+    # そのあと、アルバムの一覧がない人と、取ってある人を少しずつ
+    order = [m for m in mbids if m not in searched]
     albums = cache.get("albums", {})
     no_album = albums_missing(cache, details)
     want_albums = set(no_album)
-    # 年が済んだ人のうち、アルバムがない人
     order += [m for m in no_album if m not in set(order)]
-    order += [m for m in refresh_order(mbids, first, refresh) if m in full and m not in want_albums]
-    saved = lambda: {"fetched": time.strftime("%Y-%m-%d"), "first": first, "full": sorted(full), "albums": albums}
+    order += [m for m in refresh_order(mbids, {m: 1 for m in searched}, refresh) if m in searched and m not in want_albums]
+    saved = lambda: {"fetched": time.strftime("%Y-%m-%d"), "first": first, "full": sorted(full), "albums": albums,
+                     "search": sorted(searched), "search_first": found}
     budget = float(os.environ.get("MB_RELEASE_BUDGET", budget))
     t0 = time.time()
-    ok = fails_in_row = 0
-    log(f"  MusicBrainz first release: {len(order)} to fetch (no year {sum(1 for m in no_year if m not in first)} new)")
+    ok = fails_in_row = refused_people = 0
+    done_now = []
+    log(f"  MusicBrainz first release: {len(order)} to fetch（検索のやり方でまだの人 {sum(1 for m in mbids if m not in searched)}）"
+        f"{'。1日目なので、取った年は黒板に出さない' if MB_SEARCH_SHADOW else ''}")
     for i, mbid in enumerate(order):
         if time.time() - t0 > budget:
             log(f"  MusicBrainz first release: 時間切れ（{i} 件で止め、残りは次回）")
@@ -1173,27 +1264,53 @@ def collect_first_releases(details: dict, refresh: int = 50, budget: float = 270
         if fails_in_row >= 25:
             log("  MusicBrainz first release: 失敗が続くので打ち切り（前回のデータを使う）")
             break
+        if refused_people >= MB_SEARCH_STOP_PEOPLE:
+            log(f"  MusicBrainz first release: {refused_people} 人続けて断られ続けたので、今日はここで打ち切り（{i} 件、残りは次回）")
+            break
         try:
-            got: list = []
-            first[mbid] = first_release_year(mbid, got)
-            if mbid in want_albums:
+            if mbid not in searched or mbid not in want_albums:
+                y = first_release_year_search(mbid)
+                found[mbid] = y
+                searched.add(mbid)
+                done_now.append(mbid)
+                if not MB_SEARCH_SHADOW:
+                    first[mbid] = y
+            refused_people = 0
+            if mbid in want_albums:  # 控えのアルバムの一覧は、要る人の分だけ今までどおり作品のまとまりから取る
+                got: list = []
+                first_release_year(mbid, got)
                 albums[mbid] = got  # 1枚もなくても「見た」印として空で残す
-            full.add(mbid)
+                full.add(mbid)
             ok += 1
             fails_in_row = 0
         except Exception as e:  # noqa: BLE001
             fails_in_row += 1
+            if mbid not in searched:
+                refused_people += 1
             log(f"  MusicBrainz first release skip {mbid}: {e}")
-            if "503" in str(e):  # 混んでいる。少しずつ間を空けて待つ
-                time.sleep(min(60, 10 * fails_in_row))
         if i % 100 == 0:
             log(f"  MusicBrainz first release {i}/{len(order)}")
             if ok:
                 save("mb_releases.json", saved())
         time.sleep(1.1)
-    log(f"  MusicBrainz first release ok {ok}/{len(order)}")
+    report_search(done_now, first, found, names)
     if ok:
         save("mb_releases.json", saved())
+
+
+def report_search(done: list, first: dict, found: dict, names: dict):
+    """記録に出す: 進んだ人数、問い合わせの回数、断られた数、前の年と変わった人、10年以上変わった人"""
+    q, r = MB_SEARCH_COUNT["queries"], MB_SEARCH_COUNT["refused"]
+    log(f"  検索のやり方: 今日 {len(done)} 人、問い合わせ {q} 回（答えが返った {q - r} 回、1人 {(q - r) / max(1, len(done)):.1f} 回）、"
+        f"断られた {r} 回")
+    changed = [(m, first.get(m), found.get(m)) for m in done if m in first and first.get(m) != found.get(m)]
+    log(f"  前の年と変わった人: {len(changed)} 人（前の年がない人 {sum(1 for m in done if m not in first)} 人）")
+    for m, a, b in changed:
+        log(f"    {names.get(m, m)}: {a} → {b}")
+    big = [(m, a, b) for m, a, b in changed if a and b and abs(a - b) >= 10]
+    log(f"  10年以上変わった人: {len(big)} 人")
+    for m, a, b in big:
+        log(f"    {names.get(m, m)}: {a} → {b}")
 
 
 def main():
@@ -1231,7 +1348,7 @@ def main():
     if os.environ.get("MB_FIRST_ONLY") and "musicbrainz" not in args.skip:
         # 毎日の更新: まだ取っていない人の最初のリリース年だけを取る。取りきったら何もしない
         cache = load("mb_releases.json", {"first": {}})
-        done = set(cache.get("first", {})) - releases_to_redo(cache)
+        done = set(cache.get("search", []))  # 検索のやり方（指示書 066）で取った人
         no_album = set(albums_missing(cache, details))
         missing = [d for d in details.values() if d.get("mb") and (d["mb"] not in done or d["mb"] in no_album)
                    and not (d.get("birth") and d["birth"] < 1900)]
