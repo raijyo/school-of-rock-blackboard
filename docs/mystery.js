@@ -12,6 +12,9 @@
   const blank = () => ({ started: false, have: [], used: [], docs: [], solved: {}, placed: [], frames: null, hints: {}, doneAt: null, lastSay: "", notes: [], noteSeen: 0 });
   let mem = blank();
   let ctx = { board: null, nodes: () => [], edges: () => [], face: null, name: (n) => n.name };
+  // 続きの章（指示書 065）。第2章は docs/mystery2.js が extend() で足す。画面の部品・ノート・返事は、この1つを共通に使う
+  const exts = [];
+  const extCall = (fn, ...a) => { for (const x of exts) { if (typeof x[fn] === "function") { const r = x[fn](...a); if (r != null && r !== false) return r; } } return null; };
 
   function load() {
     try {
@@ -44,6 +47,8 @@
 
   // ---------------------------------------------------------------- 状態
   const started = () => !!(D && mem.started);
+  // どれかの章を始めているか（ノートのボタンを出す。指示書 065）
+  const anyStarted = () => started() || !!extCall("started");
   const item = (id) => D && D.items.find((x) => x.id === id);
   const has = (id) => mem.have.includes(id) && !mem.used.includes(id);
   const solved = (k) => !!mem.solved[k];
@@ -141,21 +146,21 @@
     if (panel) panel.hidden = true; view = null; changed();
   }
   const isOpen = () => !!(panel && !panel.hidden);
-  function srcLink(key) {
-    const s = D.sources[key];
+  function srcLink(key, data = D) {
+    const s = data.sources && data.sources[key];
     if (!s) return null;
     if (!s.url) return el("small", "mys-src", `出典: ${s.name}`);
     const a = el("a", "mys-src", `出典: ${s.name} ↗`);
     a.href = s.url; a.target = "_blank"; a.rel = "noopener";
     return a;
   }
-  function docCard(id) {
-    const d = D.docs[id];
+  function docCard(id, data = D) {
+    const d = data.docs[id];
     const box = el("div", `mys-doc ${d.kind === "事実" ? "fact" : "story"}`);
     box.dataset.doc = id;
     box.append(el("b", "", d.title), el("p", "", d.text));
     box.append(el("small", "mys-kind", d.kind === "事実" ? "事実（出典で確かめたこと）" : "この学校のお話"));
-    if (d.src) { const s = srcLink(d.src); if (s) box.append(s); }
+    if (d.src) { const s = srcLink(d.src, data); if (s) box.append(s); }
     return box;
   }
   function say(box, text, cls = "") {
@@ -168,12 +173,15 @@
   }
   // ヒント（2段。仕掛けの画面で押した人にだけ出す。1段目は考え方、2段目は黒板のどこを見るか。答えは書かない。指示書 061）
   function hintBlock(pid) {
-    const P = D.puzzles[pid];
+    return hintsOf(D.puzzles[pid].hints, mem.hints[pid] || 0, (lv) => { mem.hints[pid] = lv; save(); render(); });
+  }
+  // ヒントの部品（第2章と共通。指示書 065）: hints は文の並び、lv は見たところまで、more(次の lv) で1段進める
+  function hintsOf(hints, seen, more) {
     const wrap = el("div", "mys-hints");
-    const n = P.hints.length;
-    const lv = Math.min(n, mem.hints[pid] || 0);
-    for (let i = 0; i < lv; i++) wrap.append(el("p", "mys-hint", `ヒント${i + 1}: ${P.hints[i]}`));
-    if (lv < n) wrap.append(btnEl(lv ? `ヒント${lv + 1}を見る` : "ヒントを見る", "mys-hint-btn", () => { mem.hints[pid] = lv + 1; save(); render(); }));
+    const n = hints.length;
+    const lv = Math.min(n, seen || 0);
+    for (let i = 0; i < lv; i++) wrap.append(el("p", "mys-hint", `ヒント${i + 1}: ${hints[i]}`));
+    if (lv < n) wrap.append(btnEl(lv ? `ヒント${lv + 1}を見る` : "ヒントを見る", "mys-hint-btn", () => more(lv + 1)));
     return wrap;
   }
   function head(title, withNote = false) {
@@ -183,7 +191,7 @@
     if (panel) panel.classList.add("has-x");
     h.append(el("h2", "", title));
     // 仕掛けの画面からもノートを開ける。閉じると元の仕掛けに戻る（入れかけの番号や並びは残る）
-    if (withNote && started()) h.append(btnEl("📓 ノート", "mys-note-btn", () => openNote()));
+    if (withNote && anyStarted()) h.append(btnEl("📓 ノート", "mys-note-btn", () => openNote()));
     h.append(x);
     return h;
   }
@@ -194,6 +202,7 @@
     panel.replaceChildren();
     const f = { door: renderDoor, box: renderBox, lock: renderLock, frames: renderFrames, examine: renderExamine, doc: renderDoc, office: renderOffice, note: renderNote }[view.kind];
     if (f) f(panel);
+    else extCall("render", view, panel);
   }
 
   // 校長室の扉: レコードをはめる → 小窓 → 名前
@@ -489,6 +498,9 @@
       stage.append(cv);
       if (pr.away) stage.append(el("p", "mys-away", pr.away));
     }
+    // 続きの章の入口（第2章は棚のラジオ。指示書 065）。続きが出ていないときは何も足さない
+    const more = extCall("office");
+    if (more) body.append(more);
     const rv = el("section", "mys-reveal");
     rv.append(el("h3", "", D.reveal.title), el("p", "", D.reveal.text));
     for (const k of [].concat(D.reveal.src)) { const s = srcLink(k); if (s) rv.append(s); }
@@ -558,7 +570,14 @@
     recBwj: ["....kkkk....", "..kkkkkkkk..", ".kkkkkkkkkk.", ".kkkggggkkk.", "kkkggggggkkk", "kkkggwwggkkk", "kkkggwwggkkk", "kkkggggggkkk", ".kkkggggkkk.", ".kkkkkkkkkk.", "..kkkkkkkk..", "....kkkk...."],
     diary: ["............", ".rrrrrrrrr..", ".rwwwwwwwr..", ".rwkkkkkwr..", ".rwwwwwwwr..", ".rwkkkkwwr..", ".rwwwwwwwr..", ".rwkkkkkwr..", ".rwwwwwwwr..", ".rrrrrrrrr..", "............", "............"],
   };
-  const PAL = { y: "#c9a24a", s: "#8a5a2a", w: "#f4f1e6", b: "#3a6a9a", k: "#1d1d1d", g: "#3f9a5a", r: "#8a2a2a" };
+  // 第2章（指示書 065）: カセットテープと、赤・青・黄の線
+  Object.assign(ART, {
+    tape: ["............", "............", ".tttttttttt.", ".twwwwwwwwt.", ".twkkwwkkwt.", ".twkkwwkkwt.", ".twwwwwwwwt.", ".tttttttttt.", ".teetttteet.", ".tttttttttt.", "............", "............"],
+    wireR: ["............", "..........kk", ".........RRk", "........RR..", "......RRR...", "....RRR.....", "...RR.......", "..RR........", ".RR.........", "kkR.........", "kk..........", "............"],
+    wireB: ["............", "..........kk", ".........BBk", "........BB..", "......BBB...", "....BBB.....", "...BB.......", "..BB........", ".BB.........", "kkB.........", "kk..........", "............"],
+    wireY: ["............", "..........kk", ".........YYk", "........YY..", "......YYY...", "....YYY.....", "...YY.......", "..YY........", ".YY.........", "kkY.........", "kk..........", "............"],
+  });
+  const PAL = { y: "#c9a24a", s: "#8a5a2a", w: "#f4f1e6", b: "#3a6a9a", k: "#1d1d1d", g: "#3f9a5a", r: "#8a2a2a", t: "#3a3a3a", e: "#b8b8b8", R: "#d8402e", B: "#3a7ad8", Y: "#e8c43a" };
   const artCache = new Map();
   function artURL(key, px) {
     const k = `${key}:${px}`;
@@ -612,7 +631,7 @@
 
   // ---------------------------------------------------------------- ノートの画面
   function openNote() {
-    if (!started()) return;
+    if (!anyStarted()) return;
     const back = view && view.kind !== "note" && panel && !panel.hidden ? view : null;
     show({ kind: "note", back, next: 0 });
   }
@@ -633,6 +652,15 @@
     p.append(head("📓 ノート"));
     const body = el("div", "mys-body mys-notebook");
     p.append(body);
+    // 続きの章を始めていれば、1冊のまま「第1章」「第2章」の見出しで分ける（指示書 065）
+    const two = !!extCall("started");
+    if (started()) {
+      if (two) body.append(el("h3", "mys-chapter", `第1章「${D.title}」`));
+      noteChapter1(body, two);
+    }
+    extCall("noteSection", body, view);
+  }
+  function noteChapter1(body, two) {
     if (mem.noteSeen !== mem.notes.length) { mem.noteSeen = mem.notes.length; save(); }
     // 今どこまで進んだか（見つけた仕掛けだけ）
     const prog = el("section", "mys-note-prog");
@@ -665,11 +693,11 @@
     if (view.next > 0 && nx.length) nb.append(el("p", "mys-next", `次に調べる場所: ${nx[(view.next - 1) % nx.length]}`));
     if (nx.length) nb.append(btnEl(view.next > 0 ? (nx.length > 1 ? "ほかの場所を見る" : "次に調べる場所を見る") : "次に調べる場所を見る", "mys-next-btn", () => { view.next += 1; render(); }));
     body.append(nb);
-    // 最初から（041 の持ち物とは別に消す）
+    // 最初から（041 の持ち物とは別に消す）。続きの章を始めていれば、章ごとに選べる（指示書 065）
     const foot = el("div", "mys-reset");
-    if (!view.confirm) foot.append(btnEl("謎解きを最初から", "mys-reset-btn", () => { view.confirm = true; render(); }));
+    if (!view.confirm) foot.append(btnEl(two ? "第1章を最初から" : "謎解きを最初から", "mys-reset-btn", () => { view.confirm = true; render(); }));
     else {
-      foot.append(el("span", "items-note", "謎解きの記録を全部消します（トリビアの持ち物は残ります）。いいですか？"));
+      foot.append(el("span", "items-note", two ? "第1章の記録を消します（第2章とトリビアの持ち物は残ります）。いいですか？" : "謎解きの記録を全部消します（トリビアの持ち物は残ります）。いいですか？"));
       foot.append(btnEl("消す", "mys-reset-yes", () => { reset(); view = null; panel.hidden = true; changed(); }), btnEl("やめる", "mys-reset-no", () => { view.confirm = false; render(); }));
     }
     body.append(foot);
@@ -679,12 +707,13 @@
   let combineFrom = null, tabSay = "";
   function renderTab(body, rerender) {
     if (!D) { body.append(el("p", "items-note", "読み込み中…")); return; }
-    if (started()) body.append(btnEl("📓 ノートを開く（見つけた手掛かり）", "mys-open-note", () => openNote()));
+    if (anyStarted()) body.append(btnEl("📓 ノートを開く（見つけた手掛かり）", "mys-open-note", () => openNote()));
     // アイテム（調べる・組み合わせる）
     const own = D.items.filter((x) => has(x.id));
+    const own2 = extCall("items") || []; // 第2章のアイテム（指示書 065）
     const sec = el("section", "mys-items");
     sec.append(el("h3", "", "謎解きのアイテム"));
-    if (!own.length) sec.append(el("p", "items-note", "まだない"));
+    if (!own.length && !own2.length) sec.append(el("p", "items-note", "まだない"));
     if (tabSay) sec.append(el("p", "mys-say", tabSay));
     const grid = el("div", "items-grid");
     for (const it of own) {
@@ -699,6 +728,15 @@
         combineFrom = null;
         rerender();
       }));
+      card.append(acts);
+      grid.append(card);
+    }
+    for (const it of own2) { // 第2章のアイテムは「調べる」だけ
+      const card = el("div", "items-card mys-card");
+      card.dataset.mitem = it.id;
+      card.append(art(it.art, 4), el("b", "", it.name), el("small", "", it.hint));
+      const acts = el("div", "mys-card-acts");
+      acts.append(btnEl("調べる", "mys-examine", () => show({ kind: "examine2", id: it.id })));
       card.append(acts);
       grid.append(card);
     }
@@ -758,7 +796,7 @@
       }
       case "classroom:blues:1": return pickup("m-frame-rj", "ギターのうしろに");
       case "classroom:rock:0": return pickup("m-frame-ae", "アンプのうしろに");
-      default: return null;
+      default: return extCall("spot", where);
     }
   }
   function pickup(id, where) {
@@ -776,17 +814,18 @@
     if (where === "corridor:diary") return !mem.started;
     if (where === "corridor:door") return true;
     if (where === "corridor:frames" || where === "staff:drawer" || where === "music:box") return started();
-    return false;
+    return !!extCall("spotLive", where);
   }
   // まだ見つかっていないものが、その場所にあるか（札を「調べる」にする）
   const PICK = { "classroom:classical:0": "m-paper-a", "classroom:classical:1": "m-paper-b", "classroom:blues:1": "m-frame-rj", "classroom:rock:0": "m-frame-ae" };
   function pending(where) {
+    if (extCall("pending", where)) return true;
     if (!started()) return false;
     if (where === "classroom:jazz:0") return !mem.docs.includes("clipping");
     return !!PICK[where] && !mem.have.includes(PICK[where]);
   }
   // 謎解きの文書や部品が見つかる場所（指示書 049。目印と札を付けない場所。見つけたあとも）
-  const finds = () => ["corridor:diary", "classroom:jazz:0", ...Object.keys(PICK)];
+  const finds = () => ["corridor:diary", "classroom:jazz:0", ...Object.keys(PICK), ...(extCall("finds") || [])];
   function openOffice(first) { if (!opened()) { show({ kind: "door" }); return; } show({ kind: "office", first: !!first }); }
 
   let listeners = [];
@@ -799,7 +838,7 @@
   function placeNoteBtn() {
     const ib = doc.getElementById("items-open") || doc.querySelector(".items-open");
     const r = ib && !ib.hidden ? ib.getBoundingClientRect() : null;
-    const show = !!(D && started() && r && r.width);
+    const show = !!(D && anyStarted() && r && r.width);
     if (!noteBtn) {
       if (!show) return;
       noteBtn = el("button", "mys-note-open");
@@ -811,7 +850,7 @@
     }
     noteBtn.hidden = !show || isOpen();
     if (noteBtn.hidden) return;
-    const fresh = mem.notes.length > (mem.noteSeen || 0);
+    const fresh = (started() && mem.notes.length > (mem.noteSeen || 0)) || !!extCall("fresh");
     noteBtn.classList.toggle("has-new", fresh);
     noteBtn.setAttribute("aria-label", fresh ? "ノート（新しい手掛かりあり）" : "ノート");
     const w = noteBtn.offsetWidth || 96, hgt = noteBtn.offsetHeight || 40;
@@ -838,8 +877,22 @@
     b.noteSeen = 0;
     mem = b;
     save();
+    extCall("debugFill"); // 第2章のアイテムと文書も（指示書 065）
     return true;
   }
+
+  // 第2章（docs/mystery2.js）と共通に使う部品（指示書 065: 調べる、名前を入れる、ノート、返事は写しを作らない）
+  const kit = {
+    el, btnEl, head, say, docCard, srcLink, hintsOf, art, artURL, cheer, findNodes, nameKey, taught, nodeById, nm,
+    ctx: () => ctx, show, close, render, isOpen, view: () => view, panel: () => panel, changed, openNote, openOffice, opened, started,
+    names(listId) { // 名前を入れる欄の候補（第1章の最後の仕掛けと同じ。検索と同じ候補）
+      const dl = el("datalist");
+      dl.id = listId;
+      for (const n of (ctx.nodes() || []).slice(0, 6000)) { const o = el("option"); o.value = ctx.name(n); dl.append(o); }
+      return dl;
+    },
+    ART, // 絵を足すとき用（第2章のカセット・線）
+  };
 
   window.Mystery = {
     ready, whenReady, started, solved, opened, has, spot, spotLive, pending, finds, open: (kind, o) => show({ kind, ...(o || {}) }), close, isOpen, openOffice, openNote, debugFill,
@@ -847,5 +900,6 @@
     renderTab, reset, data: () => D, onChange(f) { listeners.push(f); },
     init(c) { ctx = { ...ctx, ...c }; infl = null; },
     peek: () => mem, _mem: () => JSON.parse(JSON.stringify(mem)), _view: () => view && { ...view }, _taught: taught,
+    extend(x) { exts.push(x); if (x.init) x.init(kit); changed(); },
   };
 })();

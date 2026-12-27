@@ -9,6 +9,8 @@
 答えが2つになったら、ここで止まる（画面では当てはまるものを全部正解にする）。
 指示書 063: 校長室の principal.json も確かめる。肖像画の言葉は出典（名前と https の URL）と原文が要り、原文は2文まで。
 校長の言葉（thanks と lines）は1つの吹き出しが2文まで、「まちがい」「正解」を言わない。肖像画の人は graph.json にいる。
+指示書 065: 第2章の mystery2.json も確かめる。カセットの4人の年が全部違い順が答えと合う、3組の全部から教わった人が1人だけ、
+配電盤の6本は5本が正しい向きだけ・1本が逆向きだけに線がある、放送の2人の間に道があり間が決めた人数以下。
 """
 import argparse
 import itertools
@@ -21,6 +23,7 @@ ROOT = Path(__file__).resolve().parent.parent
 MYSTERY = ROOT / "docs" / "data" / "mystery.json"
 GRAPH = ROOT / "docs" / "data" / "graph.json"
 PRINCIPAL = ROOT / "docs" / "data" / "principal.json"
+MYSTERY2 = ROOT / "docs" / "data" / "mystery2.json"
 NOTE = {"A": "A", "Bb": "B", "C": "C", "D": "D", "E": "E", "F": "F", "G": "G", "H": "H"}
 GERMAN = set("ABCDEFGH")
 
@@ -227,6 +230,106 @@ def check_principal(p, g=None):
     return errs
 
 
+def shortest_between(E, a, b, limit=40):
+    """a から b へ、影響の線の向きにたどったときの、間にいる人の数（つながらなければ None）"""
+    out = {}
+    for x, y in E:
+        out.setdefault(x, []).append(y)
+    seen, front, k = {a}, [a], 0
+    while front and k <= limit:
+        nxt = []
+        for x in front:
+            for y in out.get(x, ()):
+                if y == b:
+                    return k
+                if y not in seen:
+                    seen.add(y)
+                    nxt.append(y)
+        front, k = nxt, k + 1
+    return None
+
+
+def check_mystery2(d, g):
+    """謎解き 第2章（指示書 065）の答えと条件"""
+    errs = []
+    nodes = g["nodes"]
+    byid = {n["id"]: n for n in nodes}
+    E = influence(g)
+    P = d["puzzles"]
+    items = {x["id"]: x for x in d["items"]}
+
+    def need(i, where):
+        if i not in byid:
+            errs.append(f"第2章 {where}: {i} が graph.json にいません")
+            return None
+        return byid[i]
+
+    # 謎1: カセットの4人の生まれた年が全部違い、先に生まれた順に裏の数字を並べると答えになる
+    ph = P["phone"]
+    tapes = [items[t] for t in ph["tapes"]]
+    years = []
+    for t in tapes:
+        n = need(t["person"], t["id"])
+        years.append((n or {}).get("year"))
+    if None in years or len(set(years)) != len(years):
+        errs.append(f"第2章 電話: カセットの人の年がそろっていないか、同じ年がある（{years}）")
+    else:
+        order = "".join(t["back"] for _, t in sorted(zip(years, tapes), key=lambda x: x[0]))
+        if order != ph["answer"]:
+            errs.append("第2章 電話: 生まれた順に裏の数字を並べたものが答えと違う")
+    if len({t["back"] for t in tapes}) != len(tapes):
+        errs.append("第2章 電話: 裏の数字に同じものがある")
+    if len({t["spot"] for t in tapes}) != len(tapes):
+        errs.append("第2章 電話: カセットの置き場所が重なっている")
+    # 謎2: 3組の全部から教わった人が1人だけ
+    lk = P["locker"]
+    for t in lk["three"]:
+        need(t, "ロッカーの3組")
+    who = [n["id"] for n in nodes if all((t, n["id"]) in E for t in lk["three"])]
+    if who != [lk["answer"]]:
+        errs.append(f"第2章 ロッカー: 3組の全部から教わった人が {len(who)} 人います（1人だけのはず。画面では全員を正解にする）")
+    # 謎3: 6本のうち、5本が正しい向きだけに線があり、1本が逆向きだけに線がある
+    pn = P["panel"]
+    rev = []
+    for i, (a, b) in enumerate(pn["wires"]):
+        need(a, f"配電盤 {i + 1}")
+        need(b, f"配電盤 {i + 1}")
+        fwd, back = (a, b) in E, (b, a) in E
+        if fwd and back:
+            errs.append(f"第2章 配電盤 {i + 1}: 両向きに線がある")
+        elif not fwd and not back:
+            errs.append(f"第2章 配電盤 {i + 1}: どちら向きにも線がない")
+        elif back:
+            rev.append(i)
+    if rev != [pn["answer"]]:
+        errs.append(f"第2章 配電盤: 逆向きの線が {len(rev)} 本（1本だけのはず）")
+    # 最後: 2人の間に道があり、間が決めた人数以下
+    bc = P["broadcast"]
+    need(bc["left"], "放送の左の端")
+    need(bc["right"], "放送の右の端")
+    k = shortest_between(E, bc["left"], bc["right"])
+    if k is None:
+        errs.append("第2章 放送: 左の端から右の端へ、黒板の線でつながらない")
+    elif k > bc["max_between"]:
+        errs.append(f"第2章 放送: いちばん短い道でも間が {k} 人（{bc['max_between']} 人まで）")
+    # 文書は100字まで。ヒントは2段で、答えの言葉を書かない
+    for i, x in d["docs"].items():
+        if len(x["text"]) > 100:
+            errs.append(f"第2章 文書 {i}: {len(x['text'])} 字（100字まで）")
+    ans = {"phone": [ph["answer"]], "locker": [], "panel": []}
+    for i in [lk["answer"]]:
+        n = byid.get(i, {})
+        ans["locker"] += [s for s in (n.get("name"), n.get("ja")) if s]
+    for pid, P1 in P.items():
+        if len(P1.get("hints", [])) != 2:
+            errs.append(f"第2章 {pid}: ヒントは2段")
+        for h in P1.get("hints", []):
+            for w in ans.get(pid, []):
+                if w and w in h:
+                    errs.append(f"第2章 {pid}: ヒントに答えが書いてある")
+    return errs
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--check", action="store_true", help="mystery.json を graph.json と照らす")
@@ -239,6 +342,8 @@ def main(argv=None):
     errs = check(d, g)
     if PRINCIPAL.exists():
         errs += check_principal(json.loads(PRINCIPAL.read_text(encoding="utf-8")), g)
+    if MYSTERY2.exists():
+        errs += check_mystery2(json.loads(MYSTERY2.read_text(encoding="utf-8")), g)
     for e in errs:
         print(f"✗ {e}")
     print(f"謎 {len(d['puzzles'])} つ、文書 {len(d['docs'])} 枚、直すところ {len(errs)}")

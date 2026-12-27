@@ -582,7 +582,7 @@
   // 合言葉が合ったら、トリビアと謎解きのアイテムを全部持った状態にする（謎は解けたことにしない）。
   // 合言葉はリポジトリに書かない。docs/data/debug.json の照らし合わせの値（PBKDF2-HMAC-SHA256）とだけ比べる。
   // 入れる前の持ち物と記録は debug.backup に残し、「デバッグをやめる」で戻す
-  const DEBUG_KEY = "debug.backup", DEBUG_KEYS = ["items.v1", "mystery.v1", "school.grade"];
+  const DEBUG_KEY = "debug.backup", DEBUG_KEYS = ["items.v1", "mystery.v1", "mystery2.v1", "school.grade"];
   const debugOn = () => !!store.get(DEBUG_KEY);
   async function debugMatch(word) {
     const cfg = await fetch("data/debug.json", { cache: "no-cache" }).then((r) => (r.ok ? r.json() : null)).catch(() => null);
