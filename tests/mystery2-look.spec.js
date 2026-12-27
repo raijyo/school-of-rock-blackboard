@@ -28,7 +28,7 @@ const nameLen = (n) => Math.max((n.name || "").length, (n.ja || "").length * 2);
 const LONG = GRAPH.nodes.filter((n) => n.id !== B.left && n.id !== B.right).sort((a, b) => nameLen(b) - nameLen(a)).slice(0, 14).map((n) => n.id);
 // 線がいちばん多い人（一覧が長くなる）
 const BUSY_OUT = [...OUT.entries()].sort((a, b) => b[1].length - a[1].length)[0][0];
-const BUSY_IN = [...INN.entries()].filter(([id]) => id !== BUSY_OUT).sort((a, b) => b[1].length - a[1].length)[0][0];
+const BUSY_IN = [...INN.entries()].filter(([id]) => id !== BUSY_OUT && !(OUT.get(BUSY_OUT) || []).includes(id) && id !== B.right).sort((a, b) => b[1].length - a[1].length)[0][0];
 
 test.use({ trace: "off", screenshot: "off", video: "off" });
 test.afterEach(async ({ page }) => { await page.close().catch(() => {}); });
@@ -55,7 +55,8 @@ function inspect() {
   const root = document.querySelector(".mys-panel");
   const out = [];
   if (!root || root.hidden) return ["窓が開いていない"];
-  const vis = (e) => { const r = e.getBoundingClientRect(); const s = getComputedStyle(e); return r.width > 0 && r.height > 0 && s.visibility !== "hidden" && s.display !== "none"; };
+  // 閉じた <details> の中は、描かれていなくても四角を持つことがあるので、checkVisibility で見えているものだけにする
+  const vis = (e) => { const r = e.getBoundingClientRect(); const s = getComputedStyle(e); return r.width > 0 && r.height > 0 && s.visibility !== "hidden" && s.display !== "none" && (!e.checkVisibility || e.checkVisibility({ contentVisibilityAuto: true, visibilityProperty: true })); };
   const parse = (c) => { const m = String(c).match(/rgba?\(([^)]+)\)/); if (!m) return [0, 0, 0, 0]; const p = m[1].split(/[ ,/]+/).filter(Boolean).map(Number); return [p[0], p[1], p[2], p.length > 3 ? p[3] : 1]; };
   const over = (top, under) => { const a = top[3]; return [0, 1, 2].map((i) => top[i] * a + under[i] * (1 - a)).concat(1); };
   // その部品の下に見えている地の色（親をたどって重ねる）
@@ -134,7 +135,7 @@ function inspect() {
     if (x.rects.some((q) => q.right > er.right + 2 || q.left < er.left - 2)) out.push(`字が枠の外へ出る ${tag(x.el)}`);
   }
   for (const e of root.querySelectorAll("*")) {
-    if (!vis(e)) continue;
+    if (!vis(e) || e.tagName === "INPUT") continue; // 入力欄の中は、長い名前でも横に送って読める
     const s = getComputedStyle(e);
     if ((s.overflowX === "hidden" || s.overflowX === "clip") && e.scrollWidth > e.clientWidth + 1) out.push(`横が隠れる ${tag(e)}`);
     if ((s.overflowY === "hidden" || s.overflowY === "clip") && e.scrollHeight > e.clientHeight + 1) out.push(`縦が隠れる ${tag(e)}`);
@@ -203,7 +204,10 @@ test("065 見た目: 最後の謎の画面（はじめ、人数が多いとき�
   await page.evaluate(() => window.Mystery.open("studio"));
   issues.push(...(await check(page, "はじめ")));
   // 名前の長い人を9人足し、両側の一覧を開く（一覧は線のいちばん多い人のもの）
-  await page.evaluate(([L, R]) => { const m = window.Mystery2.peek(); m.chain = { L, R }; window.Mystery.close(); window.Mystery.open("studio", { listL: true, listR: true }); }, [[...LONG.slice(0, 6), BUSY_OUT], [...LONG.slice(6, 8), BUSY_IN]]);
+  // 左の最後と右の最初がつながっていると種明かしに進むので、つながらない2人で並べる
+  const rest = LONG.slice(6).filter((id) => id !== BUSY_OUT && id !== BUSY_IN && !(OUT.get(BUSY_OUT) || []).includes(id));
+  await page.evaluate(([L, R]) => { const m = window.Mystery2.peek(); m.chain = { L, R }; window.Mystery.close(); window.Mystery.open("studio", { listL: true, listR: true }); }, [[...LONG.slice(0, 6), BUSY_OUT], [rest[0], rest[1], BUSY_IN]]);
+  expect(await page.evaluate(() => window.Mystery2.solved("broadcast")), "最後の謎の画面のまま").toBe(false);
   issues.push(...(await check(page, "人数が多い")));
   // ヒントを全部開く
   await page.evaluate(() => { const m = window.Mystery2.peek(); m.hints.broadcast = 2; window.Mystery.close(); window.Mystery.open("studio"); });
