@@ -18,13 +18,18 @@ for (const id of IDS) {
         if (b.right > W + 1 || b.left < -1) out.push(`画面外 ${el.tagName}.${el.className} ${Math.round(b.left)}-${Math.round(b.right)}/${W}`);
         if (el.scrollWidth > el.clientWidth + 2 && getComputedStyle(el).overflowX === "visible" && el.clientWidth) out.push(`はみ出し ${el.tagName}.${el.className} ${el.scrollWidth}>${el.clientWidth}`);
       }
-      const h2 = [...art.querySelectorAll("h2")].map((h) => h.textContent.trim());
+      const h2 = [...art.querySelectorAll(":scope > h3")].map((h) => h.textContent.trim());
       const srcs = [...document.querySelectorAll("#deep .deep-sources a")].map((a) => a.href);
       const raw = /\]\(|^#|\*\*/m.test(art.innerText);
-      return { side: document.documentElement.scrollWidth > W + 1, out: out.slice(0, 8), h2: h2.length, srcs: srcs.length, raw, fs: parseFloat(getComputedStyle(art.querySelector("p")).fontSize), artW: Math.round(box.width), W };
+      return { side: document.documentElement.scrollWidth > W + 1, out: out.slice(0, 8), h2: h2.length, srcs: srcs.length, raw, fs: parseFloat(getComputedStyle(art.querySelector(":scope > p:not(.deep-kicker):not(.deep-meta)")).fontSize), artW: Math.round(box.width), W };
     });
     console.log("RES", testInfo.project.name, id, JSON.stringify(r));
-    await page.screenshot({ path: require("path").join(__dirname, "screens", testInfo.project.name, `003_${id.slice(0, 8)}.png`), scale: "css" });
+    for (const [nm, sel] of [["top", null], ["src", "#deep .deep-sources"]]) {
+      if (sel) await page.locator(sel).evaluate((e) => e.scrollIntoView({ block: "start" }));
+      const buf = await page.screenshot({ scale: "css" });
+      const b64 = buf.toString("base64"), size = 6000, n = Math.ceil(b64.length / size);
+      for (let i = 0; i < n; i++) console.log(`SHOT ${testInfo.project.name}_${id.slice(0, 8)}_${nm} ${i + 1}/${n} ${b64.slice(i * size, (i + 1) * size)}`);
+    }
     expect(errs).toEqual([]);
     expect(r.side, "横にはみ出さない").toBe(false);
     expect(r.out, "画面からはみ出す部品").toEqual([]);
