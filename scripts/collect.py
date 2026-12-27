@@ -1224,7 +1224,7 @@ def first_release_year(mbid: str, albums: list | None = None) -> int | None:
 # 1日目（2026-12-28）は、新しく取った年を search_first に残すだけで、黒板に出る年（first）は今のままにする。
 # 正解データとの一致と、10年以上変わる人を確かめてから、False にして黒板に出す（指示書 066）
 MB_SEARCH_SHADOW = True
-MB_SEARCH_STOP_PEOPLE = 2  # 続けてこの人数が断られ続けたら、その日の年の取得を打ち切る（あとの手順は止めない）
+MB_SEARCH_STOP_PEOPLE = 3  # 続けてこの人数が断られ続けたら、その日の年の取得を打ち切る（あとの手順は止めない）
 
 
 def collect_first_releases(details: dict, refresh: int = 50, budget: float = 2700):

@@ -68,7 +68,7 @@ class Fetch(unittest.TestCase):
         self.assertEqual(saved["first"], {"a": 1975})
 
     def test_stops_early_when_refused(self):
-        # 2人続けて断られ続けたら、その日は打ち切る（あとの人には問い合わせない）
+        # 3人続けて断られ続けたら、その日は打ち切る（あとの人には問い合わせない）
         asked = []
         details = {q: {"mb": q, "sitelinks": 10 - i, "albums": [{"t": "x"}]} for i, q in enumerate("abcde")}
         cache = {"first": {}, "search": []}
@@ -79,7 +79,7 @@ class Fetch(unittest.TestCase):
         with mock.patch.object(collect, "load", lambda *a: cache), mock.patch.object(collect, "save", lambda n, v: None), \
                 mock.patch.object(collect.time, "sleep"), mock.patch.object(collect, "first_release_year_search", refuse):
             collect.collect_first_releases(details, refresh=0)
-        self.assertEqual(asked, ["a", "b"])
+        self.assertEqual(asked, ["a", "b", "c"])
 
     def test_keeps_old_year_when_refused(self):
         # 断られ続けた人は、前の年のまま（一度に空にしない）。印も付けない
