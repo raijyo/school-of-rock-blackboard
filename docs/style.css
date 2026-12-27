@@ -1636,7 +1636,7 @@ button.items-card { cursor: pointer; }
 .mys-pair2 .mys-name-in { flex: 1 1 140px; min-width: 140px; min-height: 44px; font: 16px var(--font, sans-serif); padding: 6px 10px; border-radius: 8px; border: 2px solid #e2b84a; }
 .mys-result { display: flex; flex-direction: column; gap: 6px; padding: 8px; border-radius: 10px; background: rgba(244,241,230,.06); }
 .mys-result-acts { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
-.mys-listen { display: inline-flex; align-items: center; min-height: 44px; padding: 0 12px; border-radius: 8px; background: #e2b84a; color: #2a1f34; text-decoration: none; font-size: 15px; }
+.mys-result-acts .mys-listen { display: inline-flex; align-items: center; min-height: 44px; max-width: 100%; box-sizing: border-box; padding: 4px 12px; border-radius: 8px; background: #e2b84a; color: #2a1f34; text-decoration: none; font-size: 15px; line-height: 1.3; overflow-wrap: anywhere; }
 .mys-wall2 { display: flex; flex-direction: column; gap: 6px; }
 .mys-wall-path { padding: 8px; border-radius: 6px; background: #e8dcc0; border-left: 4px solid #8a5a2a; color: #2b2219; display: flex; flex-direction: column; gap: 4px; }
 .mys-wall-path .mys-note { color: #2b2219; }
