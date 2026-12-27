@@ -32,6 +32,8 @@ function shortest(a, b) {
   return p;
 }
 const B = D2.puzzles.broadcast;
+// 黒板でよく知られた人（線のある人のうち pop の高い順に300人。docs/mystery2.js のおまかせと同じ決め方）
+const FAMOUS = new Set(GRAPH.nodes.filter((n) => n.pop && (OUT.has(n.id) || INN.has(n.id))).sort((a, b) => b.pop - a.pop || (a.id < b.id ? -1 : 1)).slice(0, 300).map((n) => n.id));
 const nameOf = (id) => GRAPH.nodes.find((n) => n.id === id).name;
 
 // 部屋の中身を残さない: 失敗しても写真・トレースを撮らず、終わる前にページを閉じる（失敗の記録に画面の字が載らない）
@@ -87,7 +89,8 @@ async function noOverflow(page) {
   expect(r.sw, "横にはみ出さない").toBeLessThanOrEqual(r.cw + 1);
 }
 async function bigEnough(page) {
-  const r = await page.evaluate(() => [...document.querySelectorAll(".mys-panel button, .mys-panel a.mys-listen, .mys-panel summary")].filter((b) => b.offsetParent).map((b) => { const q = b.getBoundingClientRect(), s = getComputedStyle(b); return { t: b.textContent.trim().slice(0, 14), h: q.height, w: q.width, f: parseFloat(s.fontSize) }; }));
+  // 失敗しても画面の字は出さない（何番目の部品かだけ）
+  const r = await page.evaluate(() => [...document.querySelectorAll(".mys-panel button, .mys-panel a.mys-listen, .mys-panel summary")].filter((b) => b.offsetParent).map((b, i) => { const q = b.getBoundingClientRect(), s = getComputedStyle(b); return { t: `${b.tagName.toLowerCase()}.${b.classList[0] || ""} ${i}`, h: q.height, w: q.width, f: parseFloat(s.fontSize) }; }));
   for (const b of r) {
     expect(b.h, `「${b.t}」の高さ`).toBeGreaterThanOrEqual(44);
     expect(b.w, `「${b.t}」の幅`).toBeGreaterThanOrEqual(44);
@@ -203,6 +206,10 @@ test("065 放送室: 2人を選ぶと道を探し、別の道・つながらな�
   await panel(page).locator(".mys-other").click();
   differs(await panel(page).locator(".mys-result .mys-path").textContent(), first, "別の道に替わる");
   await expect(panel(page).locator(".mys-result .mys-listen")).toHaveCount(2);
+  // 「▶ ○○ を聴く」: だれの曲か分かる（両端の2人の名前が入り、2つの字が違う）
+  const ls = await panel(page).locator(".mys-result .mys-listen").allTextContents();
+  const ends = await panel(page).locator(".mys-result .mys-path-step .mys-person").evaluateAll((bs) => [bs[0], bs[bs.length - 1]].map((b) => b.textContent.trim()));
+  expect(ls[0].includes(ends[0]) && ls[1].includes(ends[1]) && ls[0] !== ls[1] && ls.every((t) => t.includes("を聴く")), "聴くボタンに両端の名前が入る").toBe(true);
   expect(await panel(page).locator(".mys-result .mys-listen").first().getAttribute("target")).toBe("_blank");
   // 逆向きならつながる2人
   await send(p[p.length - 1], p[0]);
@@ -220,6 +227,8 @@ test("065 放送室: 2人を選ぶと道を探し、別の道・つながらな�
     await panel(page).locator(".mys-omakase").click();
     await says(panel(page).locator(".mys-result .mys-say"), "届いた", "決まった返事が出る");
     seen.add(await panel(page).locator(".mys-result .mys-path").textContent());
+    const ids = await panel(page).locator(".mys-result .mys-path-step .mys-person").evaluateAll((bs) => bs.map((b) => b.dataset.id));
+    expect(FAMOUS.has(ids[0]) && FAMOUS.has(ids[ids.length - 1]), "おまかせの両端は、黒板でよく知られた人").toBe(true);
     await panel(page).locator(".mys-keep").click();
   }
   expect(seen.size, "おまかせの2人が毎回同じではない").toBeGreaterThan(1);
