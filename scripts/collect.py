@@ -1114,11 +1114,11 @@ def albums_missing(cache: dict, details: dict) -> list[str]:
 # 入らないときは、答えの中のいちばん古い年を上限にして、年の範囲を半分ずつ狭める（0件ならその年より前はない）
 MB_SEARCH_STEPS = 10  # 1人に使う検索の回数の上限（範囲を半分ずつ狭めても、1900年から今年まで7回で足りる）
 MB_SEARCH_FLOOR = 1900  # これより前の盤はない（1900年より前に生まれた人は、そもそも取らない）
-MB_SEARCH_BACKOFF = 20  # 混んでいると断られたときに待つ秒（1回目20秒、2回目40秒…）。校内News の新譜（#251）と同じやり直し方
-MB_SEARCH_GIVE_UP = 4  # 続けてこの回数断られたら、その人は今日はやめる（前の年のまま）
+MB_SEARCH_BACKOFF = 30  # 混んでいると断られたときに待つ秒（1回目30秒、2回目60秒…）。校内News の新譜（#251）と同じやり直し方
+MB_SEARCH_GIVE_UP = 5  # 続けてこの回数断られたら、その人は今日はやめる（前の年のまま）
 MB_SKIP_SECONDARY = ("Compilation", "Live", "Remix", "DJ-mix", "Mixtape/Street", "Interview", "Spokenword",
                      "Audiobook", "Audio drama", "Demo")
-MB_SEARCH_COUNT = {"queries": 0}  # 記録用: 検索を何回使ったか
+MB_SEARCH_COUNT = {"queries": 0, "refused": 0}  # 記録用: 検索を何回使ったか、そのうち何回断られたか
 
 
 def search_query(mbid: str, before: int) -> str:
@@ -1150,6 +1150,7 @@ def mb_search(query: str, sleep=time.sleep) -> dict:
             return http_json(f"{MB_API}/release", {"query": query, "limit": 100, "fmt": "json"}, retries=1)
         except Exception:  # noqa: BLE001
             fails += 1
+            MB_SEARCH_COUNT["refused"] += 1
             if fails >= MB_SEARCH_GIVE_UP:
                 raise
             sleep(MB_SEARCH_BACKOFF * fails)
