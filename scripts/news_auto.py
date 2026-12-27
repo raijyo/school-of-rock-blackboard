@@ -59,6 +59,8 @@ MIN_GAP_MIN = 60  # 同じ媒体の RSS を読む間を、これより短くし�
 COLS = ["id", "date", "kind", "artist", "artist_id", "room", "headline", "summary",
         "source_name", "source_url", "source_url2", "checked_at", "lang"]
 MB_CHUNK = 40  # 1回の問い合わせに入れる人の数（URL が長くなりすぎないように）
+MB_BACKOFF = 60  # 混んでいると断られたときに待つ秒（1回目60秒、2回目120秒…）
+MB_GIVE_UP = 4  # 続けてこの回数断られたら、今日の新譜はやめる
 MB_SKIP_SECONDARY = {"Compilation", "Live", "Remix", "DJ-mix", "Mixtape/Street", "Interview", "Spokenword",
                      "Audiobook", "Audio drama", "Demo", "Soundtrack", "Field recording"}
 MB_TYPES = {"Album": "アルバム", "EP": "EP"}
@@ -136,6 +138,9 @@ def release_rows(groups, by_mbid, since, today, checked):
 
 
 def fetch_releases(nodes, today, fetch=get_json, sleep=time.sleep):
+    """黒板の人の最近の新譜を、MusicBrainz の検索で40人ずつ取る。
+    混んでいる（503）と断られたら、長めに待って同じまとまりを取り直す。続けて MB_GIVE_UP 回断られたら、今日はやめる
+    （断られる間に1つでも取れたら、数え直す）"""
     by_mbid = {n["mbid"]: n for n in nodes if n.get("mbid")}
     since = (dt.date.fromisoformat(today) - dt.timedelta(days=DAYS)).isoformat()
     mbids = sorted(by_mbid)
@@ -151,9 +156,11 @@ def fetch_releases(nodes, today, fetch=get_json, sleep=time.sleep):
             except RuntimeError as e:
                 fails += 1
                 log(f"  新譜: {e}")
-                if fails >= 5:  # 何度も断られるなら、今日はやめる（ほかの出どころは続ける）
-                    raise RuntimeError("MusicBrainz に5回断られたのでやめた") from e
-                break
+                if fails >= MB_GIVE_UP:  # 何度も断られるなら、今日はやめる（ほかの出どころは続ける）
+                    raise RuntimeError(f"MusicBrainz に続けて{fails}回断られたのでやめた") from e
+                sleep(MB_BACKOFF * fails)  # 間を空けて、同じまとまりをもう一度
+                continue
+            fails = 0
             groups = data.get("release-groups") or []
             rows += release_rows(groups, by_mbid, since, today, today)
             offset += len(groups)
@@ -654,6 +661,19 @@ def merge(old, new, done, today):
     return list(by_id.values())
 
 
+def recheck_articles(rows, nodes):
+    """前に並べた記事（RSS）を、いまの名前の決まりで見直す。名前がもう題で探せない人（一般の言葉と同じ名前など）の記事は外す
+    （名前の決まりを直したとき、前の取り違えが紙面に残らないように。短く切った題は読み直さず、人で見る）"""
+    can = {n["id"] for _, _, n in name_index(nodes)}
+    out = []
+    for r in rows:
+        if r["id"].startswith("auto-rss-") and r["artist_id"] not in can:
+            log(f"  記事を外した: {r['headline'][:40]}（{r['artist']}）")
+            continue
+        out.append(r)
+    return out
+
+
 def run(sources, nodes, today, state):
     """出どころを1つずつ動かす。失敗しても次へ進む。結果（行・取れた出どころ・件数）を返す"""
     rows, done, counts = [], set(), {}
@@ -757,7 +777,7 @@ def main():
     state = json.loads(STATE.read_text(encoding="utf-8")) if STATE.exists() else {}
     sources = {a.only: SOURCES[a.only]} if a.only in SOURCES else {} if a.only else SOURCES
     new, done, counts = run(sources, nodes, today, state)
-    rows = merge(read_auto(), new, done, today)
+    rows = recheck_articles(merge(read_auto(), new, done, today), nodes)
     write_auto(rows)
     if not a.only or a.only == "来日":
         counts["来日"] = visits_step(nodes, today, state)

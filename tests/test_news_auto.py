@@ -46,7 +46,7 @@ class Releases(unittest.TestCase):
             rg(**{"artist-credit": [{"artist": {"id": "zz"}}, {"artist": {"id": "b1"}}]}),  # 黒板の人は客演だけ
             rg(title="")), [])
 
-    def test_pages_and_gives_up_after_five_refusals(self):
+    def test_pages_and_gives_up_after_repeated_refusals(self):
         nodes = [{"id": f"n{i}", "mbid": f"n{i}", "name": f"N{i}"} for i in range(na.MB_CHUNK + 1)]
         calls = []
 
@@ -65,8 +65,28 @@ class Releases(unittest.TestCase):
         def broken(url):
             raise RuntimeError("503")
         many = [{"id": f"n{i}", "mbid": f"n{i}"} for i in range(na.MB_CHUNK * 6)]
+        tries = []
         with self.assertRaises(RuntimeError):
-            na.fetch_releases(many, TODAY, fetch=broken, sleep=lambda s: None)
+            na.fetch_releases(many, TODAY, fetch=lambda u: (tries.append(u), broken(u)), sleep=lambda s: None)
+        self.assertEqual(len(tries), na.MB_GIVE_UP, "続けて断られた回数でやめる")
+
+    def test_waits_and_retries_the_same_chunk_when_busy(self):
+        # 2026-12-27 の毎日の更新で、最初のまとまりから 503 が続いて新譜が0件になった。待って同じまとまりを取り直す
+        nodes = [{"id": f"n{i}", "mbid": f"n{i}", "name": f"N{i}"} for i in range(na.MB_CHUNK * 2)]
+        calls, waits = [], []
+
+        def fetch(url):
+            calls.append(url)
+            if len(calls) in (1, 2, 4):  # 1つ目のまとまりは2回断られ、2つ目は1回断られる
+                raise RuntimeError("HTTP Error 503")
+            n = "n0" if len(calls) == 3 else f"n{na.MB_CHUNK}"
+            return {"count": 1, "release-groups": [rg(id=f"g{len(calls)}", **{"artist-credit": [{"artist": {"id": n}}]})]}
+        rows = na.fetch_releases(nodes, TODAY, fetch=fetch, sleep=waits.append)
+        self.assertEqual(len(calls), 5)
+        self.assertEqual(calls[0], calls[2], "断られたまとまりを、そのまま取り直す")
+        self.assertEqual({r["id"] for r in rows}, {"auto-mb-g3", "auto-mb-g5"})
+        self.assertIn(na.MB_BACKOFF, waits)
+        self.assertIn(na.MB_BACKOFF * 2, waits, "続けて断られると長く待つ")
 
 
 def wd(q, death, birth="", bprec="11"):
@@ -219,7 +239,8 @@ ATOM = """<?xml version="1.0" encoding="utf-8"?><feed xmlns="http://www.w3.org/2
 <published>2026-12-21T09:00:00+09:00</published><summary>要約は読まない</summary></entry></feed>"""
 NODES = [{"id": "rh", "name": "Radiohead", "ja": "レディオヘッド"}, {"id": "bs", "name": "Black Sabbath", "ja": "ブラック・サバス"},
          {"id": "sb", "name": "Sabbath"}, {"id": "q", "name": "Queen", "ja": "クイーン"}, {"id": "abc", "name": "ABBA"},
-         {"id": "mu", "name": "Muse", "ja": "ミューズ"}]
+         {"id": "mu", "name": "Muse", "ja": "ミューズ"}, {"id": "lv", "name": "Live", "ja": "ライブ"},
+         {"id": "ht", "name": "Heart", "ja": "ハート"}]
 
 
 class Articles(unittest.TestCase):
@@ -240,6 +261,16 @@ class Articles(unittest.TestCase):
         self.assertIsNone(m("Radioheads fans"), "言葉の一部")
         self.assertIsNone(m("Radiohead and Black Sabbath on one bill"), "2人いればだれの話か決めない")
         self.assertIsNone(m("Muse at the museum"))
+        # 2026-12-27 の取り違え: 題の「ライブ」で、バンドの Live の記事にしていた
+        self.assertIsNone(m("YONA YONA WEEKENDERS、恒例の周年ライブ全国ツアーへ拡大"), "ライブはふつうの言葉")
+        self.assertIsNone(m("ハートのアン・ウィルソンの半生をたどる"), "ハートはふつうの言葉（題だけでは決めない）")
+        self.assertEqual(m("レディオヘッド、ライブ映像を公開"), "rh", "ふつうの言葉があっても、ほかの名前では探せる")
+
+    def test_recheck_drops_old_mixups(self):
+        row = lambda rid, head, aid: {"id": rid, "headline": head, "artist_id": aid, "artist": aid}  # noqa: E731
+        rows = [row("auto-rss-1", "YONA YONA WEEKENDERS、周年ライブ", "lv"), row("auto-rss-2", "とても長い題を切ったので名前が…", "rh"),
+                row("auto-mb-x", "ライブ盤", "lv")]
+        self.assertEqual([r["id"] for r in na.recheck_articles(rows, NODES)], ["auto-rss-2", "auto-mb-x"])
 
     def test_japanese_everyday_words_are_not_band_names(self):
         """バンドの Live が「ライブ映像」に当たって、ほかの人の記事が Live の記事になっていた（2026-12-27）"""

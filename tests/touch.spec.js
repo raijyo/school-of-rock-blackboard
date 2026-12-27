@@ -177,16 +177,17 @@ test("押せるもの（023）: 廊下の押せるものを全部押すと、0.1
         const el = document.elementFromPoint(q.x, q.y);
         return { ...q, at: el ? `${el.tagName}.${typeof el.className === "string" ? el.className : ""}` : "none" };
       }));
-      // 生徒は歩いて画面の外へ行くので、1人ずつ見に行く
-      let k = 0;
+      // 生徒は歩いて画面の外へ行くので、1人ずつ見に行く。見つけたときの一覧の生徒をそのまま押す
+      // （見つけたあとで一覧を取り直すと、その間に生徒が画面の外へ出て、押す相手がいなくなることがあった）
+      let k = 0, all = [];
       await expect.poll(async () => {
-        const list = await free();
-        if (list.some((q) => q.at.startsWith("CANVAS"))) return true;
-        const q = list[k++ % list.length];
+        all = await free();
+        if (all.some((q) => q.at.startsWith("CANVAS"))) return true;
+        const q = all[k++ % all.length];
         if (q && q.world != null) { await page.evaluate((x) => window.School._look(x), q.world); await page.waitForTimeout(300); }
-        return (await free()).some((x) => x.at.startsWith("CANVAS"));
+        all = await free();
+        return all.some((x) => x.at.startsWith("CANVAS"));
       }, { timeout: 20_000, message: "上に何もない生徒がいる" }).toBe(true);
-      const all = await free();
       console.log(`NPCAT ${testInfo.project.name} ${all.map((q) => `${q.id}:${q.at}`).join(" ")}`);
       t = all.find((q) => q.at.startsWith("CANVAS"));
     }

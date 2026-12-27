@@ -51,6 +51,16 @@ jobs:
         continue-on-error: true
         run: python scripts/artist_requests.py
 
+      # 校内News の自動の記事（指示書 057）: 公開のデータ（MusicBrainz など）から新譜などを集め、data/news/auto.csv に書く。
+      # 鍵の要る API は使わない。取れなくても更新は止めない（あとの「写真を確かめる」で news.json に入る）
+      # オープンデータを集める（MusicBrainz に約100分、1秒に1回）より先に動かす。そのすぐあとだと MusicBrainz に
+      # 「混んでいる」と断られ続け、新譜が取れなかった（2026-12-27）。黒板の人は前の日の graph.json を使う
+      - name: 校内News の記事を自動で集める
+        if: ${{ !cancelled() && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') }}
+        continue-on-error: true
+        timeout-minutes: 30
+        run: python scripts/news_auto.py
+
       # 外部調査 CSV が push されたときも、新しく出てきた人の年代・写真を取るため Wikidata だけ集め直す（約5分）
       - name: オープンデータを集める（Wikidata・ListenBrainz・MusicBrainz）
         if: github.event_name != 'pull_request'
@@ -113,14 +123,6 @@ jobs:
         if: ${{ !cancelled() && github.event_name != 'pull_request' }}
         continue-on-error: true
         run: python scripts/lessons.py --assemble && python scripts/lessons.py --check
-
-      # 校内News の自動の記事（指示書 057）: 公開のデータ（MusicBrainz など）から新譜などを集め、data/news/auto.csv に書く。
-      # 鍵の要る API は使わない。取れなくても更新は止めない（次の「写真を確かめる」で news.json に入る）
-      - name: 校内News の記事を自動で集める
-        if: ${{ !cancelled() && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') }}
-        continue-on-error: true
-        timeout-minutes: 30
-        run: python scripts/news_auto.py
 
       # 校内News の写真: 黒板にいる人の公演が足されたら、作者・ライセンス・本人かを Commons で確かめて紙面に出す
       - name: 校内News の写真を確かめる（Wikimedia Commons）
