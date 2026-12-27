@@ -241,6 +241,12 @@ class Articles(unittest.TestCase):
         self.assertIsNone(m("Radiohead and Black Sabbath on one bill"), "2人いればだれの話か決めない")
         self.assertIsNone(m("Muse at the museum"))
 
+    def test_japanese_everyday_words_are_not_band_names(self):
+        """バンドの Live が「ライブ映像」に当たって、ほかの人の記事が Live の記事になっていた（2026-12-27）"""
+        idx = na.name_index([{"id": "lv", "name": "Live", "ja": "ライブ"}, {"id": "rh", "name": "Radiohead", "ja": "レディオヘッド"}])
+        self.assertIsNone(na.match_title("知らないバンド、ライブ映像を公開", idx))
+        self.assertEqual((na.match_title("レディオヘッド、ライブ映像を公開", idx) or {}).get("id"), "rh")
+
     def test_kinds_and_ng_words(self):
         self.assertEqual(na.title_kind("レディオヘッド、来日公演を発表"), "来日の知らせ")
         self.assertEqual(na.title_kind("Radiohead announce 2027 tour"), "ツアー")
