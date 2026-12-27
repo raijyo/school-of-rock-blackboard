@@ -7,7 +7,7 @@
   const KEY = "mystery2.v1";
   let K = null; // 第1章の部品（mystery.js の kit）
   let D = null;
-  const blank = () => ({ started: false, have: [], used: [], docs: [], solved: {}, plugged: [], hints: {}, marks: [], notes: [], noteSeen: 0, doneAt: null, wireTaken: false });
+  const blank = () => ({ started: false, have: [], used: [], docs: [], solved: {}, plugged: [], hints: {}, marks: [], notes: [], noteSeen: 0, doneAt: null, wireTaken: false, chain: { L: [], R: [] }, paths: [] });
   let mem = blank();
 
   function load() {
@@ -17,6 +17,8 @@
         const b = blank();
         for (const k of Object.keys(b)) if (v[k] !== undefined && typeof v[k] === typeof b[k] && (Array.isArray(b[k]) === Array.isArray(v[k]))) b[k] = v[k];
         if (typeof v.doneAt === "string") b.doneAt = v.doneAt;
+        if (!b.chain || !Array.isArray(b.chain.L) || !Array.isArray(b.chain.R)) b.chain = { L: [], R: [] };
+        b.paths = b.paths.filter((x) => x && Array.isArray(x.ids) && x.ids.length >= 2).slice(0, 5);
         mem = b;
       }
     } catch (_) { /* 読めなくても、その場では遊べる */ }
@@ -94,7 +96,7 @@
 
   function render(v, p) {
     if (!D) return null;
-    const f = { radio: renderRadio, phone: renderPhone, locker: renderLocker, panel2: renderPanel, bdoor: renderDoor, examine2: renderExamine }[v.kind];
+    const f = { radio: renderRadio, phone: renderPhone, locker: renderLocker, panel2: renderPanel, bdoor: renderDoor, examine2: renderExamine, studio: renderStudio }[v.kind];
     if (!f) return null;
     f(p, v);
     return true;
@@ -247,7 +249,7 @@
   function person(id) {
     const n = K.nodeById(id);
     const c = K.ctx();
-    const b = btn(n ? c.name(n) : "？", "mys-person", () => { if (n && c.board) { K.close(); resume = { kind: "panel2" }; c.board(n.id); } });
+    const b = btn(n ? c.name(n) : "？", "mys-person", () => { if (n && c.board) { const back = { ...view() }; K.close(); resume = back; c.board(n.id); } });
     if (n && c.face) { const im = c.face(n, 32); if (im) b.prepend(im); }
     b.setAttribute("aria-label", `${n ? c.name(n) : "？"}の黒板へ`);
     return b;
@@ -303,7 +305,7 @@
     body.append(row);
     if (added) K.say(body, `持っていた線を${added}本差した`, "ok");
     if (!opened()) { body.append(docCard("door-note")); return; }
-    body.append(el("p", "mys-note", "3本とも差した。扉の奥で、機械の明かりがついた。（放送室の中は、まだ準備中）"));
+    body.append(el("p", "mys-note", "3本とも差した。扉の奥で、機械の明かりがついた"), btn("放送室に入る", "mys-go", () => K.show({ kind: "studio" })));
   }
 
   // 持ち物の第2章のアイテムを調べる（裏返す）
@@ -324,6 +326,322 @@
     if (n && c.board) body.append(btn(`${c.name(n)}の黒板へ`, "mys-board", () => { K.close(); resume = { kind: "examine2", id: it.id }; c.board(n.id); }));
   }
 
+  // ---------------------------------------------------------------- 最後の謎と放送室（指示書 065 の2回目）
+  // 影響の線（教えた人 → 教わった人）の隣り合わせ。app.js が元の形 { s, t, type, src } に戻したもの
+  let G = null;
+  function graph() {
+    const E = (K.ctx().edges && K.ctx().edges()) || [];
+    if (G && G.n === E.length) return G;
+    const out = new Map(), inn = new Map(), src = new Map();
+    for (const e of E) {
+      if (e.type && e.type !== "influence") continue;
+      if (!out.has(e.s)) out.set(e.s, []);
+      if (!inn.has(e.t)) inn.set(e.t, []);
+      out.get(e.s).push(e.t);
+      inn.get(e.t).push(e.s);
+      if (e.src && e.src.length) src.set(`${e.s}>${e.t}`, e.src);
+    }
+    G = { n: E.length, out, inn, src };
+    return G;
+  }
+  const linked = (a, b) => (graph().out.get(a) || []).includes(b);
+  // a から b まで、線の向きにたどったときの、間にいる人の数（つながらなければ -1）。広さ優先で、早く見つけたら止める
+  function between(a, b) {
+    if (a === b) return -1;
+    const out = graph().out;
+    let front = [a], k = 0;
+    const seen = new Set([a]);
+    while (front.length) {
+      const nx = [];
+      for (const x of front) for (const y of out.get(x) || []) {
+        if (y === b) return k;
+        if (!seen.has(y)) { seen.add(y); nx.push(y); }
+      }
+      front = nx; k++;
+    }
+    return -1;
+  }
+  // いちばん短い道を全部（多すぎるときは max 本まで）。道は a から b までの id の並び
+  function shortestPaths(a, b, max = 24) {
+    const out = graph().out;
+    const dist = new Map([[a, 0]]), par = new Map();
+    let front = [a], found = false;
+    while (front.length && !found) {
+      const nx = [];
+      for (const x of front) for (const y of out.get(x) || []) {
+        if (!dist.has(y)) { dist.set(y, dist.get(x) + 1); par.set(y, [x]); nx.push(y); if (y === b) found = true; }
+        else if (dist.get(y) === dist.get(x) + 1) par.get(y).push(x);
+      }
+      front = nx;
+    }
+    if (!found) return [];
+    const paths = [];
+    const walk = (y, tail) => {
+      if (paths.length >= max) return;
+      if (y === a) { paths.push([a, ...tail]); return; }
+      for (const p of par.get(y) || []) walk(p, [y, ...tail]);
+    };
+    walk(b, []);
+    return paths;
+  }
+  const yearOf = (n) => (n && n.year ? (n.human ? `${n.year}年生まれ` : `結成 ${n.year}`) : "");
+  const nameOf2 = (id) => { const n = K.nodeById(id); return n ? K.ctx().name(n) : "？"; };
+  // 放送室の扉の向こう。最後の謎（解く前）と、放送室（解いたあと）
+  function renderStudio(p, v) {
+    const B = D.puzzles.broadcast;
+    p.setAttribute("aria-label", "放送室");
+    p.append(K.head("放送室", true));
+    const body = el("div", "mys-body");
+    p.append(body);
+    if (!opened()) { guide(body, "放送室の扉に、3本の線を差す", progLine()); return; }
+    if (solved("broadcast")) { renderRoom(body, v); return; }
+    if (addDoc("memo2")) save();
+    const ch = mem.chain;
+    const left = [B.left, ...ch.L], right = [...ch.R].reverse().concat(B.right); // 右の端から足した人は、右の端の前に並ぶ
+    const a = left[left.length - 1], b = right[0];
+    const gap = between(a, b);
+    const done = linked(a, b);
+    guide(body, "左の端と右の端のあいだに、人を1人ずつ足して、教えた者から教わった者へ線をつなぐ（左からも右からも足せる）",
+      done ? "つながった" : gap < 0 ? "この先は、つながっていない。1人戻そう" : `あと少なくとも ${gap} 人でつながる（足した人 ${ch.L.length + ch.R.length} 人）`);
+    body.append(docCard("memo2"));
+    // 道の見た目: 左の並び ― あいだ ― 右の並び
+    const row = el("ol", `mys-chain${done ? " done" : ""}`);
+    const cell = (id, side, k) => {
+      const li = el("li", "mys-link");
+      const n = K.nodeById(id);
+      li.append(person(id));
+      li.append(el("small", "mys-year", yearOf(n)));
+      if (side) li.dataset.side = side;
+      if (k != null) li.style.setProperty("--k", String(k));
+      return li;
+    };
+    left.forEach((id, i) => { row.append(cell(id, i ? "L" : "end", i)); if (i < left.length - 1) row.append(el("li", "mys-cl on", "↓")); });
+    row.append(el("li", `mys-cl ${done ? "on" : "gap"}`, done ? "↓" : gap < 0 ? "×" : `… あと ${gap} 人 …`));
+    right.forEach((id, i) => { row.append(cell(id, i < right.length - 1 ? "R" : "end", left.length + i)); if (i < right.length - 1) row.append(el("li", "mys-cl on", "↓")); });
+    body.append(row);
+    if (done) { finishChain(left.concat(right)); return; }
+    // 戻す（行き止まりのときは目立たせる）
+    const back = el("div", "mys-chain-back");
+    if (ch.L.length) back.append(btn(`左から足した ${nameOf2(ch.L[ch.L.length - 1])} を戻す`, `mys-undo${gap < 0 ? " hot" : ""}`, () => { ch.L.pop(); save(); K.render(); }));
+    if (ch.R.length) back.append(btn(`右から足した ${nameOf2(ch.R[ch.R.length - 1])} を戻す`, `mys-undo${gap < 0 ? " hot" : ""}`, () => { ch.R.pop(); save(); K.render(); }));
+    if (back.childNodes.length) body.append(back);
+    // 足す: 左の続き（この人から教わった人）と、右の前（この人に教えた人）
+    body.append(adder("L", a, v), adder("R", b, v));
+    body.append(hints("broadcast"));
+  }
+  // 1人足す欄（名前を入れるか、一覧から選ぶ）
+  function adder(side, from, v) {
+    const box = el("section", `mys-adder mys-adder-${side}`);
+    const fromName = nameOf2(from);
+    box.append(el("h3", "", side === "L" ? `左から足す（${fromName}の次）` : `右から足す（${fromName}の前）`));
+    const form = el("form", "mys-name");
+    const inp = el("input", "mys-name-in");
+    inp.type = "text"; inp.autocomplete = "off";
+    inp.placeholder = side === "L" ? `${fromName}から教わった人` : `${fromName}に教えた人`;
+    inp.setAttribute("aria-label", inp.placeholder);
+    inp.setAttribute("list", "mys2-names");
+    const go = el("button", "mys-answer", "足す");
+    go.type = "submit";
+    form.append(inp, go);
+    if (side === "L") form.append(K.names("mys2-names"));
+    form.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const hits = K.findNodes(inp.value);
+      if (!hits.length) { K.say(box, "黒板にいる人の名前で入れよう（候補から選べる）"); return; }
+      addLink(side, hits[0].id, box);
+    });
+    box.append(form);
+    // 一覧（多い人は、名前の順に開いて見る）
+    const ids = side === "L" ? graph().out.get(from) || [] : graph().inn.get(from) || [];
+    const open = v[`list${side}`];
+    if (ids.length) {
+      box.append(btn(open ? "一覧を閉じる" : `${side === "L" ? `${fromName}から教わった人` : `${fromName}に教えた人`}の一覧から選ぶ（${ids.length}人）`, "mys-list-btn", () => { v[`list${side}`] = !open; K.render(); }));
+      if (open) {
+        const ul = el("ul", "mys-pick-list");
+        const c = K.ctx();
+        const ns = ids.map((id) => K.nodeById(id)).filter(Boolean).sort((x, y) => c.name(x).localeCompare(c.name(y), "ja"));
+        for (const n of ns) {
+          const li = el("li");
+          const b = btn(c.name(n), "mys-pick", () => addLink(side, n.id, box));
+          b.dataset.id = n.id;
+          if (c.face) { const im = c.face(n, 28); if (im) b.prepend(im); }
+          li.append(b);
+          ul.append(li);
+        }
+        box.append(ul);
+      }
+    } else box.append(el("p", "mys-note", side === "L" ? `${fromName}から先の線は、黒板にない` : `${fromName}より前の線は、黒板にない`));
+    return box;
+  }
+  function addLink(side, id, box) {
+    const B = D.puzzles.broadcast, ch = mem.chain;
+    const left = [B.left, ...ch.L], right = [...ch.R].reverse().concat(B.right);
+    const a = left[left.length - 1], b = right[0];
+    if (left.includes(id) || right.includes(id)) { K.say(box, "その人は、もう道にいる"); return; }
+    const ok = side === "L" ? linked(a, id) : linked(id, b);
+    if (!ok) {
+      const t = "この2人の間には、黒板に線がない";
+      K.say(box, side === "L" ? `${nameOf2(a)} → ${nameOf2(id)}: ${t}` : `${nameOf2(id)} → ${nameOf2(b)}: ${t}`);
+      noteSay("broadcast", "noline", `${t}（足せるのは、線がある人だけ）`);
+      return;
+    }
+    (side === "L" ? ch.L : ch.R).push(id);
+    const v = view();
+    v.listL = v.listR = false;
+    save();
+    K.render();
+    const na = side === "L" ? id : a, nb = side === "L" ? b : id;
+    if (!linked(na, nb) && between(na, nb) < 0) {
+      const t = "この人の先は、つながっていない";
+      K.say(K.panel().querySelector(".mys-body"), `明かりがついた。でも、${t}。戻すボタンで1人戻そう`);
+      noteSay("broadcast", "dead", `明かりがついても、${t}ことがある。そのときは1人戻す`);
+    } else K.say(K.panel().querySelector(".mys-body"), "明かりがついた", "ok");
+  }
+  // つながった: 道を残して、種明かしへ
+  function finishChain(path) {
+    mem.chain = { L: [], R: [] };
+    keepPath(path, true);
+    markSolved("broadcast");
+    mem.doneAt = new Date().toISOString();
+    save();
+    K.show({ kind: "studio", reveal: true });
+  }
+  function keepPath(path, first = false) {
+    const key = path.join(">");
+    // 5本まで。最後の謎で作った道は、ほかの道を貼っても残す（はがすのは自分で）
+    const old = (mem.paths || []).filter((x) => x.ids.join(">") !== key);
+    const keepFirst = first ? [] : old.filter((x) => x.first);
+    const rest = old.filter((x) => first || !x.first);
+    mem.paths = [{ ids: path, at: new Date().toISOString().slice(0, 10), first }, ...keepFirst, ...rest].slice(0, 5);
+  }
+  // 道を名前と年で並べる（押すと黒板へ）。flow のときは左から順に明かりが流れる
+  function pathView(ids, flow) {
+    const ol = el("ol", `mys-path${flow ? " flow" : ""}`);
+    ids.forEach((id, i) => {
+      const li = el("li", "mys-path-step");
+      li.style.setProperty("--k", String(i));
+      li.append(person(id), el("small", "mys-year", yearOf(K.nodeById(id))));
+      ol.append(li);
+    });
+    return ol;
+  }
+  // 線ごとの出典（データにある分だけ）
+  function pathSources(ids) {
+    const box = el("details", "mys-path-src");
+    box.append(el("summary", "", "線の出典"));
+    const ul = el("ul");
+    for (let i = 0; i < ids.length - 1; i++) {
+      const s = graph().src.get(`${ids[i]}>${ids[i + 1]}`) || [];
+      const li = el("li", "", `${nameOf2(ids[i])} → ${nameOf2(ids[i + 1])}: `);
+      if (!s.length) li.append(el("span", "", "この黒板の影響の線"));
+      s.slice(0, 2).forEach((x, k) => {
+        if (k) li.append(document.createTextNode("、"));
+        if (x.url) { const a = el("a", "mys-src", `${x.label} ↗`); a.href = x.url; a.target = "_blank"; a.rel = "noopener"; li.append(a); }
+        else li.append(el("span", "", x.label));
+      });
+      ul.append(li);
+    }
+    box.append(ul);
+    return box;
+  }
+  const listenURL = (id) => `https://music.youtube.com/search?q=${encodeURIComponent(nameOf2(id))}`;
+  function listenLink(id) {
+    const a = el("a", "mys-listen", "▶ 聴く");
+    a.href = listenURL(id); a.target = "_blank"; a.rel = "noopener";
+    a.setAttribute("aria-label", `${nameOf2(id)}を聴く（外のサービスが開く）`);
+    return a;
+  }
+  function renderRoom(body, v) {
+    const B = D.puzzles.broadcast;
+    if (v.reveal) {
+      guide(body, "種明かしを読む。そのあと、好きな2人を選んで放送できる", "第2章を解いた");
+      const box = el("div", "mys-explain mys-reveal2");
+      box.append(el("b", "", "種明かし"), el("p", "", D.explain.broadcast.text));
+      const first = (mem.paths || []).find((x) => x.first);
+      if (first) box.append(el("p", "mys-note", "君が作った道"), pathView(first.ids, true), pathSources(first.ids));
+      box.append(el("small", "mys-src", "根拠: この黒板の影響の線と、線ごとの出典"));
+      body.append(box);
+      const ex = el("details", "mys-explains");
+      ex.append(el("summary", "", "4つの謎の種明かしを読み返す"));
+      for (const k of ["phone", "locker", "panel", "broadcast"]) ex.append(el("h3", "", D.puzzles[k].name), el("p", "", D.explain[k].text));
+      body.append(ex);
+      body.append(btn("放送室で遊ぶ", "mys-go", () => { v.reveal = false; K.render(); }));
+      return;
+    }
+    guide(body, "好きな2人を選ぶと、影響の線でつながる道を探して放送する", `壁に貼った道 ${(mem.paths || []).length} / 5本`);
+    // 2人を選ぶ
+    const form = el("form", "mys-pair2");
+    const mk = (ph, val) => { const i = el("input", "mys-name-in"); i.type = "text"; i.autocomplete = "off"; i.placeholder = ph; i.setAttribute("aria-label", ph); i.setAttribute("list", "mys2-names"); if (val) i.value = val; return i; };
+    const c = K.ctx();
+    const ia = mk("送る人（昔の人）", v.a ? c.name(K.nodeById(v.a)) : ""), ib = mk("届ける人（今の人）", v.b ? c.name(K.nodeById(v.b)) : "");
+    const go = el("button", "mys-answer", "放送する");
+    go.type = "submit";
+    form.append(ia, ib, go, K.names("mys2-names"));
+    form.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const ha = K.findNodes(ia.value), hb = K.findNodes(ib.value);
+      if (!ha.length || !hb.length) { K.say(body, "黒板にいる人の名前で入れよう（候補から選べる）"); return; }
+      broadcast(ha[0].id, hb[0].id);
+    });
+    body.append(form, btn("おまかせ", "mys-omakase", () => omakase()));
+    if (v.paths) {
+      const res = el("section", "mys-result");
+      if (v.paths.length) {
+        const ids = v.paths[v.pick % v.paths.length];
+        res.append(el("p", "mys-say ok", `放送が届いた。間に ${ids.length - 2} 人`), pathView(ids, true));
+        const acts = el("div", "mys-result-acts");
+        if (v.paths.length > 1) acts.append(btn(`別の道（${(v.pick % v.paths.length) + 1} / ${v.paths.length}）`, "mys-other", () => { v.pick += 1; K.render(); }));
+        acts.append(listenLink(ids[0]), listenLink(ids[ids.length - 1]));
+        acts.append(btn("この道を壁に貼る", "mys-keep", () => { keepPath(ids); save(); K.render(); K.say(K.panel().querySelector(".mys-body"), "壁に貼った", "ok"); }));
+        res.append(acts, pathSources(ids));
+      } else {
+        res.append(el("p", "mys-say", v.reverse ? "黒板の線では、まだつながっていない。向きを逆にする（届ける人から送る人へ）と、つながる" : "黒板の線では、まだつながっていない"));
+        if (v.reverse) res.append(btn("向きを逆にして放送する", "mys-flip-pair", () => broadcast(v.b, v.a)));
+      }
+      body.append(res);
+    }
+    // 壁に貼った道（5本まで。1本ずつはがせる）
+    const wall = el("section", "mys-wall2");
+    wall.append(el("h3", "", "壁に貼った道"));
+    if (!(mem.paths || []).length) wall.append(el("p", "mys-note", "まだない"));
+    for (const x of mem.paths || []) {
+      const card = el("div", "mys-wall-path");
+      card.append(el("p", "mys-note", `${nameOf2(x.ids[0])} から ${nameOf2(x.ids[x.ids.length - 1])} へ（間に ${x.ids.length - 2} 人）${x.first ? "・最後の謎で作った道" : ""}`));
+      card.append(pathView(x.ids, false));
+      card.append(btn("はがす", "mys-del", () => { mem.paths = mem.paths.filter((q) => q !== x); save(); K.render(); }));
+      wall.append(card);
+    }
+    body.append(wall);
+  }
+  function broadcast(a, b) {
+    const v = view();
+    v.a = a; v.b = b; v.pick = 0;
+    v.paths = a === b ? [] : shortestPaths(a, b);
+    v.reverse = !v.paths.length && a !== b && between(b, a) >= 0;
+    K.render();
+  }
+  // おまかせ: つながる2人を選ぶ（毎回ちがう2人。間が2〜6人になるように）
+  function omakase() {
+    const out = graph().out, keys = [...out.keys()];
+    for (let tries = 0; tries < 40; tries++) {
+      const a = keys[Math.floor(Math.random() * keys.length)];
+      const dist = new Map([[a, 0]]);
+      let front = [a];
+      const far = [];
+      while (front.length) {
+        const nx = [];
+        for (const x of front) for (const y of out.get(x) || []) if (!dist.has(y)) { dist.set(y, dist.get(x) + 1); nx.push(y); if (dist.get(y) >= 3 && dist.get(y) <= 7) far.push(y); }
+        front = nx;
+      }
+      if (!far.length) continue;
+      const b = far[Math.floor(Math.random() * far.length)];
+      const v = view();
+      if (v.a === a && v.b === b) continue;
+      broadcast(a, b);
+      return;
+    }
+  }
+
   // ---------------------------------------------------------------- 学校の中の場所
   const sbtn = (label, fn) => ({ label, act: fn });
   function pickup(id) {
@@ -341,7 +659,7 @@
     switch (where) {
       case "corridor:broadcast":
         if (!started()) return null;
-        if (opened()) return { text: "放送室の扉。3本の線が差してある", buttons: [sbtn("扉を調べる", () => K.show({ kind: "bdoor" }))] };
+        if (opened()) return { text: solved("broadcast") ? "放送室。好きな2人を選ぶと、放送してくれる" : "放送室の扉。3本の線が差してある", buttons: [sbtn("放送室に入る", () => K.show({ kind: "studio" }))] };
         return { text: `放送室の扉。線の差し込み口が3つ。差した線 ${mem.plugged.length} / 3本`, buttons: [sbtn(WIRES.some((w) => has(w)) ? "線を差す" : "扉を調べる", () => K.show({ kind: "bdoor" }))] };
       case "corridor:panel":
         if (!started()) return null;
@@ -372,6 +690,7 @@
   // ---------------------------------------------------------------- 次に調べる場所（061 と同じ。押した人にだけ1か所ずつ）
   function nextPlaces() {
     const out = [];
+    if (opened()) return solved("broadcast") ? [] : ["放送室の中"];
     if (WIRES.some((w) => has(w))) out.push("廊下の端の放送室の扉");
     if (!solved("phone")) {
       for (const id of D.puzzles.phone.tapes) if (!mem.have.includes(id)) out.push(item(id).where);
@@ -382,7 +701,7 @@
     if (!mem.docs.includes("door-note")) out.push("廊下の端の放送室の扉");
     return [...new Set(out)];
   }
-  const FOUND_BY = { phone: "phone-note", locker: "locker-note", panel: "panel-note" };
+  const FOUND_BY = { phone: "phone-note", locker: "locker-note", panel: "panel-note", broadcast: "memo2" };
   const foundPuzzles = () => Object.keys(FOUND_BY).filter((k) => mem.docs.includes(FOUND_BY[k]) || solved(k));
   function notePuzzle(k) {
     const [kind, a] = k.split(":");
@@ -476,6 +795,8 @@
 
   window.Mystery2 = {
     ready: () => !!D, started, solved, opened, has, canStart, data: () => D, reset,
+    // 確認用: 道の計算（指示書 065。スマホで1回 100ミリ秒が目安）
+    _between: (a, b) => (K ? between(a, b) : null), _paths: (a, b) => (K ? shortestPaths(a, b) : []), _linked: (a, b) => (K ? linked(a, b) : false),
     peek: () => mem, _mem: () => JSON.parse(JSON.stringify(mem)), _next: () => (D ? nextPlaces() : []), _reload: () => { load(); if (K) K.changed(); },
   };
 })();
