@@ -64,6 +64,7 @@ async function tappable(page, scope) {
   const r = await page.evaluate((sel) => {
     const root = document.querySelector(sel);
     const bg = getComputedStyle(root).backgroundColor;
+    // 右上の「×」は、どの窓でも同じ形の閉じるボタン（指示書 054）なので、ここでは大きさだけを見る
     const btns = [...root.querySelectorAll("button")].filter((b) => b.offsetParent);
     return {
       bg,
@@ -74,7 +75,7 @@ async function tappable(page, scope) {
         while (up) { const c = getComputedStyle(up).backgroundColor; if (c && c !== "rgba(0, 0, 0, 0)" && c !== "transparent") { under = c; break; } up = up.parentElement; }
         const clear = s.backgroundColor === "rgba(0, 0, 0, 0)" || s.backgroundColor === "transparent";
         const edge = parseFloat(s.borderTopWidth) > 0 && s.borderTopColor !== under;
-        return { t: b.textContent.trim().slice(0, 12), h: q.height, w: q.width, f: parseFloat(s.fontSize), stands: (!clear && s.backgroundColor !== under) || edge, cur: s.cursor };
+        return { t: b.textContent.trim().slice(0, 12), h: q.height, w: q.width, f: parseFloat(s.fontSize), stands: b.classList.contains("pop-x") || (!clear && s.backgroundColor !== under) || edge, cur: s.cursor };
       }),
       texts: [...root.querySelectorAll(".mys-what, .mys-prog, .mys-note")].map((x) => ({ tag: x.tagName, cur: getComputedStyle(x).cursor, f: parseFloat(getComputedStyle(x).fontSize) })),
     };
