@@ -34,6 +34,9 @@ function shortest(a, b) {
 const B = D2.puzzles.broadcast;
 const nameOf = (id) => GRAPH.nodes.find((n) => n.id === id).name;
 
+// 部屋の中身を残さない: 失敗しても写真・トレースを撮らず、終わる前にページを閉じる（失敗の記録に画面の字が載らない）
+test.use({ trace: "off", screenshot: "off", video: "off" });
+test.afterEach(async ({ page }) => { await page.close().catch(() => {}); });
 test.beforeEach(async ({ page }, testInfo) => {
   testInfo.jsErrors = [];
   page.on("pageerror", (e) => testInfo.jsErrors.push(String(e)));
@@ -60,6 +63,9 @@ async function studio(page) {
   await expect(panel(page).locator(".mys-chain")).toBeVisible();
 }
 const prog = (page) => panel(page).locator(".mys-prog");
+// 字を含むか（失敗しても、画面の字は記録に出さない。見えるのは「含むかどうか」だけ）
+const says = (loc, text, label) => expect.poll(async () => ((await loc.textContent().catch(() => "")) || "").includes(text), { message: label }).toBe(true);
+const differs = (a, b, label) => expect(a === b, label).toBe(false);
 // 一覧から1人足す（side は L か R）
 async function addFromList(page, side, id) {
   const box = panel(page).locator(`.mys-adder-${side}`);
@@ -73,7 +79,7 @@ async function addByName(page, side, id) {
   await box.locator(".mys-answer").click();
 }
 async function solvedReveal(page) {
-  await expect(panel(page).locator(".mys-reveal2")).toContainText(D2.explain.broadcast.text.slice(0, 10));
+  await says(panel(page).locator(".mys-reveal2"), D2.explain.broadcast.text.slice(0, 10), "決まった返事が出る");
   expect(await page.evaluate(() => window.Mystery2.solved("broadcast"))).toBe(true);
 }
 async function noOverflow(page) {
@@ -97,14 +103,14 @@ test("065 最後の謎: 左からだけ足してつなぐ。足すたびに「�
   await noOverflow(page);
   const p = shortest(B.left, B.right);
   expect(p.length - 2).toBeLessThanOrEqual(B.max_between);
-  await expect(prog(page)).toContainText(`あと少なくとも ${p.length - 2} 人`);
+  await says(prog(page), `あと少なくとも ${p.length - 2} 人`, "決まった返事が出る");
   for (let i = 1; i < p.length - 1; i++) {
     await addFromList(page, "L", p[i]);
-    if (i < p.length - 2) await expect(prog(page)).toContainText(`あと少なくとも ${p.length - 2 - i} 人`);
+    if (i < p.length - 2) await says(prog(page), `あと少なくとも ${p.length - 2 - i} 人`, "決まった返事が出る");
   }
   await solvedReveal(page);
   await expect(panel(page).locator(".mys-reveal2 .mys-path-step")).toHaveCount(p.length);
-  await expect(panel(page).locator(".mys-reveal2 .mys-year").first()).toContainText("年");
+  await says(panel(page).locator(".mys-reveal2 .mys-year").first(), "年", "決まった返事が出る");
   await bigEnough(page);
   await noOverflow(page);
   // 4つの謎の種明かしを読み返せる
@@ -127,7 +133,7 @@ test("065 最後の謎: 両側から名前を入れてつなぐ。線のない�
   // 線がない人（左の端から線がない、黒板の人）
   const stranger = GRAPH.nodes.find((n) => n.id !== B.left && !(OUT.get(B.left) || []).includes(n.id) && GRAPH.nodes.filter((m) => m.name === n.name).length === 1);
   await addByName(page, "L", stranger.id);
-  await expect(panel(page).locator(".mys-adder-L .mys-say")).toContainText("黒板に線がない");
+  await says(panel(page).locator(".mys-adder-L .mys-say"), "黒板に線がない", "決まった返事が出る");
   await expect(panel(page).locator(".mys-chain .mys-link")).toHaveCount(2);
   await addByName(page, "L", p[1]);
   await addByName(page, "R", p[p.length - 2]);
@@ -143,8 +149,8 @@ test("065 最後の謎: 遠回りの道でもつながる。行き止まりに�
   const dead = outs.find((y) => dist(y, B.right) < 0);
   expect(dead, "左の端の先に、行き止まりの人がいる").toBeTruthy();
   await addFromList(page, "L", dead);
-  await expect(panel(page).locator(".mys-say")).toContainText("つながっていない");
-  await expect(prog(page)).toContainText("つながっていない");
+  await says(panel(page).locator(".mys-say"), "つながっていない", "決まった返事が出る");
+  await says(prog(page), "つながっていない", "決まった返事が出る");
   await expect(panel(page).locator(".mys-undo.hot")).toBeVisible();
   await panel(page).locator(".mys-undo.hot").click();
   await expect(panel(page).locator(".mys-chain .mys-link")).toHaveCount(2);
@@ -191,28 +197,28 @@ test("065 放送室: 2人を選ぶと道を探し、別の道・つながらな�
   let multi = null;
   for (const [a] of OUT) { if (multi) break; for (const b of OUT.get(a)) for (const c of OUT.get(b) || []) { if (multi || c === a) continue; const ins = (INN.get(c) || []).filter((x) => (OUT.get(a) || []).includes(x)); if (ins.length > 1 && !(OUT.get(a) || []).includes(c)) multi = [a, c]; } }
   await send(multi[0], multi[1]);
-  await expect(panel(page).locator(".mys-result .mys-say")).toContainText("届いた");
+  await says(panel(page).locator(".mys-result .mys-say"), "届いた", "決まった返事が出る");
   await expect(panel(page).locator(".mys-result .mys-path-step")).toHaveCount(3);
   const first = await panel(page).locator(".mys-result .mys-path").textContent();
   await panel(page).locator(".mys-other").click();
-  expect(await panel(page).locator(".mys-result .mys-path").textContent()).not.toBe(first);
+  differs(await panel(page).locator(".mys-result .mys-path").textContent(), first, "別の道に替わる");
   await expect(panel(page).locator(".mys-result .mys-listen")).toHaveCount(2);
   expect(await panel(page).locator(".mys-result .mys-listen").first().getAttribute("target")).toBe("_blank");
   // 逆向きならつながる2人
   await send(p[p.length - 1], p[0]);
-  await expect(panel(page).locator(".mys-result .mys-say")).toContainText("向きを逆にする");
+  await says(panel(page).locator(".mys-result .mys-say"), "向きを逆にする", "決まった返事が出る");
   await panel(page).locator(".mys-flip-pair").click();
-  await expect(panel(page).locator(".mys-result .mys-say")).toContainText("届いた");
+  await says(panel(page).locator(".mys-result .mys-say"), "届いた", "決まった返事が出る");
   // どちら向きにもつながらない2人（線のない人）
   const lonely = GRAPH.nodes.find((n) => !OUT.has(n.id) && n.id !== B.left && dist(B.left, n.id) < 0 && GRAPH.nodes.filter((m) => m.name === n.name).length === 1);
   await send(B.left, lonely.id);
-  await expect(panel(page).locator(".mys-result .mys-say")).toContainText("まだつながっていない");
+  await says(panel(page).locator(".mys-result .mys-say"), "まだつながっていない", "決まった返事が出る");
   await expect(panel(page).locator(".mys-flip-pair")).toHaveCount(0);
   // おまかせ: 毎回同じにならない
   const seen = new Set();
   for (let i = 0; i < 4; i++) {
     await panel(page).locator(".mys-omakase").click();
-    await expect(panel(page).locator(".mys-result .mys-say")).toContainText("届いた");
+    await says(panel(page).locator(".mys-result .mys-say"), "届いた", "決まった返事が出る");
     seen.add(await panel(page).locator(".mys-result .mys-path").textContent());
     await panel(page).locator(".mys-keep").click();
   }
