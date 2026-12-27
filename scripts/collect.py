@@ -1141,10 +1141,17 @@ def release_year_ok(r: dict) -> int | None:
     return int(d) if d.isdigit() else None
 
 
+# 年の取得に使ってよい時刻の上限（collect_first_releases が決める）。1人の途中でも、過ぎたら次の問い合わせをしない。
+# 断られて待つ時間や返事の遅い問い合わせが重なっても、更新全体（150分）からはみ出してあとの手順が消えないように
+MB_SEARCH_DEADLINE: float | None = None
+
+
 def mb_search(query: str, sleep=time.sleep) -> dict:
     """盤の検索を1回。断られたら（503 など）間を空けて同じ問い合わせをやり直す"""
     fails = 0
     while True:
+        if MB_SEARCH_DEADLINE and time.time() > MB_SEARCH_DEADLINE:
+            raise TimeoutError("年の取得の時間の上限を過ぎた")
         MB_SEARCH_COUNT["queries"] += 1
         try:
             return http_json(f"{MB_API}/release", {"query": query, "limit": 100, "fmt": "json"}, retries=1)
@@ -1253,6 +1260,8 @@ def collect_first_releases(details: dict, refresh: int = 50, budget: float = 270
                      "search": sorted(searched), "search_first": found}
     budget = float(os.environ.get("MB_RELEASE_BUDGET", budget))
     t0 = time.time()
+    global MB_SEARCH_DEADLINE
+    MB_SEARCH_DEADLINE = t0 + budget
     ok = fails_in_row = refused_people = 0
     done_now = []
     log(f"  MusicBrainz first release: {len(order)} to fetch（検索のやり方でまだの人 {sum(1 for m in mbids if m not in searched)}）"
