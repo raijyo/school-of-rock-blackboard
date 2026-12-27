@@ -52,7 +52,34 @@ class Fetch(unittest.TestCase):
         self.assertEqual(seen, ["old", "new"])
         self.assertEqual(lists, ["old", "new"])
         self.assertEqual(saved["search"], ["done", "new", "old"])
-        self.assertEqual(saved["first"], {"old": 1970, "new": 1970, "done": 1980})
+        # 1日目は、取った年を search_first に残すだけで、黒板に出る年（first）は変えない
+        self.assertEqual(saved["first"], {"old": 1990, "done": 1980})
+        self.assertEqual(saved["search_first"], {"old": 1970, "new": 1970})
+
+    def test_applies_when_not_shadow(self):
+        saved = {}
+        details = {"a": {"mb": "a", "sitelinks": 1, "albums": [{"t": "x"}]}}
+        cache = {"first": {"a": 1980}, "search": []}
+        with mock.patch.object(collect, "load", lambda *a: cache), \
+                mock.patch.object(collect, "save", lambda n, v: saved.update(v)), \
+                mock.patch.object(collect.time, "sleep"), mock.patch.object(collect, "MB_SEARCH_SHADOW", False), \
+                mock.patch.object(collect, "first_release_year_search", lambda m, **k: 1975):
+            collect.collect_first_releases(details, refresh=0)
+        self.assertEqual(saved["first"], {"a": 1975})
+
+    def test_stops_early_when_refused(self):
+        # 2人続けて断られ続けたら、その日は打ち切る（あとの人には問い合わせない）
+        asked = []
+        details = {q: {"mb": q, "sitelinks": 10 - i, "albums": [{"t": "x"}]} for i, q in enumerate("abcde")}
+        cache = {"first": {}, "search": []}
+
+        def refuse(m, **k):
+            asked.append(m)
+            raise RuntimeError("HTTP Error 503")
+        with mock.patch.object(collect, "load", lambda *a: cache), mock.patch.object(collect, "save", lambda n, v: None), \
+                mock.patch.object(collect.time, "sleep"), mock.patch.object(collect, "first_release_year_search", refuse):
+            collect.collect_first_releases(details, refresh=0)
+        self.assertEqual(asked, ["a", "b"])
 
     def test_keeps_old_year_when_refused(self):
         # 断られ続けた人は、前の年のまま（一度に空にしない）。印も付けない
