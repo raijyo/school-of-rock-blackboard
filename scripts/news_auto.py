@@ -267,11 +267,13 @@ COMMON_NAMES = {
     "underworld", "orbital", "massive attack", "portishead", "tricky", "the prodigy", "chic", "space", "kraftwerk",
     "mono", "toe", "lamp", "boris", "melt-banana", "envy", "salyu", "uru", "aimer", "milet", "ado", "eve", "yuki",
 }
-# 日本語の題でふつうに使う言葉と同じカタカナの名前（2026-12-27 に、バンドの Live の「ライブ」で、ほかの人の記事を取り違えた）
-COMMON_JA = {
-    "ライブ", "ライヴ", "ハート", "キッス", "ラブ", "ラヴ", "フリー", "エア", "ロウ", "トレイン", "ゴースト", "ツール", "ラッシュ",
-    "ワイヤー", "テレビ", "スプーン", "ホール", "フューチャー", "コモン", "イヴ", "イブ", "ファミリー", "スピリット", "トラフィック",
-    "スペース", "マガジン", "キャスト", "ライド", "モノ", "ランプ", "シール", "ジャパン", "アジア", "ヨーロッパ", "アメリカ",
+# 日本語の題で、ふつうの言葉や別の人の名としても出る名前（バンドの Live が「ライブ映像」に当たるなど）
+COMMON_NAMES |= {
+    "ライブ", "ライツ", "ロード", "ホール", "ハート", "ゴースト", "レインボー", "ハロウィン", "スラッシュ", "スノー", "フリー",
+    "マンガ", "マウンテン", "マガジン", "フォーカス", "オール", "ヨーロッパ", "ボストン", "シカゴ", "アラバマ", "ゴジラ", "マンゴー",
+    "クリーム", "プリンス", "ジャーニー", "ヘルメット", "ハイウェイ", "ワイヤー", "ブレイド", "クライム", "ナイトメア", "ウイングス",
+    "スウィート", "ミネラル", "カルテル", "キメラ", "ベリー", "ビッグバン", "ポピー", "シール", "トゥール", "ポイズン", "ラッシュ",
+    "リサ", "ジェニー", "ニコ", "ジェイン", "サンディ", "ヤス", "モルガン", "テッサ", "アンジェル", "エステル",
 }
 MIN_NAME = 5  # これより短い名前（英字。ABBA、Blur など4字まで）は題だけでは載せない
 MIN_NAME_JA = 3  # カタカナなどの日本語名
@@ -337,7 +339,7 @@ def name_index(nodes):
     for n in nodes:
         for nm in {n.get("name") or "", n.get("ja") or ""}:
             nm = nm.strip()
-            if not nm or nm.lower() in COMMON_NAMES or nm in COMMON_JA:
+            if not nm or nm.lower() in COMMON_NAMES:
                 continue
             latin = bool(re.search(r"[A-Za-z]", nm)) and not re.search(r"[぀-ヿ一-鿿]", nm)
             if len(nm) < (MIN_NAME if latin else MIN_NAME_JA):
