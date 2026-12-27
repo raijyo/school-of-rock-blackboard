@@ -1,0 +1,47 @@
+{
+ "_": "特別授業のジャケット（指示書 059）。scripts/lessons.py --jackets が、spotify が空の1枚の番号を公開のデータから探して書く。--assemble が空の欄にだけ入れる",
+ "f27ec8db-af05-4f36-916e-3d57f91ecf5e": {
+  "01": {
+   "title": "Got to Be There",
+   "spotify": "6pam66S3gqDo0Yy4cjlR9G",
+   "found": "Wikidata",
+   "checked_title": "Got To Be There",
+   "checked_at": "2026-12-27"
+  },
+  "02": {
+   "title": "Ben",
+   "spotify": "3xo2soey9XEBI5DlmT4KlQ",
+   "found": "Wikidata",
+   "checked_title": "Ben",
+   "checked_at": "2026-12-27"
+  },
+  "03": {
+   "title": "Music & Me",
+   "spotify": "6o7W0hkHepZ2cDBF4gJsEg",
+   "found": "Wikidata",
+   "checked_title": "Music & Me",
+   "checked_at": "2026-12-27"
+  },
+  "04": {
+   "title": "Forever, Michael",
+   "spotify": "6leeBdAohG7zhybC3Cmu8W",
+   "found": "Wikidata",
+   "checked_title": "Forever, Michael",
+   "checked_at": "2026-12-27"
+  },
+  "05": {
+   "title": "Off the Wall",
+   "spotify": "2ZytN2cY4Zjrr9ukb2rqTP",
+   "found": "Wikidata",
+   "checked_title": "Off the Wall",
+   "checked_at": "2026-12-27"
+  },
+  "06": {
+   "title": "Thriller",
+   "spotify": "1x6guHfwvOGsIQgRK5v5p1",
+   "found": "Wikidata",
+   "checked_title": "Thriller",
+   "checked_at": "2026-12-27"
+  }
+ }
+}

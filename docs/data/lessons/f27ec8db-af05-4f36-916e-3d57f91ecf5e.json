@@ -1,0 +1,1370 @@
+{
+ "id": "f27ec8db-af05-4f36-916e-3d57f91ecf5e",
+ "name": "Michael Jackson",
+ "ja": "マイケル・ジャクソン",
+ "room": "soul",
+ "scope": "アメリカで出たソロのスタジオ・アルバム10枚（『HIStory』は新しく録った2枚目のみ全曲紹介）",
+ "note": "出典をもとに書いた解説です。本人の言葉ではありません。",
+ "checked_at": "2026-12-26",
+ "summary": {
+  "title": "",
+  "text": "",
+  "sources": []
+ },
+ "others": [
+  {
+   "title": "Blood on the Dance Floor: HIStory in the Mix",
+   "year": 1997,
+   "kind": "リミックス盤"
+  },
+  {
+   "title": "Number Ones",
+   "year": 2003,
+   "kind": "ベスト盤"
+  },
+  {
+   "title": "The Essential Michael Jackson",
+   "year": 2005,
+   "kind": "ベスト盤"
+  },
+  {
+   "title": "Michael",
+   "year": 2010,
+   "kind": "没後に出たアルバム"
+  },
+  {
+   "title": "Xscape",
+   "year": 2014,
+   "kind": "没後に出たアルバム"
+  }
+ ],
+ "others_sources": [
+  "https://en.wikipedia.org/wiki/Michael_Jackson_albums_discography"
+ ],
+ "albums": [
+  {
+   "title": "Got to Be There",
+   "title_ja": "ガット・トゥ・ビー・ゼア",
+   "release": "1972-01-24",
+   "label": "Motown",
+   "chalk": "mic",
+   "period": "ジャクソン5のヒットが続いていた1971年、当時13歳だったマイケル・ジャクソンのソロ活動をモータウンが進めた。グループのベスト盤が出た4週間後の1972年1月24日に発売された、最初のソロ・スタジオ・アルバムである。これに先立って1971年10月7日に表題曲「Got to Be There」がソロ最初のシングルとして出て、全米のBillboard Hot 100とR&Bチャートの両方で4位、全英5位を記録していた。録音は1971年6月から12月にかけて、ロサンゼルスのモータウンのスタジオ（Hitsville West）などで行われた。",
+   "change": "ジャクソン5の看板ボーカルとして歌ってきたマイケルが、初めて自分名義で1枚のアルバムを背負った作品。製作総指揮はベリー・ゴーディ、プロデューサーにはハル・デイヴィス、ザ・コーポレーション、ウィリー・ハッチが名を連ねた。編曲はザ・コーポレーション、エディ・マンソン、ジェームズ・アンソニー・カーマイケル、ジーン・ペイジ、デイヴ・ブランバーグが分け持っている。変声期前の高い声にストリングスとコーラスを厚く重ね、ポップスからソウル、バラードまで幅広い曲調を1枚に収めた。曲の速さも、ゆったりした「Ain't No Sunshine」から駆け足の「Rockin' Robin」まで幅が広い。",
+   "about": "全10曲のうち、同時代に流行していた曲やレーベルの先輩のカバーが目を引く。ビル・ウィザース「Ain't No Sunshine」、キャロル・キング「You've Got a Friend」、スプリームス「Love Is Here and Now You're Gone」、ボビー・デイ「Rockin' Robin」を取り上げ、そのあいだにモータウンの作家陣によるオリジナル曲を並べた。先行の表題曲に続いて出た「Rockin' Robin」はBillboard Hot 100で2位、Cash Boxで1位になり、「I Wanna Be Where You Are」も全米16位・R&Bチャート2位を記録。イギリスでは3枚目のシングルとして「Ain't No Sunshine」が選ばれ、全英8位に入った。アルバムは全米Billboard 200で14位、R&Bアルバム・チャートで3位。発売3週間で75万枚を超え、2013年にはRIAAのゴールド認定を受けた。1972年のRolling Stone誌は、ジャクソン5の通常作と同等に洗練された作風と評し、のちにAllMusicは全体のまとまりにはばらつきがあるとしながらも、カバー曲で幅広い歌唱力が分かると書いている。",
+   "comment": "10代の入り口の声に、モータウンの分厚い弦楽器とコーラスが寄り添う1枚。オリジナルのバラードと1950年代ロックンロールのカバーが同じレコードに並んでいるのが、この時期ならではだ。",
+   "picks": [
+    {
+     "title": "I Wanna Be Where You Are",
+     "note": "アーサー・ロスとレオン・ウェアが書いた、全米R&B 2位の代表曲"
+    },
+    {
+     "title": "Got to Be There",
+     "note": "ソロ最初のシングルとして全米4位に入った表題曲"
+    },
+    {
+     "title": "Rockin' Robin",
+     "note": "1958年のボビー・デイのヒットを軽快にカバーした全米2位の曲"
+    }
+   ],
+   "influenced_by": [
+    {
+     "name": "The Jackson Five",
+     "id": "e5257dc5-1edd-4fca-b7e6-1158e00522c8"
+    },
+    {
+     "name": "The Supremes",
+     "id": "c1aa2ec9-53e7-4d90-8d36-bac75832e986"
+    },
+    {
+     "name": "Bill Withers",
+     "id": "fd1a2d9d-9bb6-44de-83a3-41560658aba9"
+    },
+    {
+     "name": "Carole King",
+     "id": "bf6c29f5-b69f-4842-9031-37f9645d365d"
+    }
+   ],
+   "influenced": [
+    {
+     "name": "Beyoncé（『I Wanna Be Where You Are』をカバー）",
+     "id": "859d0860-d480-4efd-970c-c05d5f1776b8"
+    },
+    {
+     "name": "Chaka Khan（『Got to Be There』をカバー）",
+     "id": "900e9144-019d-4043-86cb-ec0e127c39d0"
+    }
+   ],
+   "sources": [
+    "https://en.wikipedia.org/wiki/Got_to_Be_There",
+    "https://ja.wikipedia.org/wiki/%E3%82%AC%E3%83%83%E3%83%88%E3%83%BB%E3%83%88%E3%82%A5%E3%83%BB%E3%83%93%E3%83%BC%E3%83%BB%E3%82%BC%E3%82%A2",
+    "https://en.wikipedia.org/wiki/Got_to_Be_There_(song)"
+   ],
+   "spotify": "6pam66S3gqDo0Yy4cjlR9G",
+   "tracks": [
+    {
+     "side": "A",
+     "no": 1,
+     "title": "Ain't No Sunshine",
+     "title_ja": "エイント・ノー・サンシャイン",
+     "length": "4:09",
+     "writers": "Bill Withers",
+     "vocal": "マイケル・ジャクソン",
+     "recorded": "1971年11月",
+     "original": {
+      "name": "Bill Withers",
+      "id": "fd1a2d9d-9bb6-44de-83a3-41560658aba9"
+     },
+     "note": "ビル・ウィザースが1971年に発表した曲のカバー。元の録音は2分4秒だが、マイケル版は4分9秒に広げられ、ハル・デイヴィスの制作でロサンゼルスのHitsville Westで録られた。イギリスではアルバムから3枚目のシングルとして1972年7月に発売され、全英8位を3週記録した。アルバムの中でいちばんゆっくりした曲。",
+     "sources": [
+      "https://en.wikipedia.org/wiki/Ain%27t_No_Sunshine",
+      "https://en.wikipedia.org/wiki/Got_to_Be_There"
+     ]
+    },
+    {
+     "side": "A",
+     "no": 2,
+     "title": "I Wanna Be Where You Are",
+     "title_ja": "ボクはキミのマスコット",
+     "length": "3:00",
+     "writers": "Arthur \"T-Boy\" Ross, Leon Ware",
+     "vocal": "マイケル・ジャクソン（コーラス：ジャッキー、ティト、ジャーメイン、マーロン）",
+     "recorded": "1971年11月",
+     "players": "ジェームズ・アンソニー・カーマイケル（編曲）、レオン・ウェアとアーサー・ロス（掛け声）、ロサンゼルスのスタジオ演奏者",
+     "note": "ダイアナ・ロスの弟アーサー・ロスとレオン・ウェアが初めて組んでマイケルに書いた曲。ハル・デイヴィスが制作し、兄弟4人がコーラスで支えた。1972年5月に全米3枚目のシングルとして発売され、Billboard Hot 100で16位、R&Bチャートで2位を記録した。のちの2人がマーヴィン・ゲイのヒット曲も手掛ける出発点になり、後年ビヨンセらにもカバーされた。",
+     "pick": true,
+     "sources": [
+      "https://en.wikipedia.org/wiki/I_Wanna_Be_Where_You_Are",
+      "https://en.wikipedia.org/wiki/Got_to_Be_There"
+     ]
+    },
+    {
+     "side": "A",
+     "no": 3,
+     "title": "Girl Don't Take Your Love from Me",
+     "title_ja": "ガール・ドント・テイク・ユア・ラヴ",
+     "length": "3:46",
+     "writers": "Willie Hutch",
+     "vocal": "マイケル・ジャクソン",
+     "recorded": "1971年11月",
+     "note": "モータウンの作家・プロデューサーとして知られるウィリー・ハッチが書いたソウル・ナンバー。恋人に心が離れないよう訴える内容を、3分46秒の尺で丁寧に歌い上げている。1971年11月に録音され、のちに1981年のコンピレーション盤『One Day in Your Life』のイギリス盤にも選ばれて再び収録された。",
+     "sources": [
+      "https://en.wikipedia.org/wiki/Got_to_Be_There",
+      "https://ja.wikipedia.org/wiki/%E3%82%AC%E3%83%83%E3%83%88%E3%83%BB%E3%83%88%E3%82%A5%E3%83%BB%E3%83%93%E3%83%BC%E3%83%BB%E3%82%BC%E3%82%A2"
+     ]
+    },
+    {
+     "side": "A",
+     "no": 4,
+     "title": "In Our Small Way",
+     "title_ja": "二人の道",
+     "length": "3:34",
+     "writers": "Beatrice Verdi, Christine Yarian",
+     "vocal": "マイケル・ジャクソン",
+     "recorded": "1971年12月",
+     "note": "ベアトリス・ヴェルディとクリスティーン・ヤリアンが作詞・作曲した1曲。アルバム発売直前の1971年12月に録音された。1曲だけの収録にとどまらず、約半年後の1972年8月に発売された2枚目のソロ・アルバム『Ben』にも同じ音源が再び収められた珍しい経歴を持つ。英語版ウィキペディアのLP表記では3分34秒。",
+     "sources": [
+      "https://en.wikipedia.org/wiki/Got_to_Be_There",
+      "https://es.wikipedia.org/wiki/In_Our_Small_Way"
+     ]
+    },
+    {
+     "side": "A",
+     "no": 5,
+     "title": "Got to Be There",
+     "title_ja": "ガット・トゥ・ビー・ゼア",
+     "length": "3:23",
+     "writers": "Elliot Willensky",
+     "vocal": "マイケル・ジャクソン（コーラス：ジャッキー、ティト、ジャーメイン、マーロン）",
+     "recorded": "1971年6〜7月",
+     "players": "デイヴ・ブランバーグ（編曲）、ウィリー・ハッチ（ボーカル編曲）",
+     "note": "エリオット・ウィレンスキーが書いた、ソウルとソフト・ロックの色合いを持つポップ・バラード。ハル・デイヴィスの制作でロサンゼルスで録音され、1971年10月7日にマイケルのソロ・デビュー・シングルとして先行発売された。全米Billboard Hot 100とR&Bチャートでともに4位、Cash Boxで1位、全英5位を記録。後年チャカ・カーンやボーイズIIメンらにもカバーされた。",
+     "pick": true,
+     "sources": [
+      "https://en.wikipedia.org/wiki/Got_to_Be_There_(song)",
+      "https://en.wikipedia.org/wiki/Got_to_Be_There"
+     ]
+    },
+    {
+     "side": "B",
+     "no": 1,
+     "title": "Rockin' Robin",
+     "title_ja": "ロッキン・ロビン",
+     "length": "2:30",
+     "writers": "Leon René（Jimmie Thomas 名義）",
+     "vocal": "マイケル・ジャクソン",
+     "recorded": "1971年10月",
+     "players": "メル・ラーソン、ジェリー・マルチェリーノ（プロデューサー）",
+     "original": {
+      "name": "Bobby Day",
+      "id": ""
+     },
+     "note": "1958年にボビー・デイがヒットさせたロックンロール曲のカバー。作者のレオン・ルネはジミー・トーマスの別名でクレジットされている。メル・ラーソンとジェリー・マルチェリーノの制作で1971年10月に録音。1972年2月にアルバム2枚目のシングルとして出ると、Billboard Hot 100とR&Bチャートで2位、Cash Boxで1位、全英3位と、アルバム最大のヒットになった。",
+     "pick": true,
+     "sources": [
+      "https://en.wikipedia.org/wiki/Rockin%27_Robin_(song)",
+      "https://en.wikipedia.org/wiki/Got_to_Be_There"
+     ]
+    },
+    {
+     "side": "B",
+     "no": 2,
+     "title": "Wings of My Love",
+     "title_ja": "愛の鳥",
+     "length": "3:32",
+     "writers": "The Corporation（Alphonzo Mizell, Berry Gordy Jr., Deke Richards, Freddie Perren）",
+     "vocal": "マイケル・ジャクソン",
+     "recorded": "1971年11月",
+     "note": "ジャクソン5のヒット曲を数多く手掛けたモータウンの制作チーム、ザ・コーポレーションが書いた1曲。1971年11月に録音された。シングル・カットはされていないが、B面2曲目としてアルバムの中で明るいポップ・ソウルの色を担っている。出典によって収録時間の表記がやや異なり、英語版ウィキペディアのアルバム記事は3分32秒としている。",
+     "sources": [
+      "https://en.wikipedia.org/wiki/Got_to_Be_There",
+      "https://ja.wikipedia.org/wiki/%E3%82%AC%E3%83%83%E3%83%88%E3%83%BB%E3%83%88%E3%82%A5%E3%83%BB%E3%83%93%E3%83%BC%E3%83%BB%E3%82%BC%E3%82%A2"
+     ]
+    },
+    {
+     "side": "B",
+     "no": 3,
+     "title": "Maria (You Were the Only One)",
+     "title_ja": "マリア",
+     "length": "3:41",
+     "writers": "Lawrence Brown, Linda Glover, George Gordy, Allen Story",
+     "vocal": "マイケル・ジャクソン",
+     "recorded": "1971年7〜9月",
+     "note": "ローレンス・ブラウン、リンダ・グローヴァー、ジョージ・ゴーディ、アレン・ストーリーの4人が手掛けたバラード。1971年7月から9月にかけて録音され、表題曲「Got to Be There」のシングル盤のB面にも収められた。アルバム本編ではB面3曲目に置かれ、去った相手を思う静かな歌を、10代前半の真っすぐな声で聴かせる。",
+     "sources": [
+      "https://en.wikipedia.org/wiki/Got_to_Be_There",
+      "https://en.wikipedia.org/wiki/Got_to_Be_There_(song)"
+     ]
+    },
+    {
+     "side": "B",
+     "no": 4,
+     "title": "Love Is Here and Now You're Gone",
+     "title_ja": "恋ははかなく",
+     "length": "2:51",
+     "writers": "Holland-Dozier-Holland",
+     "vocal": "マイケル・ジャクソン",
+     "recorded": "1971年12月",
+     "original": {
+      "name": "The Supremes",
+      "id": "c1aa2ec9-53e7-4d90-8d36-bac75832e986"
+     },
+     "note": "モータウンの作家チーム、ホーランド＝ドジャー＝ホーランドが書き、スプリームスが1967年に全米1位にした曲のカバー。1971年12月に録音され、シングル「Rockin' Robin」のB面にも収録された。1972年にはアニメ『The Jackson 5ive』でも使われている。ダイアナ・ロスが歌った劇的な別れの歌を、先輩のレーベル曲として引き継いだ1曲。",
+     "sources": [
+      "https://en.wikipedia.org/wiki/Love_Is_Here_and_Now_You%27re_Gone",
+      "https://en.wikipedia.org/wiki/Got_to_Be_There"
+     ]
+    },
+    {
+     "side": "B",
+     "no": 5,
+     "title": "You've Got a Friend",
+     "title_ja": "きみの友達",
+     "length": "4:45",
+     "writers": "Carole King",
+     "vocal": "マイケル・ジャクソン",
+     "recorded": "1971年11月",
+     "original": {
+      "name": "Carole King",
+      "id": "bf6c29f5-b69f-4842-9031-37f9645d365d"
+     },
+     "note": "キャロル・キングが1971年1月に書き、自身のアルバム『Tapestry』とジェームス・テイラーのシングル（全米1位）で同年に広く知られた曲のカバー。のちに1972年のグラミー賞で最優秀楽曲賞を受賞する曲を、アルバムの最後を飾る4分45秒の長尺で収録した。1971年11月録音で、トルコやベネズエラではシングルとしても発売されている。",
+     "sources": [
+      "https://en.wikipedia.org/wiki/You%27ve_Got_a_Friend",
+      "https://en.wikipedia.org/wiki/Got_to_Be_There"
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Ben",
+   "title_ja": "ベンのテーマ",
+   "release": "1972-08-04",
+   "label": "Motown",
+   "chalk": "mic",
+   "period": "1972年1月にソロ1作目『Got to Be There』を出したマイケル・ジャクソンは、引き続きジャクソン5のメンバーとして活動しながら、同じ年の8月4日に2作目『Ben』をモータウンから発売した。録音は前作のセッションと重なる1971年11月から1972年2月にかけて行われている。これに先立ち1972年7月12日に先行シングルとして発売された表題曲「Ben」は、1972年の映画『ベン』（1971年映画『ウイラード』の続編）の主題歌に起用されていた。",
+   "change": "製作総指揮は引き続きベリー・ゴーディが務め、ハル・デイヴィス、ザ・コーポレーション、メル・ラーソン、ジェリー・マルチェリーノ、ボビー・テイラーが制作に参加した。前作で目立ったポップ寄りの並びを引き継ぎつつ、トム・ベルとリンダ・クリードによるフィラデルフィア・ソウルの楽曲や、テンプテーションズ、スティーヴィー・ワンダーといったモータウンの先輩たちのカバーを厚めに配置した。また「We've Got a Good Thing Going」は前作のシングル「I Wanna Be Where You Are」のB面曲、「In Our Small Way」は1作目にも収録された音源である。",
+   "about": "表題曲「Ben」は、全米Billboard Hot 100で1週1位を獲得し、マイケルにとってソロ名義で最初の全米1位シングル（キャリア通算13曲の1作目）となった。全英7位、オーストラリアでも8週1位を記録し、ゴールデン・グローブ賞最優秀主題歌賞を受賞、1973年のアカデミー賞歌曲賞にもノミネートされ、授賞式で生歌唱している。アルバムから2枚目のシングルとして「Everybody's Somebody's Fool」の発売が予定されていたが、理由は明らかにされないまま中止された。アルバム本体は全米Billboard 200で5位（初のトップ10入り）、R&Bアルバム・チャートで4位、全英17位に入り、イギリスではBPIのシルバー認定を受けた。評価は当時から分かれており、Rolling Stone誌のヴィンス・アレッティは星2つとしつつ前作より全体として強いアルバムだと評し、表題曲の歌い方に驚くほどの感情があると書いた。AllMusicのリンジー・プレイナーは星4つを付け、「What Goes Around Comes Around」や「Shoo-Be-Doo-Be-Doo-Da-Day」を高く評価している。",
+   "comment": "1作目からわずか半年あまりで届いた2作目。映画主題歌の静かなバラードから、モータウン先輩陣の明るいカバーまでタイプの違う楽曲を、13〜14歳ならではの澄んだ声で歌い分けている。",
+   "picks": [
+    {
+     "title": "Ben",
+     "note": "マイケルにとってソロ最初の全米1位になった映画主題歌"
+    },
+    {
+     "title": "My Girl",
+     "note": "ジャクソン5時代にも歌っていたテンプテーションズの代表曲カバー"
+    },
+    {
+     "title": "Shoo-Be-Doo-Be-Doo-Da-Day",
+     "note": "スティーヴィー・ワンダーの1968年ヒットを軽快に取り上げた1曲"
+    }
+   ],
+   "influenced_by": [
+    {
+     "name": "The Jackson Five",
+     "id": "e5257dc5-1edd-4fca-b7e6-1158e00522c8"
+    },
+    {
+     "name": "Stevie Wonder",
+     "id": "1ee18fb3-18a6-4c7f-8ba0-bc41cdd0462e"
+    },
+    {
+     "name": "Smokey Robinson",
+     "id": "c19ff12b-058f-44a8-b245-b0efb4752925"
+    },
+    {
+     "name": "The Stylistics",
+     "id": ""
+    }
+   ],
+   "influenced": [
+    {
+     "name": "Marti Webb（1985年に『Ben』をカバーし全英5位）",
+     "id": ""
+    }
+   ],
+   "sources": [
+    "https://en.wikipedia.org/wiki/Ben_(Michael_Jackson_album)",
+    "https://ja.wikipedia.org/wiki/%E3%83%99%E3%83%B3%E3%81%AE%E3%83%86%E3%83%BC%E3%83%9E",
+    "https://en.wikipedia.org/wiki/Ben_(song)"
+   ],
+   "spotify": "3xo2soey9XEBI5DlmT4KlQ",
+   "tracks": [
+    {
+     "side": "A",
+     "no": 1,
+     "title": "Ben",
+     "title_ja": "ベンのテーマ",
+     "length": "2:42",
+     "writers": "Walter Scharf, Don Black",
+     "vocal": "マイケル・ジャクソン",
+     "recorded": "1971年11月",
+     "players": "ザ・コーポレーション（プロデューサー）",
+     "note": "1972年の映画『ベン』の主題歌としてドン・ブラックとウォルター・シャーフが書いた曲。当初はダニー・オズモンド向けだったが、ツアー中で都合がつかずマイケルに回った。劇中ではリー・モンゴメリーが歌い、エンディングでマイケル版が使われた。全米1位（ソロ初）、全英7位、ゴールデン・グローブ賞受賞。アカデミー賞にもノミネートされた。",
+     "pick": true,
+     "sources": [
+      "https://en.wikipedia.org/wiki/Ben_(song)",
+      "https://en.wikipedia.org/wiki/Ben_(Michael_Jackson_album)"
+     ]
+    },
+    {
+     "side": "A",
+     "no": 2,
+     "title": "Greatest Show on Earth",
+     "title_ja": "グレイテスト・ショウ",
+     "length": "2:47",
+     "writers": "Mel Larson, Jerry Marcellino",
+     "vocal": "マイケル・ジャクソン",
+     "recorded": "1971年11月〜1972年2月",
+     "note": "前作の「Rockin' Robin」を制作したメル・ラーソンとジェリー・マルチェリーノのコンビによるオリジナル曲。A面2曲目に置かれ、静かな表題曲のあとを受けてアルバムのテンポを押し上げる。2分47秒のコンパクトな尺に収められており、シングル・カットはされていない。",
+     "sources": [
+      "https://en.wikipedia.org/wiki/Ben_(Michael_Jackson_album)",
+      "https://ja.wikipedia.org/wiki/%E3%83%99%E3%83%B3%E3%81%AE%E3%83%86%E3%83%BC%E3%83%9E"
+     ]
+    },
+    {
+     "side": "A",
+     "no": 3,
+     "title": "People Make the World Go Round",
+     "title_ja": "愛の世界",
+     "length": "3:15",
+     "writers": "Thom Bell, Linda Creed",
+     "vocal": "マイケル・ジャクソン",
+     "recorded": "1971年11月〜1972年2月",
+     "original": {
+      "name": "The Stylistics",
+      "id": ""
+     },
+     "note": "フィラデルフィア・ソウルのグループ、ザ・スタイリスティックスが1971〜72年に発表した曲のカバー。トム・ベルとリンダ・クリードが書き、原曲は全米25位・R&Bチャート6位を記録した。マイケル版では、作者の2人が新しく書き加えた歌詞のパートが歌われているのが特徴。",
+     "sources": [
+      "https://en.wikipedia.org/wiki/People_Make_the_World_Go_Round",
+      "https://en.wikipedia.org/wiki/Ben_(Michael_Jackson_album)"
+     ]
+    },
+    {
+     "side": "A",
+     "no": 4,
+     "title": "We've Got a Good Thing Going",
+     "title_ja": "おしゃれな恋",
+     "length": "3:01",
+     "writers": "Alphonzo Mizell, Berry Gordy, Deke Richards, Freddie Perren（The Corporation）",
+     "vocal": "マイケル・ジャクソン",
+     "recorded": "1971年11月〜1972年2月",
+     "players": "ザ・コーポレーション（作曲・制作）",
+     "note": "ジャクソン5を育てたザ・コーポレーションの4人が手掛けたポップ・ソウル。アルバム『Ben』が出る前の1972年5月に、前作からのシングル「I Wanna Be Where You Are」のB面曲として先に世に出ていた。3分1秒の軽やかな1曲で、A面4曲目として収められている。",
+     "sources": [
+      "https://en.wikipedia.org/wiki/Ben_(Michael_Jackson_album)",
+      "https://en.wikipedia.org/wiki/I_Wanna_Be_Where_You_Are"
+     ]
+    },
+    {
+     "side": "A",
+     "no": 5,
+     "title": "Everybody's Somebody's Fool",
+     "title_ja": "エヴリボディズ・サムボディズ・フール",
+     "length": "2:58",
+     "writers": "Gladys Hampton, Regina Adams, Ace Adams",
+     "vocal": "マイケル・ジャクソン",
+     "recorded": "1971年11月〜1972年2月",
+     "original": {
+      "name": "Lionel Hampton",
+      "id": ""
+     },
+     "note": "ライオネル・ハンプトンのレパートリーとして知られる曲のカバー。A面の最後を飾る2分58秒のトラックである。英語版ウィキペディアによれば、表題曲「Ben」に続くアルバム2枚目のシングルとして発売が予定されていたが、理由は不明のまま取りやめになった。",
+     "sources": [
+      "https://en.wikipedia.org/wiki/Ben_(Michael_Jackson_album)",
+      "https://ja.wikipedia.org/wiki/%E3%83%99%E3%83%B3%E3%81%AE%E3%83%86%E3%83%BC%E3%83%9E"
+     ]
+    },
+    {
+     "side": "B",
+     "no": 1,
+     "title": "My Girl",
+     "title_ja": "マイ・ガール",
+     "length": "3:05",
+     "writers": "Smokey Robinson, Ronald White",
+     "vocal": "マイケル・ジャクソン",
+     "recorded": "1971年11月〜1972年2月",
+     "original": {
+      "name": "The Temptations",
+      "id": ""
+     },
+     "note": "スモーキー・ロビンソンとロナルド・ホワイトが書き、テンプテーションズが1964〜65年に全米1位にした代表曲のカバー。マイケル版はファンク色のリズムとコール・アンド・レスポンスが特徴。ジャクソン5が1966年に地元ゲーリーの高校のタレントショーで優勝した際にも歌った、ゆかりの深い1曲。",
+     "pick": true,
+     "sources": [
+      "https://en.wikipedia.org/wiki/My_Girl_(The_Temptations_song)",
+      "https://en.wikipedia.org/wiki/Ben_(Michael_Jackson_album)"
+     ]
+    },
+    {
+     "side": "B",
+     "no": 2,
+     "title": "What Goes Around Comes Around",
+     "title_ja": "愛に追われて",
+     "length": "3:35",
+     "writers": "Allen Levinsky, Arthur Stokes, Dana Meyers, Floyd Weatherspoon",
+     "vocal": "マイケル・ジャクソン",
+     "recorded": "1971年11月〜1972年2月",
+     "note": "4人の作家チームによる3分35秒のソウル・ナンバー。英語版ウィキペディアでは、兄ジャッキー・ジャクソンのシングル「Didn't I (Blow Your Mind This Time)」との共通点が挙げられている。AllMusicのリンジー・プレイナーは、アルバムの中でも見落とされがちな良曲のひとつに選んでいる。",
+     "sources": [
+      "https://en.wikipedia.org/wiki/Ben_(Michael_Jackson_album)",
+      "https://ja.wikipedia.org/wiki/%E3%83%99%E3%83%B3%E3%81%AE%E3%83%86%E3%83%BC%E3%83%9E"
+     ]
+    },
+    {
+     "side": "B",
+     "no": 3,
+     "title": "In Our Small Way",
+     "title_ja": "ポケットの中の恋",
+     "length": "3:39",
+     "writers": "Beatrice Verdi, Christine Yarian",
+     "vocal": "マイケル・ジャクソン",
+     "recorded": "1971年12月",
+     "note": "1作目『Got to Be There』に収録されたのと同じ曲が、2作目のB面3曲目にも再び収められた。日本語題は1作目の「二人の道」に対し、本作のウィキペディア記事では「ポケットの中の恋」と表記されている。AllMusicはメッセージ性がいま聴くとやや古びていると評している。",
+     "sources": [
+      "https://en.wikipedia.org/wiki/Ben_(Michael_Jackson_album)",
+      "https://ja.wikipedia.org/wiki/%E3%83%99%E3%83%B3%E3%81%AE%E3%83%86%E3%83%BC%E3%83%9E"
+     ]
+    },
+    {
+     "side": "B",
+     "no": 4,
+     "title": "Shoo-Be-Doo-Be-Doo-Da-Day",
+     "title_ja": "シュ・ビ・ドゥ・ビ・ドゥ・ダ・デイ",
+     "length": "3:19",
+     "writers": "Sylvia Moy, Henry Cosby, Stevie Wonder",
+     "vocal": "マイケル・ジャクソン",
+     "recorded": "1971年11月〜1972年2月",
+     "original": {
+      "name": "Stevie Wonder",
+      "id": "1ee18fb3-18a6-4c7f-8ba0-bc41cdd0462e"
+     },
+     "note": "スティーヴィー・ワンダーが1968年に発表し、全米9位・R&Bチャート1位にした曲のカバー。原曲はポピュラー音楽でいち早くクラビネットを使った録音のひとつとして知られる。マイケル版はアルバム中でいちばん速く、AllMusicのレビューでも当たり曲のひとつに挙げられている。",
+     "pick": true,
+     "sources": [
+      "https://en.wikipedia.org/wiki/Shoo-Be-Doo-Be-Doo-Da-Day",
+      "https://en.wikipedia.org/wiki/Ben_(Michael_Jackson_album)"
+     ]
+    },
+    {
+     "side": "B",
+     "no": 5,
+     "title": "You Can Cry on My Shoulder",
+     "title_ja": "クライ・オン・マイ・ショルダー",
+     "length": "2:32",
+     "writers": "Berry Gordy",
+     "vocal": "マイケル・ジャクソン",
+     "recorded": "1971年11月〜1972年2月",
+     "original": {
+      "name": "Brenda Holloway",
+      "id": ""
+     },
+     "note": "モータウン創設者ベリー・ゴーディが書き、ブレンダ・ホロウェイが1965年にシングルとして出したミドルテンポの曲のカバー。先行シングル「Ben」のB面にも収録され、アルバム本編では最後の10曲目を締めくくる。2分32秒で、このアルバムの中で最も短い曲である。",
+     "sources": [
+      "https://en.wikipedia.org/wiki/Ben_(Michael_Jackson_album)",
+      "https://en.wikipedia.org/wiki/Ben_(song)"
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Music & Me",
+   "title_ja": "ミュージック・アンド・ミー",
+   "release": "1973-04-13",
+   "label": "Motown",
+   "chalk": "mic",
+   "period": "1973年4月13日にモータウンから発売された、マイケル・ジャクソンのソロ3作目。録音は1972年3月から1973年1月にかけて行われた。当時14歳のマイケルは声変わりの時期を迎えており、同じモータウンに所属するマーヴィン・ゲイやスティーヴィー・ワンダーの影響を受けて、自作曲の収録や楽器演奏への参加を希望していた。しかしレーベル側がそれを認めず、のちに父ジョー・ジャクソンに不満を伝えたことが、後年のEpic Recordsへの移籍へとつながっていく。",
+   "change": "製作総指揮のベリー・ゴーディのもと、ハル・デイヴィス、フレディ・ペレン、フォンス・マイゼル、メル・ラーソン、ジェリー・マルチェリーノ、ボブ・ゴーディオがプロデューサーを務めた。編曲はデイヴ・ブランバーグ、フレディ・ペレン、ジーン・ペイジ、ジェームズ・アンソニー・カーマイケルが担当。前2作と比べるとアコースティックな曲調や落ち着いたバラード、ミュージカルやスタンダードのカバーが増え、大人の歌唱へと移り変わる途中の表情が収められた。",
+   "about": "1973年3月から始まったジャクソン5のワールドツアーと時期が重なったため、本作の宣伝活動は限られていた。アメリカではスティーヴィー・ワンダーのカバー「With a Child's Heart」が1973年5月にシングルとして出て、Billboard Hot 100で50位、R&Bチャートで14位止まり。イギリスでは「Music and Me」と「Morning Glow」が、オーストラリアでは「Happy」が、オランダでは「Doggin' Around」が、イタリアでは「Too Young」がシングル化されたが、アルバムは全米Billboard 200で92位、R&Bアルバム・チャートで24位にとどまり、マイケルのスタジオ盤の中で最も売上が低い作品となった。批評も分かれ、AllMusicは曲が印象に残りにくく歌に迷いがあると厳しく評した一方、Entertainment WeeklyはB評価とし、深みを増した声で大人向けの素材へ移行し始めた転換点として「Music and Me」や「With a Child's Heart」を挙げている。",
+   "comment": "商業的には目立たない1枚だが、少年期の明るいポップから一歩踏み出そうとする時期の記録として聴くと、静かなバラードの並びが味わい深い。モータウンの制作体制と本人の希望がすれ違い始めた時期でもあった。",
+   "picks": [
+    {
+     "title": "With a Child's Heart",
+     "note": "スティーヴィー・ワンダーの曲をカバーした全米先行シングル"
+    },
+    {
+     "title": "Happy",
+     "note": "映画『ビリー・ホリデイ物語』のテーマに詞を付けた楽曲"
+    },
+    {
+     "title": "Music and Me",
+     "note": "歌うことそのものを静かに歌い上げる表題曲"
+    }
+   ],
+   "influenced_by": [
+    {
+     "name": "Stevie Wonder",
+     "id": "1ee18fb3-18a6-4c7f-8ba0-bc41cdd0462e"
+    },
+    {
+     "name": "Marvin Gaye",
+     "id": "afdb7919-059d-43c1-b668-ba1d265e7e42"
+    },
+    {
+     "name": "Smokey Robinson",
+     "id": "c19ff12b-058f-44a8-b245-b0efb4752925"
+    }
+   ],
+   "influenced": [
+    {
+     "name": "Raven-Symoné（『With a Child's Heart』をカバー）",
+     "id": ""
+    }
+   ],
+   "sources": [
+    "https://en.wikipedia.org/wiki/Music_%26_Me",
+    "https://ja.wikipedia.org/wiki/%E3%83%9F%E3%83%A5%E3%83%BC%E3%82%B8%E3%83%83%E3%82%AF%E3%83%BB%E3%82%A2%E3%83%B3%E3%83%89%E3%83%BB%E3%83%9F%E3%83%BC",
+    "https://en.wikipedia.org/wiki/With_a_Child%27s_Heart"
+   ],
+   "spotify": "6o7W0hkHepZ2cDBF4gJsEg",
+   "tracks": [
+    {
+     "side": "A",
+     "no": 1,
+     "title": "With a Child's Heart",
+     "title_ja": "ウィズ・ア・チャイルズ・ハート",
+     "length": "3:34",
+     "writers": "Sylvia Moy, Henry Cosby, Vicki Basemore",
+     "vocal": "マイケル・ジャクソン",
+     "recorded": "1972年3月",
+     "players": "フレディ・ペレン、フォンス・マイゼル（プロデューサー）",
+     "original": {
+      "name": "Stevie Wonder",
+      "id": "1ee18fb3-18a6-4c7f-8ba0-bc41cdd0462e"
+     },
+     "note": "スティーヴィー・ワンダーが1966年のアルバム『Up-Tight』に収録し、R&Bチャート8位を記録した曲のカバー。フレディ・ペレンとフォンス・マイゼルの制作で1972年3月に録音され、アルバムからの先行シングルとして1973年5月に発売された。全米50位、R&Bチャート14位、アダルト・コンテンポラリー23位を記録している。",
+     "pick": true,
+     "sources": [
+      "https://en.wikipedia.org/wiki/With_a_Child%27s_Heart",
+      "https://en.wikipedia.org/wiki/Music_%26_Me"
+     ]
+    },
+    {
+     "side": "A",
+     "no": 2,
+     "title": "Up Again",
+     "title_ja": "アップ・アゲイン",
+     "length": "2:47",
+     "writers": "Freddie Perren, Christine Yarian",
+     "vocal": "マイケル・ジャクソン",
+     "recorded": "1972年3月〜1973年1月",
+     "note": "ザ・コーポレーションの一員としても知られるフレディ・ペレンと、1・2作目の「In Our Small Way」を手掛けたクリスティーン・ヤリアンの共作。2分47秒のコンパクトな尺でA面2曲目に置かれ、落ち着いた曲が多い本作の序盤に軽やかなリズムを添えている。シングル・カットはされていない。",
+     "sources": [
+      "https://en.wikipedia.org/wiki/Music_%26_Me",
+      "https://ja.wikipedia.org/wiki/%E3%83%9F%E3%83%A5%E3%83%BC%E3%82%B8%E3%83%83%E3%82%AF%E3%83%BB%E3%82%A2%E3%83%B3%E3%83%89%E3%83%BB%E3%83%9F%E3%83%BC"
+     ]
+    },
+    {
+     "side": "A",
+     "no": 3,
+     "title": "All the Things You Are",
+     "title_ja": "オール・ザ・シングズ・ユー・アー",
+     "length": "2:55",
+     "writers": "Oscar Hammerstein II, Jerome Kern",
+     "vocal": "マイケル・ジャクソン",
+     "recorded": "1972年3月〜1973年1月",
+     "note": "ジェローム・カーン作曲、オスカー・ハマースタイン2世作詞によるスタンダード曲のカバー。1990年代にアメリカ国外で出たコンピレーション盤『Music & Me』では「All the Things You Are, Are Mine」という題で収録された。マイケルに大人向けのポピュラー曲やスタンダードを歌わせる方針がよく表れた1曲。",
+     "sources": [
+      "https://en.wikipedia.org/wiki/Music_%26_Me",
+      "https://ja.wikipedia.org/wiki/%E3%83%9F%E3%83%A5%E3%83%BC%E3%82%B8%E3%83%83%E3%82%AF%E3%83%BB%E3%82%A2%E3%83%B3%E3%83%89%E3%83%BB%E3%83%9F%E3%83%BC"
+     ]
+    },
+    {
+     "side": "A",
+     "no": 4,
+     "title": "Happy",
+     "title_ja": "ハッピー",
+     "length": "3:19",
+     "writers": "Michel Legrand, Smokey Robinson",
+     "vocal": "マイケル・ジャクソン",
+     "recorded": "1972年8月",
+     "players": "ハル・デイヴィス（プロデューサー）",
+     "original": {
+      "name": "Bobby Darin",
+      "id": ""
+     },
+     "note": "映画『Lady Sings the Blues』のミシェル・ルグランによる旋律に、スモーキー・ロビンソンが詞を付けた曲。ボビー・ダーリンが1972年に最初に録音した。マイケル版は1972年8月に録音され、1973年7月にオーストラリアでシングル発売。1983年にはベスト盤の宣伝で全英シングルにもなり、52位を記録した。",
+     "pick": true,
+     "sources": [
+      "https://en.wikipedia.org/wiki/Happy_(Bobby_Darin_song)",
+      "https://en.wikipedia.org/wiki/Music_%26_Me"
+     ]
+    },
+    {
+     "side": "A",
+     "no": 5,
+     "title": "Too Young",
+     "title_ja": "トゥー・ヤング",
+     "length": "3:37",
+     "writers": "Sidney Lippman, Sylvia Dee",
+     "vocal": "マイケル・ジャクソン",
+     "recorded": "1972年3月〜1973年1月",
+     "note": "シドニー・リップマンとシルヴィア・ディーが書いたポピュラー・スタンダード曲のカバー。A面の最後を飾る3分37秒のトラックで、若さや恋愛の切なさを歌う内容が、14歳のマイケルの当時の立ち位置と重なる。英語版ウィキペディアによればイタリアほか一部地域でシングルとして発売された。",
+     "sources": [
+      "https://en.wikipedia.org/wiki/Music_%26_Me",
+      "https://ja.wikipedia.org/wiki/%E3%83%9F%E3%83%A5%E3%83%BC%E3%82%B8%E3%83%83%E3%82%AF%E3%83%BB%E3%82%A2%E3%83%B3%E3%83%89%E3%83%BB%E3%83%9F%E3%83%BC"
+     ]
+    },
+    {
+     "side": "B",
+     "no": 1,
+     "title": "Doggin' Around",
+     "title_ja": "ドッギン・アラウンド",
+     "length": "2:52",
+     "writers": "Lena Agree",
+     "vocal": "マイケル・ジャクソン",
+     "recorded": "1972年3月〜1973年1月",
+     "note": "レナ・アグリーが書いた2分52秒のブルース調のR&Bナンバー。B面の1曲目に置かれ、落ち着いたバラードが並ぶアルバムの中でリズムのある変化をつけている。オランダでは1974年に限定シングルとして発売され、1990年代の編集盤『Music & Me』CD再発からは外された。",
+     "sources": [
+      "https://en.wikipedia.org/wiki/Music_%26_Me",
+      "https://ja.wikipedia.org/wiki/%E3%83%9F%E3%83%A5%E3%83%BC%E3%82%B8%E3%83%83%E3%82%AF%E3%83%BB%E3%82%A2%E3%83%B3%E3%83%89%E3%83%BB%E3%83%9F%E3%83%BC"
+     ]
+    },
+    {
+     "side": "B",
+     "no": 2,
+     "title": "Euphoria",
+     "title_ja": "ユーフォリア",
+     "length": "3:31",
+     "writers": "Leon Ware, Jacqueline Hilliard",
+     "vocal": "マイケル・ジャクソン",
+     "recorded": "1972年3月〜1973年1月",
+     "note": "1作目の「I Wanna Be Where You Are」を書いたレオン・ウェアと、ジャクリーン・ヒリアードの共作曲。1973年LP原盤の曲順ではB面2曲目（通算7曲目）に置かれているが、のちの再発盤では「Johnny Raven」と順番が入れ替えられた。出典によって演奏時間の表記に差がある。",
+     "sources": [
+      "https://en.wikipedia.org/wiki/Music_%26_Me",
+      "https://ja.wikipedia.org/wiki/%E3%83%9F%E3%83%A5%E3%83%BC%E3%82%B8%E3%83%83%E3%82%AF%E3%83%BB%E3%82%A2%E3%83%B3%E3%83%89%E3%83%BB%E3%83%9F%E3%83%BC"
+     ]
+    },
+    {
+     "side": "B",
+     "no": 3,
+     "title": "Morning Glow",
+     "title_ja": "モーニング・グロウ",
+     "length": "2:48",
+     "writers": "Stephen Schwartz",
+     "vocal": "マイケル・ジャクソン",
+     "recorded": "1972年3月〜1973年1月",
+     "note": "作曲家スティーヴン・シュワルツが手掛けた楽曲。アメリカでは先行シングル「With a Child's Heart」のB面に収められ、イギリスでは1973年7月にシングルA面として発売されたがチャート入りは果たせなかった。英語版ウィキペディアでは原盤の表記を2分48秒、再発CD表記を3分36秒としている。",
+     "sources": [
+      "https://en.wikipedia.org/wiki/Music_%26_Me",
+      "https://en.wikipedia.org/wiki/With_a_Child%27s_Heart"
+     ]
+    },
+    {
+     "side": "B",
+     "no": 4,
+     "title": "Johnny Raven",
+     "title_ja": "ジョニー・レイヴン",
+     "length": "3:36",
+     "writers": "Billy Page",
+     "vocal": "マイケル・ジャクソン",
+     "recorded": "1972年3月〜1973年1月",
+     "note": "ビリー・ペイジが書いた物語仕立ての1曲。イギリスなどで出たシングル「Music and Me」のB面にも収録された。1973年のオリジナルLPでは通算9曲目（B面4曲目）だが、のちの再発盤や日本語版ウィキペディアの曲順では7曲目に移動している。",
+     "sources": [
+      "https://en.wikipedia.org/wiki/Music_%26_Me",
+      "https://en.wikipedia.org/wiki/Music_and_Me_(Michael_Jackson_song)"
+     ]
+    },
+    {
+     "side": "B",
+     "no": 5,
+     "title": "Music and Me",
+     "title_ja": "ミュージック・アンド・ミー",
+     "length": "2:35",
+     "writers": "Jerry Marcellino, Mel Larson, Don Fenceton, Mike Cannon",
+     "vocal": "マイケル・ジャクソン",
+     "recorded": "1972年3月",
+     "players": "メル・ラーソン、ジェリー・マルチェリーノ（プロデューサー）",
+     "note": "ジェリー・マルチェリーノとメル・ラーソンの制作チームら4人が書き、1972年3月に録音されたアルバム表題曲。2分35秒と短く、音楽への思いを落ち着いた声で歌い上げるラスト・ナンバーである。1973年10月にシングルとして発売され、オランダで29位、トルコで49位を記録した。",
+     "pick": true,
+     "sources": [
+      "https://en.wikipedia.org/wiki/Music_and_Me_(Michael_Jackson_song)",
+      "https://en.wikipedia.org/wiki/Music_%26_Me"
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Forever, Michael",
+   "title_ja": "フォーエヴァー・マイケル",
+   "release": "1975-01-16",
+   "release_note": "日本語版ウィキペディアは発売時期を1975年3月としている",
+   "label": "Motown",
+   "chalk": "mic",
+   "period": "1975年1月16日にモータウンから発売された、マイケル・ジャクソンのソロ4作目であり、モータウン時代の最後のスタジオ・アルバム。録音は1973年12月および1974年10〜12月にかけてハリウッドのモータウンのスタジオで行われた。当初は1974年中の発売が予定されていたが、ジャクソン5の「Dancing Machine」が大きくヒットしていた影響で遅れた。このあとジャクソン5はジャーメインを除くメンバーでCBS Recordsへ移籍し、マイケルの次作『Off the Wall』（1979年）からはEpic Recordsでの時代が始まる。",
+   "change": "前作『Music & Me』で始まりつつあった声の変化がさらに進み、ボーイ・ソプラノではなくテノール歌手として歌われた最初のソロ・アルバムとなった。ブライアン・ホランドとエドワード・ホランドの兄弟が復帰して3曲を提供し、ほかにサム・ブラウン3世、ハル・デイヴィス、フレディ・ペレン、フォンス・マイゼルがプロデュースを担当。フィラデルフィア・ソウルやファンクの要素を取り入れた、滑らかで大人びたソウル・サウンドへと舵を切った。編曲にはデイヴ・ブランバーグ、アーサー・G・ライトらが参加している。",
+   "about": "アメリカでは先行シングル「We're Almost There」（Billboard Hot 100で54位、R&Bチャート7位）に続き、「Just a Little Bit of You」がトップ40入りを果たした。アルバム自体はBillboard 200で101位、R&Bアルバム・チャートで10位にとどまり、当時はアメリカ国外でのチャート入りを逃した。しかし『Off the Wall』の成功後の1981年、モータウンが本作の収録曲を中心とした編集盤『One Day in Your Life』を発売し、同名の収録曲をシングルカットしたところ、イギリスやアイルランド、オランダなどで1位を記録する大ヒットとなった。批評面では概ね好意的で、Village Voiceのロバート・クリストガウはA−の評価を与え、16歳のマイケルの声とブライアン・ホランドの制作を褒めている。AllMusicとEntertainment Weeklyは、大人びたサウンドへの前進を認めつつも、のちの『Off the Wall』の飛躍を予感させるほどの冒険はまだ見られないと評している。",
+   "comment": "モータウン期を締めくくる1枚で、少年時代のポップから大人のソウルへ渡る橋の途中にある作品。当時よりも『Off the Wall』のあとで再評価された「One Day in Your Life」の存在が大きい。",
+   "picks": [
+    {
+     "title": "We're Almost There",
+     "note": "ホランド兄弟が書いた、全米R&B 7位の先行シングル"
+    },
+    {
+     "title": "One Day in Your Life",
+     "note": "1981年に再発され全英1位に輝いたバラード"
+    },
+    {
+     "title": "Just a Little Bit of You",
+     "note": "ホランド兄弟による、トップ40に返り咲いたシングル曲"
+    }
+   ],
+   "influenced_by": [
+    {
+     "name": "The Jackson Five",
+     "id": "e5257dc5-1edd-4fca-b7e6-1158e00522c8"
+    },
+    {
+     "name": "Holland–Dozier–Holland（ホランド兄弟）",
+     "id": ""
+    }
+   ],
+   "influenced": [
+    {
+     "name": "Alicia Keys（2009年に『We're Almost There』をカバー）",
+     "id": "8ef1df30-ae4f-4dbd-9351-1a32b208a01e"
+    }
+   ],
+   "sources": [
+    "https://en.wikipedia.org/wiki/Forever,_Michael",
+    "https://ja.wikipedia.org/wiki/%E3%83%95%E3%82%A9%E3%83%BC%E3%82%A8%E3%83%B4%E3%82%A1%E3%83%BC%E3%83%BB%E3%83%9E%E3%82%A4%E3%82%B1%E3%83%AB",
+    "https://en.wikipedia.org/wiki/One_Day_in_Your_Life_(Michael_Jackson_song)"
+   ],
+   "spotify": "6leeBdAohG7zhybC3Cmu8W",
+   "tracks": [
+    {
+     "side": "A",
+     "no": 1,
+     "title": "We're Almost There",
+     "title_ja": "ウィアー・オールモスト・ゼア",
+     "length": "3:41",
+     "writers": "Eddie Holland, Brian Holland",
+     "vocal": "マイケル・ジャクソン",
+     "recorded": "1974年12月",
+     "players": "ブライアン・ホランド（プロデューサー）",
+     "note": "モータウンの黄金期を支えたホランド兄弟が、16歳のマイケルのテノール声に合わせて書き下ろした曲。1975年2月6日にアルバム先行シングルとして発売され、Billboard Hot 100で54位、R&Bチャート7位を記録した。1981年には編集盤『One Day in Your Life』からもヨーロッパで再発売され、全英46位に入った。",
+     "pick": true,
+     "sources": [
+      "https://en.wikipedia.org/wiki/We%27re_Almost_There",
+      "https://en.wikipedia.org/wiki/Forever,_Michael"
+     ]
+    },
+    {
+     "side": "A",
+     "no": 2,
+     "title": "Take Me Back",
+     "title_ja": "テイク・ミー・バック",
+     "length": "3:29",
+     "writers": "Eddie Holland, Brian Holland",
+     "vocal": "マイケル・ジャクソン",
+     "recorded": "1973年12月〜1974年12月",
+     "players": "ブライアン・ホランド（プロデューサー）",
+     "note": "1曲目と同じくホランド兄弟が書き、ブライアン・ホランドが制作したトラック。先行シングル「We're Almost There」のB面にも収められた。3分29秒の尺で、本作全体の滑らかなソウル路線をA面序盤からしっかり支えている。のちに1981年のイギリス編集盤『One Day in Your Life』にも再収録された。",
+     "sources": [
+      "https://en.wikipedia.org/wiki/Forever,_Michael",
+      "https://en.wikipedia.org/wiki/We%27re_Almost_There"
+     ]
+    },
+    {
+     "side": "A",
+     "no": 3,
+     "title": "One Day in Your Life",
+     "title_ja": "想い出の一日",
+     "length": "4:15",
+     "writers": "Sam Brown III, Renée Armand",
+     "vocal": "マイケル・ジャクソン",
+     "recorded": "1974年12月",
+     "players": "サム・ブラウン3世（プロデューサー）",
+     "note": "サム・ブラウン3世とレネー・アーマンドが書き、1974年12月に録音されたバラード。1975年にイギリスでシングル化されたあと、『Off the Wall』のヒットに乗せて1981年に編集盤から再発売されると、全英で2週1位、アイルランドやオランダ、南アフリカでも1位を記録した。全米では55位だった。",
+     "pick": true,
+     "sources": [
+      "https://en.wikipedia.org/wiki/One_Day_in_Your_Life_(Michael_Jackson_song)",
+      "https://en.wikipedia.org/wiki/Forever,_Michael"
+     ]
+    },
+    {
+     "side": "A",
+     "no": 4,
+     "title": "Cinderella Stay Awhile",
+     "title_ja": "シンデレラ・ステイ・アホワイル",
+     "length": "3:11",
+     "writers": "Mack David, Michael Burnett Sutton",
+     "vocal": "マイケル・ジャクソン",
+     "recorded": "1973年12月〜1974年12月",
+     "players": "ハル・デイヴィス（プロデューサー）",
+     "note": "マック・デイヴィッドとマイケル・バーネット・サットンが書き、1作目からマイケルを手掛けてきたハル・デイヴィスが制作した1曲。3分11秒のメロディアスなナンバーで、1990年代のCD編集盤『Music & Me』にもボーナス・トラックとして収められた。",
+     "sources": [
+      "https://en.wikipedia.org/wiki/Forever,_Michael",
+      "https://en.wikipedia.org/wiki/Music_%26_Me"
+     ]
+    },
+    {
+     "side": "A",
+     "no": 5,
+     "title": "We've Got Forever",
+     "title_ja": "ウィヴ・ガット・フォーエヴァー",
+     "length": "3:12",
+     "writers": "Mack David, Elliot Willensky",
+     "vocal": "マイケル・ジャクソン",
+     "recorded": "1973年12月〜1974年12月",
+     "players": "ハル・デイヴィス（プロデューサー）",
+     "note": "マック・デイヴィッドと、ソロ・デビュー曲「Got to Be There」を書いたエリオット・ウィレンスキーの共作。ハル・デイヴィスの制作によるA面最後の1曲で、3分12秒の穏やかなバラード。こちらも1990年代の編集盤『Music & Me』CD再発に収録されている。",
+     "sources": [
+      "https://en.wikipedia.org/wiki/Forever,_Michael",
+      "https://en.wikipedia.org/wiki/Music_%26_Me"
+     ]
+    },
+    {
+     "side": "B",
+     "no": 1,
+     "title": "Just a Little Bit of You",
+     "title_ja": "ジャスト・ア・リトル・ビット・オブ・ユー",
+     "length": "3:14",
+     "writers": "Eddie Holland, Brian Holland",
+     "vocal": "マイケル・ジャクソン",
+     "recorded": "1973年12月〜1974年12月",
+     "players": "ブライアン・ホランド（プロデューサー）",
+     "note": "ホランド兄弟が提供した3曲目のナンバーで、B面の1曲目を飾る。1975年4月29日にアルバム2枚目のシングルとしてアメリカで発売され、マイケルを全米トップ40に返り咲かせた。ブライアン・ホランドが制作を手掛け、モータウン在籍中に現役アーティストとして出した最後のアメリカでのシングルになった。",
+     "pick": true,
+     "sources": [
+      "https://en.wikipedia.org/wiki/Forever,_Michael",
+      "https://en.wikipedia.org/wiki/We%27re_Almost_There"
+     ]
+    },
+    {
+     "side": "B",
+     "no": 2,
+     "title": "You Are There",
+     "title_ja": "ユー・アー・ゼア",
+     "length": "3:23",
+     "writers": "Sam Brown III, Randy Meitzenheimer, Christine Yarian",
+     "vocal": "マイケル・ジャクソン",
+     "recorded": "1973年12月〜1974年12月",
+     "players": "ブライアン・ホランド（プロデューサー）",
+     "note": "「One Day in Your Life」のサム・ブラウン3世、ランディ・マイツェンハイマー、そして初期ソロ作の常連作家クリスティーン・ヤリアンの共作曲。プロデュースはブライアン・ホランドが担当している。のちに1981年の編集盤『One Day in Your Life』のイギリス盤にも選ばれて収録された。",
+     "sources": [
+      "https://en.wikipedia.org/wiki/Forever,_Michael",
+      "https://ja.wikipedia.org/wiki/%E3%83%95%E3%82%A9%E3%83%BC%E3%82%A8%E3%83%B4%E3%82%A1%E3%83%BC%E3%83%BB%E3%83%9E%E3%82%A4%E3%82%B1%E3%83%AB"
+     ]
+    },
+    {
+     "side": "B",
+     "no": 3,
+     "title": "Dapper Dan",
+     "title_ja": "ダッパー・ダン",
+     "length": "3:08",
+     "writers": "Hal Davis, Royce Esters, Don Fletcher",
+     "vocal": "マイケル・ジャクソン",
+     "recorded": "1973年12月〜1974年12月",
+     "players": "ハル・デイヴィス（プロデューサー）",
+     "note": "ハル・デイヴィス、ロイス・エスターズ、ドン・フレッチャーが書いた3分8秒のトラック。制作もハル・デイヴィスが担当した。バラードが多い後半の並びの中で軽快な味を添えており、シングル「One Day in Your Life」のB面曲としても世に出ている。",
+     "sources": [
+      "https://en.wikipedia.org/wiki/Forever,_Michael",
+      "https://en.wikipedia.org/wiki/One_Day_in_Your_Life_(Michael_Jackson_song)"
+     ]
+    },
+    {
+     "side": "B",
+     "no": 4,
+     "title": "Dear Michael",
+     "title_ja": "ディア・マイケル",
+     "length": "2:37",
+     "writers": "Hal Davis, Elliot Willensky",
+     "vocal": "マイケル・ジャクソン",
+     "recorded": "1973年12月〜1974年12月",
+     "players": "ハル・デイヴィス（プロデューサー）",
+     "note": "ハル・デイヴィスと「Got to Be There」の作者エリオット・ウィレンスキーが書いた2分37秒の短い曲。アルバムの中で最も尺が短く、タイトルに本人の名前を冠している。1984年にはキム・フィールズによってカバーされており、1981年の編集盤『One Day in Your Life』にも収められた。",
+     "sources": [
+      "https://en.wikipedia.org/wiki/Forever,_Michael",
+      "https://ja.wikipedia.org/wiki/%E3%83%95%E3%82%A9%E3%83%BC%E3%82%A8%E3%83%B4%E3%82%A1%E3%83%BC%E3%83%BB%E3%83%9E%E3%82%A4%E3%82%B1%E3%83%AB"
+     ]
+    },
+    {
+     "side": "B",
+     "no": 5,
+     "title": "I'll Come Home to You",
+     "title_ja": "アイル・カム・ホーム・トゥ・ユー",
+     "length": "3:05",
+     "writers": "Freddie Perren, Christine Yarian",
+     "vocal": "マイケル・ジャクソン",
+     "recorded": "1973年12月〜1974年12月",
+     "players": "フォンス・マイゼル、フレディ・ペレン（プロデューサー）",
+     "note": "前作の「Up Again」と同じフレディ・ペレンとクリスティーン・ヤリアンのコンビが書き、フォンス・マイゼルとペレンが共同で制作したラスト・トラック。3分5秒の尺でアルバムを締めくくり、同時にマイケルのモータウンでのソロ・スタジオ・アルバムの歴史にも一区切りを打った。",
+     "sources": [
+      "https://en.wikipedia.org/wiki/Forever,_Michael",
+      "https://ja.wikipedia.org/wiki/%E3%83%95%E3%82%A9%E3%83%BC%E3%82%A8%E3%83%B4%E3%82%A1%E3%83%BC%E3%83%BB%E3%83%9E%E3%82%A4%E3%82%B1%E3%83%AB"
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Off the Wall",
+   "title_ja": "オフ・ザ・ウォール",
+   "release": "1979-08-10",
+   "label": "Epic",
+   "chalk": "tape",
+   "period": "モータウンを離れたマイケル・ジャクソンと兄弟たちは、1975年にCBS Records（のちにEpic Records）へ移り、グループ名をザ・ジャクソンズと改めて活動を続けていた。1978年、マイケルは映画『The Wiz』でかかし役を演じ、その音楽監督だったクインシー・ジョーンズと出会った。映画の撮影後、ソロ作のプロデューサーを探していたマイケルにクインシーが名乗りを上げ、1978年12月から1979年6月にかけてロサンゼルスの3つのスタジオ（Allen Zentz、Westlake Audio、Cherokee Studios）で制作。1979年8月10日に発売された。",
+   "change": "それまでのモータウン時代のソロ作はレーベル主導だったが、本作で初めてマイケルが制作の主導権を握り、自作曲を3曲収めてクインシー・ジョーンズと共同プロデュースにも名を連ねた。ミキシングはエンジニアのブルース・スウェディーンが担当し、のちの『Thriller』へと続く布陣がここでそろった。ディスコ、ファンク、ポップ、R&B、バラードが同居し、ロッド・テンパートン（Heatwave）やスティーヴィー・ワンダー、ポール・マッカートニーら外部作家と、グレッグ・フィリンゲインズやルイス・ジョンソン、ザ・シーウィンド・ホーンズら名だたる演奏者が音に厚みを加えた。",
+   "about": "「Don't Stop 'Til You Get Enough」と「Rock with You」の2曲がBillboard Hot 100で1位になり、「Off the Wall」と「She's Out of My Life」もトップ10入り。1枚のアルバムから4曲のトップ10ヒットを生んだ、史上初のソロ・アーティストとなった。アルバムはBillboard 200で最高3位ながら8か月以上トップ10にとどまり、ブラック・アルバム・チャートでは16週1位。2025年にはRIAAからダイヤモンド（米国1000万枚）認定を受け、世界で2000万枚以上を売り上げている。映像面でも「Don't Stop 'Til You Get Enough」ではマイケルが3人に分身する合成演出、「Rock with You」ではレーザーを背に歌う演出が使われ、音楽と視覚表現の結びつきが強まった。1980年のグラミー賞では最優秀男性R&B歌唱賞を受賞したが、年間最優秀アルバムなどの主要部門に候補入りしなかった悔しさが、次作『Thriller』への原動力になったと伝えられる。",
+   "comment": "モータウン期の少年スターから、大人として自立したシンガー・ソングライターへ大きく飛び出した転機の1枚。ディスコの高揚感と静かなバラードの落差が、最後まで飽きさせない。",
+   "picks": [
+    {
+     "title": "Don't Stop 'Til You Get Enough",
+     "note": "マイケル自身が作詞作曲を手掛け、グラミー賞を受賞した1位曲"
+    },
+    {
+     "title": "Rock with You",
+     "note": "ロッド・テンパートン作曲、4週連続全米1位のダンス・ナンバー"
+    },
+    {
+     "title": "She's Out of My Life",
+     "note": "録音の最後に涙声のまま収められた、全米10位のバラード"
+    }
+   ],
+   "influenced_by": [
+    {
+     "name": "Quincy Jones",
+     "id": "5803c81e-739a-4057-9a5c-cf84e55db630"
+    },
+    {
+     "name": "Stevie Wonder",
+     "id": "1ee18fb3-18a6-4c7f-8ba0-bc41cdd0462e"
+    },
+    {
+     "name": "Paul McCartney",
+     "id": "ba550d0e-adac-4864-b88b-407cab5e76af"
+    }
+   ],
+   "influenced": [
+    {
+     "name": "The Weeknd（ファルセットやボーカルに影響を受けたと公言）",
+     "id": "c8b03190-306c-4120-bb0b-6f2ebfc06ea9"
+    },
+    {
+     "name": "Pharrell Williams（「I Can't Help It」の影響が指摘される）",
+     "id": "149f91ef-1287-46da-9a8e-87fee02f1471"
+    },
+    {
+     "name": "Beyoncé",
+     "id": "859d0860-d480-4efd-970c-c05d5f1776b8"
+    }
+   ],
+   "sources": [
+    "https://en.wikipedia.org/wiki/Off_the_Wall",
+    "https://ja.wikipedia.org/wiki/%E3%82%AA%E3%83%95%E3%83%BB%E3%82%B6%E3%83%BB%E3%82%A6%E3%82%A9%E3%83%BC%E3%83%AB_(%E3%83%9E%E3%82%A4%E3%82%B1%E3%83%AB%E3%83%BB%E3%82%B8%E3%83%A3%E3%82%AF%E3%82%BD%E3%83%B3%E3%81%AE%E3%82%A2%E3%83%AB%E3%83%90%E3%83%A0)",
+    "https://en.wikipedia.org/wiki/Don%27t_Stop_%27Til_You_Get_Enough"
+   ],
+   "spotify": "2ZytN2cY4Zjrr9ukb2rqTP",
+   "tracks": [
+    {
+     "side": "A",
+     "no": 1,
+     "title": "Don't Stop 'Til You Get Enough",
+     "title_ja": "今夜はドント・ストップ",
+     "length": "6:04",
+     "writers": "Michael Jackson（日本語版記事は Greg Phillinganes も記載）",
+     "vocal": "マイケル・ジャクソン",
+     "recorded": "1978年12月",
+     "players": "弟ランディ・ジャクソン（パーカッション）、シーラ・E（パーカッション／冒頭ボトル音との証言）、ベン・ライト（弦編曲）、6人編成ホーン隊",
+     "note": "マイケルが自宅で口ずさんだ旋律を、弟ランディにピアノで弾かせて作ったデモから生まれた曲。冒頭の語りと水ボトルの打音から一気に6分超のディスコ・ファンクへ突入し、ファルセットや独特の掛け声で存在感を示した。全米1位・ソウルチャート6週1位、グラミー賞初受賞。ニック・サクストン監督のMVではマイケルが3人に分身する。",
+     "pick": true,
+     "sources": [
+      "https://en.wikipedia.org/wiki/Don%27t_Stop_%27Til_You_Get_Enough",
+      "https://en.wikipedia.org/wiki/Off_the_Wall"
+     ]
+    },
+    {
+     "side": "A",
+     "no": 2,
+     "title": "Rock with You",
+     "title_ja": "ロック・ウィズ・ユー",
+     "length": "3:39",
+     "writers": "Rod Temperton",
+     "vocal": "マイケル・ジャクソン",
+     "recorded": "1978年12月",
+     "players": "ボビー・ワトソン（ベース）、ジョン・ロビンソン（ドラム）、デヴィッド・ウィリアムズ＆マーロ・ヘンダーソン（ギター）、グレッグ・フィリンゲインズ（シンセ）、シーウィンド・ホーンズ",
+     "note": "ロッド・テンパートンが書き、当初はカレン・カーペンターに提案されたが断られてマイケルに回った曲。滑らかな弦楽器と控えめなギターにマイケルの多重コーラスが溶け合う。1979年10月に2枚目のシングルとして出て、全米で4週連続1位、R&Bチャートで5週連続1位。ブルース・ガワーズ監督のMVではレーザー光線の前で歌い踊る。",
+     "pick": true,
+     "sources": [
+      "https://en.wikipedia.org/wiki/Rock_with_You",
+      "https://en.wikipedia.org/wiki/Off_the_Wall"
+     ]
+    },
+    {
+     "side": "A",
+     "no": 3,
+     "title": "Workin' Day and Night",
+     "title_ja": "ワーキング・デイ・アンド・ナイト",
+     "length": "5:12",
+     "writers": "Michael Jackson",
+     "vocal": "マイケル・ジャクソン",
+     "recorded": "1978年12月",
+     "note": "マイケルが作詞・作曲し、クインシー・ジョーンズと共同で制作したアップテンポなファンク・ナンバー。このアルバムの中で最も速い曲。デモ音源は2001年のスペシャル・エディション盤に収められた。アメリカではシングル「Rock with You」のB面にも採用されている。",
+     "sources": [
+      "https://en.wikipedia.org/wiki/Off_the_Wall",
+      "https://ja.wikipedia.org/wiki/%E3%82%AA%E3%83%95%E3%83%BB%E3%82%B6%E3%83%BB%E3%82%A6%E3%82%A9%E3%83%BC%E3%83%AB_(%E3%83%9E%E3%82%A4%E3%82%B1%E3%83%AB%E3%83%BB%E3%82%B8%E3%83%A3%E3%82%AF%E3%82%BD%E3%83%B3%E3%81%AE%E3%82%A2%E3%83%AB%E3%83%90%E3%83%A0)"
+     ]
+    },
+    {
+     "side": "A",
+     "no": 4,
+     "title": "Get on the Floor",
+     "title_ja": "ゲット・オン・ザ・フロアー",
+     "length": "4:37",
+     "writers": "Michael Jackson, Louis Johnson",
+     "vocal": "マイケル・ジャクソン",
+     "recorded": "1979年4月",
+     "players": "ルイス・ジョンソン（共作・ベース）",
+     "note": "ベーシストのルイス・ジョンソンとマイケルが共作したディスコ・チューン。アルバム本編の大半が1978年12月に録られたあと、1979年4月に追加で録音された。うねるベースラインが主役のダンス・トラックで、全米シングル「Off the Wall」や「She's Out of My Life」のB面にも収録された。",
+     "sources": [
+      "https://en.wikipedia.org/wiki/Off_the_Wall",
+      "https://ja.wikipedia.org/wiki/%E3%82%AA%E3%83%95%E3%83%BB%E3%82%B6%E3%83%BB%E3%82%A6%E3%82%A9%E3%83%BC%E3%83%AB_(%E3%83%9E%E3%82%A4%E3%82%B1%E3%83%AB%E3%83%BB%E3%82%B8%E3%83%A3%E3%82%AF%E3%82%BD%E3%83%B3%E3%81%AE%E3%82%A2%E3%83%AB%E3%83%90%E3%83%A0)"
+     ]
+    },
+    {
+     "side": "A",
+     "no": 5,
+     "title": "Off the Wall",
+     "title_ja": "オフ・ザ・ウォール",
+     "length": "4:05",
+     "writers": "Rod Temperton",
+     "vocal": "マイケル・ジャクソン",
+     "recorded": "1978年12月",
+     "players": "ルイス・ジョンソン（ベース）、ジョン・ロビンソン（ドラム）、グレッグ・フィリンゲインズ（ローズ／シンセ）、ジョージ・デューク（シンセ・効果音）、シーウィンド・ホーンズ",
+     "note": "ロッド・テンパートンが書いたアルバム表題曲。日常の悩みから解き放たれて音楽とダンスに身をゆだねる気分を、ホーンと多重録音のコーラスが華やかに包む。全米10位、R&Bチャート5位、全英7位を記録した。のちにマライア・キャリーの楽曲での引用や、ピンクパンサレスによるサンプリングなど次世代にも受け継がれている。",
+     "sources": [
+      "https://en.wikipedia.org/wiki/Off_the_Wall_(Michael_Jackson_song)",
+      "https://en.wikipedia.org/wiki/Off_the_Wall"
+     ]
+    },
+    {
+     "side": "B",
+     "no": 1,
+     "title": "Girlfriend",
+     "title_ja": "ガールフレンド",
+     "length": "3:04",
+     "writers": "Paul McCartney",
+     "vocal": "マイケル・ジャクソン",
+     "recorded": "1979年5〜6月",
+     "original": {
+      "name": "Paul McCartney / Wings",
+      "id": "ba550d0e-adac-4864-b88b-407cab5e76af"
+     },
+     "note": "ポール・マッカートニーが率いたウイングスの1978年作『London Town』収録曲のカバー。もともとポールがマイケルに歌わせることを念頭に書いていた曲でもあった。1979年5〜6月に録音され、1980年7月にはイギリス限定でアルバム5枚目のシングルとして発売された。",
+     "sources": [
+      "https://en.wikipedia.org/wiki/Girlfriend_(Paul_McCartney_song)",
+      "https://en.wikipedia.org/wiki/Off_the_Wall"
+     ]
+    },
+    {
+     "side": "B",
+     "no": 2,
+     "title": "She's Out of My Life",
+     "title_ja": "あの娘が消えた",
+     "length": "3:38",
+     "writers": "Tom Bahler",
+     "vocal": "マイケル・ジャクソン",
+     "recorded": "1978年12月",
+     "note": "トム・バーラーがクインシーのために書いていた別れのバラード。テンポはとても遅い。マイケルの年齢に合わせて結婚に触れる表現を別の言い回しに変え、何度も録り直しても最後で泣き崩れてしまったため、クインシーの判断でその涙声がそのまま採用された。全米10位・全英3位となり、同一作からソロ初の4曲トップ10を達成した。",
+     "pick": true,
+     "sources": [
+      "https://en.wikipedia.org/wiki/She%27s_Out_of_My_Life",
+      "https://en.wikipedia.org/wiki/Off_the_Wall"
+     ]
+    },
+    {
+     "side": "B",
+     "no": 3,
+     "title": "I Can't Help It",
+     "title_ja": "アイ・キャント・ヘルプ・イット",
+     "length": "4:29",
+     "writers": "Stevie Wonder, Susaye Greene",
+     "vocal": "マイケル・ジャクソン",
+     "recorded": "1979年5〜6月",
+     "note": "スティーヴィー・ワンダーとスザエ・グリーンが共作し、1979年5〜6月に録音されたジャズ色の濃いミドル・ナンバー。全米先行シングル「Don't Stop 'Til You Get Enough」のB面に収められた。Pitchforkの評では、のちにファレル・ウィリアムスが手掛けるファンクへの影響が指摘されている。",
+     "sources": [
+      "https://en.wikipedia.org/wiki/Off_the_Wall",
+      "https://ja.wikipedia.org/wiki/%E3%82%AA%E3%83%95%E3%83%BB%E3%82%B6%E3%83%BB%E3%82%A6%E3%82%A9%E3%83%BC%E3%83%AB_(%E3%83%9E%E3%82%A4%E3%82%B1%E3%83%AB%E3%83%BB%E3%82%B8%E3%83%A3%E3%82%AF%E3%82%BD%E3%83%B3%E3%81%AE%E3%82%A2%E3%83%AB%E3%83%90%E3%83%A0)"
+     ]
+    },
+    {
+     "side": "B",
+     "no": 4,
+     "title": "It's the Falling in Love",
+     "title_ja": "それが恋だから",
+     "length": "3:48",
+     "writers": "Carole Bayer Sager, David Foster",
+     "vocal": "マイケル・ジャクソン",
+     "recorded": "1978年12月〜1979年6月",
+     "note": "キャロル・ベイヤー・セイガーとデイヴィッド・フォスターの共作による、3分48秒のポップ・ソウル。アルバムの後半、静かな「I Can't Help It」からラストのダンス曲へと橋渡しをする役割を持つ。オーストラリアではシングル「She's Out of My Life」のB面にも採用された。",
+     "sources": [
+      "https://en.wikipedia.org/wiki/Off_the_Wall",
+      "https://ja.wikipedia.org/wiki/%E3%82%AA%E3%83%95%E3%83%BB%E3%82%B6%E3%83%BB%E3%82%A6%E3%82%A9%E3%83%BC%E3%83%AB_(%E3%83%9E%E3%82%A4%E3%82%B1%E3%83%AB%E3%83%BB%E3%82%B8%E3%83%A3%E3%82%AF%E3%82%BD%E3%83%B3%E3%81%AE%E3%82%A2%E3%83%AB%E3%83%90%E3%83%A0)"
+     ]
+    },
+    {
+     "side": "B",
+     "no": 5,
+     "title": "Burn This Disco Out",
+     "title_ja": "ディスコで燃えて",
+     "length": "3:41",
+     "writers": "Rod Temperton",
+     "vocal": "マイケル・ジャクソン",
+     "recorded": "1979年5〜6月",
+     "note": "ロッド・テンパートンが本作に提供した3曲目の楽曲。クインシーは当初1曲だけ選ぶつもりだったが、マイケルが3曲とも気に入りすべて採用された。1979年5〜6月に録音され、3分41秒の躍動感あるディスコ・ナンバーとしてアルバムの幕を華やかに閉じている。",
+     "sources": [
+      "https://en.wikipedia.org/wiki/Off_the_Wall",
+      "https://ja.wikipedia.org/wiki/%E3%82%AA%E3%83%95%E3%83%BB%E3%82%B6%E3%83%BB%E3%82%A6%E3%82%A9%E3%83%BC%E3%83%AB_(%E3%83%9E%E3%82%A4%E3%82%B1%E3%83%AB%E3%83%BB%E3%82%B8%E3%83%A3%E3%82%AF%E3%82%BD%E3%83%B3%E3%81%AE%E3%82%A2%E3%83%AB%E3%83%90%E3%83%A0)"
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Thriller",
+   "title_ja": "スリラー",
+   "release": "1982-11-29",
+   "release_note": "日本語版ウィキペディアは発売を1982年12月1日としている",
+   "label": "Epic",
+   "chalk": "film",
+   "period": "前作『Off the Wall』（1979年）の商業的・批評的成功にもかかわらず、1980年のグラミー賞で主要部門の候補に入らなかった悔しさをバネに、マイケル・ジャクソンは次作でさらなる高みを目指した。1982年4月から11月にかけて、ロサンゼルスのウエストレイク・スタジオで制作。プロデューサーには引き続きクインシー・ジョーンズを迎え、マイケル自身が共同プロデューサーに名を連ねた。制作費は約75万ドルと伝えられる。1982年11月29日にEpic Recordsから発売された。",
+   "change": "当時広がっていたディスコへの反動を受け、本作ではポスト・ディスコやシンセ・ポップを軸に、ファンクやロックまで幅広く取り込んだ。マイケル自身が主要曲の多くを書き下ろし、前作に続いてロッド・テンパートンも3曲を提供。ゲストにポール・マッカートニー（マイケルのアルバムで初めてクレジットされた客演）やギタリストのエディ・ヴァン・ヘイレンを迎え、黒人音楽と白人ロックの境界を越える作りとした。さらに「Billie Jean」「Beat It」「Thriller」では物語性やダンスを前面に出した映像がMTVで大きく流され、音楽の届き方そのものを変えた。",
+   "about": "全9曲のうち7曲がシングルとして発売され、すべてがBillboard Hot 100のトップ10に入る記録を樹立。なかでも「Billie Jean」と「Beat It」が全米1位を獲得した。アルバムはBillboard 200で通算37週1位を記録し、1983年・1984年の2年連続で全米年間1位となったほか、イギリスや日本、カナダ、オーストラリアなど世界各国でも1位に立った。1984年の第26回グラミー賞では、最優秀アルバム賞・最優秀レコード賞を含む史上最多（当時）の8部門を受賞。全世界で7000万枚を売り上げたギネス記録を持つ史上最も売れたアルバムであり、アメリカでは2015年に史上初めて3000万枚認定を突破した（英語版ディスコグラフィー記事時点では34×プラチナ）。「Thriller」の約14分のホラー映画風ビデオ（ジョン・ランディス監督）は、音楽ビデオを一大イベントへ押し上げた。",
+   "comment": "わずか9曲・42分の中に、ファンク、ロック、ポップ、バラード、ホラー演出までがぎっしり詰まっている。音と映像とダンスをひとつに結びつけた時代の転換点が、この1枚からはっきり見える。",
+   "picks": [
+    {
+     "title": "Thriller",
+     "note": "ロッド・テンパートン作、約14分の映像でも有名な表題曲"
+    },
+    {
+     "title": "Beat It",
+     "note": "エディ・ヴァン・ヘイレン参加、グラミー賞最優秀レコードの1曲"
+    },
+    {
+     "title": "Billie Jean",
+     "note": "全米1位・MTVでも大きく話題になったマイケル自作曲"
+    }
+   ],
+   "influenced_by": [
+    {
+     "name": "Quincy Jones",
+     "id": "5803c81e-739a-4057-9a5c-cf84e55db630"
+    },
+    {
+     "name": "Paul McCartney",
+     "id": "ba550d0e-adac-4864-b88b-407cab5e76af"
+    },
+    {
+     "name": "Eddie Van Halen",
+     "id": "2a66baa5-9832-4fbc-8365-c9f607a89e47"
+    }
+   ],
+   "influenced": [
+    {
+     "name": "Janet Jackson",
+     "id": "6be2828f-6c0d-4059-99d4-fa18acf1a296"
+    },
+    {
+     "name": "MTV以降のポップ音楽とミュージック・ビデオ文化",
+     "id": ""
+    }
+   ],
+   "sources": [
+    "https://ja.wikipedia.org/wiki/%E3%82%B9%E3%83%AA%E3%83%A9%E3%83%BC_(%E3%82%A2%E3%83%AB%E3%83%90%E3%83%A0)",
+    "https://simple.wikipedia.org/wiki/Thriller_(album)",
+    "https://en.wikipedia.org/wiki/Thriller_(album)",
+    "https://en.wikipedia.org/wiki/Billie_Jean"
+   ],
+   "spotify": "1x6guHfwvOGsIQgRK5v5p1",
+   "tracks": [
+    {
+     "side": "A",
+     "no": 1,
+     "title": "Wanna Be Startin' Somethin'",
+     "title_ja": "スタート・サムシング",
+     "length": "6:02",
+     "writers": "Michael Jackson",
+     "vocal": "マイケル・ジャクソン",
+     "recorded": "1982年",
+     "players": "クインシー・ジョーンズ（制作）、マイケル・ジャクソン（共同制作）",
+     "note": "マイケル自身が作詞作曲し、6分2秒にわたるエネルギッシュなリズムでアルバムの幕を開ける1曲。1983年5月にアルバム4枚目のシングルとして発売され、Billboard Hot 100で5位を記録した。1984年のグラミー賞では最優秀R&B楽曲賞にノミネートされ、以降のソロ・ツアーでも定番曲として歌われ続けた。",
+     "sources": [
+      "https://simple.wikipedia.org/wiki/Thriller_(album)",
+      "https://ja.wikipedia.org/wiki/%E3%82%B9%E3%83%AA%E3%83%A9%E3%83%BC_(%E3%82%A2%E3%83%AB%E3%83%90%E3%83%A0)"
+     ]
+    },
+    {
+     "side": "A",
+     "no": 2,
+     "title": "Baby Be Mine",
+     "title_ja": "ベイビー・ビー・マイン",
+     "length": "4:20",
+     "writers": "Rod Temperton",
+     "vocal": "マイケル・ジャクソン",
+     "recorded": "1982年",
+     "players": "クインシー・ジョーンズ（制作）",
+     "note": "前作『Off the Wall』に続いて参加したロッド・テンパートンが書いた1曲。全9曲のうちシングル・カットされなかった2曲のひとつだが、A面2曲目としてアルバム前半の勢いを保っている。テンパートンの端正なコード進行とクインシー・ジョーンズの制作が組み合わさった4分20秒のダンス・ポップ。",
+     "sources": [
+      "https://simple.wikipedia.org/wiki/Thriller_(album)",
+      "https://ja.wikipedia.org/wiki/%E3%82%B9%E3%83%AA%E3%83%A9%E3%83%BC_(%E3%82%A2%E3%83%AB%E3%83%90%E3%83%A0)"
+     ]
+    },
+    {
+     "side": "A",
+     "no": 3,
+     "title": "The Girl Is Mine",
+     "title_ja": "ガール・イズ・マイン",
+     "length": "3:42",
+     "writers": "Michael Jackson",
+     "vocal": "マイケル・ジャクソン、ポール・マッカートニー",
+     "recorded": "1982年",
+     "players": "クインシー・ジョーンズ（制作）、マイケル・ジャクソン（共同制作）",
+     "note": "ポール・マッカートニーをゲストに迎えたデュエット曲。マイケルのアルバムで初めてクレジットされた客演アーティストとなった。1982年10月に先行シングル第1弾として発売され、Billboard Hot 100で2位を記録。軽やかな掛け合いで、大ヒットへとつながる助走を作った。",
+     "sources": [
+      "https://simple.wikipedia.org/wiki/Thriller_(album)",
+      "https://en.wikipedia.org/wiki/Thriller_(album)"
+     ]
+    },
+    {
+     "side": "A",
+     "no": 4,
+     "title": "Thriller",
+     "title_ja": "スリラー",
+     "length": "5:57",
+     "writers": "Rod Temperton",
+     "vocal": "マイケル・ジャクソン（語り：ヴィンセント・プライス）",
+     "recorded": "1982年",
+     "players": "クインシー・ジョーンズ（制作）",
+     "note": "ロッド・テンパートンが作詞作曲した表題曲で、A面の最後を飾る。俳優ヴィンセント・プライスの語りがホラー映画の雰囲気を添える。1983年11月に7枚目のシングルとして出るとともに、ジョン・ランディス監督による約14分のホラー映画風ビデオが公開され、アルバムの売上を大きく押し上げた。",
+     "pick": true,
+     "sources": [
+      "https://ja.wikipedia.org/wiki/%E3%82%B9%E3%83%AA%E3%83%A9%E3%83%BC_(%E3%82%A2%E3%83%AB%E3%83%90%E3%83%A0)",
+      "https://simple.wikipedia.org/wiki/Thriller_(album)"
+     ]
+    },
+    {
+     "side": "B",
+     "no": 1,
+     "title": "Beat It",
+     "title_ja": "今夜はビート・イット",
+     "length": "4:18",
+     "writers": "Michael Jackson",
+     "vocal": "マイケル・ジャクソン",
+     "recorded": "1982年",
+     "players": "エディ・ヴァン・ヘイレン（ギター）、クインシー・ジョーンズ（制作）、マイケル・ジャクソン（共同制作）",
+     "note": "マイケルが書き、ギタリストのエディ・ヴァン・ヘイレンを迎えてロックの迫力を持ち込んだ1曲。1983年2月に3枚目のシングルとして発売され、Billboard Hot 100で1位。翌年のグラミー賞で最優秀レコード賞と最優秀男性ロック歌唱賞を受賞した。群衆が踊るMVも1983年3月にMTVで初公開された。",
+     "pick": true,
+     "sources": [
+      "https://en.wikipedia.org/wiki/Beat_It",
+      "https://simple.wikipedia.org/wiki/Thriller_(album)"
+     ]
+    },
+    {
+     "side": "B",
+     "no": 2,
+     "title": "Billie Jean",
+     "title_ja": "ビリー・ジーン",
+     "length": "4:54",
+     "writers": "Michael Jackson",
+     "vocal": "マイケル・ジャクソン",
+     "recorded": "1982年",
+     "players": "クインシー・ジョーンズ（制作）、マイケル・ジャクソン（共同制作）",
+     "note": "マイケルが作詞作曲したポスト・ディスコとファンクの代表曲。身に覚えのない訴えを否定する物語を、緊張感のあるビートに乗せて歌う。1983年1月に2枚目のシングルとして出て全米・全英ほかで1位となり、グラミー賞2部門を受賞。スティーヴ・バロン監督のMVはMTVで大きく取り上げられ、黒人アーティストの映像放送の壁を押し広げた。",
+     "pick": true,
+     "sources": [
+      "https://en.wikipedia.org/wiki/Billie_Jean",
+      "https://ja.wikipedia.org/wiki/%E3%82%B9%E3%83%AA%E3%83%A9%E3%83%BC_(%E3%82%A2%E3%83%AB%E3%83%90%E3%83%A0)"
+     ]
+    },
+    {
+     "side": "B",
+     "no": 3,
+     "title": "Human Nature",
+     "title_ja": "ヒューマン・ネイチャー",
+     "length": "4:06",
+     "writers": "Steve Porcaro, John Bettis",
+     "vocal": "マイケル・ジャクソン",
+     "recorded": "1982年",
+     "players": "クインシー・ジョーンズ（制作）",
+     "note": "TOTOのキーボーディストであるスティーヴ・ポーカロが作曲し、ジョン・ベティスが作詞した静かなバラード。1983年7月にアルバム5枚目のシングルとして発売され、Billboard Hot 100で7位を記録した。激しいB面1〜2曲目のあとで空気をがらりと変え、アルバムの陰影を際立たせる4分6秒。",
+     "sources": [
+      "https://simple.wikipedia.org/wiki/Thriller_(album)",
+      "https://ja.wikipedia.org/wiki/%E3%82%B9%E3%83%AA%E3%83%A9%E3%83%BC_(%E3%82%A2%E3%83%AB%E3%83%90%E3%83%A0)"
+     ]
+    },
+    {
+     "side": "B",
+     "no": 4,
+     "title": "P.Y.T. (Pretty Young Thing)",
+     "title_ja": "P.Y.T. (Pretty Young Thing)",
+     "length": "3:59",
+     "writers": "James Ingram, Quincy Jones",
+     "vocal": "マイケル・ジャクソン",
+     "recorded": "1982年",
+     "players": "クインシー・ジョーンズ（制作）",
+     "note": "ジェームス・イングラムとクインシー・ジョーンズが共作したアップテンポなダンス曲。1983年9月に6枚目のシングルとして発売され、Billboard Hot 100で10位を記録した。マイケルとグレッグ・フィリンゲインズによる別構成のデモ・バージョンも存在し、のちの記念盤などに収録されている。",
+     "sources": [
+      "https://simple.wikipedia.org/wiki/Thriller_(album)",
+      "https://ja.wikipedia.org/wiki/%E3%82%B9%E3%83%AA%E3%83%A9%E3%83%BC_(%E3%82%A2%E3%83%AB%E3%83%90%E3%83%A0)"
+     ]
+    },
+    {
+     "side": "B",
+     "no": 5,
+     "title": "The Lady in My Life",
+     "title_ja": "レディ・イン・マイ・ライフ",
+     "length": "4:59",
+     "writers": "Rod Temperton",
+     "vocal": "マイケル・ジャクソン",
+     "recorded": "1982年",
+     "players": "クインシー・ジョーンズ（制作）",
+     "note": "ロッド・テンパートンが本作に提供した3曲目のナンバーで、アルバムの最後を飾る4分59秒のバラード。シングル・カットはされていない2曲のうちの1曲だが、前半から疾走してきた大作の幕を穏やかに下ろす役割を担っている。出典の日本語版旧表では3分58秒の表記もあるが、Thriller 40および英語版では4分59秒。",
+     "sources": [
+      "https://simple.wikipedia.org/wiki/Thriller_(album)",
+      "https://ja.wikipedia.org/wiki/%E3%82%B9%E3%83%AA%E3%83%A9%E3%83%BC_(%E3%82%A2%E3%83%AB%E3%83%90%E3%83%A0)"
+     ]
+    }
+   ]
+  }
+ ],
+ "partial": true
+}
