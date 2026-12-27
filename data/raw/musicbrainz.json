@@ -1,5 +1,5 @@
 {
- "fetched": "2026-12-23",
+ "fetched": "2026-12-27",
  "members": {
   "000fc734-b7e1-4a01-92d1-f544261b43f5": [
    {
@@ -737,6 +737,50 @@
     "original": false
    }
   ],
+  "04ea0489-0643-4b49-a7c7-aec63680646d": [
+   {
+    "begin": "2004-11-03",
+    "end": null,
+    "mbid": "4f35b45f-54ca-4c50-adf1-ed1f0ee8ddf6",
+    "name": "ANTI CreeD",
+    "original": true
+   },
+   {
+    "begin": "2004-11-03",
+    "end": null,
+    "mbid": "b88c931e-040e-49c6-8f0e-ee7779f5e0c0",
+    "name": "MAH",
+    "original": true
+   },
+   {
+    "begin": "2006",
+    "end": null,
+    "mbid": "a8b1b957-451c-4fae-bf29-f56686581064",
+    "name": "SHOW-HATE",
+    "original": false
+   },
+   {
+    "begin": "2009",
+    "end": null,
+    "mbid": "16a3c1c1-4c09-4d54-8f8c-94cd86f4fbfd",
+    "name": "GODRi",
+    "original": false
+   },
+   {
+    "begin": "2009",
+    "end": null,
+    "mbid": "5d5a6d2a-3610-40c2-8784-9b33b1149979",
+    "name": "SIN",
+    "original": false
+   },
+   {
+    "begin": null,
+    "end": null,
+    "mbid": "d908ddd3-519b-481b-acd0-9d51001405bb",
+    "name": "TRIPLE AXE",
+    "original": false
+   }
+  ],
   "04f87df7-dad0-4223-8bd9-741f6aec6035": [
    {
     "begin": "1971",
@@ -1266,6 +1310,20 @@
     "mbid": "2f09f259-8f71-48ef-8d4e-ea9e96351def",
     "name": "Игорь Тихомиров",
     "original": false
+   },
+   {
+    "begin": null,
+    "end": null,
+    "mbid": "0942f8c9-979d-43a6-8210-12738b90ec1e",
+    "name": "Александр Титов",
+    "original": false
+   },
+   {
+    "begin": null,
+    "end": null,
+    "mbid": "0942f8c9-979d-43a6-8210-12738b90ec1e",
+    "name": "Александр Титов",
+    "original": false
    }
   ],
   "0688add2-c282-4ee2-ba61-223ffdb3c201": [
@@ -1600,6 +1658,7 @@
     "original": false
    }
   ],
+  "080d552a-7f29-490c-86c1-34108c547a98": [],
   "084308bd-1654-436f-ba03-df6697104e19": [
    {
     "begin": "1989",
@@ -9973,6 +10032,36 @@
     "original": false
    }
   ],
+  "26860648-1c93-4849-bc52-a8541ec88219": [
+   {
+    "begin": null,
+    "end": null,
+    "mbid": "e5b63151-caa9-4df1-a0f6-d903d7ceaf32",
+    "name": "Jon Chapple",
+    "original": false
+   },
+   {
+    "begin": null,
+    "end": null,
+    "mbid": "49033c86-9d5a-454b-a69d-2a9f438b4365",
+    "name": "Jack Egglestone",
+    "original": false
+   },
+   {
+    "begin": null,
+    "end": null,
+    "mbid": "92a3ffc3-fa0f-435b-833c-754eabddc90a",
+    "name": "Andy Falkous",
+    "original": false
+   },
+   {
+    "begin": null,
+    "end": null,
+    "mbid": "f22769ab-611a-4245-b7a3-847b32b394b3",
+    "name": "Matthew Harding",
+    "original": false
+   }
+  ],
   "26f07661-e115-471d-a930-206f5c89d17c": [
    {
     "begin": "1981-01-17",
@@ -10988,6 +11077,29 @@
     "end": null,
     "mbid": "904b7156-f30f-4e4b-9b2f-df2121a61fdd",
     "name": "Kendall Andrews",
+    "original": false
+   }
+  ],
+  "2ee8a896-8ce2-4d94-9bc7-0db3b3396e74": [
+   {
+    "begin": null,
+    "end": "2011",
+    "mbid": "716e9ef6-473c-4c08-96cf-d247b11a7c02",
+    "name": "鈴木浩之",
+    "original": false
+   },
+   {
+    "begin": null,
+    "end": null,
+    "mbid": "f2cdc063-07f1-4d74-87b0-eada91294033",
+    "name": "木下理樹",
+    "original": false
+   },
+   {
+    "begin": null,
+    "end": null,
+    "mbid": "f2cdc063-07f1-4d74-87b0-eada91294033",
+    "name": "木下理樹",
     "original": false
    }
   ],
@@ -12304,6 +12416,29 @@
     "original": true
    }
   ],
+  "35b9706f-a6bb-4876-acf3-94fb82c62388": [
+   {
+    "begin": null,
+    "end": null,
+    "mbid": "2009525c-c784-4b35-a00e-a188560ed678",
+    "name": "James Bourne",
+    "original": false
+   },
+   {
+    "begin": null,
+    "end": null,
+    "mbid": "db68f3a4-fc5c-45a9-b87c-fec96163880b",
+    "name": "Charlie Simpson",
+    "original": false
+   },
+   {
+    "begin": null,
+    "end": null,
+    "mbid": "3409d032-39ff-4043-818a-47e90a0abff2",
+    "name": "Matt Willis",
+    "original": false
+   }
+  ],
   "3604c99d-c146-4276-aa0c-9376d333aeb8": [
    {
     "begin": "1992",
@@ -12373,6 +12508,50 @@
     "end": "2016",
     "mbid": "c96c54c2-530d-4316-b908-d9bca6cb2d2f",
     "name": "Josh Crawley",
+    "original": false
+   }
+  ],
+  "36bfa85f-737b-41db-a8fc-b8825850ffc3": [
+   {
+    "begin": "1991",
+    "end": null,
+    "mbid": "003db9eb-2a01-4ece-a5e0-87000aa502d7",
+    "name": "Mark Ibold",
+    "original": false
+   },
+   {
+    "begin": "1992",
+    "end": null,
+    "mbid": "4bcaf5b5-89a5-4712-8a11-6d60dd0904f5",
+    "name": "Bob Nastanovich",
+    "original": false
+   },
+   {
+    "begin": "1993",
+    "end": null,
+    "mbid": "c4705a05-ffdd-4441-a852-0aeb94de4c9b",
+    "name": "Steve West",
+    "original": false
+   },
+   {
+    "begin": null,
+    "end": "1993",
+    "mbid": "95aa5cf9-b2c0-4d3c-a6e9-841d79cb24a1",
+    "name": "Gary Young",
+    "original": false
+   },
+   {
+    "begin": null,
+    "end": null,
+    "mbid": "632a2bce-6f80-458b-a375-649ddffb03e0",
+    "name": "Scott Kannberg",
+    "original": false
+   },
+   {
+    "begin": null,
+    "end": null,
+    "mbid": "eaefd603-84c1-4db4-a72b-0cb718a0cc07",
+    "name": "Stephen Malkmus",
     "original": false
    }
   ],
@@ -13086,6 +13265,85 @@
     "end": "2001",
     "mbid": "5339aeb2-1b65-4082-af3f-fe021f0fce33",
     "name": "Klaha",
+    "original": false
+   }
+  ],
+  "38c5cdab-5d6d-43d1-85b0-dac41bde186e": [
+   {
+    "begin": "1988",
+    "end": "1995-10-21",
+    "mbid": "35288322-831f-49f9-96ec-66173c873f7e",
+    "name": "Shannon Hoon",
+    "original": true
+   },
+   {
+    "begin": "1990",
+    "end": "1999",
+    "mbid": "b096325a-e89d-48c0-9c81-8113ab0a33de",
+    "name": "Glen Graham",
+    "original": true
+   },
+   {
+    "begin": "1990",
+    "end": "1999",
+    "mbid": "c4c095a0-bd7e-4ce2-b835-f5a03f2cd178",
+    "name": "Brad Smith",
+    "original": true
+   },
+   {
+    "begin": "1990",
+    "end": "1999",
+    "mbid": "738038ba-4b03-477c-b63b-a7de968653b5",
+    "name": "Rogers Stevens",
+    "original": true
+   },
+   {
+    "begin": "1990",
+    "end": "1999",
+    "mbid": "4200fa05-82fa-47df-ad8f-9b2114b4fcb1",
+    "name": "Christopher Thorn",
+    "original": true
+   },
+   {
+    "begin": "2006",
+    "end": "2008",
+    "mbid": "0defee1b-d69f-4162-a103-123af6ab8066",
+    "name": "Travis T. Warren",
+    "original": false
+   },
+   {
+    "begin": "2006",
+    "end": null,
+    "mbid": "b096325a-e89d-48c0-9c81-8113ab0a33de",
+    "name": "Glen Graham",
+    "original": false
+   },
+   {
+    "begin": "2006",
+    "end": null,
+    "mbid": "c4c095a0-bd7e-4ce2-b835-f5a03f2cd178",
+    "name": "Brad Smith",
+    "original": false
+   },
+   {
+    "begin": "2006",
+    "end": null,
+    "mbid": "738038ba-4b03-477c-b63b-a7de968653b5",
+    "name": "Rogers Stevens",
+    "original": false
+   },
+   {
+    "begin": "2006",
+    "end": null,
+    "mbid": "4200fa05-82fa-47df-ad8f-9b2114b4fcb1",
+    "name": "Christopher Thorn",
+    "original": false
+   },
+   {
+    "begin": "2010",
+    "end": null,
+    "mbid": "0defee1b-d69f-4162-a103-123af6ab8066",
+    "name": "Travis T. Warren",
     "original": false
    }
   ],
@@ -14952,6 +15210,36 @@
     "end": null,
     "mbid": "74df0082-36df-4760-aae7-332126eecaf8",
     "name": "James Maker",
+    "original": false
+   }
+  ],
+  "41593aa1-dda6-4a5a-af87-0eebf93e3775": [
+   {
+    "begin": "1988",
+    "end": "1992",
+    "mbid": "b70ea13f-fc23-4009-8be2-5985da60b9d6",
+    "name": "Michelle Leon",
+    "original": false
+   },
+   {
+    "begin": "1992",
+    "end": "1996",
+    "mbid": "42297688-043e-4576-9114-1b99aaf89840",
+    "name": "Maureen Herman",
+    "original": false
+   },
+   {
+    "begin": null,
+    "end": null,
+    "mbid": "e57b7efb-7dc6-4e6c-89f4-ee6314b213ed",
+    "name": "Lori Barbero",
+    "original": false
+   },
+   {
+    "begin": null,
+    "end": null,
+    "mbid": "46f4f238-6edc-4e59-87bf-523a508bdc57",
+    "name": "Kat Bjelland",
     "original": false
    }
   ],
@@ -17951,6 +18239,15 @@
     "original": false
    }
   ],
+  "4be17540-3760-446d-b221-02e73091c48f": [
+   {
+    "begin": null,
+    "end": null,
+    "mbid": "6764fa52-1f91-4bf4-ada0-76101d944724",
+    "name": "マヒトゥ・ザ・ピーポー",
+    "original": false
+   }
+  ],
   "4c0d9acf-a8a1-4765-9c56-05f92f68c048": [
    {
     "begin": null,
@@ -18238,6 +18535,15 @@
     "end": null,
     "mbid": "c6f7e381-ca03-461c-86cf-7e73de592fb7",
     "name": "Daniel Rothman",
+    "original": false
+   }
+  ],
+  "4dcffc18-b573-4850-833c-d08e2b7e93b3": [
+   {
+    "begin": null,
+    "end": null,
+    "mbid": "ba4a6925-6cff-4941-8d6d-d5e0164f264d",
+    "name": "Pete Reilly",
     "original": false
    }
   ],
@@ -26119,6 +26425,120 @@
     "original": false
    }
   ],
+  "6d072aa8-c851-49c5-92f9-cbca05f4bed9": [
+   {
+    "begin": "1979",
+    "end": "1989",
+    "mbid": "ec2be47b-3221-421f-97a2-d3c8de92da55",
+    "name": "Malcolm Holmes",
+    "original": false
+   },
+   {
+    "begin": "1980-01",
+    "end": "1980-11",
+    "mbid": "5fac3164-64ff-41da-b5fb-9b7d7128780a",
+    "name": "David Hughes",
+    "original": false
+   },
+   {
+    "begin": "1980",
+    "end": "1989",
+    "mbid": "b5b128ca-fbf4-486a-bfb3-43888408ae16",
+    "name": "Martin Cooper",
+    "original": false
+   },
+   {
+    "begin": "1981",
+    "end": "1981",
+    "mbid": "bcdcb33c-2d0d-447d-abb7-cb7ef73556e5",
+    "name": "Michael Douglas",
+    "original": false
+   },
+   {
+    "begin": "1984",
+    "end": "1987",
+    "mbid": "33e755c2-a3a4-434c-a0c5-a2d5caa54a9b",
+    "name": "Graham Weir",
+    "original": false
+   },
+   {
+    "begin": "1984",
+    "end": "1987",
+    "mbid": "33e755c2-a3a4-434c-a0c5-a2d5caa54a9b",
+    "name": "Graham Weir",
+    "original": false
+   },
+   {
+    "begin": "1984",
+    "end": "1987",
+    "mbid": "33e755c2-a3a4-434c-a0c5-a2d5caa54a9b",
+    "name": "Graham Weir",
+    "original": false
+   },
+   {
+    "begin": "1984",
+    "end": "1987",
+    "mbid": "899418a9-d121-4728-bf58-156322c2c82c",
+    "name": "Neil Weir",
+    "original": false
+   },
+   {
+    "begin": "1984",
+    "end": "1987",
+    "mbid": "899418a9-d121-4728-bf58-156322c2c82c",
+    "name": "Neil Weir",
+    "original": false
+   },
+   {
+    "begin": "1990",
+    "end": "2005",
+    "mbid": "1bb792fd-3c74-4ff3-933b-e44b6017819e",
+    "name": "Stuart Kershaw",
+    "original": false
+   },
+   {
+    "begin": "1993",
+    "end": "1994",
+    "mbid": "547f5c72-edd4-4189-ac2b-34fa8f4d7da0",
+    "name": "Phil Coxon",
+    "original": false
+   },
+   {
+    "begin": "2005",
+    "end": "2013-07",
+    "mbid": "ec2be47b-3221-421f-97a2-d3c8de92da55",
+    "name": "Malcolm Holmes",
+    "original": false
+   },
+   {
+    "begin": "2005",
+    "end": null,
+    "mbid": "b5b128ca-fbf4-486a-bfb3-43888408ae16",
+    "name": "Martin Cooper",
+    "original": false
+   },
+   {
+    "begin": "2015",
+    "end": null,
+    "mbid": "1bb792fd-3c74-4ff3-933b-e44b6017819e",
+    "name": "Stuart Kershaw",
+    "original": false
+   },
+   {
+    "begin": null,
+    "end": null,
+    "mbid": "b1d4c213-3e16-471a-a830-2b7efb961599",
+    "name": "Paul Humphreys",
+    "original": false
+   },
+   {
+    "begin": null,
+    "end": null,
+    "mbid": "9d47ebac-1e6e-405b-be39-9885e48a3611",
+    "name": "Andy McCluskey",
+    "original": false
+   }
+  ],
   "6d3f44c3-132d-42a6-a45b-16560b30a1fc": [
    {
     "begin": "1992-11",
@@ -29794,6 +30214,36 @@
    }
   ],
   "7dea80e3-0861-4c9c-86df-eec42fc2c5a8": [],
+  "7e01053e-e701-4e55-8a29-b8cfdcdee205": [
+   {
+    "begin": null,
+    "end": null,
+    "mbid": "2e7f9303-a87c-42e9-9370-e5cb000ab649",
+    "name": "Dan Kjær Nielsen",
+    "original": false
+   },
+   {
+    "begin": null,
+    "end": null,
+    "mbid": "3a373478-526f-45e6-83fe-0647a176feaa",
+    "name": "Jakob Tvilling Pless",
+    "original": false
+   },
+   {
+    "begin": null,
+    "end": null,
+    "mbid": "f2874ad8-a75d-4388-b5b9-0724c79e7eda",
+    "name": "Elias Rønnenfelt",
+    "original": false
+   },
+   {
+    "begin": null,
+    "end": null,
+    "mbid": "fdc4fe60-5547-4679-8e6d-0da1e32d4be7",
+    "name": "Johan Suurballe Wieth",
+    "original": false
+   }
+  ],
   "7e26cbe1-b8f5-4215-af82-e43d5f8ff308": [
    {
     "begin": "1991",
@@ -32160,6 +32610,85 @@
     "original": false
    }
   ],
+  "86e8e21a-d29f-47d2-bbf0-e079f7044e71": [
+   {
+    "begin": "1993",
+    "end": "1998",
+    "mbid": "e82d6159-2558-4ab4-83ca-fa1cd2bc29a5",
+    "name": "Nina Gordon",
+    "original": false
+   },
+   {
+    "begin": "2006",
+    "end": null,
+    "mbid": "457b35ea-51b5-4d47-823a-1cab827d0fd2",
+    "name": "Nicole Fiorentino",
+    "original": false
+   },
+   {
+    "begin": "2013",
+    "end": null,
+    "mbid": "e82d6159-2558-4ab4-83ca-fa1cd2bc29a5",
+    "name": "Nina Gordon",
+    "original": false
+   },
+   {
+    "begin": null,
+    "end": null,
+    "mbid": "d02433b4-2e06-4883-aa8e-bbf6ff014356",
+    "name": "Stephen Fitzpatrick",
+    "original": false
+   },
+   {
+    "begin": null,
+    "end": null,
+    "mbid": "56290472-1904-4060-b265-47a922a6133b",
+    "name": "Stacy Jones",
+    "original": false
+   },
+   {
+    "begin": null,
+    "end": null,
+    "mbid": "97717527-9ce2-4723-9bfa-7c233d30f841",
+    "name": "Steve Lack",
+    "original": false
+   },
+   {
+    "begin": null,
+    "end": null,
+    "mbid": "af07b991-6b0e-48bc-9dde-5f61e6ed767c",
+    "name": "Jimmy Madla",
+    "original": false
+   },
+   {
+    "begin": null,
+    "end": null,
+    "mbid": "fb9ea43f-8635-4a57-89b1-a7c026113383",
+    "name": "Louise Post",
+    "original": false
+   },
+   {
+    "begin": null,
+    "end": null,
+    "mbid": "3ec4dfe2-fba7-4053-88ec-13d489622c24",
+    "name": "Jim Shapiro",
+    "original": false
+   },
+   {
+    "begin": null,
+    "end": null,
+    "mbid": "d6239420-76d2-4379-87af-723df026f51b",
+    "name": "Solomon Snyder",
+    "original": false
+   },
+   {
+    "begin": null,
+    "end": null,
+    "mbid": "9e1038c9-95ca-4eea-b3ea-0ef38ca94ff2",
+    "name": "Suzanne Sokol",
+    "original": false
+   }
+  ],
   "87a417d3-f118-43e0-bece-3de1bd90fce0": [
    {
     "begin": "1994",
@@ -33628,6 +34157,85 @@
     "original": false
    }
   ],
+  "8ee00333-ec2c-439b-a619-ae160aca2a15": [
+   {
+    "begin": "1977",
+    "end": "1978",
+    "mbid": "2654bc57-c450-42fa-8b5b-d04b13fe76a8",
+    "name": "Errol \"Tarzan\" Nelson",
+    "original": false
+   },
+   {
+    "begin": "1978",
+    "end": "1987",
+    "mbid": "0f5e9dc7-9e34-4613-9f24-c28da0d4fbcd",
+    "name": "Sandra “Puma” Jones",
+    "original": false
+   },
+   {
+    "begin": "1985",
+    "end": "1987",
+    "mbid": "065324d1-12c2-485f-955d-9eef408f92a6",
+    "name": "Junior Reid",
+    "original": false
+   },
+   {
+    "begin": "1987",
+    "end": "1994",
+    "mbid": "a80ff520-a853-4d7b-a5fe-77011689ec77",
+    "name": "Don Carlos",
+    "original": false
+   },
+   {
+    "begin": "1987",
+    "end": "1994",
+    "mbid": "7b146dd1-30cb-48f8-a9df-78fc6e445d33",
+    "name": "Garth Dennis",
+    "original": false
+   },
+   {
+    "begin": "1988",
+    "end": "1989",
+    "mbid": "13c46a31-57bb-429c-a3a2-e53c2da9502b",
+    "name": "Andrew Bees",
+    "original": false
+   },
+   {
+    "begin": null,
+    "end": "1977",
+    "mbid": "a80ff520-a853-4d7b-a5fe-77011689ec77",
+    "name": "Don Carlos",
+    "original": false
+   },
+   {
+    "begin": null,
+    "end": "1977",
+    "mbid": "7b146dd1-30cb-48f8-a9df-78fc6e445d33",
+    "name": "Garth Dennis",
+    "original": false
+   },
+   {
+    "begin": null,
+    "end": "1985",
+    "mbid": "ab336570-9bd8-47d5-8540-236f230377ee",
+    "name": "Michael Rose",
+    "original": false
+   },
+   {
+    "begin": null,
+    "end": null,
+    "mbid": "5778686f-987d-475f-8ca5-a9984999c565",
+    "name": "Derek “Duckie” Simpson",
+    "original": false
+   },
+   {
+    "begin": null,
+    "end": null,
+    "mbid": "1ea888e8-3406-41b7-a516-5e743540a442",
+    "name": "Lowell “Sly” Dunbar",
+    "original": false
+   }
+  ],
   "8f6bd1e4-fbe1-4f50-aa9b-94c450ec0f11": [
    {
     "begin": "1991",
@@ -34121,6 +34729,36 @@
     "original": false
    }
   ],
+  "91640d9b-b077-4271-9fb7-84f3ea543f24": [
+   {
+    "begin": null,
+    "end": null,
+    "mbid": "2c7be3bf-0388-402d-a4bd-a2b7d8a099d4",
+    "name": "Tyler Long",
+    "original": false
+   },
+   {
+    "begin": null,
+    "end": null,
+    "mbid": "66189c47-aa84-40bc-823e-5f03da2f2bfd",
+    "name": "Frances Quinlan",
+    "original": false
+   },
+   {
+    "begin": null,
+    "end": null,
+    "mbid": "ae9d61d8-e923-4c49-a8e5-3efc5b11e0e1",
+    "name": "Mark Quinlan",
+    "original": false
+   },
+   {
+    "begin": null,
+    "end": null,
+    "mbid": "f25a3d9c-fc34-4043-8e37-20bb7baf340b",
+    "name": "Joe Reinhart",
+    "original": false
+   }
+  ],
   "923158cf-9d21-4bce-8040-41e7a497c1c9": [
    {
     "begin": "1998",
@@ -34314,6 +34952,7 @@
     "original": false
    }
   ],
+  "92ec14cd-1631-4724-98e8-b28da18360a8": [],
   "935d146a-ab8a-4745-b4c4-6043d4cc15c4": [
    {
     "begin": "2002-03-19",
@@ -34720,6 +35359,64 @@
     "end": null,
     "mbid": "0f1498aa-d9d4-4b0d-8f02-3dbe38f25e13",
     "name": "Bart Volkmer",
+    "original": false
+   }
+  ],
+  "945d3b69-27cd-45fa-b491-52553a63dead": [
+   {
+    "begin": "2009",
+    "end": "2015",
+    "mbid": "cb450cfd-bf24-4150-a1af-975db2263f1f",
+    "name": "Kurt Walcher",
+    "original": false
+   },
+   {
+    "begin": "2009",
+    "end": null,
+    "mbid": "f7a95e24-e9d4-4e0a-acd8-70307ea7ae31",
+    "name": "Matt Ebert",
+    "original": false
+   },
+   {
+    "begin": "2009",
+    "end": null,
+    "mbid": "f7a95e24-e9d4-4e0a-acd8-70307ea7ae31",
+    "name": "Matt Ebert",
+    "original": false
+   },
+   {
+    "begin": "2015",
+    "end": "2017",
+    "mbid": "a68b4204-bdb6-44fc-b824-2a73716416d4",
+    "name": "Jeff Enzor",
+    "original": false
+   },
+   {
+    "begin": "2017",
+    "end": "2019",
+    "mbid": "838dfc47-0c27-4e4d-a196-b5030a22a9a1",
+    "name": "Patrick Ware",
+    "original": false
+   },
+   {
+    "begin": null,
+    "end": null,
+    "mbid": "b7afedce-f948-4e5e-a89e-db73bc374cbc",
+    "name": "Barry Johnson",
+    "original": false
+   },
+   {
+    "begin": null,
+    "end": null,
+    "mbid": "b7afedce-f948-4e5e-a89e-db73bc374cbc",
+    "name": "Barry Johnson",
+    "original": false
+   },
+   {
+    "begin": null,
+    "end": null,
+    "mbid": "c4ccd911-8af5-4709-a1bc-322cd86d97a4",
+    "name": "Chase Knobbe",
     "original": false
    }
   ],
@@ -36942,6 +37639,99 @@
     "original": true
    }
   ],
+  "9b15ff5e-5bd1-43c2-821d-e31240aad334": [
+   {
+    "begin": "2007",
+    "end": null,
+    "mbid": "f7658078-9de1-4447-9bdf-bac64a3ad91f",
+    "name": "crow",
+    "original": false
+   },
+   {
+    "begin": "2007",
+    "end": null,
+    "mbid": "d557d74d-0f91-48ec-94f3-bec7e2f3b2b8",
+    "name": "guitar",
+    "original": false
+   },
+   {
+    "begin": "2007",
+    "end": null,
+    "mbid": "20d47154-82d9-4a68-b384-4d55ad0dce7b",
+    "name": "丙8郎",
+    "original": false
+   },
+   {
+    "begin": "2007",
+    "end": null,
+    "mbid": "bacee709-676a-43d2-ba09-1bdcf6388425",
+    "name": "huke",
+    "original": false
+   },
+   {
+    "begin": "2007",
+    "end": null,
+    "mbid": "6900b95d-6c91-49e3-9d8d-a17f07fb9012",
+    "name": "マクー",
+    "original": false
+   },
+   {
+    "begin": "2007",
+    "end": null,
+    "mbid": "069f144a-bcb4-4431-b0b1-021c273f494b",
+    "name": "三輪士郎",
+    "original": false
+   },
+   {
+    "begin": "2007",
+    "end": null,
+    "mbid": "67fd11d1-6361-4721-a2cf-97de65f8dca4",
+    "name": "redjuice",
+    "original": false
+   },
+   {
+    "begin": "2007",
+    "end": null,
+    "mbid": "aabc3d78-218b-4e98-95b7-fe6388adef2d",
+    "name": "ryo",
+    "original": true
+   },
+   {
+    "begin": "2007",
+    "end": null,
+    "mbid": "71749f96-917c-42e9-ae2f-676e4be7a93e",
+    "name": "スガ",
+    "original": false
+   },
+   {
+    "begin": "2007",
+    "end": null,
+    "mbid": "de3a9d00-1fe8-4526-bfab-d60de99e737e",
+    "name": "宇佐義大",
+    "original": false
+   },
+   {
+    "begin": "2007",
+    "end": null,
+    "mbid": "f847ac66-f287-485c-bc61-3114d7142867",
+    "name": "119",
+    "original": false
+   },
+   {
+    "begin": null,
+    "end": null,
+    "mbid": "381f93ac-82d0-42e2-a791-b8ad3eba0386",
+    "name": "golv",
+    "original": false
+   },
+   {
+    "begin": null,
+    "end": null,
+    "mbid": "c4699e9b-0249-439f-9d24-3ea8cfa89afa",
+    "name": "ﾏｸｰ",
+    "original": false
+   }
+  ],
   "9b707faa-500f-4ea8-a433-40e0b328a57d": [
    {
     "begin": "2003",
@@ -37993,6 +38783,120 @@
     "original": false
    }
   ],
+  "9e53f84d-ef44-4c16-9677-5fd4d78cbd7d": [
+   {
+    "begin": "1994",
+    "end": "1996",
+    "mbid": "339973c0-fc0d-4570-bf95-07082a9c7e88",
+    "name": "Max Johnston",
+    "original": true
+   },
+   {
+    "begin": "1994",
+    "end": "1996",
+    "mbid": "339973c0-fc0d-4570-bf95-07082a9c7e88",
+    "name": "Max Johnston",
+    "original": true
+   },
+   {
+    "begin": "1994",
+    "end": "1996",
+    "mbid": "339973c0-fc0d-4570-bf95-07082a9c7e88",
+    "name": "Max Johnston",
+    "original": true
+   },
+   {
+    "begin": "1994",
+    "end": "2001",
+    "mbid": "381a815f-8015-4c84-ae02-c36a8615242f",
+    "name": "Ken Coomer",
+    "original": true
+   },
+   {
+    "begin": "1994",
+    "end": null,
+    "mbid": "b0e4e9b4-57d5-4d9a-98e0-27870e9fda8f",
+    "name": "John Stirratt",
+    "original": true
+   },
+   {
+    "begin": "1994",
+    "end": null,
+    "mbid": "63287966-6021-474a-ba76-edc37a5f1b7c",
+    "name": "Jeff Tweedy",
+    "original": true
+   },
+   {
+    "begin": "1994",
+    "end": null,
+    "mbid": "63287966-6021-474a-ba76-edc37a5f1b7c",
+    "name": "Jeff Tweedy",
+    "original": true
+   },
+   {
+    "begin": "1995",
+    "end": "2001-07-04",
+    "mbid": "89e00fb9-0553-48bb-b665-69ed0fc0a38d",
+    "name": "Jay Bennett",
+    "original": false
+   },
+   {
+    "begin": "1995",
+    "end": "2001-07-04",
+    "mbid": "89e00fb9-0553-48bb-b665-69ed0fc0a38d",
+    "name": "Jay Bennett",
+    "original": false
+   },
+   {
+    "begin": "1996-09",
+    "end": "1998",
+    "mbid": "6198c41e-8318-495f-9664-7f45129ae388",
+    "name": "Bob Egan",
+    "original": false
+   },
+   {
+    "begin": "2001",
+    "end": null,
+    "mbid": "b9e25253-dd51-44a6-b4c2-1c0573d94187",
+    "name": "Glenn Kotche",
+    "original": false
+   },
+   {
+    "begin": "2002",
+    "end": "2004-01",
+    "mbid": "76fb2da7-584b-4912-b79d-73458abc99a0",
+    "name": "Leroy Bach",
+    "original": false
+   },
+   {
+    "begin": "2002",
+    "end": "2004-01",
+    "mbid": "76fb2da7-584b-4912-b79d-73458abc99a0",
+    "name": "Leroy Bach",
+    "original": false
+   },
+   {
+    "begin": "2002",
+    "end": null,
+    "mbid": "7f5a1632-97a8-4e62-aacb-7f69ff7a73f4",
+    "name": "Mikael Jorgensen",
+    "original": false
+   },
+   {
+    "begin": "2004",
+    "end": null,
+    "mbid": "afa7b889-c499-4194-9367-7b80c9f88325",
+    "name": "Nels Cline",
+    "original": false
+   },
+   {
+    "begin": "2004",
+    "end": null,
+    "mbid": "cff3069a-1c00-4712-8ae2-830d2735509c",
+    "name": "Pat Sansone",
+    "original": false
+   }
+  ],
   "9eab62e8-99f7-4aac-ab10-5192bd8f2807": [
    {
     "begin": "1990-02",
@@ -38013,6 +38917,36 @@
     "end": "2000-05-10",
     "mbid": "76be7159-4efb-4fd9-b428-f2dc4f8445e1",
     "name": "照井利幸",
+    "original": false
+   }
+  ],
+  "9efaf639-6332-44b8-94ae-c25896320ca7": [
+   {
+    "begin": null,
+    "end": null,
+    "mbid": "1d17a814-a16d-46ec-9b98-4fa267a4924b",
+    "name": "Greg Ahee",
+    "original": false
+   },
+   {
+    "begin": null,
+    "end": null,
+    "mbid": "9098b75d-a0e6-45fc-bb6e-7f3eb22388cd",
+    "name": "Joe Casey",
+    "original": false
+   },
+   {
+    "begin": null,
+    "end": null,
+    "mbid": "6987c582-134f-467a-b2d4-9c04a6e19aab",
+    "name": "Scott Davidson",
+    "original": false
+   },
+   {
+    "begin": null,
+    "end": null,
+    "mbid": "10322063-c538-42f2-ae4f-87b1b2bbd6b3",
+    "name": "Alex Leonard",
     "original": false
    }
   ],
@@ -38390,6 +39324,36 @@
     "mbid": "71036784-d80b-41ab-bce9-b87a75ddd729",
     "name": "Chris Wood",
     "original": true
+   }
+  ],
+  "9fae44ec-b95c-4b0f-a0a6-f0008613eabf": [
+   {
+    "begin": null,
+    "end": "2017-04-11",
+    "mbid": "f146dee1-829d-42ee-962f-3fc078a88bb3",
+    "name": "Zack Mendenhall",
+    "original": false
+   },
+   {
+    "begin": null,
+    "end": null,
+    "mbid": "dcc2270f-a6f9-499e-8bd3-a3ecf1f3a67e",
+    "name": "Braeden Lemasters",
+    "original": false
+   },
+   {
+    "begin": null,
+    "end": null,
+    "mbid": "b9d861b2-b66b-4bae-ad32-094f23da85ac",
+    "name": "Dylan Minnette",
+    "original": false
+   },
+   {
+    "begin": null,
+    "end": null,
+    "mbid": "1fc2bb73-c73b-4083-879d-3cef67125458",
+    "name": "Cole Preston",
+    "original": false
    }
   ],
   "9fcc463b-7cfc-4ea4-a65e-bab77fc78e9a": [
@@ -41732,6 +42696,36 @@
     "original": false
    }
   ],
+  "b12a70be-abea-4c27-9e99-201841a0da6b": [
+   {
+    "begin": null,
+    "end": null,
+    "mbid": "5e008759-0201-48ee-b927-ca6aa232b1ff",
+    "name": "Jeremy Gomez",
+    "original": true
+   },
+   {
+    "begin": null,
+    "end": null,
+    "mbid": "7b57ba07-83d1-41bb-8fa6-af9acff667e7",
+    "name": "Scott McCarver",
+    "original": true
+   },
+   {
+    "begin": null,
+    "end": null,
+    "mbid": "0c4c75da-1319-47f2-8ec3-496021dbab99",
+    "name": "Chris Simpson",
+    "original": true
+   },
+   {
+    "begin": null,
+    "end": null,
+    "mbid": "656be39e-7937-43bb-9c14-d5ed60b5e6e0",
+    "name": "Gabriel Wiley",
+    "original": false
+   }
+  ],
   "b15ebd71-a252-417d-9e1c-3e6863da68f8": [
    {
     "begin": "1983-09",
@@ -44956,6 +45950,43 @@
     "original": false
    }
   ],
+  "b9a2a9a6-7a40-48a6-bcb1-8eff5b89ad5b": [
+   {
+    "begin": "2012",
+    "end": null,
+    "mbid": "e1cfd005-e293-4196-af38-3a0ac0ab1dbe",
+    "name": "Doug Gillard",
+    "original": false
+   },
+   {
+    "begin": null,
+    "end": null,
+    "mbid": "95d8acc0-7023-47e0-a998-20d4e05e1ea7",
+    "name": "Matthew Caws",
+    "original": false
+   },
+   {
+    "begin": null,
+    "end": null,
+    "mbid": "507d3150-6c5e-4c6c-8134-669ba4854a00",
+    "name": "The Cost of Living",
+    "original": false
+   },
+   {
+    "begin": null,
+    "end": null,
+    "mbid": "0f063d80-e862-4ffb-8fc7-345249ce24ef",
+    "name": "Ira Elliot",
+    "original": false
+   },
+   {
+    "begin": null,
+    "end": null,
+    "mbid": "f707730b-6d7b-486a-99ac-483918e53cdc",
+    "name": "Daniel Lorca",
+    "original": false
+   }
+  ],
   "ba0d6274-db14-4ef5-b28d-657ebde1a396": [
    {
     "begin": "1988",
@@ -46504,6 +47535,43 @@
     "end": null,
     "mbid": "93e879fd-3042-4cfc-8543-82a0bf8f1b81",
     "name": "Dan Walker",
+    "original": false
+   }
+  ],
+  "bdc343bd-1c45-4a5d-b956-c4429f3dbba5": [
+   {
+    "begin": null,
+    "end": null,
+    "mbid": "0acd5858-d3d1-4afe-b199-ceb44f52a736",
+    "name": "Josh Dewhurst",
+    "original": false
+   },
+   {
+    "begin": null,
+    "end": null,
+    "mbid": "f1285454-904d-4315-b012-28b9d7258c11",
+    "name": "Joe Donovan",
+    "original": false
+   },
+   {
+    "begin": null,
+    "end": null,
+    "mbid": "d58d74c8-6e82-4a49-bd99-af27fcc97609",
+    "name": "Myles Kellock",
+    "original": false
+   },
+   {
+    "begin": null,
+    "end": null,
+    "mbid": "d22dbfcb-97be-4b9a-a8d2-ec52158db63f",
+    "name": "Tom Ogden",
+    "original": false
+   },
+   {
+    "begin": null,
+    "end": null,
+    "mbid": "3f036789-ffcc-47e5-9051-86eba6f0ca83",
+    "name": "Charlie Salt",
     "original": false
    }
   ],
@@ -49684,6 +50752,57 @@
     "original": false
    }
   ],
+  "bf0caafc-2b20-4e07-ab85-87e14ff430ce": [
+   {
+    "begin": "1994",
+    "end": "2001",
+    "mbid": "25b509ef-48ad-461b-a0bc-94cdddb8c919",
+    "name": "Melanie C",
+    "original": false
+   },
+   {
+    "begin": "2007-06-28",
+    "end": "2008-02-26",
+    "mbid": "23207c32-6743-4982-9f46-e297b2e4eb14",
+    "name": "Geri Halliwell",
+    "original": false
+   },
+   {
+    "begin": "2007-06",
+    "end": "2008",
+    "mbid": "25b509ef-48ad-461b-a0bc-94cdddb8c919",
+    "name": "Melanie C",
+    "original": false
+   },
+   {
+    "begin": null,
+    "end": "1998-05-30",
+    "mbid": "23207c32-6743-4982-9f46-e297b2e4eb14",
+    "name": "Geri Halliwell",
+    "original": false
+   },
+   {
+    "begin": null,
+    "end": null,
+    "mbid": "ce8dbfe4-3ce7-41e9-9bb3-13e35c053318",
+    "name": "Victoria Beckham",
+    "original": false
+   },
+   {
+    "begin": null,
+    "end": null,
+    "mbid": "9a6f7310-87f0-4fe0-baf1-a58f719b1f3b",
+    "name": "Melanie Brown",
+    "original": false
+   },
+   {
+    "begin": null,
+    "end": null,
+    "mbid": "71b03238-e53d-4e1e-9b3a-6ce1dcdf2894",
+    "name": "Emma Bunton",
+    "original": false
+   }
+  ],
   "bf0e8651-3dd0-4e45-9af8-c78243ace5db": [
    {
     "begin": null,
@@ -51397,6 +52516,57 @@
     "end": null,
     "mbid": "d51c77fd-ec84-431a-a274-473f9371aa38",
     "name": "Simon O’Connor",
+    "original": false
+   }
+  ],
+  "c48d4327-8122-4286-af66-05e1ee6ac4d8": [
+   {
+    "begin": "1988",
+    "end": "1997",
+    "mbid": "b00fd4c3-5003-495b-b73d-94837707eeb3",
+    "name": "William Cooper Glenn",
+    "original": false
+   },
+   {
+    "begin": "1988",
+    "end": "2017",
+    "mbid": "602949e8-c584-4662-a5dc-5853cfedd18e",
+    "name": "Keith Mitchell",
+    "original": false
+   },
+   {
+    "begin": "1988",
+    "end": "2020",
+    "mbid": "10886c9d-c106-4337-9653-430989ec484e",
+    "name": "David Roback",
+    "original": false
+   },
+   {
+    "begin": "1988",
+    "end": null,
+    "mbid": "902c5779-da7e-4869-844a-0524e8a3f337",
+    "name": "Suki Ewers",
+    "original": false
+   },
+   {
+    "begin": "1988",
+    "end": null,
+    "mbid": "bc1cc75d-ab68-41b2-a135-3b62f41ea266",
+    "name": "Hope Sandoval",
+    "original": false
+   },
+   {
+    "begin": "1993",
+    "end": "1996",
+    "mbid": "48718492-5992-4840-be5e-b4c69918a035",
+    "name": "Jill Emery",
+    "original": false
+   },
+   {
+    "begin": "2012",
+    "end": null,
+    "mbid": "7f69716d-e363-4642-89c8-e2d74e6c456f",
+    "name": "Colm Ó Cíosóig",
     "original": false
    }
   ],
@@ -56605,6 +57775,43 @@
     "end": null,
     "mbid": "35fe8de0-7c4c-4925-a110-a3b0fb6c37c1",
     "name": "白濱亜嵐",
+    "original": false
+   }
+  ],
+  "d949a93e-19a4-410a-8dae-7359d39a0ad6": [
+   {
+    "begin": null,
+    "end": null,
+    "mbid": "dab3f749-7d92-4af1-8877-ae3f2f1e3ee6",
+    "name": "Alex Espiritu",
+    "original": false
+   },
+   {
+    "begin": null,
+    "end": null,
+    "mbid": "2e1c2d1f-d13a-4570-ac41-72d32a6318e6",
+    "name": "Josh Katz",
+    "original": false
+   },
+   {
+    "begin": null,
+    "end": null,
+    "mbid": "001310ed-583e-4ca4-9fc2-b6ac21a29a58",
+    "name": "Josh Katz & Joey Morrow",
+    "original": false
+   },
+   {
+    "begin": null,
+    "end": null,
+    "mbid": "49302bcd-803a-42ed-90ec-a0959a8783a7",
+    "name": "Joseph Paul Morrow",
+    "original": false
+   },
+   {
+    "begin": null,
+    "end": null,
+    "mbid": "89f7dff3-ca63-4d9c-a08c-f8d10a7e20d9",
+    "name": "Anthony Sonetti",
     "original": false
    }
   ],
@@ -65700,6 +66907,57 @@
     "original": false
    }
   ],
+  "f2394946-07cc-4af7-8d77-58fea451dd59": [
+   {
+    "begin": "2007",
+    "end": null,
+    "mbid": "24b74e12-d998-4e5e-9f19-b7bf90462bff",
+    "name": "Ben Shemie",
+    "original": true
+   },
+   {
+    "begin": "2007",
+    "end": null,
+    "mbid": "24b74e12-d998-4e5e-9f19-b7bf90462bff",
+    "name": "Ben Shemie",
+    "original": true
+   },
+   {
+    "begin": "2007",
+    "end": null,
+    "mbid": "9830f382-f958-469b-848b-fac584ca3406",
+    "name": "Joseph Yarmush",
+    "original": true
+   },
+   {
+    "begin": "2007",
+    "end": null,
+    "mbid": "9830f382-f958-469b-848b-fac584ca3406",
+    "name": "Joseph Yarmush",
+    "original": true
+   },
+   {
+    "begin": null,
+    "end": null,
+    "mbid": "15d040a7-a8e9-4e04-bc66-730fc1e5aafe",
+    "name": "Max Henry",
+    "original": false
+   },
+   {
+    "begin": null,
+    "end": null,
+    "mbid": "15d040a7-a8e9-4e04-bc66-730fc1e5aafe",
+    "name": "Max Henry",
+    "original": false
+   },
+   {
+    "begin": null,
+    "end": null,
+    "mbid": "b1135772-57bf-4faa-b2d6-7c298390323d",
+    "name": "Liam O'Neill",
+    "original": false
+   }
+  ],
   "f2eef649-a6d5-4114-afba-e50ab26254d2": [
    {
     "begin": "1996",
@@ -67164,6 +68422,64 @@
     "end": null,
     "mbid": "14503d80-d0e0-4ff5-b791-8b4b0686b744",
     "name": "Kjartan Sveinsson",
+    "original": false
+   }
+  ],
+  "f795c501-1c41-4be2-bc2a-875eba75aa31": [
+   {
+    "begin": "1970",
+    "end": "1971",
+    "mbid": "e8278349-9600-4b2f-8faf-a6db1f4bab54",
+    "name": "Martin Smith",
+    "original": false
+   },
+   {
+    "begin": "1970",
+    "end": "1972",
+    "mbid": "3ca26019-3996-420b-9eea-34b2179c58b1",
+    "name": "Phil Shulman",
+    "original": false
+   },
+   {
+    "begin": "1970",
+    "end": "1980",
+    "mbid": "26209e9e-18ca-481f-8f68-70e1115ef1b8",
+    "name": "Gary Green",
+    "original": false
+   },
+   {
+    "begin": "1970",
+    "end": "1980",
+    "mbid": "3a517116-3323-4db6-a4c7-d2049c9112b9",
+    "name": "Kerry Minnear",
+    "original": false
+   },
+   {
+    "begin": "1970",
+    "end": "1980",
+    "mbid": "c675b1cf-0a24-4daf-9e51-c7f1ce9310f0",
+    "name": "Derek Shulman",
+    "original": false
+   },
+   {
+    "begin": "1970",
+    "end": "1980",
+    "mbid": "59b1f8ee-0a84-4590-8156-eede6f6349f3",
+    "name": "Ray Shulman",
+    "original": false
+   },
+   {
+    "begin": "1971",
+    "end": "1972",
+    "mbid": "86b20931-69df-4521-8bea-2f9efa362f69",
+    "name": "Malcolm Mortimore",
+    "original": false
+   },
+   {
+    "begin": "1971",
+    "end": "1980",
+    "mbid": "742c1ce7-050a-40c0-9f59-e33776171ca8",
+    "name": "John Weathers",
     "original": false
    }
   ],
@@ -68854,6 +70170,7 @@
     "original": false
    }
   ],
+  "fccd1ae4-bdfa-429c-8861-e071ee351bc0": [],
   "fd1baeb3-0ee9-4838-b4c7-615c78d68d10": [
    {
     "begin": "2010",
