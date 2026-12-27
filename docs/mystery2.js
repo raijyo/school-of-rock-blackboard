@@ -245,7 +245,7 @@
   function person(id) {
     const n = K.nodeById(id);
     const c = K.ctx();
-    const b = btn(n ? c.name(n) : "？", "mys-person", () => { if (n && c.board) { K.close(); resume = "panel2"; c.board(n.id); } });
+    const b = btn(n ? c.name(n) : "？", "mys-person", () => { if (n && c.board) { K.close(); resume = { kind: "panel2" }; c.board(n.id); } });
     if (n && c.face) { const im = c.face(n, 32); if (im) b.prepend(im); }
     b.setAttribute("aria-label", `${n ? c.name(n) : "？"}の黒板へ`);
     return b;
@@ -255,9 +255,9 @@
   window.addEventListener("hashchange", () => {
     if (!resume) return;
     if (!/^#(\/jp)?\/?$/.test(location.hash)) return;
-    const k = resume;
+    const v = resume;
     resume = null;
-    setTimeout(() => { if (started() && !K.isOpen()) K.show({ kind: k }); }, 600);
+    setTimeout(() => { if (started() && !K.isOpen()) K.show(v); }, 600);
   });
   function pullWire(i) {
     const P = D.puzzles.panel;
@@ -317,6 +317,9 @@
     else big.append(K.art(it.art, 12));
     if (v.flip && it.back && addNote(`back:${it.id}`, `裏に数字が1つ: ${it.back}`)) save();
     body.append(big, el("p", "mys-note", it.hint), btn(v.flip ? "表に戻す" : "裏返す", "mys-flip", () => { v.flip = !v.flip; K.render(); }));
+    // 表の名前の人の黒板へ（生まれた年は黒板で見る）。戻ると、このテープの画面に戻る
+    const n = it.person && K.nodeById(it.person), c = K.ctx();
+    if (n && c.board) body.append(btn(`${c.name(n)}の黒板へ`, "mys-board", () => { K.close(); resume = { kind: "examine2", id: it.id }; c.board(n.id); }));
   }
 
   // ---------------------------------------------------------------- 学校の中の場所
