@@ -208,7 +208,7 @@ test("065 放送室: 2人を選ぶと道を探し、別の道・つながらな�
   await expect(panel(page).locator(".mys-result .mys-listen")).toHaveCount(2);
   // 「▶ ○○ を聴く」: だれの曲か分かる（両端の2人の名前が入り、2つの字が違う）
   const ls = await panel(page).locator(".mys-result .mys-listen").allTextContents();
-  const ends = await panel(page).locator(".mys-result .mys-path-step .mys-person").evaluateAll((bs) => [bs[0], bs[bs.length - 1]].map((b) => b.textContent.trim()));
+  const ends = await panel(page).locator(".mys-result .mys-path-step .mys-person").evaluateAll((bs) => [bs[0], bs[bs.length - 1]].map((b) => b.getAttribute("aria-label").replace(/の黒板へ$/, ""))); // 顔の代わりの頭文字が字に混ざるので、読み上げの名前で比べる
   expect(ls[0].includes(ends[0]) && ls[1].includes(ends[1]) && ls[0] !== ls[1] && ls.every((t) => t.includes("を聴く")), "聴くボタンに両端の名前が入る").toBe(true);
   expect(await panel(page).locator(".mys-result .mys-listen").first().getAttribute("target")).toBe("_blank");
   // 逆向きならつながる2人
