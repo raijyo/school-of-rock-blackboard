@@ -65,7 +65,7 @@ async function addFromList(page, side, id) {
   const box = panel(page).locator(`.mys-adder-${side}`);
   const open = box.locator(".mys-list-btn");
   if (!(await open.textContent()).includes("閉じる")) await open.click();
-  await panel(page).locator(`.mys-adder-${side} .mys-pick`, { hasText: new RegExp(`^${nameOf(id).replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}$`) }).first().click();
+  await panel(page).locator(`.mys-adder-${side} .mys-pick[data-id="${id}"]`).click();
 }
 async function addByName(page, side, id) {
   const box = panel(page).locator(`.mys-adder-${side}`);

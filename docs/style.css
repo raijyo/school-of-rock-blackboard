@@ -1610,10 +1610,10 @@ button.items-card { cursor: pointer; }
 .mys-link { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 .mys-link[data-side="end"] .mys-person { outline: 2px solid #ffd95a; }
 .mys-year { font-size: 15px; opacity: .85; }
-.mys-light { padding: 0 0 0 18px; font-size: 18px; color: #6a6a7a; }
-.mys-light.on { color: #ffd95a; }
-.mys-light.gap { color: #f4f1e6; font-size: 15px; padding: 6px 10px; border: 2px dashed rgba(244,241,230,.4); border-radius: 8px; }
-.mys-chain.done .mys-light { animation: mys-glow .5s ease-out both; }
+.mys-cl { padding: 0 0 0 18px; font-size: 18px; color: #6a6a7a; }
+.mys-cl.on { color: #ffd95a; }
+.mys-cl.gap { color: #f4f1e6; font-size: 15px; padding: 6px 10px; border: 2px dashed rgba(244,241,230,.4); border-radius: 8px; }
+.mys-chain.done .mys-cl { animation: mys-glow .5s ease-out both; }
 .mys-chain-back { display: flex; flex-wrap: wrap; gap: 6px; }
 .mys-panel .mys-undo { background: rgba(244,241,230,.15); color: #f4f1e6; border: 2px solid #f4f1e6; }
 .mys-panel .mys-undo.hot { background: #ffd95a; color: #2a1f34; border-color: #ffd95a; font-weight: bold; }
@@ -1628,7 +1628,7 @@ button.items-card { cursor: pointer; }
 .mys-path-step::before { content: ""; position: absolute; left: 4px; top: 50%; width: 8px; height: 8px; border-radius: 50%; background: #ffd95a; transform: translateY(-50%); }
 .mys-path.flow .mys-path-step::before { animation: mys-glow .5s ease-out both; animation-delay: calc(var(--k, 0) * .35s); }
 @keyframes mys-glow { from { background: #3a3a44; color: #6a6a7a; box-shadow: none; } to { box-shadow: 0 0 8px #ffd95a; } }
-@media (prefers-reduced-motion: reduce) { .mys-path.flow .mys-path-step::before, .mys-chain.done .mys-light { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .mys-path.flow .mys-path-step::before, .mys-chain.done .mys-cl { animation: none; } }
 .mys-path-src summary, .mys-explains summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; color: #ffd95a; text-decoration: underline; }
 .mys-path-src ul { margin: 4px 0; padding-left: 18px; font-size: 15px; }
 .mys-pair2 { display: flex; flex-wrap: wrap; gap: 8px; }

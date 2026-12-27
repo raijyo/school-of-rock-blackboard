@@ -415,9 +415,9 @@
       if (k != null) li.style.setProperty("--k", String(k));
       return li;
     };
-    left.forEach((id, i) => { row.append(cell(id, i ? "L" : "end", i)); if (i < left.length - 1) row.append(el("li", "mys-light on", "↓")); });
-    row.append(el("li", `mys-light ${done ? "on" : "gap"}`, done ? "↓" : gap < 0 ? "×" : `… あと ${gap} 人 …`));
-    right.forEach((id, i) => { row.append(cell(id, i < right.length - 1 ? "R" : "end", left.length + i)); if (i < right.length - 1) row.append(el("li", "mys-light on", "↓")); });
+    left.forEach((id, i) => { row.append(cell(id, i ? "L" : "end", i)); if (i < left.length - 1) row.append(el("li", "mys-cl on", "↓")); });
+    row.append(el("li", `mys-cl ${done ? "on" : "gap"}`, done ? "↓" : gap < 0 ? "×" : `… あと ${gap} 人 …`));
+    right.forEach((id, i) => { row.append(cell(id, i < right.length - 1 ? "R" : "end", left.length + i)); if (i < right.length - 1) row.append(el("li", "mys-cl on", "↓")); });
     body.append(row);
     if (done) { finishChain(left.concat(right)); return; }
     // 戻す（行き止まりのときは目立たせる）
@@ -463,6 +463,7 @@
         for (const n of ns) {
           const li = el("li");
           const b = btn(c.name(n), "mys-pick", () => addLink(side, n.id, box));
+          b.dataset.id = n.id;
           if (c.face) { const im = c.face(n, 28); if (im) b.prepend(im); }
           li.append(b);
           ul.append(li);
