@@ -107,10 +107,16 @@ function inspect() {
     if (a.contains(b) || b.contains(a)) continue;
     if (hit(shown(a), shown(b))) out.push(`重なり ${tag(a)} と ${tag(b)}`);
   }
-  for (const x of texts) for (const o of presses.concat(pics)) {
-    if (o.contains(x.el) || !shown(x.el)) continue;
-    const r = shown(o);
-    if (x.rects.some((q) => hit(q, r))) { out.push(`字の上に物 ${tag(x.el)} と ${tag(o)}`); break; }
+  for (const x of texts) {
+    const box = shown(x.el);
+    if (!box) continue;
+    // 中だけ動く枠（一覧など）の外に出た分の字は見えないので、見えている所だけで比べる
+    const seenRects = x.rects.map((q) => ({ left: Math.max(q.left, box.left), top: Math.max(q.top, box.top), right: Math.min(q.right, box.right), bottom: Math.min(q.bottom, box.bottom) })).filter((q) => q.right - q.left > 1 && q.bottom - q.top > 1);
+    for (const o of presses.concat(pics)) {
+      if (o.contains(x.el)) continue;
+      const r = shown(o);
+      if (seenRects.some((q) => hit(q, r))) { out.push(`字の上に物 ${tag(x.el)} と ${tag(o)}`); break; }
+    }
   }
   for (let i = 0; i < pics.length; i++) for (const o of presses) {
     const p = pics[i];
