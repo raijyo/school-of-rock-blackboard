@@ -130,5 +130,56 @@ class PrincipalCheck(unittest.TestCase):
         self.assertEqual(mystery.check_principal(p, self.g), [])
 
 
+class Mystery2Check(unittest.TestCase):
+    """謎解き 第2章（指示書 065）のデータの確かめ。graph.json を作り変えて、知らせることを試す"""
+
+    def setUp(self):
+        self.d = json.loads(mystery.MYSTERY2.read_text(encoding="utf-8"))
+        self.g = json.loads(mystery.GRAPH.read_text(encoding="utf-8"))
+        self.idx = {n["id"]: i for i, n in enumerate(self.g["nodes"])}
+        kinds = self.g.get("edge_types") or ["influence"]
+        self.k = kinds.index("influence") if "influence" in kinds else 0
+
+    def edge(self, a, b):
+        return [self.idx[a], self.idx[b], self.k]
+
+    def test_current_data_passes(self):
+        self.assertEqual(mystery.check_mystery2(self.d, self.g), [])
+
+    def test_not_open_until_part_two(self):
+        # 2回に分けて入れる。1回目の間は、第2章を始められない（指示書 065）
+        self.assertFalse(self.d["open"])
+
+    def test_tape_order_change_is_caught(self):
+        d = copy.deepcopy(self.d)
+        P = d["puzzles"]["phone"]
+        P["answer"] = P["answer"][::-1]
+        self.assertTrue(any("電話" in e for e in mystery.check_mystery2(d, self.g)))
+
+    def test_second_locker_answer_is_caught(self):
+        g = copy.deepcopy(self.g)
+        lk = self.d["puzzles"]["locker"]
+        other = next(n["id"] for n in g["nodes"] if n["id"] != lk["answer"] and n["id"] not in lk["three"])
+        g["edges"] += [self.edge(t, other) for t in lk["three"]]
+        self.assertTrue(any("ロッカー" in e for e in mystery.check_mystery2(self.d, g)))
+
+    def test_second_reversed_wire_is_caught(self):
+        g = copy.deepcopy(self.g)
+        a, b = self.d["puzzles"]["panel"]["wires"][0]
+        keep = [e for e in g["edges"] if not (e[0] == self.idx[a] and e[1] == self.idx[b])]
+        g["edges"] = keep + [self.edge(b, a)]
+        self.assertTrue(any("配電盤" in e for e in mystery.check_mystery2(self.d, g)))
+
+    def test_broadcast_without_path_is_caught(self):
+        g = copy.deepcopy(self.g)
+        r = self.idx[self.d["puzzles"]["broadcast"]["right"]]
+        g["edges"] = [e for e in g["edges"] if e[1] != r]
+        self.assertTrue(any("放送" in e for e in mystery.check_mystery2(self.d, g)))
+
+    def test_hints_have_two_levels(self):
+        for pid, P in self.d["puzzles"].items():
+            self.assertEqual(len(P["hints"]), 2, pid)
+
+
 if __name__ == "__main__":
     unittest.main()

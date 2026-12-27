@@ -1322,6 +1322,10 @@ button.items-card { cursor: pointer; }
 .music-mbox { position: absolute; padding: 0; border: 2px solid #2b2219; border-radius: 3px; background: #8a5a32; cursor: pointer; }
 .music-mbox::after { content: ""; position: absolute; left: 40%; top: 35%; width: 20%; height: 30%; background: #e2b84a; }
 .music-mbox.open { background: #3a2010; }
+/* 謎解き 第2章（指示書 065）: 音楽室の譜面ロッカー（名札の入れ口つき） */
+.music-locker { position: absolute; padding: 0; border: 2px solid #2b2219; border-radius: 3px; background: #5a6a78; cursor: pointer; min-height: 24px; }
+.music-locker::after { content: ""; position: absolute; left: 30%; top: 30%; width: 40%; height: 18%; background: #f4f1e6; border: 1px solid #2b2219; }
+.music-locker.open { background: #2a3038; }
 
 /* ---------- 校内News の掲示板（050）: コルクの板に木の枠。記事は1本ずつ、形の違う紙を画びょうかマスキングテープでとめる ---------- */
 #news { box-shadow: inset 0 0 0 12px #6b4a2b, inset 0 0 0 15px #3e2814, inset 0 0 0 17px #8a6236, inset 0 0 40px rgba(0,0,0,.35); }
@@ -1572,3 +1576,32 @@ button.items-card { cursor: pointer; }
 .debug-badge { position: fixed; z-index: 60; left: 4px; bottom: max(2px, env(safe-area-inset-bottom)); display: flex; align-items: center; gap: 4px; height: 28px;
   background: #5a1a1a; color: #fff; border: 1px solid #ffd95a; border-radius: 8px; padding: 0 2px 0 6px; font-size: 11px; box-shadow: 0 2px 6px rgba(0,0,0,.4); }
 .debug-badge button { font-size: 11px; height: 22px; border-radius: 6px; border: 0; background: #ffd95a; color: #2b2219; cursor: pointer; padding: 0 6px; }
+
+/* 謎解き 第2章（指示書 065）。押せるものは今までどおりクリーム色のボタン、押せない字は地のまま */
+.mys-what, .mys-prog { margin: 0; padding: 4px 10px; border-radius: 6px; font-size: 15px; }
+.mys-what { background: rgba(244,241,230,.1); }
+.mys-what::before { content: "すること: "; font-weight: bold; }
+.mys-prog { color: #ffd95a; }
+.mys-prog::before { content: "進み具合: "; font-weight: bold; }
+.mys-dialed { margin: 0; font-size: 18px; letter-spacing: .1em; }
+.mys-pad { display: grid; grid-template-columns: repeat(5, minmax(44px, 1fr)); gap: 8px; max-width: 360px; }
+.mys-panel .mys-pad-key { font-size: 20px; font-weight: bold; border-radius: 50%; aspect-ratio: 1; padding: 0; }
+.mys-panel .mys-pad-del { align-self: flex-start; background: rgba(244,241,230,.15); color: #f4f1e6; border: 2px solid #f4f1e6; }
+.mys-wires { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.mys-wire { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 6px; border-radius: 8px; border: 2px solid rgba(244,241,230,.25); }
+.mys-wire.sel { border-color: #ffd95a; background: rgba(255,217,90,.12); }
+.mys-wire.ok { opacity: .75; }
+.mys-panel .mys-wire-pick { font-weight: bold; background: #3a2a48; color: #ffd95a; border: 2px solid #ffd95a; }
+.mys-panel .mys-wire.sel .mys-wire-pick { background: #ffd95a; color: #2a1f34; }
+.mys-panel .mys-person { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px 4px 4px; }
+.mys-person img, .mys-person canvas { width: 32px; height: 32px; border-radius: 4px; }
+.mys-to { display: inline-flex; align-items: center; gap: 6px; }
+.mys-arrow { font-size: 20px; font-weight: bold; }
+.mys-wire-ok { flex-basis: 100%; font-size: 15px; color: #8fd08f; }
+.mys-panel .mys-pull { background: #ffd95a; color: #2a1f34; font-weight: bold; }
+.mys-plug.w-red.on { border-color: #d8402e; }
+.mys-plug.w-blue.on { border-color: #3a7ad8; }
+.mys-plug.w-yellow.on { border-color: #e8c43a; }
+.mys-radio { padding: 8px 10px; border-radius: 10px; border: 2px dashed rgba(244,241,230,.35); }
+.mys-radio h3, .mys-chapter { margin: 6px 0; font-size: 17px; }
+.mys-back { font-size: 20px; }

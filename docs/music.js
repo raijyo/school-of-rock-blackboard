@@ -37,6 +37,7 @@
   };
   // 壁の写真の額（6つ。楽器ごとにいちばん大事な人を1人）
   const BOX = [62, 128, 22, 18]; // 謎解きの小さな箱（指示書 042）
+  const LOCKER = [196, 131, 40, 17]; // 謎解き 第2章の譜面ロッカー（指示書 065。第1章で使っていない場所）
   const FRAMES = [[8, 10], [34, 10], [60, 10], [160, 10], [186, 10], [212, 10]];
   const FR = 20;
 
@@ -172,6 +173,15 @@
     if (M && M.spotLive("music:box")) {
       const b = h("button", { class: `music-mbox${M.solved("box") ? " open" : ""}`, "aria-label": "鍵のかかった小さな箱を調べる", "data-tip": "小さな箱: 調べる", onclick: (e) => { e.stopPropagation(); M.open("box"); } });
       const [x, y, w, hh] = BOX;
+      b.style.left = pct(x, W); b.style.top = pct(y, HH); b.style.width = pct(w, W); b.style.height = pct(hh, HH);
+      room.append(b);
+    }
+    // 謎解き 第2章（指示書 065）: 床の譜面ロッカー（第2章を始めてから出る）
+    for (const e of room.querySelectorAll(".music-locker")) e.remove();
+    if (M && M.spotLive("music:locker")) {
+      const done = !!(window.Mystery2 && window.Mystery2.solved("locker"));
+      const b = h("button", { class: `music-locker${done ? " open" : ""}`, "aria-label": "譜面ロッカーを調べる", "data-tip": "譜面ロッカー: 調べる", onclick: (e) => { e.stopPropagation(); M.open("locker"); } });
+      const [x, y, w, hh] = LOCKER;
       b.style.left = pct(x, W); b.style.top = pct(y, HH); b.style.width = pct(w, W); b.style.height = pct(hh, HH);
       room.append(b);
     }

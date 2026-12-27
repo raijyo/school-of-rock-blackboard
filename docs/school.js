@@ -19,6 +19,7 @@
   const DOOR_W = 30;
   const DOOR_H = 50;
   const FRAMES_GAP = 6; // 額の壁（謎解き。指示書 042）は、窓のあいだ6番目の壁に掛かる
+  const PANEL_GAP = 4; // 配電盤（謎解き 第2章。指示書 065）は、窓のあいだ4番目の壁
   const PLATE = { w: 104, h: 13, y: 108 + 26 + 3 }; // 額の壁の札（半ドット。y は札の上）
   const SPEED = 70; // ドット/秒
 
@@ -228,8 +229,10 @@
   const RUN_FROM = 110; // これより遠いドアへは走る（ドット）
   const RUN_TIME = 2.1; // 遠いドアへは、この秒数で着く速さで走る
 
-  function doorX(i) { return 70 + slotOfRoom(i) * DOOR_GAP; }
-  function worldW() { return 70 + (slotCount() - 1) * DOOR_GAP + 90; }
+  // 廊下の左の余白。第2章（指示書 065）を始めた人だけ、左の端に放送室の扉を置く分だけ広げる
+  const LEFT_PAD = () => (window.Mystery2 && window.Mystery2.started() ? 130 : 70);
+  function doorX(i) { return LEFT_PAD() + slotOfRoom(i) * DOOR_GAP; }
+  function worldW() { return LEFT_PAD() + (slotCount() - 1) * DOOR_GAP + 90; }
 
   function showCorridor(d, f, fromRoom, enter) {
     loadQuotes();
@@ -260,6 +263,7 @@
     corridor.ajar = [];
     corridor.peek = null; // 窓からのぞく人（指示書 053）は、廊下に着くたびに数え直す
     corridor.npcs = makeNPCs();
+    corridor.left = LEFT_PAD();
     gesture.id = null;
     corridor.camX = clampCam(corridor.me.x - VW / 2);
     buildCorridorLabels();
@@ -438,7 +442,7 @@
   }
   // 案内図の近道（指示書 062）。kind があるものは、その物が廊下に出ているときだけボタンを出す
   const SHORTCUTS = [{ id: "news", name: "校内News", icon: "📰" }, { id: "spot-principal", name: "校長室", icon: "🚪", kind: "principal" },
-    { id: "spot-frames", name: "額の壁", icon: "🖼", kind: "frames" }];
+    { id: "spot-frames", name: "額の壁", icon: "🖼", kind: "frames" }, { id: "spot-broadcast", name: "放送室", icon: "📻", kind: "broadcast" }];
   // 近道のボタン: 物の前まで走り、着いたら押したときと同じ反応（吹き出し）。走っている間にもう一度押すと、すぐ着く
   function goShortcut(id) {
     if (corridor.entering) return;
@@ -680,7 +684,21 @@
     return false;
   }
 
+  // 左の余白が変わったら（第2章を始めた。指示書 065）、人と景色も同じだけずらす（ドアとの位置はそのまま）
+  function syncLeftPad() {
+    const L = LEFT_PAD();
+    if (corridor.left == null) { corridor.left = L; return; }
+    const d = L - corridor.left;
+    if (!d) return;
+    corridor.left = L;
+    const me = corridor.me;
+    me.x += d; me.tx += d;
+    for (const n of corridor.npcs) { n.x += d; n.from += d; n.to += d; }
+    if (corridor.pending) corridor.pending.x += d;
+    corridor.camX = clampCam(corridor.camX + d);
+  }
   function updateCorridor(dt) {
+    syncLeftPad();
     const me = corridor.me;
     updatePeeks(dt);
     // キーボードでも歩ける
@@ -791,7 +809,7 @@
     if (sp.at === "middle") return st.length + Math.ceil(data.rooms.length / 2) + mid.indexOf(sp);
     return st.length + mid.length + data.rooms.length + end.indexOf(sp);
   }
-  function specialX(sp) { return 70 + slotOfSpecial(sp) * DOOR_GAP; }
+  function specialX(sp) { return LEFT_PAD() + slotOfSpecial(sp) * DOOR_GAP; }
   const targetX = (t) => (typeof t === "object" && t ? specialX(t) : doorX(t));
   // 廊下に並ぶドアの順番（教室のドアの番号 i → 並びの何番目か）
   function slotOfRoom(i) {
@@ -1022,7 +1040,7 @@
   const newsX = () => (doorX(Math.min(NEWS_GAP, data.rooms.length - 1)) + doorX(Math.min(NEWS_GAP + 1, data.rooms.length - 1))) / 2;
   // ---- 触ると反応するもの（ドットの座標。hit は触れる範囲、kind で動きを変える）
   function hotspots() {
-    if (corridor.spots && corridor.spots.n === data.rooms.length) return corridor.spots.list;
+    if (corridor.spots && corridor.spots.n === data.rooms.length && corridor.spots.left === LEFT_PAD()) return corridor.spots.list;
     const d = (i) => doorX(Math.min(i, data.rooms.length - 1));
     const gap = (i) => (d(i) + d(i + 1)) / 2;
     const list = [
@@ -1040,12 +1058,15 @@
       { kind: "principal", x: worldW() - 40, hit: [worldW() - 40 - DOOR_W / 2 - 4, WALL_BASE - DOOR_H - 15, DOOR_W + 8, DOOR_H + 21], label: "校長室の扉", mystery: "corridor:door" },
       // 額の壁は窓の下の目の高さに、大きめの額を5つ（指示書 062）
       { kind: "frames", x: gap(FRAMES_GAP), hit: [gap(FRAMES_GAP) - 28, 51, 56, 24], label: "額の壁", mystery: "corridor:frames" },
+      // 謎解き 第2章（指示書 065）: 校長室と反対の端の放送室の扉と、壁の配電盤。始めてから出る
+      { kind: "broadcast", x: 70, hit: [70 - DOOR_W / 2 - 4, WALL_BASE - DOOR_H - 15, DOOR_W + 8, DOOR_H + 21], label: "放送室の扉", mystery: "corridor:broadcast" },
+      { kind: "panel", x: gap(PANEL_GAP), hit: [gap(PANEL_GAP) - 16, 49, 32, 28], label: "配電盤", mystery: "corridor:panel" },
     ];
     for (const s of list) s.t = -10; // 触ってからの秒数（-10 は触っていない）
     // 前に拾ったピックは、床にない（持ち物に残っている。指示書 041）
     const pk = list.find((s) => s.kind === "pick");
     if (pk && window.Items && window.Items.has("pick")) pk.gone = true;
-    corridor.spots = { n: data.rooms.length, list };
+    corridor.spots = { n: data.rooms.length, left: LEFT_PAD(), list };
     return list;
   }
   // 謎解きのしかけは、その時に出ているものだけ（始める前は扉と日誌だけ。指示書 042）
@@ -1200,7 +1221,8 @@
 
   // ---- 動かない絵を描く
   // 額の壁が出ているか（謎解きを始めてから）
-  const framesOn = () => { const s = hotspots().find((q) => q.kind === "frames"); return !!s && spotShown(s); };
+  const spotOn = (kind) => { const s = hotspots().find((q) => q.kind === kind); return !!s && spotShown(s); };
+  const framesOn = () => spotOn("frames");
   function buildStatic(key, part, month) {
     const jp = data.edition === "jp";
     const W = (worldW() + 8) * U;
@@ -1299,7 +1321,7 @@
       g.fillStyle = sky.pool;
       g.beginPath(); g.moveTo(mx - 24, WB + 4); g.lineTo(mx + 24, WB + 4); g.lineTo(mx + 64, H2); g.lineTo(mx - 8, H2); g.closePath(); g.fill();
       // 窓の下の貼り紙（自販機の前は貼らない。額の壁が出ている所も貼らない。指示書 064）
-      if (i !== vendingGap && !(i === FRAMES_GAP && framesOn())) {
+      if (i !== vendingGap && !(i === FRAMES_GAP && framesOn()) && !(i === PANEL_GAP && spotOn("panel"))) {
         const py = 104;
         if (jp) {
           R(g, mx - 12, py, 24, 34, "#f4f1e6"); R(g, mx - 12, py, 24, 1, "#d8d2c0");
@@ -1510,6 +1532,39 @@
           g.fillStyle = "#2b2219"; g.font = "bold 9px sans-serif"; g.textAlign = "center"; g.textBaseline = "middle";
           g.fillText("校長室", x0 + DW / 2, y0 - 16);
           g.textAlign = "left"; g.textBaseline = "alphabetic";
+          break;
+        }
+        case "broadcast": { // 放送室の扉（指示書 065）。差した線の数だけ、差し込み口が光る
+          if (!spotShown(s)) break;
+          const x0 = sx - DW / 2, y0 = WB - DH, M2 = window.Mystery2, mm = M2 ? M2.peek() : null;
+          const plugged = mm ? mm.plugged : [];
+          R(g, x0 - 6, y0 - 6, DW + 12, DH + 6, "#2a2a30"); R(g, x0 - 4, y0 - 4, DW + 8, 1, "#4a4a55");
+          R(g, x0, y0, DW, DH, "#4a5560"); R(g, x0 + 2, y0 + 2, DW - 4, 2, "#6a7884");
+          R(g, x0 + 8, y0 + 10, DW - 16, 26, "#2a3038"); R(g, x0 + 10, y0 + 12, DW - 20, 22, "#1a2028"); // 小窓（中は暗い）
+          [["w-red", "#d8402e"], ["w-blue", "#3a7ad8"], ["w-yellow", "#e8c43a"]].forEach(([w, c], k) => {
+            const cx = x0 + 14 + k * 16, cy = y0 + 50;
+            R(g, cx - 5, cy - 5, 10, 10, "#1a1a20"); R(g, cx - 3, cy - 3, 6, 6, plugged.includes(w) ? c : "#3a3a44");
+          });
+          R(g, x0 + DW - 10, y0 + 60, 4, 8, "#c9c9d0"); // 取っ手
+          // 札「放送室」と、「放送中」の明かり（3本差すとつく）
+          R(g, x0 + 8, y0 - 22, DW - 16, 12, "#e9e1c8"); R(g, x0 + 8, y0 - 22, DW - 16, 1, "#3a7ad8");
+          g.fillStyle = "#2b2219"; g.font = "bold 9px sans-serif"; g.textAlign = "center"; g.textBaseline = "middle";
+          g.fillText("放送室", x0 + DW / 2, y0 - 16);
+          g.textAlign = "left"; g.textBaseline = "alphabetic";
+          R(g, x0 + DW + 2, y0 - 22, 10, 6, plugged.length >= 3 ? "#e8443a" : "#5a2a2a");
+          break;
+        }
+        case "panel": { // 廊下の配電盤（指示書 065）。線が6本
+          if (!spotShown(s)) break;
+          const M2 = window.Mystery2, done = !!(M2 && M2.solved("panel"));
+          const x0 = sx - 30, y0 = 100;
+          R(g, x0 - 2, y0 - 2, 64, 56, "#3a3a40"); R(g, x0, y0, 60, 52, "#8a9098"); R(g, x0, y0, 60, 2, "#b0b6be");
+          for (let k = 0; k < 6; k++) {
+            const yy = y0 + 6 + k * 8, c = ["#d8402e", "#3a7ad8", "#e8c43a", "#3f9a5a", "#e87a2a", "#9a5ad8"][k];
+            R(g, x0 + 6, yy, 4, 4, "#2a2a30"); R(g, x0 + 50, yy, 4, 4, "#2a2a30");
+            if (!(done && k === 3)) R(g, x0 + 10, yy + 1, 40, 2, c);
+          }
+          R(g, x0 + 22, y0 - 10, 16, 8, "#e8c43a"); R(g, x0 + 28, y0 - 9, 4, 6, "#2a2a30"); // 「高電圧」の札
           break;
         }
         case "diary": {
@@ -1880,7 +1935,7 @@
     const { hour, month } = jst();
     const part = partOfDay(hour);
     corridor.part = part; corridor.month = month;
-    const key = `${data.edition}|${data.rooms.map((r) => r.id + r.count).join(",")}|${H2}|${part}|${month}|${framesOn() ? "f" : ""}`;
+    const key = `${data.edition}|${data.rooms.map((r) => r.id + r.count).join(",")}|${H2}|${part}|${month}|${framesOn() ? "f" : ""}${spotOn("panel") ? "p" : ""}|${LEFT_PAD()}`;
     if (!stat || stat.key !== key) buildStatic(key, part, month);
     const fw = Math.ceil(canvas.width / K), fh = Math.ceil(canvas.height / K);
     if (!fb || fb.width !== fw || fb.height !== fh) { fb = document.createElement("canvas"); fb.width = fw; fb.height = fh; fctx = fb.getContext("2d"); }
@@ -4200,7 +4255,7 @@
   const PART_JA = { morning: "朝", day: "昼", evening: "夕方", night: "夜" };
 
   // ---- 廊下
-  const SPOT_VERB = { diary: "拾う", principal: "調べる", frames: "並べ替える", locker: "開けてみる", board: "見る", cowbell: "スティックで叩く", clock: "今の時刻", trophy: "いちばんの人", pick: "拾う",
+  const SPOT_VERB = { diary: "拾う", principal: "調べる", frames: "並べ替える", broadcast: "調べる", panel: "開けてみる", locker: "開けてみる", board: "見る", cowbell: "スティックで叩く", clock: "今の時刻", trophy: "いちばんの人", pick: "拾う",
     plant: "かげを見る", vending: "1枚出てくる", metronome: "ネジを巻く" };
   const SPOT_TARGET = { cowbell: "cowbell", metronome: "metronome" }; // 使い先（指示書 041）
   // 押したあとに実在の人・曲・作品が1つ分からない、動くだけのしかけ（指示書 038）。絵と置き場所は残す
@@ -4218,7 +4273,7 @@
         return withItem(x ? { text: `楽譜がなだれ落ちた！ 間にはさまっていたのは${albumLine(x)}`, buttons: toBoardBtn(x.n) } : { text: "楽譜がなだれ落ちた！" }, "sticks");
       }
       case "cowbell": return useTarget("cowbell"); // スティックで叩くとトリビア（指示書 041）
-      case "diary": case "principal": case "frames": { // 謎解き（指示書 042）
+      case "diary": case "principal": case "frames": case "broadcast": case "panel": { // 謎解き（指示書 042・065）
         const r = MY() && MY().spot(s.mystery);
         return r || { text: s.kind === "principal" ? "校長室の扉。いまは開かない" : "" };
       }
@@ -4587,7 +4642,7 @@
       { id: "s-cupboard", kind: "act", name: "戸棚", verb: "開けてみる", rect: [ox + 4, fy + 3 + oy, 24, 11], act: () => withItem(null, "key", "戸棚の中は、もう探した") },
       { id: "s-shelf", kind: "act", name: "書類の棚", verb: "奥を見る", rect: [ox + 46, 15 + oy, 20, 36], act: () => withItem(null, "cable", "棚の奥は、もう探した") },
       { id: "s-plant", kind: "act", name: "鉢植え", verb: "かげを見る", rect: [ox + W - 17, fy - 3 + oy, 12, 14], act: () => withItem(null, "staffpaper", "鉢植えのかげは、もう探した") },
-      { id: "s-phone", kind: "act", name: "黒電話", verb: targetVerb("phone", "電話をかける"), target: "phone", rect: [ox + 6, fy - 8 + oy, 12, 10], act: () => useTarget("phone") },
+      { id: "s-phone", kind: "act", name: "黒電話", verb: targetVerb("phone", "電話をかける"), target: "phone", rect: [ox + 6, fy - 8 + oy, 12, 10], act: () => phoneReact() },
       { id: "s-player", kind: "act", name: "レコードプレーヤー", verb: targetVerb("record-player", "針を落とす"), target: "record-player", rect: [ox + W - 36, fy - 7 + oy, 16, 9], act: () => useTarget("record-player") },
     );
     // 謎解き（指示書 042）: レコードプレーヤーの下の、鍵のかかった引き出し
@@ -4600,6 +4655,13 @@
     return list;
   }
 
+  // 黒電話: 今までのトリビアの電話に、謎解き 第2章の間だけ「番号を回す」を添える（指示書 065）
+  function phoneReact() {
+    const r = useTarget("phone");
+    const m = MY() && MY().spotLive("staff:phone") ? MY().spot("staff:phone") : null;
+    if (!m) return r;
+    return { ...r, text: [r && r.text, m.text].filter(Boolean).join("\n"), buttons: [...((r && r.buttons) || []), ...(m.buttons || [])] };
+  }
   function touchables() {
     if (!data || !overlay) return [];
     const list = scene === "corridor" ? corridorTouchables() : scene === "classroom" ? (room.phase === "zoom" ? [] : classroomTouchables()) : scene === "staff" ? staffTouchables() : [];
