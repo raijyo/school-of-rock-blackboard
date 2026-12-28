@@ -27,8 +27,22 @@ jobs:
           fail-on-cache-miss: true
       - name: 年を計算する
         run: /usr/bin/time -v python scripts/mb_dump.py /mnt/mb 2>&1 | grep -vE "^\s+(Average|Page|Voluntary|Involuntary|Swaps|File system|Socket|Signals|Exit|Minor|Major|Percent|System time|User time)"
-      - uses: actions/upload-artifact@v4
-        with:
-          name: mb_dump_first
-          path: data/raw/mb_dump_first.json
-          retention-days: 3
+      - name: 黒板に出したときの、正解データとの一致（前と後）と、年表の年が変わる人
+        run: |
+          cp docs/data/graph.json /tmp/before.json
+          python scripts/check_years.py >/dev/null; grep -E "一致|最初のリリース" data/year_check.md | head -6; echo "---- 後"
+          sed -i 's/^MB_DUMP_USE = False/MB_DUMP_USE = True/' scripts/build.py
+          python scripts/build.py >/dev/null
+          python scripts/check_years.py >/dev/null; grep -E "一致|最初のリリース" data/year_check.md | head -6
+          python - <<'PY'
+          import json
+          a = {n["id"]: n for n in json.load(open("/tmp/before.json"))["nodes"]}
+          b = json.load(open("docs/data/graph.json"))["nodes"]
+          ch = [(n.get("name"), a[n["id"]].get("since"), n.get("since"), n.get("since_by")) for n in b if n["id"] in a and a[n["id"]].get("since") != n.get("since")]
+          print("人", len(a), "→", len(b), " 年表の年が変わる人", len(ch))
+          big = [c for c in ch if c[1] and c[2] and abs(c[1] - c[2]) >= 10]
+          print("10年以上変わる人", len(big))
+          for c in sorted(big, key=lambda c: -abs(c[1] - c[2])): print("  ", c)
+          PY
+      - name: 結果のファイルを記録に出す（PR に入れるため）
+        run: gzip -9c data/raw/mb_dump_first.json | base64 -w 0 | fold -w 6000 | sed 's/^/MBJSON /'
