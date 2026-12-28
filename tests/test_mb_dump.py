@@ -136,5 +136,27 @@ class Dump(unittest.TestCase):
                                ("Coming", "2027-02-01", "aaa", "EP")])
 
 
+    def test_dead_classical_composer_is_not_new_release(self):
+        a = self.artist(1, "brit")  # 亡くなったクラシックの作曲家
+        self.t["artist"][-1] = ["1", "brit", "Britten", "Britten", N, N, N, "1976", N, N, N, N, N, "", "0", N, "t", N, N]
+        b = self.artist(2, "dead-pop")  # 亡くなったほかの教室の人（未発表作は出す）
+        self.t["artist"][-1] = ["2", "dead-pop", "Pop", "Pop", N, N, N, "2018", N, N, N, N, N, "", "0", N, "t", N, N]
+        c = self.artist(3, "live-cl")  # 生きているクラシックの人
+        self.release(a, "Recording", "2026-12-11")
+        self.release(b, "Unreleased", "2026-12-02", ptype="3")
+        self.release(c, "New", "2026-12-20")
+        self.run_(["brit", "dead-pop", "live-cl"])
+        out = mb_dump.new_releases(self.base, {"brit", "dead-pop", "live-cl"}, classical={"brit", "live-cl"})
+        self.assertEqual([g["title"] for g in out["groups"]], ["Unreleased", "New"])
+
+    def test_names(self):
+        self.artist(1, "aaa")
+        self.artist(2, "new-id")
+        self.t["artist_gid_redirect"].append(["old-id", "2", "2020-01-01"])
+        self.run_(["aaa"])
+        got = mb_dump.names(self.base, {"aaa", "old-id", "gone"}, {"gone": "Kept", "aaa": "Old name"})
+        self.assertEqual(got, {"aaa": "A1", "old-id": "A2", "gone": "Kept"})
+
+
 if __name__ == "__main__":
     unittest.main()

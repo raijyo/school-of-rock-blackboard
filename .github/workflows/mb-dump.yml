@@ -2,7 +2,7 @@ name: 最初のリリース年を配布データから計算する
 
 # 指示書 067: MusicBrainz に1人ずつ聞くと断られ続けるので、配っているデータの一式（CC0）を週に1回だけ読み、
 # 黒板の人の最初のリリース年（data/raw/mb_dump_first.json）と、校内News の新譜（data/raw/mb_dump_releases.json）を
-# 1回の取り出しで作る。配布データそのものは置かない。
+# 1回の取り出しで作る。名前（data/raw/mb_names.json）も同じ取り出しから作る。配布データそのものは置かない。
 # 毎日の更新（150分）とは別に動かし、長くしない。同じグループにして、毎日の更新と同時に main へ書かない
 on:
   schedule:
@@ -54,7 +54,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data/raw/mb_dump_first.json data/raw/mb_dump_releases.json data/year_check.md docs/data
+          git add data/raw/mb_dump_first.json data/raw/mb_dump_releases.json data/raw/mb_names.json data/year_check.md docs/data
           if git diff --cached --quiet; then
             echo "変更なし"
           else
