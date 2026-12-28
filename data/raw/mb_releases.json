@@ -106,9 +106,15 @@
   "de4b0803-4734-4836-ad18-25c31ef85b43": [],
   "dfab8dec-17bc-48dc-9764-f849a3cb4236": [],
   "efe3f931-0fc7-428f-b68e-616c87bbcfd2": [],
+  "efe67e58-8f70-4c1b-9db5-0bcec92c2cef": [
+   {
+    "t": "Être Dieu",
+    "y": 1992
+   }
+  ],
   "ffbcbcb9-b0c1-4692-b2c7-d5452f10c809": []
  },
- "fetched": "2026-12-27",
+ "fetched": "2026-12-28",
  "first": {
   "0003fd17-b083-41fe-83a9-d550bd4f00a1": 2003,
   "0053dbd9-bfbc-4e38-9f08-66a27d914c38": 1970,
@@ -2624,6 +2630,7 @@
   "eea8a864-fcda-4602-9569-38ab446decd6",
   "eeb1195b-f213-4ce1-b28c-8565211f8e43",
   "efe3f931-0fc7-428f-b68e-616c87bbcfd2",
+  "efe67e58-8f70-4c1b-9db5-0bcec92c2cef",
   "f0ed72a3-ae8f-4cf7-b51d-2696a2330230",
   "f150ed27-bee7-49d8-a226-31fef88c29b3",
   "f27ec8db-af05-4f36-916e-3d57f91ecf5e",
@@ -2638,11 +2645,19 @@
   "ffbcbcb9-b0c1-4692-b2c7-d5452f10c809"
  ],
  "search": [
+  "255e2420-5b02-452b-9771-0512ebe78090",
   "33c3a112-3a62-461a-b02d-763bbe168216",
+  "bf24ca37-25f4-4e34-9aec-460b94364cfc",
+  "dfab8dec-17bc-48dc-9764-f849a3cb4236",
+  "efe67e58-8f70-4c1b-9db5-0bcec92c2cef",
   "f414935c-7ea7-45d7-b243-d7c0990158d8"
  ],
  "search_first": {
+  "255e2420-5b02-452b-9771-0512ebe78090": 2004,
   "33c3a112-3a62-461a-b02d-763bbe168216": null,
+  "bf24ca37-25f4-4e34-9aec-460b94364cfc": 1991,
+  "dfab8dec-17bc-48dc-9764-f849a3cb4236": null,
+  "efe67e58-8f70-4c1b-9db5-0bcec92c2cef": 1992,
   "f414935c-7ea7-45d7-b243-d7c0990158d8": null
  }
 }
