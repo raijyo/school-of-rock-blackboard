@@ -1,0 +1,65 @@
+name: 最初のリリース年を配布データから計算する
+
+# 指示書 067: MusicBrainz に1人ずつ聞くと断られ続けるので、配っているデータの一式（CC0）を月に1回だけ読み、
+# 黒板の人の最初のリリース年を一度に決めて data/raw/mb_dump_first.json に書く。配布データそのものは置かない。
+# 毎日の更新（150分）とは別に動かし、長くしない。同じグループにして、毎日の更新と同時に main へ書かない
+on:
+  schedule:
+    - cron: "0 3 3 * *" # 毎月3日 12:00（日本時間）。配布は週2回なので、月初めの新しいものを読む
+  workflow_dispatch: # Actions 画面の「Run workflow」で今すぐ
+
+permissions:
+  contents: write
+
+concurrency:
+  group: data-update
+  cancel-in-progress: false
+
+jobs:
+  years:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - name: 最新の main にそろえる
+        run: git fetch --depth 1 origin main && git reset --hard FETCH_HEAD
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: 配布データを落としながら、要る表だけを取り出す（公式の配布場所から1回）
+        run: |
+          sudo apt-get -qq install -y lbzip2 >/dev/null
+          base=https://data.metabrainz.org/pub/musicbrainz/data/fullexport
+          latest=$(curl -fsS "$base/LATEST" | tr -d '[:space:]')
+          echo "配布: $latest"
+          sudo mkdir -p /mnt/mb && sudo chown "$USER" /mnt/mb && cd /mnt/mb
+          start=$(date +%s)
+          curl -fsS --retry 3 "$base/$latest/mbdump.tar.bz2" | lbzip2 -dc -n "$(nproc)" | \
+            tar -xf - --occurrence=1 \
+              mbdump/artist mbdump/artist_gid_redirect mbdump/artist_credit_name \
+              mbdump/release mbdump/release_country mbdump/release_unknown_country \
+              mbdump/release_group mbdump/release_group_secondary_type_join \
+              mbdump/release_status mbdump/release_group_primary_type mbdump/release_group_secondary_type \
+              SCHEMA_SEQUENCE TIMESTAMP || true
+          echo "落として取り出すのにかかった秒: $(( $(date +%s) - start ))"
+          du -sh /mnt/mb
+      - name: 年を計算する
+        run: python scripts/mb_dump.py /mnt/mb
+      - name: 黒板のデータを作り直す
+        run: |
+          python scripts/build.py
+          python scripts/check_years.py || true
+      - name: リポジトリに保存
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/raw/mb_dump_first.json data/year_check.md docs/data
+          if git diff --cached --quiet; then
+            echo "変更なし"
+          else
+            git commit -m "最初のリリース年を配布データから計算 ($(date -u +%Y-%m-%d))"
+            for i in 1 2 3; do
+              git pull --rebase -X theirs origin main && git push && break
+              sleep 10
+            done
+          fi

@@ -1,53 +1,32 @@
-# 一時的な確かめ（指示書 067）: MusicBrainz の配布データの大きさ・時間・ディスクを測る。読むだけ。マージ前に消す
+# 一時的な確かめ（指示書 067）: 1回目に取り出してキャッシュに残した表から年を計算する（MetaBrainz には取りに行かない）。マージ前に消す
 name: 配布データの確かめ（一時的）
 on:
   push:
     branches: [duet/mb-dump-years]
-    paths: [".github/workflows/mb-dump-trial.yml"]
+    paths: [".github/workflows/mb-dump-trial.yml", "scripts/mb_dump.py"]
 permissions:
   contents: read
 concurrency:
   group: mb-dump-trial
   cancel-in-progress: false
 jobs:
-  measure:
+  compute:
     runs-on: ubuntu-latest
-    timeout-minutes: 120
+    timeout-minutes: 30
     steps:
-      - name: 空きと道具
-        run: |
-          df -h / /mnt || true
-          nproc; free -g
-          sudo apt-get -qq install -y lbzip2 >/dev/null && lbzip2 --version | head -1
-      - name: いちばん新しい配布の場所と大きさ
-        id: where
-        run: |
-          base=https://data.metabrainz.org/pub/musicbrainz/data/fullexport
-          latest=$(curl -fsS "$base/LATEST" | tr -d '[:space:]')
-          echo "latest=$latest"; echo "url=$base/$latest" >> "$GITHUB_OUTPUT"; echo "latest=$latest" >> "$GITHUB_OUTPUT"
-          curl -fsS "$base/$latest/" | grep -oE 'href="[^"]+"' | head -40
-          curl -fsSI "$base/$latest/mbdump.tar.bz2" | grep -iE 'content-length|last-modified'
-      - name: 落としながら、要る表だけを取り出す（1回だけ）
-        run: |
-          mkdir -p /mnt/mb 2>/dev/null || sudo mkdir -p /mnt/mb; sudo chown "$USER" /mnt/mb
-          cd /mnt/mb
-          start=$(date +%s)
-          curl -fsS "${{ steps.where.outputs.url }}/mbdump.tar.bz2" | lbzip2 -dc -n "$(nproc)" | \
-            tar -xf - --occurrence=1 \
-              mbdump/artist mbdump/artist_gid_redirect mbdump/artist_credit_name \
-              mbdump/release mbdump/release_country mbdump/release_unknown_country \
-              mbdump/release_group mbdump/release_group_secondary_type_join \
-              mbdump/release_status mbdump/release_group_primary_type mbdump/release_group_secondary_type \
-              SCHEMA_SEQUENCE TIMESTAMP || echo "tar の終わり方: $?"
-          echo "かかった秒: $(( $(date +%s) - start ))"
-          ls -la mbdump; cat SCHEMA_SEQUENCE TIMESTAMP 2>/dev/null; echo
-          du -sh /mnt/mb; df -h /mnt
-      - name: 表の形
-        run: |
-          cd /mnt/mb/mbdump
-          for f in *; do echo "== $f 行 $(wc -l < "$f")  列 $(head -1 "$f" | awk -F'\t' '{print NF}')"; head -2 "$f" | cut -c1-200; done
-      - name: 取り出した表を、このリポジトリの Actions のキャッシュに残す（次から MetaBrainz に取りに行かない）
-        uses: actions/cache/save@v4
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/cache/restore@v4
         with:
           path: /mnt/mb
-          key: mb-dump-${{ steps.where.outputs.latest }}
+          key: mb-dump-20261226-002605
+          fail-on-cache-miss: true
+      - name: 年を計算する
+        run: /usr/bin/time -v python scripts/mb_dump.py /mnt/mb 2>&1 | grep -vE "^\s+(Average|Page|Voluntary|Involuntary|Swaps|File system|Socket|Signals|Exit|Minor|Major|Percent|System time|User time)"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: mb_dump_first
+          path: data/raw/mb_dump_first.json
+          retention-days: 3
