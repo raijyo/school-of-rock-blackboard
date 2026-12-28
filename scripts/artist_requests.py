@@ -204,7 +204,7 @@ def ingest(issues: list[dict], rows: list[dict], entities_of=fetch_entities, tod
             row["name"] = safe_name(e.get("en") or e.get("ja"))
         else:
             row["name"] = safe_name(e.get("en") or e.get("ja") or x["qid"])
-            if norm(e.get("en") or "") in exclude or norm(e.get("ja") or "") in exclude:
+            if any(norm(v or "") in exclude for v in (e.get("en"), e.get("ja"), x["qid"])):
                 row["status"] = "除外の人（data/exclude.txt）"
         if row["status"] == ACCEPTED:
             stats["new"] += 1

@@ -585,14 +585,13 @@ MUSICIAN = "{{ {v} wdt:P106 ?occ{n} . ?occ{n} wdt:P279* wd:Q639669 }} UNION {{ {
 def wikidata_artists_artists(limit: int, max_links: int = 60):
     """アーティスト's アーティスト: ほかの音楽家 3 組以上が「影響を受けた」（P737）と挙げているのに、
     Wikipedia の言語版の数（知名度の目安）は多くない人。掘り出しのために別枠で足す。
-    挙げる側も挙げられる側も音楽家か音楽グループに限る。お笑いの人どうしの影響の線で、
+    挙げられる側を音楽家か音楽グループに限る。お笑いの人どうしの影響の線で、
     コメディアンが音楽家として入っていた（MusicBrainz にお笑いの盤があるため。2026-12-28）"""
     q = f"""
 SELECT ?b (GROUP_CONCAT(DISTINCT ?mb; separator=" ") AS ?mbid) (COUNT(DISTINCT ?a) AS ?n) (MAX(?sl) AS ?links) WHERE {{
   ?a wdt:P737 ?b ; wdt:P434 ?amb .
   ?b wdt:P434 ?mb ; wikibase:sitelinks ?sl .
   FILTER(?sl <= {max_links})
-  {MUSICIAN.format(v="?a", n="a")}
   {MUSICIAN.format(v="?b", n="b")}
 }}
 GROUP BY ?b
