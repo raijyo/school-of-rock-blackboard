@@ -21,6 +21,7 @@ ROOT = Path(__file__).resolve().parent.parent
 RAW = ROOT / "data" / "raw"
 OUT = RAW / "mb_dump_first.json"
 NEWS_OUT = RAW / "mb_dump_releases.json"  # 校内News の新譜（news_auto.py が読む）
+NAMES_OUT = RAW / "mb_names.json"  # MusicBrainz の名前（build.py が読む。前は collect.py が問い合わせて書いていた）
 
 # 列の並びは公式のスキーマ（musicbrainz-server の admin/sql/CreateTables.sql）で確かめた版だけを読む
 SCHEMAS = {"31"}  # 2026-12-26 の配布で確かめた版
@@ -130,18 +131,27 @@ def compute(base: Path, mbids: set) -> dict:
             "none": sorted(m for m in set(aid.values()) if m not in best)}
 
 
-def new_releases(base: Path, mbids: set, back: int = NEWS_BACK) -> dict:
+def new_releases(base: Path, mbids: set, back: int = NEWS_BACK, classical: set = frozenset()) -> dict:
     """校内News の新譜: 黒板の人が名義の最初にいる公式のアルバム・EP のうち、最初の日付（日まで分かるもの）が
     配布の日の back 日前より新しいもの。発売日が先のものも入れておき、紙面には発売日が来たものだけを出す（news_auto.py）"""
     import datetime as dt
     stamp = (base / "TIMESTAMP").read_text().strip() if (base / "TIMESTAMP").exists() else ""
     since = (dt.date.fromisoformat(stamp[:10]) - dt.timedelta(days=back)).isoformat() if stamp else "1900-01-01"
-    aid = {c[0]: c[1] for c in rows(base, "artist") if c[1] in mbids}
+    aid, gone = {}, set()
+    for c in rows(base, "artist"):
+        if c[1] in mbids:
+            aid[c[0]] = c[1]
+            if c[7] != N or c[16] == "t":  # 終わりの年（人なら没年）がある
+                gone.add(c[0])
     found = set(aid.values())
     for c in rows(base, "artist_gid_redirect"):
         if c[0] in mbids and c[0] not in found:
             aid.setdefault(c[1], c[0])
-    lead = {c[0]: aid[c[2]] for c in rows(base, "artist_credit_name") if c[1] == "0" and c[2] in aid}
+    # クラシックの教室の人で亡くなっている人（作曲家）は除く。名義の最初に作曲家が来るので、新しい録音が
+    # その人の新譜になってしまう（回答2）。ほかの教室の人の、亡くなったあとの未発表作は今までどおり出す
+    skip_lead = {i for i in gone if aid[i] in classical}
+    lead = {c[0]: aid[c[2]] for c in rows(base, "artist_credit_name")
+            if c[1] == "0" and c[2] in aid and c[2] not in skip_lead}
     official = {c[0] for c in rows(base, "release_status") if c[1] == "Official"}
     ptypes = {c[0]: c[1] for c in rows(base, "release_group_primary_type") if c[1] in NEWS_TYPES}
     skip = {c[0] for c in rows(base, "release_group_secondary_type") if c[1] in NEWS_SKIP}
@@ -179,14 +189,35 @@ def new_releases(base: Path, mbids: set, back: int = NEWS_BACK) -> dict:
     return {"dump": stamp, "since": since, "groups": groups}
 
 
-def news_people(root: Path = ROOT) -> set:
-    """新譜を探す人: 黒板にいる人の MBID（news_auto.py が見る人と同じ）。1900年より前に生まれた人は除く
-    （クラシックの盤は作曲家が名義の最初に来るので、ベートーヴェンの新しい録音が「ベートーヴェンの新譜」になってしまう）"""
+def news_people(root: Path = ROOT) -> tuple[set, set]:
+    """新譜を探す人（黒板にいる人の MBID。news_auto.py が見る人と同じ）と、そのうち教室の先頭がクラシックの人。
+    1900年より前に生まれた人は除く（クラシックの盤は作曲家が名義の最初に来るので、ベートーヴェンの新しい録音が
+    「ベートーヴェンの新譜」になってしまう）"""
     g = root / "docs" / "data" / "graph.json"
     nodes = json.loads(g.read_text(encoding="utf-8")).get("nodes", []) if g.exists() else []
     wd = json.loads((root / "data" / "raw" / "wikidata.json").read_text(encoding="utf-8")).get("artists", {})
     old = {d["mb"] for d in wd.values() if d.get("mb") and d.get("birth") and d["birth"] < 1900}
-    return {n["mbid"] for n in nodes if n.get("mbid") and n["mbid"] not in old}
+    people = {n["mbid"] for n in nodes if n.get("mbid") and n["mbid"] not in old}
+    classical = {n["mbid"] for n in nodes if n.get("mbid") in people and (n.get("rooms") or [""])[0] == "classical"}
+    return people, classical
+
+
+def names(base: Path, mbids: set, old: dict | None = None) -> dict:
+    """MusicBrainz の名前（collect.py の mb_names.json と同じ形: MBID → 名前）。build.py が Wikidata の名前と比べる。
+    統合で ID が変わった人は、古い MBID に今の名前を付ける。配布データにいない人は、前の名前を残す"""
+    out = dict(old or {})
+    for c in rows(base, "artist"):
+        if c[1] in mbids:
+            out[c[1]] = c[2]
+    # 古い MBID → 今の番号 → 名前（今の番号の人は、上で黒板の MBID として見ていないので、もう一度読む）
+    want = {c[0]: c[1] for c in rows(base, "artist_gid_redirect") if c[0] in mbids and c[0] not in out}
+    if want:
+        ids = set(want.values())
+        idname = {c[0]: c[2] for c in rows(base, "artist") if c[0] in ids}
+        for old_mb, new_id in want.items():
+            if new_id in idname:
+                out[old_mb] = idname[new_id]
+    return out
 
 
 def report(out: dict, root: Path = ROOT):
@@ -235,12 +266,21 @@ def main(argv=None):
     log(f"=> {OUT.relative_to(ROOT)}: {len(out['years'])} 人（配布 {out['dump']}、版 {out['schema']}）")
     report(out)
     try:
-        news = new_releases(base, news_people())
+        people, classical = news_people()
+        news = new_releases(base, people, classical=classical)
     except SchemaError as e:
         log(f"新譜を作れなかった（前のファイルをそのまま使う）: {e}")
         return 1
     NEWS_OUT.write_text(json.dumps(news, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
-    log(f"=> {NEWS_OUT.relative_to(ROOT)}: {len(news['groups'])} 枚")
+    log(f"=> {NEWS_OUT.relative_to(ROOT)}: {len(news['groups'])} 枚（教室の先頭がクラシックの {len(classical)} 人のうち、亡くなった人の分は除いた）")
+    # 名前（回答2）。毎日・毎週の問い合わせは断られて 120 / 3,724人で打ち切られていた
+    wd = json.loads((RAW / "wikidata.json").read_text(encoding="utf-8")).get("artists", {})
+    want = {d["mb"] for d in wd.values() if d.get("mb")}
+    prev = json.loads(NAMES_OUT.read_text(encoding="utf-8")).get("names", {}) if NAMES_OUT.exists() else {}
+    got = names(base, want, prev)
+    NAMES_OUT.write_text(json.dumps({"fetched": time.strftime("%Y-%m-%d"), "dump": out["dump"], "names": got},
+                                    ensure_ascii=False, indent=1, sort_keys=True) + "\n", encoding="utf-8")
+    log(f"=> {NAMES_OUT.relative_to(ROOT)}: {sum(1 for m in want if m in got)} / {len(want)} 人の名前")
     return 0
 
 

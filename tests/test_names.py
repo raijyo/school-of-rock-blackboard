@@ -272,37 +272,8 @@ class RepoData(unittest.TestCase):
 
 
 # ---------------------------------------------------------------- MusicBrainz の名前を集める
-class CollectNames(TempRepo):
-    def test_collect_mb_names(self):
-        self.write("data/raw/mb_names.json", {"names": {mb(9): "Old Name", mb(1): "Kept"}})
-        asked = []
-
-        def fake(url, params=None, **k):
-            asked.append(params["query"])
-            ids = params["query"][len("arid:("):-1].split(" OR ")
-            # 聞いていない ID や名前のない答えは使わない
-            return {"artists": [{"id": i, "name": f"Name {i[:8]}"} for i in ids if i != mb(1)] +
-                               [{"id": mb(99), "name": "Not Asked"}, {"id": mb(2)}]}
-
-        with mock.patch.object(collect, "http_json", fake):
-            collect.collect_mb_names([mb(1), mb(2), mb(3), None, mb(3)], per_request=2)
-        self.assertEqual(asked, [f"arid:({mb(1)} OR {mb(2)})", f"arid:({mb(3)})"])
-        names = json.loads((self.t / "data" / "raw" / "mb_names.json").read_text(encoding="utf-8"))["names"]
-        self.assertEqual(names[mb(1)], "Kept", "答えになかった人は前の名前のまま")
-        self.assertEqual(names[mb(2)], f"Name {mb(2)[:8]}")
-        self.assertEqual(names[mb(9)], "Old Name")
-        self.assertNotIn(mb(99), names)
-
-    def test_collect_mb_names_failure_keeps_file(self):
-        self.write("data/raw/mb_names.json", {"names": {mb(1): "Kept"}})
-
-        def fail(*a, **k):
-            raise RuntimeError("503")
-
-        with mock.patch.object(collect, "http_json", fail):
-            collect.collect_mb_names([mb(i) for i in range(1, 20)], per_request=2)
-        names = json.loads((self.t / "data" / "raw" / "mb_names.json").read_text(encoding="utf-8"))["names"]
-        self.assertEqual(names, {mb(1): "Kept"})
+# 名前を MusicBrainz に問い合わせる collect_mb_names は、配布データから作る形にしたので消した
+# （scripts/mb_dump.py の names。試験は tests/test_mb_dump.py。指示書 067 の回答2）
 
 
 if __name__ == "__main__":
