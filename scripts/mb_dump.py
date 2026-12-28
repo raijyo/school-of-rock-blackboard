@@ -272,7 +272,7 @@ def main(argv=None):
         log(f"新譜を作れなかった（前のファイルをそのまま使う）: {e}")
         return 1
     NEWS_OUT.write_text(json.dumps(news, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
-    log(f"=> {NEWS_OUT.relative_to(ROOT)}: {len(news['groups'])} 枚（クラシックの亡くなった人を除いた {len(classical)} 人のうち）")
+    log(f"=> {NEWS_OUT.relative_to(ROOT)}: {len(news['groups'])} 枚（教室の先頭がクラシックの {len(classical)} 人のうち、亡くなった人の分は除いた）")
     # 名前（回答2）。毎日・毎週の問い合わせは断られて 120 / 3,724人で打ち切られていた
     wd = json.loads((RAW / "wikidata.json").read_text(encoding="utf-8")).get("artists", {})
     want = {d["mb"] for d in wd.values() if d.get("mb")}
