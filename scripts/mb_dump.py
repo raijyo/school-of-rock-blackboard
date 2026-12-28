@@ -180,10 +180,13 @@ def new_releases(base: Path, mbids: set, back: int = NEWS_BACK) -> dict:
 
 
 def news_people(root: Path = ROOT) -> set:
-    """新譜を探す人: 黒板にいる人の MBID（news_auto.py が見る人と同じ）"""
+    """新譜を探す人: 黒板にいる人の MBID（news_auto.py が見る人と同じ）。1900年より前に生まれた人は除く
+    （クラシックの盤は作曲家が名義の最初に来るので、ベートーヴェンの新しい録音が「ベートーヴェンの新譜」になってしまう）"""
     g = root / "docs" / "data" / "graph.json"
     nodes = json.loads(g.read_text(encoding="utf-8")).get("nodes", []) if g.exists() else []
-    return {n["mbid"] for n in nodes if n.get("mbid")}
+    wd = json.loads((root / "data" / "raw" / "wikidata.json").read_text(encoding="utf-8")).get("artists", {})
+    old = {d["mb"] for d in wd.values() if d.get("mb") and d.get("birth") and d["birth"] < 1900}
+    return {n["mbid"] for n in nodes if n.get("mbid") and n["mbid"] not in old}
 
 
 def report(out: dict, root: Path = ROOT):
