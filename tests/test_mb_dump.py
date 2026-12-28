@@ -115,5 +115,26 @@ class Dump(unittest.TestCase):
         self.assertEqual(self.run_(["aaa"])["years"]["aaa"]["y"], 1990)
 
 
+    def test_new_releases(self):
+        a, b = self.artist(1, "aaa"), self.artist(2, "bbb")
+        self.t["artist_credit_name"].append(["300", "0", "2", "B", " feat. "])  # 名義の最初は bbb
+        self.t["artist_credit_name"].append(["300", "1", "1", "A", ""])
+        self.release(a, "New", "2026-12-20")
+        self.release(a, "Coming", "2027-02-01", ptype="3")  # 発売日が先の EP も入れておく
+        self.release(a, "Single", "2026-12-21", ptype="2")  # シングルは新譜にしない
+        self.release(a, "Month only", "2026-12")  # 日まで分からない
+        self.release(a, "Old", "2025-01-01")  # 配布の日の60日より前
+        r = self.release(a, "Reissue", "2026-12-22")
+        self.t["release"].append(["99", "r99", "Reissue", a, r, "1"])  # 同じまとまりの、ずっと前の盤
+        self.t["release_unknown_country"].append(["99", "1999", N, N])
+        self.release("300", "Guest", "2026-12-23")  # aaa は名義の最初ではない
+        self.release(b, "Promo", "2026-12-24", status="2")
+        self.run_(["aaa", "bbb"])
+        out = mb_dump.new_releases(self.base, {"aaa", "bbb"})
+        got = [(g["title"], g["date"], g["artist"], g["type"]) for g in out["groups"]]
+        self.assertEqual(got, [("New", "2026-12-20", "aaa", "Album"), ("Guest", "2026-12-23", "bbb", "Album"),
+                               ("Coming", "2027-02-01", "aaa", "EP")])
+
+
 if __name__ == "__main__":
     unittest.main()
