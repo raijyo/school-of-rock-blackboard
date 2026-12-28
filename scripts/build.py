@@ -199,6 +199,20 @@ class Graph:
 
 
 # ---------------------------------------------------------------- 取り込み
+# 配布データから計算した年（指示書 067、mb_dump.py）を黒板に出すか。1回目は計算だけにして、
+# 前の年と10年以上変わる人を見てから True にする
+MB_DUMP_USE = False
+
+
+def first_release_years() -> dict:
+    """MBID → 最初のリリース年。配布データの年があればそれを使い、なければ今までの年（盤が0枚の人も今の年のまま）"""
+    first = dict(load("mb_releases.json", {}).get("first", {}))
+    if MB_DUMP_USE:
+        for mb, v in load("mb_dump_first.json", {}).get("years", {}).items():
+            first[mb] = v["y"]
+    return first
+
+
 def load_exclude():
     p = ROOT / "data" / "exclude.txt"
     if not p.exists():
@@ -579,7 +593,7 @@ def add_wikidata(g: Graph, school: bool = True, names: NameGuard | None = None):
                 d["core"] = False
                 d.pop("sitelinks", None)
     countries = load("countries.json", {})
-    first_release = load("mb_releases.json", {}).get("first", {})  # MBID → 最初のリリース年（collect.py が取る）
+    first_release = first_release_years()  # MBID → 最初のリリース年（collect.py と mb_dump.py が取る）
     mb_albums = load("mb_releases.json", {}).get("albums", {})  # MBID → アルバム（Wikidata に1枚もない人の分）
     by_hand = read_albums()
     wdr = load("wd_releases.json", {})

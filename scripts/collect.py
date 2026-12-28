@@ -1248,14 +1248,16 @@ def collect_first_releases(details: dict, refresh: int = 50, budget: float = 270
     mbids = [d["mb"] for d in arts]
     full = set(cache.get("full", []))
     searched = set(cache.get("search", []))
+    dumped = set(load("mb_dump_first.json", {}).get("years", {}))  # 配布データで年が決まった人には聞かない（指示書 067）
     # 検索のやり方（指示書 066）でまだ取っていない人を、有名な順に。取れるまでは前の年のまま使う（一度に空にしない）。
     # そのあと、アルバムの一覧がない人と、取ってある人を少しずつ
-    order = [m for m in mbids if m not in searched]
+    order = [m for m in mbids if m not in searched and m not in dumped]
     albums = cache.get("albums", {})
     no_album = albums_missing(cache, details)
     want_albums = set(no_album)
     order += [m for m in no_album if m not in set(order)]
-    order += [m for m in refresh_order(mbids, {m: 1 for m in searched}, refresh) if m in searched and m not in want_albums]
+    order += [m for m in refresh_order(mbids, {m: 1 for m in searched}, refresh)
+              if m in searched and m not in want_albums and m not in dumped]
     saved = lambda: {"fetched": time.strftime("%Y-%m-%d"), "first": first, "full": sorted(full), "albums": albums,
                      "search": sorted(searched), "search_first": found}
     budget = float(os.environ.get("MB_RELEASE_BUDGET", budget))
@@ -1358,6 +1360,7 @@ def main():
         # 毎日の更新: まだ取っていない人の最初のリリース年だけを取る。取りきったら何もしない
         cache = load("mb_releases.json", {"first": {}})
         done = set(cache.get("search", []))  # 検索のやり方（指示書 066）で取った人
+        done |= set(load("mb_dump_first.json", {}).get("years", {}))  # 配布データで年が決まった人（指示書 067）
         no_album = set(albums_missing(cache, details))
         missing = [d for d in details.values() if d.get("mb") and (d["mb"] not in done or d["mb"] in no_album)
                    and not (d.get("birth") and d["birth"] < 1900)]
