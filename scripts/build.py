@@ -201,7 +201,7 @@ class Graph:
 # ---------------------------------------------------------------- 取り込み
 # 配布データから計算した年（指示書 067、mb_dump.py）を黒板に出すか。1回目は計算だけにして、
 # 前の年と10年以上変わる人を見てから True にする
-MB_DUMP_USE = False
+MB_DUMP_USE = True  # 回答1（2026-12-28）で黒板に出す
 
 
 def first_release_years() -> dict:
@@ -503,7 +503,8 @@ def decide_since(q, d, albums, first_release, wd_first, bands_of_person, wd_grou
     album_years = [a["y"] for a in albums if ok_year(a["y"])]
 
     def band_ok(y):  # 本人の活動開始より前に出ていたバンドは、あとから加入したバンド
-        return y >= known - 1 if known else (not birth or y >= birth + 15)
+        # 活動開始が分からないときは、本人の盤と同じく生まれて10年から数える（子どものころにグループで出た人。指示書 067）
+        return y >= known - 1 if known else (not birth or y >= birth + 10)
 
     # 在籍したバンド（MusicBrainz と Wikidata の両方から。QID と MBID の両方で引けるようにする）
     bands = []
@@ -532,7 +533,13 @@ def decide_since(q, d, albums, first_release, wd_first, bands_of_person, wd_grou
     picks = []  # (年, 2つの出どころがそろっているか)
     if not (birth and birth < 1900):
         own_mb, own_wd = first_release.get(d.get("mb")), wd_first.get(q)
-        picks.append(choose(own_mb if ok_year(own_mb) else None, own_wd if wd_ok(own_wd, known) else None, known))
+        own = choose(own_mb if ok_year(own_mb) else None, own_wd if wd_ok(own_wd, known) else None, known)
+        # すでに盤を出していたバンドにあとから入った個人（バンドの MusicBrainz の年が活動開始の1年前より早い）は、
+        # 本人の盤が活動開始より10年を超えて後なら、その年を使わない（グループ時代より後のソロの年になるため。指示書 067）
+        joined_later = human and known and any(
+            first_release.get(bm) and first_release[bm] < known - 1 for _, bm in bands)
+        if not (joined_later and own[0] and own[0] - known > 10):
+            picks.append(own)
         for bq, bm in bands:
             y_mb = first_release.get(bm) if bm else None
             y_wd = wd_first.get(bq) if bq else None
