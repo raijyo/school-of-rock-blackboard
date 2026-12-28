@@ -213,6 +213,11 @@ def first_release_years() -> dict:
     return first
 
 
+def excluded(d: dict, q: str, exclude: set) -> bool:
+    """data/exclude.txt の人か。名前（英語・日本語）か、QID（同じ名前の別人を巻き込まないとき）で見る"""
+    return any(norm(x or "") in exclude for x in (d.get("en"), d.get("ja"), q))
+
+
 def load_exclude():
     p = ROOT / "data" / "exclude.txt"
     if not p.exists():
@@ -590,8 +595,7 @@ def add_wikidata(g: Graph, school: bool = True, names: NameGuard | None = None):
     names = names or NameGuard.load()
     wd = load("wikidata.json", {})
     exclude = load_exclude()
-    arts = {q: dict(d) for q, d in wd.get("artists", {}).items()
-            if norm(d.get("en") or "") not in exclude and norm(d.get("ja") or "") not in exclude}
+    arts = {q: dict(d) for q, d in wd.get("artists", {}).items() if not excluded(d, q, exclude)}
     if school:
         # 名手のためだけに集めた人（collect.py の music_only）は入れず、ほかの理由でもいる名手（player_only）は、集める前と同じ扱い
         arts = {q: d for q, d in arts.items() if not d.get("music_only")}
@@ -937,7 +941,8 @@ def finish(g: Graph, keep: set | None = None):
             music_link.add(e["t"])
     # data/exclude.txt の人は、どこから入ってきても外す（Wikidata 以外の、外部調査や ListenBrainz から入った人も。指示書 001）
     ex = load_exclude()
-    gone = {n["id"] for n in nodes if norm(n.get("name") or "") in ex or norm(n.get("ja") or "") in ex}
+    gone = {n["id"] for n in nodes if norm(n.get("name") or "") in ex or norm(n.get("ja") or "") in ex
+            or norm(n.get("qid") or "") in ex}
     if gone:
         nodes = [n for n in nodes if n["id"] not in gone]
         for i in gone:
@@ -1078,7 +1083,7 @@ def player_reason(r, arts, exclude):
             return ("Wikidata で、この名前（英語・日本語）と MusicBrainz の ID を両方持つ人が見つからない"
                     "（名前の書き方が違うか、MusicBrainz の ID がない）。qid 欄に QID を書くと、その番号で探す")
         d = ds[0]
-    if norm(d.get("en") or "") in exclude or norm(d.get("ja") or "") in exclude:
+    if excluded(d, d.get("qid") or "", exclude):
         return "data/exclude.txt で外している"
     if not d.get("mb"):
         return "Wikidata に MusicBrainz の ID がない"
