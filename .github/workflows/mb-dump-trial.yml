@@ -18,6 +18,8 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+      - name: キャッシュを戻す場所
+        run: sudo mkdir -p /mnt/mb && sudo chown "$USER" /mnt/mb
       - uses: actions/cache/restore@v4
         with:
           path: /mnt/mb
