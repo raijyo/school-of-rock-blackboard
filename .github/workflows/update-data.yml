@@ -22,8 +22,10 @@ on:
 permissions:
   contents: write
 
+# main に書く実行（毎日・週1回・データの push、配布データの年）は同じ順番待ちにする。PR の確認は main に書かないので別にする。
+# 順番待ちは1つしか置けず、あとから来た実行が待っている実行を取り消すため（2026-12-28 に PR の確認が配布データの実行を取り消した）
 concurrency:
-  group: data-update
+  group: ${{ github.event_name == 'pull_request' && format('data-check-{0}', github.ref) || 'data-update' }}
   cancel-in-progress: false
 
 jobs:
