@@ -14,6 +14,35 @@ def since(mb, wd, active):
     return build.decide_since("Q", d, [], {"m": mb}, {"Q": wd}, {}, {}, {}, {}, {})[0]
 
 
+
+def member(own, band, active=None, birth=1990, own_wd=None):
+    """バンドに在籍した個人の年（指示書 067 の決まり）。own は本人の MusicBrainz の年、band はバンドの年"""
+    d = {"mb": "m", "human": True, "birth": birth, "active": active}
+    return build.decide_since("Q", d, [], {"m": own, "b": band}, {"Q": own_wd} if own_wd else {},
+                              {"m": ["b"]}, {}, {}, {}, {})
+
+
+class Members(unittest.TestCase):
+    def test_band_from_age_ten_counts(self):
+        # 活動開始が分からず、子ども（11歳）のころにグループで盤を出した人は、グループの年になる
+        self.assertEqual(member(1972, 1969, birth=1958), (1969, "release"))
+
+    def test_band_before_age_ten_does_not_count(self):
+        self.assertEqual(member(1990, 1966, birth=1958)[0], 1990)
+
+    def test_joined_later_keeps_active_year(self):
+        # すでに盤を出していたグループにあとから入った人は、10年を超えて後のソロの年を使わない
+        self.assertEqual(member(2025, 1997, active=2008, birth=1996, own_wd=2025), (2008, "active"))
+
+    def test_joined_later_but_solo_within_ten_years(self):
+        self.assertEqual(member(2016, 1997, active=2008, birth=1996, own_wd=2016), (2016, "release"))
+
+    def test_without_band_solo_year_is_used(self):
+        # 在籍バンドのない人には広げない（最初の盤の年のまま）
+        d = {"mb": "m", "human": True, "birth": 1934, "active": 1956}
+        self.assertEqual(build.decide_since("Q", d, [], {"m": 1967}, {"Q": 1967}, {}, {}, {}, {}, {}), (1967, "release"))
+
+
 class Choose(unittest.TestCase):
     def test_one_year_apart_uses_musicbrainz(self):
         self.assertEqual(since(1983, 1982, 1981), 1983)
