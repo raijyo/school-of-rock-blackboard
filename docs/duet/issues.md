@@ -5,12 +5,12 @@ Claude が書く表です。Duet は読むだけで、書き換えません。
 
 | Issue | 内容 | 前提 | 状態 |
 |---|---|---|---|
-| [86](https://github.com/raijyo/school-of-rock-blackboard/issues/86) | 年表の年の決め方を、最初の公式リリース年に正す | — | [011](011_年の決め方を正す.md) に引き継いだ |
-| [87](https://github.com/raijyo/school-of-rock-blackboard/issues/87) | 同じ（正解データ20組） | — | 011 に引き継いだ |
-| [88](https://github.com/raijyo/school-of-rock-blackboard/issues/88) | 同じ（正解データ20組） | — | 011 に引き継いだ |
-| [89](https://github.com/raijyo/school-of-rock-blackboard/issues/89) | 同じ（正解データ20組） | — | 011 に引き継いだ |
-| [94](https://github.com/raijyo/school-of-rock-blackboard/issues/94) | 同じ（正解データ20組） | — | 011 に引き継いだ |
-| [105](https://github.com/raijyo/school-of-rock-blackboard/issues/105) | 同じ（正解データ20組） | — | 未着手（質問1に回答済み。下の回答のとおりに進める） |
+| [86](https://github.com/raijyo/school-of-rock-blackboard/issues/86) | 年表の年の決め方を、最初の公式リリース年に正す | — | 終わり（011 → 066 → 067 で年の取り方を直した） |
+| [87](https://github.com/raijyo/school-of-rock-blackboard/issues/87) | 同じ（正解データ20組） | — | 終わり（011 → 066 → 067 で年の取り方を直した） |
+| [88](https://github.com/raijyo/school-of-rock-blackboard/issues/88) | 同じ（正解データ20組） | — | 終わり（011 → 066 → 067 で年の取り方を直した） |
+| [89](https://github.com/raijyo/school-of-rock-blackboard/issues/89) | 同じ（正解データ20組） | — | 終わり（011 → 066 → 067 で年の取り方を直した） |
+| [94](https://github.com/raijyo/school-of-rock-blackboard/issues/94) | 同じ（正解データ20組） | — | 終わり（011 → 066 → 067 で年の取り方を直した） |
+| [105](https://github.com/raijyo/school-of-rock-blackboard/issues/105) | 同じ（正解データ20組） | — | 終わり（正解データに足し、067 で年の取り方を直した） |
 
 「011 に引き継いだ」ものは、Issue としては進めません。指示書 011 を行ってください。
 
@@ -28,3 +28,7 @@ Claude が書く表です。Duet は読むだけで、書き換えません。
 - 表の年と黒板の年が違う人の多くは、MusicBrainz の年をまだ取っていないためです。毎日の更新で取り終えたあとに Claude が `data/year_check.md` を見て、まだずれていれば、決め方を直す指示書を出します
 - 「20組すべてが一致」は、この Issue では完成の条件にしません
 - このあと同じ形の Issue（表示年の表）が届いたら、質問せずに、同じやり方で進めてください
+
+### Issue 86〜105 の終わり（2026-12-28）
+
+067 で、最初のリリース年を MusicBrainz の配布データから全員分取れるようになりました。正解データとの一致は 98 / 115（85.2%）です。残りの17組は、MusicBrainz に入っている盤の中身が正解の表と違うためで、取り方では直りません。1組ずつ書き込むことはしない決まりなので、ここで終わりにします。
