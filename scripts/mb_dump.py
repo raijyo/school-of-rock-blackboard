@@ -20,6 +20,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 RAW = ROOT / "data" / "raw"
 OUT = RAW / "mb_dump_first.json"
+NEWS_OUT = RAW / "mb_dump_releases.json"  # 校内News の新譜（news_auto.py が読む）
 
 # 列の並びは公式のスキーマ（musicbrainz-server の admin/sql/CreateTables.sql）で確かめた版だけを読む
 SCHEMAS = {"31"}  # 2026-12-26 の配布で確かめた版
@@ -40,6 +41,13 @@ TYPES = ("Album", "Single", "EP")
 SKIP_SECONDARY = ("Compilation", "Live", "Remix", "DJ-mix", "Mixtape/Street", "Interview", "Spokenword",
                   "Audiobook", "Audio drama", "Demo")  # collect.py の MB_SKIP_SECONDARY と同じ
 FLOOR = 1900  # これより前の日付は、盤の日付として信じない（066 と同じ）
+# 校内News の新譜の決まり（news_auto.py と同じ）: アルバムと EP、名義の最初が黒板の人、公式の盤の最初の日付が日まである
+NEWS_TYPES = ("Album", "EP")
+NEWS_SKIP = SKIP_SECONDARY + ("Soundtrack", "Field recording")
+NEWS_BACK = 60  # 配布の日から何日前までの新譜を残すか（紙面は30日。週1回の配布の遅れを見込む）
+
+
+N = "\\N"  # COPY 形式の空
 
 
 class SchemaError(Exception):
@@ -122,6 +130,65 @@ def compute(base: Path, mbids: set) -> dict:
             "none": sorted(m for m in set(aid.values()) if m not in best)}
 
 
+def new_releases(base: Path, mbids: set, back: int = NEWS_BACK) -> dict:
+    """校内News の新譜: 黒板の人が名義の最初にいる公式のアルバム・EP のうち、最初の日付（日まで分かるもの）が
+    配布の日の back 日前より新しいもの。発売日が先のものも入れておき、紙面には発売日が来たものだけを出す（news_auto.py）"""
+    import datetime as dt
+    stamp = (base / "TIMESTAMP").read_text().strip() if (base / "TIMESTAMP").exists() else ""
+    since = (dt.date.fromisoformat(stamp[:10]) - dt.timedelta(days=back)).isoformat() if stamp else "1900-01-01"
+    aid = {c[0]: c[1] for c in rows(base, "artist") if c[1] in mbids}
+    found = set(aid.values())
+    for c in rows(base, "artist_gid_redirect"):
+        if c[0] in mbids and c[0] not in found:
+            aid.setdefault(c[1], c[0])
+    lead = {c[0]: aid[c[2]] for c in rows(base, "artist_credit_name") if c[1] == "0" and c[2] in aid}
+    official = {c[0] for c in rows(base, "release_status") if c[1] == "Official"}
+    ptypes = {c[0]: c[1] for c in rows(base, "release_group_primary_type") if c[1] in NEWS_TYPES}
+    skip = {c[0] for c in rows(base, "release_group_secondary_type") if c[1] in NEWS_SKIP}
+    if not official or len(ptypes) != len(NEWS_TYPES):
+        raise SchemaError("盤の状態か種類の名前が見つからない（表の中身が変わった）")
+    bad = {c[0] for c in rows(base, "release_group_secondary_type_join") if c[1] in skip}
+    rg = {c[0]: (c[1], c[2], ptypes[c[4]], lead[c[3]]) for c in rows(base, "release_group")
+          if c[4] in ptypes and c[0] not in bad and c[3] in lead}
+    rel = {c[0]: c[4] for c in rows(base, "release") if c[5] in official and c[4] in rg}
+    first: dict[str, str] = {}  # まとまり → 公式の盤のいちばん古い日付（年・月・日がそろうものだけ比べる）
+    partial: dict[str, str] = {}  # 日まで分からない盤のいちばん古い日付（それより新しい日付の盤しかないまとまりは、新譜にしない）
+    for table, col in (("release_country", 2), ("release_unknown_country", 1)):
+        for c in rows(base, table):
+            g = rel.get(c[0])
+            if not g or c[col] == N:
+                continue
+            y, m, d = c[col], c[col + 1], c[col + 2]
+            if m != N and d != N:
+                date = f"{int(y):04d}-{int(m):02d}-{int(d):02d}"
+                if g not in first or date < first[g]:
+                    first[g] = date
+            else:
+                mm = "00" if m == N else f"{int(m):02d}"
+                date = f"{int(y):04d}-{mm}-00"
+                if g not in partial or date < partial[g]:
+                    partial[g] = date
+    groups = []
+    for g, date in first.items():
+        if date < since or (g in partial and partial[g] < date[:8] + "00"):
+            continue
+        gid, title, typ, mb = rg[g]
+        groups.append({"id": gid, "title": title, "type": typ, "date": date, "artist": mb})
+    groups.sort(key=lambda x: (x["date"], x["id"]))
+    log(f"  校内News の新譜: {len(groups)} 枚（{since} から）")
+    return {"dump": stamp, "since": since, "groups": groups}
+
+
+def news_people(root: Path = ROOT) -> set:
+    """新譜を探す人: 黒板にいる人の MBID（news_auto.py が見る人と同じ）。1900年より前に生まれた人は除く
+    （クラシックの盤は作曲家が名義の最初に来るので、ベートーヴェンの新しい録音が「ベートーヴェンの新譜」になってしまう）"""
+    g = root / "docs" / "data" / "graph.json"
+    nodes = json.loads(g.read_text(encoding="utf-8")).get("nodes", []) if g.exists() else []
+    wd = json.loads((root / "data" / "raw" / "wikidata.json").read_text(encoding="utf-8")).get("artists", {})
+    old = {d["mb"] for d in wd.values() if d.get("mb") and d.get("birth") and d["birth"] < 1900}
+    return {n["mbid"] for n in nodes if n.get("mbid") and n["mbid"] not in old}
+
+
 def report(out: dict, root: Path = ROOT):
     """記録に出す: 前の年と変わる人の数、10年以上変わる人の一覧、正解データとの一致（前と後）"""
     import csv
@@ -167,6 +234,13 @@ def main(argv=None):
     OUT.write_text(json.dumps(out, ensure_ascii=False, indent=1, sort_keys=True) + "\n", encoding="utf-8")
     log(f"=> {OUT.relative_to(ROOT)}: {len(out['years'])} 人（配布 {out['dump']}、版 {out['schema']}）")
     report(out)
+    try:
+        news = new_releases(base, news_people())
+    except SchemaError as e:
+        log(f"新譜を作れなかった（前のファイルをそのまま使う）: {e}")
+        return 1
+    NEWS_OUT.write_text(json.dumps(news, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+    log(f"=> {NEWS_OUT.relative_to(ROOT)}: {len(news['groups'])} 枚")
     return 0
 
 
