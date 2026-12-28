@@ -24,6 +24,31 @@ class PlaylistTests(unittest.TestCase):
     def save(self, rows):
         p.write_csv(self.data / 'rock.csv', p.FIELDS, rows)
 
+    def test_title_and_exclusion_words(self):
+        def item(title):
+            return {'snippet': {'title': title, 'channelTitle': 'Artist - Topic'}}
+        self.assertGreater(p.candidate_score(item('Alive'), 'Artist', 'Alive'), 0)
+        self.assertGreater(p.candidate_score(item('Live and Let Die'), 'Artist', 'Live and Let Die'), 0)
+        self.assertLessEqual(p.candidate_score(item('Alive live'), 'Artist', 'Alive'), 0)
+        self.assertTrue(p.has_song_title('Artist - ALIVE (Remastered)', 'Alive'))
+        self.assertFalse(p.has_song_title('Artist - Another Song', 'Alive'))
+
+    def test_recent_failed_search_is_skipped(self):
+        from datetime import date, timedelta
+        self.save([{'artist_id': 'a', 'artist': 'Artist', 'title': 'Song'}])
+        calls = []
+        def request(resource, params, key):
+            calls.append(resource)
+            return {'items': []}
+        p.resolve('rock', 'key', request)
+        p.resolve('rock', 'key', request)
+        self.assertEqual(calls, ['search'])
+        rows = p.read_csv(self.data / 'rock.csv')
+        rows[0]['checked'] = (date.today() - timedelta(days=8)).isoformat()
+        self.save(rows)
+        p.resolve('rock', 'key', request)
+        self.assertEqual(calls, ['search', 'search'])
+
     def test_official_and_unavailable(self):
         self.save([{'artist_id': 'a', 'artist': 'Artist', 'title': 'Song'}])
         def request(resource, params, key):

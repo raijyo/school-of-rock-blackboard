@@ -5,6 +5,9 @@ import csv
 import json
 import math
 import os
+import re
+import unicodedata
+from datetime import date, timedelta
 from collections import Counter, defaultdict
 from pathlib import Path
 from urllib.parse import urlencode
@@ -68,13 +71,15 @@ def pick(room):
     ordered = sorted((n for n in nodes.values() if n['id'] not in excluded), key=lambda n: (n['rooms'][0] != room, -scores[n['id']], n['id']))
     chosen = [nodes[i] for i in sorted(included)]
     counts = Counter(n['since'] // 10 * 10 for n in chosen)
-    # まず各年代最大5組。足りない場合は上限を順に緩める。
-    for cap in range(5, 31):
+    # まず60・70年代は7組、ほかは4組。足りなければ全年代を段階的に緩める。
+    caps = Counter({1960: 7, 1970: 7})
+    caps.update({decade: 4 for decade in range(1900, 2030, 10) if decade not in (1960, 1970)})
+    for extra in range(27):
         for n in ordered:
             decade = n['since'] // 10 * 10
             if len(chosen) == 30:
                 break
-            if n not in chosen and counts[decade] < cap:
+            if n not in chosen and counts[decade] < caps[decade] + extra:
                 chosen.append(n)
                 counts[decade] += 1
         if len(chosen) == 30:
@@ -102,7 +107,7 @@ def api_get(resource, params, key):
         raise RuntimeError(f'YouTube API {resource} の取得に失敗しました') from None
 
 
-def candidate_score(item, artist):
+def candidate_score(item, artist, song=""):
     snippet = item.get('snippet', {})
     channel = snippet.get('channelTitle', '').casefold()
     title = snippet.get('title', '').casefold()
@@ -111,8 +116,21 @@ def candidate_score(item, artist):
     if channel == name + ' - topic': score += 100
     elif channel == name: score += 90
     elif 'vevo' in channel and name.replace(' ', '') in channel.replace(' ', ''): score += 80
-    if any(word in title for word in ('cover', 'live', 'lyrics', 'lyric video', 'reaction', 'カバー', 'ライブ', '歌詞')): score -= 100
+    song_words = set(re.findall(r'[a-z]+', song.casefold()))
+    banned = ('cover', 'live', 'lyrics', 'reaction', 'カバー', 'ライブ', '歌詞')
+    if any(word not in song_words and (word.isascii() or word not in song.casefold()) and re.search(r'(?<![a-z])' + re.escape(word) + r'(?![a-z])', title) for word in banned): score -= 100
     return score
+
+
+def normalize_title(value):
+    value = unicodedata.normalize('NFKD', value).casefold()
+    value = re.sub(r'\([^)]*\)|\[[^]]*\]', ' ', value)
+    return ''.join(c for c in value if c.isalnum())
+
+
+def has_song_title(video_title, song_title):
+    wanted = normalize_title(song_title)
+    return bool(wanted and wanted in normalize_title(video_title))
 
 
 def resolve(room, key=None, request=api_get):
@@ -126,13 +144,21 @@ def resolve(room, key=None, request=api_get):
     for row in rows:
         if row.get('video_id') or not row.get('title'):
             continue
+        if row.get('checked'):
+            try:
+                if date.fromisoformat(row['checked']) >= date.today() - timedelta(days=7):
+                    continue
+            except ValueError:
+                pass
         if searches >= 90:
             print('検索90回の上限に達しました')
             break
         searches += 1
+        row['checked'] = date.today().isoformat()
+        write_csv(path, FIELDS, rows)
         result = request('search', {'part': 'snippet', 'type': 'video', 'maxResults': 10, 'q': row['artist'] + ' ' + row['title']}, key)
-        items = sorted(result.get('items', []), key=lambda item: candidate_score(item, row['artist']), reverse=True)
-        ids = [i.get('id', {}).get('videoId') for i in items if candidate_score(i, row['artist']) > 0 and i.get('id', {}).get('videoId')]
+        items = sorted(result.get('items', []), key=lambda item: candidate_score(item, row['artist'], row['title']), reverse=True)
+        ids = [i.get('id', {}).get('videoId') for i in items if candidate_score(i, row['artist'], row['title']) > 0 and has_song_title(i.get('snippet', {}).get('title', ''), row['title']) and i.get('id', {}).get('videoId')]
         if ids:
             details = request('videos', {'part': 'status,contentDetails', 'id': ','.join(ids)}, key)
             valid = {}
@@ -144,8 +170,7 @@ def resolve(room, key=None, request=api_get):
                     valid[video['id']] = True
             for item in items:
                 vid = item.get('id', {}).get('videoId')
-                if vid in valid:
-                    from datetime import date
+                if vid in valid and has_song_title(item['snippet']['title'], row['title']):
                     row.update(video_id=vid, video_title=item['snippet']['title'], video_channel=item['snippet']['channelTitle'], checked=date.today().isoformat())
                     break
         if not row.get('video_id'):
