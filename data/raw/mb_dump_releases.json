@@ -1,0 +1,762 @@
+{
+ "dump": "2026-12-26 00:26:05.985275+00",
+ "since": "2026-10-27",
+ "groups": [
+  {
+   "id": "14981b11-0751-4bc4-b352-fa2a2748d7fb",
+   "title": "Narrative",
+   "type": "Album",
+   "date": "2026-10-28",
+   "artist": "ff6952ab-7e93-4c6e-9248-ab1aa29ea852"
+  },
+  {
+   "id": "5def063c-e119-4b01-932e-2e9a0dc6ba05",
+   "title": "Lake Ontario",
+   "type": "EP",
+   "date": "2026-10-28",
+   "artist": "4dbf5678-7a31-406a-abbe-232f8ac2cd63"
+  },
+  {
+   "id": "ec2a1186-9de4-4966-a4f8-fec16b25c080",
+   "title": "Mesures extraordinàries",
+   "type": "EP",
+   "date": "2026-10-28",
+   "artist": "5b984b79-2504-463f-b668-9abedc0ec4ae"
+  },
+  {
+   "id": "19c29295-b29d-494a-94bc-549f901f69a5",
+   "title": "Sibelius: Symphony No. 5, Op. 82 & En saga, Op. 9",
+   "type": "Album",
+   "date": "2026-10-30",
+   "artist": "d2ced2f1-6b58-47cf-ae87-5943e2ab6d99"
+  },
+  {
+   "id": "2b30d561-41b0-4d5a-965f-13b4d21bd8e3",
+   "title": "How To Quit Smoking",
+   "type": "Album",
+   "date": "2026-10-30",
+   "artist": "e337c918-098f-418e-97a2-81dc224b1bf9"
+  },
+  {
+   "id": "389bd973-ddc4-4d03-b555-33ceb3d7ac35",
+   "title": "Pendulum",
+   "type": "Album",
+   "date": "2026-10-30",
+   "artist": "2a5a3b60-d468-4b62-a28f-9c410ad3f71d"
+  },
+  {
+   "id": "413895cb-2ff1-46a6-a355-2600b93f4094",
+   "title": "Metamorfose - Ato II (Ao Vivo)",
+   "type": "Album",
+   "date": "2026-10-30",
+   "artist": "d3acca3b-2a75-4b2d-b15c-a5f6ee723b45"
+  },
+  {
+   "id": "52c84ff3-7d3d-4eb8-8961-9414bdbe9f7d",
+   "title": "The Way It Was Back Then",
+   "type": "Album",
+   "date": "2026-10-30",
+   "artist": "183da50a-b033-408e-862b-cab1c2425cff"
+  },
+  {
+   "id": "6475236d-abab-45f4-b52e-b72fbf913188",
+   "title": "Beauty In Us (Carl Cox [UNVRS] Rework)",
+   "type": "EP",
+   "date": "2026-10-30",
+   "artist": "db4624cf-0e44-481e-a9dc-2142b833ec2f"
+  },
+  {
+   "id": "64e82543-b354-49c5-9086-335cce661399",
+   "title": "Pages of a Biography",
+   "type": "Album",
+   "date": "2026-10-30",
+   "artist": "ae0b2424-d4c5-4c54-82ac-fe3be5453270"
+  },
+  {
+   "id": "839ec65c-24b5-42fe-b130-371e813b5e31",
+   "title": "The Orchard",
+   "type": "Album",
+   "date": "2026-10-30",
+   "artist": "d048022b-8e7a-48b4-be28-638922556639"
+  },
+  {
+   "id": "844d05fa-5c6f-4127-8b36-c978fd5ce0c2",
+   "title": "Painstream",
+   "type": "Album",
+   "date": "2026-10-30",
+   "artist": "84cae50d-bdab-4597-89a3-0ebb06ca2247"
+  },
+  {
+   "id": "95d205f2-6e9c-4fed-b700-94fa5f6b3487",
+   "title": "CLUBSOS, VOL.1",
+   "type": "EP",
+   "date": "2026-10-30",
+   "artist": "830e5c4e-6b7d-431d-86ab-00c751281dc5"
+  },
+  {
+   "id": "a7385528-8f23-4b64-b519-7c813bc42c76",
+   "title": "Points of Light",
+   "type": "Album",
+   "date": "2026-10-30",
+   "artist": "6035000d-b53b-4b01-b5a0-a7572c34e806"
+  },
+  {
+   "id": "b835704b-05f4-4572-ae8f-d0bb9d8a8f95",
+   "title": "Perfecth",
+   "type": "Album",
+   "date": "2026-10-30",
+   "artist": "7dc8f5bd-9d0b-4087-9f73-dc164950bbd8"
+  },
+  {
+   "id": "e1839fba-12d3-4e22-9d61-79b433511ef0",
+   "title": "Hate to Go - Take Out or Delivery",
+   "type": "Album",
+   "date": "2026-10-30",
+   "artist": "13df2a46-f72f-40e7-aa63-26fcf62c7048"
+  },
+  {
+   "id": "5fea93c3-19de-4e0a-8021-40f60198eed2",
+   "title": "The Hollow",
+   "type": "EP",
+   "date": "2026-10-31",
+   "artist": "f90e8b26-9e52-4669-a5c9-e28529c47894"
+  },
+  {
+   "id": "0b97151d-9b68-4823-a957-b807658f3487",
+   "title": "Decisions",
+   "type": "EP",
+   "date": "2026-11-02",
+   "artist": "5a0160c9-5713-48db-b2c1-ab152da2a7e6"
+  },
+  {
+   "id": "9cd9cfe7-6423-4748-a3f2-0eff9d416cde",
+   "title": "DREAMING",
+   "type": "Album",
+   "date": "2026-11-02",
+   "artist": "9e6ba0af-7670-4751-a324-1f2728429d2e"
+  },
+  {
+   "id": "09367f86-28af-4401-b291-372cf6d31706",
+   "title": "Kultūrslānis 3",
+   "type": "Album",
+   "date": "2026-11-03",
+   "artist": "a9af97d6-21cd-4bfd-b564-e2bd5a1a18ae"
+  },
+  {
+   "id": "609d0ff2-d70c-4b1d-9095-9e251d6433e8",
+   "title": "Navidad melancólica (deluxe)",
+   "type": "Album",
+   "date": "2026-11-03",
+   "artist": "ae33ce8d-f41a-4f6b-b9c6-7859acbd04ef"
+  },
+  {
+   "id": "a9636b93-9259-4e73-8702-a8d4f2e93f37",
+   "title": "M25",
+   "type": "Album",
+   "date": "2026-11-04",
+   "artist": "f8d6e5df-069e-4b8d-9a13-cc7e0a558dd1"
+  },
+  {
+   "id": "2270f687-b8c2-49af-bc05-f0d9e5e7a4f5",
+   "title": "Greetings From California",
+   "type": "Album",
+   "date": "2026-11-06",
+   "artist": "b267ca80-034e-4dc1-9ed4-ec45f1fed41d"
+  },
+  {
+   "id": "234390ca-f8de-4025-a7f6-f5aeed78f5f9",
+   "title": "O My Beloved",
+   "type": "Album",
+   "date": "2026-11-06",
+   "artist": "6ffb8ea9-2370-44d8-b678-e9237bbd347b"
+  },
+  {
+   "id": "310e4d3a-8fe1-4300-8204-0bc03d03c3a3",
+   "title": "Are You Ready: The First Studio Recording (Inner Ear - March 1979)",
+   "type": "EP",
+   "date": "2026-11-06",
+   "artist": "e919b253-da5b-4aae-a444-6a368376a2d6"
+  },
+  {
+   "id": "498d3faa-390f-421b-a2ff-a0407c27981e",
+   "title": "Wintry Mix",
+   "type": "EP",
+   "date": "2026-11-06",
+   "artist": "61653550-fd9b-4401-8248-44f2d064d384"
+  },
+  {
+   "id": "5102728e-b8a2-42c0-b08d-3f0eb2ef7ada",
+   "title": "Fuego Eterno",
+   "type": "Album",
+   "date": "2026-11-06",
+   "artist": "2841d983-f8c3-432a-af02-7407a84580a8"
+  },
+  {
+   "id": "5b997b98-8c48-47e9-a9cd-67f0227f7f88",
+   "title": "Love On A High Floor (Instrumentals)",
+   "type": "Album",
+   "date": "2026-11-06",
+   "artist": "8c2ab899-0fcb-4e68-8faa-2ab39037a31e"
+  },
+  {
+   "id": "746531ff-f1d0-4c6c-a3ee-e041f1dc0fbb",
+   "title": "Symphonies nos. 5 & 7",
+   "type": "Album",
+   "date": "2026-11-06",
+   "artist": "519dd32e-8f30-4380-8826-7aa99169e1bb"
+  },
+  {
+   "id": "9638ff6a-ecf9-4785-917c-83e0c823c3f8",
+   "title": "FINAL GIRL",
+   "type": "Album",
+   "date": "2026-11-06",
+   "artist": "831dcf03-b745-436b-922f-6a2baaf45e57"
+  },
+  {
+   "id": "9e868dc8-f6ee-4ef5-8797-32e7086e2cde",
+   "title": "Requiem for a Village",
+   "type": "Album",
+   "date": "2026-11-06",
+   "artist": "3a51b862-0144-40f6-aa17-6aaeefea29d9"
+  },
+  {
+   "id": "a861d747-3c9b-4786-a114-e4f45850c220",
+   "title": "The Boy and the Heron: Symphonic Suite for Piano and Orchestra",
+   "type": "Album",
+   "date": "2026-11-06",
+   "artist": "44c64a30-1d58-49c5-b314-6e02fba49526"
+  },
+  {
+   "id": "aa5ed3b0-de76-47cb-b54b-b62163549503",
+   "title": "Dead Company",
+   "type": "Album",
+   "date": "2026-11-06",
+   "artist": "aa62b28e-b6d4-4086-91d4-e5fac1ed56f3"
+  },
+  {
+   "id": "b0523074-794e-449e-a2bc-c3c216fe472a",
+   "title": "Christmas Eve",
+   "type": "EP",
+   "date": "2026-11-06",
+   "artist": "49018fd2-95ef-4f7e-92bb-813159909314"
+  },
+  {
+   "id": "c26441e9-a6f3-4efa-ace2-4a03b1493d75",
+   "title": "Airplane Mode",
+   "type": "Album",
+   "date": "2026-11-06",
+   "artist": "ebee61b4-bbdd-4087-9bcb-d5aa099088ec"
+  },
+  {
+   "id": "d074a4ee-8394-4cda-baa5-2cf948b82d7a",
+   "title": "How’s It Goin’",
+   "type": "Album",
+   "date": "2026-11-06",
+   "artist": "4dbf5678-7a31-406a-abbe-232f8ac2cd63"
+  },
+  {
+   "id": "df3c027b-1f86-4c8f-8953-5368aaab28b7",
+   "title": "3two",
+   "type": "EP",
+   "date": "2026-11-06",
+   "artist": "89d42b97-8042-4c14-a596-a2ccaef5fc4c"
+  },
+  {
+   "id": "fa672d43-7abb-4c41-aa39-c79d476000de",
+   "title": "Ultima notte",
+   "type": "EP",
+   "date": "2026-11-06",
+   "artist": "8e82d9fb-6fe0-4c22-ade9-83653c3c570a"
+  },
+  {
+   "id": "2962eb80-ba63-4aac-b898-7a9dfecc55da",
+   "title": "Burgundy Symphony",
+   "type": "Album",
+   "date": "2026-11-07",
+   "artist": "e6de1f3b-6484-491c-88dd-6d619f142abc"
+  },
+  {
+   "id": "51e8938b-7243-4381-bf1e-f01cd1f918cf",
+   "title": "Juliet",
+   "type": "Album",
+   "date": "2026-11-10",
+   "artist": "d024da79-b980-40bb-af2d-d2d56b95b3f3"
+  },
+  {
+   "id": "ac9301bb-e94b-4b89-8d1f-d64c729b4137",
+   "title": "Seven for Luck & Other Music for Film and the Concert Stage",
+   "type": "Album",
+   "date": "2026-11-10",
+   "artist": "53b106e7-0cc6-42cc-ac95-ed8d30a3a98e"
+  },
+  {
+   "id": "09f9581c-52b0-4d2b-bb1b-d5902830b8c1",
+   "title": "Carnaval de Luz",
+   "type": "Album",
+   "date": "2026-11-12",
+   "artist": "a3cb23fc-acd3-4ce0-8f36-1e5aa6a18432"
+  },
+  {
+   "id": "2133f99e-22e7-48c9-a818-914265089e51",
+   "title": "Infinite EP",
+   "type": "EP",
+   "date": "2026-11-12",
+   "artist": "b95ce3ff-3d05-4e87-9e01-c97b66af13d4"
+  },
+  {
+   "id": "56ee72e3-5114-4293-852a-85542ed68529",
+   "title": "Life in the Mirror",
+   "type": "Album",
+   "date": "2026-11-13",
+   "artist": "70a320a6-a942-4699-94c6-4de72260209e"
+  },
+  {
+   "id": "63fcd575-32c0-4bfc-b81c-f56dfb0e3981",
+   "title": "Hell or High Water",
+   "type": "Album",
+   "date": "2026-11-13",
+   "artist": "8fa5d80d-37e8-4133-9d5c-6bad446c63f0"
+  },
+  {
+   "id": "7eca7b98-92b5-4149-a4f4-9d9ef4c6b5fc",
+   "title": "Van Lear Rose (2026 Expanded Remaster)",
+   "type": "Album",
+   "date": "2026-11-13",
+   "artist": "613260c3-d620-4645-94cd-33cd55f29b1e"
+  },
+  {
+   "id": "8ca1a25c-bf3c-4727-8944-43b2c91df168",
+   "title": "Motorvatin' !!!",
+   "type": "EP",
+   "date": "2026-11-13",
+   "artist": "fca2e3b9-d29c-4b41-bde9-0ea5fd279843"
+  },
+  {
+   "id": "99a41af7-66ab-4e7f-a87f-9ee1f3895794",
+   "title": "THE VOID",
+   "type": "Album",
+   "date": "2026-11-13",
+   "artist": "d49abf5b-0d72-4239-8ec8-c3d7464707f6"
+  },
+  {
+   "id": "701fe978-9d5c-4ddb-a564-840595869a96",
+   "title": "Thank God It's Christmas... Again!",
+   "type": "EP",
+   "date": "2026-11-16",
+   "artist": "0383dadf-2a4e-4d10-a46a-e9e041da8eb3"
+  },
+  {
+   "id": "9732617e-3362-4454-8391-537be2b12e2e",
+   "title": "Anything",
+   "type": "EP",
+   "date": "2026-11-19",
+   "artist": "96855c21-b832-4366-ba12-0d2330c36a86"
+  },
+  {
+   "id": "102b2e73-5d93-4356-bb83-0cb0f6b57242",
+   "title": "Make It Shine",
+   "type": "Album",
+   "date": "2026-11-20",
+   "artist": "e8993e9d-9313-4447-ad23-791459a3790d"
+  },
+  {
+   "id": "2386e7e0-1b74-4ec1-9b40-c604dcc4b630",
+   "title": "Dreamers",
+   "type": "Album",
+   "date": "2026-11-20",
+   "artist": "24d2505b-388c-46cc-8a64-48223ea6d78d"
+  },
+  {
+   "id": "5b2a7584-8a90-4b7d-94df-b2b1899be1a2",
+   "title": "Rework Collection #1",
+   "type": "EP",
+   "date": "2026-11-20",
+   "artist": "826b488f-5164-45ca-abc4-ab11b3c321eb"
+  },
+  {
+   "id": "acdd5361-0688-4b33-a7cf-04f83b15b7b5",
+   "title": "Orphans: Bonus",
+   "type": "EP",
+   "date": "2026-11-20",
+   "artist": "c3aeb863-7b26-4388-94e8-5a240f2be21b"
+  },
+  {
+   "id": "b1183c53-78c8-44dd-8344-6de01ad473c2",
+   "title": "Crown in the Grave",
+   "type": "Album",
+   "date": "2026-11-20",
+   "artist": "1f5ff245-2837-4d4a-a609-e93e544478c3"
+  },
+  {
+   "id": "b4253b19-078c-4f3b-a2d0-55dd3f9a908b",
+   "title": "Cello Concerto & Film Music",
+   "type": "Album",
+   "date": "2026-11-20",
+   "artist": "5b24fbab-c58f-4c37-a59d-ab232e2d98c4"
+  },
+  {
+   "id": "ec8c3443-af37-4c2e-b74c-7b4de3d0d2b9",
+   "title": "Revenge of Nervous Breakdown",
+   "type": "EP",
+   "date": "2026-11-20",
+   "artist": "22995eba-1238-4b4f-a937-ac2c5767ab9f"
+  },
+  {
+   "id": "5b71ba66-bc07-46bd-92af-f9cace2e1268",
+   "title": "kettle",
+   "type": "Album",
+   "date": "2026-11-25",
+   "artist": "0550993e-ddec-468e-b05f-da81bf6f7694"
+  },
+  {
+   "id": "edfa3418-e21a-430b-872e-fa01362544b8",
+   "title": "サヨナラとバトン EP",
+   "type": "EP",
+   "date": "2026-11-25",
+   "artist": "f984ebbf-8534-4163-9cb8-295c91535446"
+  },
+  {
+   "id": "32797b2d-ba28-43ee-b93c-0367e777f8ea",
+   "title": "Tricky Presents Just the Words EP",
+   "type": "EP",
+   "date": "2026-11-26",
+   "artist": "5bf64d94-efd9-4334-96fd-e6197b0b02b8"
+  },
+  {
+   "id": "4a030160-340d-4eec-bcfe-45b09a74b970",
+   "title": "ONCE IN A CENTURY",
+   "type": "Album",
+   "date": "2026-11-26",
+   "artist": "a0387b9b-236d-475f-8846-b2dea4af1112"
+  },
+  {
+   "id": "812de920-4a80-4265-a828-9f0880665841",
+   "title": "Pigeonhole",
+   "type": "Album",
+   "date": "2026-11-26",
+   "artist": "5a0160c9-5713-48db-b2c1-ab152da2a7e6"
+  },
+  {
+   "id": "1537fb97-3578-44f8-9ae5-9045eb4bfdf5",
+   "title": "o\\\\i",
+   "type": "Album",
+   "date": "2026-11-27",
+   "artist": "8e66ea2b-b57b-47d9-8df0-df4630aeb8e5"
+  },
+  {
+   "id": "5dadc010-5fb1-465e-b9ec-6adf848f7b60",
+   "title": "All I Want For Christmas Is You",
+   "type": "EP",
+   "date": "2026-11-27",
+   "artist": "494e8d09-f85b-4543-892f-a5096aed1cd4"
+  },
+  {
+   "id": "e7fee7a2-818f-4bd3-813a-645135cb20f9",
+   "title": "Shores of Serenity",
+   "type": "EP",
+   "date": "2026-11-27",
+   "artist": "be8210f1-6cb2-4bb4-afce-30a89301d8b6"
+  },
+  {
+   "id": "599cd422-2720-4ec7-84d2-c7d71ad40291",
+   "title": "Christmas Actually",
+   "type": "EP",
+   "date": "2026-11-30",
+   "artist": "e2a5eaeb-7de7-4ffe-a519-e18e427a5060"
+  },
+  {
+   "id": "012c2169-a231-479d-a696-e0c07043fa7f",
+   "title": "Entre nous",
+   "type": "EP",
+   "date": "2026-12-02",
+   "artist": "5f264b87-d5f6-487d-aa3e-ae4c5f0c6fc9"
+  },
+  {
+   "id": "0175c38f-6775-420e-9fb2-c6031bff3ac3",
+   "title": "UMAMI",
+   "type": "Album",
+   "date": "2026-12-02",
+   "artist": "ce2703e5-34f4-4389-883f-00f8ca2662c2"
+  },
+  {
+   "id": "76c31ea9-339d-428a-8b75-fc2227db7c95",
+   "title": "Granular Ghost",
+   "type": "Album",
+   "date": "2026-12-03",
+   "artist": "2841d983-f8c3-432a-af02-7407a84580a8"
+  },
+  {
+   "id": "12364938-45c0-47a9-a9b9-cfd3f4ae63b0",
+   "title": "Entropy",
+   "type": "Album",
+   "date": "2026-12-04",
+   "artist": "f58384a4-2ad2-4f24-89c5-c7b74ae1cce7"
+  },
+  {
+   "id": "21703b8e-0e4b-4930-a7aa-4e00bc349336",
+   "title": "The More Things Change (The More They Stay The Same)",
+   "type": "EP",
+   "date": "2026-12-04",
+   "artist": "1bcb61f3-ca9c-4a26-b16e-0547ad6c21be"
+  },
+  {
+   "id": "6aed09e7-3075-4979-8d48-a8b8920c6c33",
+   "title": "WIR",
+   "type": "Album",
+   "date": "2026-12-04",
+   "artist": "167e1cd2-4a9e-4f34-bcda-2e0acf0a1797"
+  },
+  {
+   "id": "2c42543c-9bc3-4dce-bba9-80614f164ed0",
+   "title": "A Great Big Holiday Jam '26",
+   "type": "Album",
+   "date": "2026-12-07",
+   "artist": "4dbf5678-7a31-406a-abbe-232f8ac2cd63"
+  },
+  {
+   "id": "0f5accef-1a42-4f6f-ac73-4704594afedf",
+   "title": "One Night In Kingston - Quantum Leap, Vol. 3",
+   "type": "Album",
+   "date": "2026-12-11",
+   "artist": "4f29ecd7-21a5-4c03-b9ba-d0cfe9488f8c"
+  },
+  {
+   "id": "a40bd55f-f981-46e6-911a-dce556dcdb0c",
+   "title": "Linus & Lucy",
+   "type": "Album",
+   "date": "2026-12-11",
+   "artist": "d04001e7-1d67-45a3-9da7-b7c6018e6c65"
+  },
+  {
+   "id": "d4099210-ec54-4e5b-87a1-12c43f56a6be",
+   "title": "Complete Chamber Works for Oboe",
+   "type": "Album",
+   "date": "2026-12-11",
+   "artist": "49ae5227-605a-47a8-9b8e-cd89bf01a97c"
+  },
+  {
+   "id": "73880725-a99d-47da-a8bf-28e50ff603da",
+   "title": "AKB48-studio recordings collection-TeamA 7th Stage [M.T.ni sasagu]",
+   "type": "Album",
+   "date": "2026-12-16",
+   "artist": "be547bca-8718-4762-bf1b-34a3bdb4938f"
+  },
+  {
+   "id": "cf8a10ae-f277-49b3-9606-5dea0c51ac30",
+   "title": "Me Then / Who I am",
+   "type": "Album",
+   "date": "2026-12-16",
+   "artist": "5a0f6d37-b097-40f5-8f64-86df961598c7"
+  },
+  {
+   "id": "0c3bf0fe-44a3-4394-80be-fb0e89280e76",
+   "title": "A Cinematic Christmas",
+   "type": "Album",
+   "date": "2026-12-17",
+   "artist": "e6de1f3b-6484-491c-88dd-6d619f142abc"
+  },
+  {
+   "id": "0cabf6ec-f179-469a-87cf-6a5c7e0c2328",
+   "title": "Roosevelt",
+   "type": "Album",
+   "date": "2026-12-18",
+   "artist": "906fd8ba-2680-4d76-bfb0-8f227b7e606c"
+  },
+  {
+   "id": "1030edaa-5c17-4cb3-a836-3d7c2b294e91",
+   "title": "The Gaming EP",
+   "type": "EP",
+   "date": "2026-12-18",
+   "artist": "26f07661-e115-471d-a930-206f5c89d17c"
+  },
+  {
+   "id": "36cf8904-7e10-4ad0-90bd-3af4366625af",
+   "title": "Oh Christmas Trees",
+   "type": "EP",
+   "date": "2026-12-18",
+   "artist": "f90e8b26-9e52-4669-a5c9-e28529c47894"
+  },
+  {
+   "id": "733239da-347d-4839-8e68-b935988ecac9",
+   "title": "BB Label",
+   "type": "EP",
+   "date": "2026-12-19",
+   "artist": "c01fbe95-f464-44d0-ada2-6ee6108699bc"
+  },
+  {
+   "id": "8bd74b24-e80b-4cec-8633-eeed34a40802",
+   "title": "Heaven Vol. 5",
+   "type": "EP",
+   "date": "2026-12-25",
+   "artist": "ffe02aed-ef7e-4736-a186-c2f1dd55ce8d"
+  },
+  {
+   "id": "fe77c0fa-fd4a-4a3d-8500-8f6a027e3b04",
+   "title": "Middle of Nowhere, Vol. 2: Tex Mex Tapes",
+   "type": "Album",
+   "date": "2027-01-15",
+   "artist": "d1393ecb-431b-4fde-a6ea-d769f2f040cb"
+  },
+  {
+   "id": "0f03b3d3-6952-4e94-8f45-8ae1529a70b2",
+   "title": "All the King's Men",
+   "type": "Album",
+   "date": "2027-01-22",
+   "artist": "6a93afbb-257f-4166-b389-9f2a1e5c5df8"
+  },
+  {
+   "id": "6db65bbf-c76c-427b-b9ea-a328f1ef95ca",
+   "title": "Townesville",
+   "type": "Album",
+   "date": "2027-01-22",
+   "artist": "58a53082-a629-4ff1-a44d-7492d6f6e8fb"
+  },
+  {
+   "id": "920b17c3-a96e-4810-91f5-0dc306218312",
+   "title": "Cailín",
+   "type": "Album",
+   "date": "2027-01-22",
+   "artist": "49018fd2-95ef-4f7e-92bb-813159909314"
+  },
+  {
+   "id": "9306947e-47c5-462c-965b-235d52ab0a8a",
+   "title": "Gods of Thunder",
+   "type": "Album",
+   "date": "2027-01-22",
+   "artist": "bbd80354-597e-4d53-94e4-92b3a7cb8f2c"
+  },
+  {
+   "id": "4d37ceee-d351-4dcf-a3d7-04e55dd49917",
+   "title": "Level",
+   "type": "Album",
+   "date": "2027-01-29",
+   "artist": "23d8426c-18c7-46e6-a51d-7395bd43c641"
+  },
+  {
+   "id": "ade5d860-ef46-46ae-8d26-01f5ac143792",
+   "title": "Sacrosanct",
+   "type": "Album",
+   "date": "2027-01-29",
+   "artist": "f41490ce-fe39-435d-86c0-ab5ce098b423"
+  },
+  {
+   "id": "e4eccd46-b32c-482b-8d6a-782487736ac9",
+   "title": "Patchwork",
+   "type": "Album",
+   "date": "2027-01-29",
+   "artist": "2d058274-5c6d-4dbd-aff3-100ca9ae4c37"
+  },
+  {
+   "id": "e61bd8f0-8332-4070-badc-d6f1f6309954",
+   "title": "Living in the Chaos",
+   "type": "Album",
+   "date": "2027-01-29",
+   "artist": "3b221a54-54b9-435c-a7f3-5cf8e2ce9fb2"
+  },
+  {
+   "id": "e999add2-d24f-4572-ad48-40aef586fbbb",
+   "title": "原宿のマザー",
+   "type": "Album",
+   "date": "2027-01-29",
+   "artist": "10e2d18c-7a8c-4d26-bb4a-450bb6851cb2"
+  },
+  {
+   "id": "916cbea5-faa4-44e4-ab5c-37423dd43145",
+   "title": "The End of All Gods",
+   "type": "Album",
+   "date": "2027-02-12",
+   "artist": "6545b2a5-bbdd-408d-9169-3d7aeade8093"
+  },
+  {
+   "id": "b1bac5ef-a6fa-4788-b40d-3f555bf6c2c3",
+   "title": "Sugababes",
+   "type": "Album",
+   "date": "2027-02-12",
+   "artist": "dfa715ac-b536-44df-af43-570d3ea3edec"
+  },
+  {
+   "id": "fe200540-27ab-4189-b3b8-1bf077b8dcc2",
+   "title": "Eudaemonia",
+   "type": "Album",
+   "date": "2027-02-12",
+   "artist": "11d94660-1963-4020-8762-4c5907e2ea48"
+  },
+  {
+   "id": "ed9488ff-e51a-4450-b9c4-f928a54c982d",
+   "title": "Who’s AI",
+   "type": "Album",
+   "date": "2027-02-17",
+   "artist": "15122bd0-ca47-4e33-8997-27255f5397ac"
+  },
+  {
+   "id": "ae6736d7-4002-4197-88b9-74dfc04b900b",
+   "title": "Bananas 4 Cats",
+   "type": "Album",
+   "date": "2027-02-19",
+   "artist": "88d17133-abbc-42db-9526-4e2c1db60336"
+  },
+  {
+   "id": "4bca5ff7-052a-489e-8788-383c61e6cb22",
+   "title": "Through a Sea of Flames",
+   "type": "Album",
+   "date": "2027-02-26",
+   "artist": "f4eb8346-052d-4a5c-8393-cba3aeadb4d9"
+  },
+  {
+   "id": "7227fb41-aeb9-409b-9b1d-3bc57b90511c",
+   "title": "High Noon",
+   "type": "Album",
+   "date": "2027-02-26",
+   "artist": "4d2956d1-a3f7-44bb-9a41-67563e1a0c94"
+  },
+  {
+   "id": "243cf7f7-7199-436e-a81f-cadc0af6ca8a",
+   "title": "MARTY",
+   "type": "Album",
+   "date": "2027-03-05",
+   "artist": "3e1f2ee4-16be-4406-bf18-6173840cf2b1"
+  },
+  {
+   "id": "606ffc55-474c-4422-a73d-9b68521ae7d6",
+   "title": "PsychoGod",
+   "type": "Album",
+   "date": "2027-03-12",
+   "artist": "50698127-f6f4-4c0c-8010-db98c21100e1"
+  },
+  {
+   "id": "abd5b2e7-0ab3-44e7-8d48-38ee8867e20f",
+   "title": "Radio!! Radio!!",
+   "type": "Album",
+   "date": "2027-03-12",
+   "artist": "43b58c98-3779-4b04-9a23-1c95cca3a145"
+  },
+  {
+   "id": "11d2894f-3d30-4c35-8057-66a4ea410390",
+   "title": "Endless",
+   "type": "Album",
+   "date": "2027-03-19",
+   "artist": "854a1807-025b-42a8-ba8c-2a39717f1d25"
+  },
+  {
+   "id": "3f60a89c-d911-4f2b-b28c-afca80f06ed5",
+   "title": "Diamonds of the Night: Vol. 1",
+   "type": "Album",
+   "date": "2027-03-19",
+   "artist": "f2eef649-a6d5-4114-afba-e50ab26254d2"
+  },
+  {
+   "id": "7c5cfb99-04c5-469a-9c9c-ae4e34afd2ec",
+   "title": "Social Apocalypse",
+   "type": "Album",
+   "date": "2027-03-19",
+   "artist": "d530dbf9-69b1-404f-98f2-0431104f5a1e"
+  },
+  {
+   "id": "24e26ae0-d145-48f7-9958-7cf568385885",
+   "title": "Giving Is Living",
+   "type": "Album",
+   "date": "2027-03-26",
+   "artist": "24202038-7b02-4444-96c2-cf2fc7b81308"
+  }
+ ]
+}
