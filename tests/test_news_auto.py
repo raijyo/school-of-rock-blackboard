@@ -46,65 +46,26 @@ class Releases(unittest.TestCase):
             rg(**{"artist-credit": [{"artist": {"id": "zz"}}, {"artist": {"id": "b1"}}]}),  # 黒板の人は客演だけ
             rg(title="")), [])
 
-    def test_pages_and_gives_up_after_repeated_refusals(self):
-        nodes = [{"id": f"n{i}", "mbid": f"n{i}", "name": f"N{i}"} for i in range(na.MB_CHUNK + 1)]
-        calls = []
-
-        def fetch(url):
-            calls.append(url)
-            if len(calls) == 1:
-                return {"count": 101, "release-groups": [rg(id="a", **{"artist-credit": [{"artist": {"id": "n0"}}]})] * 100}
-            if len(calls) == 2:
-                return {"count": 101, "release-groups": [rg(id="b", **{"artist-credit": [{"artist": {"id": "n0"}}]})]}
-            return {"count": 0, "release-groups": []}
-        rows = na.fetch_releases(nodes, TODAY, fetch=fetch, sleep=lambda s: None)
-        self.assertEqual(len(calls), 3, "2ページ目と、2つ目の人のまとまり")
-        self.assertIn("offset=100", calls[1])
-        self.assertEqual({r["id"] for r in rows}, {"auto-mb-a", "auto-mb-b"})
-
-        def broken(url):
-            raise RuntimeError("503")
-        many = [{"id": f"n{i}", "mbid": f"n{i}"} for i in range(na.MB_CHUNK * 6)]
-        tries = []
+    def test_releases_come_from_dump_file(self):
+        # 新譜は配布データから作ったファイルを読む。発売日が先のもの、30日より前のもの、黒板にいない人は出さない
+        import json, tempfile
+        nodes = [{"id": "n0", "mbid": "m0", "name": "N0"}]
+        groups = [{"id": "a", "title": "Now", "type": "Album", "date": "2026-12-20", "artist": "m0"},
+                  {"id": "b", "title": "Soon", "type": "EP", "date": "2027-01-15", "artist": "m0"},
+                  {"id": "c", "title": "Old", "type": "Album", "date": "2026-10-01", "artist": "m0"},
+                  {"id": "d", "title": "Other", "type": "Album", "date": "2026-12-21", "artist": "zz"}]
+        with tempfile.TemporaryDirectory() as t:
+            p = f"{t}/r.json"
+            with open(p, "w") as f:
+                json.dump({"dump": "2026-12-26 00:26:05+00", "groups": groups}, f)
+            rows = na.fetch_releases(nodes, TODAY, path=p)
+            self.assertEqual([r["id"] for r in rows], ["auto-mb-a"])
+            with open(p, "w") as f:
+                json.dump({"dump": "2026-11-01 00:00:00+00", "groups": groups}, f)
+            with self.assertRaises(RuntimeError, msg="配布データが古いときは、前の新譜を残す"):
+                na.fetch_releases(nodes, TODAY, path=p)
         with self.assertRaises(RuntimeError):
-            na.fetch_releases(many, TODAY, fetch=lambda u: (tries.append(u), broken(u)), sleep=lambda s: None)
-        self.assertEqual(len(tries), na.MB_GIVE_UP, "続けて断られた回数でやめる")
-
-    def test_waits_and_retries_the_same_chunk_when_busy(self):
-        # 2026-12-27 の毎日の更新で、最初のまとまりから 503 が続いて新譜が0件になった。待って同じまとまりを取り直す
-        nodes = [{"id": f"n{i}", "mbid": f"n{i}", "name": f"N{i}"} for i in range(na.MB_CHUNK * 2)]
-        calls, waits = [], []
-
-        def fetch(url):
-            calls.append(url)
-            if len(calls) in (1, 2, 4):  # 1つ目のまとまりは2回断られ、2つ目は1回断られる
-                raise RuntimeError("HTTP Error 503")
-            n = "n0" if len(calls) == 3 else f"n{na.MB_CHUNK}"
-            return {"count": 1, "release-groups": [rg(id=f"g{len(calls)}", **{"artist-credit": [{"artist": {"id": n}}]})]}
-        rows = na.fetch_releases(nodes, TODAY, fetch=fetch, sleep=waits.append)
-        self.assertEqual(len(calls), 5)
-        self.assertEqual(calls[0], calls[2], "断られたまとまりを、そのまま取り直す")
-        self.assertEqual({r["id"] for r in rows}, {"auto-mb-g3", "auto-mb-g5"})
-        self.assertIn(na.MB_BACKOFF, waits)
-        self.assertIn(na.MB_BACKOFF * 2, waits, "続けて断られると長く待つ")
-
-
-    def test_stops_at_time_limit(self):
-        # 取れたり断られたりが交互に続いても、時間の上限でやめる（手順ごと止められて記事や訃報が消えないように）
-        nodes = [{"id": f"n{i}", "mbid": f"n{i}", "name": f"N{i}"} for i in range(na.MB_CHUNK * 50)]
-        clock, calls = [0.0], []
-
-        def fetch(url):
-            calls.append(url)
-            clock[0] += 120
-            if len(calls) % 2:
-                raise RuntimeError("HTTP Error 503")
-            return {"count": 0, "release-groups": []}
-        with self.assertRaises(RuntimeError) as e:
-            na.fetch_releases(nodes, TODAY, fetch=fetch, sleep=lambda s: None, now=lambda: clock[0])
-        self.assertIn("時間", str(e.exception))
-        self.assertLessEqual(clock[0], na.MB_BUDGET + 240)
-
+            na.fetch_releases(nodes, TODAY, path="/nonexistent/x.json")
 
 def wd(q, death, birth="", bprec="11"):
     b = {"item": {"value": f"http://www.wikidata.org/entity/{q}"}, "death": {"value": f"{death}T00:00:00Z"}}

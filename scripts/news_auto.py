@@ -11,7 +11,7 @@ GitHub Actions の「黒板のデータ更新」が毎日動かす。結果は d
   python scripts/news_auto.py --import-sources FILE    # Issue で届いた一覧（data/news/SOURCES_README.md の形）を足す
 
 出どころ（上から順に作る。使ってよいかの確認は data/news/auto_sources.csv）:
-  新譜: MusicBrainz の API。最初の発売日が最近30日の、公式のアルバムと EP（編集盤・ライブなどは除く）。
+  新譜: MusicBrainz の配布データ（scripts/mb_dump.py が週1回 data/raw/mb_dump_releases.json に書く）。最初の発売日が最近30日の、公式のアルバムと EP（編集盤・ライブなどは除く）。
         黒板にいる人（MBID）が、名義の最初に出ているものだけ
   記事: auto_sources.csv で「使ってよい」の媒体の RSS から、題・日付・リンクだけ。題に黒板の人の名前が1人だけあるものを
         「媒体名の記事」として並べる。題に「来日」などがあれば「来日の知らせ」。一般の言葉と同じ名前・短い名前、
@@ -51,19 +51,15 @@ S_COLS = ["name", "use", "url", "robots_url", "robots_result", "terms_url", "ter
 USES = ["新譜", "訃報", "記事", "来日"]
 VERDICTS = ["使ってよい", "使わない", "分からない"]
 USER_AGENT = "school-of-rock-blackboard/1.0 (https://github.com/raijyo/school-of-rock-blackboard)"
-MB_API = "https://musicbrainz.org/ws/2"
 DAYS = 30  # 最近何日の出来事を載せるか（紙面も30日で外す）
 KEEP_DAYS = 60  # auto.csv に残す日数
 FAIL_DAYS = 3  # 何日続けて取れなかったら auto_status.md に書くか
 MIN_GAP_MIN = 60  # 同じ媒体の RSS を読む間を、これより短くしない（BARKS は「更新間隔は最低60分以上」と案内している）
 COLS = ["id", "date", "kind", "artist", "artist_id", "room", "headline", "summary",
         "source_name", "source_url", "source_url2", "checked_at", "lang"]
-MB_CHUNK = 40  # 1回の問い合わせに入れる人の数（URL が長くなりすぎないように）
-MB_BACKOFF = 60  # 混んでいると断られたときに待つ秒（1回目60秒、2回目120秒…）
-MB_GIVE_UP = 4  # 続けてこの回数断られたら、今日の新譜はやめる
-# 新譜に使ってよい秒。取れたり断られたりが交互に続くと MB_GIVE_UP に届かず、手順の上限（30分）で止められて、
-# その日の記事も訃報も書かれずに消えた（2026-12-28 の週1回の更新）。上限の前にやめて、ほかの出どころを書く
-MB_BUDGET = 15 * 60
+# 新譜は MusicBrainz の配布データから作ったファイルを読む（scripts/mb_dump.py が週1回書く）
+MB_DUMP_RELEASES = ROOT / "data" / "raw" / "mb_dump_releases.json"
+MB_DUMP_STALE = 21  # 配布データがこれより古い日数なら、新譜は取れなかった扱い（前の新譜を残す）
 MB_SKIP_SECONDARY = {"Compilation", "Live", "Remix", "DJ-mix", "Mixtape/Street", "Interview", "Spokenword",
                      "Audiobook", "Audio drama", "Demo", "Soundtrack", "Field recording"}
 MB_TYPES = {"Album": "アルバム", "EP": "EP"}
@@ -73,21 +69,6 @@ WD_CHUNK = 400
 
 def log(*a):
     print(*a, flush=True)
-
-
-def get_json(url, retries=3, wait=1.1):
-    """1回の取りに行き。混んでいる（503）ときだけ、間を空けて取り直す。同じ所に続けて何度も行かない"""
-    last = None
-    for i in range(retries):
-        try:
-            req = urllib.request.Request(url, headers={"User-Agent": USER_AGENT, "Accept": "application/json"})
-            with urllib.request.urlopen(req, timeout=60) as r:
-                return json.loads(r.read().decode("utf-8"))
-        except Exception as e:  # noqa: BLE001
-            last = e
-            if i < retries - 1:
-                time.sleep(wait * 5 * (i + 1))
-    raise RuntimeError(f"{url[:120]}… を取れなかった（{last}）")
 
 
 def board():
@@ -105,12 +86,6 @@ def jp_date(s):
 
 
 # ---- 新譜（MusicBrainz） ----
-
-def mb_query(mbids, since, today):
-    ids = " OR ".join(mbids)
-    return (f"arid:({ids}) AND firstreleasedate:[{since} TO {today}] "
-            "AND (primarytype:album OR primarytype:ep) AND status:official")
-
 
 def release_rows(groups, by_mbid, since, today, checked):
     """MusicBrainz の release-group の一覧から、載せる新譜の行を作る（テストで中身を確かめる部分）"""
@@ -140,40 +115,23 @@ def release_rows(groups, by_mbid, since, today, checked):
     return out
 
 
-def fetch_releases(nodes, today, fetch=get_json, sleep=time.sleep, now=time.time):
-    """黒板の人の最近の新譜を、MusicBrainz の検索で40人ずつ取る。
-    混んでいる（503）と断られたら、長めに待って同じまとまりを取り直す。続けて MB_GIVE_UP 回断られたら、今日はやめる
-    （断られる間に1つでも取れたら、数え直す）"""
+def fetch_releases(nodes, today, path=None):
+    """黒板の人の最近の新譜を、MusicBrainz の配布データから作ったファイル（scripts/mb_dump.py、週1回）から作る。
+    MusicBrainz には問い合わせない（毎日の問い合わせは断られて0件が続いた。指示書 067）。
+    ファイルには発売日が先の盤も入っていて、紙面には発売日が来たものだけを出す"""
+    p = Path(path) if path else MB_DUMP_RELEASES
+    if not p.exists():
+        raise RuntimeError(f"{p.name} がない（配布データの Actions がまだ動いていない）")
+    data = json.loads(p.read_text(encoding="utf-8"))
+    dump = (data.get("dump") or "")[:10]
+    if not dump or (dt.date.fromisoformat(today) - dt.date.fromisoformat(dump)).days > MB_DUMP_STALE:
+        raise RuntimeError(f"配布データが古い（{dump or '日付なし'}）。前の新譜をそのまま使う")
     by_mbid = {n["mbid"]: n for n in nodes if n.get("mbid")}
     since = (dt.date.fromisoformat(today) - dt.timedelta(days=DAYS)).isoformat()
-    mbids = sorted(by_mbid)
-    rows, fails = [], 0
-    end = now() + MB_BUDGET
-    for i in range(0, len(mbids), MB_CHUNK):
-        q = mb_query(mbids[i:i + MB_CHUNK], since, today)
-        offset = 0
-        while True:
-            if now() > end:  # 途中までの分は使わない（取れなかった人の前の新譜が消えないよう、前の行を残す）
-                raise RuntimeError(f"新譜に使える時間（{MB_BUDGET // 60}分）を過ぎたのでやめた（{i}/{len(mbids)}人）")
-            url = f"{MB_API}/release-group?" + urllib.parse.urlencode(
-                {"query": q, "fmt": "json", "limit": 100, "offset": offset})
-            try:
-                data = fetch(url)
-            except RuntimeError as e:
-                fails += 1
-                log(f"  新譜: {e}")
-                if fails >= MB_GIVE_UP:  # 何度も断られるなら、今日はやめる（ほかの出どころは続ける）
-                    raise RuntimeError(f"MusicBrainz に続けて{fails}回断られたのでやめた") from e
-                sleep(MB_BACKOFF * fails)  # 間を空けて、同じまとまりをもう一度
-                continue
-            fails = 0
-            groups = data.get("release-groups") or []
-            rows += release_rows(groups, by_mbid, since, today, today)
-            offset += len(groups)
-            sleep(1.1)  # MusicBrainz の頼み: 1秒に1回まで
-            if not groups or offset >= int(data.get("count") or 0):
-                break
-    return rows
+    groups = [{"id": g["id"], "title": g["title"], "primary-type": g["type"], "secondary-types": [],
+               "first-release-date": g["date"], "artist-credit": [{"artist": {"id": g["artist"]}}]}
+              for g in data.get("groups", [])]
+    return release_rows(groups, by_mbid, since, today, today)
 
 
 # ---- 訃報（Wikidata） ----
