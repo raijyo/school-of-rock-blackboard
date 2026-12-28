@@ -89,6 +89,23 @@ class Releases(unittest.TestCase):
         self.assertIn(na.MB_BACKOFF * 2, waits, "続けて断られると長く待つ")
 
 
+    def test_stops_at_time_limit(self):
+        # 取れたり断られたりが交互に続いても、時間の上限でやめる（手順ごと止められて記事や訃報が消えないように）
+        nodes = [{"id": f"n{i}", "mbid": f"n{i}", "name": f"N{i}"} for i in range(na.MB_CHUNK * 50)]
+        clock, calls = [0.0], []
+
+        def fetch(url):
+            calls.append(url)
+            clock[0] += 120
+            if len(calls) % 2:
+                raise RuntimeError("HTTP Error 503")
+            return {"count": 0, "release-groups": []}
+        with self.assertRaises(RuntimeError) as e:
+            na.fetch_releases(nodes, TODAY, fetch=fetch, sleep=lambda s: None, now=lambda: clock[0])
+        self.assertIn("時間", str(e.exception))
+        self.assertLessEqual(clock[0], na.MB_BUDGET + 240)
+
+
 def wd(q, death, birth="", bprec="11"):
     b = {"item": {"value": f"http://www.wikidata.org/entity/{q}"}, "death": {"value": f"{death}T00:00:00Z"}}
     if birth:
