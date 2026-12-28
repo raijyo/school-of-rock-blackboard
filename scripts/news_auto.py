@@ -61,6 +61,9 @@ COLS = ["id", "date", "kind", "artist", "artist_id", "room", "headline", "summar
 MB_CHUNK = 40  # 1回の問い合わせに入れる人の数（URL が長くなりすぎないように）
 MB_BACKOFF = 60  # 混んでいると断られたときに待つ秒（1回目60秒、2回目120秒…）
 MB_GIVE_UP = 4  # 続けてこの回数断られたら、今日の新譜はやめる
+# 新譜に使ってよい秒。取れたり断られたりが交互に続くと MB_GIVE_UP に届かず、手順の上限（30分）で止められて、
+# その日の記事も訃報も書かれずに消えた（2026-12-28 の週1回の更新）。上限の前にやめて、ほかの出どころを書く
+MB_BUDGET = 15 * 60
 MB_SKIP_SECONDARY = {"Compilation", "Live", "Remix", "DJ-mix", "Mixtape/Street", "Interview", "Spokenword",
                      "Audiobook", "Audio drama", "Demo", "Soundtrack", "Field recording"}
 MB_TYPES = {"Album": "アルバム", "EP": "EP"}
@@ -137,7 +140,7 @@ def release_rows(groups, by_mbid, since, today, checked):
     return out
 
 
-def fetch_releases(nodes, today, fetch=get_json, sleep=time.sleep):
+def fetch_releases(nodes, today, fetch=get_json, sleep=time.sleep, now=time.time):
     """黒板の人の最近の新譜を、MusicBrainz の検索で40人ずつ取る。
     混んでいる（503）と断られたら、長めに待って同じまとまりを取り直す。続けて MB_GIVE_UP 回断られたら、今日はやめる
     （断られる間に1つでも取れたら、数え直す）"""
@@ -145,10 +148,13 @@ def fetch_releases(nodes, today, fetch=get_json, sleep=time.sleep):
     since = (dt.date.fromisoformat(today) - dt.timedelta(days=DAYS)).isoformat()
     mbids = sorted(by_mbid)
     rows, fails = [], 0
+    end = now() + MB_BUDGET
     for i in range(0, len(mbids), MB_CHUNK):
         q = mb_query(mbids[i:i + MB_CHUNK], since, today)
         offset = 0
         while True:
+            if now() > end:  # 途中までの分は使わない（取れなかった人の前の新譜が消えないよう、前の行を残す）
+                raise RuntimeError(f"新譜に使える時間（{MB_BUDGET // 60}分）を過ぎたのでやめた（{i}/{len(mbids)}人）")
             url = f"{MB_API}/release-group?" + urllib.parse.urlencode(
                 {"query": q, "fmt": "json", "limit": 100, "offset": offset})
             try:
