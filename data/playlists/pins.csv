@@ -1,1 +1,15 @@
 room,artist_id,action,reason
+jazz,3ae3fa20-d295-467c-b59f-969376a28470,exclude,ジャズより映画ミュージカルとポップ歌唱で知られるため
+jazz,2437980f-513a-44fc-80f1-b90d9d7fcf8f,exclude,ジャズより伝統的なポップスの歌手として知られるため
+jazz,56cd15a1-0d74-438b-8244-c96ffe1cae03,exclude,代表作の中心がジャズではなくポップバラードのため
+jazz,4a5777b3-f55b-437c-8b23-d9ee7791c7fc,exclude,ジャズの代表的な活動歴が乏しいため
+hiphop,5bae7081-64ef-4473-825a-38d310deb14c,exclude,俳優とポップの活動が中心でヒップホップ史への影響が限定的なため
+hiphop,d5be5333-4171-427e-8e12-732087c6b78e,exclude,ポップグループとしての活動が中心でヒップホップの代表とは言いにくいため
+hiphop,48646387-1664-4c9a-9139-9bfd091b823c,exclude,韓国のポップグループでヒップホップの代表史を担う存在とは言いにくいため
+hiphop,b1e26560-60e5-4236-bbdb-9aa5a8d5ee19,exclude,ポップロックの比重が高くヒップホップ史の代表枠には合いにくいため
+hiphop,89aa5ecb-59ad-46f5-b3eb-2d424e941f19,exclude,ラテンポップの代表性が強くヒップホップ史の枠から外れるため
+reggae,07f9fb91-1147-4532-a522-ac36dacd1c72,exclude,コンゴのルンバとスークースの代表でレゲエの代表ではないため
+reggae,45d921dd-aaf9-4f72-9a8c-101ec24b9186,exclude,コンゴ音楽の代表でレゲエ史への関わりが中心ではないため
+reggae,c296e10c-110a-4103-9e77-47bfebb7fb2e,exclude,同じ人物のソロ名義を残しバンド名義との重複を避けるため
+electronic,48646387-1664-4c9a-9139-9bfd091b823c,exclude,韓国のポップグループで電子音楽の代表史とは異なるため
+electronic,56a55378-f155-48de-80a5-d80104221267,exclude,ポップ歌手で電子音楽の歴史を代表する活動ではないため
