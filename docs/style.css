@@ -1712,7 +1712,7 @@ button.items-card { cursor: pointer; }
 .prn-mood-list { margin: 2px 0 0; padding-left: 18px; font-size: 15px; }
 .prn-cal-day small { font-size: 15px; line-height: 1; }
 /* 見つけたときの見せ場（指示書 072）。docs/find.js。049 のお祝いの見た目（.cel-*）を引き継ぎ、3つの場面にする */
-.celebrate.fd { display: block; pointer-events: none; z-index: 95; }
+.celebrate.fd { display: block; pointer-events: none; z-index: 95; overflow: hidden; }
 .fd-dim { position: absolute; inset: 0; background: rgba(8, 6, 4, .5); animation: fd-dim .35s ease-out both; }
 @keyframes fd-dim { from { opacity: 0; } to { opacity: 1; } }
 .fd-spot { position: absolute; width: 90px; height: 90px; margin: -45px 0 0 -45px; border-radius: 50%;
@@ -1773,7 +1773,7 @@ button.items-card { cursor: pointer; }
 .fd.calm .fd-dim { animation: none; }
 @media (prefers-reduced-motion: reduce) { .fd-shine::after, .fd-wave, .fd-rew, .fd-shackle, .fd-fr, .fd-key, .fd-bump { animation: none !important; } }
 /* 教室のポスターの大きな1枚（指示書 072）。教室ごとの色と字の形は find.js の STYLE */
-.fp { position: fixed; inset: 0; z-index: 93; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; padding: 12px; box-sizing: border-box; }
+.fp { position: fixed; inset: 0; z-index: 93; overflow: hidden; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; padding: 12px; box-sizing: border-box; }
 .fp-dim { position: absolute; inset: 0; background: rgba(8, 6, 4, .62); }
 .fp.closing .fp-dim, .fp.closing .fp-acts { opacity: 0; transition: opacity .3s; }
 .fp .fp-rays { --cx: 50vw; --cy: 46vh; }
