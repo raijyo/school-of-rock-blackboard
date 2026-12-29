@@ -1807,3 +1807,41 @@ button.items-card { cursor: pointer; }
   border: 2px solid #2b2219; background: #fffbea; color: #2b2219; cursor: pointer; font: 15px/1.3 var(--font, sans-serif); }
 .hb-poster b { font-size: 15px; } .hb-poster small { font-size: 15px; color: #6b5a44; }
 .hb-poster.none { border-style: dashed; background: transparent; color: #8a7a6a; cursor: default; }
+/* 全体マップ（指示書 069）。今の案内図のボタンを、大きな地図の中に場所ごとに並べる。下の帯はやめる */
+.bigmap { position: fixed; inset: 0; z-index: 80; display: flex; align-items: center; justify-content: center; padding: max(8px, env(safe-area-inset-top)) 8px max(8px, env(safe-area-inset-bottom)); box-sizing: border-box; }
+.bigmap[hidden] { display: none; }
+.bigmap-dim { position: absolute; inset: 0; background: rgba(8, 6, 4, .6); }
+.bigmap-box { position: relative; box-sizing: border-box; width: min(760px, 100%); max-height: 100%; overflow-y: auto; padding: 10px 10px 10px; border-radius: 12px;
+  background: #2b2219; border: 3px solid #f4f1e6; color: #f4f1e6; box-shadow: 0 10px 30px rgba(0, 0, 0, .6); display: flex; flex-direction: column; gap: 6px; }
+.bigmap-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; padding-right: 44px; }
+.bigmap-head b { font-size: 17px; }
+.bigmap-here { font-size: 15px; color: #ffd95a; }
+.bigmap-plan { width: 100%; height: auto; display: block; border-radius: 6px; image-rendering: pixelated; }
+.bigmap .school-map { position: static; transform: none; width: auto; display: flex; flex-direction: column; gap: 6px; background: none; border: 0; padding: 0; }
+.map-area h3 { margin: 0 0 3px; font-size: 15px; color: #f4f1e6; }
+.map-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 4px; }
+.bigmap .map-room, .bigmap .map-go { min-height: 44px; font-size: 15px; }
+.bigmap .map-room.here::before { font-size: 13px; }
+.bigmap .map-room small { font-size: 13px; }
+.map-area-class .map-room { background: #f4f1e6; }
+.map-area-hall .map-go, .map-area-hall .map-room { background: #fbefc8; border-color: #8a6a1e; }
+.map-area-staffwing .map-room, .map-area-staffwing .map-go { background: #dfe9e4; border-color: #3a4a3e; }
+.bigmap-foot { display: flex; justify-content: flex-end; }
+.bigmap-edition { min-height: 44px; font-size: 15px; }
+@media (max-width: 700px) {
+  .map-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 3px; }
+  .bigmap .map-room, .bigmap .map-go { font-size: 14px; padding: 2px; }
+  .bigmap-box { padding: 8px; gap: 4px; }
+}
+/* 右下の小さな地図 */
+.mini-map { position: fixed; right: 10px; bottom: max(10px, env(safe-area-inset-bottom)); z-index: 7; width: 132px; height: 66px; padding: 0; border: 2px solid #f4f1e6; border-radius: 8px;
+  background: #2b2219; cursor: pointer; box-shadow: 0 2px 8px rgba(0, 0, 0, .5); overflow: hidden; }
+.mini-map[hidden] { display: none; }
+.mini-map canvas { display: block; width: 100%; height: 100%; }
+.mini-map-label { position: absolute; left: 6px; top: 3px; font: 700 15px/1 var(--font, sans-serif); color: #f4f1e6; text-shadow: 0 1px 0 #000; pointer-events: none; }
+.mini-map:focus-visible { outline: 3px solid #ffd95a; outline-offset: 2px; }
+/* 地図で遠くへ行くときの、短い暗転 */
+#school.warp #school-canvas { animation: map-warp .22s ease-in-out; }
+@keyframes map-warp { 50% { filter: brightness(.15); } }
+/* 小さな地図が出ている教室では、「黒板を見る」をその上に（指示書 069） */
+body.mini-on .school-skip { bottom: calc(max(10px, env(safe-area-inset-bottom)) + 80px); }

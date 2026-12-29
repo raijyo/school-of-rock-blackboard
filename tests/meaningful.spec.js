@@ -1,6 +1,7 @@
 // 指示書 038 の確認: 案内図のボタンはドアの前で止まる、相談室で黒板にいない人を入れたとき、右上のボタンと札の重なり。
 // スマホ（360×740・タッチ）と PC（1280×800・マウス）で動かす
 const { test, expect } = require("@playwright/test");
+const { openMap, mapClick } = require("./school-helpers");
 require("./tour-off")(test);
 const { mockDB } = require("./mock-db");
 const fs = require("fs");
@@ -41,13 +42,14 @@ for (const [label, hash] of [["世界", "#/"], ["日本", "#/jp/"]]) {
     await page.goto(`index.html${hash}`);
     await expect.poll(() => page.evaluate(() => window.School && window.School._debug && window.School._debug().scene), { timeout: 30_000 }).toBe("corridor");
     await page.evaluate(() => window.School._speed(4));
+    await openMap(page);
     const btns = page.locator(".school-map .map-room:not([disabled])");
     const n = await btns.count();
     expect(n).toBeGreaterThanOrEqual(5);
     for (let k = 0; k < n; k++) {
       const b = btns.nth(k);
       const want = await b.evaluate((el) => (el.dataset.special ? `door-${el.dataset.special}` : null));
-      await b.click();
+      await mapClick(page, b);
       await expect.poll(async () => (await dbg(page)).atDoor, { timeout: 15_000, message: `${k} 番目のボタン` }).not.toBeNull();
       const d = await dbg(page);
       if (want) expect(d.atDoor).toBe(want);
@@ -58,7 +60,7 @@ for (const [label, hash] of [["世界", "#/"], ["日本", "#/jp/"]]) {
       if (k === 0) {
         await shot(page, testInfo, `038_ドアの前_${label}`);
         // すでに前にいるときに押しても入らず、同じ案内
-        await b.click();
+        await mapClick(page, b);
         await page.waitForTimeout(400);
         expect((await dbg(page)).scene).toBe("corridor");
         await expect(page.locator("#school-overlay .tap-going")).toContainText("ドアを押すと入ります");
