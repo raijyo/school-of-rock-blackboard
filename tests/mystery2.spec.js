@@ -115,7 +115,7 @@ test("065: データの open が false の間は、第1章を解いても第2章
   expect(d.spots.find((s) => s.kind === "panel").shown).toBe(false);
   await expect(page.locator('.school-map .map-go[data-go="spot-broadcast"]')).toBeHidden();
   // デバッグの合言葉で全部そろえても、1回目の間は第2章は始まらない
-  await page.evaluate(() => { localStorage.setItem("debug.backup", "test"); window.Mystery.debugFill(); });
+  await page.evaluate(() => { localStorage.setItem("debug.backup", "test"); window.Mystery._itemsOnly(); });
   expect(await page.evaluate(() => window.Mystery2.started())).toBe(false);
   expect(await page.evaluate(() => localStorage.getItem("mystery2.v1"))).toBeNull();
 });
@@ -170,7 +170,7 @@ test("065: 謎1 電話。数字を押すだけで回り、使っていない数�
   await fresh(page);
   await openData(page);
   await corridor(page);
-  await page.evaluate(() => { localStorage.setItem("debug.backup", "test"); window.Mystery.debugFill(); });
+  await page.evaluate(() => { localStorage.setItem("debug.backup", "test"); window.Mystery._itemsOnly(); });
   await page.evaluate(() => { const m = window.Mystery2.peek(); m.have = []; m.wireTaken = false; });
   // カセットを教室で拾い、裏返すと数字が1つ
   const P = D2.puzzles.phone;
@@ -212,7 +212,7 @@ test("065: 謎1 のカセットは別々の4つの教室で拾えて、持ち物
   await fresh(page);
   await openData(page);
   await corridor(page);
-  await page.evaluate(() => { localStorage.setItem("debug.backup", "test"); window.Mystery.debugFill(); const m = window.Mystery2.peek(); m.have = []; });
+  await page.evaluate(() => { localStorage.setItem("debug.backup", "test"); window.Mystery._itemsOnly(); const m = window.Mystery2.peek(); m.have = []; });
   const tapes = D2.items.filter((x) => x.spot);
   expect(new Set(tapes.map((x) => x.spot)).size).toBe(4);
   for (const t of tapes) {
@@ -230,7 +230,7 @@ test("065: 謎2 ロッカー。「3組は先生、入れるのは生徒」と書
   await fresh(page);
   await openData(page);
   await corridor(page);
-  await page.evaluate(() => { localStorage.setItem("debug.backup", "test"); window.Mystery.debugFill(); const m = window.Mystery2.peek(); m.have = []; });
+  await page.evaluate(() => { localStorage.setItem("debug.backup", "test"); window.Mystery._itemsOnly(); const m = window.Mystery2.peek(); m.have = []; });
   const P = D2.puzzles.locker;
   await page.evaluate(() => window.Mystery.open("locker"));
   await guided(page);
@@ -258,7 +258,7 @@ test("065: 謎3 配電盤。押すと選ばれ、「この線を抜く」で決�
   await fresh(page);
   await openData(page);
   await corridor(page);
-  await page.evaluate(() => { localStorage.setItem("debug.backup", "test"); window.Mystery.debugFill(); const m = window.Mystery2.peek(); m.have = []; });
+  await page.evaluate(() => { localStorage.setItem("debug.backup", "test"); window.Mystery._itemsOnly(); const m = window.Mystery2.peek(); m.have = []; });
   const P = D2.puzzles.panel;
   const r = await press(page, "spot-panel");
   expect(r.buttons).toContain("配電盤を開ける");
@@ -293,7 +293,7 @@ test("065: 3本の線を扉に差すと 3 / 3本。第2章だけを最初から�
   await openData(page);
   await corridor(page);
   await solveChapter1(page);
-  await page.evaluate(() => { localStorage.setItem("debug.backup", "test"); window.Mystery.debugFill(); });
+  await page.evaluate(() => { localStorage.setItem("debug.backup", "test"); window.Mystery._itemsOnly(); });
   await page.evaluate(() => window.Mystery.open("bdoor"));
   await expect(panel(page).locator(".mys-prog")).toContainText("3 / 3本");
   expect(await page.evaluate(() => window.Mystery2.opened())).toBe(true);

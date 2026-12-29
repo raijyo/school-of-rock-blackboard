@@ -869,19 +869,57 @@
   }
   setInterval(placeNoteBtn, 400);
 
-  // ---------------------------------------------------------------- デバッグ（指示書 061）。app.js の「この学校について」から呼ぶ
-  // 謎解きのアイテムを全部持ち、文書を全部ノートに入れた状態にする。謎は解けたことにしない。お祝いは出さない（呼んだ側が1回だけ出す）
+  // ---------------------------------------------------------------- デバッグ（指示書 061・070）。app.js の「この学校について」から呼ぶ
+  // 第1章を最後まで解いた人と同じ記録にする（070）。アイテムは全部持ち、使ったものは使ったことにし、文書と手掛かりは全部ノートに入れ、
+  // 謎は4つとも解け、校長室の扉は開いている。答えは data/mystery.json から作る（ここには書かない）。お祝いは出さない（呼んだ側が1回だけ出す）
+  function solvedMem() {
+    const b = blank(), P = D.puzzles;
+    b.started = true;
+    b.have = D.items.map((x) => x.id);
+    const recs = ["box", "lock", "frames"].map((k) => P[k].reward);
+    const used = [];
+    for (const c of D.combine || []) used.push(c.a, c.b); // 組み合わせた紙
+    used.push(...Object.values(P.frames.missing)); // 掛けた額
+    used.push(...recs); // 扉にはめたレコード
+    b.used = [...new Set(used)];
+    b.placed = recs.slice();
+    b.frames = P.frames.order.slice();
+    const note = (k, t) => { if (!b.notes.some((x) => x.k === k)) b.notes.push(t ? { k, t } : { k }); };
+    for (const id of Object.keys(D.docs)) { b.docs.push(id); note(`doc:${id}`); }
+    for (const id of FIND_ITEMS) if (!item(id).doc) note(`item:${id}`);
+    if (P.box.back) note("back:box", P.box.back);
+    for (const it of D.items) if (it.back) note(`back:${it.id}`, it.back);
+    for (const k of ["box", "lock", "frames", "name"]) { b.solved[k] = true; note(`solved:${k}`); }
+    b.answerName = P.name.answer;
+    b.doneAt = new Date().toISOString().slice(0, 10);
+    b.noteSeen = b.notes.length; // 解き終えた人は、ノートを開いている
+    return b;
+  }
   function debugFill() {
+    if (!D) return false;
+    mem = solvedMem();
+    save();
+    extCall("debugFill"); // 第2章も（指示書 065・070）
+    return true;
+  }
+  // 確認用（tests/ だけが使う）: 070 より前のデバッグ（061）と同じ、アイテムと文書だけを全部持ち、謎は解けていない状態。第2章も
+  function itemsOnly() {
     if (!D) return false;
     const b = blank();
     b.started = true;
     b.have = D.items.map((x) => x.id);
     for (const id of Object.keys(D.docs)) { b.docs.push(id); b.notes.push({ k: `doc:${id}` }); }
     for (const id of FIND_ITEMS) if (!item(id).doc) b.notes.push({ k: `item:${id}` });
-    b.noteSeen = 0;
     mem = b;
     save();
-    extCall("debugFill"); // 第2章のアイテムと文書も（指示書 065）
+    extCall("itemsOnly");
+    return true;
+  }
+  // 「謎だけ最初から」（070）: 第1章も第2章も、始める前に戻す（第2章は extCall で）
+  function debugClear() {
+    mem = blank();
+    save();
+    extCall("debugClear");
     return true;
   }
 
@@ -899,7 +937,7 @@
   };
 
   window.Mystery = {
-    ready, whenReady, started, solved, opened, has, spot, spotLive, pending, finds, open: (kind, o) => show({ kind, ...(o || {}) }), close, isOpen, openOffice, openNote, debugFill,
+    ready, whenReady, started, solved, opened, has, spot, spotLive, pending, finds, open: (kind, o) => show({ kind, ...(o || {}) }), close, isOpen, openOffice, openNote, debugFill, debugClear, _itemsOnly: itemsOnly,
     _next: () => (D ? nextPlaces() : []), _reload: () => { load(); if (D) migrateNotes(); changed(); },
     renderTab, reset, data: () => D, onChange(f) { listeners.push(f); },
     init(c) { ctx = { ...ctx, ...c }; infl = null; },
