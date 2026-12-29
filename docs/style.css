@@ -1845,3 +1845,6 @@ button.items-card { cursor: pointer; }
 @keyframes map-warp { 50% { filter: brightness(.15); } }
 /* 小さな地図が出ている教室では、「黒板を見る」をその上に（指示書 069） */
 body.mini-on .school-skip { bottom: calc(max(10px, env(safe-area-inset-bottom)) + 80px); }
+/* 額の壁の写真（指示書 069。ホールの額に、掛かっている人の顔） */
+.frame-face { position: absolute; left: 0; top: 0; border-radius: 4px; background-repeat: no-repeat; box-shadow: 0 0 0 1px #6e4420; pointer-events: none !important; }
+.frame-face[hidden] { display: none; }
