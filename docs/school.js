@@ -4854,9 +4854,11 @@
     let glow = now < touch.glowUntil, seq = false;
     if (touch.tour && now >= touch.tour.at) {
       // ツアー（指示書 068）が話しかけている間は待たせ、終わってから出す。ツアーを見た画面では、もう出さない
-      if (TC().held && TC().held()) touch.tour.at = now + 700;
+      // （もう出した案内は、あとからツアーが話しかけても、光り終わるまで続ける）
+      if (touch.tour.shown) { /* 下で光らせる */ }
+      else if (TC().held && TC().held()) touch.tour.at = now + 700;
       else if (TC().tourDone(TOUR_KEY[scene])) touch.tour = null;
-      else if (!touch.tour.shown) { touch.tour.shown = true; TC().banner(overlay, `光っているものは押せます（「？」でもう一度見られます）。気になる物は、近づいて押してみよう${scene === "corridor" ? "。自分を押すと生徒手帳" : ""}`, 5); TC().markTour(TOUR_KEY[scene]); }
+      else { touch.tour.shown = true; TC().banner(overlay, `光っているものは押せます（「？」でもう一度見られます）。気になる物は、近づいて押してみよう${scene === "corridor" ? "。自分を押すと生徒手帳" : ""}`, 5); TC().markTour(TOUR_KEY[scene]); }
       if (touch.tour && touch.tour.shown) { if (now < touch.tour.at + 3800) { glow = true; seq = true; } else touch.tour = null; }
     }
     // 案内図のボタンでドアの前に着いたら、そのドアの目印を光らせる（指示書 038）
