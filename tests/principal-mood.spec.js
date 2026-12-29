@@ -16,6 +16,8 @@ const other = byPop.filter((n) => room0(n) && room0(n) !== "rock");
 const H = other.slice(40, 42), R = other.slice(42, 45);
 const FAMOUS = byPop.filter((n) => room0(n) !== "rock").slice(0, 30);
 const SONGS = { _: "確認用", songs: {} };
+const albumOf = (n) => (n.albums || []).find((a) => a.t);
+const byId = new Map(GRAPH.nodes.map((n) => [n.id, n]));
 for (const n of [...H, ...R, ...rock, ...FAMOUS]) SONGS.songs[n.id] = [{ t: `曲-${n.id.slice(0, 6)}`, rec: "x" }];
 
 test.use({ trace: "off", screenshot: "off", video: "off" });
@@ -68,7 +70,9 @@ test("今日の気分（071）: 記録のない人は、有名な人から6枚�
   await expect(cards).toHaveCount(6);
   const a = await st(page);
   expect(a.cards.every((c) => c.why === "有名な人から")).toBe(true);
-  expect(a.cards.every((c) => SONGS.songs[c.id])).toBe(true);
+  // 曲があれば曲、なければ代表アルバム（071 の質問1への回答）。アルバムのカードには「アルバム」
+  expect(a.cards.every((c) => (c.album ? !SONGS.songs[c.id] && albumOf(byId.get(c.id)).t === c.title : SONGS.songs[c.id][0].t === c.title))).toBe(true);
+  for (const [k, c] of a.cards.entries()) await expect(cards.nth(k).locator(".prn-card-kind")).toHaveCount(c.album ? 1 : 0);
   await expect(cards.first().locator(".prn-card-why")).toHaveText("有名な人から");
   // 次の6枚は重ならない
   await act(page, "ほかの曲を見る").click();
@@ -98,11 +102,13 @@ test("今日の気分（071）: ハート2枚、よく読む人2枚、よく行�
   const s = await st(page);
   expect(s.cards.map((c) => c.id)).toEqual([H[0].id, H[1].id, R[1].id, R[0].id, rock[0].id, rock[1].id]);
   expect(s.cards.map((c) => c.why)).toEqual(["ハートを付けた人", "ハートを付けた人", "よく読む人", "よく読む人", "よく行くロックの教室から", "よく行くロックの教室から"]);
-  // 2ページ目: 残りの人（よく読む3人目、ロックの3人目）と、足りない分は有名な人から
+  // 2ページ目: 残りの人（よく読む3人目、ロックの教室の次の2人。曲のない人は代表アルバム）と、足りない分は有名な人から
   await act(page, "ほかの曲を見る").click();
   const t = await st(page);
   expect(t.cards.slice(0, 2).map((c) => c.id)).toEqual([R[2].id, rock[2].id]);
-  expect(t.cards.slice(2).every((c) => c.why === "有名な人から")).toBe(true);
+  expect(t.cards.slice(0, 3).map((c) => c.why)).toEqual(["よく読む人", "よく行くロックの教室から", "よく行くロックの教室から"]);
+  expect(room0(byId.get(t.cards[2].id))).toBe("rock");
+  expect(t.cards.slice(3).every((c) => c.why === "有名な人から")).toBe(true);
 });
 
 test("気分の日記（071）: 選ぶと積み重なり、同じ日は置き換わる。気分ごとでも見られ、1つずつ消せる。再読み込みしても残り、前からの記録は消えない", async ({ page }) => {
@@ -185,26 +191,73 @@ test("気分の日記（071）: 選ぶと積み重なり、同じ日は置き換
   expect(await page.evaluate(() => JSON.parse(localStorage.getItem("principal.v1")).diary.length)).toBe(1);
 });
 
-test("今日の気分（071）: 代表曲のデータがなくても壊れず、「自分で書く」だけで選べる", async ({ page }) => {
-  test.setTimeout(90_000);
-  await start(page, {}, null);
+test("今日の気分（071）: 代表曲のデータが読めなくても、代表アルバムのカードで6枚そろう。日記・一覧・コピーでもアルバムと分かり、前の記録も読める", async ({ page, context }) => {
+  test.setTimeout(120_000);
+  await context.grantPermissions(["clipboard-read", "clipboard-write"]).catch(() => {});
+  await start(page, { "principal.v1": { ...OLD, diary: [{ date: "2026-12-20", title: "前の曲", artist: "だれか", artistId: "", mood: "うれしい", why: "" }] } }, null);
   await office(page, "2026-12-29");
   await expect.poll(async () => ((await st(page)) || {}).kind, { timeout: 10_000 }).toBe("mood");
-  await expect(talk(page).locator(".prn-card")).toHaveCount(0);
-  await expect(act(page, "ほかの曲を見る")).toHaveCount(0);
-  await act(page, "自分で書く").click();
-  await talk(page).locator(".prn-title").fill("自作の歌");
-  await act(page, "決める").click();
+  const cards = talk(page).locator(".prn-card");
+  await expect(cards).toHaveCount(6);
+  const s1 = await st(page);
+  expect(s1.cards.every((c) => c.album && albumOf(byId.get(c.id)).t === c.title), "6枚とも代表アルバム").toBe(true);
+  await expect(cards.locator(".prn-card-kind")).toHaveCount(6);
+  await expect(cards.first().locator(".prn-card-kind")).toHaveText("アルバム");
+  await expect(act(page, "ほかの曲を見る")).toHaveCount(1);
+  const c0 = s1.cards[0], n0 = byId.get(c0.id);
+  await cards.first().click();
+  await expect(talk(page).locator(".prn-song")).toContainText(`アルバム『${c0.title}』`);
   await act(page, "選ばない").click();
-  expect((await mem(page)).diary).toEqual([{ date: "2026-12-29", title: "自作の歌", artist: "", artistId: "", mood: "", why: "自分で書いた" }]);
+  // 「▶ 聴く」はアーティスト名とアルバム名で探す
+  const href = await talk(page).locator("a.prn-listen").getAttribute("href");
+  const q = decodeURIComponent(new URL(href).searchParams.get("q"));
+  expect(q).toContain(c0.title);
+  expect(q).toContain(n0.name);
+  const m = await mem(page);
+  expect(m.diary.map((e) => [e.date, e.title, e.kind || ""])).toEqual([["2026-12-20", "前の曲", ""], ["2026-12-29", c0.title, "album"]]);
+  // 日記の日・気分ごと・コピーでもアルバムと分かる。前の曲はそのまま
+  await page.evaluate(() => window.Mystery.close());
+  await office(page, "2026-12-29");
+  await wall(page).locator('.prn-cal-day[data-date="2026-12-29"]').click();
+  await expect(wall(page).locator(".prn-day-song")).toContainText(`アルバム『${c0.title}』`);
+  await wall(page).locator('.prn-cal-day[data-date="2026-12-20"]').click();
+  await expect(wall(page).locator(".prn-day-song")).toHaveText("「前の曲」 だれか");
+  await wall(page).locator(".prn-tab", { hasText: "気分ごと" }).click();
+  await expect(wall(page).locator(".prn-mood-list li", { hasText: c0.title })).toContainText("アルバム『");
+  const copied = await page.evaluate(async () => {
+    let got = "";
+    if (navigator.clipboard) navigator.clipboard.writeText = (t) => { got = t; return Promise.resolve(); };
+    document.querySelector(".mys-panel.office .prn-diary-copy").click();
+    await new Promise((r) => setTimeout(r, 100));
+    return got;
+  });
+  expect(copied).toContain(`2026-12-29 -: アルバム ${c0.title}`);
+  expect(copied).toContain("2026-12-20 うれしい: 前の曲 / だれか");
 });
 
-test("今日の気分（071）: カードと日記は、字が15px以上、押す所が44px以上で、画面からはみ出さない", async ({ page }) => {
+test("今日の気分（071）: 日本の学校の教室をよく使う人には、日本の人のカードが出る", async ({ page }) => {
   test.setTimeout(90_000);
-  await start(page, { "principal.v1": { ...OLD, diary: [{ date: "2026-12-20", title: "前の曲", artist: "だれか", artistId: "", mood: "うれしい", why: "" }] } });
+  await start(page, { "school.visits": { "jp:rock": 9, rock: 2 } }, null);
   await office(page, "2026-12-29");
   await expect.poll(async () => ((await st(page)) || {}).kind, { timeout: 10_000 }).toBe("mood");
   await expect(talk(page).locator(".prn-card")).toHaveCount(6);
+  const s1 = await st(page);
+  expect(s1.cards.slice(0, 2).map((c) => c.why)).toEqual(["よく行く日本のロックの教室から", "よく行く日本のロックの教室から"]);
+  expect(s1.cards.slice(0, 2).every((c) => room0(byId.get(c.id)) === "rock")).toBe(true);
+  expect(s1.cards.map((c) => [c.id, !!byId.get(c.id).jp]).filter((x) => !x[1]), "6枚とも日本の人").toEqual([]);
+});
+
+test("今日の気分（071）: カードと日記は、字が15px以上、押す所が44px以上で、画面からはみ出さない（いちばん長いアルバム名でも）", async ({ page }) => {
+  test.setTimeout(90_000);
+  // いちばん長い代表アルバム名の人をハートに入れ、曲のデータからは外す（アルバムのカードになる）
+  const LONG = GRAPH.nodes.filter((n) => !n.music_only && albumOf(n)).sort((a, b) => albumOf(b).t.length - albumOf(a).t.length)[0];
+  const sg = { _: "確認用", songs: Object.fromEntries(Object.entries(SONGS.songs).filter(([k]) => k !== LONG.id)) };
+  await start(page, { hearts: { v: 1, hearts: [{ id: LONG.id, name: LONG.name, ja: LONG.ja || "" }] },
+    "principal.v1": { ...OLD, diary: [{ date: "2026-12-20", title: albumOf(LONG).t, artist: LONG.name, artistId: LONG.id, mood: "うれしい", why: "", kind: "album" }] } }, sg);
+  await office(page, "2026-12-29");
+  await expect.poll(async () => ((await st(page)) || {}).kind, { timeout: 10_000 }).toBe("mood");
+  await expect(talk(page).locator(".prn-card")).toHaveCount(6);
+  await expect(talk(page).locator(`.prn-card.album[data-id="${LONG.id}"] .prn-card-t`)).toHaveText(albumOf(LONG).t);
   await wall(page).locator('.prn-cal-day[data-date="2026-12-20"]').click();
   await expect(wall(page).locator(".prn-day")).toBeVisible();
   const bad = await page.evaluate(() => {
@@ -216,8 +269,29 @@ test("今日の気分（071）: カードと日記は、字が15px以上、押�
       if ([...e.childNodes].some((c) => c.nodeType === 3 && c.textContent.trim()) && parseFloat(s.fontSize) < 15) out.push(`${e.className} 文字 ${s.fontSize}`);
       if (e.matches("button, a") && (r.height < 44 || r.width < 44)) out.push(`${e.className} 大きさ ${Math.round(r.width)}×${Math.round(r.height)}`);
       if (r.left < -1 || r.right > W + 1) out.push(`${e.className} 横にはみ出す ${Math.round(r.left)}〜${Math.round(r.right)}`);
+      // 枠（カード・日の札）の中に収まる
+      const box = e.closest(".prn-card, .prn-day");
+      if (box && box !== e) { const b = box.getBoundingClientRect(); if (r.left < b.left - 1 || r.right > b.right + 1) out.push(`${e.className} 枠からはみ出す`); }
     }
     return out;
   });
   expect(bad).toEqual([]);
+});
+
+test("今日の気分: カードは写真の右に題と名前が並び、下のカードを押しても次の問いが見える", async ({ page }) => {
+  await start(page, {}, null);
+  await office(page);
+  const cards = talk(page).locator(".prn-card");
+  await expect(cards).toHaveCount(6);
+  for (let i = 0; i < 6; i++) {
+    const r = await cards.nth(i).evaluate((c) => {
+      const f = c.querySelector(".prn-card-face"), t = c.querySelector(".prn-card-t").getBoundingClientRect(), box = c.getBoundingClientRect();
+      return { face: f ? f.getBoundingClientRect().right : box.left, left: t.left, room: box.right - t.left, w: box.width };
+    });
+    expect(r.left, "題は写真の右").toBeGreaterThanOrEqual(r.face);
+    expect(r.room / r.w, "題の幅が細くならない").toBeGreaterThan(0.6);
+  }
+  await cards.last().click();
+  const v = await talk(page).evaluate((t) => ({ top: t.getBoundingClientRect().top, body: t.closest(".mys-body").getBoundingClientRect().top }));
+  expect(v.top, "校長の言葉が画面の上に隠れない").toBeGreaterThanOrEqual(v.body - 1);
 });

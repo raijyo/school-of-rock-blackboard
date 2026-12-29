@@ -10,7 +10,7 @@
   const doc = document;
   let P = null;
   // lastVisit: 最後に来た日（7日ぶり以上なら back の一言）。chats / quotes: 聞き終わるまで同じ話・名言を出さないための記録（指示書 071）
-  // diary: 気分の日記（1日1曲。{ date, title, artist, artistId, mood, why }。指示書 071）
+  // diary: 気分の日記（1日1曲。{ date, title, artist, artistId, mood, why, kind }。指示書 071。kind が "album" ならアルバム、なければ曲）
   const blank = () => ({ thanked: false, songs: [], lastVisit: "", chats: [], quotes: [], diary: [] });
   let mem = blank();
   let todayOverride = null; // 確認用（日付を動かす）
@@ -25,7 +25,7 @@
         if (Array.isArray(v.chats)) mem.chats = v.chats.filter((x) => typeof x === "string");
         if (Array.isArray(v.quotes)) mem.quotes = v.quotes.filter((x) => typeof x === "string");
         if (Array.isArray(v.diary)) mem.diary = v.diary.filter((e) => e && /^\d{4}-\d{2}-\d{2}$/.test(e.date) && typeof e.title === "string")
-          .map((e) => ({ date: e.date, title: e.title, artist: String(e.artist || ""), artistId: String(e.artistId || ""), mood: String(e.mood || ""), why: String(e.why || "") }));
+          .map((e) => ({ date: e.date, title: e.title, artist: String(e.artist || ""), artistId: String(e.artistId || ""), mood: String(e.mood || ""), why: String(e.why || ""), ...(e.kind === "album" ? { kind: "album" } : {}) }));
         for (const k of Object.keys(v)) if (!(k in mem)) mem[k] = v[k]; // 知らない項目も消さずに残す
         if (Array.isArray(v.songs)) mem.songs = v.songs.filter((s) => s && typeof s.title === "string").slice(0, MAX_SONGS)
           .map((s) => ({ id: String(s.id || Math.random().toString(36).slice(2)), title: s.title, artist: String(s.artist || ""), artistId: s.artistId || "",
@@ -54,6 +54,9 @@
   const el = (tag, cls, text) => { const x = doc.createElement(tag); if (cls) x.className = cls; if (text != null) x.textContent = text; return x; };
   const btn = (label, cls, fn) => { const b = el("button", cls, label); b.type = "button"; b.addEventListener("click", (e) => { e.stopPropagation(); fn(e); }); return b; };
   const listenURL = (s) => `https://music.youtube.com/search?q=${encodeURIComponent(`${s.title} ${s.artist}`.trim())}`;
+  // 曲は「」、アルバムは『』と「アルバム」（指示書 071 の質問1への回答: 曲のない人は代表アルバム）
+  const isAlbum = (e) => !!e && e.kind === "album";
+  const songText = (e) => (isAlbum(e) ? `アルバム『${e.title}』` : `「${e.title}」`) + (e.artist ? ` ${e.artist}` : "");
 
   // ---------------------------------------------------------------- 部屋の絵（窓の前に、背を向けて立つ校長）
   // 顔は描かない（窓ガラスにも映さない）。ときどき頭が少し動き、肩が息で上下する。動きを減らす設定では止める
@@ -143,6 +146,9 @@
     for (const l of [].concat(lines)) t.append(el("p", "prn-line", l));
     if (buttons && buttons.length) { const row = el("div", "prn-acts"); for (const b of buttons) row.append(b); t.append(row); }
     t.hidden = false;
+    // 下のほうのカードを押したあとなど、校長の言葉が画面の上に隠れていたら、見える所まで戻す
+    const body = t.closest(".mys-body");
+    if (body && t.getBoundingClientRect().top < body.getBoundingClientRect().top) body.scrollTop += t.getBoundingClientRect().top - body.getBoundingClientRect().top - 8;
   }
   function close() { stopAuto(); ui.talking = false; ui.talk.classList.remove("long"); ui.talk.hidden = true; ui.talk.replaceChildren(); ui.state = null; renderWall(); }
 
@@ -478,7 +484,9 @@
   function moodCards() {
     const nodes = ui.ctx.nodes() || [];
     const byId = new Map(nodes.map((n) => [n.id, n]));
-    const has = (n) => n && SONGS[n.id] && SONGS[n.id].length;
+    // 曲があれば曲、なければ代表アルバム（albums の1枚目）。どちらもない人は飛ばす
+    const albumOf = (n) => (n && (n.albums || []).find((a) => a && a.t)) || null;
+    const has = (n) => !!n && ((SONGS[n.id] && SONGS[n.id].length) || !!albumOf(n));
     const groups = [];
     const hearts = ((readJSON("hearts") || {}).hearts || readJSON("hearts") || []);
     groups.push({ why: "ハートを付けた人", list: (Array.isArray(hearts) ? hearts : []).map((x) => byId.get(x && x.id)).filter(has) });
@@ -490,8 +498,11 @@
     for (const [k, v] of Object.entries(readJSON("school.listens") || {})) score[k] = (score[k] || 0) + 2 * (+v || 0);
     for (const [id] of reads) { const n = byId.get(id); if (n && n.rooms && n.rooms[0]) score[n.rooms[0]] = (score[n.rooms[0]] || 0) + 1; }
     const room = Object.entries(score).sort((a, b) => b[1] - a[1])[0];
-    if (room) groups.push({ why: `よく行く${roomName(room[0]) || ""}の教室から`, list: nodes.filter((n) => n.rooms && n.rooms[0] === room[0] && has(n)).sort((a, b) => (b.pop || 0) - (a.pop || 0)).slice(0, 30) });
-    const famous = seeded(nodes.filter(has).sort((a, b) => (b.pop || 0) - (a.pop || 0)).slice(0, 120), today());
+    // "jp:rock" は日本の学校のロックの教室。いちばん親しんでいるのが日本の教室なら、有名な人も日本の人から
+    const jpRoom = !!room && room[0].startsWith("jp:"), rid = room ? room[0].replace(/^jp:/, "") : "";
+    const inSchool = (n) => !jpRoom || !!n.jp;
+    if (room) groups.push({ why: `よく行く${jpRoom ? "日本の" : ""}${roomName(rid) || ""}の教室から`, list: nodes.filter((n) => n.rooms && n.rooms[0] === rid && inSchool(n) && has(n)).sort((a, b) => (b.pop || 0) - (a.pop || 0)).slice(0, 30) });
+    const famous = seeded(nodes.filter((n) => inSchool(n) && has(n)).sort((a, b) => (b.pop || 0) - (a.pop || 0)).slice(0, 120), today());
     const out = [], used = new Set();
     const take = (n, why) => { if (!n || used.has(n.id)) return false; used.add(n.id); out.push({ n, why }); return true; };
     // 1ページに6枚: 各組から2枚ずつ（重なったら次の人へ）、足りない分は有名な人から。「ほかの曲を見る」も同じ順で続ける
@@ -505,6 +516,7 @@
     }
     return out.map(({ n, why }) => {
       const list = SONGS[n.id];
+      if (!list || !list.length) return { n, why, title: albumOf(n).t, artist: ui.ctx.name(n), kind: "album" };
       const song = list[seeded(list.map((_, i) => i), `${today()}:${n.id}`)[0]];
       return { n, why, title: song.t, artist: ui.ctx.name(n) };
     });
@@ -527,13 +539,14 @@
       const b = el("button", "prn-card");
       b.type = "button";
       b.dataset.id = c.n.id;
-      if (ui.ctx.face) { const im = ui.ctx.face(c.n, 48); if (im) b.append(im); }
+      if (ui.ctx.face) { const im = ui.ctx.face(c.n, 48); if (im) { im.classList.add("prn-card-face"); b.append(im); } }
+      if (c.kind === "album") { b.classList.add("album"); b.append(el("span", "prn-card-kind", "アルバム")); }
       b.append(el("b", "prn-card-t", c.title), el("span", "prn-card-a", c.artist), el("small", "prn-card-why", c.why));
-      b.addEventListener("click", (e) => { e.stopPropagation(); askMood({ title: c.title, artist: c.artist, artistId: c.n.id, why: c.why }); });
+      b.addEventListener("click", (e) => { e.stopPropagation(); askMood({ title: c.title, artist: c.artist, artistId: c.n.id, why: c.why, ...(c.kind === "album" ? { kind: "album" } : {}) }); });
       grid.append(b);
     }
     ui.talk.insertBefore(grid, ui.talk.querySelector(".prn-acts"));
-    ui.state = { kind: "mood", page, cards: six.map((c) => ({ id: c.n.id, title: c.title, why: c.why })) };
+    ui.state = { kind: "mood", page, cards: six.map((c) => ({ id: c.n.id, title: c.title, why: c.why, album: c.kind === "album" })) };
   }
   function ownSong() {
     const t = el("input", "prn-title"); t.type = "text"; t.placeholder = "曲名"; t.setAttribute("aria-label", "曲名"); t.maxLength = 80;
@@ -566,7 +579,7 @@
     free.addEventListener("input", () => { m = free.value.trim(); for (const y of chips.querySelectorAll(".prn-mood")) y.classList.remove("on"); });
     const done = () => { keep({ ...song, mood: m }); };
     say(["どんな気分?"], [btn("これにする", "prn-keep", done), btn("選ばない", "prn-skip", () => { m = ""; done(); })]);
-    ui.talk.insertBefore(el("p", "prn-song", `「${song.title}」${song.artist ? ` ${song.artist}` : ""}`), ui.talk.querySelector(".prn-line"));
+    ui.talk.insertBefore(el("p", "prn-song", songText(song)), ui.talk.querySelector(".prn-line"));
     const acts = ui.talk.querySelector(".prn-acts");
     ui.talk.insertBefore(chips, acts);
     ui.talk.insertBefore(free, acts);
@@ -574,14 +587,14 @@
   }
   // 日記に残す（1日1曲。同じ日に選び直すと置き換える）
   function keep(e) {
-    const entry = { date: today(), title: e.title, artist: e.artist || "", artistId: e.artistId || "", mood: e.mood || "", why: e.why || "" };
+    const entry = { date: today(), title: e.title, artist: e.artist || "", artistId: e.artistId || "", mood: e.mood || "", why: e.why || "", ...(isAlbum(e) ? { kind: "album" } : {}) };
     mem.diary = mem.diary.filter((x) => x.date !== entry.date).concat(entry).sort((a, b) => (a.date < b.date ? -1 : 1));
     save();
     const A = (TALK && TALK.after) || [];
     const a = el("a", "prn-listen", "▶ 聴く");
     a.href = listenURL(entry); a.target = "_blank"; a.rel = "noopener";
     say([A.length ? A[Math.floor(Math.random() * A.length)] : ""].filter(Boolean), [a, btn("閉じる", "prn-done", () => close())]);
-    ui.talk.insertBefore(el("p", "prn-song", `「${entry.title}」${entry.artist ? ` ${entry.artist}` : ""}`), ui.talk.querySelector(".prn-line") || ui.talk.querySelector(".prn-acts"));
+    ui.talk.insertBefore(el("p", "prn-song", songText(entry)), ui.talk.querySelector(".prn-line") || ui.talk.querySelector(".prn-acts"));
     ui.state = { kind: "kept", date: entry.date };
     diaryMonth = entry.date.slice(0, 7);
     renderWall();
@@ -608,7 +621,7 @@
         g.dataset.mood = k;
         g.append(el("b", "", `${k}の日（${list.length}）`));
         const ul = el("ul", "prn-mood-list");
-        for (const e of list) { const li = el("li", "", `${jpDate(e.date)} 「${e.title}」${e.artist ? ` ${e.artist}` : ""}`); ul.append(li); }
+        for (const e of list) { const li = el("li", "", `${jpDate(e.date)} ${songText(e)}`); ul.append(li); }
         g.append(ul);
         sec.append(g);
       }
@@ -641,7 +654,7 @@
       const e = diaryDay && mem.diary.find((x) => x.date === diaryDay);
       if (e) {
         const card = el("div", "prn-day");
-        card.append(el("b", "", jpDate(e.date)), el("p", "prn-day-mood", e.mood ? `気分: ${e.mood}` : "気分: 書いていない"), el("p", "prn-day-song", `「${e.title}」${e.artist ? ` ${e.artist}` : ""}`));
+        card.append(el("b", "", jpDate(e.date)), el("p", "prn-day-mood", e.mood ? `気分: ${e.mood}` : "気分: 書いていない"), el("p", "prn-day-song", songText(e)));
         const a = el("a", "prn-listen", "▶ 聴く"); a.href = listenURL(e); a.target = "_blank"; a.rel = "noopener";
         const del = btn("消す", "prn-del", () => {
           if (del.dataset.sure !== "1") { del.dataset.sure = "1"; del.textContent = "本当に消す"; return; }
@@ -652,7 +665,7 @@
       }
     }
     sec.append(btn("日記を全部、文字でコピー", "prn-diary-copy", () => {
-      const txt = mem.diary.map((e) => `${e.date} ${e.mood || "-"}: ${e.title}${e.artist ? ` / ${e.artist}` : ""}`).join("\n");
+      const txt = mem.diary.map((e) => `${e.date} ${e.mood || "-"}: ${isAlbum(e) ? "アルバム " : ""}${e.title}${e.artist ? ` / ${e.artist}` : ""}`).join("\n");
       const ok = () => { const b = sec.querySelector(".prn-diary-copy"); if (b) b.textContent = "コピーした"; };
       if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(ok, () => fallback(txt, ok)); else fallback(txt, ok);
     }));

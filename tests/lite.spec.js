@@ -46,7 +46,8 @@ for (const [label, body] of [["形2", () => v2], ["元の形", () => v1]]) {
     const total = [...got.values()].reduce((a, b) => a + b, 0);
     const rows = [...got.entries()].sort((a, b) => b[1] - a[1]).map(([k, v]) => `${k} ${mb(v)}MB`);
     console.log(`LITE ${label} total=${mb(total)}MB ${rows.join(" / ")}`);
-    if (label === "形2") expect(total, "5秒で読み込む量（圧縮前）").toBeLessThanOrEqual(7 * 1024 * 1024);
+    // 004 の上限は 7MB。日本のアーティストを500組以上増やしたので 8MB にした（2026-12-29、069 の質問1）。減らすのは指示書 073
+    if (label === "形2") expect(total, "5秒で読み込む量（圧縮前）").toBeLessThanOrEqual(8 * 1024 * 1024);
   });
 }
 
