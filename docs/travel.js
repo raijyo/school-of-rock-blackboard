@@ -8,7 +8,7 @@
   const T1 = 0.8, T2 = 2.4, TOTAL = 3.2; // 出口まで / 道 / 着く
   const seenCount = () => { try { return +localStorage.getItem(SEEN) || 0; } catch (_) { return 0; } };
   const reduce = () => !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
-  let run = null, count = 0;
+  let run = null, count = 0, last = null;
 
   function el(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
 
@@ -60,7 +60,7 @@
     if (!aborted && window.School && window.School._walkTo && window.School._debug) {
       // 着いた先の廊下で、自分が歩き出す
       const d = window.School._debug();
-      if (d && d.me) window.School._walkTo(d.me.x + (r.to === "jp" ? 30 : -30));
+      if (d && d.me) { window.School._walkTo(d.me.x + (r.to === "jp" ? 40 : -40)); last = { x: d.me.x, to: r.to }; }
     }
   }
 
@@ -186,5 +186,5 @@
     R(dx, y - dh, (dw / 2) * (1 - o), dh, jp ? "#9a6a3e" : "#5a3a20"); R(dx + dw - (dw / 2) * (1 - o), y - dh, (dw / 2) * (1 - o), dh, jp ? "#9a6a3e" : "#5a3a20");
   }
 
-  window.Travel = { start, running: () => !!run, _state: () => (run ? { phase: run.phase, first: run.first, still: run.still, event: run.event, t: (performance.now() - run.t0) / 1000 } : null), _seen: seenCount };
+  window.Travel = { start, running: () => !!run, _state: () => (run ? { phase: run.phase, first: run.first, still: run.still, event: run.event, t: (performance.now() - run.t0) / 1000 } : null), _seen: seenCount, _last: () => last };
 })();

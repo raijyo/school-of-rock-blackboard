@@ -120,8 +120,9 @@ test("全体マップ（069）: 小さな地図は、自分・持ち物・ノー
     for (const sel of ["#items-open", ".mys-note-open"]) { const r = await rectOf(page, sel); if (r) expect(overlap(mm, r), `${sel} と重ならない ${JSON.stringify({ mm, r })}`).toBeFalsy(); }
     const marks = await page.evaluate(() => [...document.querySelectorAll("#school-overlay .tap-mark, #school-overlay .tap-say, #school-overlay .plate-label")].map((e) => { const r = e.getBoundingClientRect(); return { l: r.left, r: r.right, t: r.top, b: r.bottom, w: r.width }; }).filter((r) => r.w > 0));
     for (const r of marks) expect(overlap(mm, r), "押す物の印・吹き出し・名札を隠さない").toBeFalsy();
+    // 写真は左の端（謎解きの物が写らない所）で撮る
+    if (x === 20 && testInfo.project.name.startsWith("スマホ")) await shot(page, testInfo, "069_小さな地図_廊下");
   }
-  if (testInfo.project.name.startsWith("スマホ")) await shot(page, testInfo, "069_小さな地図_廊下");
   // 教室・職員室・進路相談室・音楽室
   await page.evaluate(() => window.School.enterClassroom("rock"));
   await expect.poll(async () => (await page.evaluate(() => window.School._room())).scene, { timeout: 15_000 }).toBe("classroom");
@@ -280,7 +281,9 @@ test("学校の行き来（069）: 世界 → 日本は、初めては最後ま�
   const d = await dbg(page);
   expect(d.scene).toBe("corridor");
   expect(d.edition).toBe("jp");
-  expect(Math.abs(d.me.tx - d.me.x), "着いた廊下で歩き出す").toBeGreaterThan(1);
+  const arrived = await page.evaluate(() => window.Travel._last());
+  expect(arrived.to).toBe("jp");
+  expect(Math.abs(d.me.x - arrived.x), "着いた廊下で歩き出す").toBeGreaterThan(5);
   // 2回目（日本 → 世界）は押すと飛ばせる
   await page.waitForTimeout(600);
   const t1 = Date.now();
