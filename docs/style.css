@@ -1693,6 +1693,11 @@ button.items-card { cursor: pointer; }
 .prn-card-t { font-size: 15px; line-height: 1.3; }
 .prn-card-a { font-size: 15px; color: #4a3a2a; }
 .prn-card-why { font-size: 15px; color: #6b5a44; }
+/* 代表アルバムのカード（071 の質問1への回答）: 「アルバム」と書き、曲と見分ける。長い名前は枠の中で折り返す */
+.prn-card-t, .prn-card-a { overflow-wrap: anywhere; min-width: 0; }
+.mys-panel .prn-talk button.prn-card.album { grid-template-rows: auto auto auto auto; border-style: dashed; }
+.prn-card.album img, .prn-card.album canvas { grid-row: 1 / span 4; }
+.prn-card-kind { justify-self: start; font-size: 15px; line-height: 1.2; padding: 1px 6px; border-radius: 6px; background: #2a1f34; color: #f4f1e6; }
 .prn-diary { margin-bottom: 12px; }
 .prn-diary-tabs { display: flex; gap: 6px; margin-bottom: 6px; }
 .mys-panel .prn-wall .prn-tab { min-height: 44px; padding: 0 12px; border-radius: 8px; border: 2px solid #2a1f34; background: #fffbea; color: #2a1f34; font-size: 15px; cursor: pointer; }
