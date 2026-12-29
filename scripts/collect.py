@@ -352,7 +352,9 @@ GROUP BY ?a ?name
         for key, where in (("jp", f"?a wdt:P495|wdt:P27|wdt:P17|(wdt:P740/wdt:P17)|(wdt:P19/wdt:P17) wd:{JAPAN} ."),
                            ("music", "?a wdt:P136|wdt:P1303|wdt:P264 ?x ."),
                            ("music", f"VALUES ?x {{ {jobs} }} ?a wdt:P106 ?x ."),
-                           ("music", "?a wdt:P31 ?x . FILTER(?x != wd:Q5)")):
+                           ("music", "?a wdt:P31 ?x . FILTER(?x != wd:Q5)"),
+                           ("country", "?a wdt:P495|wdt:P27|wdt:P17|wdt:P740 ?x ."),
+                           ("jawiki", "?x schema:about ?a ; schema:isPartOf <https://ja.wikipedia.org/> .")):
             try:
                 for r in sparql(f"SELECT DISTINCT ?a WHERE {{ VALUES ?a {{ {vals} }} {where} }}", retries=2):
                     ok.setdefault(key, set()).add(qid(r["a"]["value"]))
@@ -360,10 +362,19 @@ GROUP BY ?a ?name
                 log(f"  japan rooms list check skip: {e}")
             time.sleep(1)
     good = ok.get("jp", set()) & ok.get("music", set())
+    # 日本と書かれていない人（国の欄が空のバンド、海外の国籍のフジコ・ヘミングなど）は、名前そのものが合い、日本語版ウィキペディアに
+    # 記事があり、国の欄が空か名前が日本の文字のときだけ。取り違えを見られるように check に書く。国の問い合わせが断られた回は使わない
+    maybe = (ok.get("music", set()) & ok.get("jawiki", set())) - good if ok.get("country") else set()
     for row, main, sl, a, mb in cands:
         # 名前そのものの人を、別名の人より先に。同じなら知名度の高いほう
         if a in good and (row not in got or (main, sl, a, mb) > got[row]):
             got[row] = (main, sl, a, mb)
+    unsure = {}
+    for row, main, sl, a, mb in cands:
+        if (row not in got and main and a in maybe and (a not in ok["country"] or re.search(r"[ぁ-ヿ一-鿿]", row))
+                and (row not in unsure or sl > unsure[row][1])):
+            unsure[row] = (main, sl, a, mb)
+    got.update(unsure)
     for row, (_, sl, a, mb) in got.items():
         found.setdefault(a, {"mbid": pick_mb(a, mb), "sitelinks": sl, "japan": True, "jp_row": row})
     by_qid = {r["qid"]: r["names"][0] for r in rows if r["qid"]}
@@ -377,7 +388,10 @@ GROUP BY ?a ?name
         (ROOT / "data" / "jp_rooms_check.md").write_text(
             "# 日本の学校の名簿（data/jp_rooms.csv）で、Wikidata に見つからなかった人\n\n"
             "MusicBrainz の ID が Wikidata にない人もここに出る。別の書き方を | で足すか、qid 欄に書くと見つかることがある\n\n"
-            + "\n".join(f"- {n}" for n in miss) + "\n", encoding="utf-8")
+            + "\n".join(f"- {n}" for n in miss) + "\n"
+            + "\n## 日本の人と書かれていないが、名前と日本語の記事で選んだ人\n\n別人なら、名簿の qid 欄に正しい番号を書く\n\n"
+            + "\n".join(f"* {r} {v[2]}{'（国の欄が空）' if v[2] not in ok['country'] else ''}" for r, v in sorted(unsure.items())) + "\n",
+            encoding="utf-8")
     return found
 
 

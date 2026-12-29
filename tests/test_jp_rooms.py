@@ -66,6 +66,28 @@ class JpRooms(unittest.TestCase):
         self.assertIn("- だれか", miss)
         self.assertNotIn("- ICE", miss)
 
+    def test_country_not_written(self):
+        """国の欄が空のバンドと、海外の国籍の日本の人は、日本語の記事があるときだけ選ぶ。海外のバンドは拾わない"""
+        def hit(a, name):
+            return {"a": {"value": f"http://x/{a}"}, "name": {"value": name}, "links": {"value": "5"}, "mb": {"value": f"mb-{a}"}}
+
+        def fake(q, retries=4):
+            if "rdfs:label" in q:
+                return [hit("Q1", "KEMURI"), hit("Q2", "フジコ・ヘミング"), hit("Q3", "PRISM"), hit("Q4", "雷")]
+            if "altLabel" in q:
+                return []
+            ids = {"wd:Q17 .": [], "P136": ["Q1", "Q2", "Q3", "Q4"], "P740 ?x": ["Q2", "Q3"], "ja.wikipedia": ["Q1", "Q2", "Q3"]}
+            return [{"a": {"value": f"http://x/{a}"}} for k, v in ids.items() if k in q for a in v]
+        rows = [{"names": [n], "rooms": ["rock"], "qid": ""} for n in ("KEMURI", "フジコ・ヘミング", "PRISM", "雷")]
+        with tempfile.TemporaryDirectory() as d, mock.patch.object(collect, "sparql", fake), \
+                mock.patch.object(collect.time, "sleep"), mock.patch.object(collect, "pick_mb", lambda q, v: v), \
+                mock.patch.object(collect, "ROOT", Path(d)):
+            (Path(d) / "data").mkdir()
+            got = collect.wikidata_jp_list(rows)
+            check = (Path(d) / "data" / "jp_rooms_check.md").read_text(encoding="utf-8")
+        self.assertEqual(set(got), {"Q1", "Q2"})
+        self.assertIn("* KEMURI Q1（国の欄が空）", check)
+
     def test_names_split_by_url_length(self):
         # 日本語の名前を60ずつ聞くと、URL が長すぎて断られた（414）。長さでも分け、全員を1回ずつ聞く
         import urllib.parse

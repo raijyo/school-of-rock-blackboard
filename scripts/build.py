@@ -956,7 +956,9 @@ def finish(g: Graph, keep: set | None = None):
     # 日本の学校の名簿（data/jp_rooms.csv）の人も、線がなくても年表に置く
     table, about_year = jp_room_table(), jp_room_since()
     for n in g.nodes.values():
-        r = jp_rooms_of(n, table) if n.get("jp") or not n.get("area") and JAPANESE.search((n.get("ja") or "") + (n.get("name") or "")) else None
+        # 「x:」の人は、つながりの表（data/external）にだけ名前があり、Wikidata で見つからなかった人。名簿と同じ名前なら日本の人とみなす
+        r = jp_rooms_of(n, table) if n.get("jp") or not n.get("area") and (
+            n["id"].startswith("x:") or JAPANESE.search((n.get("ja") or "") + (n.get("name") or ""))) else None
         if r:
             n["_jprooms"] = r
             y = next((about_year[norm(x)] for x in (n.get("jp_row"), n.get("ja"), n.get("name")) if x and norm(x) in about_year), None)
