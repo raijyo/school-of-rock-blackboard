@@ -146,6 +146,9 @@
     for (const l of [].concat(lines)) t.append(el("p", "prn-line", l));
     if (buttons && buttons.length) { const row = el("div", "prn-acts"); for (const b of buttons) row.append(b); t.append(row); }
     t.hidden = false;
+    // 下のほうのカードを押したあとなど、校長の言葉が画面の上に隠れていたら、見える所まで戻す
+    const body = t.closest(".mys-body");
+    if (body && t.getBoundingClientRect().top < body.getBoundingClientRect().top) body.scrollTop += t.getBoundingClientRect().top - body.getBoundingClientRect().top - 8;
   }
   function close() { stopAuto(); ui.talking = false; ui.talk.classList.remove("long"); ui.talk.hidden = true; ui.talk.replaceChildren(); ui.state = null; renderWall(); }
 
@@ -536,7 +539,7 @@
       const b = el("button", "prn-card");
       b.type = "button";
       b.dataset.id = c.n.id;
-      if (ui.ctx.face) { const im = ui.ctx.face(c.n, 48); if (im) b.append(im); }
+      if (ui.ctx.face) { const im = ui.ctx.face(c.n, 48); if (im) { im.classList.add("prn-card-face"); b.append(im); } }
       if (c.kind === "album") { b.classList.add("album"); b.append(el("span", "prn-card-kind", "アルバム")); }
       b.append(el("b", "prn-card-t", c.title), el("span", "prn-card-a", c.artist), el("small", "prn-card-why", c.why));
       b.addEventListener("click", (e) => { e.stopPropagation(); askMood({ title: c.title, artist: c.artist, artistId: c.n.id, why: c.why, ...(c.kind === "album" ? { kind: "album" } : {}) }); });
