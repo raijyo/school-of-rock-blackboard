@@ -498,8 +498,18 @@
     cv.width = w * 2; cv.height = h * 2;
     const g = cv.getContext("2d");
     if (!g) return;
+    // 069 の3回目: 2つの校舎を並べ、間の道でつなぐ（日本の学校は右、世界の学校は左）
+    const jp = data && data.edition === "jp", mw = Math.round(w * 0.74), ow = w - mw - 6, ox = jp ? 0 : mw + 6;
+    g.setTransform(2, 0, 0, 2, jp ? (ow + 6) * 2 : 0, 0);
+    drawShape(g, mw, h, { labels: true });
     g.setTransform(2, 0, 0, 2, 0, 0);
-    drawShape(g, w, h, { labels: true });
+    g.fillStyle = "rgba(20,16,10,.82)"; g.fillRect(ox, 0, ow, h);
+    const by = h * 0.34, bh = h * 0.38;
+    g.fillStyle = "#8a8474"; g.fillRect(jp ? ow - 2 : mw - 2, by + bh * 0.35, 10, bh * 0.3); // 間の道
+    g.fillStyle = jp ? "#a0522d" : "#c9c0a8"; g.fillRect(ox + 6, by, ow - 12, bh);
+    g.fillStyle = jp ? "#6a3018" : "#3a3a44"; g.fillRect(ox + 4, by - 4, ow - 8, 4); // 屋根
+    g.fillStyle = "#f4f1e6"; g.font = `${Math.round(h * 0.16)}px sans-serif`; g.textAlign = "center";
+    g.fillText(jp ? "世界の学校" : "日本の学校", ox + ow / 2, by - h * 0.08);
     g.setTransform(1, 0, 0, 1, 0, 0);
   }
 
@@ -5386,6 +5396,7 @@
     // 見つけたときの見せ場（指示書 072）: 自分の生徒の動きと、いま押したものの画面の上の四角
     _react(k) { meReact = k ? { k, at: performance.now() } : null; },
     // 全体マップ（指示書 069）
+    sky: () => { const part = partOfDay(jst().hour); return { ...SKY[part], part, month: jst().month }; }, // 学校の行き来の場面の空（069）
     openMap, closeMap, mapOpen, _meTo(x) { if (scene === "corridor") { const me = corridor.me; me.x = me.tx = Math.max(16, Math.min(worldW() - 16, x)); corridor.camX = clampCam(me.x - VW / 2); corridor.atDoor = corridor.stopAt = null; } },
     _walkTo(x) { if (scene === "corridor") { const me = corridor.me; me.tx = Math.max(16, Math.min(worldW() - 16, x)); me.ty = me.y; corridor.freeCam = false; corridor.target = null; } }, // 確認用: 歩いてそこへ（069）
     _worldW: () => (data ? worldW() : 0), _miniRect: () => (mini && !mini.hidden ? mini.getBoundingClientRect().toJSON() : null),
@@ -5438,6 +5449,7 @@
         specials: SPECIAL_DOORS.map((sp) => ({ id: sp.id, x: specialX(sp) })), // 職員室など（入れるドア）
         windows: data.rooms.slice(0, -1).map((_, i) => (doorX(i) + doorX(i + 1)) / 2).concat(zones().filter((z) => z.id === "bridge").map((z) => (z.a + z.b) / 2)),
         zones: zones(), // 場所の区切り（指示書 069）
+        edition: data.edition || "world",
         floorFar: FLOOR_FAR, wallBase: WALL_BASE,
         pending: corridor.pending ? corridor.pending.id : null, // 近くへ歩いている途中の物（指示書 048・062）
         atDoor: corridor.atDoor == null ? null : doorTouchId(corridor.atDoor), stopAt: corridor.stopAt == null ? null : doorTouchId(corridor.stopAt), // 案内図のボタンで止まったドア（指示書 038）

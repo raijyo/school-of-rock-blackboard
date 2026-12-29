@@ -1848,3 +1848,15 @@ body.mini-on .school-skip { bottom: calc(max(10px, env(safe-area-inset-bottom)) 
 /* 額の壁の写真（指示書 069。ホールの額に、掛かっている人の顔） */
 .frame-face { position: absolute; left: 0; top: 0; border-radius: 4px; background-repeat: no-repeat; box-shadow: 0 0 0 1px #6e4420; pointer-events: none !important; }
 .frame-face[hidden] { display: none; }
+/* 世界の学校と日本の学校の行き来（指示書 069 の3回目） */
+.travel { position: fixed; inset: 0; z-index: 80; background: #1d1712; touch-action: none; outline: none; transition: opacity .22s ease; }
+.travel.out { opacity: 0; pointer-events: none; }
+.travel-cv { position: absolute; inset: 0; width: 100%; height: 100%; image-rendering: pixelated; }
+.travel-sign { position: absolute; left: 50%; top: 22%; transform: translate(-50%, -50%) scale(.7); padding: 10px 22px; border: 4px solid #2b2219; border-radius: 10px;
+  background: #f7f0d8; color: #2b2219; font: 700 22px/1.2 var(--font, sans-serif); white-space: nowrap; box-shadow: 0 6px 0 #2b2219; transition: transform .35s ease; }
+.travel-sign.big { transform: translate(-50%, -50%) scale(1.25); }
+.travel-sign[hidden] { display: none; }
+.travel-skip { position: absolute; left: 50%; bottom: max(14px, env(safe-area-inset-bottom)); transform: translateX(-50%); padding: 4px 12px; border-radius: 12px;
+  background: rgba(0,0,0,.5); color: #f4f1e6; font: 15px/1.3 var(--font, sans-serif); pointer-events: none; }
+.travel-skip[hidden] { display: none; }
+@media (prefers-reduced-motion: reduce) { .travel-sign { transition: none; } }

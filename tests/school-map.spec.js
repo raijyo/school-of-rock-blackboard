@@ -120,8 +120,9 @@ test("全体マップ（069）: 小さな地図は、自分・持ち物・ノー
     for (const sel of ["#items-open", ".mys-note-open"]) { const r = await rectOf(page, sel); if (r) expect(overlap(mm, r), `${sel} と重ならない ${JSON.stringify({ mm, r })}`).toBeFalsy(); }
     const marks = await page.evaluate(() => [...document.querySelectorAll("#school-overlay .tap-mark, #school-overlay .tap-say, #school-overlay .plate-label")].map((e) => { const r = e.getBoundingClientRect(); return { l: r.left, r: r.right, t: r.top, b: r.bottom, w: r.width }; }).filter((r) => r.w > 0));
     for (const r of marks) expect(overlap(mm, r), "押す物の印・吹き出し・名札を隠さない").toBeFalsy();
+    // 写真は左の端（謎解きの物が写らない所）で撮る
+    if (x === 20 && testInfo.project.name.startsWith("スマホ")) await shot(page, testInfo, "069_小さな地図_廊下");
   }
-  if (testInfo.project.name.startsWith("スマホ")) await shot(page, testInfo, "069_小さな地図_廊下");
   // 教室・職員室・進路相談室・音楽室
   await page.evaluate(() => window.School.enterClassroom("rock"));
   await expect.poll(async () => (await page.evaluate(() => window.School._room())).scene, { timeout: 15_000 }).toBe("classroom");
@@ -250,4 +251,95 @@ test("校舎の並び（069）: 謎解きを始める前の額の壁は布がか
   expect(faces.length).toBe(hung);
   const vw = page.viewportSize().width;
   for (const f of faces) { expect(f.w).toBeGreaterThanOrEqual(40); expect(f.l).toBeGreaterThanOrEqual(-1); expect(f.r).toBeLessThanOrEqual(vw + 1); }
+});
+
+// ---- 069 の3回目: 世界の学校と日本の学校の行き来
+async function menuEdition(page) {
+  await page.locator("#school-menu-open").click();
+  await page.locator("#school-edition").click();
+}
+test("学校の行き来（069）: 世界 → 日本は、初めては最後まで（押しても飛ばない）。出る → 道 → 着くの順で2.5〜4秒。着いた廊下で歩き出し、日本 → 世界の2回目は押すと飛ばせる", async ({ page }, testInfo) => {
+  test.setTimeout(120_000);
+  await corridor(page);
+  await expect.poll(() => page.evaluate(() => !!window.Travel), { timeout: 10_000 }).toBe(true);
+  const phases = [];
+  await page.exposeFunction("__ph", (p) => phases.push(p));
+  await page.evaluate(() => new MutationObserver(() => { const t = document.getElementById("travel"); if (t && t.dataset.phase !== window.__lastPh) { window.__lastPh = t.dataset.phase; window.__ph(t.dataset.phase); } }).observe(document.body, { subtree: true, childList: true, attributes: true, attributeFilter: ["data-phase"] }));
+  const t0 = Date.now();
+  await menuEdition(page);
+  await expect(page.locator("#travel")).toBeVisible();
+  await expect(page.locator("#travel .travel-skip"), "初めては飛ばせない").toBeHidden();
+  await page.waitForTimeout(900);
+  if (testInfo.project.name.startsWith("スマホ")) await shot(page, testInfo, "069_学校の行き来_道");
+  await page.mouse.click(100, 100); // 押しても飛ばない
+  await expect(page.locator("#travel .travel-sign")).toHaveText("日本の学校", { timeout: 4000 });
+  await expect(page.locator("#travel")).toHaveCount(0, { timeout: 8000 });
+  const ms = Date.now() - t0;
+  expect(ms, "2.5〜4秒（読み込みの分を少し足す）").toBeGreaterThanOrEqual(2500);
+  expect(ms).toBeLessThan(5000);
+  expect(phases.filter((p, i) => p !== phases[i - 1])).toEqual(["exit", "road", "arrive"]);
+  const d = await dbg(page);
+  expect(d.scene).toBe("corridor");
+  expect(d.edition).toBe("jp");
+  const arrived = await page.evaluate(() => window.Travel._last());
+  expect(arrived.to).toBe("jp");
+  expect(Math.abs(d.me.x - arrived.x), "着いた廊下で歩き出す").toBeGreaterThan(5);
+  // 2回目（日本 → 世界）は押すと飛ばせる
+  await page.waitForTimeout(600);
+  const t1 = Date.now();
+  await menuEdition(page);
+  await expect(page.locator("#travel .travel-skip")).toBeVisible();
+  await expect(page.locator("#travel .travel-skip")).toHaveText("押すと飛ばす");
+  await page.waitForTimeout(300);
+  await page.locator("#travel").click({ position: { x: 50, y: 50 } });
+  await expect(page.locator("#travel")).toHaveCount(0, { timeout: 4000 });
+  expect(Date.now() - t1, "飛ばすと早く着く").toBeLessThan(2500);
+  expect((await dbg(page)).edition).toBe("world");
+});
+
+test("学校の行き来（069）: 続けて押しても1つだけ。途中で「戻る」を押すと止まって元の廊下で続けて歩ける。住所を直接開いたときと「戻る」では出ない。全体マップからも出る", async ({ page }) => {
+  test.setTimeout(120_000);
+  await corridor(page);
+  await expect.poll(() => page.evaluate(() => !!window.Travel), { timeout: 10_000 }).toBe(true);
+  await menuEdition(page);
+  await page.evaluate(() => document.getElementById("school-edition").click()).catch(() => {});
+  await expect(page.locator("#travel")).toHaveCount(1);
+  await page.waitForTimeout(500);
+  await page.goBack();
+  await expect(page.locator("#travel")).toHaveCount(0, { timeout: 3000 });
+  await expect.poll(async () => ((await dbg(page)) || {}).edition, { timeout: 15_000 }).toBe("world");
+  const x0 = (await dbg(page)).me.x;
+  await page.evaluate((x) => window.School._walkTo(x + 40), x0);
+  await expect.poll(async () => (await dbg(page)).me.x, { timeout: 5000 }).toBeGreaterThan(x0 + 20);
+  // 住所を直接開く → 出ない
+  await page.evaluate(() => { location.hash = "#/jp/"; });
+  await page.waitForTimeout(400);
+  await expect(page.locator("#travel")).toHaveCount(0);
+  await expect.poll(async () => ((await dbg(page)) || {}).edition, { timeout: 15_000 }).toBe("jp");
+  await page.goBack();
+  await page.waitForTimeout(400);
+  await expect(page.locator("#travel")).toHaveCount(0);
+  await expect.poll(async () => ((await dbg(page)) || {}).edition, { timeout: 15_000 }).toBe("world");
+  // 全体マップのボタンから
+  await openMap(page);
+  await page.locator("#school-bigmap .bigmap-edition").click();
+  await expect(page.locator("#travel")).toHaveCount(1);
+  await expect(page.locator("#travel")).toHaveCount(0, { timeout: 8000 });
+  expect((await dbg(page)).edition).toBe("jp");
+});
+
+test("学校の行き来（069）: 動きを減らす設定では、名前の札だけを1秒ほど出す", async ({ page }) => {
+  test.setTimeout(90_000);
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await corridor(page);
+  await expect.poll(() => page.evaluate(() => !!window.Travel), { timeout: 10_000 }).toBe(true);
+  const t0 = Date.now();
+  await menuEdition(page);
+  await expect(page.locator("#travel")).toHaveAttribute("data-phase", "sign");
+  await expect(page.locator("#travel .travel-sign")).toBeVisible();
+  await expect(page.locator("#travel .travel-sign")).toHaveText("日本の学校");
+  await expect(page.locator("#travel")).toHaveCount(0, { timeout: 5000 });
+  const ms = Date.now() - t0;
+  expect(ms).toBeGreaterThanOrEqual(900);
+  expect(ms).toBeLessThan(3000);
 });
