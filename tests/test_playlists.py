@@ -33,6 +33,29 @@ class PlaylistTests(unittest.TestCase):
         self.assertTrue(p.has_song_title('Artist - ALIVE (Remastered)', 'Alive'))
         self.assertFalse(p.has_song_title('Artist - Another Song', 'Alive'))
 
+    def test_part_variants_parentheses_and_decorations(self):
+        for video_title in ('Another Brick in the Wall (Part 2)', 'Another Brick in the Wall (Pt. 2)', 'Another Brick in the Wall (Pt 2)'):
+            self.assertTrue(p.has_song_title(video_title, 'Another Brick in the Wall, Part 2'))
+        self.assertTrue(p.has_song_title('(I Can’t Get No) Satisfaction', '(I Can’t Get No) Satisfaction'))
+        self.assertTrue(p.has_song_title('Satisfaction (Remastered 2011) [Official Video]', 'Satisfaction'))
+
+    def test_html_unescape_saved_and_existing_titles(self):
+        self.save([{'artist_id': 'a', 'artist': "Guns N' Roses", 'title': "Don't Cry", 'video_title': 'old &#39; title'},
+                   {'artist_id': 'b', 'artist': 'Other', 'title': '', 'video_id': 'old', 'video_title': 'Existing &#39; title'}])
+        def request(resource, params, key):
+            if resource == 'search':
+                return {'items': [{'id': {'videoId': 'video'}, 'snippet': {'title': "Guns N' Roses - Don&#39;t Cry (Official Video)", 'channelTitle': "Guns N' Roses"}}]}
+            return {'items': [{'id': 'video', 'status': {'privacyStatus': 'public', 'embeddable': True}, 'contentDetails': {}}]}
+        p.resolve('rock', 'key', request)
+        row = p.read_csv(self.data / 'rock.csv')[0]
+        self.assertEqual(row['video_title'], "Guns N' Roses - Don't Cry (Official Video)")
+        self.assertEqual(p.read_csv(self.data / 'rock.csv')[1]['video_title'], "Existing ' title")
+
+    def test_accented_and_official_artist_channels(self):
+        item = {'snippet': {'title': 'Song', 'channelTitle': '(Motorhead) Official'}}
+        self.assertGreaterEqual(p.candidate_score(item, 'Motörhead', 'Song'), 90)
+        self.assertGreater(p.candidate_score({'snippet': {'title': 'Song', 'channelTitle': 'Björk - Topic'}}, 'Bjork', 'Song'), 0)
+
     def test_recent_failed_search_is_skipped(self):
         from datetime import date, timedelta
         self.save([{'artist_id': 'a', 'artist': 'Artist', 'title': 'Song'}])
@@ -83,6 +106,15 @@ class PlaylistTests(unittest.TestCase):
         self.assertEqual((row['title'], row['why'], row['video_id']), ('Song', '理由', 'id'))
         p.build()
         self.assertEqual(len(json.loads((self.root / 'docs/data/playlists.json').read_text())['rock']), 1)
+
+    def test_build_writes_channel_ids_separately(self):
+        self.save([{'artist_id': 'a', 'artist': 'Artist', 'title': 'Song', 'year': '1990', 'why': '理由', 'video_id': 'abc'}])
+        (self.data / 'channels.json').write_text('{"rock":"PL123"}', encoding='utf-8')
+        p.build()
+        output = json.loads((self.root / 'docs/data').joinpath('playlists.json').read_text(encoding='utf-8'))
+        channels = json.loads((self.root / 'docs/data').joinpath('playlist_channels.json').read_text(encoding='utf-8'))
+        self.assertNotIn('channels', output)
+        self.assertEqual(channels, {'rock': 'PL123'})
 
 
 if __name__ == '__main__': unittest.main()
