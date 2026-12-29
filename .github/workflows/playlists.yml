@@ -5,8 +5,10 @@ on:
     - cron: '0 21 * * *'
 permissions:
   contents: write
+# 毎日の更新（update-data.yml）とは別の順番待ちにする。同じ組だと、待っている実行があとから来た実行に取り消されるため。
+# この実行が書くのは data/playlists と docs/data/playlists.json だけで、送る前に main の上に載せ直すので、別の組でもぶつからない
 concurrency:
-  group: data-update
+  group: playlists
   cancel-in-progress: false
 jobs:
   update:
