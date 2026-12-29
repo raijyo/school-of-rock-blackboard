@@ -73,10 +73,20 @@ test("チャンネルの番号があると公開プレイリストを開き、�
   await expect(page.getByRole("dialog")).toHaveCount(0);
 });
 
+test("ロック以外の教室は、その教室のプレイリストを開く", async ({ page }) => {
+  await routePlaylists(page, { rock: songs, jazz: songs }, { rock: "PLrock", jazz: "PLjazz" });
+  await enterRoom(page, "#/room/jazz/");
+  await page.locator(".playlist-open").click();
+  await expect(page.locator(".playlist-all a")).toHaveAttribute("href", "https://www.youtube.com/playlist?list=PLjazz");
+});
+
 test("一覧の外側で閉じ、ボタンは画面内で他の操作と重ならない", async ({ page }) => {
   await routePlaylists(page);
   await enterRoom(page);
   await page.locator(".playlist-open").click();
+  // 右下の地図は、窓の後ろに隠れる
+  const front = await page.evaluate(() => { const r = document.querySelector(".mini-map").getBoundingClientRect(); return !!document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2).closest(".playlist-backdrop"); });
+  expect(front, "窓が地図より手前").toBe(true);
   await page.locator(".playlist-backdrop").click({ position: { x: 2, y: 2 } });
   await expect(page.getByRole("dialog")).toHaveCount(0);
 
@@ -88,7 +98,7 @@ test("一覧の外側で閉じ、ボタンは画面内で他の操作と重な�
   expect(box.x + box.width).toBeLessThanOrEqual(viewport.width);
   expect(box.y + box.height).toBeLessThanOrEqual(viewport.height);
   expect(box.height).toBeGreaterThanOrEqual(44);
-  for (const selector of [".school-back", ".school-skip", ".mini-map", ".duty-n", "#items-open"]) {
+  for (const selector of [".school-back", ".school-skip", ".mini-map", ".duty-n", "#items-open", ".board-title", ".school-sign"]) {
     const other = page.locator(selector).first();
     if (await other.isVisible().catch(() => false)) {
       const otherBox = await other.boundingBox();

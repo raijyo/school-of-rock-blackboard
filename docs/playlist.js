@@ -19,7 +19,7 @@
     return a;
   }
 
-  function open(roomName, songs, channels) {
+  function open(roomId, roomName, songs, channels) {
     close();
     modal = document.createElement("div");
     modal.className = "playlist-backdrop";
@@ -46,7 +46,7 @@
 
     const all = document.createElement("p");
     all.className = "playlist-all";
-    const playlistId = channels && channels.rock;
+    const playlistId = channels && channels[roomId];
     const ids = songs.map((song) => song.video_id).filter(Boolean).slice(0, 50);
     const destination = playlistId
       ? `https://www.youtube.com/playlist?list=${encodeURIComponent(playlistId)}`
@@ -63,7 +63,8 @@
       title.textContent = `${song.year || "年不明"}年　${song.artist || ""} — ${song.title || ""}`;
       const why = document.createElement("p");
       why.textContent = song.why || "";
-      details.append(title, why);
+      details.append(title);
+      if (song.why) details.append(why);
       const listen = link("▶ 聴く", `https://www.youtube.com/watch?v=${encodeURIComponent(song.video_id)}`);
       listen.className = "playlist-listen";
       item.append(details, listen);
@@ -71,7 +72,7 @@
     }
     panel.append(header, all, list);
     modal.append(panel);
-    root.append(modal);
+    document.body.append(modal); // 右下の地図と持ち物のボタンより手前に出す
     x.focus();
   }
 
@@ -98,10 +99,12 @@
       button.type = "button";
       button.className = "playlist-open";
       button.textContent = "🎧 この教室のプレイリスト";
-      const sign = root.querySelector(".school-sign");
-      button.style.top = `${Math.ceil(sign ? sign.getBoundingClientRect().bottom + 8 : 64)}px`;
+      // スマホは「← 廊下」の右の空き、PC は学校の札の下（教室の名前に重ねない）
+      const back = root.querySelector(".school-back"), sign = root.querySelector(".school-sign");
+      if (window.innerWidth <= 700 && back) button.style.top = `${Math.round(back.getBoundingClientRect().top)}px`;
+      else button.style.top = `${Math.ceil(sign ? sign.getBoundingClientRect().bottom + 8 : 64)}px`;
       button.addEventListener("pointerdown", (event) => event.stopPropagation());
-      button.addEventListener("click", (event) => { event.stopPropagation(); open(roomName, songs, channels); });
+      button.addEventListener("click", (event) => { event.stopPropagation(); open(roomId, roomName, songs, channels); });
       root.append(button);
     } catch (_) {
       // データが読めない場合は案内を出さない。

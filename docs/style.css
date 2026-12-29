@@ -919,7 +919,7 @@ svg .tap-pressed { scale: none; }
 #school[data-place="staff"] #school-menu-open, #school[data-place="staff"] .school-menu { display: none; }
 .playlist-open { position: absolute; z-index: 6; left: 10px; min-height: 48px; max-width: calc(100vw - 150px); padding: 9px 14px; border: 2px solid #f4f1e6; border-radius: 10px; background: rgba(43,34,25,.94); color: #f4f1e6; font: inherit; font-size: 15px; font-weight: 700; cursor: pointer; }
 .playlist-open:hover { background: #493a2b; }
-.playlist-backdrop { position: absolute; inset: 0; z-index: 30; display: grid; place-items: center; padding: 12px; box-sizing: border-box; background: rgba(0,0,0,.68); }
+.playlist-backdrop { position: fixed; inset: 0; z-index: 90; font-family: var(--font, sans-serif); display: grid; place-items: center; padding: 12px; box-sizing: border-box; background: rgba(0,0,0,.68); }
 .playlist-window { display: flex; flex-direction: column; width: min(680px, 100%); max-height: min(86vh, 720px); overflow: hidden; box-sizing: border-box; border: 3px solid #b5844f; border-radius: 12px; background: #f4f1e6; color: #2b2219; box-shadow: 0 8px 32px #0009; }
 .playlist-header { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 14px; background: #2b5a40; color: #f4f1e6; }
 .playlist-header h2 { margin: 0; font-size: 20px; }
@@ -932,6 +932,7 @@ svg .tap-pressed { scale: none; }
 .playlist-details strong { display: block; }
 .playlist-details p { margin: 5px 0 0; font-size: 14px; }
 .playlist-listen { flex: 0 0 auto; min-height: 44px; display: inline-flex; align-items: center; }
+@media (max-width: 700px) { .playlist-open { left: auto; right: 10px; } }
 @media (max-width: 480px) { .playlist-open { font-size: 14px; padding: 8px 10px; } .playlist-header h2 { font-size: 17px; } .playlist-list { padding-left: 34px; } .playlist-list li { align-items: flex-start; } }
 .hall-search { position: fixed; left: 0; right: 0; top: 0; z-index: 41; display: flex; gap: 6px; align-items: center; box-sizing: border-box;
   padding: max(6px, env(safe-area-inset-top)) 8px 6px; background: var(--wood, #6b4a2b); border-bottom: 4px solid var(--wood-dark, #4a321c); }
