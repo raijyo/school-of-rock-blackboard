@@ -1,13 +1,576 @@
 {
-  "blues": [],
+  "blues": [
+    {
+      "artist_id": "ffa28768-ecda-42c6-ac49-6ce5c7d33043",
+      "artist": "Bessie Smith",
+      "title": "Downhearted Blues",
+      "year": "1923",
+      "why": "",
+      "video_id": "lHyRYtMbF68",
+      "video_title": "Down Hearted Blues (Digitally Remastered)",
+      "video_channel": "Bessie Smith - Topic",
+      "checked": "2026-12-29"
+    },
+    {
+      "artist_id": "e1deae56-c8f0-4e73-8264-f4b02dfc051c",
+      "artist": "Ma Rainey",
+      "title": "See See Rider",
+      "year": "1924",
+      "why": "",
+      "video_id": "ytQyvaeber4",
+      "video_title": "See See Rider Blues",
+      "video_channel": "Ma Rainey - Topic",
+      "checked": "2026-12-29"
+    },
+    {
+      "artist_id": "9481010a-db23-469d-87df-b04118850efb",
+      "artist": "Blind Lemon Jefferson",
+      "title": "Matchbox Blues",
+      "year": "1927",
+      "why": "",
+      "video_id": "3Zy1nBF1Mhs",
+      "video_title": "Matchbox Blues",
+      "video_channel": "Blind Lemon Jefferson - Topic",
+      "checked": "2026-12-29"
+    },
+    {
+      "artist_id": "8a14c00b-4779-44e4-9b2e-4cc9dcd92e9b",
+      "artist": "Blind Willie Johnson",
+      "title": "Dark Was the Night, Cold Was the Ground",
+      "year": "1927",
+      "why": "",
+      "video_id": "ud74hhPqISo",
+      "video_title": "Dark was the night, cold was the ground (2022 Remastered Version)",
+      "video_channel": "Blind Willie Johnson - Topic",
+      "checked": "2026-12-29"
+    },
+    {
+      "artist_id": "802484e0-90de-4611-9fa4-f5ef0c7727b6",
+      "artist": "Mississippi John Hurt",
+      "title": "Avalon Blues",
+      "year": "1928",
+      "why": "",
+      "video_id": "ZovrGHVb1SY",
+      "video_title": "Avalon Blues",
+      "video_channel": "Mississippi John Hurt - Topic",
+      "checked": "2026-12-29"
+    },
+    {
+      "artist_id": "437af2e8-28cf-438a-b6dd-7809071b8694",
+      "artist": "Blind Blake",
+      "title": "Diddie Wa Diddie",
+      "year": "1929",
+      "why": "",
+      "video_id": "EkXl9iXz0aY",
+      "video_title": "Diddie Wa Diddie No. 2",
+      "video_channel": "Blind Blake - Topic",
+      "checked": "2026-12-29"
+    },
+    {
+      "artist_id": "c71b4f57-29da-4bf2-bccb-9dc81cd2d905",
+      "artist": "Charley Patton",
+      "title": "Pony Blues",
+      "year": "1929",
+      "why": "",
+      "video_id": "sdytu2e3v6Y",
+      "video_title": "Pony Blues (2010 Remastered)",
+      "video_channel": "Charley Patton - Topic",
+      "checked": "2026-12-29"
+    },
+    {
+      "artist_id": "f205743d-4441-471d-a3af-66f584738e29",
+      "artist": "Skip James",
+      "title": "Devil Got My Woman",
+      "year": "1931",
+      "why": "",
+      "video_id": "bvp9aVRjWS0",
+      "video_title": "Devil got my woman (Remastered)",
+      "video_channel": "Skip James - Topic",
+      "checked": "2026-12-29"
+    },
+    {
+      "artist_id": "8a8bbba6-72f7-4900-a306-c40b94f2631b",
+      "artist": "Robert Johnson",
+      "title": "Cross Road Blues",
+      "year": "1936",
+      "why": "",
+      "video_id": "bJ_7nYEpkBo",
+      "video_title": "Cross Road Blues",
+      "video_channel": "Robert Johnson - Topic",
+      "checked": "2026-12-29"
+    },
+    {
+      "artist_id": "05bc49f8-3108-44c8-82b9-ac3254896a69",
+      "artist": "Big Bill Broonzy",
+      "title": "Key to the Highway",
+      "year": "1940",
+      "why": "",
+      "video_id": "54lCSinwoJY",
+      "video_title": "Key to the Highway",
+      "video_channel": "Big Bill Broonzy - Topic",
+      "checked": "2026-12-29"
+    },
+    {
+      "artist_id": "ddcfbdcf-cf8d-4776-8a69-10f39376b5a2",
+      "artist": "Lead Belly",
+      "title": "Where Did You Sleep Last Night",
+      "year": "1944",
+      "why": "",
+      "video_id": "VdYVANxDNkg",
+      "video_title": "Where Did You Sleep Last Night?",
+      "video_channel": "Lead Belly - Topic",
+      "checked": "2026-12-29"
+    },
+    {
+      "artist_id": "f1a3fb4a-fff6-4556-a290-3704b109da90",
+      "artist": "T-Bone Walker",
+      "title": "Stormy Monday",
+      "year": "1947",
+      "why": "",
+      "video_id": "xifoTGRBhg0",
+      "video_title": "Call It Stormy Monday",
+      "video_channel": "T-Bone Walker - Topic",
+      "checked": "2026-12-29"
+    },
+    {
+      "artist_id": "b0122194-c49a-46a1-ade7-84d1d76bd8e9",
+      "artist": "John Lee Hooker",
+      "title": "Boogie Chillen'",
+      "year": "1948",
+      "why": "",
+      "video_id": "yzmogN7aj-I",
+      "video_title": "Boogie Chillen No. 2",
+      "video_channel": "John Lee Hooker - Topic",
+      "checked": "2026-12-29"
+    },
+    {
+      "artist_id": "f86f1f07-d182-45ce-ae93-ef610880ca72",
+      "artist": "Muddy Waters",
+      "title": "I Can't Be Satisfied",
+      "year": "1948",
+      "why": "",
+      "video_id": "LG95MseHfgA",
+      "video_title": "I Can't Be Satisfied",
+      "video_channel": "Muddy Waters - Topic",
+      "checked": "2026-12-29"
+    },
+    {
+      "artist_id": "6fbd2cfb-5f9c-497c-8e06-3c6668367681",
+      "artist": "Elmore James",
+      "title": "Dust My Broom",
+      "year": "1951",
+      "why": "",
+      "video_id": "5jcGY7NbaQw",
+      "video_title": "Dust My Broom",
+      "video_channel": "Elmore James - Topic",
+      "checked": "2026-12-29"
+    },
+    {
+      "artist_id": "d5c55b61-78b8-40c9-be1b-de7517c3aebb",
+      "artist": "Lightnin' Hopkins",
+      "title": "Baby Please Don't Go",
+      "year": "1951",
+      "why": "",
+      "video_id": "Bm_pwjrsZ-U",
+      "video_title": "Baby Please Don't Go",
+      "video_channel": "Lightnin' Hopkins - Topic",
+      "checked": "2026-12-29"
+    },
+    {
+      "artist_id": "2993f855-403f-4c6a-bea9-088cd5d354dc",
+      "artist": "Big Mama Thornton",
+      "title": "Hound Dog",
+      "year": "1952",
+      "why": "",
+      "video_id": "oUYWjktGpuI",
+      "video_title": "Hound Dog",
+      "video_channel": "Big Mama Thornton - Topic",
+      "checked": "2026-12-29"
+    },
+    {
+      "artist_id": "5545a012-0977-46ff-9d69-39bf5952616f",
+      "artist": "Little Walter",
+      "title": "Juke",
+      "year": "1952",
+      "why": "",
+      "video_id": "HxkqDe7DN8g",
+      "video_title": "Juke",
+      "video_channel": "Little Walter - Topic",
+      "checked": "2026-12-29"
+    },
+    {
+      "artist_id": "ff4c8d42-4871-4778-885b-d41b01245133",
+      "artist": "Willie Dixon",
+      "title": "Hoochie Coochie Man",
+      "year": "1954",
+      "why": "",
+      "video_id": "A5qBsUzvgDA",
+      "video_title": "I'm Your Hoochie Coochie Man",
+      "video_channel": "Willie Dixon - Topic",
+      "checked": "2026-12-29"
+    },
+    {
+      "artist_id": "ca5b38c2-f39d-45a4-ad3d-daf4448846ef",
+      "artist": "Howlin' Wolf",
+      "title": "Smokestack Lightning",
+      "year": "1956",
+      "why": "",
+      "video_id": "VMUt8KdDtTY",
+      "video_title": "Smokestack Lightning",
+      "video_channel": "Howlin' Wolf - Topic",
+      "checked": "2026-12-29"
+    },
+    {
+      "artist_id": "40ee7c92-f44a-4d14-9aee-f87244465ee4",
+      "artist": "Otis Rush",
+      "title": "I Can't Quit You Baby",
+      "year": "1956",
+      "why": "",
+      "video_id": "tDAdDvgSqvA",
+      "video_title": "I Can't Quit You Baby",
+      "video_channel": "Otis Rush - Topic",
+      "checked": "2026-12-29"
+    },
+    {
+      "artist_id": "018d8a5e-76c7-450d-a0a1-a97f8c26466f",
+      "artist": "Jimmy Reed",
+      "title": "Honest I Do",
+      "year": "1957",
+      "why": "",
+      "video_id": "GFSt54fLe9U",
+      "video_title": "Honest I Do",
+      "video_channel": "Jimmy Reed - Topic",
+      "checked": "2026-12-29"
+    },
+    {
+      "artist_id": "d6ae4b23-965f-485a-b2c2-66c43ffaef20",
+      "artist": "Freddie King",
+      "title": "Hide Away",
+      "year": "1960",
+      "why": "",
+      "video_id": "sQWeXuyRnDo",
+      "video_title": "Hide Away",
+      "video_channel": "Freddie King - Topic",
+      "checked": "2026-12-29"
+    },
+    {
+      "artist_id": "4336a134-d091-4e54-9967-c7c433db6d4e",
+      "artist": "Buddy Guy",
+      "title": "Stone Crazy",
+      "year": "1961",
+      "why": "",
+      "video_id": "W0C43nZp2AU",
+      "video_title": "Stone Crazy",
+      "video_channel": "Buddy Guy - Topic",
+      "checked": "2026-12-29"
+    },
+    {
+      "artist_id": "3b8403b6-72c8-4953-b966-5fc555923baf",
+      "artist": "Sonny Boy Williamson II",
+      "title": "Help Me",
+      "year": "1963",
+      "why": "",
+      "video_id": "ASlVJaaJo54",
+      "video_title": "Help Me",
+      "video_channel": "Sonny Boy Williamson II - Topic",
+      "checked": "2026-12-29"
+    },
+    {
+      "artist_id": "9ebffe22-c6e0-49bc-a6c2-f79a97bc38b3",
+      "artist": "Koko Taylor",
+      "title": "Wang Dang Doodle",
+      "year": "1966",
+      "why": "",
+      "video_id": "1qXp3nlcWoU",
+      "video_title": "Wang Dang Doodle",
+      "video_channel": "Koko Taylor - Topic",
+      "checked": "2026-12-29"
+    },
+    {
+      "artist_id": "10f89195-3af1-46f5-aa36-504aa3309f5a",
+      "artist": "Albert King",
+      "title": "Born Under a Bad Sign",
+      "year": "1967",
+      "why": "",
+      "video_id": "F2IqJtBL6yk",
+      "video_title": "Born Under A Bad Sign",
+      "video_channel": "Albert King - Topic",
+      "checked": "2026-12-29"
+    },
+    {
+      "artist_id": "f5426431-f490-4678-ad44-a75c71097bb4",
+      "artist": "Stevie Ray Vaughan",
+      "title": "Pride and Joy",
+      "year": "1983",
+      "why": "",
+      "video_id": "hDlSI_-z8Tc",
+      "video_title": "Pride and Joy",
+      "video_channel": "Stevie Ray Vaughan - Topic",
+      "checked": "2026-12-29"
+    }
+  ],
   "classical": [],
   "electronic": [],
   "folk": [],
   "hiphop": [],
-  "jazz": [],
+  "jazz": [
+    {
+      "artist_id": "3af06bc4-68ad-4cae-bb7a-7eeeb45e411f",
+      "artist": "Duke Ellington",
+      "title": "Mood Indigo",
+      "year": "1930",
+      "why": "",
+      "video_id": "bZyVBVFnrm4",
+      "video_title": "Mood Indigo",
+      "video_channel": "Duke Ellington - Topic",
+      "checked": "2026-12-29"
+    },
+    {
+      "artist_id": "e073f6af-d696-4340-b847-e81fabc4d55b",
+      "artist": "Art Tatum",
+      "title": "Tea for Two",
+      "year": "1933",
+      "why": "",
+      "video_id": "btJWbMXTx2U",
+      "video_title": "Tea for Two",
+      "video_channel": "Art Tatum - Topic",
+      "checked": "2026-12-29"
+    },
+    {
+      "artist_id": "b09ae88f-4156-4caa-b129-1cacb5e1632e",
+      "artist": "Benny Goodman",
+      "title": "Sing, Sing, Sing",
+      "year": "1937",
+      "why": "",
+      "video_id": "d7sBq2nOu_o",
+      "video_title": "Sing Sing Sing (Remastered)",
+      "video_channel": "Benny Goodman - Topic",
+      "checked": "2026-12-29"
+    },
+    {
+      "artist_id": "0dbd6300-efdc-420b-857e-895e18fad317",
+      "artist": "Count Basie",
+      "title": "One O'Clock Jump",
+      "year": "1937",
+      "why": "",
+      "video_id": "bVZLx-Y4OV8",
+      "video_title": "One O'Clock Jump",
+      "video_channel": "Count Basie - Topic",
+      "checked": "2026-12-29"
+    },
+    {
+      "artist_id": "650bf385-6f6d-4992-a3b9-779d144920a4",
+      "artist": "Django Reinhardt",
+      "title": "Minor Swing",
+      "year": "1937",
+      "why": "",
+      "video_id": "kt6ULcZxwRo",
+      "video_title": "Minor Swing",
+      "video_channel": "Django Reinhardt - Topic",
+      "checked": "2026-12-29"
+    },
+    {
+      "artist_id": "54799c0e-eb45-4eea-996d-c4d71a63c499",
+      "artist": "Ella Fitzgerald",
+      "title": "A-Tisket, A-Tasket",
+      "year": "1938",
+      "why": "",
+      "video_id": "ETbyLdCoJPw",
+      "video_title": "A-Tisket, A-Tasket",
+      "video_channel": "Ella Fitzgerald - Topic",
+      "checked": "2026-12-29"
+    },
+    {
+      "artist_id": "d59c4cda-11d9-48db-8bfe-b557ee602aed",
+      "artist": "Billie Holiday",
+      "title": "Strange Fruit",
+      "year": "1939",
+      "why": "",
+      "video_id": "URz3kh1KLy4",
+      "video_title": "Strange Fruit",
+      "video_channel": "Billie Holiday - Topic",
+      "checked": "2026-12-29"
+    },
+    {
+      "artist_id": "5c8cb181-38fe-4300-8153-650b2ed0258f",
+      "artist": "Coleman Hawkins",
+      "title": "Body and Soul",
+      "year": "1939",
+      "why": "",
+      "video_id": "LuNrVHCBSjE",
+      "video_title": "Body and Soul",
+      "video_channel": "Coleman Hawkins - Topic",
+      "checked": "2026-12-29"
+    },
+    {
+      "artist_id": "e9ba8ccb-505f-4e5c-b909-65998d0d35b5",
+      "artist": "Dizzy Gillespie",
+      "title": "A Night in Tunisia",
+      "year": "1944",
+      "why": "",
+      "video_id": "eQHpwnXf0mI",
+      "video_title": "A Night In Tunisia",
+      "video_channel": "Dizzy Gillespie - Topic",
+      "checked": "2026-12-29"
+    },
+    {
+      "artist_id": "c7356af9-9ea6-4a78-a55b-c73775716312",
+      "artist": "Charlie Parker",
+      "title": "Ko-Ko",
+      "year": "1945",
+      "why": "",
+      "video_id": "0ajJBNodEYs",
+      "video_title": "Ko-Ko",
+      "video_channel": "Charlie Parker - Topic",
+      "checked": "2026-12-29"
+    },
+    {
+      "artist_id": "8e8c7417-c905-46b1-b42a-5260b4274ed4",
+      "artist": "Thelonious Monk",
+      "title": "Round Midnight",
+      "year": "1947",
+      "why": "",
+      "video_id": "IrAfjW5qiyo",
+      "video_title": "'Round Midnight",
+      "video_channel": "Thelonious Monk - Topic",
+      "checked": "2026-12-29"
+    },
+    {
+      "artist_id": "fbe054ec-a143-4101-9e9e-64abc5ff5ac9",
+      "artist": "Nat King Cole",
+      "title": "Nature Boy",
+      "year": "1948",
+      "why": "",
+      "video_id": "U4-EQZtSKFg",
+      "video_title": "Nat King Cole – Nature Boy (Official Lyric Video)",
+      "video_channel": "Nat King Cole",
+      "checked": "2026-12-29"
+    },
+    {
+      "artist_id": "831094a1-8295-459d-bc64-ed25e6cc1192",
+      "artist": "Boris Vian",
+      "title": "Le Déserteur",
+      "year": "1954",
+      "why": "",
+      "video_id": "pnSM3Yeo4zU",
+      "video_title": "Le Déserteur (Remastered)",
+      "video_channel": "Boris Vian - Topic",
+      "checked": "2026-12-29"
+    },
+    {
+      "artist_id": "1ba1d493-7114-45e2-b163-a36d49a0c065",
+      "artist": "Chet Baker",
+      "title": "My Funny Valentine",
+      "year": "1954",
+      "why": "",
+      "video_id": "ni9Cp9mOOOg",
+      "video_title": "My Funny Valentine",
+      "video_channel": "Chet Baker - Topic",
+      "checked": "2026-12-29"
+    },
+    {
+      "artist_id": "197450cd-0124-4164-b723-3c22dd16494d",
+      "artist": "Frank Sinatra",
+      "title": "I've Got You Under My Skin",
+      "year": "1956",
+      "why": "",
+      "video_id": "xz5W5bKLj_4",
+      "video_title": "I've Got You Under My Skin (Remastered 1998)",
+      "video_channel": "Frank Sinatra - Topic",
+      "checked": "2026-12-29"
+    },
+    {
+      "artist_id": "3b47247e-5b57-49b6-a0ed-bad80243802a",
+      "artist": "Sonny Rollins",
+      "title": "St. Thomas",
+      "year": "1956",
+      "why": "",
+      "video_id": "fdakJqKPRDE",
+      "video_title": "Sonny Rollins - St. Thomas (Official Audio) from Saxophone Colossus",
+      "video_channel": "Sonny Rollins",
+      "checked": "2026-12-29"
+    },
+    {
+      "artist_id": "f3b8e107-abe8-4743-b6a3-4a4ee995e71f",
+      "artist": "Charles Mingus",
+      "title": "Goodbye Pork Pie Hat",
+      "year": "1959",
+      "why": "",
+      "video_id": "CWWO_VcdnHY",
+      "video_title": "Goodbye Pork Pie Hat",
+      "video_channel": "Charles Mingus - Topic",
+      "checked": "2026-12-29"
+    },
+    {
+      "artist_id": "561d854a-6a28-4aa7-8c99-323e6ce46c2a",
+      "artist": "Miles Davis",
+      "title": "So What",
+      "year": "1959",
+      "why": "",
+      "video_id": "zqNTltOGh5c",
+      "video_title": "Miles Davis - So What (Official Video)",
+      "video_channel": "MilesDavisVEVO",
+      "checked": "2026-12-29"
+    },
+    {
+      "artist_id": "b625448e-bf4a-41c3-a421-72ad46cdb831",
+      "artist": "John Coltrane",
+      "title": "Giant Steps",
+      "year": "1960",
+      "why": "",
+      "video_id": "fZ1pcOenxoo",
+      "video_title": "Giant Steps",
+      "video_channel": "John Coltrane - Topic",
+      "checked": "2026-12-29"
+    },
+    {
+      "artist_id": "8247a3f2-3a8e-4256-b322-6c57b03a4e36",
+      "artist": "Bill Evans",
+      "title": "Waltz for Debby",
+      "year": "1962",
+      "why": "",
+      "video_id": "wCINvavqFXk",
+      "video_title": "Bill Evans Trio - Waltz For Debby (Official Visualizer)",
+      "video_channel": "Bill Evans",
+      "checked": "2026-12-29"
+    },
+    {
+      "artist_id": "8f2422ab-0ec6-4c92-80c4-afe9622fab32",
+      "artist": "Stan Getz",
+      "title": "Desafinado",
+      "year": "1962",
+      "why": "",
+      "video_id": "kGomV5yhu40",
+      "video_title": "Desafinado (Mono Version)",
+      "video_channel": "Stan Getz - Topic",
+      "checked": "2026-12-29"
+    },
+    {
+      "artist_id": "8be0594f-8c13-46bb-ab06-f93ffba5c776",
+      "artist": "Tony Bennett",
+      "title": "I Left My Heart in San Francisco",
+      "year": "1962",
+      "why": "",
+      "video_id": "Ysw4svDmcxc",
+      "video_title": "I Left My Heart in San Francisco",
+      "video_channel": "Tony Bennett - Topic",
+      "checked": "2026-12-29"
+    }
+  ],
   "pop": [],
   "reggae": [],
   "rock": [
+    {
+      "artist_id": "5260e08d-2a8b-47f0-a88f-77d888b69fe9",
+      "artist": "Buddy Holly",
+      "title": "That’ll Be the Day",
+      "year": "1957",
+      "why": "自作曲とバンド編成で後のロックグループに道を開いた。",
+      "video_id": "EhrCeH7cGz8",
+      "video_title": "That'll Be The Day",
+      "video_channel": "Buddy Holly - Topic",
+      "checked": "2026-12-29"
+    },
     {
       "artist_id": "01809552-4f87-45b0-afff-2c6f0730a3be",
       "artist": "Elvis Presley",
@@ -119,6 +682,28 @@
       "checked": "2026-12-29"
     },
     {
+      "artist_id": "0383dadf-2a4e-4d10-a46a-e9e041da8eb3",
+      "artist": "Queen",
+      "title": "Bohemian Rhapsody",
+      "year": "1975",
+      "why": "多層録音と組曲構成でロックの制作規模を押し広げた。",
+      "video_id": "fJ9rUzIMcZQ",
+      "video_title": "Queen – Bohemian Rhapsody (Official Video Remastered)",
+      "video_channel": "Queen Official",
+      "checked": "2026-12-29"
+    },
+    {
+      "artist_id": "83d91898-7763-47d7-b03b-b92132375c47",
+      "artist": "Pink Floyd",
+      "title": "Another Brick in the Wall, Part 2",
+      "year": "1979",
+      "why": "アルバム志向のロックを大衆的な合唱曲へつないだ。",
+      "video_id": "A6iqfDrQ0_o",
+      "video_title": "Another Brick in the Wall, Pt. 2",
+      "video_channel": "Pink Floyd - Topic",
+      "checked": "2026-12-29"
+    },
+    {
       "artist_id": "8f92558c-2baa-4758-8c38-615519e9deda",
       "artist": "The Clash",
       "title": "London Calling",
@@ -127,6 +712,17 @@
       "video_id": "LC2WpBcdM_A",
       "video_title": "London Calling",
       "video_channel": "The Clash - Topic",
+      "checked": "2026-12-29"
+    },
+    {
+      "artist_id": "57961a97-3796-4bf7-9f02-a985a8979ae9",
+      "artist": "Motörhead",
+      "title": "Ace of Spades",
+      "year": "1980",
+      "why": "速さと歪みを極めパンクとメタルを結びつけた。",
+      "video_id": "86Iwytfa6ms",
+      "video_title": "Ace of Spades",
+      "video_channel": "Motörhead - Topic",
       "checked": "2026-12-29"
     },
     {
@@ -149,6 +745,17 @@
       "video_id": "uaIGhSfcKXo",
       "video_title": "Master Of Puppets (Remastered)",
       "video_channel": "Metallica - Topic",
+      "checked": "2026-12-29"
+    },
+    {
+      "artist_id": "eeb1195b-f213-4ce1-b28c-8565211f8e43",
+      "artist": "Guns N' Roses",
+      "title": "Sweet Child o’ Mine",
+      "year": "1987",
+      "why": "ブルース感覚を備えたハードロックを再び主流にした。",
+      "video_id": "1w7OgIMMRc4",
+      "video_title": "Guns N' Roses - Sweet Child O' Mine (Official Music Video)",
+      "video_channel": "GunsNRosesVEVO",
       "checked": "2026-12-29"
     },
     {
@@ -204,6 +811,17 @@
       "video_id": "Lt8AfIeJOxw",
       "video_title": "Paranoid Android",
       "video_channel": "Radiohead - Topic",
+      "checked": "2026-12-29"
+    },
+    {
+      "artist_id": "0743b15a-3c32-48c8-ad58-cb325350befa",
+      "artist": "Blink-182",
+      "title": "All the Small Things",
+      "year": "1999",
+      "why": "ポップパンクを大衆的なヒットへ結びつけた。",
+      "video_id": "9Ht5RZpzPqw",
+      "video_title": "blink-182 - All The Small Things (Official Music Video)",
+      "video_channel": "blink182VEVO",
       "checked": "2026-12-29"
     },
     {
