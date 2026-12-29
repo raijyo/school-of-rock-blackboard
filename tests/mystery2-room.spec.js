@@ -1,6 +1,7 @@
 // 指示書 065 の確認（2回目）: 最後の謎（放送を届ける）と、解いたあとの放送室。
 // 放送室の中身は raijyo さんがまだ見ていないので、ここでは画面の写真を撮らない（大きさと並びは数で確かめる）。
 const { test, expect } = require("@playwright/test");
+require("./tour-off")(test);
 const fs = require("fs");
 const path = require("path");
 

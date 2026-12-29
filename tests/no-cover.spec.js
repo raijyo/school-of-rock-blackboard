@@ -2,6 +2,7 @@
 // 選んだ人の「顔（写真の丸）と名前」の四角と、出ている部品の四角を比べる。
 // 画面の大きさ: スマホは 360×740・412×915・横向き 740×360、PC は 1280×800
 const { test, expect } = require("@playwright/test");
+require("./tour-off")(test);
 const fs = require("fs");
 const path = require("path");
 

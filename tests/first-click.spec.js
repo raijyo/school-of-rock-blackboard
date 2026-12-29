@@ -1,5 +1,6 @@
 // 物を押して出たふきだしが、その指を離したときのクリックで「×」やボタンに当たって、すぐ消えない
 const { test, expect } = require("@playwright/test");
+require("./tour-off")(test);
 
 test("教室の置き物を何度押しても、ふきだしが出たまま残る。×を押せば消える", async ({ page }, testInfo) => {
   await page.addInitScript(() => localStorage.setItem("touch.tour.classroom", "1"));

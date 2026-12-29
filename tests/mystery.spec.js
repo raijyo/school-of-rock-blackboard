@@ -1,6 +1,7 @@
 // 指示書 042 の確認: 謎解き 第1章。何もない状態から、画面の操作だけで校長室に入って種明かしを見るまで。
 // 3つの謎はどの順でも解ける。間違い・足りないもの・合わない組み合わせには、手がかりになる返事が出る。
 const { test, expect } = require("@playwright/test");
+require("./tour-off")(test);
 const fs = require("fs");
 const path = require("path");
 

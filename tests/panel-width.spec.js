@@ -1,5 +1,6 @@
 // 指示書 060 の確認: パソコンでは、解説（右の横に出る形）の左の端をつかんで幅を変えられる。幅は端末に残る
 const { test, expect } = require("@playwright/test");
+require("./tour-off")(test);
 const fs = require("fs");
 const path = require("path");
 

@@ -1,5 +1,6 @@
 // 指示書 051 の確認: メニューの「一覧で選ぶ」をやめ、「このサイトについて」を足す。リクエスト箱を廊下と職員室に置く
 const { test, expect } = require("@playwright/test");
+require("./tour-off")(test);
 const fs = require("fs");
 const path = require("path");
 const { mockDB } = require("./mock-db");

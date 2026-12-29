@@ -2,6 +2,7 @@
 // どれも今の仕様をそのまま確かめるもので、仕様は変えない。
 // スクリーンショットは tests/screens/<スマホ|PC>/ に残し、GitHub Actions の artifact にする。
 const { test, expect } = require("@playwright/test");
+require("./tour-off")(test);
 const fs = require("fs");
 const path = require("path");
 

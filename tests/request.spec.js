@@ -1,5 +1,6 @@
 // アーティストのリクエスト（指示書 015）の確認。公開データベースと GitHub の返事は、固定のデータに置き換える
 const { test, expect } = require("@playwright/test");
+require("./tour-off")(test);
 const fs = require("fs");
 const path = require("path");
 

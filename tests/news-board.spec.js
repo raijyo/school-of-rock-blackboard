@@ -1,5 +1,6 @@
 // 指示書 050 の確認: 校内News をメモをピンでとめた掲示板に。廊下（世界・日本）と職員室の物から開け、戻れる。画像のない記事をなくす
 const { test, expect } = require("@playwright/test");
+require("./tour-off")(test);
 const fs = require("fs");
 const path = require("path");
 

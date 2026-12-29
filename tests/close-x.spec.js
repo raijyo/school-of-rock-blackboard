@@ -1,6 +1,7 @@
 // 指示書 054 の確認: 上に重なって出るものに、右上の同じ形の「×」があり、押すと消えて後ろは反応しない。
 // 今までの消し方も動く。黒板を開いただけで、スマホには長押し、PC には右クリックの案内が見える
 const { test, expect } = require("@playwright/test");
+require("./tour-off")(test);
 const fs = require("fs");
 const path = require("path");
 

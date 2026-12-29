@@ -1,6 +1,7 @@
 // 解説の土台（どんな人・あゆみ・音楽の特徴）。raijyo さん 2026-12-26「wikiに乗ってる情報のサマリーと
 // プラスアルファくらいは解説に載ってないとページを開く意味がないよ」
 const { test, expect } = require("@playwright/test");
+require("./tour-off")(test);
 const PRINCE = "070d193a-845c-479f-980e-bef15710653e";
 
 async function open(page, phone) {

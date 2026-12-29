@@ -1,6 +1,7 @@
 // 指示書 045 の確認: ドアの前の「○○: ドアを押すと入ります」と「向かっています」が、いつも全部読める（ほかの札やボタンが上に重ならない）。
 // 相談室と検索の、外へ送るものの説明。ジャンルの言葉から教室を決めるところ
 const { test, expect } = require("@playwright/test");
+require("./tour-off")(test);
 const fs = require("fs");
 const path = require("path");
 

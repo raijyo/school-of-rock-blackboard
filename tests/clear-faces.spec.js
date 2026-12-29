@@ -1,6 +1,7 @@
 // 指示書 064 の確認: 窓の顔を画面の細かさのまま出す（HTML で重ねる）、1人の人を先に、額の壁のうしろに貼り紙を出さない、札の字が読める。
 // 額の写真は、並びの答えが分からないように、札のところだけを撮る
 const { test, expect } = require("@playwright/test");
+require("./tour-off")(test);
 const fs = require("fs");
 const path = require("path");
 const GRAPH = require("./graph-data").loadGraph();

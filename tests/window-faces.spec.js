@@ -1,5 +1,6 @@
 // 指示書 053 の確認: 廊下の教室の窓から、その教室の人がたまに顔をのぞかせる。押すと名前と「この人の黒板へ」
 const { test, expect } = require("@playwright/test");
+require("./tour-off")(test);
 const fs = require("fs");
 const path = require("path");
 const GRAPH = require("./graph-data").loadGraph();

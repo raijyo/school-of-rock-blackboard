@@ -1,6 +1,7 @@
 // 人の ID（指示書 037）: データの作り直しで ID が変わった人も、前の ID（別名 alt）の URL と ♥ で、その人が開く。
 // main のデータに別名が入るのは Actions が作り直したあとなので、graph.json の1人に別名を足した「試しのデータ」で確かめる
 const { test, expect } = require("@playwright/test");
+require("./tour-off")(test);
 const { loadGraph } = require("./graph-data");
 
 const OLD = "00000000-0000-4000-8000-000000000037"; // 試しの「前の ID」

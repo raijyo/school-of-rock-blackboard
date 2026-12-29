@@ -1,5 +1,6 @@
 // 年の種類を画面で見せる（指示書 012）。スマホ（360×740）と PC（1280×800）の両方で動かす
 const { test, expect } = require("@playwright/test");
+require("./tour-off")(test);
 const fs = require("fs");
 const path = require("path");
 

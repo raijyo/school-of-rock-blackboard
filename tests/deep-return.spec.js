@@ -1,5 +1,6 @@
 // 深い解説から戻ったあとも、解説をスクロールできる（raijyo さん 2026-12-26「戻ると解説ページのスクロールが効かなくなる」）
 const { test, expect } = require("@playwright/test");
+require("./tour-off")(test);
 
 const JIMI = "06fb1c8b-566e-4cb2-985b-b467c90781d4";
 const panel = (page) => page.evaluate(() => {

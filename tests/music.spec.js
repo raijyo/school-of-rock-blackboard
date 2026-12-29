@@ -3,6 +3,7 @@
 // そこで、data/canon_players.csv の名前で inst を手で付けた「試しのデータ」を graph.json の代わりに返して確かめる。
 // 試しのデータでは、楽器ごとに30人を超えるよう、足りない分を有名な人で埋める（本当の名手ではない。画面の確認だけに使う）
 const { test, expect } = require("@playwright/test");
+require("./tour-off")(test);
 const { enterByMap } = require("./school-helpers");
 const fs = require("fs");
 const path = require("path");

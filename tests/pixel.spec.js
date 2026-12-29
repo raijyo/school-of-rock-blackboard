@@ -1,6 +1,7 @@
 // 教室と職員室のドット絵（指示書 007）の確認。前は公開中のページ（main）、後はこのブランチ。
 // 画像は tests/screens/007/ に残し、CI ではログにも出す（「SHOT 名前 番号/数 base64」の行。作業する人がログから画像に戻す）
 const { test, expect } = require("@playwright/test");
+require("./tour-off")(test);
 const fs = require("fs");
 const path = require("path");
 

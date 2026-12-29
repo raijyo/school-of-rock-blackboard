@@ -463,6 +463,7 @@
       window.School.showCorridor(state.data, state.faces, state.lastRoom, (room, center) => go(room, center, false));
       // 職員室の「教室へ行く」から来たときは、その教室にすぐ入る
       if (state.enterRoom) { window.School.enterClassroom(state.enterRoom); state.enterRoom = null; }
+      tourAtCorridor();
       return;
     }
     showList();
@@ -526,6 +527,8 @@
     const src = full.sources || state.data.sources || {};
     const on = !!(window.Requests && window.Requests.isOn());
     body.replaceChildren(
+      // ツアーをいつでも見直せる（指示書 068）。項目（about-sec）の並びは変えない
+      h("div", { class: "about-tour" }, h("button", { type: "button", class: "chip about-tour-btn", onclick: () => { location.hash = H("/tour"); } }, "🧭 ツアーを見る")),
       sec("何のサイト？",
         h("p", {}, `音楽の学校です。教室の黒板に、アーティストどうしのつながりが年表で描いてあります。気になる人から、影響を受けた人・与えた人をたどって、時代をさかのぼれます。`),
         h("p", { class: "about-count" }, `黒板にいるのは ${fmt(people.length)} 組（そのうち日本の学校に ${fmt(jp)} 組）、教室は ${rooms}、つながりの線は ${fmt(lines)} 本です。`)),
@@ -1518,6 +1521,13 @@
     const ed = editionOf(location.hash);
     if (ed !== state.edition) { applyEdition(ed); $("#classroom").hidden = true; }
     let hash = ed === "jp" ? "#" + (location.hash.slice(4) || "/") : location.hash;
+    // ツアー（指示書 068）: #/tour は廊下を開いてツアーを始める（使っている人も、ここから見られる）
+    if (/^#\/tour\/?$/.test(hash)) {
+      history.replaceState(null, "", `${location.pathname}${location.search}${H("/")}`);
+      state.curHash = location.hash;
+      state.tourNow = true;
+      return route();
+    }
     // このサイトについて（指示書 051）
     if (/^#\/about\/?$/.test(hash)) {
       if (prev && !/^#(\/jp)?\/about\/?$/.test(prev)) state.aboutBack = prev;
@@ -1616,6 +1626,89 @@
     trailPush(center);
     // 深い解説を閉じて戻ってきたときは、その人の解説を開き直す（指示書 044）
     if (state.reopen) { const x = state.reopen; state.reopen = null; if (state.byId.has(x)) select(x); }
+    boardGuideMaybe();
+  }
+
+  // ---------------------------------------------------------------- ツアーと黒板の最初の案内（指示書 068）
+  // docs/tour.js は、自動で出すときと「ツアーを見る」「？」を押したときにだけ読み込む（廊下を開く速さを落とさない）
+  let tourLoading = null;
+  function loadTour() {
+    if (window.Tour) return Promise.resolve(window.Tour);
+    if (!tourLoading) {
+      tourLoading = fetch("tour.js", { cache: "no-cache" }).then((r) => (r.ok ? r.text() : Promise.reject(new Error("tour.js")))).then((code) => {
+        const sc = document.createElement("script");
+        sc.textContent = `${code}\n//# sourceURL=tour.js`;
+        document.body.append(sc);
+        return window.Tour;
+      }).catch(() => { tourLoading = null; return null; });
+    }
+    return tourLoading;
+  }
+  const tourSeen = () => { try { return JSON.parse(store.get("tour.v1") || "{}") || {}; } catch (_) { return {}; } };
+  // すでに使っている人（5秒の案内を見た、持ち物・謎解き・読んだ解説・ハートの記録がある）には、自動で出さない
+  const usedBefore = () => !!(store.get("touch.tour.corridor") || store.get("items.v1") || store.get("mystery.v1") || store.get("school.read") || store.get("hearts") || store.get("principal.v1"));
+  function tourAtCorridor() {
+    if (state.tourNow) { state.tourNow = false; loadTour().then((T) => T && setTimeout(() => T.start(), 300)); return; }
+    if (window.Tour && window.Tour.active()) return;
+    const seen = tourSeen();
+    if (seen.intro || usedBefore()) return;
+    // 廊下が描かれてから話しかける
+    setTimeout(() => {
+      if ($("#school").hidden || tourSeen().intro) return;
+      loadTour().then((T) => { if (T && !T.active() && !$("#school").hidden) T.intro(); });
+    }, 900);
+  }
+  function boardGuideMaybe() {
+    if (state.edition === "music") return;
+    if (window.Tour && window.Tour.active()) return; // ツアーの途中なら、ツアーが黒板の案内をする
+    if (tourSeen().board || store.get("touch.tour.board") || store.get("school.read") || store.get("hearts")) return;
+    loadTour().then((T) => { if (T && !T.active() && !$("#classroom").hidden && !tourSeen().board) T.board(); });
+  }
+  // tour.js が今の画面を読むためのもの
+  window.__tourApp = {
+    view() {
+      if (!$("#classroom").hidden) return "board";
+      const sc = $("#school");
+      if (sc && !sc.hidden && window.School && window.School._debug) {
+        const s = (window.School._debug() || {}).scene;
+        if (s === "corridor" || s === "classroom") return s;
+      }
+      return "other";
+    },
+    edition: () => state.edition,
+    center: () => state.center,
+    selected: () => state.selected,
+    exists: (id) => !!(id && state.byId.has(id)),
+    name: (id) => { const n = state.byId.get(id); return n ? dispName(n) : ""; },
+    vertical: () => isVertical(),
+    touch: () => pressKind === "touch",
+    nodeBox(id) {
+      if (!id) return null;
+      const g = [...document.querySelectorAll("#nodes .node:not(.hidden)")].find((x) => x.dataset.id === id);
+      const c = g && (g.querySelector(".ring") || g);
+      const r = c ? c.getBoundingClientRect() : null;
+      return r && r.width ? r : null;
+    },
+    linked: (id) => (id ? [...sideList(id, "out"), ...sideList(id, "in")].map((x) => x.to) : []),
+    overlayOpen: () => !$("#panel").hidden || !$("#node-menu").hidden || !!($("#deep") && !$("#deep").hidden),
+    principalOpen: () => !!(window.Mystery && window.Mystery.opened && window.Mystery.opened()),
+    toCorridor: () => { location.hash = H("/"); },
+    enterRoom: (room) => { if (window.School) window.School.enterClassroom(room); },
+    toBoard: () => { if (window.School && window.School.toBoard) window.School.toBoard(); },
+    toNews: () => { location.hash = "#/news"; },
+    openSearch() {
+      if (!$("#classroom").hidden) { const i = $("#search-input"); if (i) i.focus(); return; }
+      const b = $("#school-search-open"); if (b) b.click();
+    },
+    // 校長室・進路相談室: 廊下の案内図のボタンと同じ動き（場所は決め打ちにしない）
+    toPrincipal() { atCorridor(() => window.School.goShortcut("spot-principal")); },
+    toCareer() { atCorridor(() => window.School.goDoor("career")); },
+  };
+  function atCorridor(fn) {
+    const ok = () => window.School && window.School._debug && (window.School._debug() || {}).scene === "corridor" && !$("#school").hidden;
+    if (!ok()) location.hash = H("/");
+    let n = 0;
+    const t = setInterval(() => { if (ok() || ++n > 40) { clearInterval(t); if (ok()) fn(); } }, 150);
   }
 
   function fillSearch() {
@@ -2762,8 +2855,7 @@
     hideArrows();
     hideMenu();
     if (navigator.vibrate) { try { navigator.vibrate(12); } catch (_) { /* ignore */ } }
-    // 初めて人をタップしたときだけ、長押しで出るものが違うことを短く教える（指示書 023）
-    if (window.Touch && !window.Touch.tourDone("board")) { window.Touch.markTour("board"); note(`${pressKind === "touch" ? "長押し" : "右クリック"}すると、${MENU_WORDS}が出ます`, 3.5); }
+    // 長押しで出るものの案内は、黒板の最初の案内（指示書 068）の4つ目でする
     if (!inRoom(n)) return go(n.rooms[0], id);
     if (id !== state.center) return go(state.room, id);
     // すでに真ん中の人なら、その人へカメラを戻すだけ
@@ -3808,6 +3900,8 @@
     }
     $("#school-about").onclick = () => { closeSchoolMenu(); location.hash = H("/about"); }; // 「一覧で選ぶ」はやめた（指示書 051）
     $("#school-news").onclick = () => { closeSchoolMenu(); location.hash = "#/news"; };
+    { const tb = $("#school-tour"); if (tb) tb.onclick = () => { closeSchoolMenu(); location.hash = H("/tour"); }; } // 指示書 068
+    { const bg = $("#board-guide"); if (bg) bg.onclick = (ev) => { ev.stopPropagation(); loadTour().then((T) => T && T.board()); }; }
     // 廊下の右上: 「メニュー」に一覧・学校の切り替え・校内News をまとめる（指示書 022）
     $("#school-menu-open").onclick = (ev) => { ev.stopPropagation(); if ($("#school-menu").hidden) openSchoolMenu(); else closeSchoolMenu(); };
     document.addEventListener("pointerdown", (ev) => {

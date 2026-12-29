@@ -1,5 +1,6 @@
 // 校内News の自動の記事（指示書 057）の確認。スマホ（360×740・タッチ）と PC（1280×800・マウス）で動かす
 const { test, expect } = require("@playwright/test");
+require("./tour-off")(test);
 
 test.beforeEach(async ({ page }, testInfo) => {
   testInfo.jsErrors = [];

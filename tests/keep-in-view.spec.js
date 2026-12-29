@@ -1,6 +1,7 @@
 // 指示書 047 の確認: 廊下で遠くの物を押しても、押した物と吹き出しが画面に残る。持ち物のボタンがドアの名札に重ならない。
 // 額の名前が単語の途中で折れない。小窓の名前は「・」・空白・全角半角・英語のちがいで不正解にならない（答えはこのファイルの外に書かない）
 const { test, expect } = require("@playwright/test");
+require("./tour-off")(test);
 const fs = require("fs");
 const path = require("path");
 

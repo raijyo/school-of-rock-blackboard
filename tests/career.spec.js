@@ -1,5 +1,6 @@
 // 進路相談室（指示書 024）の確認。スマホ（360×740・タッチ）と PC（1280×800・マウス）で動かす
 const { test, expect } = require("@playwright/test");
+require("./tour-off")(test);
 const { enterByMap } = require("./school-helpers");
 const fs = require("fs");
 const path = require("path");

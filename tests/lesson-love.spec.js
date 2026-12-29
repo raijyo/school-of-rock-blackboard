@@ -1,5 +1,6 @@
 // 特別授業の深い解説（指示書 043）の確認。今の解説は1字も変えず、別の読みものとして足す
 const { test, expect } = require("@playwright/test");
+require("./tour-off")(test);
 const fs = require("fs");
 const path = require("path");
 const crypto = require("crypto");

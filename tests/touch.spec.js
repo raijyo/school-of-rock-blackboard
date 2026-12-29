@@ -3,6 +3,7 @@
 // 0.1秒以内に押した場所が反応し（輪が出る）、起きたことの言葉か画面の変化が出ることを確かめる。
 // あとで押せるものを足しても、登録すればここで自動で確かめられる。
 const { test, expect } = require("@playwright/test");
+require("./tour-off")(test);
 const { enterByMap } = require("./school-helpers");
 const fs = require("fs");
 const path = require("path");

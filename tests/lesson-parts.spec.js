@@ -1,6 +1,7 @@
 // ほかの生成AIから届いた特別授業を出す画面（指示書 058）の確認。テスト用の作り物のデータ（tests/data/lessons/parts/）だけを使い、
 // サイトのデータには置かない。スマホ（360×740・タッチ）と PC（1280×800・マウス）で動かす
 const { test, expect } = require("@playwright/test");
+require("./tour-off")(test);
 const fs = require("fs");
 const path = require("path");
 

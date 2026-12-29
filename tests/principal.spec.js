@@ -1,6 +1,7 @@
 // 指示書 063 の確認: 校長室の問いかけ（校長 raijyo、お礼、君の1曲、別の日、壁の紙、肖像画、この端末だけに残る）。
 // 謎の答えはこのファイルにも画面の写真にも出さない（解き終えた状態を作ってから部屋に入る）
 const { test, expect } = require("@playwright/test");
+require("./tour-off")(test);
 const fs = require("fs");
 const path = require("path");
 

@@ -1,5 +1,6 @@
 // 表示の重なりと小さい文字（指示書 003）の確認。スマホ（360×740）と PC（1280×800）で、教室（黒板）を開いた直後に測る
 const { test, expect } = require("@playwright/test");
+require("./tour-off")(test);
 const fs = require("fs");
 const path = require("path");
 

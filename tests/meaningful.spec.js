@@ -1,6 +1,7 @@
 // 指示書 038 の確認: 案内図のボタンはドアの前で止まる、相談室で黒板にいない人を入れたとき、右上のボタンと札の重なり。
 // スマホ（360×740・タッチ）と PC（1280×800・マウス）で動かす
 const { test, expect } = require("@playwright/test");
+require("./tour-off")(test);
 const { mockDB } = require("./mock-db");
 const fs = require("fs");
 const path = require("path");
