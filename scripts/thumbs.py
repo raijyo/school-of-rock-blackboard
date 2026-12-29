@@ -32,7 +32,9 @@ OUT_IMG = ROOT / "docs" / "img"
 OUT_JSON = ROOT / "docs" / "data" / "faces.json"
 USER_AGENT = "school-of-rock-blackboard/0.1 (https://github.com/raijyo/school-of-rock-blackboard)"
 TILE = 96
-COLS = 16  # 1枚に 16×16 = 256 人
+COLS = 16
+ROWS = 8  # 1枚に 16×8 = 128 人（指示書 073: 黒板を開いたときに読むシートを少なくするため、256 人から半分にした）
+HEAD = 12  # 1枚目から先に、教室ごとに知名度の高い人をこの数ずつ（廊下の窓と、黒板を開いて最初に見える人）
 MAX_DOWNLOADS = 3000
 
 
@@ -108,7 +110,29 @@ def read_extra_photos():
     return extra
 
 
+def sheet_order(faces, graph):
+    """シートに並べる順（指示書 073）。まず教室ごとに知名度の高い HEAD 人ずつ、そのあとは教室ごとに知名度の順。
+    黒板を開いたときに見える人が、少ない枚数のシートに集まる"""
+    by = {n["id"]: n for n in graph["nodes"]}
+    order = {r["id"]: i for i, r in enumerate(graph.get("rooms", []))}
+    room = lambda nid: ((by.get(nid) or {}).get("rooms") or ["~"])[0]
+    pop = lambda nid: -((by.get(nid) or {}).get("pop") or 0)
+    pos = {f[0]: i for i, f in enumerate(faces)}
+    key = lambda f: (order.get(room(f[0]), len(order)), pop(f[0]), pos[f[0]])
+    ranked = sorted(faces, key=key)
+    head, seen = [], {}
+    for f in ranked:
+        r = room(f[0])
+        if seen.get(r, 0) < HEAD:
+            seen[r] = seen.get(r, 0) + 1
+            head.append(f)
+    hs = {f[0] for f in head}
+    head.sort(key=lambda f: (pop(f[0]), pos[f[0]]))
+    return head + [f for f in ranked if f[0] not in hs]
+
+
 def main():
+    offline = "--offline" in sys.argv[1:]  # 写真を取りに行かず、キャッシュだけで作り直す
     wd = json.loads((ROOT / "data" / "raw" / "wikidata.json").read_text(encoding="utf-8")).get("artists", {})
     graph = json.loads(GRAPH.read_text(encoding="utf-8"))
     CACHE.mkdir(parents=True, exist_ok=True)
@@ -130,7 +154,7 @@ def main():
             key = "x-" + hashlib.sha1(image.encode()).hexdigest()[:16]
         path = CACHE / f"{key}.jpg"
         if not path.exists():
-            if downloads >= MAX_DOWNLOADS:
+            if offline or downloads >= MAX_DOWNLOADS:
                 continue
             downloads += 1
             try:
@@ -143,7 +167,8 @@ def main():
         faces.append((n["id"], key, image))
     log(f"photos: {len(faces)} (downloaded {downloads}, failed {fails})")
 
-    per_sheet = COLS * COLS
+    faces = sheet_order(faces, graph)
+    per_sheet = COLS * ROWS
     for old in OUT_IMG.glob("faces-*.jpg"):
         old.unlink()
     index = {}
@@ -157,7 +182,7 @@ def main():
             index[nid] = [s // per_sheet, i]
             credits[nid] = image
         sheet.save(OUT_IMG / f"faces-{s // per_sheet}.jpg", "JPEG", quality=80)
-    OUT_JSON.write_text(json.dumps({"tile": TILE, "cols": COLS, "sheets": (len(faces) + per_sheet - 1) // per_sheet,
+    OUT_JSON.write_text(json.dumps({"tile": TILE, "cols": COLS, "rows": ROWS, "sheets": (len(faces) + per_sheet - 1) // per_sheet,
                                     "faces": index, "files": credits}, ensure_ascii=False, separators=(",", ":")),
                         encoding="utf-8")
     log(f"=> {len(index)} faces in {(len(faces) + per_sheet - 1) // per_sheet} sheets")

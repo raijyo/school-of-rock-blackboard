@@ -192,7 +192,10 @@
 <script>
   // touch.js（押せるものの決まり）→ find.js（見つけたときの見せ場。指示書 072）→ items.js（持ち物とトリビア。指示書 041）→ mystery.js（謎解き。指示書 042）→ mystery2.js（第2章。指示書 065）→ principal.js（校長室の問いかけ。指示書 063）→ school.js → request.js → career.js（進路相談室）→ music.js（音楽室）→ app.js の順に、どちらも最新を確かめてから動かす（2つは同時に取りに行く）
   (async () => {
-    const files = ["touch.js", "find.js", "items.js", "mystery.js", "mystery2.js", "principal.js", "school.js", "request.js", "career.js", "music.js", "app.js"];
+    let files = ["touch.js", "find.js", "items.js", "mystery.js", "mystery2.js", "principal.js", "school.js", "request.js", "career.js", "music.js", "app.js"];
+    // 黒板を直接開いたとき（指示書 073）は、学校の中だけで使うファイルを最初に読まない。廊下や教室へ行くとき（と、黒板が落ち着いたあと）に app.js が読む
+    const SCHOOL_ONLY = ["find.js", "items.js", "mystery.js", "mystery2.js", "principal.js", "school.js", "career.js"];
+    if (/^#(\/jp)?\/(room|deep)\//.test(location.hash)) { window.__schoolLater = SCHOOL_ONLY; files = files.filter((f) => !SCHOOL_ONLY.includes(f)); }
     const texts = files.map((f) => loadFresh(f).catch(() => null));
     for (const [i, src] of files.entries()) {
       const s = document.createElement("script");

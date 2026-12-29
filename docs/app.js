@@ -1499,7 +1499,35 @@
     location.hash = H(`/room/${room}/${encodeURIComponent(center || defaultCenter(room) || "")}`);
   }
 
+  // 黒板を直接開いたとき（指示書 073）は、学校の中だけで使うファイル（index.html の SCHOOL_ONLY）をあとで読む
+  const BOARD_ONLY = /^#(\/jp)?\/(room|deep)\//;
+  let schoolLoading = null;
+  function ensureSchool() {
+    if (!window.__schoolLater) return Promise.resolve();
+    if (!schoolLoading) {
+      schoolLoading = (async () => {
+        const files = window.__schoolLater;
+        const texts = files.map((f) => window.loadFresh(f).catch(() => null));
+        for (const [i, f] of files.entries()) {
+          const code = await texts[i];
+          const sc = document.createElement("script");
+          if (code != null) { sc.textContent = `${code}\n//# sourceURL=${f}`; document.body.append(sc); }
+          else { sc.src = f; await new Promise((ok) => { sc.onload = sc.onerror = ok; document.body.append(sc); }); }
+        }
+        window.__schoolLater = null;
+        initSchoolParts();
+      })();
+    }
+    return schoolLoading;
+  }
   function route() {
+    // 学校の画面へ行くときは、先に学校のファイルを読む（黒板を直接開いたときだけ。指示書 073）
+    if (window.__schoolLater && !BOARD_ONLY.test(location.hash)) {
+      const p = ensureSchool();
+      if (window.Touch && window.Touch.loading) window.Touch.loading(p);
+      p.then(() => route());
+      return;
+    }
     // 校内News の「戻る」で、開く前の画面へ戻れるように
     // リクエスト係の端末にする・やめる（画面には書かない。指示書 015）
     if (/^#\/request-(on|off)\/?$/.test(location.hash)) {
@@ -2247,7 +2275,8 @@
       const s = el("svg", { x: -r, y: -r, width: r * 2, height: r * 2,
         viewBox: `${(i % cols) * tile} ${Math.floor(i / cols) * tile} ${tile} ${tile}` }, holder);
       // 写真のシートは、その人が黒板に見えたときに初めて読み込む（隠れている控えの人の分まで読まないように。指示書 004）
-      el("image", { "data-href": faceSheet(sheet), width: cols * tile, height: cols * tile }, s);
+      // シートは 16×8 人（指示書 073）。最後のシートは短いので、左上にそろえる
+      el("image", { "data-href": faceSheet(sheet), width: cols * tile, height: (state.faces.rows || cols) * tile, preserveAspectRatio: "xMinYMin meet" }, s);
     } else {
       el("circle", { class: "noface", r }, parent);
       const t = el("text", { class: "initial", "text-anchor": "middle", y: r * 0.36, "font-size": r }, parent);
@@ -3453,6 +3482,7 @@
   function gradeCheck() {
     // 持ち物（items.js）の読み込みが、教室のデータ（state.data）より先に終わることがある。そのときはまだ数えない
     if (!state.all || !state.data) return;
+    if (window.__schoolLater) return; // 持ち物と謎解きを読むまでは、学年を数え直さない（指示書 073）
     const s = myStats();
     const before = store.get(GRADE_KEY);
     store.set(GRADE_KEY, String(s.g));
@@ -3461,6 +3491,7 @@
   document.addEventListener("items:changed", () => gradeCheck());
   const HB_PAGE = 30;
   function openHandbook(byTap) {
+    if (window.__schoolLater) { ensureSchool().then(() => openHandbook(byTap)); return; } // 持ち物と謎解きを読んでから（指示書 073）
     let p = $("#handbook");
     if (!p) {
       p = h("div", { id: "handbook", class: "handbook has-x", role: "dialog", "aria-label": "生徒手帳" });
@@ -3950,6 +3981,35 @@
     syncToggle();
   }
 
+  // 学校の中だけで使うファイル（school.js・career.js・items.js・mystery.js）に、app.js の道具を渡す。読んだあとに1回（指示書 073）
+  function initSchoolParts() {
+    if (window.School && window.School.setHandlers) window.School.setHandlers({
+      // 職員室の戸（id）と「← 廊下」（null）
+      // 音楽室（指示書 010）は世界と日本の学校の両方から、同じ #/music/ へ
+      special: (id) => { if (id === "music") location.hash = "#/music/"; else if (id) location.hash = H(`/${id}/`); else { state.lastRoom = "staff"; location.hash = H("/"); } },
+      classroom: (room) => { state.lastRoom = room; state.enterRoom = room; location.hash = H("/"); },
+      board: (room, id) => go(room, id),
+      lesson: (id) => { location.hash = `#/lesson/${encodeURIComponent(id)}`; },
+      career: (id) => { location.hash = H(`/career/${encodeURIComponent(id)}`); },
+    });
+    const careerIx = () => (state.edition === "world" ? wide() : state);
+    if (window.Career) window.Career.init({
+      // 世界の学校の進路相談では、日本の人も入れて相談できる（教室が分かれても、おすすめは分けない）
+      data: () => careerIx().data, full: () => state.full, byId: () => careerIx().byId, adj: () => careerIx().adj, imp: (id) => (state.importance && state.importance.get(id)) || 0,
+      dispName, roomName, miniFace, heartButton, teacherOf: careerTeacher,
+      hearts: () => state.hearts.map((x) => resolveHeart(x)).filter((n) => n && careerIx().byId.has(n.id)).map((n) => careerIx().byId.get(n.id)),
+      toBoard: (n) => { if (state.byId.has(n.id)) return go(n.rooms[0], n.id); state.pendingSelect = true; location.hash = homeOf(n); },
+      back: () => { const b = state.careerBack; if (!b || /^#(\/jp)?\/?$/.test(b)) state.lastRoom = "career"; location.hash = b || H("/"); }, // 廊下へ戻るときは、進路相談室のドアの前
+    });
+    // トリビア帳の「この人の黒板へ」（指示書 041）。世界と日本の両方の人がいるので、全部のデータから探す
+    const boardOf = (id) => {
+      const n = (state.full.nodes || []).find((x) => x.id === id);
+      if (n && n.rooms && n.rooms.length) location.hash = state.edition === "jp" && state.byId.has(n.id) ? roomHash(n) : homeOf(n);
+    };
+    if (window.Items) window.Items.setBoard(boardOf);
+    // 謎解き（指示書 042）: 黒板の人と影響の線、顔写真、名前の出し方を渡す
+    if (window.Mystery) window.Mystery.init({ board: boardOf, nodes: () => state.full.nodes || [], edges: () => state.full.edges || [], face: (n, size) => miniFace(n, size), name: (n) => dispName(n), room: (id) => genreName(id) });
+  }
   // ---------------------------------------------------------------- 起動
   async function main() {
     try {
@@ -3978,15 +4038,7 @@
     }, true);
     for (const b of document.querySelectorAll(".search-open")) b.onclick = (ev) => { ev.stopPropagation(); closeSchoolMenu(); openHallSearch(); };
     setupHallSearch();
-    if (window.School && window.School.setHandlers) window.School.setHandlers({
-      // 職員室の戸（id）と「← 廊下」（null）
-      // 音楽室（指示書 010）は世界と日本の学校の両方から、同じ #/music/ へ
-      special: (id) => { if (id === "music") location.hash = "#/music/"; else if (id) location.hash = H(`/${id}/`); else { state.lastRoom = "staff"; location.hash = H("/"); } },
-      classroom: (room) => { state.lastRoom = room; state.enterRoom = room; location.hash = H("/"); },
-      board: (room, id) => go(room, id),
-      lesson: (id) => { location.hash = `#/lesson/${encodeURIComponent(id)}`; },
-      career: (id) => { location.hash = H(`/career/${encodeURIComponent(id)}`); },
-    });
+    initSchoolParts();
     initPanelGrip();
     debugBadge(); // デバッグ中なら、どの画面にも小さな印（指示書 061）
     $("#panel-close").onclick = () => { $("#panel").hidden = true; setPanelFull(false); };
@@ -4015,23 +4067,6 @@
       setTimeout(() => { if (Date.now() - (state.lastSubmitAt || 0) > 300 && $("#search-input").value === v) $("#search").requestSubmit(); }, 60);
     });
     if (window.Requests) window.Requests.init({ data: () => state.data, full: () => state.full, importance, dispName, goNode });
-    const careerIx = () => (state.edition === "world" ? wide() : state);
-    if (window.Career) window.Career.init({
-      // 世界の学校の進路相談では、日本の人も入れて相談できる（教室が分かれても、おすすめは分けない）
-      data: () => careerIx().data, full: () => state.full, byId: () => careerIx().byId, adj: () => careerIx().adj, imp: (id) => (state.importance && state.importance.get(id)) || 0,
-      dispName, roomName, miniFace, heartButton, teacherOf: careerTeacher,
-      hearts: () => state.hearts.map((x) => resolveHeart(x)).filter((n) => n && careerIx().byId.has(n.id)).map((n) => careerIx().byId.get(n.id)),
-      toBoard: (n) => { if (state.byId.has(n.id)) return go(n.rooms[0], n.id); state.pendingSelect = true; location.hash = homeOf(n); },
-      back: () => { const b = state.careerBack; if (!b || /^#(\/jp)?\/?$/.test(b)) state.lastRoom = "career"; location.hash = b || H("/"); }, // 廊下へ戻るときは、進路相談室のドアの前
-    });
-    // トリビア帳の「この人の黒板へ」（指示書 041）。世界と日本の両方の人がいるので、全部のデータから探す
-    const boardOf = (id) => {
-      const n = (state.full.nodes || []).find((x) => x.id === id);
-      if (n && n.rooms && n.rooms.length) location.hash = state.edition === "jp" && state.byId.has(n.id) ? roomHash(n) : homeOf(n);
-    };
-    if (window.Items) window.Items.setBoard(boardOf);
-    // 謎解き（指示書 042）: 黒板の人と影響の線、顔写真、名前の出し方を渡す
-    if (window.Mystery) window.Mystery.init({ board: boardOf, nodes: () => state.full.nodes || [], edges: () => state.full.edges || [], face: (n, size) => miniFace(n, size), name: (n) => dispName(n), room: (id) => genreName(id) });
     if (window.Music) window.Music.init({
       insts: INSTS, miniFace, dispName, genreName,
       counts: () => Object.fromEntries(INSTS.map(([id]) => [id, (state.all.nodes || []).filter((n) => (n.inst || []).includes(id)).length])),
@@ -4046,6 +4081,8 @@
     $("#loading").remove();
     if (!location.hash || location.hash === "#") location.hash = "#/";
     route();
+    // 黒板が出て落ち着いたあとに、学校のファイルを先に読んでおく（指示書 073。最初の5秒には読まない）
+    if (window.__schoolLater) setTimeout(() => { if ("requestIdleCallback" in window) requestIdleCallback(() => ensureSchool(), { timeout: 4000 }); else ensureSchool(); }, 8000);
   }
 
   // ---------------------------------------------------------------- 廊下・職員室・校内News の検索（指示書 022）

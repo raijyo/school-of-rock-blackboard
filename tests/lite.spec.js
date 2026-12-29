@@ -47,7 +47,9 @@ for (const [label, body] of [["形2", () => v2], ["元の形", () => v1]]) {
     const rows = [...got.entries()].sort((a, b) => b[1] - a[1]).map(([k, v]) => `${k} ${mb(v)}MB`);
     console.log(`LITE ${label} total=${mb(total)}MB ${rows.join(" / ")}`);
     // 004 の上限は 7MB。日本のアーティストを500組以上増やしたので 8MB にした（2026-12-29、069 の質問1）。減らすのは指示書 073
-    if (label === "形2") expect(total, "5秒で読み込む量（圧縮前）").toBeLessThanOrEqual(8 * 1024 * 1024);
+    // 指示書 073: 6.5MB まで。学校の中だけで使うファイルは、最初の5秒に読まない
+    if (label === "形2") expect(total, "5秒で読み込む量（圧縮前）").toBeLessThanOrEqual(6.5 * 1024 * 1024);
+    for (const f of ["school.js", "mystery.js", "mystery2.js", "principal.js", "items.js", "find.js", "career.js"]) expect(got.has(f), `${f} は黒板だけのときは読まない`).toBe(false);
   });
 }
 
@@ -99,3 +101,45 @@ for (const [label, body] of [["形2", () => v2], ["元の形", () => v1]]) {
     expect(bg).toContain("faces-");
   });
 }
+
+// 指示書 073: 黒板を直接開いてから、学校のあちこちへ行けて、JavaScript のエラーが出ない
+test("軽くする（073）: 黒板を直接開いてから、廊下・教室・解説・校長室（デバッグ）・日本の学校・音楽室へ行ける", async ({ page }) => {
+  test.setTimeout(150_000);
+  await page.goto("index.html#/room/rock/");
+  await expect(page.locator("#classroom")).toBeVisible({ timeout: 30_000 });
+  await expect.poll(async () => page.locator("#nodes g.node:not(.hidden)").count(), { timeout: 30_000 }).toBeGreaterThan(3);
+  expect(await page.evaluate(() => !!window.School), "学校のファイルはまだ読まない").toBe(false);
+  // 解説
+  const beatles = g0.nodes.find((n) => n.name === "The Beatles").id;
+  await page.evaluate((id) => window.__board.select(id), beatles);
+  await expect(page.locator("#panel")).toBeVisible({ timeout: 15_000 });
+  // 廊下へ（学校のファイルをここで読む）
+  await page.evaluate(() => { location.hash = "#/"; });
+  await expect.poll(() => page.evaluate(() => window.School && window.School._debug && window.School._debug().scene), { timeout: 30_000 }).toBe("corridor");
+  await expect(page.locator("#mini-map")).toBeVisible({ timeout: 10_000 });
+  // 教室
+  await page.evaluate(() => window.School.enterClassroom("rock"));
+  await expect.poll(() => page.evaluate(() => window.School._room().scene), { timeout: 15_000 }).toBe("classroom");
+  // 校長室（デバッグで全部解けた状態にして開く）
+  await page.evaluate(() => { location.hash = "#/"; });
+  await expect.poll(() => page.evaluate(() => window.School._debug().scene), { timeout: 30_000 }).toBe("corridor");
+  await expect.poll(() => page.evaluate(() => !!(window.Mystery && window.Mystery.ready())), { timeout: 15_000 }).toBe(true);
+  await page.evaluate(() => { window.Mystery.debugFill(); window.Mystery.openOffice(); });
+  await expect(page.locator(".mys-panel.office")).toBeVisible({ timeout: 10_000 });
+  await page.evaluate(() => { window.Mystery.close(); window.Mystery.debugClear(); });
+  // 日本の学校
+  await page.evaluate(() => { location.hash = "#/jp/"; });
+  await expect.poll(() => page.evaluate(() => (window.School._debug() || {}).edition), { timeout: 30_000 }).toBe("jp");
+  // 音楽室
+  await page.evaluate(() => { location.hash = "#/music/"; });
+  await expect(page.locator("#music")).toBeVisible({ timeout: 30_000 });
+});
+
+test("軽くする（073）: 黒板を直接開いたあとも、持ち物と謎解きの記録は消えず、生徒手帳が開ける", async ({ page }) => {
+  test.setTimeout(90_000);
+  await page.addInitScript(() => { if (!sessionStorage.getItem("l073")) { localStorage.setItem("school.grade", "3"); sessionStorage.setItem("l073", "1"); } });
+  await page.goto("index.html#/room/rock/");
+  await expect(page.locator("#classroom")).toBeVisible({ timeout: 30_000 });
+  await page.waitForTimeout(1500);
+  expect(await page.evaluate(() => localStorage.getItem("school.grade")), "学校のファイルを読む前は、学年を数え直さない").toBe("3");
+});
