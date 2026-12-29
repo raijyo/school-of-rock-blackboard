@@ -117,7 +117,7 @@ test("全体マップ（069）: 小さな地図は、自分・持ち物・ノー
     expect(mm, "小さな地図").toBeTruthy();
     const me = (await page.evaluate(() => window.School._touchables())).find((q) => q.id === "me");
     expect(overlap(mm, { l: me.x - me.w / 2, r: me.x + me.w / 2, t: me.y - me.h / 2, b: me.y + me.h / 2 }), "自分を隠さない").toBeFalsy();
-    for (const sel of ["#items-open", ".mys-note-open"]) { const r = await rectOf(page, sel); if (r) expect(overlap(mm, r), `${sel} と重ならない`).toBeFalsy(); }
+    for (const sel of ["#items-open", ".mys-note-open"]) { const r = await rectOf(page, sel); if (r) expect(overlap(mm, r), `${sel} と重ならない ${JSON.stringify({ mm, r })}`).toBeFalsy(); }
     const marks = await page.evaluate(() => [...document.querySelectorAll("#school-overlay .tap-mark, #school-overlay .tap-say, #school-overlay .plate-label")].map((e) => { const r = e.getBoundingClientRect(); return { l: r.left, r: r.right, t: r.top, b: r.bottom, w: r.width }; }).filter((r) => r.w > 0));
     for (const r of marks) expect(overlap(mm, r), "押す物の印・吹き出し・名札を隠さない").toBeFalsy();
   }

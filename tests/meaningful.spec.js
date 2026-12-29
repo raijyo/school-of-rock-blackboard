@@ -60,7 +60,7 @@ for (const [label, hash] of [["世界", "#/"], ["日本", "#/jp/"]]) {
       if (k === 0) {
         await shot(page, testInfo, `038_ドアの前_${label}`);
         // すでに前にいるときに押しても入らず、同じ案内
-        await b.click();
+        await mapClick(page, b);
         await page.waitForTimeout(400);
         expect((await dbg(page)).scene).toBe("corridor");
         await expect(page.locator("#school-overlay .tap-going")).toContainText("ドアを押すと入ります");

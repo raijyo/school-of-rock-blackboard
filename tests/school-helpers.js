@@ -5,6 +5,8 @@ const { expect } = require("@playwright/test");
 // 全体マップ（指示書 069）: 案内図のボタンは、右下の小さな地図を押して開く大きな地図の中にある
 async function openMap(page) {
   if (await page.locator("#school-bigmap").isVisible().catch(() => false)) return;
+  // 069 より前の画面（比べる写真の「前」）では、案内図が下の帯に出ている
+  if (!(await page.evaluate(() => !!(window.School && window.School.openMap)))) return;
   const mini = page.locator("#mini-map");
   if (await mini.isVisible().catch(() => false)) await mini.click();
   else await page.evaluate(() => window.School.openMap());

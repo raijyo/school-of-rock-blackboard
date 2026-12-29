@@ -426,6 +426,7 @@
     const sc = data ? curContext() : null;
     const show = !!sc;
     if (mini.hidden === show) mini.hidden = !show;
+    document.body.classList.toggle("mini-on", show); // 教室の「黒板を見る」を地図の上へ
     mini.dataset.ctx = sc || "";
     if (show) drawMini();
   }

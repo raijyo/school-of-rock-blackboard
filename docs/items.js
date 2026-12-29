@@ -178,7 +178,8 @@
     if ((ctx === "corridor" || ctx === "career") && mini && !mini.hidden && mini.getClientRects().length) {
       const mr = mini.getBoundingClientRect();
       const w = btn.offsetWidth || 110, hgt = btn.offsetHeight || 40;
-      btn.style.left = `${Math.round(Math.max(8, mr.left - w - 8))}px`;
+      btn.style.right = btn.style.bottom = ""; // 前に右下に置いたときの指定を外す（幅が伸びないように）
+      btn.style.left = `${Math.round(Math.max(8, mr.left - w - 20))}px`; // 弾む動き（072）でも地図に重ならない間
       btn.style.top = `${Math.round(mr.top + (mr.height - hgt) / 2)}px`;
       return;
     }
