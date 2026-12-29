@@ -198,7 +198,7 @@
       run.step = "corridor";
       i = 1;
       key = "corridor";
-      text = "ドアの向こうは、ジャンルごとの教室。まずはロックへ。ドアを押してみて";
+      text = "ドアの向こうは、ジャンルごとの教室。まずはロックのドアを押してみて";
       rect = touchRect("door-rock");
       // ロックのドアが画面の外なら、見える所まで寄せる（1回だけ）
       if ((!rect || !inView(rect)) && !run.looked && rect && rect.world != null && window.School._look) { run.looked = true; window.School._look(rect.world); rect = touchRect("door-rock"); }

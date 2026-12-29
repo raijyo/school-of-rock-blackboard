@@ -282,7 +282,8 @@ test("押せるもの（023）: 初めの案内は1回だけ出て、「？」�
   await corridor(page);
   await expect(page.locator("#school-overlay .tap-banner")).toBeVisible({ timeout: 4000 });
   await expect(page.locator("#school-overlay .tap-banner")).toContainText("光っているものは押せます");
-  expect(await page.locator("#school-overlay .tap-mark.glow").count()).toBeGreaterThan(0);
+  // 光るのは順に始まるので、少し待って数える
+  await expect.poll(() => page.locator("#school-overlay .tap-mark.glow").count(), { timeout: 3000 }).toBeGreaterThan(0);
   // 開き直すと、もう出ない
   await page.reload();
   await expect.poll(() => scene(page), { timeout: 30_000 }).toBe("corridor");
