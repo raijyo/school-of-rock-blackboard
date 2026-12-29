@@ -1,6 +1,7 @@
 // 指示書 045 の確認: ドアの前の「○○: ドアを押すと入ります」と「向かっています」が、いつも全部読める（ほかの札やボタンが上に重ならない）。
 // 相談室と検索の、外へ送るものの説明。ジャンルの言葉から教室を決めるところ
 const { test, expect } = require("@playwright/test");
+const { openMap, mapClick } = require("./school-helpers");
 require("./tour-off")(test);
 const fs = require("fs");
 const path = require("path");
@@ -65,13 +66,14 @@ for (const [label, hash] of [["世界", "#/"], ["日本", "#/jp/"]]) {
       await page.goto(`index.html${hash}`);
       await expect.poll(() => page.evaluate(() => window.School && window.School._debug && window.School._debug().scene), { timeout: 30_000 }).toBe("corridor");
       await page.evaluate(() => window.School._speed(4));
+      await openMap(page);
       const btns = page.locator(".school-map .map-room:not([disabled])");
       const n = await btns.count();
       expect(n).toBeGreaterThanOrEqual(5);
       for (let k = 0; k < n; k++) {
         const b = btns.nth(k);
         const name = (await b.textContent()).trim();
-        await b.click();
+        await mapClick(page, b);
         // 歩いている間の「向かっています」（すでにドアの前なら出ない）
         await page.waitForTimeout(150);
         const walk = await noteSeen(page);
