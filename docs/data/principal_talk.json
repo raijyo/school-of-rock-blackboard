@@ -1,0 +1,1239 @@
+{
+ "_": "校長の長い話と、名言への解説（指示書 070）。文は Claude の下書きで、raijyo さんが直す。hello は入ったときの一言（時間帯ごと。back は7日ぶり以上）、after は今日の1曲を選んだあとの一言、chats は話（1つの文が1つの吹き出し）、comments は quotes.json の名言（text が原文と同じもの）への解説。解説は名言に書いてあることだけを元にし、ほかの出来事は書かない。確かめは scripts/mystery.py --check",
+ "hello": {
+  "morning": [
+   "おはよう。朝の1曲は、その日の色を決めるから、慎重に選んだほうがいい。",
+   "早いね。まだ静かなうちに聴くと、同じ曲でも少し澄んで聞こえるよ。"
+  ],
+  "noon": [
+   "やあ、いらっしゃい。いま、ちょうど1曲聴き終わったところだ。",
+   "来たね。授業の途中なら、何も見なかったことにしておこう。"
+  ],
+  "evening": [
+   "夕方は、昔の曲が似合う時間だ。窓の外が、ジャケットのように見える。",
+   "おかえり。今日はどんな音のする1日だった?"
+  ],
+  "night": [
+   "こんな時間まで起きているのか。校長も人のことは言えないけれど。",
+   "夜は、小さな音量で聴くといい。普段は聞こえない音が、顔を出すから。"
+  ],
+  "back": [
+   "久しぶりだね。留守のあいだも、黒板は消さずにおいたよ。"
+  ]
+ },
+ "after": [
+  "いいね。今日の君には、それが鳴っているのか。",
+  "なるほど。理由は聞かないでおこう。曲を聴けば、だいたい分かる。",
+  "その曲を選んだ日のことを、いつか思い出すかもしれない。だから、書きとめておくよ。",
+  "うん、窓の外の景色にも、よく合いそうだ。",
+  "昨日の君なら、違う曲を選んだかもしれないね。",
+  "それを聴き終わったら、最後の静かな数秒も、忘れずに聴いてほしい。"
+ ],
+ "chats": [
+  {
+   "id": "school",
+   "title": "この学校のこと",
+   "lines": [
+    "ここには校則がない。廊下を走っても、授業を途中で抜けても、だれも怒らない。",
+    "その代わり、寄り道だけはしてほしい。目当ての人へまっすぐ行くと、隣にいた人を見落とすからね。",
+    "黒板の線をたどるとき、行き先は決めなくていい。気になった名前を押す、それだけでいいんだ。",
+    "3人もたどれば、来たときには知らなかった人の前に立っている。その瞬間が好きで、こんな学校を作ってしまった。",
+    "迷子になったら、それは順調ということだよ。"
+   ]
+  },
+  {
+   "id": "meaning",
+   "title": "音楽の意味",
+   "lines": [
+    "同じ曲なのに、昨日は何でもなくて、今日は胸にくる。そんなことがあるだろう。",
+    "曲は1音も変わっていない。変わったのは、聴いているこちらのほうだ。",
+    "音符や和音の話だけでも、かなりのところまで説明できる。それは面白いし、正しいのだと思う。",
+    "でも、それだけでは説明のつかない、何かマジックのようなものが残る。",
+    "そのマジックの半分は、聴く人が持ちこんでいるんじゃないか。最近はそう思っている。"
+   ]
+  },
+  {
+   "id": "again",
+   "title": "何度も聴くこと",
+   "lines": [
+    "新しい曲を次々に聴くのも楽しい。でも、1つの曲を何年も聴くのは、また別の楽しみだ。",
+    "最初は歌を聴く。そのうちベースが聞こえてきて、ある日、うしろで鳴っていた小さな音に気づく。",
+    "何十回も聴いたはずなのに、初めて会った音がいる。あれはうれしい。",
+    "曲がこちらを待っていてくれた、という気がするんだ。"
+   ]
+  },
+  {
+   "id": "dislike",
+   "title": "好きになれない曲",
+   "lines": [
+    "名盤と言われる1枚を聴いて、ぴんとこないことがある。心配しなくていい。",
+    "君の耳が悪いわけでも、その盤が悪いわけでもない。まだ会う日じゃなかった、というだけだ。",
+    "棚に戻しておいて、何年かしたらまた出してみるといい。",
+    "ずっと好きになれなくても、それはそれで君の耳の形だ。大事にしたほうがいい。",
+    "ただ、「嫌い」と「まだ分からない」は、別の引き出しに入れておくといいよ。"
+   ]
+  },
+  {
+   "id": "roots",
+   "title": "さかのぼること",
+   "lines": [
+    "好きな人ができたら、その人が好きだった人を聴いてみる。これがいちばん外れの少ない探し方だと思う。",
+    "最初は古く聞こえるかもしれない。音は薄いし、雑音もある。",
+    "ところが、しばらく聴いていると、知っている節回しがふっと出てくる。",
+    "ああ、ここから来たのか。そう思ったとたん、古い録音が急に近くなる。",
+    "そのあと元の曲に戻ると、前より少し深く聞こえる。得をした気分になるよ。"
+   ]
+  },
+  {
+   "id": "words",
+   "title": "言葉の分からない歌",
+   "lines": [
+    "意味の分からない言葉の歌に、泣きそうになることがある。考えてみると不思議だね。",
+    "声の高さ、息の吸い方、言葉が切れるところ。意味の前に、もう何かが届いている。",
+    "あとで訳を読んで、思っていた歌と全然違っていた、ということもある。",
+    "そのとき、先に感じたほうを捨てなくていい。2つとも、その曲の聴き方だから。"
+   ]
+  },
+  {
+   "id": "silence",
+   "title": "音のない所",
+   "lines": [
+    "曲の中で、いちばん緊張するのは、音が止まった所かもしれない。",
+    "全員がぴたりと止まって、次の1拍を待つ。あの短い間に、聴いているこちらまで息を止めている。",
+    "音楽は、音だけでできているわけじゃないんだね。",
+    "この部屋が静かなのも、手を抜いたわけじゃない。そういうことにしておいてほしい。"
+   ]
+  },
+  {
+   "id": "album",
+   "title": "1枚を通して聴くこと",
+   "lines": [
+    "好きな曲だけを選んで聴くのは便利だ。それを悪く言うつもりはない。",
+    "でもたまには、1枚を頭から終わりまで、並んだ順に聴いてみてほしい。",
+    "地味だと思って飛ばしていた曲が、次の曲のために部屋を暗くしていた。そんなことに気づく。",
+    "最後の曲が終わって、静かになる。あの数秒までが、1枚なんだと思う。"
+   ]
+  },
+  {
+   "id": "alone",
+   "title": "ひとりで聴く、だれかと聴く",
+   "lines": [
+    "ひとりで聴くと、曲は自分のものになる。だれかと聴くと、曲は思い出のものになる。",
+    "隣の人が同じ所で笑ったり、黙ったりする。それだけで、その曲は前と違う曲だ。",
+    "そして何年かたって、またひとりで聴く。すると、隣にいた人のことまで聞こえてくる。",
+    "音楽は、そういう荷物をいくらでも運んでくれる。しかも、重くならない。"
+   ]
+  },
+  {
+   "id": "tired",
+   "title": "つかれた日",
+   "lines": [
+    "つかれた日に、無理に元気な曲を聴かなくていい。",
+    "沈んだ日には、沈んだ曲のほうが隣に座ってくれることがある。励まさず、ただいてくれる。",
+    "何も聴きたくない日もあるだろう。それも、耳が正直に言っていることだ。",
+    "黒板は逃げないし、線も消えない。元気になったら、また来ればいい。"
+   ]
+  },
+  {
+   "id": "genre",
+   "title": "ジャンルのこと",
+   "lines": [
+    "この学校は、教室をジャンルで分けている。分けておいて言うのも変だが、あまり信用しないでほしい。",
+    "1人の人が、いくつもの教室に席を持っている。線は、壁を平気で通り抜けていく。",
+    "ジャンルは、あとから来た人のための案内板だ。作っている本人は、案内板のほうを向いていないことが多い。",
+    "だから、いつもと違う教室の戸も開けてみて。知っている顔が、きっと座っている。"
+   ]
+  },
+  {
+   "id": "influence",
+   "title": "影響ということ",
+   "lines": [
+    "影響を受けるというのは、似ることだと思われている。そうとも限らない。",
+    "憧れて、まねをして、どうしても同じにならなかった。そのずれた所から、その人の音が始まる。",
+    "だとすると、うまくまねできないことは、才能の入り口なのかもしれない。",
+    "黒板の線は、似ている印じゃない。だれかが、だれかに夢中になった跡なんだ。"
+   ]
+  },
+  {
+   "id": "old",
+   "title": "古い録音",
+   "lines": [
+    "何十年も前の録音を聴くと、演奏だけでなく、その部屋の空気まで入っている気がする。",
+    "いすのきしむ音。息を吸う音。弾き終わって、ほっとした感じ。",
+    "その人がもういなくても、再生すれば、また最初の1音から始めてくれる。",
+    "これはかなりすごいことなのに、みんな慣れてしまった。ときどき思い出して、驚いたほうがいい。"
+   ]
+  },
+  {
+   "id": "play",
+   "title": "弾けなくても",
+   "lines": [
+    "楽器が弾けないから音楽は分からない。そう言う人がいるけれど、そんなことはないと思う。",
+    "聴くことも、参加することだ。だれも聴かなければ、曲は空気の揺れのまま終わる。",
+    "手拍子でも、鼻歌でも、膝をたたくだけでもいい。",
+    "体のどこかが動いたなら、君はもうそのバンドの一員だよ。"
+   ]
+  },
+  {
+   "id": "window",
+   "title": "窓の外",
+   "lines": [
+    "どうしていつも窓の外を見ているのか、と聞きたそうだね。",
+    "外を見ていると、頭の中で曲が鳴り始める。景色が変わると、同じ曲が違って聞こえる。",
+    "雨の日の曲、夕方の曲、夜の終わりの曲。君にもあるだろう。",
+    "顔を見せないのは、いま何を聴いているかが、顔に出てしまうからだ。"
+   ]
+  },
+  {
+   "id": "first",
+   "title": "最初の1曲",
+   "lines": [
+    "音楽を好きになった最初の1曲を、覚えているだろうか。",
+    "はっきり覚えている人もいるし、気がついたら好きだった、という人もいる。",
+    "どちらでもいい。大事なのは、そのあと何度も、また好きになり直しているということだ。",
+    "次の「最初の1曲」が、今日かもしれない。だから毎日が、ちょっと楽しみなんだ。"
+   ]
+  }
+ ],
+ "comments": [
+  {
+   "artist_id": "dcb03ce3-67a5-4eb3-b2d1-2a12d93a38f3",
+   "text": "And I'm kind of happy that I developed in my head that I'm never any better than my last concert or my last time I played. So it's like an audition each time.",
+   "say": [
+    "何十年も弾いてきて、まだ毎回がオーディションだと言う。",
+    "普通は、うまくなったら試される側から降りたくなるものだ。この人は降りなかった。",
+    "「前よりうまい」と自分に言った日から、耳は鈍り始めるのかもしれないね。"
+   ]
+  },
+  {
+   "artist_id": "dcb03ce3-67a5-4eb3-b2d1-2a12d93a38f3",
+   "text": "A guitar makes a sound. You pluck the strings. Man, how much more Heaven can you have?",
+   "say": [
+    "難しい話のあとにこれを読むと、肩の力が抜ける。弦をはじいたら、音が出る。それだけのことに、まだ驚いている。",
+    "長く続けるこつを1つ挙げるなら、これじゃないかな。最初の日の驚きを、なくさないことだ。"
+   ]
+  },
+  {
+   "artist_id": "4336a134-d091-4e54-9967-c7c433db6d4e",
+   "text": "I learned by look, you know, being quiet, keep your ears open and listen.",
+   "say": [
+    "「黙って、耳を開いて」。この順番がいい。黙るのが先なんだ。",
+    "話しながらでは、聴けない。考えながらでも、案外聴けていない。",
+    "今日1曲だけ、何もせずに聴いてみてほしい。それだけで、もう稽古だよ。"
+   ]
+  },
+  {
+   "artist_id": "4336a134-d091-4e54-9967-c7c433db6d4e",
+   "text": "I was listening to him before I met him, so why quit listening to him when he was passed and gone?",
+   "say": [
+    "会う前から聴いていた。だから、亡くなっても聴く。言われてみれば、そのとおりだ。",
+    "音楽でつながった相手とは、出会い方も別れ方も、普通と少し違う。",
+    "再生すれば、いつでも続きから会える。悲しいけれど、ありがたい話だね。"
+   ]
+  },
+  {
+   "artist_id": "4f48167c-29b8-4bde-a749-6803ce0a3922",
+   "text": "It's just like heirloom tomatoes; this is heirloom music.",
+   "say": [
+    "在来種のトマト。形はふぞろいで、店には並びにくい。でも、味が濃い。",
+    "その土地で、人の手から手へ種が渡ってきた。歌もそうやって残ってきたということだろう。",
+    "きれいにそろったものばかり聴いていると、たまにこういう味が恋しくなる。"
+   ]
+  },
+  {
+   "artist_id": "4b90c344-31bd-48d1-aa58-8e061a8251c9",
+   "text": "Acting is largely about putting on masks, and music is about removing them.",
+   "say": [
+    "演技は仮面をかぶること、音楽は外すこと。両方をやる人が言うから、重みがある。",
+    "歌うのが恥ずかしいのは、下手だからじゃなくて、素顔が出るからかもしれないね。",
+    "聴くほうも同じだ。何の曲で泣くかを人に知られるのは、少し照れくさい。"
+   ]
+  },
+  {
+   "artist_id": "b0122194-c49a-46a1-ade7-84d1d76bd8e9",
+   "text": "I've never done anything different, just sung the blues. But now they tell me I'm a genius.",
+   "say": [
+    "自分では、変わったことはしていない。ただ歌ってきた。まわりの呼び方のほうが、あとから変わった。",
+    "1つのことを続けていると、世の中が一周して、そこへやって来ることがある。",
+    "ぶれないというのは、案外、静かなことなんだと思う。"
+   ]
+  },
+  {
+   "artist_id": "9a6adb63-10a9-417a-8cd9-3b0fcf5475c5",
+   "text": "And I also prefer playing without a pick, because I don't want to have to think about it.",
+   "say": [
+    "道具を増やす話はよく聞くが、これは減らす話だ。考えることを1つ減らしたら、弾きやすくなった。",
+    "何かがうまくいかないとき、足すのではなく、1つ置いてみる。音楽の外でも使える手だよ。"
+   ]
+  },
+  {
+   "artist_id": "933fdeae-ec68-48e9-a752-8bcfd44bc429",
+   "text": "I think if you're just playing with a flatpick full-time, you're only half playing the guitar.",
+   "say": [
+    "片方のやり方に慣れると、それで全部だと思ってしまう。まだ半分残っているぞ、という話だ。",
+    "聴くほうにも、これはある。いつもの棚だけなら、音楽を半分しか聴いていないのかもしれない。"
+   ]
+  },
+  {
+   "artist_id": "933fdeae-ec68-48e9-a752-8bcfd44bc429",
+   "text": "But you shouldn't get too clogged up with the old stuff to the point where you won't be moving on yourself",
+   "say": [
+    "昔のものが好きだからこそ言える言葉だね。浸かるのはいい。でも、溺れるなと。",
+    "根っこは、そこにとどまるためじゃなくて、伸びるためにある。",
+    "この学校も、昔をたどる場所だ。帰りには、新しい曲も1つ持って帰ってほしい。"
+   ]
+  },
+  {
+   "artist_id": "b972f589-fb0e-474e-b64a-803b0364fa75",
+   "text": "The new Haffner Symphony completely surprised me—for I no longer knew a syllable of it; it is bound to be very effective.",
+   "say": [
+    "自分で書いた曲に、自分で驚いている。しかも、忘れていたと正直に父親へ書く。",
+    "作ったものは、手を離れると他人の顔をして帰ってくる。悪くない再会だったようだ。",
+    "昔の日記や写真でも、同じことがあるね。君も、忘れているいいものを持っているはずだ。"
+   ]
+  },
+  {
+   "artist_id": "b972f589-fb0e-474e-b64a-803b0364fa75",
+   "text": "For here they speak of nothing but Figaro, nothing is played, blown, sung, or whistled but Figaro; no opera attended like Figaro and always Figaro.",
+   "say": [
+    "町じゅうが自分の曲を口笛で吹いている。手紙の字まで、弾んでいるように読める。",
+    "大作曲家も、受けたらうれしい。それを隠さないところがいい。",
+    "口笛で吹かれる曲というのは、もう作った人だけのものじゃない。いちばん幸せな取られ方だ。"
+   ]
+  },
+  {
+   "artist_id": "9ddd7abc-9e1b-471d-8031-583bc6bc8be9",
+   "text": "The only difference is that music has much more powerful means and a more subtle language with which to express thousands of different emotions and frames of mind.",
+   "say": [
+    "音楽には、言葉よりずっと細かい言葉がある、と言っている。",
+    "「悲しい」と一言で書けるものが、音楽だと何百通りにも分かれる。",
+    "だから、曲を聴いて「なんとも言えない」と思ったら、それは君がちゃんと受け取ったということだよ。"
+   ]
+  },
+  {
+   "artist_id": "0e85eb79-1c05-44ba-827c-7b259a3d941a",
+   "text": "There is a great deal of talking about music, and very little said to the purpose.",
+   "say": [
+    "語られているが、的を射ていない。これを読むと、校長の話も短くしたくなる。",
+    "それでも、しゃべってしまうんだ。好きなものについて黙っているのは、難しいからね。",
+    "的を外した言葉でも、その方向に歩いていけば、曲には着く。それでいいことにしよう。"
+   ]
+  },
+  {
+   "artist_id": "0e85eb79-1c05-44ba-827c-7b259a3d941a",
+   "text": "If you ask me what was in my mind while composing a particular song, I answer, the song itself precisely as it stands.",
+   "say": [
+    "この歌は何の歌ですか、と聞かれて、この歌です、と答える。身もふたもないようで、深い。",
+    "言い換えられるなら、最初から曲にしなくてよかった、ということなんだろう。",
+    "分かろうとする手を少し休めて、もう一度頭から鳴らしてみる。答えはだいたい、そこにいる。"
+   ]
+  },
+  {
+   "artist_id": "c278de2c-9696-4fdf-a919-0781cd945e2c",
+   "text": "In music as in love, pleasure is the waste product of creation.",
+   "say": [
+    "楽しさは、作った結果の残りかすだと言う。ずいぶん辛口だ。",
+    "でも、楽しもうと構えた日より、夢中で何かをしていた日のほうが、あとから楽しかったと気づく。",
+    "そう考えると、残りかすもなかなかいいものだよ。"
+   ]
+  },
+  {
+   "artist_id": "691b0e9d-9e57-41cf-932d-a3d21b068e75",
+   "text": "Music begins where the possibilities of language end. That is why I write music.",
+   "say": [
+    "言葉が尽きた所から始まる。だとすると、校長の話が終わってからが本番だ。",
+    "何と言えばいいか分からない夜に、曲をかける。あれは逃げているんじゃない。",
+    "言葉の続きを、音楽に頼んでいるんだ。"
+   ]
+  },
+  {
+   "artist_id": "691b0e9d-9e57-41cf-932d-a3d21b068e75",
+   "text": "Never write an unnecessary note. Every note must live.",
+   "say": [
+    "どの音符も、生きていなければならない。逆に言うと、死んだ音符があるということだ。",
+    "何となく置いた音、埋めるために置いた音。聴くほうは、意外と気づいてしまう。",
+    "少ない音で胸にくる曲があったら、1つずつの音が、ちゃんと息をしているんだと思う。"
+   ]
+  },
+  {
+   "artist_id": "691b0e9d-9e57-41cf-932d-a3d21b068e75",
+   "text": "The sixth symphony always makes me remember the scent of the first snow.",
+   "say": [
+    "交響曲から、初雪の匂い。音を聴いて、鼻が思い出す。",
+    "だれにでもあるはずだ。あの夏の匂いがする曲、台所の匂いがする曲。",
+    "それは解説には書けない。君だけが持っている、その曲の1ページだよ。"
+   ]
+  },
+  {
+   "artist_id": "705076ef-a0c5-472f-bebd-3e72174fcaf4",
+   "text": "It should be like the throat of a bird. A bird is born with that voice and he never tries to push it, otherwise he loses it.",
+   "say": [
+    "鳥は、声を押し出そうとしない。力を入れるほど、声はなくなる。",
+    "がんばっているのに前へ進まないとき、足りないのは力じゃなくて、抜くほうかもしれない。",
+    "大きな声の人が言うから、よけいに効く。"
+   ]
+  },
+  {
+   "artist_id": "c5a0a216-c33c-42dc-92b8-4b60236f8dad",
+   "text": "Every song has a secret language, you know? And you have to understand it.",
+   "say": [
+    "どの歌にも、秘密の言葉がある。ふたを開ける合言葉のようなものかな。",
+    "それは歌詞の中とは限らない。ある1音の長さだったり、息をつぐ場所だったりする。",
+    "好きな曲をよく聴いて、君なりの合言葉を見つけてほしい。人と違っていてもいい。"
+   ]
+  },
+  {
+   "artist_id": "056e4f3e-d505-4dad-8ec1-d04f521cbb56",
+   "text": "We are making the music we would like to listen to.",
+   "say": [
+    "自分たちが聴きたいものを作る。簡単に聞こえるが、いちばん難しい注文だ。",
+    "自分をごまかせないからね。だれかの好みに合わせるほうが、よほど楽だ。",
+    "そして不思議なことに、1人のために正直に作られたものほど、遠くの人に届く。"
+   ]
+  },
+  {
+   "artist_id": "57fca0e2-f9ad-4ae6-af9d-6a6f50cbcd5f",
+   "text": "We are part of the universe, and the music is the code. Music is science more than art.",
+   "say": [
+    "芸術というより科学、宇宙の暗号だと言う。大きく出たね。",
+    "でも、弦を半分の長さにすると、同じ音が高く聞こえる。だれが決めたわけでもないのに。",
+    "人が作ったようで、初めからあったものを拾っているだけ。夜にひとりで聴いていると、そんな気もしてくる。"
+   ]
+  },
+  {
+   "artist_id": "328d146c-79f1-4eb6-9e40-8ee5710c14e5",
+   "text": "I always felt there was a distance between me and the music when it's inside the computer.",
+   "say": [
+    "便利になると、近くなるはずだった。ところが、距離があると感じた。",
+    "画面の中に全部そろっているのに、手がさびしい。分かる気がするね。",
+    "たまには、音のほうへ体ごと行くのもいい。床が震えるような所へ。"
+   ]
+  },
+  {
+   "artist_id": "8dc08b1f-e393-4f85-a5dd-300f7693a8b8",
+   "text": "I think music, in general, is word painting. So when I'm writing songs, the way I produce them is painting those songs.",
+   "say": [
+    "曲を、絵を描くように仕上げる。だとすると、聴くほうは絵の中を歩いていることになる。",
+    "手前にいる声、遠くの壁で鳴っている音。目を閉じると、広さまで見えてくる。",
+    "次に聴くとき、その部屋に何が置いてあるか、数えてみると面白いよ。"
+   ]
+  },
+  {
+   "artist_id": "8970d868-0723-483b-a75b-51088913d3d4",
+   "text": "I've always loved big, over the top piano-driven, rave anthems, and I know they are not very fashionable.",
+   "say": [
+    "流行っていないのは分かっている。でも、好きだ。この「けどね」が、とてもいい。",
+    "好きなものに、許可はいらない。時代遅れと言われたら、そうだよ、と笑えばいい。",
+    "好きだと言い切った人のまわりには、そのうち、同じものを好きな人が集まってくる。"
+   ]
+  },
+  {
+   "artist_id": "f3def1b0-565b-44f5-81c5-d079dda8e65f",
+   "text": "I collect sounds from other records, and I have to know where they come from and how they’re made.",
+   "say": [
+    "この音は、どこから来たのか。知らないと気が済まない。その気持ちで、この学校もできている。",
+    "元をたどるのは、種明かしをしてがっかりするためじゃない。",
+    "知ったあとで聴くと、前より不思議に聞こえる。本物の手品は、種を見てもすごいんだ。"
+   ]
+  },
+  {
+   "artist_id": "f3def1b0-565b-44f5-81c5-d079dda8e65f",
+   "text": "I like twiddling with things, getting up and moving around a room rather than just being plugged into a computer.",
+   "say": [
+    "立ち上がって、部屋の中を動き回る。音楽を作るのも、体を使う仕事なんだね。",
+    "座って考えこんで動けなくなったら、とりあえず立つ。頭より先に、足に相談してみる。",
+    "散歩中に、いい考えが浮かぶ。あれと同じことかもしれないな。"
+   ]
+  },
+  {
+   "artist_id": "7e3b3173-2c1f-42c0-8544-0e6d19bb181f",
+   "text": "The only way you can do anything of any value in art is by knowing how to do it yourself.",
+   "say": [
+    "価値のあることをするには、自分でやり方を知っているしかない。厳しいが、励ましにも聞こえる。",
+    "人に聞いた近道は、その人の足に合わせてある。自分の足で歩いた道だけが、あとに残る。",
+    "遠回りした分は、ちゃんと身についているよ。"
+   ]
+  },
+  {
+   "artist_id": "ff95eb47-41c4-4f7f-a104-cdc30f02e872",
+   "text": "So, if you have a lot of options, you don’t usually have a lot of rapport with the instrument.",
+   "say": [
+    "選べることが多すぎると、心が通い合わない。楽器の話だが、曲の探し方にも聞こえる。",
+    "何千万もの曲が手元にあって、結局何も聴かずに寝てしまう。そんな夜がある。",
+    "そういうときは、1枚だけ決めて、1週間それだけと暮らしてみる。親友は、そうやってできるものだ。"
+   ]
+  },
+  {
+   "artist_id": "ff95eb47-41c4-4f7f-a104-cdc30f02e872",
+   "text": "Picasso was a brilliant thief, and quite happy to acknowledge it. Like any pop musician is, you know? Nobody works in a little cage, they’re always grabbing things and repackaging them.",
+   "say": [
+    "みんな、何かをつかんでは包み直している。泥棒と呼んでおいて、うれしそうだ。",
+    "小さな檻の中で、まったく1人で作る人はいない。黒板の線が、その証拠だよ。",
+    "大事なのは包み直すところだね。そのまま渡すのと、自分の紙で包むのとでは、贈り物が変わる。"
+   ]
+  },
+  {
+   "artist_id": "5700dcd4-c139-4f31-aa3e-6382b9af9032",
+   "text": "It's nearly automatic, very relaxing and easy, and the music is like a gift coming through your fingers. It doesn't happen all the time, and you have to work on it afterwards, edit and so on.",
+   "say": [
+    "指先から贈り物のように届く日がある。でも、いつもじゃないと、ちゃんと付け加えている。",
+    "いい日だけを待っていたら、贈り物は来ない。毎日そこに座っている人の所に、届くんだろう。",
+    "そして、届いたあとに手を入れる。贈り物も、磨くんだね。"
+   ]
+  },
+  {
+   "artist_id": "668fd73c-bf54-4310-a139-305517f05311",
+   "text": "He was a big influence on my singing and he still is. I still enjoy listening and singing with Frank Sinatra.",
+   "say": [
+    "すっかり大人になっても、昔の憧れと一緒に歌うのが楽しいと言う。",
+    "影響を受けるというのは、一度きりの出来事じゃない。ずっと続く、付き合いなんだ。",
+    "君が若いころに好きだった人とも、たまには一緒に歌ってあげて。喜ぶのは、たぶん君のほうだ。"
+   ]
+  },
+  {
+   "artist_id": "0da08c43-c04c-4016-968d-b9d3eb9b7751",
+   "text": "It's like listening to a mystery when you hear some people play. I just say, 'I have no idea how they do that.'",
+   "say": [
+    "自分も弾く人なのに、「どうやってるのか全然わからない」と言う。そこに悔しさがなくて、うれしそうだ。",
+    "分からないものに出会うと、世界が少し広くなる。",
+    "何でも分かるようになったら、きっと、つまらないよ。"
+   ]
+  },
+  {
+   "artist_id": "af18a9bc-e4ab-4068-9489-b64e8186fcf1",
+   "text": "My main purpose as a musician has been to get people singing and get people to make music by themselves.",
+   "say": [
+    "自分が歌うことより、みんなが歌うことが目的だった。舞台のまんなかにいて、そう言える人はなかなかいない。",
+    "上手な歌は人を黙らせる。でも、人に口を開かせる歌もある。",
+    "君がつい口ずさんだなら、その歌の勝ちだ。"
+   ]
+  },
+  {
+   "artist_id": "cb1ca13a-4821-4e66-aff0-0fd6b3dc9a81",
+   "text": "Every performer that's performed my songs has done them better than I did.",
+   "say": [
+    "ぼくよりうまく歌っている。曲を作った人がこう言えるのは、曲を信じているからだと思う。",
+    "だれが歌っても立っていられる。それが、いい曲の骨の強さなんだろう。",
+    "同じ曲を何人もの声で聴き比べると、歌う人の顔より先に、曲の顔が見えてくるよ。"
+   ]
+  },
+  {
+   "artist_id": "72c536dc-7137-4477-a521-567eeb840fa8",
+   "text": "If a song moves you, that's all that's important. I don't have to know what a song means.",
+   "say": [
+    "歌が何を意味するかなんて、知らなくていい。言葉で賞を受け取った場所で、これを言う。",
+    "分かってから感動するんじゃない。先に動かされて、理由はあとから探すんだ。",
+    "探しても見つからないなら、見つからないまま好きでいればいい。"
+   ]
+  },
+  {
+   "artist_id": "d43d12a1-2dc9-4257-a2fd-0a3bb1081b86",
+   "text": "I developed a pretty unusual style, I think. If I'm anything, I'm not a singer but I'm a song stylist.",
+   "say": [
+    "歌がうまいか、ではなく、だれの歌か分かるか。そちらを選んだ人の言葉だ。",
+    "最初の一声で、ああ、この人だと分かる。それは、うまさとは別の財産だと思う。",
+    "君の話し方や歩き方にも、もうスタイルはあるはずだよ。"
+   ]
+  },
+  {
+   "artist_id": "b76645c5-78b0-4e4c-8f95-003f40013a45",
+   "text": "It's so cool that the music kinda lets you be in their life.",
+   "say": [
+    "人生の中にいさせてもらう、と言う。聴いてもらうほうが、お客さんなんだね。",
+    "受験の冬も、引っ越しの朝も、曲は黙ってそこにいた。",
+    "作った人は、その場面を知らない。知らないまま、いさせてもらったと感謝している。いい関係だ。"
+   ]
+  },
+  {
+   "artist_id": "3ec17e85-9284-4f4c-8831-4e56c2354cdb",
+   "text": "Mama, Loretta Lynn, Patsy Cline - I mean, they didn't talk to me about it, but I learned and I watched.",
+   "say": [
+    "教わったわけじゃない。見て学んだ。最初に挙げた名前が母親なのが、いいね。",
+    "人は、教えようとしていない時の姿から、いちばん教わるのかもしれない。",
+    "ということは、君もきっと、知らないうちにだれかの先生になっている。"
+   ]
+  },
+  {
+   "artist_id": "5d02f264-e225-41ff-83f7-d9b1f0b1874a",
+   "text": "It doesn't have to be insightful or anything. It just has to be not a lie.",
+   "say": [
+    "鋭くなくていい、見抜いていなくていい。ただ、うそでなければいい。",
+    "うまいことを言おうとすると、言葉は少しずつうそに寄っていく。校長の話も、気をつけないとね。",
+    "短くて、平凡で、本当。そういう一行が、何十年も残ったりする。"
+   ]
+  },
+  {
+   "artist_id": "5d02f264-e225-41ff-83f7-d9b1f0b1874a",
+   "text": "It's like you're wandering down a path and you don't know what the destination is.",
+   "say": [
+    "行き先も分からずに、小道をぶらぶら歩く。急いで着くための道じゃない。",
+    "この学校の歩き方も、これでいいと思う。地図は渡すけれど、道順は決めない。",
+    "ぶらぶらした人だけが、道ばたの花を知っている。"
+   ]
+  },
+  {
+   "artist_id": "f82bcf78-5b69-4622-a5ef-73800768d9ac",
+   "text": "Yeah, what happened was I wrote so much in this book, I would sit at my table for hours and hours until my mother made me go to bed. And it was like this - this obsession with words and with writing.",
+   "say": [
+    "寝なさいと言われるまで、何時間も机に向かっていた。やらされたら、ああはできない。",
+    "取りつかれる、という言い方をしている。好きになるより、もう少し深い所だね。",
+    "何かに時間を忘れたことがあるなら、それは覚えておくといい。君の地図の、中心かもしれないから。"
+   ]
+  },
+  {
+   "artist_id": "9beb62b2-88db-4cea-801e-162cd344ee53",
+   "text": "I was going to play drums, but then nobody wanted to sing. So I ended up having to do that.",
+   "say": [
+    "だれもやりたがらなくて、自分がやるはめになった。始まりは、そんなものだったりする。",
+    "なりたかったものと、なったものは、少しずれる。そのずれが、面白くしてくれることもある。",
+    "空いた席に座ってみたら、自分の席だった。そんなこともあるんだ。"
+   ]
+  },
+  {
+   "artist_id": "daa09819-5da5-4c7a-8bef-eb372bb27ff1",
+   "text": "The inspiration is hard to come by. And when you lose the inspiration, I think you lose a part of yourself.",
+   "say": [
+    "なかなか来ないものだから、来たときにありがたい。そして、なくしたら自分の一部がなくなる。",
+    "いつでも出てくると思っていると、ある日ふっと消える。",
+    "小さな思いつきでも、書きとめておくといい。未来の君への、置き手紙になる。"
+   ]
+  },
+  {
+   "artist_id": "d5be5333-4171-427e-8e12-732087c6b78e",
+   "text": "I'm going to be performing music 'cause I love music. I'm going to be making music because I'm addicted to making music.",
+   "say": [
+    "好きだから弾く。やめられないから作る。理由が、行ったり来たりしているだけなのがいい。",
+    "何のためにやるのかと聞かれて、うまく答えられないことほど、長く続く気がする。"
+   ]
+  },
+  {
+   "artist_id": "1c46e82f-4764-4d82-a33b-5d5aee5e2881",
+   "text": "We all have eclectic tastes and it's just all comes together in this nice bouillabaisse soup and, you know, with lots of different ingredients.",
+   "say": [
+    "好みがばらばらなのに、1つの鍋になる。具が全部同じなら、ブイヤベースにはならない。",
+    "違う意見の人がいて困ることもある。でも、その人が、味を決めているのかもしれないよ。"
+   ]
+  },
+  {
+   "artist_id": "cc30e630-8c75-4d78-b205-8e2edc6bdaa7",
+   "text": "I say I didn’t write \"Gangsta’s Paradise\"; it was already there and just chose me as a vessel to come through.",
+   "say": [
+    "曲はもうそこにあって、自分は通り道に選ばれただけ。謙遜のようで、少し誇らしげでもある。",
+    "通り道でいるのも、簡単じゃない。戸を閉めていたら、曲は素通りしてしまう。",
+    "いい考えがふと浮かんだら、礼を言って通してあげよう。"
+   ]
+  },
+  {
+   "artist_id": "2792b097-0b1d-4c50-97f6-f7f097f86438",
+   "text": "I think everybody got something to bring to the table. It's like, nobody's going to think like you think.",
+   "say": [
+    "自分と同じように考えるやつなんて、ほかにいない。だから、だれでも何か持っている。",
+    "特別になろうとしなくても、もう1人しかいない。気が楽になる言葉だ。",
+    "君が黒板をたどった道順も、たぶん、世界でほかにだれも歩いていない。"
+   ]
+  },
+  {
+   "artist_id": "2792b097-0b1d-4c50-97f6-f7f097f86438",
+   "text": "Sometimes just giving an artist freedom is more than anything else you can give him.",
+   "say": [
+    "自由を与えることが、何よりも大きいときがある。金でも、助言でもなくて。",
+    "好きにやっていいと言われるのは、うれしくて、少し怖い。責任も一緒に来るからね。",
+    "この学校で君に渡せるものも、結局、それくらいなんだ。"
+   ]
+  },
+  {
+   "artist_id": "bf2e15d0-4b77-469e-bfb4-f8414415baca",
+   "text": "Our whole thing is, how can we present something that will make you feel uncomfortable?",
+   "say": [
+    "気持ちよくさせるのではなく、落ち着かない気分にさせたい。そういう音楽もある。",
+    "ざわざわして、つい止めたくなる。でも、あとで思い出すのは、たいていそっちだ。",
+    "心地よいものだけを並べた部屋では、目が覚めないからね。"
+   ]
+  },
+  {
+   "artist_id": "b625448e-bf4a-41c3-a421-72ad46cdb831",
+   "text": "I think Monk is one of the true greats of all time.",
+   "say": [
+    "史上本当に偉大な1人だと、同じ時代の相手を名指しでほめている。",
+    "競争相手でもあるはずの人を、まっすぐほめる。これができる人は、強い。",
+    "だれかをすごいと言うとき、自分は少しも減らない。それを知っている人の言葉だ。"
+   ]
+  },
+  {
+   "artist_id": "b625448e-bf4a-41c3-a421-72ad46cdb831",
+   "text": "I thought in groups of notes, not of one note at a time.",
+   "say": [
+    "1つずつではなく、かたまりで考える。点ではなく、面で見ているんだね。",
+    "聴くほうも、1音ずつ追いかけると置いていかれる。滝を見るように、全部まとめて浴びてみるといい。",
+    "そのうち、しぶきの1つが光って見えてくる。"
+   ]
+  },
+  {
+   "artist_id": "27613b78-1b9d-4ec3-9db5-fa0743465fdd",
+   "text": "I'm looking to create the moment that I'm actually living in at that moment. And frankly, that's what jazz really is about anyway.",
+   "say": [
+    "作りたいのは、いま生きている、この瞬間。だから、同じ演奏は二度とない。",
+    "録音で聴く私たちは、だれかの「いま」を、何度も「いま」にし直しているわけだ。",
+    "考えてみると、ぜいたくな話だね。"
+   ]
+  },
+  {
+   "artist_id": "27613b78-1b9d-4ec3-9db5-fa0743465fdd",
+   "text": "And great mentors do that. They're able to help you to discover your own truth.",
+   "say": [
+    "すぐれた師は、答えをくれない。答えを見つける手伝いをしてくれる。",
+    "校長としては、耳が痛い。しゃべりすぎたら、遠慮なく戸を閉めて出ていっていい。",
+    "君の答えは、君の耳の中にある。ここは、静かに探せる場所であればいい。"
+   ]
+  },
+  {
+   "artist_id": "8be0594f-8c13-46bb-ab06-f93ffba5c776",
+   "text": "Oh, well, you know, if you listen to one, it's thievery. But if you listen to everybody, it's research.",
+   "say": [
+    "1人だけを聴くのは盗み、全員を聴けば研究。にやりとして言っているのが目に浮かぶ。",
+    "1人だけに憧れると、その人の影になる。大勢に憧れると、混ざって、自分の色になる。",
+    "だから黒板には、こんなに大勢いるんだ。遠慮なく、全員から盗んでいってほしい。"
+   ]
+  },
+  {
+   "artist_id": "561d854a-6a28-4aa7-8c99-323e6ce46c2a",
+   "text": "You've got to start way back there before you can play bop. You've got to have a foundation.",
+   "say": [
+    "新しいことをする前に、ずっと昔から始めなければいけない。新しい音楽のまんなかにいた人の言葉だ。",
+    "高く跳ぶには、深く沈む。土台というのは、そういうことだろう。",
+    "黒板を上へさかのぼるのは、後ろへ下がることじゃない。助走なんだ。"
+   ]
+  },
+  {
+   "artist_id": "80fe34d0-6b4f-4ccd-81c3-281ab37f0451",
+   "text": "Music have been my breath, my backbone, everything. Because music gives you that kind of strength that nothing else can do.",
+   "say": [
+    "呼吸で、背骨。飾りではなく、立っているために要るものだと言う。",
+    "強さをくれる、とも言っている。音楽は何も解決してくれないのに、なぜか立ち上がれる。",
+    "そんな曲を1つ持っていると、人はずいぶん違うよ。"
+   ]
+  },
+  {
+   "artist_id": "eea8a864-fcda-4602-9569-38ab446decd6",
+   "text": "I know I'm playing better than I did. I got ears, too.",
+   "say": [
+    "おれにも耳がある。自分の音を、自分がいちばんよく聴いている、ということだ。",
+    "いばっているようで、これは責任の話でもある。よくない日も、自分で分かってしまうからね。",
+    "人の評価より先に、自分の耳に聞いてみる。まねしたい習慣だ。"
+   ]
+  },
+  {
+   "artist_id": "e9ba8ccb-505f-4e5c-b909-65998d0d35b5",
+   "text": "Jazz is supposed to be the most unselfish of art forms. In jazz, you give yourself completely to make somebody else play their best.",
+   "say": [
+    "いちばん自分本位じゃない芸術。だれかが最高の演奏をできるように、自分を差し出す。",
+    "ソロの人ばかり見てしまうけれど、その後ろで、道を照らしている人がいる。",
+    "今度聴くとき、目立たないほうの人を1人選んで、ずっと追いかけてみて。景色が変わるよ。"
+   ]
+  },
+  {
+   "artist_id": "8e8c7417-c905-46b1-b42a-5260b4274ed4",
+   "text": "For my part, I'll say it was just the style of music I happened to play.",
+   "say": [
+    "大きな名前の付いた運動も、本人にとっては、たまたま弾いていただけ。",
+    "名前は、いつもあとから来る。新しいことをしている人は、それが新しいとは思っていないことがある。",
+    "君がいつもの調子でやっていることにも、いつかだれかが名前を付けるかもしれない。"
+   ]
+  },
+  {
+   "artist_id": "d59c4cda-11d9-48db-8bfe-b557ee602aed",
+   "text": "I remember Pops' recording of \"West End Blues\" and how it used to gas me. It was the first time I ever heard anybody sing without using any words.",
+   "say": [
+    "言葉を使わずに歌う人を、初めて聴いた。その驚きを、ずっと覚えていた。",
+    "意味のない音の並びが、どうして言葉より届くんだろう。",
+    "歌を職業にする人の中に、最初にともった火。それが見える気がする、いい思い出話だ。"
+   ]
+  },
+  {
+   "artist_id": "83a2e0fb-3d9b-46ff-b383-3dde54c15297",
+   "text": "Art is for sharing. If you find any artist and they use the word “this is my,” you know, already there is a problem there.",
+   "say": [
+    "芸術は分かち合うもの。「これはおれの」と言いだしたら、何かがおかしい。",
+    "好きな曲を人に教えて、相手も好きになる。分けたのに、減らないどころか増えている。",
+    "こんなに得な持ち物は、ほかにないね。"
+   ]
+  },
+  {
+   "artist_id": "b539e453-c4fe-47e3-8a07-8517eac74429",
+   "text": "I think what an artist does is try to live, mainly, and then be honest.",
+   "say": [
+    "アーティストがすることは、生きてみることと、正直でいること。作ることより先に、それが来る。",
+    "ということは、アーティストでなくても、半分はもう同じことをしているわけだ。",
+    "残りの半分、正直でいるほうが、なかなか難しいんだけどね。"
+   ]
+  },
+  {
+   "artist_id": "a7f7df4a-77d8-4f12-8acd-5c60c93f4de8",
+   "text": "Ideally I'm recording all the time, 24 hours a day, but I can't.",
+   "say": [
+    "一日じゅう録音していたい。でも、それはできない。この、あきらめ方が好きだ。",
+    "世界は、録音されないまま鳴っている。やかんの音も、廊下の足音も、いま一度きりだ。",
+    "1分だけ、何もかけずに耳をすましてみて。もう、何か始まっているから。"
+   ]
+  },
+  {
+   "artist_id": "a7f7df4a-77d8-4f12-8acd-5c60c93f4de8",
+   "text": "I have a longing for sustaining sounds such as violin or organ.",
+   "say": [
+    "ピアノの音は、鳴った瞬間から消えていく。だから、鳴り続ける音に憧れる。",
+    "ないものに憧れる気持ちが、その人の音をやさしくしているのかもしれない。",
+    "消えていくから美しい、とも言える。最後の余韻まで聴くと、どちらの気持ちも分かる気がするよ。"
+   ]
+  },
+  {
+   "artist_id": "92bb085a-2924-4479-b627-181a1835d2f5",
+   "text": "I think that the more limited people are, the more ingenious they begin to get.",
+   "say": [
+    "制約があるほど、人は工夫する。足りないことが、味になる。",
+    "何でもできる道具を前にすると、かえって手が止まる。3つしか音が出せなければ、その3つを必死で磨く。",
+    "君がいま何か足りないと思っているなら、そこが面白くなる場所かもしれない。"
+   ]
+  },
+  {
+   "artist_id": "44c64a30-1d58-49c5-b314-6e02fba49526",
+   "text": "I won’t retire ever! I love creating far too much.",
+   "say": [
+    "引退なんて絶対しません。「好きすぎるんです」。気持ちのいい言い切りだ。",
+    "続けられるか心配するより、好きすぎて困っている。うらやましいね。",
+    "何かを好きすぎて困ったことがあるなら、君も仲間だよ。"
+   ]
+  },
+  {
+   "artist_id": "5ffb73c0-b739-4231-ba22-f8d361be1d45",
+   "text": "I think dealing with sound on a tactile and sensory level is very important.",
+   "say": [
+    "音を、手ざわりで扱う。ざらざらした音、ひんやりした音、毛布のような音。",
+    "耳だけで聴いていると思っていたが、案外、指や肌でも聴いているんだね。",
+    "いま好きな曲の手ざわりを、1つの言葉にしてみて。いい遊びだよ。"
+   ]
+  },
+  {
+   "artist_id": "5ffb73c0-b739-4231-ba22-f8d361be1d45",
+   "text": "I feel there are still many undiscovered beats and rhythms which will sway the hearts of people.",
+   "say": [
+    "人の心を揺さぶるリズムは、まだたくさん見つかっていない。",
+    "もう全部出つくした、と言う人は、いつの時代にもいた。そのたびに、だれかが次の扉を開けてきた。",
+    "黒板の下の端は、行き止まりじゃない。まだ書いていないだけなんだ。"
+   ]
+  },
+  {
+   "artist_id": "ac5af671-1df0-4312-8b7b-e61992ecc883",
+   "text": "For me, 20th century music is a treasure trove.",
+   "say": [
+    "20世紀の音楽は、宝の山。まさにその山に、この学校は建っている。",
+    "宝は、光っているとは限らない。土をかぶって、だれかに掘られるのを待っているものもある。",
+    "スコップは渡した。あとは、好きな所を掘ってほしい。"
+   ]
+  },
+  {
+   "artist_id": "63ba8239-cac4-402c-bef6-f26da4881da4",
+   "text": "It’s not just an instrument to me, it’s a key… something that can take you anywhere.",
+   "say": [
+    "楽器ではなく、鍵。どこへでも連れて行ってくれる。",
+    "君にとっての鍵は、楽器じゃなくてもいい。1枚のレコードでも、1冊の本でもいい。",
+    "鍵は、しまっておくと、ただの金属だ。どこかの戸に差してみないとね。"
+   ]
+  },
+  {
+   "artist_id": "63ba8239-cac4-402c-bef6-f26da4881da4",
+   "text": "We create music because there’s something we want to share with people that can’t be explained with words.",
+   "say": [
+    "言葉では説明できないけれど、分かち合いたいものがある。だから、音楽を作る。",
+    "説明できないなら黙っていればいいのに、黙っていられない。人間はそういう所がかわいい。",
+    "うまく言えないものを抱えたら、曲を1つ送ってみるといい。伝わる人には、伝わるから。"
+   ]
+  },
+  {
+   "artist_id": "f3d8c154-208d-4efa-b52d-7e9f16adcdae",
+   "text": "Music ought to be challenging, stimulating on many different levels, but it's not enough just to be those things. Music should help set one free.",
+   "say": [
+    "刺激的なだけでは足りない。人を自由にする助けにならなければ。",
+    "聴いたあとで、少し息がしやすくなる。自由というのは、それくらいの小ささから始まるのかもしれない。",
+    "今日の1曲は、君の窓を開けてくれただろうか。"
+   ]
+  },
+  {
+   "artist_id": "486067ad-56d6-48b5-957b-d6cfe3e1af73",
+   "text": "Whatever we do—whether it's releasing CDs and recording music—it's all to go on tour to come see you guys.",
+   "say": [
+    "CDを出すのも録音するのも、全部、会いに行くため。順番が、とてもはっきりしている。",
+    "遠くで聴いている人は、自分のほうが会いに行くと思っている。相手も、同じことを思っていたわけだ。",
+    "両方から歩いてくるから、あの晩はあんなに熱いんだね。"
+   ]
+  },
+  {
+   "artist_id": "51dca3ab-7618-4816-9353-ac417462bb51",
+   "text": "In my mind, a good guitar solo will trigger emotions, and you will not forget it once you hear it.",
+   "say": [
+    "一度聴いたら、忘れられないもの。速さでも、難しさでもない。",
+    "口で歌えるギターソロが、君にも1つくらいあるだろう。",
+    "指の仕事が、いつの間にか声になっている。それが、感情を呼び起こすということかもしれない。"
+   ]
+  },
+  {
+   "artist_id": "9119e57f-1086-48b2-8a93-57feacb7f6d9",
+   "text": "Well, if it's not music, then interpret it as something other than music. It doesn't have to be music.",
+   "say": [
+    "音楽じゃないと言うなら、音楽以外の何かでいい。このゆるやかさは、強さだと思う。",
+    "名前のことで言い争わない。自分は、面白いと思ったものを鳴らすだけ。",
+    "新しいものに出会って、これは何だろうと戸惑ったら、名前は後回しにして、まず楽しもう。"
+   ]
+  },
+  {
+   "artist_id": "9119e57f-1086-48b2-8a93-57feacb7f6d9",
+   "text": "Electricity is a natural energy. Human innovation created that form of the violin as an instrument. The same goes for all other instruments.",
+   "say": [
+    "電気は、自然のエネルギー。バイオリンの形も、人間の工夫。そう並べられると、境目が消える。",
+    "冷たい機械の音、温かい木の音。そう思っていたのは、こちらの思いこみかもしれない。",
+    "雷だって、もとは空の楽器だからね。"
+   ]
+  },
+  {
+   "artist_id": "078be324-de92-4c72-9371-65bdcf324154",
+   "text": "The more difficult making music becomes, the more enjoyable it goes.",
+   "say": [
+    "難しくなるほど、楽しくなる。解けない問題を前に、にこにこしている人の顔が浮かぶ。",
+    "簡単にできることは、すぐに飽きる。手こずるものだけが、長く遊んでくれる。",
+    "この学校の謎も、難しいと言われた。少しは楽しんでもらえただろうか。"
+   ]
+  },
+  {
+   "artist_id": "078be324-de92-4c72-9371-65bdcf324154",
+   "text": "Just listening to the first bar of the music is enough to understand what the person who made it was thinking. It doesn't lie.",
+   "say": [
+    "最初の1小節で、作った人の考えが分かる。うそはつけない。聴くほうも、作るほうも、怖い話だ。",
+    "でも、逆から見れば、心をこめたことも、1小節で伝わるということだ。",
+    "次に新しい曲を聴くとき、最初の数秒だけ、耳をぐっと近づけてみて。"
+   ]
+  },
+  {
+   "artist_id": "8472f0ce-c57d-46f2-93db-d4a6f6e6473a",
+   "text": "It's like a never-ending adventure for me. I just want to be alone with the piano, looking at myself as a pianist.",
+   "say": [
+    "ピアノとふたりきり。1人ではなく、ふたりと数えるのがいい。",
+    "終わりのない冒険だと言う。終わりがないのを、喜んでいるんだね。",
+    "静かな部屋で、何かとふたりきりになる時間。長く続く人は、みんな持っている気がする。"
+   ]
+  },
+  {
+   "artist_id": "e46cec1d-2758-4009-b7b0-930ed0465bdf",
+   "text": "To be a musician is not a profession, it's a commitment. To be a musician, if you don't love it sooooooo much, is some sort of misunderstanding about life and about music.",
+   "say": [
+    "職業ではなく、身をささげること。ずいぶん厳しい。ものすごく好きでないなら、とまで言う。",
+    "聴く側に回った私たちは、気が楽だ。好きなだけ好きでいればいい。",
+    "ただ、ここまで身をささげた人の音だと思って聴くと、背筋は少し伸びるね。"
+   ]
+  },
+  {
+   "artist_id": "e46cec1d-2758-4009-b7b0-930ed0465bdf",
+   "text": "The last movement of that piece is, anyway, an 18th century Allegretto, like a Mozart piano concerto last movement, only wrong notes, that's all.",
+   "say": [
+    "音が違っているだけで、中身は18世紀の踊りよ、と言う。これを聞くと、難しい曲が急に怖くなくなる。",
+    "知らない言葉で話している人が、実は昔なじみの冗談を言っていた。そんな感じだ。",
+    "とっつきにくい曲には、知っている形を1つ探してみる。入り口は、たいてい開いている。"
+   ]
+  },
+  {
+   "artist_id": "09d4a85c-4916-4b4e-bc96-c4cfcf371046",
+   "text": "自分って一体何なのか、と考えたときに、最後に残るのはやっぱり、『普遍的なものを作りたい』ということなんだろうなと思うんです。",
+   "say": [
+    "自分とは何かと考えて、最後に残ったのは、普遍的なものを作りたいという気持ちだった。",
+    "自分を深く掘っていくと、なぜか、みんなのいる所に出る。",
+    "1人の部屋で書かれた歌を、大勢が自分の歌だと思う。その不思議の、種明かしかもしれないね。"
+   ]
+  },
+  {
+   "artist_id": "f4abc0b5-3f7a-4eff-8f78-ac078dbce533",
+   "text": "But you can't just sit down and make something perfect immediately every time.",
+   "say": [
+    "座ってすぐに、毎回完璧なものができるわけじゃない。できる人だと思っていたから、ほっとする。",
+    "私たちが聴くのは、残った1つだけだ。その下に、残らなかったものが山ほどある。",
+    "うまくいかない日は、山を高くしている日だと思えばいい。"
+   ]
+  },
+  {
+   "artist_id": "4967c0a1-b9f3-465e-8440-4598fd9fc33c",
+   "text": "It's a process which I really enjoy because there are no shortcuts.",
+   "say": [
+    "近道がない。だから、本当に楽しい。普通は、そこで嫌になる。",
+    "早く終わらせたいことと、終わってほしくないこと。人生には2種類の作業がある。",
+    "後のほうを1つ持っている人は、幸せだと思うよ。"
+   ]
+  },
+  {
+   "artist_id": "650e7db6-b795-4eb5-a702-5ea2fc46c848",
+   "text": "I had never heard somebody with such a strong musical perspective that combined so many different genres and types of music in such a boundless way.",
+   "say": [
+    "その人を聴くまで、あんなに自由に混ぜる人は知らなかった。扉が開いた瞬間を、覚えている。",
+    "混ぜてもいいんだ、と知ること。それだけで、人は遠くまで行ける。",
+    "君にも、「いいんだ」と教えてくれた人がいるだろうか。"
+   ]
+  },
+  {
+   "artist_id": "5f264b87-d5f6-487d-aa3e-ae4c5f0c6fc9",
+   "text": "Writing without performing is not interesting.",
+   "say": [
+    "書くだけで、自分で歌わないなんて、おもしろくない。簡単な言葉で、胸を張っている。",
+    "人に任せたほうが、うまくいくこともあるだろう。でも、おもしろいのは自分でやることだ。",
+    "最後はおもしろいほうを選ぶ。長く続けた人は、みんなそうなのかもしれない。"
+   ]
+  },
+  {
+   "artist_id": "8e494408-8620-4c6a-82c2-c2ca4a1e4f12",
+   "text": "I only write an album because I'm working through something big and private that I can't do without the help of my art.",
+   "say": [
+    "乗り越えようとしているときだけ、アルバムを書く。自分の芸術に、助けてもらうために。",
+    "人を助けた1枚が、実は、作った本人を最初に助けていた。",
+    "だから効くのかもしれないね。まず自分で飲んでみた薬だから。"
+   ]
+  },
+  {
+   "artist_id": "8e494408-8620-4c6a-82c2-c2ca4a1e4f12",
+   "text": "The cool thing about pop music is the inbuilt collective nature of what you're doing. I never lose sight of the fact that this is a medium for a lot of people.",
+   "say": [
+    "もともと、みんなで分かち合うもの。それを忘れない、と言う。",
+    "みんなが知っている曲を、軽く見る人がいる。でも、知らない人どうしが一緒に歌えるのは、その曲のおかげだ。",
+    "大勢に向かって開いている戸。それを作るのは、狭い戸より難しいんだと思う。"
+   ]
+  },
+  {
+   "artist_id": "29730ee3-e1c7-4e28-9ccd-3a0e6b0e8103",
+   "text": "With the slower tempo, you can sing different words because you have more time.",
+   "say": [
+    "テンポがゆっくりなら、言葉がたくさん入る。時間に余裕があるから。",
+    "音楽の話なのに、暮らしの話に聞こえる。急いでいると、言いたいことも言えないからね。",
+    "今日は少しゆっくりな曲をかけて、だれかと話してみるのはどうだろう。"
+   ]
+  },
+  {
+   "artist_id": "7c09d8af-895a-4337-bb46-b4b6dcabff10",
+   "text": "Toots was an angel of joy, he brought joy. He was the type of angel that no matter where you are when they appear, magically everybody's happy.",
+   "say": [
+    "その人が現れると、みんなが幸せになる。喜びの天使だった、と言う。",
+    "何を成しとげたかより、来ると部屋が明るくなった、と思い出してもらえる。",
+    "すばらしい人生のほめ方だと思うよ。"
+   ]
+  },
+  {
+   "artist_id": "7c09d8af-895a-4337-bb46-b4b6dcabff10",
+   "text": "I don't sing about things I've pretended to do, pretended to see.",
+   "say": [
+    "やったふり、見たふりのことは、歌わない。",
+    "かっこよく見せたい気持ちは、だれにでもある。それを1つずつ落としていって、残ったものだけを歌う。",
+    "数は減るだろう。でも、残った歌は強いよ。"
+   ]
+  },
+  {
+   "artist_id": "2caa54a7-b08c-41da-b892-3a41abe778be",
+   "text": "People ask how come I'm still here after all this time, and when someone or something creative reach its peak, it will naturally start to decay and decline. I don't reach my peak yet.",
+   "say": [
+    "長く続く秘密を聞かれて、まだ頂点に達していないから、と答える。",
+    "登りきったと思わなければ、下り坂も始まらない。なんて見事な理屈だろう。",
+    "この部屋の謎を解いた君にも、言っておきたい。まだ頂点じゃないよ。"
+   ]
+  },
+  {
+   "artist_id": "cbfb9bcd-c5a0-4d7c-865f-2c641c171e1c",
+   "text": "It's a concern for people. Reggae is more than just a party. It has spiritual depth, social commentary and social consciousness. It's an awakening music.",
+   "say": [
+    "ただのパーティー音楽じゃない。目を覚まさせる音楽だ、と言う。",
+    "体は揺れているのに、頭は起こされる。両方いっぺんに来るから、油断できない。",
+    "気持ちよく踊ったあとで、言葉のほうも追いかけてみて。同じ曲が、もう1つ見つかる。"
+   ]
+  },
+  {
+   "artist_id": "6e14dc18-9313-4afa-9344-4b6c2bf80fca",
+   "text": "But in a recording session, I never use a click – I want the rhythm to breathe and it doesn't with the click there.",
+   "say": [
+    "リズムに、呼吸してほしい。きっちりした機械の拍に合わせると、息をしなくなる。",
+    "ほんの少し前に出たり、後ろで待ったりする。そのゆれを、私たちは気持ちいいと感じる。",
+    "きちょうめんに暮らしすぎた週は、君のリズムにも、少し息をさせてあげよう。"
+   ]
+  },
+  {
+   "artist_id": "6e14dc18-9313-4afa-9344-4b6c2bf80fca",
+   "text": "I don't think I'm a great drummer, I just work at a formula. I like to make people dance and I listen to a lot of African rhythms.",
+   "say": [
+    "すごいドラマーだとは思わない。自分の型を磨いているだけ。目的は、人を踊らせること。",
+    "腕前を見せたいのか、人を喜ばせたいのか。迷ったときに、戻れる場所がある人は強い。",
+    "すごいと言われるのは、だいたい、そういう人のほうなんだ。"
+   ]
+  },
+  {
+   "artist_id": "ba550d0e-adac-4864-b88b-407cab5e76af",
+   "text": "Once you've written them, once you've released them, they're like birds. They fly away, and you have no control over them.",
+   "say": [
+    "世に出した曲は、鳥のようなもの。飛んでいって、もうどうにもできない。",
+    "寂しそうにも、うれしそうにも読める。たぶん、両方だ。",
+    "その鳥が、いま君の肩にとまっている。何を歌ってくれるかは、もう、君との間のことだよ。"
+   ]
+  },
+  {
+   "artist_id": "ba550d0e-adac-4864-b88b-407cab5e76af",
+   "text": "Writing with John was a lot easier because you've actually got a sounding board.",
+   "say": [
+    "すぐに反応を返してくれる相手がいるほうが、ずっと楽だった。",
+    "「それ、いいね」でも「そこは違う」でもいい。1人で考えていると、その一言がない。",
+    "そういう相手がいるなら、今日、曲の1つでも送ってあげるといい。"
+   ]
+  },
+  {
+   "artist_id": "300c4c73-33ac-4255-9d57-4e32627f5e13",
+   "text": "I love playing with other human beings. I've never practiced drums unless there was another human being in the room.",
+   "say": [
+    "1人では一度も練習したことがない。ドラマーとしては、驚くような話だ。",
+    "だれかがいて、初めて鳴らしたくなる。この人にとって、音楽は会話なんだね。",
+    "会話の練習を、1人でする人はいない。そう考えると、筋が通っている。"
+   ]
+  },
+  {
+   "artist_id": "0383dadf-2a4e-4d10-a46a-e9e041da8eb3",
+   "text": "Well, you see, songs aren't about guitars to me. Songs are about truthfully, a song is about a singer, in my opinion.",
+   "say": [
+    "ギターの名手が、曲は歌い手のものだと言う。主役を、すっと譲っている。",
+    "譲れる人のギターは、出るべき所が分かっている。だから、出てきたときに、あんなに気持ちいい。",
+    "前に出る力と、下がる力。両方で、一人前なんだろう。"
+   ]
+  },
+  {
+   "artist_id": "06fb1c8b-566e-4cb2-985b-b467c90781d4",
+   "text": "We use the same thing anyone else would, but we use it with imagination and common sense.",
+   "say": [
+    "使っているのは、ほかの誰とも同じもの。ただ、想像力と常識をもって使う。",
+    "想像力だけなら、分かる。そこに常識を並べたのが面白い。",
+    "とんでもない音の裏に、落ち着いた頭がある。魔法使いは、たいてい、よく分かっている人なんだ。"
+   ]
+  },
+  {
+   "artist_id": "5441c29d-3602-4898-b1a1-b77fa23b8e50",
+   "text": "I needed to sing because nobody else was singing my songs.",
+   "say": [
+    "だれも歌ってくれなかったから、自分で歌うしかなかった。信じられない理由だ。",
+    "断られた道の先に、その人の道があった。世の中の損得は、分からないものだね。",
+    "だれもやってくれないことがあるなら、それは、君がやる番なのかもしれない。"
+   ]
+  },
+  {
+   "artist_id": "65314b12-0e08-43fa-ba33-baaa7b874c15",
+   "text": "Well, you get it. But you get it after sweating.",
+   "say": [
+    "言葉は降りてくる。ただし、汗をかいたあとで。",
+    "空から降ってくるのを、寝て待っているわけではない。先に、さんざん掘っている。",
+    "ひらめきという言葉に、少しだけ汗の匂いが戻ってくる。いい名言だと思う。"
+   ]
+  },
+  {
+   "artist_id": "65f4f0c5-ef9e-490c-aee3-909e7ae6b2ab",
+   "text": "I'm a frustrated wannabe drummer, and he's frustrated wannabe guitar player and singer.",
+   "say": [
+    "ドラマーになりたかったギタリストと、ギタリストになりたかったドラマー。うまくいくわけだ。",
+    "相手の仕事に憧れているから、相手のやりたいことが分かる。口も出すだろうけどね。",
+    "なれなかったものは、消えない。隣の人への敬意になって、残るんだ。"
+   ]
+  },
+  {
+   "artist_id": "a3cb23fc-acd3-4ce0-8f36-1e5aa6a18432",
+   "text": "We knew so little about composition we just experimented.",
+   "say": [
+    "ほとんど知らなかったから、ただ実験していた。知らないことが、自由になった。",
+    "知識は、あとからいくらでも増える。知らないでいられる時間は、最初だけだ。",
+    "まだよく知らない教室があるなら、チャンスだよ。いちばん面白い時期だ。"
+   ]
+  },
+  {
+   "artist_id": "f37b3f31-b1f8-4b88-8cb5-b34f709b17d7",
+   "text": "I wanted to start a band where we'd have something of our own. I realized I didn't think I was going to get very far, longterm, as an imitative artist because I'm not a skillful enough singer.",
+   "say": [
+    "うまくないから、人の真似では勝てない。それなら、自分たちだけのものを作ろう。",
+    "弱い所を隠す代わりに、そこから出発した。言い訳を、作戦に変えてしまった。",
+    "君の苦手なことの中にも、作戦が1つ、眠っているかもしれない。"
+   ]
+  },
+  {
+   "artist_id": "2ce02909-598b-44ef-a456-151ba0a3bd70",
+   "text": "But I'm not a blues singer. I'm a singer that can sing the blues.",
+   "say": [
+    "ブルース歌手じゃない。ブルースも歌える歌手だ。「も」の一文字に、誇りが詰まっている。",
+    "人は、分かりやすい札を貼りたがる。教室を分けている校長も、人のことは言えない。",
+    "だから、この学校では、1人が何枚札を持っていてもいいことにしている。"
+   ]
+  },
+  {
+   "artist_id": "1ee18fb3-18a6-4c7f-8ba0-bc41cdd0462e",
+   "text": "When I listen to my music, I listen as a listener.",
+   "say": [
+    "自分の音楽を、ひとりの聴き手として聴く。作った人の席を立って、客席に座り直すんだね。",
+    "自分のしたことを、離れて眺める。簡単そうで、なかなかできない。",
+    "でも、できると、少しだけ自分にやさしくなれる気がするよ。"
+   ]
+  },
+  {
+   "artist_id": "070d193a-845c-479f-980e-bef15710653e",
+   "text": "Guitarists should listen to singers for solo ideas – especially women singers.",
+   "say": [
+    "ギターのソロのために、歌い手を聴く。答えを、隣の教室へ探しに行く話だ。",
+    "歌う人は、息をつぐ。だから、間ができる。指は息をしないから、つい埋めてしまう。",
+    "行きづまったら、自分の分野の外を見る。いいことを教わったね。"
+   ]
+  },
+  {
+   "artist_id": "2944824d-4c26-476f-a981-be849081942f",
+   "text": "I felt let out of a cage – that I could improvise on these popular songs with the classical technique.",
+   "say": [
+    "檻から出してもらえた、と言う。身につけた技術が、檻から、翼に変わった日だ。",
+    "厳しく習ったことが、無駄になったわけじゃない。使う場所が、変わっただけなんだ。",
+    "いま君が窮屈だと思っているものも、別の空の下では、翼かもしれないよ。"
+   ]
+  },
+  {
+   "artist_id": "afb680f2-b6eb-4cd7-a70b-a63b25c763d5",
+   "text": "These guys back in the day would, you know, there was no smoke and mirrors. It was just raw talent and they would step out on stage with a three-piece band and command an audience.",
+   "say": [
+    "むき出しの才能だけで、客席をつかむ。逃げ場のない舞台だ。",
+    "3人なら、1人が止まれば穴があく。だから、全員がずっと生きている。",
+    "音の少ない録音を聴くときは、そのすき間に立っている度胸も、一緒に聴いてみて。"
+   ]
+  },
+  {
+   "artist_id": "8ef1df30-ae4f-4dbd-9351-1a32b208a01e",
+   "text": "I didn't use to feel so excited about writing or working with other people. It's actually really cool when you open yourself up to creative forces in one room.",
+   "say": [
+    "前は、そんなにわくわくしなかった。それが変わった、というのがいい。",
+    "1人でできる人ほど、人と作るのは怖い。自分のやり方を、いったん置くことになるからね。",
+    "考えが変わるのは、恥ずかしいことじゃない。部屋の窓が、1つ増えただけだ。"
+   ]
+  },
+  {
+   "artist_id": "38dd6337-19ae-4793-ab4b-313eff523457",
+   "text": "Well, first of all, I always used great musicians. And the better the musicians, the better the songs become.",
+   "say": [
+    "いつも、腕のいい人と組んできた。隠さずに言うところが、かえって頼もしい。",
+    "自分より上手な人を呼ぶのは、少し勇気がいる。それができる人の曲が、よくなっていく。",
+    "黒板の線の横には、名前の出ない名手も、大勢いるはずだよ。"
+   ]
+  },
+  {
+   "artist_id": "9436fbf8-5498-43e9-9a8d-eccbe53df6ad",
+   "text": "Like, I think there's an art to being boring. Or what people would see as boring, and there's an art to that.",
+   "say": [
+    "退屈でいることにも、技がある。退屈はなくすものだと思っていたから、立ち止まってしまう。",
+    "同じことを、静かに繰り返す。派手なことをしない。それに耐えられるのは、技なんだね。",
+    "何も起きない曲を、最後まで聴いてみるのもいい。何も起きていないわけじゃないと、気づくから。"
+   ]
+  },
+  {
+   "artist_id": "9436fbf8-5498-43e9-9a8d-eccbe53df6ad",
+   "text": "People always say, like, 'Practice makes perfect.' But my dad would say, 'No, perfect practice makes perfect.'",
+   "say": [
+    "練習が完璧をつくるのではない。完璧な練習が、完璧をつくる。父親の言葉だそうだ。",
+    "ただ回数を重ねると、下手なところまで、しっかり覚えてしまう。",
+    "ゆっくりでいいから、1回をていねいに。聴くことにも、当てはまりそうだね。"
+   ]
+  }
+ ]
+}
