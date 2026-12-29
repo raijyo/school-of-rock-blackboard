@@ -1,6 +1,7 @@
 // 黒板の人を押した瞬間に、その人が指やカーソルの下から動かない（2026-12-26 raijyo さんの録画で見つかった不具合）
 // 「押すと沈む」の縮小が黒板の左上を中心にかかり、左上から遠い人ほど大きくずれて、選べないことがあった
 const { test, expect } = require("@playwright/test");
+require("./tour-off")(test);
 
 test("黒板の人は、押しているあいだ動かず、名前の上を押しても選べる", async ({ page }, testInfo) => {
   await page.addInitScript(() => { localStorage.setItem("touch.tour.board", "1"); });

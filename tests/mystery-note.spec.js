@@ -1,6 +1,7 @@
 // 指示書 061 の確認: 謎解きのノート、案内の減らし方、「この学校について」、デバッグの合言葉。
 // 謎の答えはこのファイルの文と画面の写真に出さない（答えは docs/data/mystery.json から読むだけ）
 const { test, expect } = require("@playwright/test");
+require("./tour-off")(test);
 const fs = require("fs");
 const path = require("path");
 const crypto = require("crypto");

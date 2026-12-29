@@ -1,6 +1,7 @@
 // 廊下から検索とリクエスト（指示書 022）の確認。スマホ（360×740・タッチ）と PC（1280×800・マウス）で動かす。
 // 公開データベースと GitHub の返事は、固定のデータに置き換える（tests/mock-db.js。015 の確認と同じ）
 const { test, expect } = require("@playwright/test");
+require("./tour-off")(test);
 const fs = require("fs");
 const path = require("path");
 const { mockDB } = require("./mock-db");

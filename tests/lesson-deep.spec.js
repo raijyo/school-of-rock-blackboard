@@ -1,5 +1,6 @@
 // 特別授業を深くする（指示書 018）の確認: ジャケット（Spotify の公式の埋め込み）、全曲紹介、目次、つながらないとき
 const { test, expect } = require("@playwright/test");
+require("./tour-off")(test);
 const fs = require("fs");
 const path = require("path");
 

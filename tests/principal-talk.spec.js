@@ -1,6 +1,7 @@
 // 指示書 071 の確認（1回目）: 校長の長い話と、名言の解説。
 // 校長室の中身は写真に撮らない（画面の字は数と決まった値で確かめる）。謎の答えは出さない（解き終えた状態を作ってから入る）
 const { test, expect } = require("@playwright/test");
+require("./tour-off")(test);
 const fs = require("fs");
 const path = require("path");
 

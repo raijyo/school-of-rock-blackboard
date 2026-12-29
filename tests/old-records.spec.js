@@ -2,6 +2,7 @@
 // 生徒手帳（読んだ記録）、謎解き第1章の途中、第1章を解いた人、校長室の「君の1曲」、壊れた第2章の記録。
 // 謎の答えや部屋の中身は使わない（記録の形だけを作る）。失敗しても画面の字を残さないよう、写真とトレースは撮らない。
 const { test, expect } = require("@playwright/test");
+require("./tour-off")(test);
 const fs = require("fs");
 const path = require("path");
 

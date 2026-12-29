@@ -1,5 +1,6 @@
 // 指示書 055 の確認: お祝いと吹き出しが重ならない（スマホ）、黒板の下の長押しの案内が切れない（スマホ）
 const { test, expect } = require("@playwright/test");
+require("./tour-off")(test);
 const fs = require("fs");
 const path = require("path");
 

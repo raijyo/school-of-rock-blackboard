@@ -7,6 +7,7 @@
 //   3. 字と地の色の差（WCAG のコントラスト比 4.5 以上、大きい字は 3 以上）
 //   4. 押せるものは枠か地の色があり、押せない字と見分けが付く
 const { test, expect } = require("@playwright/test");
+require("./tour-off")(test);
 const fs = require("fs");
 const path = require("path");
 

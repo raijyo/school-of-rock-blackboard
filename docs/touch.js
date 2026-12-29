@@ -326,7 +326,14 @@
   // 初めて来た人に1回だけ: 押せるものを順に光らせて「光っているものは押せます」
   function tourDone(key) { return store.get(`touch.tour.${key}`) === "1"; }
   function markTour(key) { store.set(`touch.tour.${key}`, "1"); }
+  // ツアー（指示書 068）の間は、自分から出る言葉を待たせる: 5秒の案内は出さず、お祝いはツアーが終わってから1回だけ出す
+  let held = false, heldCel = null;
+  function hold(on) {
+    held = !!on;
+    if (!held && heldCel) { const q = heldCel; heldCel = null; celebrate(q); }
+  }
   function banner(host, text, sec = 3) {
+    if (held) return null;
     const L = layer(host);
     for (const o of L.querySelectorAll(".tap-banner")) o.remove();
     const b = div("tap-banner", text);
@@ -422,6 +429,7 @@
     for (const { b, life } of w) { if (!b.isConnected) continue; b.classList.remove("cel-wait"); clearTimeout(b._t); b._t = setTimeout(() => b.remove(), life); }
   }
   function celebrate(o) {
+    if (held) { if (!heldCel || (o.big && !heldCel.big)) heldCel = o; return; }
     if (celQ) { if (o.big && !celQ.big) celQ = o; return; }
     celQ = o;
     setTimeout(() => { const q = celQ; celQ = null; showCelebrate(q); }, 300);
@@ -466,6 +474,6 @@
   // 画面のどこかを押すと、すぐ終わる（押したものは止めない）
   doc.addEventListener("pointerdown", () => { if (celEl) endCelebrate(); }, { capture: true, passive: true });
 
-  window.Touch = { celebrate, closeX, tipOf, sync, follow, press, pulse, note, say, going, clearGoing, helpButton, tourDone, markTour, banner, wire, loading, showTip, hideTip, layer };
+  window.Touch = { celebrate, hold, held: () => held, closeX, tipOf, sync, follow, press, pulse, note, say, going, clearGoing, helpButton, tourDone, markTour, banner, wire, loading, showTip, hideTip, layer };
   if (doc.readyState === "loading") doc.addEventListener("DOMContentLoaded", wire); else wire();
 })();

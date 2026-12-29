@@ -1,5 +1,6 @@
 // raijyo さん 2026-12-29: 黒板で A を選んでいるときに B を選んだら、画面は A から B へ動く（B のすぐ横からではなく）
 const { test, expect } = require("@playwright/test");
+require("./tour-off")(test);
 
 test("黒板で人から人へ移ると、画面が A の所から B へ、戻らずに動く", async ({ page }) => {
   const errors = [];

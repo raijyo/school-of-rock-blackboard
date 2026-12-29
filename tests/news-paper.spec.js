@@ -1,5 +1,6 @@
 // 校内Newsを新聞にする（指示書 016）の確認。スマホ（360×740・タッチ）と PC（1280×800・マウス）で動かす
 const { test, expect } = require("@playwright/test");
+require("./tour-off")(test);
 const fs = require("fs");
 const path = require("path");
 

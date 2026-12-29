@@ -1,5 +1,6 @@
 // 指示書 041 の確認: アイテムを拾って使うと、音楽のトリビアが聞ける。持ち物とトリビア帳
 const { test, expect } = require("@playwright/test");
+require("./tour-off")(test);
 const fs = require("fs");
 const path = require("path");
 
