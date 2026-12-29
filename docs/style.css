@@ -1783,7 +1783,7 @@ button.items-card { cursor: pointer; }
 .fp-sheet::before { content: ""; position: absolute; left: 50%; top: 4px; width: 10px; height: 10px; margin-left: -5px; border-radius: 50%; background: #e8443a; box-shadow: 0 1px 0 #000; }
 .fp-top { margin-top: 8px; font: 700 15px/1.3 var(--pfont); letter-spacing: .12em; color: var(--accent); text-align: center; }
 .fp-head { font: 700 clamp(17px, 5.4vw, 22px)/1.25 var(--pfont); text-align: center; letter-spacing: .04em; }
-.fp-photo { flex: none; box-sizing: content-box; border: 4px solid var(--ink); box-shadow: 6px 6px 0 var(--accent);
+.fp-photo { position: relative; flex: none; box-sizing: content-box; border: 4px solid var(--ink); box-shadow: 6px 6px 0 var(--accent);
   background-repeat: no-repeat; filter: contrast(1.15) saturate(1.1); }
 .fp-photo.none { display: flex; align-items: center; justify-content: center; font: 700 64px/1 var(--pfont); background: var(--accent); color: var(--bg); }
 .fp-name { font: 900 clamp(22px, 7.6vw, 32px)/1.1 var(--pfont); text-align: center; text-transform: uppercase; letter-spacing: .02em; color: var(--ink); text-shadow: 2px 2px 0 var(--accent); overflow-wrap: anywhere; }
@@ -1791,7 +1791,7 @@ button.items-card { cursor: pointer; }
 .fp-sub { padding: 2px 10px; background: var(--accent); color: var(--bg); font: 700 15px/1.4 var(--pfont); text-align: center; }
 .fp-foot { margin-top: auto; display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; font: 15px/1.3 var(--pfont); opacity: .8; }
 .fp-credit { color: inherit; display: inline-flex; align-items: center; min-height: 44px; }
-.fp-new { position: absolute; right: -40px; bottom: 26px; width: 150px; padding: 3px 0; transform: rotate(-35deg); background: #ffd95a; color: #2b2219; font: 700 15px/1.3 var(--font, sans-serif); text-align: center; box-shadow: 0 2px 0 #000; }
+.fp-new { position: absolute; left: -10px; top: -12px; padding: 3px 8px; transform: rotate(-8deg); background: #ffd95a; color: #2b2219; font: 700 15px/1.3 var(--font, sans-serif); white-space: nowrap; box-shadow: 0 0 0 2px #2b2219, 0 3px 0 #000; }
 .fp-acts { position: relative; display: flex; gap: 10px; }
 .fp-acts .chip { min-height: 44px; min-width: 88px; font-size: 15px; }
 .fp-sheet > .pop-x { background: #fffbea; color: #2b2219; }

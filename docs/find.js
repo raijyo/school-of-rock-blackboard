@@ -338,7 +338,7 @@
     const foot = div("fp-foot", "音楽の学校　ポスター帳");
     if (o.credit) { const a = doc.createElement("a"); a.className = "fp-credit"; a.href = o.credit; a.target = "_blank"; a.rel = "noopener"; a.textContent = "写真: Wikimedia Commons"; a.addEventListener("click", (e) => e.stopPropagation()); foot.append(a); }
     sheet.append(foot);
-    if (isNew) sheet.append(div("fp-new", "新しいポスター"));
+    if (isNew) ph.append(div("fp-new", "新しいポスター")); // 写真の角に貼る（「×」や字に重ねない）
     wrap.append(sheet);
     const acts = div("fp-acts");
     const bb = doc.createElement("button"); bb.type = "button"; bb.className = "chip fp-board"; bb.textContent = "黒板で見る";
