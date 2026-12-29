@@ -1591,6 +1591,7 @@
     if (!center) return showHallway();
     const roomChanged = room !== state.room || $("#classroom").hidden;
     state.room = room;
+    if (roomChanged && state.edition !== "music") bumpRoom("school.visits", room); // 教室に入った回数（校長室の「今日の気分は?」。指示書 071）
     if (center !== state.center) state.expanded.clear();
     state.center = center;
     $("#hallway").hidden = true;
@@ -3236,11 +3237,28 @@
     try { v = JSON.parse(store.get(READ_KEY) || "null"); } catch (_) { v = null; }
     readMem = { people: {}, lessons: {} };
     if (v && typeof v === "object") {
-      for (const [id, x] of Object.entries(v.people || {})) if (x && typeof x.at === "number") readMem.people[id] = { at: x.at, deep: !!x.deep };
+      // n: 読んだ回数（1日に同じ人は1回。前からの記録は1回とみなす。指示書 071）
+      for (const [id, x] of Object.entries(v.people || {})) if (x && typeof x.at === "number") readMem.people[id] = { at: x.at, deep: !!x.deep, n: Math.max(1, +x.n || 1) };
       for (const [id, at] of Object.entries(v.lessons || {})) if (typeof at === "number") readMem.lessons[id] = at;
     }
     return readMem;
   }
+  // 教室ごとの回数（school.visits: 教室に入った、school.listens: 「▶ 聴く」を押した）。端末の中だけ
+  function bumpRoom(key, room) {
+    if (!room) return;
+    let m = {};
+    try { m = JSON.parse(store.get(key) || "{}") || {}; } catch (_) { m = {}; }
+    m[room] = (+m[room] || 0) + 1;
+    store.set(key, JSON.stringify(m));
+  }
+  // 「▶ 聴く」（YouTube Music へ行くリンク）を押したら、その教室の回数を足す
+  document.addEventListener("click", (ev) => {
+    const a = ev.target && ev.target.closest && ev.target.closest('a[href^="https://music.youtube.com/"]');
+    if (!a) return;
+    const n = state.selected && state.byId && state.byId.get(state.selected);
+    const room = !$("#classroom").hidden && state.room ? state.room : n && n.rooms ? n.rooms[0] : null;
+    if (room && state.edition !== "music") bumpRoom("school.listens", room);
+  }, true);
   function saveRead() { store.set(READ_KEY, JSON.stringify({ v: 1, ...readLog() })); }
   function markRead(kind, id) {
     if (!id) return;
@@ -3249,7 +3267,8 @@
     else {
       const cid = canonId(id);
       const prev = L.people[cid];
-      L.people[cid] = { at: now, deep: !!(prev && prev.deep) || kind === "deep" };
+      const sameDay = prev && new Date(prev.at).toDateString() === new Date(now).toDateString();
+      L.people[cid] = { at: now, deep: !!(prev && prev.deep) || kind === "deep", n: prev ? (prev.n || 1) + (sameDay ? 0 : 1) : 1 };
     }
     saveRead();
     gradeCheck();
@@ -3870,7 +3889,7 @@
     };
     if (window.Items) window.Items.setBoard(boardOf);
     // 謎解き（指示書 042）: 黒板の人と影響の線、顔写真、名前の出し方を渡す
-    if (window.Mystery) window.Mystery.init({ board: boardOf, nodes: () => state.full.nodes || [], edges: () => state.full.edges || [], face: (n, size) => miniFace(n, size), name: (n) => dispName(n) });
+    if (window.Mystery) window.Mystery.init({ board: boardOf, nodes: () => state.full.nodes || [], edges: () => state.full.edges || [], face: (n, size) => miniFace(n, size), name: (n) => dispName(n), room: (id) => genreName(id) });
     if (window.Music) window.Music.init({
       insts: INSTS, miniFace, dispName, genreName,
       counts: () => Object.fromEntries(INSTS.map(([id]) => [id, (state.all.nodes || []).filter((n) => (n.inst || []).includes(id)).length])),

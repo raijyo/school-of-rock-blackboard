@@ -183,3 +183,26 @@ class Mystery2Check(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class Talk(unittest.TestCase):
+    """指示書 071: 校長の長い話と名言の解説の確かめ"""
+
+    Q = [{"text": "Play it like you mean it."}]
+
+    def test_ok(self):
+        t = {"hello": {"noon": ["やあ。"]}, "after": ["いいね。"], "chats": [{"id": "a", "lines": ["一つ目。", "二つ目。"]}],
+             "comments": [{"artist_id": "x", "text": "Play it like you mean it.", "say": ["本気で弾け、ということだ。"]}]}
+        self.assertEqual(mystery.check_talk(t, self.Q), [])
+
+    def test_finds_problems(self):
+        t = {"hello": {}, "after": [""], "chats": [{"id": "a", "lines": ["あ" * 101]}],
+             "comments": [{"artist_id": "x", "text": "No such quote.", "say": ["それは正解だ。", "一。二。三。四。五。"]}]}
+        errs = "\n".join(mystery.check_talk(t, self.Q))
+        for w in ("空の文", "100字まで", "quotes.json", "正解", "4文まで"):
+            self.assertIn(w, errs)
+
+    def test_real_data(self):
+        t = json.loads(mystery.PRINCIPAL_TALK.read_text(encoding="utf-8"))
+        q = json.loads(mystery.QUOTES.read_text(encoding="utf-8"))
+        self.assertEqual(mystery.check_talk(t, q), [])
