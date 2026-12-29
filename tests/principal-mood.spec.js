@@ -102,11 +102,13 @@ test("今日の気分（071）: ハート2枚、よく読む人2枚、よく行�
   const s = await st(page);
   expect(s.cards.map((c) => c.id)).toEqual([H[0].id, H[1].id, R[1].id, R[0].id, rock[0].id, rock[1].id]);
   expect(s.cards.map((c) => c.why)).toEqual(["ハートを付けた人", "ハートを付けた人", "よく読む人", "よく読む人", "よく行くロックの教室から", "よく行くロックの教室から"]);
-  // 2ページ目: 残りの人（よく読む3人目、ロックの3人目）と、足りない分は有名な人から
+  // 2ページ目: 残りの人（よく読む3人目、ロックの教室の次の2人。曲のない人は代表アルバム）と、足りない分は有名な人から
   await act(page, "ほかの曲を見る").click();
   const t = await st(page);
   expect(t.cards.slice(0, 2).map((c) => c.id)).toEqual([R[2].id, rock[2].id]);
-  expect(t.cards.slice(2).every((c) => c.why === "有名な人から")).toBe(true);
+  expect(t.cards.slice(0, 3).map((c) => c.why)).toEqual(["よく読む人", "よく行くロックの教室から", "よく行くロックの教室から"]);
+  expect(room0(byId.get(t.cards[2].id))).toBe("rock");
+  expect(t.cards.slice(3).every((c) => c.why === "有名な人から")).toBe(true);
 });
 
 test("気分の日記（071）: 選ぶと積み重なり、同じ日は置き換わる。気分ごとでも見られ、1つずつ消せる。再読み込みしても残り、前からの記録は消えない", async ({ page }) => {
