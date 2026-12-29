@@ -153,11 +153,11 @@ test("見つける楽しさ（049）: 謎解きの文書・部品が見つかる
   expect(t.verb, "札は使い方").not.toMatch(/拾う|調べる/);
 });
 
-test("お祝い（049）: 手に入れたとき、はみ出さず名前が読める。押すとすぐ終わり、続けて手に入れても1つだけ。2秒ほどで消える", async ({ page }, testInfo) => {
+test("お祝い（049・072）: 手に入れたとき、はみ出さず名前が読める。押すと札まで進み、続けて手に入れても重ならず順に出る。3秒ほどで消える", async ({ page }, testInfo) => {
   await corridor(page);
   await fire(page, "spot-vending");
   await expect(page.locator(".celebrate")).toHaveCount(1, { timeout: 2000 });
-  await page.waitForTimeout(500);
+  await page.waitForTimeout(1700); // 3つめの場面（名前と説明の札）
   const box = await page.evaluate(() => {
     const n = document.querySelector(".celebrate .cel-name"), im = document.querySelector(".celebrate .cel-img");
     const r = n.getBoundingClientRect(), i = im.getBoundingClientRect();
@@ -170,21 +170,27 @@ test("お祝い（049）: 手に入れたとき、はみ出さず名前が読め
   for (const [a, b] of [[box.t, box.b], [box.it, box.ib]]) { expect(a).toBeGreaterThanOrEqual(0); expect(b).toBeLessThanOrEqual(box.h); }
   expect(box.bits, "紙吹雪").toBeGreaterThan(0);
   await shot(page, testInfo, "049_お祝い");
-  // 2秒ほどで消える
+  // 3秒ほどで消える
   await expect(page.locator(".celebrate")).toHaveCount(0, { timeout: 2500 });
-  // 続けて2つ手に入れても、出るのは1つ
+  // 続けて2つ手に入れても、出るのは1つずつ（2つめは待つ）
   await fire(page, "spot-locker");
   await fire(page, "spot-pick");
   await page.waitForTimeout(600);
   expect(await page.locator(".celebrate").count(), "二重に出ない").toBe(1);
-  // お祝いの間に床を押すと、すぐ終わり、歩き出す（止まらない）
+  const first = await page.evaluate(() => window.Find._state());
+  expect(first.queue, "2つめは待っている").toBe(1);
+  // お祝いの間に床を押すと、すぐ名前と説明の札まで進み、歩き出す（止まらない）。もう一度押すと終わり、2つめが出る
   const before = (await dbg(page)).me;
   const vp = page.viewportSize();
   const d0 = await dbg(page), meX = (before.x - d0.camX) * d0.scale, fx = meX < vp.width / 2 ? vp.width * 0.8 : vp.width * 0.2;
   expect(await freePoint(page, fx, vp.height * 0.5), "床が見えている").toBe(true);
   await tap(page, testInfo, fx, vp.height * 0.5);
-  await expect(page.locator(".celebrate")).toHaveCount(0, { timeout: 500 });
+  await expect.poll(() => page.evaluate(() => window.Find._state().phase), { timeout: 500 }).toBe(3);
+  await expect(page.locator(".celebrate .cel-name")).toBeVisible();
   await expect.poll(async () => { const m = (await dbg(page)).me; return Math.abs(m.tx - before.tx) + Math.abs(m.x - before.x); }, { timeout: 4000, message: "押した所へ歩く（止まらない）" }).toBeGreaterThan(5);
+  await tap(page, testInfo, fx, vp.height * 0.5);
+  await expect.poll(() => page.evaluate(() => window.Find._state().text), { timeout: 1500, message: "2つめが出る" }).not.toBe(first.text);
+  await page.evaluate(() => window.Find._clear());
   // 全部そろったときは、少し豪華に
   for (const it of D.items) await page.evaluate((id) => window.Items.give(id), it.id);
   await page.evaluate(() => window.Touch.celebrate({ name: "テスト", big: true, text: "これで全部そろった" }));
@@ -210,11 +216,16 @@ test("お祝い: ノートに書いたことは「手に入れた」と言わず
   const name = page.locator(".celebrate .cel-name");
   await expect(name).toContainText("をノートに書いた", { timeout: 5000 });
   await expect(name).not.toContainText("手に入れた");
-  await expect(page.locator(".celebrate .cel-img.fly")).toHaveCount(1, { timeout: 3000 });
-  // 絵の行き先が、ノートのボタンの中
-  const d = await page.evaluate(() => {
-    const im = document.querySelector(".celebrate .cel-img.fly"), b = document.querySelector(".mys-note-open").getBoundingClientRect(), p = im.offsetParent.getBoundingClientRect();
-    return { fx: parseFloat(im.style.getPropertyValue("--fx")), cx: p.left + im.offsetLeft + im.offsetWidth / 2, bx: b.left + b.width / 2 };
-  });
+  // 絵の行き先が、ノートのボタンの中（飛んでいる間に一度で測る）
+  let d = null;
+  await expect.poll(async () => {
+    d = await page.evaluate(() => {
+      const im = document.querySelector(".celebrate .cel-img.fly"), nb = document.querySelector(".mys-note-open");
+      if (!im || !nb || !im.offsetParent) return null;
+      const b = nb.getBoundingClientRect(), p = im.offsetParent.getBoundingClientRect();
+      return { fx: parseFloat(im.style.getPropertyValue("--fx")), cx: p.left + im.offsetLeft + im.offsetWidth / 2, bx: b.left + b.width / 2 };
+    });
+    return !!d;
+  }, { timeout: 4000, intervals: [50] }).toBe(true);
   expect(Math.sign(d.fx) || 0, "ノートのほうへ").toBe(Math.sign(Math.round(d.bx - d.cx)) || 0);
 });

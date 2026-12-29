@@ -55,11 +55,19 @@
   const opened = () => solved("name");
   // 手に入れたときのお祝い（指示書 049）。謎が1つ解けたときは少し豪華に
   const cheer = (o) => { if (window.Touch && window.Touch.celebrate) window.Touch.celebrate(o); };
-  function give(id) { if (!item(id) || mem.have.includes(id)) return false; mem.have.push(id); const it = item(id); cheer({ name: it.name, img: artURL(it.art, 8) }); return true; }
-  function addDoc(id) { if (!D || !D.docs[id] || mem.docs.includes(id)) return false; mem.docs.push(id); addNote(`doc:${id}`); cheer({ text: `「${D.docs[id].title}」をノートに書いた！`, to: "note", img: artURL("diary", 8) }); return true; }
-  function solvedCheer() { cheer({ text: "謎が1つ解けた！", big: true, img: artURL("diary", 8) }); }
+  // 見つけたときの見せ場（指示書 072）。説明は最初の1文だけ。章の最後の謎は、いちばん豪華に
+  const firstLine = (t) => { const m = String(t || "").match(/^[^。！？!?]*[。！？!?]?/); return m ? m[0] : ""; };
+  function give(id) {
+    if (!item(id) || mem.have.includes(id)) return false;
+    mem.have.push(id);
+    const it = item(id), all = D && D.items ? D.items.length : 0;
+    cheer({ kind: "item", id, name: it.name, img: artURL(it.art, 8), desc: firstLine(it.hint), first: true, left: all ? Math.max(0, all - mem.have.length) : null, count: mem.have.length });
+    return true;
+  }
+  function addDoc(id) { if (!D || !D.docs[id] || mem.docs.includes(id)) return false; mem.docs.push(id); addNote(`doc:${id}`); cheer({ kind: "doc", id, text: `「${D.docs[id].title}」をノートに書いた！`, to: "note", img: artURL("diary", 8), count: mem.docs.length }); return true; }
+  function solvedCheer(k, last) { cheer({ kind: last ? "chapter" : "solve", id: k, text: last ? "謎が全部解けた！ 第1章クリア" : "謎が1つ解けた！", big: true, img: artURL("diary", 8) }); }
   // 謎が解けた（記録して、ノートに「解けた」と分かったことを足す）
-  function markSolved(k) { mem.solved[k] = true; addNote(`solved:${k}`); solvedCheer(); }
+  function markSolved(k) { mem.solved[k] = true; addNote(`solved:${k}`); solvedCheer(k, D && D.puzzles && Object.keys(D.puzzles).every((q) => mem.solved[q])); }
 
   // ---------------------------------------------------------------- ノート（指示書 061）
   // 本人が見つけた手掛かりを、見つけた順に書く。書くのは、見つけた場所と、そこにあった言葉や物だけ
@@ -925,7 +933,7 @@
 
   // 第2章（docs/mystery2.js）と共通に使う部品（指示書 065: 調べる、名前を入れる、ノート、返事は写しを作らない）
   const kit = {
-    el, btnEl, head, say: sayBox, docCard, srcLink, hintsOf, art, artURL, cheer, findNodes, nameKey, taught, nodeById, nm,
+    el, btnEl, head, say: sayBox, docCard, srcLink, hintsOf, art, artURL, cheer, firstLine, findNodes, nameKey, taught, nodeById, nm,
     ctx: () => ctx, show, close, render, isOpen, view: () => view, panel: () => panel, changed, openNote, openOffice, opened, started,
     names(listId) { // 名前を入れる欄の候補（第1章の最後の仕掛けと同じ。検索と同じ候補）
       const dl = el("datalist");

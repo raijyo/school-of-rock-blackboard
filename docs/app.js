@@ -587,7 +587,7 @@
   // 「謎だけ最初から」で始める前に戻し（デバッグは続く）、「全部そろえる」でまた全部にする。
   // 合言葉はリポジトリに書かない。docs/data/debug.json の照らし合わせの値（PBKDF2-HMAC-SHA256）とだけ比べる。
   // 入れる前の持ち物と記録は debug.backup に残し、「デバッグをやめる」で戻す
-  const DEBUG_KEY = "debug.backup", DEBUG_KEYS = ["items.v1", "mystery.v1", "mystery2.v1", "school.grade"];
+  const DEBUG_KEY = "debug.backup", DEBUG_KEYS = ["items.v1", "mystery.v1", "mystery2.v1", "school.grade", "posters.v1"];
   const debugOn = () => !!store.get(DEBUG_KEY);
   async function debugMatch(word) {
     const cfg = await fetch("data/debug.json", { cache: "no-cache" }).then((r) => (r.ok ? r.json() : null)).catch(() => null);
@@ -609,6 +609,12 @@
     state.quietGrade = true; // 学年のお祝いも出さない（お祝いはまとめて1回）
     window.Items.fillAll();
     window.Mystery.debugFill();
+    // ポスター帳（指示書 072）も、今の学校の分を全部見たことにする
+    if (window.School && window.School.posterAll && window.Find && window.Find.posterBook) {
+      const book = window.Find.posterBook();
+      for (const x of window.School.posterAll()) if (!book.seen[x.key]) book.seen[x.key] = Date.now();
+      store.set(window.Find.posterKey, JSON.stringify(book));
+    }
     gradeCheck();
     state.quietGrade = false;
     if (window.Touch && window.Touch.celebrate) window.Touch.celebrate({ text: "デバッグ: 全部そろえた", big: true });
@@ -3456,6 +3462,15 @@
     const total = new Map(rooms.map((r) => [r.id, 0]));
     for (const n of people) total.set(n.rooms[0], (total.get(n.rooms[0]) || 0) + 1);
     const art = window.School && window.School.meArt ? window.School.meArt(5) : "";
+    // ポスター帳（指示書 072）: 今の学校の教室のポスター（教室ごとに3種類）。見たものは押すともう一度開く
+    const posterAll = window.School && window.School.posterAll ? window.School.posterAll() : [];
+    const posterSeen = window.Find && window.Find.posterBook ? window.Find.posterBook().seen : {};
+    const posterGot = posterAll.filter((x) => posterSeen[x.key]);
+    const KIND_JA = { old: "いちばん古い", new: "いちばん新しい", top: "影響の多い" };
+    const posterBook = h("div", { class: "hb-posters" }, posterAll.map((x) => posterSeen[x.key]
+      ? h("button", { class: "hb-poster", type: "button", "data-key": x.key, onclick: () => { closeHandbook(); window.School.posterOpen(x.key.split(":")[0], x.room, x.kind); } },
+        h("b", {}, x.roomName), h("small", {}, KIND_JA[x.kind] || ""))
+      : h("span", { class: "hb-poster none", "data-key": x.key, "aria-label": `${x.roomName}の教室のまだ見ていないポスター` }, h("b", {}, x.roomName), h("small", {}, "？"))));
     const pct = (a, b) => `${b ? Math.min(100, Math.round((a / b) * 100)) : 0}%`;
     const stat = (label, a, b, cls) => h("div", { class: `hb-stat ${cls || ""}` }, h("small", {}, label), h("b", {}, b != null ? `${a} / ${b}` : String(a)));
     const head = h("div", { class: "hb-head" },
@@ -3466,7 +3481,8 @@
     const stats = h("div", { class: "hb-stats" },
       stat("読んだ人", s.read.length, people.length, "wide"),
       stat("アイテム", s.items, s.itemsAll), stat("トリビア", s.trivia, s.triviaAll),
-      stat("解いた謎", s.solved, s.solvedAll || null), stat("特別授業", s.lessons), stat("ハート", s.hearts));
+      stat("解いた謎", s.solved, s.solvedAll || null), stat("特別授業", s.lessons), stat("ハート", s.hearts),
+      stat("ポスター", posterGot.length, posterAll.length));
     const bars = h("div", { class: "hb-rooms" }, rooms.filter((r) => total.get(r.id)).map((r) => {
       const a = s.per.get(r.id) || 0, b = total.get(r.id);
       return h("button", { class: `hb-room${state.hbRoom === r.id ? " on" : ""}`, type: "button", "aria-pressed": state.hbRoom === r.id ? "true" : "false",
@@ -3495,6 +3511,7 @@
         h("button", { class: "btn", type: "button", onclick: () => { state.hbConfirm = false; renderHandbook(); } }, "やめる"))
       : h("div", { class: "hb-reset" }, h("button", { class: "btn hb-clear", type: "button", onclick: () => { state.hbConfirm = true; renderHandbook(); } }, "読んだ記録を消す"));
     p.replaceChildren(head, stats, h("h3", {}, "教室ごとに読んだ人（押すと絞る）"), bars, go,
+      posterAll.length ? h("h3", {}, `ポスター帳 ${posterGot.length} / ${posterAll.length}（教室のポスターを押すと集まる）`) : null, posterAll.length ? posterBook : null,
       h("h3", {}, state.hbRoom ? `${roomName(state.hbRoom)}で読んだ人` : "読んだ解説（新しい順）"), ul, none, more, reset);
     if (window.Touch && window.Touch.closeX) window.Touch.closeX(p, closeHandbook);
   }
