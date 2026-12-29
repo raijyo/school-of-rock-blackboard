@@ -169,7 +169,7 @@ function testDebugJson(word) {
   const hash = crypto.pbkdf2Sync(Buffer.from(word.trim().normalize("NFKC"), "utf8"), salt, 1000, 32, "sha256").toString("hex");
   return JSON.stringify({ salt: salt.toString("hex"), iterations: 1000, hash });
 }
-test("デバッグ（061）: 違う合言葉では何も変わらない。合うと全アイテムがそろい、謎は解けておらず、印が出て、「やめる」で元に戻る", async ({ page }, testInfo) => {
+test("デバッグ（061・070）: 違う合言葉では何も変わらない。合うと全アイテムがそろい、謎も全部解け、印が出て、「やめる」で元に戻る", async ({ page }, testInfo) => {
   test.setTimeout(120_000);
   await page.route("**/data/debug.json*", (route) => route.fulfill({ status: 200, contentType: "application/json", body: testDebugJson(WORD) }));
   await fresh(page);
@@ -188,13 +188,14 @@ test("デバッグ（061）: 違う合言葉では何も変わらない。合う
   expect(await page.evaluate(() => window.Items.have()), "違う合言葉では変わらない").toEqual(before.items);
   await page.locator(".debug-word").fill(`  ${WORD} `);
   await page.locator(".debug-go").click();
-  await expect(page.locator(".debug-msg")).toContainText("全部のアイテム");
+  await expect(page.locator(".debug-msg")).toContainText("謎も全部解けた");
   const have = await page.evaluate(() => window.Items.have());
   expect(have.sort()).toEqual(TRIVIA.items.map((x) => x.id).sort());
   const m = await mem(page);
   expect(m.started).toBe(true);
   expect(m.have.sort()).toEqual(M.items.map((x) => x.id).sort());
-  expect(m.solved, "謎は解けたことにしない").toEqual({});
+  expect(Object.keys(m.solved).sort(), "謎は全部解けたことにする（指示書 070）").toEqual(Object.keys(M.puzzles).sort());
+  expect(await page.evaluate(() => window.Mystery.opened()), "校長室の扉は開いている").toBe(true);
   expect(m.docs.sort()).toEqual(Object.keys(M.docs).sort());
   expect(celebs.length, "お祝いはまとめて1回").toBe(1);
   await expect(page.locator("#debug-badge")).toBeVisible();

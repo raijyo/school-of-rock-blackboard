@@ -257,6 +257,20 @@ test("謎解き（042）: 何もない状態から、画面の操作だけで校
   await closePanel(page);
   const again = await press(page, "spot-principal");
   expect(again.buttons).toContain("校長室に入る");
+  // デバッグで全部そろえた記録は、ここまで画面で解いた人の記録と同じ形（指示書 070）
+  const natural = await mem(page);
+  const filled = await page.evaluate(() => { window.Mystery.debugFill(); return window.Mystery._mem(); });
+  const uniq = (a) => [...new Set(a)].sort();
+  const keys = (m) => uniq(m.notes.map((x) => x.k).filter((k) => !k.startsWith("say:") && !k.startsWith("back:")));
+  for (const f of ["have", "used", "placed"]) expect(uniq(filled[f]), f).toEqual(uniq(natural[f]));
+  expect(filled.solved).toEqual(natural.solved);
+  expect(filled.frames).toEqual(natural.frames);
+  expect(filled.answerName).toEqual(natural.answerName);
+  expect(filled.started).toBe(true);
+  expect(typeof filled.doneAt).toBe(typeof natural.doneAt);
+  for (const k of keys(natural)) expect(keys(filled), `ノートの ${k.split(":")[0]}`).toContain(k);
+  for (const d of natural.docs) expect(filled.docs).toContain(d);
+  expect(Object.keys(filled).sort(), "記録の項目も同じ").toEqual(Object.keys(natural).sort());
 });
 
 test("謎解き（042）: 額が先に並べてあって、残りを掛けて順がそろったときも、レコードが手に入る。そろう前は明かりの数が出る", async ({ page }) => {

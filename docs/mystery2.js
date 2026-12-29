@@ -777,8 +777,33 @@
     return box;
   }
 
-  // ---------------------------------------------------------------- デバッグ（061 の合言葉）: 第2章のアイテムと文書も全部
+  // ---------------------------------------------------------------- デバッグ（061 の合言葉・070）: 第2章も最後まで解いた人と同じ記録にする
+  // 線は3本とも差し、謎は4つとも解け、最後の謎で作った道を1本貼ってある。答えは data/mystery2.json と黒板から作る（ここには書かない）
   function debugFill() {
+    if (!D || !D.open) return null;
+    const b = blank(), B = D.puzzles.broadcast;
+    b.started = true;
+    b.have = D.items.map((x) => x.id);
+    b.used = WIRES.slice();
+    b.plugged = WIRES.slice();
+    b.wireTaken = true;
+    const note = (k, t) => { if (!b.notes.some((x) => x.k === k)) b.notes.push(t ? { k, t } : { k }); };
+    for (const id of Object.keys(D.docs)) { b.docs.push(id); note(`doc:${id}`); }
+    for (const it of D.items) if (it.found) note(`item:${it.id}`); // 教室で拾うもの
+    for (const it of D.items) if (it.back) note(`back:${it.id}`, `裏に数字が1つ: ${it.back}`);
+    for (const k of Object.keys(D.puzzles)) { b.solved[k] = true; note(`solved:${k}`); }
+    const now = new Date().toISOString();
+    const path = K ? (shortestPaths(B.left, B.right)[0] || null) : null;
+    b.paths = path ? [{ ids: path, at: now.slice(0, 10), first: true }] : [];
+    b.doneAt = now;
+    b.noteSeen = b.notes.length;
+    mem = b;
+    save();
+    return null; // ほかの章のデバッグも続ける
+  }
+  function debugClear() { mem = blank(); save(); return null; }
+  // 確認用（tests/ だけが使う）: アイテムと文書だけを全部持ち、謎は解けていない状態（070 より前のデバッグと同じ）
+  function itemsOnly() {
     if (!D || !D.open) return null;
     const b = blank();
     b.started = true;
@@ -787,14 +812,14 @@
     for (const id of Object.keys(D.docs)) { b.docs.push(id); b.notes.push({ k: `doc:${id}` }); }
     mem = b;
     save();
-    return null; // ほかの章のデバッグも続ける
+    return null;
   }
 
   const ext = {
     init(kit) { K = kit; },
     started: () => started(),
     fresh: () => started() && mem.notes.length > (mem.noteSeen || 0),
-    render, spot, spotLive, finds, pending, noteSection, office, debugFill,
+    render, spot, spotLive, finds, pending, noteSection, office, debugFill, debugClear, itemsOnly,
     items: () => (started() ? D.items.filter((x) => has(x.id)) : []),
   };
   fetch("data/mystery2.json", { cache: "no-cache" }).then((r) => (r.ok ? r.json() : null)).then((j) => {

@@ -48,7 +48,7 @@ async function ready(page) {
   await page.goto("index.html#/");
   await expect.poll(() => page.evaluate(() => !!(window.School && window.School._debug && window.School._debug().scene === "corridor")), { timeout: 30_000 }).toBe(true);
   await expect.poll(() => page.evaluate(() => !!(window.Mystery && window.Mystery.ready() && window.Mystery2 && window.Mystery2.ready())), { timeout: 10_000 }).toBe(true);
-  await page.evaluate(() => { localStorage.setItem("debug.backup", "test"); window.Mystery.debugFill(); window.Mystery.open("bdoor"); window.Mystery.close(); });
+  await page.evaluate(() => { localStorage.setItem("debug.backup", "test"); window.Mystery._itemsOnly(); window.Mystery.open("bdoor"); window.Mystery.close(); });
 }
 // 画面の中を数で調べる。返すのは問題の種類と部品の番号だけ
 function inspect() {
