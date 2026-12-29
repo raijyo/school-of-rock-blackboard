@@ -136,7 +136,7 @@
   function start(o) {
     const big = o.big || o.kind === "solve" || o.kind === "chapter";
     const calm = reduced();
-    const box = div(`celebrate fd fd-${o.kind}${big ? " big" : ""}${calm ? " calm" : ""}`);
+    const box = div(`celebrate fd fdk-${o.kind}${big ? " big" : ""}${calm ? " calm" : ""}`);
     box.setAttribute("role", "status");
     box.setAttribute("aria-live", "polite");
     box.dataset.kind = o.kind;
