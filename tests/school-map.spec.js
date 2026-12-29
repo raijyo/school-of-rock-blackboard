@@ -176,3 +176,78 @@ test("全体マップ（069）: キーボードで開き、選び、Esc で閉�
   await page.locator("#school-bigmap .bigmap-edition").click();
   await expect.poll(() => page.evaluate(() => location.hash), { timeout: 20_000 }).toContain("/jp");
 });
+
+// ---- 069 の2回目: 校舎の並び（教室棟・渡り廊下・ホール・渡り廊下・職員棟）
+for (const [label, hash] of [["世界", "#/"], ["日本", "#/jp/"]]) {
+  test(`校舎の並び（069）: ${label}の学校は、教室棟・渡り廊下・ホール・渡り廊下・職員棟の順で、左の端から職員棟の奥まで続けて歩ける`, async ({ page }, testInfo) => {
+    test.setTimeout(120_000);
+    await corridor(page, hash);
+    const d = await dbg(page);
+    expect(d.zones.map((z) => z.id)).toEqual(["class", "bridge", "hall", "bridge", "staff"]);
+    const Z = Object.fromEntries(d.zones.map((z, i) => [`${z.id}${z.id === "bridge" ? i : ""}`, z]));
+    const inZ = (x, z) => x >= z.a && x < z.b;
+    for (const door of d.doors) expect(inZ(door.x, Z.class), `${door.id} の教室は教室棟`).toBe(true);
+    for (const sp of d.specials) expect(inZ(sp.x, Z.staff), `${sp.id} は職員棟`).toBe(true);
+    for (const k of ["bridge1", "bridge3"]) {
+      const w = Z[k].b - Z[k].a;
+      expect(w, "渡り廊下は画面1つ分まで").toBeLessThanOrEqual(Math.max(d.VW, 90));
+      expect(d.doors.concat(d.specials).some((x) => inZ(x.x, Z[k])), "渡り廊下にドアはない").toBe(false);
+    }
+    expect(d.doors.concat(d.specials).some((x) => inZ(x.x, Z.hall)), "ホールに教室のドアは置かない").toBe(false);
+    const spot = (k) => d.spots.find((q) => q.kind === k);
+    for (const k of ["frames", "cloth", "board", "vending"]) expect(inZ(spot(k).x + spot(k).w / 2, Z.hall), `${k} はホール`).toBe(true);
+    for (const k of ["principal", "diary", "metronome"]) expect(inZ(spot(k).x + spot(k).w / 2, Z.staff), `${k} は職員棟`).toBe(true);
+    for (const k of ["locker", "cowbell", "clock", "plant", "pick", "trophy"]) expect(inZ(spot(k).x + spot(k).w / 2, Z.class), `${k} は教室棟`).toBe(true);
+    // 生徒も3つの場所に
+    for (const z of [Z.class, Z.hall, Z.staff]) expect(d.npcs.some((n) => inZ(n.x, z)), `${z.id} に生徒`).toBe(true);
+    // 左の端から右の奥まで歩く（途中で止まらず、場所の区切りを全部通る）
+    await page.evaluate(() => window.School._meTo(20));
+    await page.waitForTimeout(200);
+    await page.evaluate((x) => window.School._walkTo(x), d.worldW - 30);
+    const seen = new Set();
+    let last = -1;
+    const t0 = Date.now();
+    while (Date.now() - t0 < 60_000) {
+      const x = (await dbg(page)).me.x;
+      expect(x, "後ろに戻らない").toBeGreaterThanOrEqual(last - 0.5);
+      last = x;
+      seen.add(d.zones.findIndex((z) => x >= z.a && x < z.b));
+      if (x >= d.worldW - 31) break;
+      await page.waitForTimeout(250);
+    }
+    expect(last, "職員棟の奥まで着く").toBeGreaterThanOrEqual(d.worldW - 31);
+    expect([...seen].sort(), "5つの場所を全部通る").toEqual([0, 1, 2, 3, 4]);
+    if (label === "世界") {
+      await page.evaluate((x) => window.School._look(x), (Z.hall.a + Z.hall.b) / 2);
+      await page.waitForTimeout(400);
+      await shot(page, testInfo, "069_ホール_布");
+      await page.evaluate((x) => window.School._look(x), (Z.bridge1.a + Z.bridge1.b) / 2);
+      await page.waitForTimeout(300);
+      await shot(page, testInfo, "069_渡り廊下");
+    }
+  });
+}
+
+test("校舎の並び（069）: 謎解きを始める前の額の壁は布がかかり、押すと「まだ布がかかっている」。始めると額が出て、5枚の顔が見える", async ({ page }) => {
+  test.setTimeout(90_000);
+  await corridor(page);
+  let d = await dbg(page);
+  const sp = (k) => d.spots.find((q) => q.kind === k);
+  expect(sp("cloth").shown).toBe(true);
+  expect(sp("frames").shown).toBe(false);
+  const r = await page.evaluate(() => window.School._fire("spot-cloth"));
+  expect(r.text).toBe("まだ布がかかっている");
+  await page.evaluate(() => { const m = window.Mystery.peek(); m.started = true; });
+  await page.waitForTimeout(300);
+  d = await dbg(page);
+  expect(sp("cloth").shown).toBe(false);
+  expect(sp("frames").shown).toBe(true);
+  await page.evaluate((x) => window.School._look(x), sp("frames").x + sp("frames").w / 2);
+  await page.waitForTimeout(500);
+  // 掛かっている額には、その人の顔（HTML の写真）。スマホでも直径 40px 以上
+  const faces = await page.evaluate(() => [...document.querySelectorAll("#school-overlay .frame-face:not([hidden])")].map((e) => { const r = e.getBoundingClientRect(); return { w: r.width, l: r.left, r: r.right, id: e.dataset.id }; }));
+  const hung = await page.evaluate(() => { const m = window.Mystery.peek(), P = window.Mystery.data().puzzles.frames; return (Array.isArray(m.frames) ? m.frames : P.start.map((id) => (P.missing[id] ? null : id))).filter(Boolean).length; });
+  expect(faces.length).toBe(hung);
+  const vw = page.viewportSize().width;
+  for (const f of faces) { expect(f.w).toBeGreaterThanOrEqual(40); expect(f.l).toBeGreaterThanOrEqual(-1); expect(f.r).toBeLessThanOrEqual(vw + 1); }
+});

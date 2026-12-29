@@ -1,7 +1,7 @@
 // 謎解き 第1章「開かずの校長室」（指示書 042）。041 の「拾う・使う」の上に、鍵・文書・調べる・組み合わせる・最後の部屋を載せる。
 // データは docs/data/mystery.json（答えと条件。scripts/mystery.py --check で graph.json と照らす）。
 // 謎解きの記録は localStorage の "mystery.v1" に残す（041 の持ち物とは別に消せる）。読めない・書けない端末でも、その場では遊べる。
-// 自動では始まらない。廊下の端の校長室の扉か、落ちている日誌を押したときに始まる。
+// 自動では始まらない。職員棟の奥の校長室の扉か、落ちている日誌を押したときに始まる。
 (function () {
   "use strict";
   const KEY = "mystery.v1";
@@ -383,7 +383,7 @@
     body.append(hintBlock("lock"));
   }
 
-  // 謎3: 廊下の額の壁（動かす額と、入れたい場所を押す）
+  // 謎3: ホールの額の壁（動かす額と、入れたい場所を押す）
   function frameIds() {
     const P = D.puzzles.frames;
     if (!Array.isArray(mem.frames) || mem.frames.length !== 5) mem.frames = P.start.map((id) => (P.missing[id] ? null : id));
@@ -618,7 +618,7 @@
   function nextPlaces() {
     const out = [];
     const recs = ["box", "lock", "frames"].map((k) => D.puzzles[k].reward);
-    if (recs.some((r) => has(r) && !mem.placed.includes(r))) out.push("廊下の端の校長室の扉");
+    if (recs.some((r) => has(r) && !mem.placed.includes(r))) out.push("職員棟の奥の校長室の扉");
     if (!solved("box")) {
       if (has("m-paper") || mem.used.includes("m-paper")) out.push("音楽室の小さな箱");
       else if (has("m-paper-a") && has("m-paper-b")) out.push("持ち物の中の、破れた紙");
@@ -632,7 +632,7 @@
     if (!solved("frames")) {
       const miss = Object.values(D.puzzles.frames.missing).filter((x) => !mem.have.includes(x));
       for (const x of miss) out.push(x === "m-frame-rj" ? "ブルースの教室" : "ロックの教室");
-      if (!miss.length || !mem.docs.includes("frames-note")) out.push("廊下の額の壁");
+      if (!miss.length || !mem.docs.includes("frames-note")) out.push("ホールの額の壁");
     }
     if (mem.placed.length >= 3 && !opened()) out.push("校長室の扉の小窓の中");
     return [...new Set(out)];

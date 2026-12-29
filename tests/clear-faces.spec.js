@@ -121,13 +121,13 @@ for (const [label, hash] of [["世界", "#/"], ["日本", "#/jp/"]]) {
     const vw = page.viewportSize().width;
     expect(pb.x).toBeGreaterThanOrEqual(0);
     expect(pb.x + pb.width).toBeLessThanOrEqual(vw);
-    // 貼り紙の上の端（額の横木と額のあいだ）は、壁の色のまま
+    // 額の横木と額のあいだ（069 からホールの額は大きく、上へ。半ドット 78〜80）は、壁の色のまま（うしろに貼り紙がない）
     const same = await page.evaluate(([sx]) => {
       const cv = document.getElementById("school-canvas");
       const g = cv.getContext("2d"), d = window.School._debug(), K = d.K;
       const hx = (Math.round(sx * 2) - 4 - Math.round(d.camX * 2)) * K + Math.floor(K / 2); // 半ドット → 画面の画素（額を吊るひもをよける）
       const px = (hy) => [...g.getImageData(hx, hy * K + Math.floor(K / 2), 1, 1).data].slice(0, 3);
-      return { a: px(101), b: px(105) };
+      return { a: px(78), b: px(80) };
     }, [s.x + s.w / 2]);
     expect(same.b, "額の上に貼り紙が見えない").toEqual(same.a);
     // 札のまわりだけを撮る（額の並びは写さない）
