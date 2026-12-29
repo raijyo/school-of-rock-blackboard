@@ -20,14 +20,17 @@ jobs:
   screen:
     runs-on: ubuntu-latest
     timeout-minutes: 20
-    # 確認が増えて1つでは20分に収まらなくなったので、スマホと PC を別の機械で同時に流す（2026-12-25）
+    # 確認が増えて1つでは20分に収まらなくなったので、スマホと PC を別の機械で同時に流す（2026-12-25）。
+    # さらに増えてスマホが20分で打ち切られたので、それぞれを半分ずつに分ける（2026-12-29）
     strategy:
       fail-fast: false
       matrix:
         include:
-          - { id: phone, project: "スマホ" }
-          - { id: pc, project: "PC" }
-          - { id: speed, project: "スマホ（速さ）" }
+          - { id: phone-1, project: "スマホ", shard: "1/2" }
+          - { id: phone-2, project: "スマホ", shard: "2/2" }
+          - { id: pc-1, project: "PC", shard: "1/2" }
+          - { id: pc-2, project: "PC", shard: "2/2" }
+          - { id: speed, project: "スマホ（速さ）", shard: "1/1" }
     defaults:
       run:
         working-directory: tests
@@ -42,10 +45,10 @@ jobs:
         run: |
           npm ci
           npx playwright install --with-deps chromium
-      - name: 画面を確かめる（${{ matrix.project }}）
+      - name: 画面を確かめる（${{ matrix.project }} ${{ matrix.shard }}）
         env:
           CI: "1"
-        run: npx playwright test --no-deps --project "${{ matrix.project }}"
+        run: npx playwright test --no-deps --project "${{ matrix.project }}" --shard "${{ matrix.shard }}"
       - name: スクリーンショットを残す
         if: ${{ !cancelled() }}
         uses: actions/upload-artifact@v4
