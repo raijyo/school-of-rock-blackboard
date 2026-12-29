@@ -197,3 +197,26 @@ test("今日の気分（071）: 代表曲のデータがなくても壊れず、
   await act(page, "選ばない").click();
   expect((await mem(page)).diary).toEqual([{ date: "2026-12-29", title: "自作の歌", artist: "", artistId: "", mood: "", why: "自分で書いた" }]);
 });
+
+test("今日の気分（071）: カードと日記は、字が15px以上、押す所が44px以上で、画面からはみ出さない", async ({ page }) => {
+  test.setTimeout(90_000);
+  await start(page, { "principal.v1": { ...OLD, diary: [{ date: "2026-12-20", title: "前の曲", artist: "だれか", artistId: "", mood: "うれしい", why: "" }] } });
+  await office(page, "2026-12-29");
+  await expect.poll(async () => ((await st(page)) || {}).kind, { timeout: 10_000 }).toBe("mood");
+  await expect(talk(page).locator(".prn-card")).toHaveCount(6);
+  await wall(page).locator('.prn-cal-day[data-date="2026-12-20"]').click();
+  await expect(wall(page).locator(".prn-day")).toBeVisible();
+  const bad = await page.evaluate(() => {
+    const out = [], W = innerWidth;
+    for (const e of document.querySelectorAll(".mys-panel.office .prn-cards *, .mys-panel.office .prn-cards, .mys-panel.office .prn-diary *")) {
+      const r = e.getBoundingClientRect();
+      if (!r.width || !r.height) continue;
+      const s = getComputedStyle(e);
+      if ([...e.childNodes].some((c) => c.nodeType === 3 && c.textContent.trim()) && parseFloat(s.fontSize) < 15) out.push(`${e.className} 文字 ${s.fontSize}`);
+      if (e.matches("button, a") && (r.height < 44 || r.width < 44)) out.push(`${e.className} 大きさ ${Math.round(r.width)}×${Math.round(r.height)}`);
+      if (r.left < -1 || r.right > W + 1) out.push(`${e.className} 横にはみ出す ${Math.round(r.left)}〜${Math.round(r.right)}`);
+    }
+    return out;
+  });
+  expect(bad).toEqual([]);
+});
