@@ -5271,6 +5271,26 @@
  "articles_checked_at": "2026-12-26",
  "articles": [
   {
+   "id": "auto-rss-ea3eaa53acf3",
+   "date": "2026-12-29",
+   "kind": "そのほか",
+   "artist": "Patti Smith",
+   "artist_id": "d135874d-9cae-4fef-97e3-36acbd9f5a26",
+   "room": "",
+   "headline": "パティ・スミス語る、自身をパロディ化した『サタデー・ナイト・ライブ』のコント／パヴァロッティとの出会い",
+   "summary": "amassの記事。題にパティ・スミスの名前があるので、自動で並べた。中身は元の記事で読める。",
+   "source_name": "amass",
+   "source_url": "https://amass.jp/193804/",
+   "source_url2": "",
+   "checked_at": "2026-12-29",
+   "lang": "ja",
+   "image": "",
+   "image_author": "",
+   "image_license": "",
+   "image_note": "",
+   "auto": 1
+  },
+  {
    "id": "auto-rss-dfa8ac475edc",
    "date": "2026-12-29",
    "kind": "そのほか",
@@ -5289,6 +5309,33 @@
    "image_license": "",
    "image_note": "",
    "auto": 1
+  },
+  {
+   "id": "auto-rss-8e6dd8faac3f",
+   "date": "2026-12-29",
+   "kind": "ツアー",
+   "artist": "Mrs. Green Apple",
+   "artist_id": "9ce674b7-5180-41f7-9ac2-95dc0d8a0ed2",
+   "room": "",
+   "headline": "Mrs. GREEN APPLE、スタジアムツアー 『ゼンジン未到とイ／ミュータブル〜間奏編〜』が映像作品化",
+   "summary": "BARKSの記事。題にMrs. GREEN APPLEの名前があるので、自動で並べた。中身は元の記事で読める。",
+   "source_name": "BARKS",
+   "source_url": "https://barks.jp/news/1112964",
+   "source_url2": "",
+   "checked_at": "2026-12-29",
+   "lang": "ja",
+   "image": "",
+   "image_author": "",
+   "image_license": "",
+   "image_note": "",
+   "auto": 1,
+   "pic": {
+    "src": "img/news/9ce674b7-5180-41f7-9ac2-95dc0d8a0ed2.jpg",
+    "file": "Mrs. Green Apple ミセスグリーンアップル in Seoul, Korea 2025 05.jpg",
+    "author": "K-POPIT 케이팝잇（YouTube）",
+    "license": "CC BY 3.0",
+    "board": true
+   }
   },
   {
    "id": "auto-rss-157513c0d9ad",
