@@ -70,10 +70,9 @@ test("職員室（014）: 日本の学校は、開いている教室の先生だ
   const open = await page.evaluate(async () => {
     const g = window.__board.graph(); // graph.json は形 2 のこともあるので、黒板が元の形に戻したもの（指示書 004）
     const jp = new Set(g.nodes.filter((n) => n.jp).map((n) => n.id));
-    const edges = g.edges.filter((e) => jp.has(e.s) && jp.has(e.t));
-    const deg = new Map();
-    for (const e of edges) { deg.set(e.s, 1); deg.set(e.t, 1); }
-    const nodes = g.nodes.filter((n) => deg.get(n.id));
+    const linked = new Set(g.edges.filter((e) => jp.has(e.s) && jp.has(e.t)).flatMap((e) => [e.s, e.t]));
+    // 線がない人も年表にいる（日本の学校の名簿 data/jp_rooms.csv）。海外で活動する人は、日本の人とつながりがあるときだけ
+    const nodes = g.nodes.filter((n) => n.jp && (!n.abroad || linked.has(n.id) || n.asked));
     return g.rooms.filter((r) => nodes.filter((n) => n.rooms.includes(r.id)).length >= 12).map((r) => r.id);
   });
   expect(s.teachers.map((t) => t.room).sort()).toEqual(open.sort());

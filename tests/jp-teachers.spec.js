@@ -54,11 +54,11 @@ test("日本の先生（036）: 職員室・教室・進路相談室の先生が
   console.log(`JPSTAFF ${testInfo.project.name}\n` + log.map((e) => `${e.reply ? "  └" : ""}${e.text}`).join("\n"));
   expect(log.length).toBeGreaterThan(0);
   for (const e of log) expect(e.text, "名前が抜けた文").not.toMatch(/undefined|null|NaN|^、|先生先生/);
-  // 進路相談室: 本業がソウル・ファンクの宇多田ヒカルは宇多田ヒカル先生、ジャズの Aimer は上原ひろみ先生
-  for (const [id, room, want] of [[JP.soul, "soul", "宇多田ヒカル"], ["__AIMER__", "jazz", "上原ひろみ"]]) {
-    const who = id !== "__AIMER__" ? id : await page.evaluate(() => {
+  // 進路相談室: 本業がソウル・ファンクの宇多田ヒカルは宇多田ヒカル先生、ジャズの松居慶子は上原ひろみ先生
+  for (const [id, room, want] of [[JP.soul, "soul", "宇多田ヒカル"], ["__KEIKO__", "jazz", "上原ひろみ"]]) {
+    const who = id !== "__KEIKO__" ? id : await page.evaluate(() => {
       const g = window.__board.graph();
-      const n = g.nodes.find((x) => x.name === "Aimer" && x.jp);
+      const n = g.nodes.find((x) => x.ja === "松居慶子" && x.jp);
       return n ? n.id : null;
     });
     if (!who) continue;
