@@ -1986,10 +1986,11 @@
     const hopped = !!before && startFrom(tree, before);
     if (hopped) layoutFrame(edgeEls); // 最初の1コマから、さっきと同じ所に描く
     const from = new Map([...state.pos].map(([k, v]) => [k, { ...v }]));
-    const t0 = performance.now();
+    let t0 = null; // 描き直しに時間がかかっても動きの前半を飛ばさないよう、最初のコマから数える
     const dur = 550;
     cancelAnimationFrame(anim);
     const step = (now) => {
+      if (t0 === null) t0 = now;
       const p = Math.max(0, Math.min(1, (now - t0) / dur));
       const ease = 1 - Math.pow(1 - p, 3);
       for (const [id, to0] of targets) {
@@ -2726,9 +2727,10 @@
     // 遠い人ほど少し長く（0.42〜0.9秒）。近くの人へは今までどおり
     if (dur == null) dur = Math.max(420, Math.min(900, 300 + Math.hypot(tx - state.view.x, ty - state.view.y) * 0.25));
     const from = { ...state.view };
-    const t0 = performance.now();
+    let t0 = null; // 最初のコマから数える（render と同じ）
     cancelAnimationFrame(glideAnim);
     const step = (now) => {
+      if (t0 === null) t0 = now;
       const p = Math.max(0, Math.min(1, (now - t0) / dur)); // 描くのに時間がかかると now が t0 より前になり、逆へ飛んでいた
       const e = 1 - Math.pow(1 - p, 3);
       state.view = { k, x: from.x + (tx - from.x) * e, y: from.y + (ty - from.y) * e };
