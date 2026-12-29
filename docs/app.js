@@ -1450,7 +1450,8 @@
     let cand = state.data.nodes.filter((n) => n.rooms[0] === room);
     if (!cand.length) cand = state.data.nodes.filter((n) => inRoom(n, room));
     // 有名でもつながりが1本しかない人だと黒板がさみしいので、つながりの多さも見る
-    cand.sort((a, b) => importance(b.id) - importance(a.id));
+    // 年が分からない人は年表に置けないので、真ん中にしない
+    cand.sort((a, b) => !!b.since - !!a.since || importance(b.id) - importance(a.id));
     return cand[0] && cand[0].id;
   }
 

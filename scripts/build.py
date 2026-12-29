@@ -595,6 +595,7 @@ def add_wikidata(g: Graph, school: bool = True, names: NameGuard | None = None):
     names = names or NameGuard.load()
     wd = load("wikidata.json", {})
     exclude = load_exclude()
+    alias = jp_room_aliases()
     arts = {q: dict(d) for q, d in wd.get("artists", {}).items() if not excluded(d, q, exclude)}
     if school:
         # 名手のためだけに集めた人（collect.py の music_only）は入れず、ほかの理由でもいる名手（player_only）は、集める前と同じ扱い
@@ -643,8 +644,10 @@ def add_wikidata(g: Graph, school: bool = True, names: NameGuard | None = None):
                    genres=d.get("genres", []), year=d.get("start") or d.get("birth"), since=since, since_by=since_by,
                    albums=albums_for(q, d, by_hand, mb_albums),
                    human=bool(d.get("human")), wiki=wiki, core=bool(d.get("core")), pop=d.get("sitelinks") or d.get("sl"),
-                   jp=1 if d.get("japan") else None,
+                   jp=1 if d.get("japan") else None, jp_row=d.get("jp_row"),
                    area=area_of(countries.get(q) or ("JP" if d.get("japan") else None)))
+        for x in alias.get(d.get("jp_row"), ()):  # 名簿に書いた別の書き方でも探せるように（外部調査 CSV の名前と合わせる）
+            g.index.setdefault(norm(x), nid)
         # 名前を置き換えた人も、Wikidata の名前で探せるようにする（外部調査 CSV・定番リストなどが元の名前で書いてあるとき。指示書 026）
         if wd_label and d.get("en") and norm(wd_label) != norm(d["en"]):
             g.index.setdefault(norm(wd_label), nid)
@@ -832,6 +835,61 @@ def name_list(fname: str) -> set[str]:
     return {norm(ln) for ln in p.read_text(encoding="utf-8").splitlines() if ln.strip() and not ln.startswith("#")}
 
 
+def jp_room_table() -> dict[str, list[str]]:
+    """日本の学校の教室の名簿（data/jp_rooms.csv）→ {名前: 教室の並び}"""
+    p = ROOT / "data" / "jp_rooms.csv"
+    if not p.exists():
+        return {}
+    lines = [ln for ln in p.read_text(encoding="utf-8").splitlines() if ln.strip() and not ln.startswith("#")]
+    out = {}
+    for r in csv.DictReader(lines):
+        rooms = [x.strip() for x in r["rooms"].split(";") if x.strip()]
+        for name in r["name"].split("|"):
+            out[norm(name)] = rooms
+    return out
+
+
+def jp_room_aliases() -> dict[str, list[str]]:
+    """名簿の行の名前（先頭）→ その行に書いた名前全部"""
+    p = ROOT / "data" / "jp_rooms.csv"
+    if not p.exists():
+        return {}
+    lines = [ln for ln in p.read_text(encoding="utf-8").splitlines() if ln.strip() and not ln.startswith("#")]
+    return {r["name"].split("|")[0]: r["name"].split("|") for r in csv.DictReader(lines)}
+
+
+def jp_room_since() -> dict[str, int]:
+    """名簿の since 欄（年が分からない人のための見当の年）→ {名前: 年}"""
+    p = ROOT / "data" / "jp_rooms.csv"
+    if not p.exists():
+        return {}
+    lines = [ln for ln in p.read_text(encoding="utf-8").splitlines() if ln.strip() and not ln.startswith("#")]
+    return {norm(x): int(r["since"]) for r in csv.DictReader(lines) if (r.get("since") or "").strip() for x in r["name"].split("|")}
+
+
+def jp_rooms_of(n: dict, table: dict[str, list[str]]) -> list[str] | None:
+    """その人の名簿の行の教室。名簿にいなければ None"""
+    for x in (n.get("jp_row"), n.get("ja"), n.get("name"), *n.get("_aka", [])):
+        if x and norm(x) in table:
+            return table[norm(x)]
+    return None
+
+
+def set_jp_rooms(nodes, table: dict[str, list[str]]):
+    """日本の人の教室（raijyo さん 2026-12-29「ソウルやファンクにももクロがいるのは絶対おかしい」）。
+    Wikidata には「J-pop・contemporary R&B・disco」のように、要素を並べただけのジャンルが多い。
+    名簿の人は名簿の教室に。ほかの人は、いちばん合う教室1つと、ポップ・ロックにだけ入れる"""
+    for n in nodes:
+        if not n.get("jp"):
+            continue
+        rooms = n.get("_jprooms")
+        if rooms:
+            n["rooms"] = list(rooms)
+            n.pop("guessRoom", None)
+        else:
+            n["rooms"] = n["rooms"][:1] + [r for r in n["rooms"][1:] if r in ("pop", "rock")]
+
+
 def mark_japanese(nodes, edges, names: set[str] | None = None):
     """国が Wikidata に書かれていない日本の人（NUMBER GIRL・奥田民生・AKB48 のメンバーなど）にも、日本の印を付ける。
     印がないと、世界の学校の教室に出てしまう（raijyo さん 2026-12-26「世界のポップの教室に akb48 とかはおかしい」）。
@@ -895,7 +953,17 @@ def finish(g: Graph, keep: set | None = None):
     # 線が1本もない人は載せない。ただし keep の人（音楽室の名手。指示書 010）と、
     # raijyo さんがリクエストした人（data/requests.csv）は、線がなくても年表に置く
     asked = requested_qids()
-    keep = set(keep or ()) | {n["id"] for n in g.nodes.values() if n.get("qid") in asked}
+    # 日本の学校の名簿（data/jp_rooms.csv）の人も、線がなくても年表に置く
+    table, about_year = jp_room_table(), jp_room_since()
+    for n in g.nodes.values():
+        r = jp_rooms_of(n, table) if n.get("jp") or not n.get("area") and JAPANESE.search((n.get("ja") or "") + (n.get("name") or "")) else None
+        if r:
+            n["_jprooms"] = r
+            y = next((about_year[norm(x)] for x in (n.get("jp_row"), n.get("ja"), n.get("name")) if x and norm(x) in about_year), None)
+            if y and not n.get("since"):
+                n["since"], n["since_by"] = y, "guess"
+            n["jp"], n["area"] = 1, area_of("JP")
+    keep = set(keep or ()) | {n["id"] for n in g.nodes.values() if n.get("qid") in asked or (n.get("core") and n.get("_jprooms"))}
     nodes = [n for n in g.nodes.values() if deg.get(n["id"]) or n["id"] in keep]
     by_id = {n["id"]: n for n in nodes}
     nbr = {}
@@ -982,6 +1050,11 @@ def finish(g: Graph, keep: set | None = None):
     edges = [e for e in g.edges.values() if e["s"] in by_id and e["t"] in by_id]
     mark_japanese(nodes, edges)
     mark_abroad(nodes, edges)
+    set_jp_rooms(nodes, table)
+    for n in nodes:
+        if n.pop("_jprooms", None):
+            n.pop("abroad", None) if norm(n.get("name") or "") not in name_list("jp_abroad.txt") else None
+        n.pop("jp_row", None)
     # 印: aa = アーティスト's アーティスト（3組以上に影響を与え、知名度＝言語版の数が 50 以下で、
     #          影響を与えた数が言語版の数の 1 割以上。有名なわりに挙げられる数が少ない人は外す）
     #     gem = 掘り出し（言語版の数が 15 未満の、まだあまり知られていない人）
