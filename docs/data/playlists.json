@@ -1,4 +1,12 @@
 {
+  "blues": [],
+  "classical": [],
+  "electronic": [],
+  "folk": [],
+  "hiphop": [],
+  "jazz": [],
+  "pop": [],
+  "reggae": [],
   "rock": [
     {
       "artist_id": "01809552-4f87-45b0-afff-2c6f0730a3be",
@@ -7,7 +15,7 @@
       "year": "1957",
       "why": "ロックンロールを映画と結びつけ、若者文化の象徴にした。",
       "video_id": "xqBdTn3_0Rw",
-      "video_title": "Elvis Presley - Jailhouse Rock (&#39;68 Comeback Special)",
+      "video_title": "Elvis Presley - Jailhouse Rock ('68 Comeback Special)",
       "video_channel": "ElvisPresleyVEVO",
       "checked": "2026-12-29"
     },
@@ -29,7 +37,7 @@
       "year": "1965",
       "why": "荒々しいギターリフでブルース由来のロックを更新した。",
       "video_id": "MSSxnv1_J2g",
-      "video_title": "(I Can&#39;t Get No) Satisfaction (Mono)",
+      "video_title": "(I Can't Get No) Satisfaction (Mono)",
       "video_channel": "The Rolling Stones - Topic",
       "checked": "2026-12-29"
     },
@@ -95,7 +103,7 @@
       "year": "1970",
       "why": "重いリフでヘヴィメタルの基本形を確立した。",
       "video_id": "0qanF-91aJo",
-      "video_title": "BLACK SABBATH - &quot;Paranoid&quot; (Official Video)",
+      "video_title": "BLACK SABBATH - \"Paranoid\" (Official Video)",
       "video_channel": "Black Sabbath",
       "checked": "2026-12-29"
     },
@@ -253,5 +261,6 @@
       "video_channel": "Paramore - Topic",
       "checked": "2026-12-29"
     }
-  ]
+  ],
+  "soul": []
 }

@@ -2,6 +2,7 @@
 """教室のプレイリストを選び、動画を確認して配布データを作る。"""
 import argparse
 import csv
+import html
 import json
 import math
 import os
@@ -17,6 +18,7 @@ ROOT = Path(__file__).resolve().parent.parent
 DATA = ROOT / 'data/playlists'
 FIELDS = ['artist_id', 'artist', 'title', 'year', 'why', 'video_id', 'video_title', 'video_channel', 'checked']
 API = 'https://www.googleapis.com/youtube/v3/'
+ROOMS = ['rock', 'blues', 'jazz', 'soul', 'hiphop', 'pop', 'electronic', 'folk', 'reggae', 'classical']
 
 
 def read_csv(path):
@@ -68,18 +70,24 @@ def pick(room):
     excluded = {p['artist_id'] for p in pins if p['action'] == 'exclude'}
     if included & excluded or not included <= nodes.keys() or len(included) > 30:
         raise ValueError('pins.csv の指定が矛盾しているか、教室にいない人がいます')
-    ordered = sorted((n for n in nodes.values() if n['id'] not in excluded), key=lambda n: (n['rooms'][0] != room, -scores[n['id']], n['id']))
+    if room == 'rock':
+        ordered = sorted((n for n in nodes.values() if n['id'] not in excluded), key=lambda n: (n['rooms'][0] != room, -scores[n['id']], n['id']))
+        caps = Counter({1960: 7, 1970: 7})
+        caps.update({decade: 4 for decade in range(1900, 2030, 10) if decade not in (1960, 1970)})
+    else:
+        ordered = sorted((n for n in nodes.values() if n['rooms'][0] == room and n['id'] not in excluded), key=lambda n: (-scores[n['id']], n['id']))
+        ordered = ordered[:60]
+    # Pinned inclusions remain valid across secondary room memberships.
     chosen = [nodes[i] for i in sorted(included)]
     counts = Counter(n['since'] // 10 * 10 for n in chosen)
-    # まず60・70年代は7組、ほかは4組。足りなければ全年代を段階的に緩める。
-    caps = Counter({1960: 7, 1970: 7})
-    caps.update({decade: 4 for decade in range(1900, 2030, 10) if decade not in (1960, 1970)})
-    for extra in range(27):
+    cap_steps = range(27) if room == 'rock' else range(8, 61)
+    for cap in cap_steps:
         for n in ordered:
             decade = n['since'] // 10 * 10
             if len(chosen) == 30:
                 break
-            if n not in chosen and counts[decade] < caps[decade] + extra:
+            limit = caps[decade] + cap if room == 'rock' else cap
+            if n not in chosen and counts[decade] < limit:
                 chosen.append(n)
                 counts[decade] += 1
         if len(chosen) == 30:
@@ -111,21 +119,41 @@ def candidate_score(item, artist, song=""):
     snippet = item.get('snippet', {})
     channel = snippet.get('channelTitle', '').casefold()
     title = snippet.get('title', '').casefold()
-    name = artist.casefold()
+    name = fold_name(artist)
+    channel_name = fold_name(snippet.get('channelTitle', ''))
     score = 0
-    if channel == name + ' - topic': score += 100
-    elif channel == name: score += 90
-    elif 'vevo' in channel and name.replace(' ', '') in channel.replace(' ', ''): score += 80
+    if channel_name == name + ' topic': score += 100
+    elif channel_name in (name, name + ' official'): score += 90
+    elif 'vevo' in channel_name and name.replace(' ', '') in channel_name.replace(' ', ''): score += 80
     song_words = set(re.findall(r'[a-z]+', song.casefold()))
     banned = ('cover', 'live', 'lyrics', 'reaction', 'カバー', 'ライブ', '歌詞')
     if any(word not in song_words and (word.isascii() or word not in song.casefold()) and re.search(r'(?<![a-z])' + re.escape(word) + r'(?![a-z])', title) for word in banned): score -= 100
     return score
 
 
+def is_classical_candidate(item, artist, work):
+    snippet = item.get('snippet', {})
+    channel = snippet.get('channelTitle', '')
+    title = snippet.get('title', '')
+    description = snippet.get('description', '')
+    return (channel.endswith(' - Topic') and has_song_title(title, work) and
+            normalize_title(artist) in normalize_title(title + ' ' + channel + ' ' + description))
+
+
 def normalize_title(value):
+    value = html.unescape(value)
     value = unicodedata.normalize('NFKD', value).casefold()
-    value = re.sub(r'\([^)]*\)|\[[^]]*\]', ' ', value)
+    # Part/Pt の番号は、かっこの中にあっても曲名の一部として残す。
+    # それ以外の括弧書きでは、動画の装飾情報だけを取り除く。
+    value = re.sub(r'\(([^)]*)\)|\[([^]]*)\]', lambda m: (' ' if re.search(r'\b(?:remaster(?:ed)?|official|video|audio|lyrics?|version|edit)\b', m.group(1) or m.group(2), re.I) else ' ' + (m.group(1) or m.group(2)) + ' '), value)
+    value = re.sub(r'\b(?:part|pt)\.?\s*(\d+)\b', r'part\1', value, flags=re.I)
     return ''.join(c for c in value if c.isalnum())
+
+
+def fold_name(value):
+    value = unicodedata.normalize('NFKD', html.unescape(value)).casefold()
+    folded = ''.join(c if c.isalnum() or c.isspace() else ' ' for c in value if not unicodedata.combining(c))
+    return ' '.join(folded.split())
 
 
 def has_song_title(video_title, song_title):
@@ -138,44 +166,71 @@ def resolve(room, key=None, request=api_get):
     if not key:
         print('鍵がないので何もしない')
         return
-    path = DATA / (room + '.csv')
-    rows = read_csv(path)
+    rooms = ROOMS if room == 'all' else [room]
     searches = 0
-    for row in rows:
-        if row.get('video_id') or not row.get('title'):
-            continue
-        if row.get('checked'):
-            try:
-                if date.fromisoformat(row['checked']) >= date.today() - timedelta(days=7):
-                    continue
-            except ValueError:
-                pass
+
+    def attempt(resource, params):
+        # 1日の上限などで断られたら、そこまでの結果を残して終わる（その行は次の日に探し直す）
+        try:
+            return request(resource, params, key)
+        except RuntimeError as error:
+            print(f'{error}。ここまでの結果を残して終わります')
+            return None
+
+    for current_room in rooms:
+        path = DATA / (current_room + '.csv')
+        rows = read_csv(path)
+        # 前に HTML の記号（&#39; など）のまま保存した題名を、元の文字に戻す
+        titles = [html.unescape(row.get('video_title') or '') for row in rows]
+        if any(t != (row.get('video_title') or '') for t, row in zip(titles, rows)):
+            for t, row in zip(titles, rows):
+                row['video_title'] = t
+            write_csv(path, FIELDS, rows)
+        for row in rows:
+            if row.get('video_id') or not row.get('title'):
+                continue
+            if row.get('checked'):
+                try:
+                    if date.fromisoformat(row['checked']) >= date.today() - timedelta(days=7):
+                        continue
+                except ValueError:
+                    pass
+            if searches >= 90:
+                print('検索90回の上限に達しました')
+                break
+            searches += 1
+            result = attempt('search', {'part': 'snippet', 'type': 'video', 'maxResults': 10, 'q': row['artist'] + ' ' + row['title']})
+            if result is None:
+                return
+            row['checked'] = date.today().isoformat()
+            items = sorted(result.get('items', []), key=lambda item: candidate_score(item, row['artist'], row['title']), reverse=True)
+            def acceptable(item):
+                if current_room == 'classical':
+                    return is_classical_candidate(item, row['artist'], row['title'])
+                return (candidate_score(item, row['artist'], row['title']) > 0 and
+                        has_song_title(item.get('snippet', {}).get('title', ''), row['title']))
+            ids = [i.get('id', {}).get('videoId') for i in items if acceptable(i) and i.get('id', {}).get('videoId')]
+            if ids:
+                details = attempt('videos', {'part': 'status,contentDetails', 'id': ','.join(ids)})
+                if details is None:
+                    return
+                valid = {}
+                for video in details.get('items', []):
+                    status = video.get('status', {})
+                    region = video.get('contentDetails', {}).get('regionRestriction', {})
+                    if (status.get('privacyStatus') == 'public' and status.get('embeddable') is True and
+                        ('allowed' not in region or 'JP' in region['allowed']) and 'JP' not in region.get('blocked', [])):
+                        valid[video['id']] = True
+                for item in items:
+                    vid = item.get('id', {}).get('videoId')
+                    if vid in valid and acceptable(item):
+                        row.update(video_id=vid, video_title=html.unescape(item['snippet']['title']), video_channel=item['snippet']['channelTitle'], checked=date.today().isoformat())
+                        break
+            if not row.get('video_id'):
+                print(f"{row['artist']}: 条件を満たす公式候補がありません")
+            write_csv(path, FIELDS, rows)
         if searches >= 90:
-            print('検索90回の上限に達しました')
             break
-        searches += 1
-        row['checked'] = date.today().isoformat()
-        write_csv(path, FIELDS, rows)
-        result = request('search', {'part': 'snippet', 'type': 'video', 'maxResults': 10, 'q': row['artist'] + ' ' + row['title']}, key)
-        items = sorted(result.get('items', []), key=lambda item: candidate_score(item, row['artist'], row['title']), reverse=True)
-        ids = [i.get('id', {}).get('videoId') for i in items if candidate_score(i, row['artist'], row['title']) > 0 and has_song_title(i.get('snippet', {}).get('title', ''), row['title']) and i.get('id', {}).get('videoId')]
-        if ids:
-            details = request('videos', {'part': 'status,contentDetails', 'id': ','.join(ids)}, key)
-            valid = {}
-            for video in details.get('items', []):
-                status = video.get('status', {})
-                region = video.get('contentDetails', {}).get('regionRestriction', {})
-                if (status.get('privacyStatus') == 'public' and status.get('embeddable') is True and
-                    ('allowed' not in region or 'JP' in region['allowed']) and 'JP' not in region.get('blocked', [])):
-                    valid[video['id']] = True
-            for item in items:
-                vid = item.get('id', {}).get('videoId')
-                if vid in valid and has_song_title(item['snippet']['title'], row['title']):
-                    row.update(video_id=vid, video_title=item['snippet']['title'], video_channel=item['snippet']['channelTitle'], checked=date.today().isoformat())
-                    break
-        if not row.get('video_id'):
-            print(f"{row['artist']}: 条件を満たす公式候補がありません")
-        write_csv(path, FIELDS, rows)
 
 
 def build():
@@ -183,9 +238,14 @@ def build():
     for path in sorted(DATA.glob('*.csv')):
         if path.name == 'pins.csv': continue
         rows = [r for r in read_csv(path) if r.get('video_id')]
+        for row in rows:
+            row['video_title'] = html.unescape(row.get('video_title', ''))
         result[path.stem] = sorted(rows, key=lambda r: (int(r['year']) if r.get('year', '').isdigit() else 9999, r['artist']))
     output = ROOT / 'docs/data/playlists.json'
     output.write_text(json.dumps(result, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
+    channels = DATA / 'channels.json'
+    channel_output = ROOT / 'docs/data/playlist_channels.json'
+    channel_output.write_text(json.dumps(json.loads(channels.read_text(encoding='utf-8')) if channels.exists() else {}, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
 
 
 def main():
@@ -193,7 +253,7 @@ def main():
     parser.add_argument('command', choices=['pick', 'resolve', 'build'])
     parser.add_argument('room', nargs='?')
     args = parser.parse_args()
-    if args.command != 'build' and (not args.room or not args.room.isalnum()):
+    if args.command != 'build' and (not args.room or (args.room != 'all' and not args.room.isalnum())):
         parser.error('教室の ID を指定してください')
     if args.command == 'pick': pick(args.room)
     elif args.command == 'resolve': resolve(args.room)

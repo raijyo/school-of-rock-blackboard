@@ -523,6 +523,7 @@
     scene = "corridor";
     root.dataset.scene = scene;
     root.dataset.place = "corridor"; // 右上のボタンの出し分け（指示書 022）
+    if (window.PlaylistButton) window.PlaylistButton.hide();
     resize();
     const i = Math.max(0, data.rooms.findIndex((r) => r.id === fromRoom));
     const spFrom = SPECIAL_DOORS.find((q) => q.id === fromRoom);
@@ -2658,6 +2659,7 @@
     ];
     buildClassroomLabels();
     placeSeatNames();
+    if (window.PlaylistButton) window.PlaylistButton.showRoom(room.id, data.edition, data.rooms.find((r) => r.id === room.id).name);
   }
 
   // 生徒の名前（いすの下に小さく）と黒板の上の札
