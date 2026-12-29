@@ -1607,7 +1607,7 @@
     if (!center) return showHallway();
     const roomChanged = room !== state.room || $("#classroom").hidden;
     state.room = room;
-    if (roomChanged && state.edition !== "music") bumpRoom("school.visits", room); // 教室に入った回数（校長室の「今日の気分は?」。指示書 071）
+    if (roomChanged && state.edition !== "music") bumpRoom("school.visits", roomKey(room)); // 教室に入った回数（校長室の「今日の気分は?」。指示書 071）
     if (center !== state.center) state.expanded.clear();
     state.center = center;
     $("#hallway").hidden = true;
@@ -3345,6 +3345,8 @@
     return readMem;
   }
   // 教室ごとの回数（school.visits: 教室に入った、school.listens: 「▶ 聴く」を押した）。端末の中だけ
+  // 日本の学校の教室は "jp:rock" のように分けて数える（日本の教室をよく使う人には、日本の人のカードを出す。071 の質問1への回答）
+  const roomKey = (room) => (state.edition === "jp" ? `jp:${room}` : room);
   function bumpRoom(key, room) {
     if (!room) return;
     let m = {};
@@ -3358,7 +3360,7 @@
     if (!a) return;
     const n = state.selected && state.byId && state.byId.get(state.selected);
     const room = !$("#classroom").hidden && state.room ? state.room : n && n.rooms ? n.rooms[0] : null;
-    if (room && state.edition !== "music") bumpRoom("school.listens", room);
+    if (room && state.edition !== "music") bumpRoom("school.listens", roomKey(room));
   }, true);
   function saveRead() { store.set(READ_KEY, JSON.stringify({ v: 1, ...readLog() })); }
   function markRead(kind, id) {

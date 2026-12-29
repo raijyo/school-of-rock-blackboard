@@ -79,11 +79,12 @@ jobs:
         if: ${{ !cancelled() }}
         run: python scripts/build.py
 
-      # 校長室の「今日の気分は?」のカードに出す代表曲（指示書 071）。有名な人から少しずつ。鍵は使わない。1回15分まで
-      - name: 代表曲を集める（ListenBrainz）
+      # 校長室の「今日の気分は?」のカードに出す代表曲（指示書 071）。教室のプレイリストから。ネットにはつながない
+      # （ListenBrainz の人気の曲は鍵を求めて断られるので、取りに行くのをやめた。曲のない人は画面で代表アルバムを出す）
+      - name: 代表曲をまとめる（教室のプレイリストから）
         if: ${{ !cancelled() && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') }}
         continue-on-error: true
-        timeout-minutes: 17
+        timeout-minutes: 5
         run: python scripts/songs.py
 
       - name: リクエストした人が黒板にいるか書く
