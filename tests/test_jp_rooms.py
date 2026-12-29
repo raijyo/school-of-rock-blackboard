@@ -66,6 +66,16 @@ class JpRooms(unittest.TestCase):
         self.assertIn("- だれか", miss)
         self.assertNotIn("- ICE", miss)
 
+    def test_names_split_by_url_length(self):
+        # 日本語の名前を60ずつ聞くと、URL が長すぎて断られた（414）。長さでも分け、全員を1回ずつ聞く
+        import urllib.parse
+        names = sorted({n for r in collect.jp_room_rows() for n in r["names"]})
+        parts = list(collect.name_chunks(names))
+        self.assertEqual([n for p in parts for n in p], names)
+        for p in parts:
+            self.assertLessEqual(len(p), 60)
+            self.assertLessEqual(len(urllib.parse.quote(" ".join(map(collect.name_lits, p)))), 5000)
+
 
 if __name__ == "__main__":
     unittest.main()
