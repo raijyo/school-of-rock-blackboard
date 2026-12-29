@@ -330,7 +330,7 @@
     sheet.style.setProperty("--pfont", st.font); sheet.style.setProperty("--tilt", `${st.tilt}deg`);
     sheet.dataset.room = o.room;
     sheet.append(div("fp-top", `${o.school}　${o.roomName}の教室`), div("fp-head", o.head));
-    const sw = Math.min(300, innerWidth * 0.82, (innerHeight - 120) * 0.7), size = Math.max(64, Math.round(Math.min(180, sw * 0.58)));
+    const sw = Math.min(360, innerWidth * 0.82, (innerHeight - 120) * 0.7), size = Math.max(64, Math.round(Math.min(210, sw * 0.58)));
     const ph = o.photo ? o.photo(size) : div("fp-photo none", o.name.slice(0, 1));
     ph.style.width = ph.style.height = `${size}px`;
     sheet.append(ph, div("fp-name", o.name));
