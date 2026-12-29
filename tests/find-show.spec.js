@@ -73,6 +73,12 @@ test("見つけたとき（072）: 3つの場面で出る（気づく→手に�
   await corridor(page);
   const it = corridorItems[0];
   const phases = [];
+  // 持ち物のボタンが跳ねたか、出た数（見張って覚える）
+  await page.evaluate(() => {
+    window.__bag = { bump: false, n: [] };
+    const b = document.getElementById("items-open");
+    if (b) new MutationObserver(() => { if (b.classList.contains("fd-bump")) window.__bag.bump = true; if (b.dataset.n && window.__bag.n[window.__bag.n.length - 1] !== b.dataset.n) window.__bag.n.push(b.dataset.n); }).observe(b, { attributes: true });
+  });
   const t0 = Date.now();
   await fire(page, `spot-${it.spot}`);
   let bag = null, bumped = false, cardDone = false;
@@ -90,21 +96,22 @@ test("見つけたとき（072）: 3つの場面で出る（気づく→手に�
       expect(await cardIn(page), "札が画面の中").toEqual([]);
       await shot(page, testInfo, "072_見せる");
     }
-    const b = await page.evaluate(() => { const e = document.getElementById("items-open"); return e ? { n: e.dataset.n || null, bump: e.classList.contains("fd-bump") } : null; });
-    if (b && b.n) bag = b.n;
-    if (b && b.bump) bumped = true;
     await page.waitForTimeout(50);
   }
+  await page.waitForTimeout(300);
+  const bagLog = await page.evaluate(() => window.__bag);
+  bumped = bagLog.bump;
+  bag = bagLog.n.join("→");
   const ms = Date.now() - t0;
   console.log(`FIND ${testInfo.project.name}: 場面 ${phases.join("→")} ${ms}ms 持ち物の数 ${bag}`);
   expect(phases.filter((p) => p > 0)).toEqual([1, 2, 3]);
   expect(ms, "2.5〜3.5秒ほど（確かめの待ち時間を含む）").toBeGreaterThan(2500);
   expect(ms).toBeLessThan(5000);
   expect(bumped, "持ち物のボタンが跳ねる").toBe(true);
-  expect(bag, "持ち物の数が1つ増える").toBe("1");
+  expect(bag, "持ち物の数が1つ増える").toBe("0→1");
 });
 
-test("見つけたとき（072）: 全部のアイテム・文書・謎・章の見せ場が最後まで出て、画面からはみ出さない。動きの割り当てがないアイテムはない", async ({ page }) => {
+test("見つけたとき（072）: 全部のアイテム・文書・謎・章の見せ場が最後まで出て、画面からはみ出さない。動きの割り当てがないアイテムはない", async ({ page }, testInfo) => {
   test.setTimeout(240_000);
   await corridor(page);
   const motions = await page.evaluate(() => window.Find._motions());
@@ -134,6 +141,10 @@ test("見つけたとき（072）: 全部のアイテム・文書・謎・章の
     if (!natural) await page.evaluate(() => window.Find.tap());
     await expect.poll(async () => (await st(page)).phase, { timeout: 3000 }).toBe(3);
     const bad = await cardIn(page);
+    if (natural && (o.kind === "solve" || o.kind === "chapter" || bad.length)) {
+      console.log(`FINDBOX ${o.kind} ${JSON.stringify(await page.evaluate(() => { const f = document.querySelector(".fd"); const r = f.getBoundingClientRect(); return { r: [r.left, r.top, r.width, r.height], ih: innerHeight, iw: innerWidth, cy: f.style.getPropertyValue("--cy"), sy: scrollY, n: document.querySelectorAll(".fd").length }; }))}`);
+      await shot(page, testInfo, `072_${o.kind}`);
+    }
     expect(bad, `${o.kind} ${o.id}: 札が画面の中`).toEqual([]);
     if (natural) { await expect.poll(async () => (await st(page)).kind, { timeout: 3000, message: `${o.kind} ${o.id} が終わる` }).toBeNull(); full++; }
     else await page.evaluate(() => window.Find.tap());

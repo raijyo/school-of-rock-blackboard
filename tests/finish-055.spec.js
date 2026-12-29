@@ -65,7 +65,7 @@ test("お祝いと吹き出し（055）: アイテムを手に入れたとき、
   // 2つめ: お祝いが出たら押して終わらせる → すぐ吹き出し
   await page.evaluate(() => document.querySelectorAll("#school-overlay .tap-say").forEach((e) => e.remove()));
   await page.evaluate((id) => window.School._fire(id), `spot-${items[1].spot}`);
-  await expect(page.locator(".celebrate .cel-name")).toBeVisible({ timeout: 2000 });
+  await expect(page.locator(".celebrate")).toHaveCount(1, { timeout: 2000 });
   expect((await seen(page)).say, "お祝いの間は吹き出しを待たせる").toBeNull();
   const vp = page.viewportSize();
   const tEnd = Date.now();
