@@ -282,6 +282,63 @@ GROUP BY ?a ?name
     return found
 
 
+def jp_room_rows() -> list[dict]:
+    """日本の学校の教室の名簿（data/jp_rooms.csv）。[{"names": [...], "rooms": [...], "qid"}]"""
+    import csv
+    p = ROOT / "data" / "jp_rooms.csv"
+    if not p.exists():
+        return []
+    lines = [ln for ln in p.read_text(encoding="utf-8").splitlines() if ln.strip() and not ln.startswith("#")]
+    return [{"names": [x.strip() for x in r["name"].split("|") if x.strip()], "qid": (r.get("qid") or "").strip(),
+             "rooms": [x.strip() for x in r["rooms"].split(";") if x.strip()]} for r in csv.DictReader(lines)]
+
+
+def wikidata_jp_list(rows: list[dict]) -> dict:
+    """名簿の人を Wikidata で探す。日本の人・グループで、音楽の人だけ（同じ名前の医師・作家などを拾わない）。別名でも探す。
+    見つからなかった人は data/jp_rooms_check.md に書く"""
+    row_of = {n: r["names"][0] for r in rows if not r["qid"] for n in r["names"]}
+    found, got = {}, {}
+    for part in chunks(sorted(row_of), 40):
+        lits = " ".join(f"{json.dumps(n, ensure_ascii=False)}@{lang}" for n in part for lang in ("en", "ja"))
+        q = f"""
+SELECT ?a ?name (GROUP_CONCAT(DISTINCT ?mbid; separator=" ") AS ?mb) (MAX(?sl) AS ?links) (MAX(?m) AS ?main) WHERE {{
+  VALUES ?name {{ {lits} }}
+  {{ ?a rdfs:label ?name . BIND(1 AS ?m) }} UNION {{ ?a skos:altLabel ?name . BIND(0 AS ?m) }}
+  ?a wdt:P434 ?mbid ; wikibase:sitelinks ?sl .
+  FILTER EXISTS {{ {{ ?a wdt:P495 wd:{JAPAN} }} UNION {{ ?a wdt:P27 wd:{JAPAN} }} UNION {{ ?a wdt:P740/wdt:P17 wd:{JAPAN} }} UNION {{ ?a wdt:P17 wd:{JAPAN} }} UNION {{ ?a wdt:P19/wdt:P17 wd:{JAPAN} }} }}
+  FILTER EXISTS {{ {{ ?a wdt:P136 [] }} UNION {{ ?a wdt:P1303 [] }} UNION {{ ?a wdt:P106/wdt:P279* wd:Q639669 }} UNION {{ ?a wdt:P31/wdt:P279* wd:Q215380 }} }}
+}}
+GROUP BY ?a ?name
+"""
+        try:
+            res = sparql(q)
+        except Exception as e:  # noqa: BLE001
+            log(f"  japan rooms list part skip: {e}")
+            continue
+        for r in res:
+            row, a = row_of[r["name"]["value"]], qid(r["a"]["value"])
+            # 名前そのものの人を、別名の人より先に。同じなら知名度の高いほう
+            cand = (int(r["main"]["value"]), int(r["links"]["value"]), a, r["mb"]["value"])
+            if row not in got or cand > got[row]:
+                got[row] = cand
+        time.sleep(1)
+    for row, (_, sl, a, mb) in got.items():
+        found.setdefault(a, {"mbid": pick_mb(a, mb), "sitelinks": sl, "japan": True, "jp_row": row})
+    by_qid = {r["qid"]: r["names"][0] for r in rows if r["qid"]}
+    if by_qid:
+        for a, c in wikidata_mb_by_qids(list(by_qid)).items():
+            found[a] = {**c, "japan": True, "jp_row": by_qid[a]}
+    have = {c["jp_row"] for c in found.values()}
+    miss = [r["names"][0] for r in rows if r["names"][0] not in have]
+    log(f"  japan rooms list: {len(have)} / {len(rows)}")
+    if found:
+        (ROOT / "data" / "jp_rooms_check.md").write_text(
+            "# 日本の学校の名簿（data/jp_rooms.csv）で、Wikidata に見つからなかった人\n\n"
+            "MusicBrainz の ID が Wikidata にない人もここに出る。別の書き方を | で足すか、qid 欄に書くと見つかることがある\n\n"
+            + "\n".join(f"- {n}" for n in miss) + "\n", encoding="utf-8")
+    return found
+
+
 def wikidata_profiles(qids: list[str]):
     """選ぶための情報: ロック系ジャンルの割合、人かグループか、活動開始年、日本か。"""
     out = {}
@@ -499,6 +556,19 @@ def wikidata_artists(limit: int, min_sitelinks: int):
         log(f"  requests: found {len(found)} / {len(req)}, +{added}")
     except Exception as e:  # noqa: BLE001
         log(f"  requests skip: {e}")
+    # 日本の学校の教室の名簿（data/jp_rooms.csv）の人は必ず集める。jp_row は名簿のどの行の人かの印（build.py が教室を決めるのに使う）
+    try:
+        found = wikidata_jp_list(jp_room_rows())
+        added = 0
+        for q, c in found.items():
+            if q not in chosen:
+                chosen[q] = c
+                added += 1
+            chosen[q]["japan"] = True
+            chosen[q]["jp_row"] = c["jp_row"]
+        log(f"  japan rooms list: found {len(found)}, +{added}")
+    except Exception as e:  # noqa: BLE001
+        log(f"  japan rooms list skip: {e}")
     # 外部調査（Genspark など）の CSV に出てくる人も、生年・デビュー年・写真が付くように Wikidata から取る
     try:
         ext = external_names()
@@ -865,6 +935,8 @@ def collect_wikidata(limit: int, min_sitelinks: int):
             d["sitelinks"] = core[q]["sitelinks"]
             if core[q].get("japan"):
                 d["japan"] = True
+            if core[q].get("jp_row"):
+                d["jp_row"] = core[q]["jp_row"]
             if core[q].get("player"):
                 d["player"] = True
             if core[q].get("player_only"):

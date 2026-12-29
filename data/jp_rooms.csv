@@ -1,0 +1,786 @@
+# 日本の学校の教室の名簿（raijyo さん 2026-12-29「日本のアーティストで、ソウルやファンクにももクロがいるのは絶対おかしい」「絶対数がとても少ない」）
+# rooms: 入る教室。いちばん合う教室を先に、; で区切る。ここに書いた人は、Wikidata のジャンルより、この欄で教室が決まる
+# 書いていない日本の人は、いちばん合う教室1つと、ポップ・ロックにだけ入る（「R&B の要素がある」くらいでソウルの教室には入れない）
+# name: Wikidata の日本語名か英語名。別の書き方があれば | で足す。黒板にいない人は、週1回の更新で Wikidata から集める
+# qid: 同じ名前の別人と間違えるときだけ書く
+# since: Wikidata と MusicBrainz で年が分からないときだけ使う、活動を始めたころの年（黒板では「1972ごろ」と出る）
+name,rooms,qid,since
+# ---- ブルース
+憂歌団,blues
+木村充揮,blues,,1975
+内田勘太郎,blues,,1975
+ウエスト・ロード・ブルース・バンド|WEST ROAD BLUES BAND,blues,,1972
+永井隆 (ミュージシャン)|永井隆|永井“ホトケ”隆|永井ホトケ隆,blues,,1972
+塩次伸二,blues,,1972
+山岸潤史|June Yamagishi,blues;soul,,1972
+ブレイクダウン|BREAK DOWN|ブレイク・ダウン,blues,,1976
+近藤房之助,blues;rock,,1976
+服田洋一郎,blues,,1976
+妹尾隆一郎|ウィーピング・ハープ・セノオ,blues,,1972
+ローラーコースター|ローラー・コースター,blues
+小出斉,blues
+吾妻光良|吾妻光良 & The Swinging Boppers|吾妻光良&The Swinging Boppers,blues;jazz
+上田正樹とサウス・トゥ・サウス|上田正樹と南部,blues;soul,,1974
+上田正樹,soul;blues,,1974
+有山じゅんじ|有山淳司,blues;folk,,1974
+ソー・バッド・レビュー|SOOO BAAD REVUE,blues;soul,,1975
+石田長生,blues;soul,,1975
+サンハウス|Sonhouse|サンハウス (バンド),blues;rock,,1970
+柴山俊之,blues;rock,,1970
+鮎川誠,rock;blues,,1970
+シーナ&ザ・ロケッツ|SHEENA & THE ROKKETS,rock;blues,,1978
+大木トオル,blues
+blues.the-butcher-590213|ブルーズ・ザ・ブッチャー,blues
+KOTEZ|コテツ,blues
+沼澤尚,soul;blues;jazz
+三宅伸治,blues;rock
+MOJO CLUB,blues;rock
+菊田俊介|Shun Kikuta,blues
+八木のぶお,blues;jazz
+W.C.カラス,blues
+ザ・ゴールデン・カップス|ゴールデン・カップス,rock;blues
+パワー・ハウス|パワーハウス,blues;rock
+柳ジョージ|柳ジョージ&レイニーウッド,blues;rock
+陳信輝,blues;rock
+エディ藩,rock;blues
+ルイズルイス加部,rock;blues
+竹田和夫,rock;blues
+ブルース・クリエイション|BLUES CREATION,blues;rock
+ウシャコダ,blues;soul
+藤井康一,blues;soul
+TENSAW,blues;rock
+仲井戸麗市,rock;blues
+三上寛,folk;blues
+高田渡,folk;blues
+友部正人,folk
+西岡恭蔵,folk;blues
+久保田麻琴,blues;rock;folk
+久保田麻琴と夕焼け楽団|夕焼け楽団,blues;rock;folk,,1974
+Char,rock;blues
+大村憲司,rock;blues;jazz
+鈴木茂,rock;blues
+ROOSTER|Rooster,rock;blues
+ザ・ルースターズ|THE ROOSTERS,rock;blues
+大江慎也,rock;blues
+ウルフルズ,rock;soul
+トータス松本,rock;soul
+BO GUMBOS|ボ・ガンボス,rock;blues;soul
+どんと,rock;blues
+KYON,rock;blues
+ローザ・ルクセンブルグ|ローザ・ルクセンブルグ (バンド),rock
+THE PRIVATES,rock;blues
+ストリート・スライダーズ|The Street Sliders|THE STREET SLIDERS,rock;blues
+村越弘明,rock;blues
+土屋公平,rock;blues
+麗蘭,rock;blues
+松本孝弘,rock;pop;blues
+野呂一生,jazz
+新井田耕造,rock;blues
+PATA,rock
+TUBE,rock;pop
+菅野よう子,pop;jazz;classical
+# ---- ソウル・ファンク
+久保田利伸,soul;pop,,1986
+鈴木雅之,soul;pop
+ラッツ&スター|シャネルズ,soul;pop
+田代まさし,pop
+桑野信義,soul;pop
+ゴスペラーズ,soul;pop
+MISIA,soul;pop
+平井堅,soul;pop
+宇多田ヒカル,soul;pop
+Crystal Kay,soul;pop
+AI,soul;hiphop;pop
+藤井風,soul;pop
+bird|bird (歌手),soul
+UA,soul;pop
+ACO|ACO (歌手),soul;electronic
+Sugar Soul,soul;hiphop
+DOUBLE|DOUBLE (歌手),soul
+嶋野百恵,soul
+Tina|TINA (歌手),soul
+SILVA,soul;pop
+小柳ゆき,soul;pop
+CHEMISTRY,soul;pop
+Skoop On Somebody|SKOOP ON SOMEBODY,soul
+CHEHON,reggae
+JUJU,soul;pop;jazz
+加藤ミリヤ,soul;hiphop;pop
+清水翔太,soul;pop
+青山テルマ,soul;pop
+三浦大知,soul;pop
+吉田美奈子,soul;pop
+大橋純子,soul;pop
+山下達郎,pop;soul
+竹内まりや,pop;soul
+角松敏生,soul;pop
+和田アキ子,soul;pop
+朱里エイコ,soul;pop
+弘田三枝子,pop;soul;jazz
+笠井紀美子,jazz;soul
+しばたはつみ,jazz;soul
+佐藤奈々子,pop;jazz
+スペクトラム|SPECTRUM (バンド)|スペクトラム (バンド),soul;pop
+新田一郎,soul;pop
+AB'S,soul;pop
+パラシュート|PARACHUTE,jazz;soul;pop
+ティン・パン・アレー|TIN PAN ALLEY,rock;soul;pop
+小坂忠,soul;folk;rock
+バブルガム・ブラザーズ|Bubblegum Brothers,soul;pop,,1985
+米米CLUB,soul;pop
+FLYING KIDS,soul;pop;rock
+浜崎貴司,soul;rock
+Original Love|ORIGINAL LOVE|オリジナル・ラヴ|オリジナル・ラブ,soul;pop
+田島貴男,soul;pop
+ICE|ICE (日本のバンド),soul;pop
+スガシカオ,soul;pop;rock
+岡村靖幸,soul;pop;rock
+SUPER BUTTER DOG,soul;rock
+永積タカシ|永積崇,soul;folk
+ハナレグミ,soul;folk
+レキシ,soul;pop
+竹内朋康,soul
+マボロシ,soul;hiphop
+在日ファンク,soul,,2007
+浜野謙太,soul
+オーサカ=モノレール|オーサカモノレール|Osaka Monaurail,soul
+思い出野郎Aチーム,soul
+Scoobie Do|SCOOBIE DO,soul;rock
+BRADIO,soul;rock
+Suchmos,soul;rock;pop
+Nulbarich,soul;pop
+Lucky Kilimanjaro,electronic;pop
+Awesome City Club,pop;soul
+cero,pop;soul;rock
+SIRUP,soul;hiphop
+iri|iri (歌手),soul;hiphop
+向井太一,soul
+WONK,soul;jazz
+King Gnu,rock;soul
+椎名林檎,rock;pop;jazz
+東京事変,rock;jazz;pop
+JAGATARA|じゃがたら,soul;rock,,1979
+江戸アケミ,soul;rock,,1979
+クレイジーケンバンド,soul;rock
+横山剣,soul;rock
+EGO-WRAPPIN'|EGO-WRAPPIN’,jazz;soul;rock
+PE'Z,jazz
+勝手にしやがれ|勝手にしやがれ (バンド),jazz;rock
+SOFFet,hiphop;pop
+KIRINJI|キリンジ,pop;soul
+堂本剛,soul;pop
+ENDRECHERI,soul
+DREAMS COME TRUE|DREAMS COME TRUE (バンド),pop;soul
+吉田美和,pop;soul
+中村正人,pop;soul
+倖田來未,pop;soul
+安室奈美恵,pop;soul
+西野カナ,pop
+May J.,pop
+Little Glee Monster,pop;soul
+Superfly|Superfly (歌手),rock;soul
+越智志帆,rock;soul
+絢香,pop;soul
+矢沢永吉,rock
+中島美嘉,pop;soul;jazz
+BENI|BENI (歌手),soul;pop
+JASMINE|JASMINE (歌手),soul
+Ms.OOJA,soul;pop
+當山みれい,soul;pop
+Full Of Harmony|FULL OF HARMONY,soul
+松下洸平,pop;soul
+松尾潔,soul
+高中正義,jazz;rock;pop
+渡辺貞夫,jazz
+もんたよしのり,soul;rock
+もんた&ブラザーズ,soul;rock
+クール・ファイブ|内山田洋とクール・ファイブ,pop
+前川清,pop
+桑名正博,rock;soul
+桑名晴子,soul;pop
+Mondo Grosso|MONDO GROSSO,electronic;soul
+大沢伸一,electronic;soul
+Monday満ちる,jazz;soul
+orange pekoe,jazz;soul
+TOKU,jazz;soul
+SOIL&"PIMP"SESSIONS|SOIL & “PIMP” SESSIONS,jazz
+渋谷毅,jazz
+ももいろクローバーZ,pop;rock
+嵐,pop
+つんく♂,pop;rock
+玉置成実,pop
+高井つき奈,pop
+シャ乱Q,rock;pop
+# ---- ヒップホップ
+いとうせいこう,hiphop
+TINY PANX|タイニー・パンクス,hiphop,,1986
+高木完,hiphop,,1986
+藤原ヒロシ,hiphop;electronic,,1986
+近田春夫,rock;hiphop
+ビブラストーン|VIBRASTONE,hiphop;soul
+スチャダラパー,hiphop
+TOKYO No.1 SOUL SET,hiphop;electronic
+EAST END,hiphop,,1990
+EAST END×YURI,hiphop;pop
+GAKU-MC,hiphop
+RHYMESTER,hiphop
+宇多丸|ライムスター宇多丸,hiphop
+Mummy-D,hiphop
+KICK THE CAN CREW,hiphop;pop,,1997
+KREVA,hiphop;pop
+LITTLE|LITTLE (ラッパー),hiphop
+MCU|MCU (ラッパー),hiphop
+RIP SLYME,hiphop;pop
+ILMARI,hiphop
+キングギドラ|KGDR|キングギドラ (ヒップホップグループ),hiphop
+Zeebra,hiphop
+K DUB SHINE,hiphop
+DJ OASIS,hiphop
+MICROPHONE PAGER,hiphop
+MURO,hiphop
+TWIGY,hiphop
+BUDDHA BRAND,hiphop
+DEV LARGE,hiphop
+雷|雷 (ヒップホップグループ),hiphop
+YOU THE ROCK★,hiphop
+LAMP EYE,hiphop
+RINO LATINA II,hiphop
+SOUL SCREAM,hiphop
+SHAKKAZOMBIE,hiphop
+ラッパ我リヤ,hiphop
+ECD|ECD (ラッパー),hiphop
+DJ KRUSH,hiphop;electronic
+DJ HONDA|dj honda,hiphop
+NITRO MICROPHONE UNDERGROUND,hiphop
+DABO,hiphop
+TOKONA-X,hiphop
+ILLMARIACHI,hiphop
+刃頭,hiphop
+THA BLUE HERB,hiphop
+ILL-BOSSTINO,hiphop
+OZROSAURUS,hiphop
+MACCHO,hiphop
+餓鬼レンジャー,hiphop
+韻踏合組合,hiphop
+Shing02,hiphop
+Nujabes,hiphop
+nobodyknows+,hiphop;pop
+HOME MADE 家族,hiphop;pop
+SOUL'd OUT,hiphop;pop
+SEAMO,hiphop;pop
+ケツメイシ,hiphop;reggae;pop
+m-flo,hiphop;soul;electronic
+VERBAL,hiphop
+☆Taku Takahashi,electronic;hiphop
+TERIYAKI BOYZ,hiphop
+童子-T,hiphop
+般若|般若 (ラッパー),hiphop
+妄走族,hiphop
+MSC|MSC (ヒップホップグループ),hiphop
+漢 a.k.a. GAMI,hiphop
+SEEDA,hiphop
+SCARS,hiphop
+ANARCHY|ANARCHY (ラッパー),hiphop
+AK-69,hiphop
+PSG|PSG (ヒップホップグループ),hiphop
+PUNPEE,hiphop
+5lack|S.L.A.C.K.,hiphop
+環ROY,hiphop
+鎮座DOPENESS,hiphop
+田我流,hiphop
+SIMI LAB,hiphop
+KOHH|千葉雄喜,hiphop
+SALU,hiphop
+AKLO,hiphop
+SKY-HI,hiphop;pop
+KEN THE 390,hiphop
+ZORN,hiphop
+R-指定,hiphop
+Creepy Nuts,hiphop
+DJ松永,hiphop
+BAD HOP,hiphop
+Awich,hiphop
+JP THE WAVY,hiphop
+¥ellow Bucks|Yellow Bucks,hiphop
+舐達麻,hiphop
+SHINGO★西成,hiphop
+サイプレス上野とロベルト吉野,hiphop
+tofubeats,electronic;hiphop
+KID FRESINO,hiphop
+STUTS,hiphop
+BIM,hiphop
+唾奇,hiphop
+ちゃんみな,hiphop;pop
+COMA-CHI,hiphop
+RUMI|RUMI (ラッパー),hiphop
+Dragon Ash,rock;hiphop
+降谷建志,rock;hiphop
+ORANGE RANGE,rock;pop;hiphop
+UVERworld,rock;pop
+RIZE,rock;hiphop
+櫻井翔,pop
+脱線3,hiphop
+水曜日のカンパネラ,pop;electronic;hiphop
+# ---- レゲエ・スカ
+ランキン・タクシー|RANKIN TAXI|ランキンタクシー,reggae
+MUTE BEAT,reggae
+こだま和文,reggae
+NAHKI,reggae
+MOOMIN|MOOMIN (歌手),reggae
+PUSHIM,reggae;soul
+H-MAN,reggae
+BOY-KEN,reggae
+BOXER KID,reggae
+三木道三|DOZAN11,reggae
+RYO the SKYWALKER,reggae
+FIRE BALL|FIRE BALL (音楽グループ),reggae
+CHOZEN LEE,reggae
+JUN 4 SHOT,reggae
+MIGHTY CROWN,reggae
+MIGHTY JAM ROCK,reggae
+JUMBO MAATCH,reggae
+TAKAFIN,reggae
+湘南乃風,reggae;pop
+若旦那|若旦那 (歌手)|新羅慎二,reggae
+HAN-KUN,reggae
+RED RICE,reggae
+SHOCK EYE,reggae
+MEGARYU,reggae;pop
+MINMI,reggae;soul;pop
+lecca,reggae;soul;pop
+HOME GROWN|Home Grown (バンド),reggae
+PAPA U-Gee,reggae
+KEYCO,reggae;soul
+Spinna B-ILL|SPINNA B-ILL,reggae;soul
+SPICY CHOCOLATE,reggae
+NG HEAD,reggae
+RUDEBWOY FACE,reggae
+RUEED,reggae
+九州男,reggae;pop
+寿君,reggae
+775,reggae
+J-REXXX,reggae
+Rickie-G,reggae
+FISHMANS|フィッシュマンズ,reggae;rock
+佐藤伸治,reggae;rock
+リトルテンポ|LITTLE TEMPO,reggae
+DRY & HEAVY,reggae
+LIKKLE MAI,reggae
+OKI DUB AINU BAND,reggae;folk
+東京スカパラダイスオーケストラ,reggae;jazz
+冷牟田竜之,reggae
+杉村ルイ,reggae
+武内雄平,reggae
+谷中敦,reggae;jazz
+茂木欣一,reggae;rock
+KEMURI,reggae;rock
+SNAIL RAMP,reggae;rock
+POTSHOT,reggae;rock
+DETERMINATIONS,reggae
+COOL WISE MEN,reggae
+THE MICETEETH,reggae
+THE SKA FLAMES,reggae
+オレスカバンド,reggae;rock
+Oi-SKALL MATES,reggae;rock
+スキャフル・キング|SCAFULL KING,reggae;rock
+LONG SHOT PARTY,rock;reggae
+10-FEET,rock;reggae
+MONGOL800,rock;reggae
+かりゆし58,rock;reggae;folk
+DEF TECH|Def Tech,reggae;hiphop;pop
+上々颱風,folk;pop
+ジョー山中,rock;reggae
+豊田勇造,folk;reggae
+# ---- ジャズ
+穐吉敏子|秋吉敏子,jazz
+渡辺香津美,jazz
+日野皓正,jazz
+日野元彦,jazz
+山下洋輔,jazz
+菊地雅章,jazz
+佐藤允彦,jazz
+富樫雅彦,jazz
+高柳昌行,jazz
+阿部薫,jazz
+坂田明,jazz
+中村誠一,jazz
+森山威男,jazz
+向井滋春,jazz
+本田竹広|本田竹曠,jazz
+峰厚介,jazz
+増尾好秋,jazz
+鈴木勲,jazz
+鈴木良雄,jazz
+板橋文夫,jazz
+今田勝,jazz
+辛島文雄,jazz
+福居良,jazz
+大西順子,jazz
+小曽根真,jazz
+木住野佳子,jazz
+上原ひろみ,jazz
+国府弘子,jazz
+松居慶子,jazz
+山中千尋,jazz
+桑原あい,jazz
+石若駿,jazz
+菊地成孔,jazz
+大友良英,jazz;electronic
+梅津和時,jazz
+渋さ知らズ,jazz
+川崎燎,jazz
+土岐英史,jazz
+本多俊之,jazz
+伊東たけし,jazz
+MALTA,jazz
+マリーン|マリーン (歌手),jazz;pop
+阿川泰子,jazz;pop
+伊藤君子,jazz
+綾戸智恵|綾戸智絵,jazz
+マーサ三宅,jazz
+雪村いづみ,pop;jazz
+江利チエミ,pop;jazz
+笠置シヅ子,jazz;pop
+服部良一,pop;jazz
+ジョージ川口,jazz
+原信夫,jazz
+原信夫とシャープス&フラッツ,jazz
+松本英彦,jazz
+宮沢昭,jazz
+守安祥太郎,jazz
+八城一夫,jazz
+南里文雄,jazz
+北村英治,jazz
+世良譲,jazz
+白木秀雄,jazz
+猪俣猛,jazz
+村上秀一,jazz
+日野"JINO"賢二|日野賢二,jazz;soul
+黒田卓也,jazz
+市原ひかり,jazz
+寺井尚子,jazz
+矢野沙織,jazz
+小沼ようすけ,jazz
+布川俊樹,jazz
+井上銘,jazz
+カシオペア|CASIOPEA,jazz
+神保彰,jazz
+櫻井哲夫,jazz
+向谷実,jazz
+T-SQUARE|THE SQUARE,jazz
+安藤正容,jazz
+本田雅人,jazz
+則竹裕之,jazz
+須藤満,jazz
+PRISM|PRISM (日本のバンド),jazz;rock
+森園勝敏,rock;jazz;blues
+DIMENSION|DIMENSION (音楽グループ),jazz
+ナニワエキスプレス|NANIWA EXPRESS,jazz
+清水興,jazz;soul
+川口千里,jazz
+fox capture plan,jazz
+bohemianvoodoo,jazz
+quasimode,jazz
+JABBERLOOP,jazz
+indigo jam unit,jazz
+KYOTO JAZZ MASSIVE,jazz;electronic
+Fried Pride,jazz
+akiko|akiko (歌手),jazz
+小野リサ,jazz;pop
+中村善郎,jazz
+Aimer,pop;rock
+加護亜依,pop;jazz
+美空ひばり,pop;jazz
+近藤浩治,pop
+松原みき,pop
+松任谷由実,pop
+目黒将司,pop;rock;electronic
+ROVO,rock;jazz;electronic
+亀田誠治,rock;pop
+伊澤一葉,rock;jazz
+刄田綴色,rock
+浮雲|浮雲 (ミュージシャン)|長岡亮介,rock
+東京キューバンボーイズ|見砂直照と東京キューバン・ボーイズ,jazz
+オルケスタ・デ・ラ・ルス,jazz;pop
+熱帯JAZZ楽団,jazz
+# ---- フォーク
+岡林信康,folk;rock
+高石ともや|高石友也,folk
+ザ・フォーク・クルセダーズ,folk;pop
+加藤和彦,folk;rock;pop
+北山修,folk
+五つの赤い風船,folk
+西岡たかし,folk
+加川良,folk
+遠藤賢司,folk;rock
+早川義夫,folk;rock
+吉田拓郎,folk;rock;pop
+井上陽水,folk;pop
+泉谷しげる,folk;rock
+小室等,folk
+六文銭|六文銭 (フォークグループ),folk
+かぐや姫|かぐや姫 (フォークグループ),folk
+南こうせつ,folk
+伊勢正三,folk;pop
+風|風 (フォークデュオ),folk
+イルカ|イルカ (歌手),folk
+中島みゆき,folk;pop
+さだまさし,folk;pop
+グレープ|グレープ (フォークデュオ),folk
+N.S.P|NSP,folk
+ふきのとう|ふきのとう (フォークデュオ),folk
+チューリップ|チューリップ (バンド),pop;rock;folk
+海援隊|海援隊 (フォークグループ),folk
+武田鉄矢,folk;pop
+長渕剛,folk;rock
+山崎ハコ,folk
+森田童子,folk
+りりィ,folk
+浅川マキ,blues;jazz;folk
+友川カズキ,folk
+なぎら健壱,folk
+中川五郎,folk
+斉藤哲夫,folk
+あがた森魚,folk;pop
+はちみつぱい,folk;rock
+ムーンライダーズ,rock
+マイク真木,folk
+森山良子,folk;pop
+ザ・ブロードサイド・フォー,folk
+赤い鳥,folk;pop
+ハイ・ファイ・セット,pop;folk
+紙ふうせん,folk
+オフコース,pop;folk
+小田和正,pop;folk
+アリス|アリス (フォークグループ),folk;pop
+谷村新司,folk;pop
+堀内孝雄,folk;pop
+ばんばひろふみ,folk
+バンバン,folk
+河島英五,folk
+松山千春,folk
+村下孝蔵,folk;pop
+山本潤子,folk;pop
+尾崎亜美,pop
+杉田二郎,folk
+ジローズ,folk
+はしだのりひことシューベルツ,folk
+トワ・エ・モワ,folk;pop
+ガロ|ガロ (フォークグループ),folk;pop
+沢田聖子,folk
+チェリッシュ,folk;pop
+ビリー・バンバン,folk
+もとまろ,folk
+シモンズ|シモンズ (フォークデュオ),folk
+ザ・リガニーズ,folk
+ゆず|ゆず (音楽グループ),pop;folk
+コブクロ,pop;folk
+19|19 (音楽グループ),folk;pop
+サンボマスター,rock;soul
+斉藤和義,rock;blues;folk
+山崎まさよし,rock;blues;folk
+福耳|福耳 (音楽ユニット),pop
+森山直太朗,folk;pop
+あいみょん,pop;folk;rock
+優河,folk
+寺尾紗穂,folk;pop
+折坂悠太,folk
+カネコアヤノ,folk;rock
+ハンバートハンバート,folk
+羊毛とおはな,folk;pop
+高木正勝,electronic;classical
+青葉市子,folk
+おおたか静流,folk
+元ちとせ,folk;pop
+BEGIN|BEGIN (バンド),folk;blues;pop
+THE BOOM,rock;folk;reggae
+宮沢和史,rock;folk
+夏川りみ,folk;pop
+喜納昌吉,folk;rock
+喜納昌吉&チャンプルーズ,folk;rock
+喜納昌永,folk
+嘉手苅林昌,folk
+登川誠仁,folk
+知名定男,folk
+大工哲弘,folk
+大島保克,folk
+新良幸人,folk
+りんけんバンド,folk;pop
+ネーネーズ,folk;pop
+古謝美佐子,folk
+上間綾乃,folk
+高橋竹山,folk
+吉田兄弟,folk
+上妻宏光,folk
+木乃下真市,folk
+林英哲,folk
+鼓童,folk
+鬼太鼓座,folk
+伊藤多喜雄,folk
+安東ウメ子,folk
+OKI|OKI (ミュージシャン),folk;reggae
+ソウル・フラワー・ユニオン,rock;folk
+中川敬,rock;folk
+ジミー時田,folk
+小坂一也,folk;pop
+寺本圭一,folk
+YUI,pop;rock;folk
+Akeboshi,folk;electronic
+星野源,pop;soul
+SAKEROCK,rock;jazz
+細野晴臣,rock;electronic;pop
+はっぴいえんど,rock;folk
+松本隆,rock;pop
+忌野清志郎,rock;soul;blues
+RCサクセション,rock;soul;blues
+浜田省吾,rock
+ジャックス|ジャックス (バンド),rock;folk
+# ---- エレクトロニック
+イエロー・マジック・オーケストラ,electronic;rock;pop
+坂本龍一,electronic;classical
+高橋幸宏,rock;electronic;pop
+冨田勲,electronic;classical
+喜多郎,electronic
+平沢進,electronic;rock
+P-MODEL,electronic;rock
+ヒカシュー,electronic;rock
+プラスチックス,electronic;rock
+電気グルーヴ,electronic
+石野卓球,electronic
+ピエール瀧,electronic
+砂原良徳,electronic
+ケン・イシイ|KEN ISHII,electronic
+富家哲,electronic
+テイ・トウワ|TOWA TEI,electronic
+富田恵一,pop;soul
+冨田ラボ,pop;soul
+コーネリアス,electronic;rock
+メルツバウ,electronic
+池田亮司,electronic
+竹村延和,electronic
+レイ・ハラカミ,electronic
+半野喜弘,electronic
+高橋アキ,classical
+SUSUMU YOKOTA|横田進,electronic
+DJ TASAKA,electronic
+田中フミヤ,electronic
+寺田創一|Soichi Terada,electronic
+福富幸宏,electronic
+宇川直宏,electronic
+細江慎治,electronic
+古代祐三,electronic;pop
+浜渦正志,classical;pop
+BOOM BOOM SATELLITES,electronic;rock
+THE MAD CAPSULE MARKETS,rock;electronic
+FPM|FANTASTIC PLASTIC MACHINE,electronic
+ピチカート・ファイヴ|PIZZICATO FIVE,pop;electronic
+小西康陽,pop;electronic
+capsule|CAPSULE (音楽グループ),electronic;pop
+中田ヤスタカ,electronic;pop
+Perfume,electronic;pop
+きゃりーぱみゅぱみゅ,pop;electronic
+AAA|AAA (音楽グループ),pop
+world's end girlfriend,electronic;rock
+Aoki Takamasa,electronic
+DE DE MOUSE,electronic
+ゲスの極み乙女,rock;pop
+banvox,electronic
+Cibo Matto|チボ・マット,pop;electronic
+スーパーカー|SUPERCAR,rock;electronic
+サカナクション,rock;electronic
+TM NETWORK,electronic;rock;pop
+小室哲哉,pop;electronic
+access|access (音楽ユニット),electronic;pop
+globe,pop;electronic
+SOFT BALLET,electronic;rock
+有頂天,rock
+戸川純,rock;electronic
+ゲルニカ|ゲルニカ (バンド),electronic;classical
+上野耕路,classical;electronic
+吉村弘,electronic
+芦川聡,electronic
+尾島由郎,electronic
+清水靖晃,jazz;electronic
+マライア|マライア (バンド),jazz;electronic;rock
+高田みどり,classical;electronic
+矢野顕子,pop;jazz
+宗次郎,electronic
+S.E.N.S.,electronic
+姫神|姫神 (音楽グループ),electronic;folk
+# ---- クラシック・現代音楽
+武満徹,classical
+伊福部昭,classical
+黛敏郎,classical
+芥川也寸志,classical
+團伊玖磨,classical
+山田耕筰,classical
+滝廉太郎|瀧廉太郎,classical
+中田喜直,classical
+信時潔,classical
+橋本國彦,classical
+貴志康一,classical
+諸井三郎,classical
+矢代秋雄,classical
+三善晃,classical
+湯浅譲二,classical
+一柳慧,classical
+松平頼則,classical
+松村禎三,classical
+別宮貞雄,classical
+細川俊夫,classical
+西村朗,classical
+吉松隆,classical
+池辺晋一郎,classical
+林光,classical
+間宮芳生,classical
+望月京,classical
+藤倉大,classical
+久石譲,classical
+小澤征爾,classical
+朝比奈隆,classical
+岩城宏之,classical
+若杉弘,classical
+佐渡裕,classical
+西本智実,classical
+山田一雄,classical
+大植英次,classical
+大野和士,classical
+下野竜也,classical
+内田光子,classical
+中村紘子,classical
+園田高弘,classical
+安川加壽子,classical
+フジコ・ヘミング|イングリット・フジコ・ヘミング,classical
+辻井伸行,classical
+清水和音,classical
+仲道郁代,classical
+反田恭平,classical
+藤田真央,classical
+小林愛実,classical
+角野隼斗,classical;jazz
+諏訪内晶子,classical
+五嶋みどり,classical
+五嶋龍,classical
+樫本大進,classical
+庄司紗矢香,classical
+神尾真由子,classical
+川井郁子,classical;pop
+葉加瀬太郎,classical;pop
+堤剛,classical
+今井信子,classical
+村治佳織,classical
+福田進一,classical
+山下和仁,classical
+鈴木雅明,classical
+バッハ・コレギウム・ジャパン,classical
+寺神戸亮,classical
+佐藤しのぶ,classical
+森麻季,classical
+錦織健,classical
+藤原義江,classical
+三浦環,classical
+須川展也,classical;jazz
+YOSHIKI,rock;classical
+# ---- つながりの線で要る人
+大瀧詠一|大滝詠一,pop;rock
+佐野元春,rock;pop

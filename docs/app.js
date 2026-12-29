@@ -1450,7 +1450,8 @@
     let cand = state.data.nodes.filter((n) => n.rooms[0] === room);
     if (!cand.length) cand = state.data.nodes.filter((n) => inRoom(n, room));
     // 有名でもつながりが1本しかない人だと黒板がさみしいので、つながりの多さも見る
-    cand.sort((a, b) => importance(b.id) - importance(a.id));
+    // 年が分からない人は年表に置けないので、真ん中にしない
+    cand.sort((a, b) => !!b.since - !!a.since || importance(b.id) - importance(a.id));
     return cand[0] && cand[0].id;
   }
 
@@ -1907,6 +1908,8 @@
     state.packKey = null;
     const tree = buildTree();
     const centerChanged = !currentTree || currentTree.get(state.center)?.depth !== 0;
+    // 同じ黒板の中で人から人へ移るとき: 前の並びで、だれが画面のどこにいたかを覚えておく（前の人から次の人へ動いて見えるように）
+    const before = centerChanged && !fit && currentTree && state.view && state.pos.size ? screenNow() : null;
     currentTree = tree;
     drawDecades();
     const nodesG = $("#nodes");
@@ -1951,14 +1954,18 @@
     state.edgeEls = edgeEls;
     // 線を描き直しても、選んでいる人の線は見えたままにする（描き直すと線が全部消えていた）
     if (state.selected && visible.has(state.selected)) markEdges(state.selected);
+    state.hopping = false;
+    const hopped = !!before && startFrom(tree, before);
+    if (hopped) layoutFrame(edgeEls); // 最初の1コマから、さっきと同じ所に描く
     const from = new Map([...state.pos].map(([k, v]) => [k, { ...v }]));
     const t0 = performance.now();
     const dur = 550;
     cancelAnimationFrame(anim);
     const step = (now) => {
-      const p = Math.min(1, (now - t0) / dur);
+      const p = Math.max(0, Math.min(1, (now - t0) / dur));
       const ease = 1 - Math.pow(1 - p, 3);
-      for (const [id, to] of targets) {
+      for (const [id, to0] of targets) {
+        const to = hopped ? tree.get(id) : to0; // 倍率に合わせて詰め直したあとの位置へ
         const f = from.get(id) || to;
         state.pos.set(id, { x: f.x + (to.x - f.x) * ease, y: f.y + (to.y - f.y) * ease });
       }
@@ -1966,11 +1973,43 @@
       // 動き終わったら、今の倍率に合わせて並べ直す（教室を開いたときの倍率が 1 でないと、
       // 動きの行き先が倍率 1 の並びのままになり、全員が一列に重なっていた）
       if (p < 1) anim = requestAnimationFrame(step);
-      else { state.packKey = null; updateDetail(); }
+      else { state.hopping = false; state.packKey = null; updateDetail(); }
     };
     anim = requestAnimationFrame(step);
     if (fit === "all") fitView(tree);
-    else if (fit || centerChanged) focusCenter(tree);
+    else if ((fit || centerChanged) && !hopped) focusCenter(tree);
+  }
+  // 今、画面のどこにだれがいるか（前の真ん中の人・倍率・向きも）
+  function screenNow() {
+    const { x, y, k } = state.view;
+    const c = [...currentTree.values()].find((t) => t.depth === 0);
+    const at = new Map();
+    for (const [id, p] of state.pos) { const t = currentTree.get(id); if (t && !t.hidden) at.set(id, { x: p.x * k + x, y: p.y * k + y }); }
+    return { at, id: c && c.id, year: c && c.year, p: c && at.get(c.id), v: state.vertical, w: svg().getBoundingClientRect().width };
+  }
+  // 人から人へ移るときの出だし。並びは次の人に合わせて作り直すが、次の人（いなければ前の人）が
+  // さっきと同じ所に見えるように黒板を置き、そこから次の人へ動かす。倍率は変えない。置けなければ false
+  function startFrom(tree, b) {
+    const c = tree.get(state.center);
+    if (!b.p || b.v !== state.vertical || Math.abs(b.w - svg().getBoundingClientRect().width) > 1) return false;
+    focusCenter(tree, true); // 詰め直して、行き先の位置を決める
+    const end = { ...state.view }, k = end.k;
+    let s = b.at.get(c.id); // 次の人が前の並びにいた所
+    if (!s) {
+      const a = tree.get(b.id);
+      if (a && !a.hidden) s = { x: b.p.x + (c.x - a.x) * k, y: b.p.y + (c.y - a.y) * k };
+      else {
+        const d = (c.year - b.year) * state.ppy[state.vertical ? "v" : "h"] * k; // 前の人から、年の差だけ離れた所
+        s = state.vertical ? { x: b.p.x, y: b.p.y + d } : { x: b.p.x + d, y: b.p.y };
+      }
+    }
+    state.view = { k, x: s.x - c.x * k, y: s.y - c.y * k };
+    // 前からいた人は、さっき見えていた所から新しい列へ動く
+    state.hopping = true;
+    for (const [id, q] of b.at) if (tree.has(id)) state.pos.set(id, { x: (q.x - state.view.x) / k, y: (q.y - state.view.y) / k });
+    applyView();
+    glideView(end.x, end.y);
+    return true;
   }
 
   function drawEdge(parent, e, isCross) {
@@ -2194,7 +2233,8 @@
       state.packKey = key;
       state.cardScale = sc;
       pack(currentTree, sc, maxLane, maxShown);
-      for (const t of currentTree.values()) state.pos.set(t.id, { x: t.x, y: t.y });
+      // 人から人へ移っている途中は、動きが新しい並びへ連れて行くので、ここで飛ばさない
+      if (!state.hopping) for (const t of currentTree.values()) state.pos.set(t.id, { x: t.x, y: t.y });
       drawDecades();
       if (state.edgeEls) layoutFrame(state.edgeEls);
     }
@@ -2653,13 +2693,15 @@
     return box;
   }
   let glideAnim = null;
-  function glideView(tx, ty, dur = 420) {
+  function glideView(tx, ty, dur) {
     const { k } = state.view;
+    // 遠い人ほど少し長く（0.42〜0.9秒）。近くの人へは今までどおり
+    if (dur == null) dur = Math.max(420, Math.min(900, 300 + Math.hypot(tx - state.view.x, ty - state.view.y) * 0.25));
     const from = { ...state.view };
     const t0 = performance.now();
     cancelAnimationFrame(glideAnim);
     const step = (now) => {
-      const p = Math.min(1, (now - t0) / dur);
+      const p = Math.max(0, Math.min(1, (now - t0) / dur)); // 描くのに時間がかかると now が t0 より前になり、逆へ飛んでいた
       const e = 1 - Math.pow(1 - p, 3);
       state.view = { k, x: from.x + (tx - from.x) * e, y: from.y + (ty - from.y) * e };
       applyView();
@@ -2668,7 +2710,7 @@
     glideAnim = requestAnimationFrame(step);
   }
   // その人を、出ているもの（左右の列・解説・メニューなど）を除いた空きの真ん中へ運ぶ
-  function glideTo(id, dur = 420) {
+  function glideTo(id, dur) {
     const t = currentTree && currentTree.get(id);
     if (!t) return;
     const r = svg().getBoundingClientRect();
