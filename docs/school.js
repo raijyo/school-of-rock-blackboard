@@ -235,7 +235,7 @@
   function doorX(i) { return LEFT_PAD() + slotOfRoom(i) * DOOR_GAP; }
   // 校舎の並び（指示書 069 の2回目）: 教室棟 → 渡り廊下 → ホール → 渡り廊下 → 職員棟。1本の廊下のまま続けて歩ける
   const BRIDGE_W = 84; // 渡り廊下（スマホの画面1つ分まで）
-  const HALL_W = 300; // ホール（額の壁・校内News・「今年で○年」の掲示板）
+  const HALL_W = 340; // ホール（額の壁・校内News・「今年で○年」の掲示板）
   const classEnd = () => doorX(data.rooms.length - 1) + DOOR_GAP / 2;
   const hallA = () => classEnd() + BRIDGE_W;
   const hallB = () => hallA() + HALL_W;
@@ -1309,9 +1309,9 @@
   const FALLBACK_DOOR = { glow: "#fff0c8", art(g, x0, y0) { panelDoor(g, x0, y0, "#7a5230", "#5a3a20", "#8e6640"); }, props() {} };
 
   // 069 の2回目から、校内News の掲示板はホールの左、「今年で○年」の掲示板はホールの右、額の壁はホールの正面の中央
-  const newsX = () => hallX(0.17);
-  const noticeX = () => hallX(0.83);
-  const framesX = () => hallX(0.5);
+  const newsX = () => hallX(0.3);
+  const noticeX = () => hallX(0.85);
+  const framesX = () => hallX(0.55);
   const FS = 1.5; // ホールの額の壁の大きさ（今までの額の何倍か）
   // ---- 触ると反応するもの（ドットの座標。hit は触れる範囲、kind で動きを変える）
   function hotspots() {
@@ -1324,12 +1324,12 @@
       { kind: "board", x: noticeX(), hit: [noticeX() - 19, 18, 38, 30], label: "掲示板" },
       { kind: "cowbell", x: d(1) + 22, hit: [d(1) + 19.5, 55, 9, 17], label: "非常ベル" },
       { kind: "clock", x: d(2), hit: [d(2) - 8, 12, 16, 16], label: "時計" },
-      // 職員棟の壁（069）: トロフィー棚とメトロノーム
-      { kind: "trophy", x: sgap(0), hit: [sgap(0) - 7, 50, 13, 46], label: "トロフィー棚" },
+      // ホールの入口のトロフィー棚（069）
+      { kind: "trophy", x: hallX(0.16), hit: [hallX(0.16) - 7, 50, 13, 46], label: "トロフィー棚" },
       { kind: "pick", x: d(5) + 16, hit: [d(5) + 9, 110, 15, 16], label: "ピック" },
       { kind: "plant", x: d(3) - 22, hit: [d(3) - 28, 62, 9, 34], label: "鉢植え" },
       // ホールの入口の自動販売機（069）
-      { kind: "vending", x: hallX(0.05), hit: [hallX(0.05) - 10, 58, 20, 38], label: "自動販売機" },
+      { kind: "vending", x: hallX(0.04), hit: [hallX(0.04) - 10, 58, 20, 38], label: "自動販売機" },
       { kind: "metronome", x: sgap(1), hit: [sgap(1) - 6, 58, 11, 38], label: "メトロノーム" },
       // 謎解き（指示書 042）: 廊下の端の校長室の扉と、足もとの日誌。額の壁は謎解きを始めてから出る
       { kind: "diary", x: worldW() - 66, hit: [worldW() - 74, 106, 16, 14], label: "日誌", mystery: "corridor:diary" },
@@ -1372,8 +1372,8 @@
     return [
       { x: 140, y: FLOOR_FAR + 30, from: 110, to: Math.min(W - 40, 420), speed: 22, hair: "#1a1a1a", skin: "#f2c9a0", dir: "right", step: 0, stepT: 0, carry: null, walk: true },
       // 069: 話している2人はホール、ケースを持った生徒は職員棟
-      { x: hallX(0.66), y: FLOOR_FAR + 8, from: hallX(0.66), to: hallX(0.66), hair: "#c9a25a", skin: "#e8b890", dir: "right", step: 0, stepT: 0, chat: 1 },
-      { x: hallX(0.66) + 20, y: FLOOR_FAR + 8, from: hallX(0.66) + 20, to: hallX(0.66) + 20, hair: "#4a2e1a", skin: "#f2c9a0", dir: "left", step: 0, stepT: 0, chat: 2 },
+      { x: hallX(0.72), y: FLOOR_FAR + 8, from: hallX(0.72), to: hallX(0.72), hair: "#c9a25a", skin: "#e8b890", dir: "right", step: 0, stepT: 0, chat: 1 },
+      { x: hallX(0.72) + 20, y: FLOOR_FAR + 8, from: hallX(0.72) + 20, to: hallX(0.72) + 20, hair: "#4a2e1a", skin: "#f2c9a0", dir: "left", step: 0, stepT: 0, chat: 2 },
       { x: staffA() + 60, y: FLOOR_FAR + 18, from: staffA() + 20, to: Math.min(W - 70, staffA() + 200), speed: 16, hair: "#7a4a22", skin: "#d9a07a", dir: "left", step: 0, stepT: 0, carry: "case", walk: true },
       { x: 250, y: FLOOR_FAR + 44, from: 200, to: 330, speed: 14, hair: "#2a1d14", skin: "#f2c9a0", dir: "right", step: 0, stepT: 0, carry: "keys", walk: true },
     ];

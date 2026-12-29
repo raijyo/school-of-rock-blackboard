@@ -171,6 +171,7 @@ test("押せるもの（023）: 廊下の押せるものを全部押すと、0.1
     // 前に押したものの言葉（ボタンつきは指で押せる）が、次に押すもの（廊下の生徒など）に重ならないように消しておく
     await page.evaluate(() => { for (const s of document.querySelectorAll("#school-overlay .tap-say")) s.remove(); });
     let t = (await touchables(page)).find((q) => q.id === t0.id);
+    if (!t && t0.id === "spot-cloth") continue; // 額の壁の布（指示書 069）は、日誌や校長室の扉を押して謎解きが始まると消える
     // 歩いている生徒は、ドアの名札や案内図の下を通る。上に名札などがあるときはそちらが押されるので、
     // 生徒は「上に何もない生徒」を1人選んで押す（生徒はみな同じ「話しかける」。指示書 039）
     if (t0.id.startsWith("npc-")) {
