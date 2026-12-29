@@ -4,7 +4,7 @@
   入力: data/raw/wikidata.json（写真のファイル名）, docs/data/graph.json（載せる人）,
         data/external/photos/*.csv（Wikidata に写真がない人の補い。Genspark などで調べたもの）
   キャッシュ: data/thumbs/<QID>.jpg（一度取った写真は取り直さない）
-  出力: docs/img/faces-<n>.jpg, docs/data/faces.json
+  出力: docs/img/faces-<n>.jpg, docs/data/faces.json, docs/data/faces_credits.json（写真の出典）
 
 画面側は1枚の大きな画像から切り出して使う（ファイル数を少なく、読み込みを速くするため）。
 Pillow が必要: pip install pillow
@@ -30,6 +30,7 @@ CACHE = ROOT / "data" / "thumbs"
 GRAPH = ROOT / "docs" / "data" / "graph.json"
 OUT_IMG = ROOT / "docs" / "img"
 OUT_JSON = ROOT / "docs" / "data" / "faces.json"
+OUT_CREDITS = ROOT / "docs" / "data" / "faces_credits.json"
 USER_AGENT = "school-of-rock-blackboard/0.1 (https://github.com/raijyo/school-of-rock-blackboard)"
 TILE = 96
 COLS = 16
@@ -185,8 +186,10 @@ def main():
             credits[nid] = image
         sheet.save(OUT_IMG / f"faces-{s // per_sheet}.jpg", "JPEG", quality=80)
     OUT_JSON.write_text(json.dumps({"tile": TILE, "cols": COLS, "rows": ROWS, "sheets": (len(faces) + per_sheet - 1) // per_sheet,
-                                    "faces": index, "files": credits}, ensure_ascii=False, separators=(",", ":")),
+                                    "faces": index}, ensure_ascii=False, separators=(",", ":")),
                         encoding="utf-8")
+    # 写真の出典（Commons のファイル名）は、写真を押したときに使うだけなので別のファイルに（指示書 073）
+    OUT_CREDITS.write_text(json.dumps({"files": credits}, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     log(f"=> {len(index)} faces in {(len(faces) + per_sheet - 1) // per_sheet} sheets")
 
 

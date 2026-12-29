@@ -124,6 +124,7 @@
         // 写真のシートは faces.json と一緒に作り直される。faces.json の中身から版番号を作って
         // 画像のアドレスに付け、ブラウザに残った古いシートで別人の顔が出ないようにする
         state.faces.v = hashText(text);
+        if (!state.faces.files) state.faces.files = {}; // 出典は faces_credits.json から、あとで（指示書 073）
       }
     } catch (_) { /* 写真なし */ }
     // ウンチク（Wikipedia の要約）は、解説を初めて開くときに読み込む（指示書 004。loadAbout）
@@ -1515,6 +1516,7 @@
           else { sc.src = f; await new Promise((ok) => { sc.onload = sc.onerror = ok; document.body.append(sc); }); }
         }
         window.__schoolLater = null;
+        loadCredits(); // ポスターの写真の出典
         initSchoolParts();
       })();
     }
@@ -3370,17 +3372,29 @@
     if (more) more.textContent = full ? "▼ 小さく" : "▲ 詳しく";
   }
 
+  // 写真の出典（Commons のファイル名）。解説の写真を出すとき・学校に入るときに読む（指示書 073）
+  let creditsP = null;
+  function loadCredits() {
+    if (!creditsP) creditsP = fetch("data/faces_credits.json", { cache: "no-cache" }).then((r) => (r.ok ? r.json() : null)).catch(() => null).then((j) => {
+      if (j && j.files && state.faces) Object.assign(state.faces.files || (state.faces.files = {}), j.files);
+      return state.faces ? state.faces.files : {};
+    });
+    return creditsP;
+  }
+  const creditUrl = (credit) => `https://commons.wikimedia.org/wiki/File:${encodeURIComponent(credit.replace(/ /g, "_"))}`;
   function panelFace(n) {
     const f = state.faces && state.faces.faces[n.id];
     if (!f) return null;
     const { tile, cols } = state.faces;
     const [sheet, i] = f;
     const size = 96;
-    const credit = state.faces.files[n.id];
-    return h("a", { class: "photo", href: `https://commons.wikimedia.org/wiki/File:${encodeURIComponent(credit.replace(/ /g, "_"))}`,
+    const credit = state.faces.files && state.faces.files[n.id];
+    const a = h("a", { class: "photo", href: credit ? creditUrl(credit) : "https://commons.wikimedia.org/",
       target: "_blank", rel: "noopener", title: "写真: Wikimedia Commons（クリックで撮影者とライセンス）",
       style: `background-image:url(${faceSheet(sheet)});background-size:${cols * size}px auto;` +
         `background-position:-${(i % cols) * size}px -${Math.floor(i / cols) * size}px` });
+    if (!credit) loadCredits().then((files) => { const c = files && files[n.id]; if (c) a.href = creditUrl(c); });
+    return a;
   }
 
   // ---------------------------------------------------------------- 生徒手帳（指示書 052）
@@ -4082,6 +4096,7 @@
     $("#loading").remove();
     if (!location.hash || location.hash === "#") location.hash = "#/";
     route();
+    if (!window.__schoolLater) loadCredits(); // 学校から始めたときは、写真の出典もすぐ読む
     // 黒板が出て落ち着いたあとに、学校のファイルを先に読んでおく（指示書 073。最初の5秒には読まない）
     if (window.__schoolLater) setTimeout(() => { if ("requestIdleCallback" in window) requestIdleCallback(() => ensureSchool(), { timeout: 4000 }); else ensureSchool(); }, 8000);
   }
