@@ -464,6 +464,7 @@
       // 職員室の「教室へ行く」から来たときは、その教室にすぐ入る
       if (state.enterRoom) { window.School.enterClassroom(state.enterRoom); state.enterRoom = null; }
       tourAtCorridor();
+      setTimeout(() => { loadTravel(); }, 1500); // 学校の行き来の場面（069）は、廊下が出てから読んでおく
       return;
     }
     showList();
@@ -1639,6 +1640,31 @@
   // ---------------------------------------------------------------- ツアーと黒板の最初の案内（指示書 068）
   // docs/tour.js は、自動で出すときと「ツアーを見る」「？」を押したときにだけ読み込む（廊下を開く速さを落とさない）
   let tourLoading = null;
+  // 世界の学校と日本の学校の行き来（指示書 069 の3回目）。廊下から別の学校の廊下へ行くときだけ、移動の場面を出す。
+  // travel.js は廊下を開いたあとで読む（黒板だけのときは読まない）
+  let travelLoading = null;
+  function loadTravel() {
+    if (window.Travel) return Promise.resolve(window.Travel);
+    if (!travelLoading) {
+      travelLoading = fetch("travel.js", { cache: "no-cache" }).then((r) => (r.ok ? r.text() : Promise.reject(new Error("travel.js")))).then((code) => {
+        const sc = document.createElement("script");
+        sc.textContent = `${code}\n//# sourceURL=travel.js`;
+        document.body.append(sc);
+        return window.Travel;
+      }).catch(() => { travelLoading = null; return null; });
+    }
+    return travelLoading;
+  }
+  const inCorridor = () => { const r = $("#school"); const d = window.School && window.School._debug && window.School._debug(); return !!(r && !r.hidden && d && d.scene === "corridor"); };
+  function travelTo(hash) {
+    const to = /^#\/jp\//.test(hash) ? "jp" : "world";
+    if (window.Travel && window.Travel.running()) return; // 続けて押しても、1つだけ
+    if (!inCorridor() || (state.edition === "jp" ? "jp" : "world") === to) { location.hash = hash; return; }
+    loadTravel().then((T) => {
+      const ready = () => inCorridor() && (window.School._debug().edition === "jp") === (to === "jp");
+      if (!T || !T.start({ to, go: () => { location.hash = hash; }, ready, sky: window.School.sky ? window.School.sky() : null })) location.hash = hash;
+    });
+  }
   function loadTour() {
     if (window.Tour) return Promise.resolve(window.Tour);
     if (!tourLoading) {
@@ -3938,7 +3964,7 @@
     $("#to-hallway").onclick = () => (location.hash = H("/"));
     const edBtn = $("#school-edition");
     if (edBtn) {
-      edBtn.onclick = () => { closeSchoolMenu(); location.hash = state.edition === "jp" ? "#/" : "#/jp/"; };
+      edBtn.onclick = () => { closeSchoolMenu(); travelTo(state.edition === "jp" ? "#/" : "#/jp/"); };
       edBtn.textContent = state.edition === "jp" ? "🌍 世界の学校へ" : "🗾 日本の学校へ";
     }
     $("#school-about").onclick = () => { closeSchoolMenu(); location.hash = H("/about"); }; // 「一覧で選ぶ」はやめた（指示書 051）
