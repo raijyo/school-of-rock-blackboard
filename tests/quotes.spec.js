@@ -1,5 +1,6 @@
 // 指示書 039 の確認: 廊下の生徒に話しかけると、近くの教室の人の名言を紹介する。教室・職員室の名札には、その人自身の言葉だけ
 const { test, expect } = require("@playwright/test");
+require("./tour-off")(test);
 const { enterByMap } = require("./school-helpers");
 const fs = require("fs");
 const path = require("path");

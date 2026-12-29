@@ -1,5 +1,6 @@
 // 校内News（指示書 009）の確認。009 の一覧は、016 で「来日公演だけ」の面（#/news/live）になった。スマホ（360×740・タッチ）と PC（1280×800・マウス）で動かす
 const { test, expect } = require("@playwright/test");
+require("./tour-off")(test);
 const fs = require("fs");
 const path = require("path");
 

@@ -2,6 +2,7 @@
 // 2回に分けて入れたので、データの open が false の間は第2章を始められないことも確かめる（差し替えて試す）。答えはこのファイルにはあるが、画面の写真には出さない
 // （写真は答えを入れる前の画面だけを撮る）。
 const { test, expect } = require("@playwright/test");
+require("./tour-off")(test);
 const fs = require("fs");
 const path = require("path");
 

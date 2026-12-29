@@ -1,6 +1,7 @@
 // 廊下（指示書 013）の確認。スマホ（360×740・タッチ）と PC（1280×800・マウス）で動かす。
 // 005 の操作（床の長押しで歩く、なぞって見渡す、ドアに入る、案内図）も、ここで今も動くことを確かめる。
 const { test, expect } = require("@playwright/test");
+require("./tour-off")(test);
 const { enterByMap } = require("./school-helpers");
 
 const isMobile = (testInfo) => testInfo.project.name.startsWith("スマホ"); // 「スマホ（速さ）」も（指示書 040）

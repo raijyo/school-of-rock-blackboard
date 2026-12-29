@@ -1,6 +1,7 @@
 // 音楽室の年表は、選んだ楽器の名手だけを黒板に並べる（指示書 040）。スマホ（360×740）と PC（1280×800）
 // 今の graph.json（名手の楽器 inst が入っている）で確かめる
 const { test, expect } = require("@playwright/test");
+require("./tour-off")(test);
 const graph = require("./graph-data").loadGraph();
 
 const INSTS = ["guitar", "bass", "drums", "keys", "vocal", "wind"];

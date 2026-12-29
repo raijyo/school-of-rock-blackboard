@@ -1,5 +1,6 @@
 // 指示書 052 の確認: 廊下で自分を押すと生徒手帳。読んだ解説（10秒以上）とステータス。記録は端末の中だけ
 const { test, expect } = require("@playwright/test");
+require("./tour-off")(test);
 const fs = require("fs");
 const path = require("path");
 const GRAPH = require("./graph-data").loadGraph();

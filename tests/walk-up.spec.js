@@ -1,6 +1,7 @@
 // 指示書 048 の確認: 廊下で物・生徒・掲示板を押すと、自分の生徒が近くへ歩いてから反応する。
 // 着く前には反応が出ない、生徒とは向き合う、途中で別の物を押すとあとの物だけ、1.5秒ほどで始まる、動きを減らす設定でも同じ
 const { test, expect } = require("@playwright/test");
+require("./tour-off")(test);
 const fs = require("fs");
 const path = require("path");
 

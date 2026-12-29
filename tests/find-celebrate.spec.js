@@ -1,6 +1,7 @@
 // 指示書 049 の確認: アイテムや謎解きの文書・部品が見つかる場所には、拾う前も拾ったあとも目印・札・「？」の光がない。
 // それでも指（マウス）で押せば手に入る。手に入れたときはお祝いが出て、はみ出さず、押すとすぐ終わり、二重に出ない。動きを減らす設定では紙吹雪なし
 const { test, expect } = require("@playwright/test");
+require("./tour-off")(test);
 const fs = require("fs");
 const path = require("path");
 

@@ -2,6 +2,7 @@
 // スマホ（360×740・タッチ）と PC（1280×800・マウス）で動かす。
 // 待ち時間を短くするため、教室の中の時間を School._speed(4) で4倍に速めて数える（「60秒」は教室の中の時間）。
 const { test, expect } = require("@playwright/test");
+require("./tour-off")(test);
 const { enterByMap } = require("./school-helpers");
 const fs = require("fs");
 const path = require("path");

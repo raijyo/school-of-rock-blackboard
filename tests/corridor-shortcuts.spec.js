@@ -1,5 +1,6 @@
 // 指示書 062 の確認: 案内図の近道（校内News・校長室・額の壁）、額の壁の場所と大きさ、窓からのぞく写真の顔
 const { test, expect } = require("@playwright/test");
+require("./tour-off")(test);
 const fs = require("fs");
 const path = require("path");
 const FACES = JSON.parse(fs.readFileSync(path.join(__dirname, "..", "docs", "data", "faces.json"), "utf8")).faces;

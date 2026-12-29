@@ -1,5 +1,6 @@
 // 日本の人は日本の学校の教室に出る（raijyo さん 2026-12-26「LOSTAGE の教室が間違っている」「世界のポップの教室に akb48 とかはおかしい」）
 const { test, expect } = require("@playwright/test");
+require("./tour-off")(test);
 const { loadGraph } = require("./graph-data");
 
 const g = loadGraph();

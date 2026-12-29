@@ -2203,6 +2203,10 @@
     room.types = new Map(); // 話題の種類ごとの回数
     room.pending = null;
     room.firstTurn = true;
+    // 教室に入ったら、先生はまず振り向いて黒板に注目するように言う（指示書 068）。黒板の縁が光るのは、その教室の最初の3回まで
+    room.attnN = attnCount(room.id);
+    room.glowUntil = 0;
+    if (room.teacher) { room.teacher.mode = "attn"; room.teacher.dir = "down"; room.teacher.attnSaid = false; room.talkT = 4.2; }
     // 黒板の樹形図: 先生から始めて、そのあとは教室の有名な人の順に
     const order = room.students.map((q) => q.n).sort((a, b) => score(b) - score(a));
     room.centers = tn ? [tn, ...order] : order;
@@ -2681,6 +2685,21 @@
     const T = room.teacher, tr = room.tree;
     if (!T) return;
     T.t += dt;
+    if (T.mode === "attn") {
+      // 振り向いて黒板を指し、黒板に注目するように言う。言い終わったら書き始める
+      T.dir = "down";
+      T.arm = "up";
+      if (!T.attnSaid && T.t > 0.4) {
+        const line = room.attnN <= 1 ? ATTN_LINES[0] : pick(ATTN_LINES);
+        if (say(T, line, 3.0)) {
+          T.attnSaid = true;
+          room.attnLine = line;
+          if (room.attnN <= 3) room.glowUntil = room.clock + 3.4;
+        }
+      }
+      if (T.t > 3.6) { T.mode = "write"; T.t = 0; T.arm = null; }
+      return;
+    }
     if (T.mode === "write") {
       T.dir = "up";
       if (tr) tr.e = Math.min(tr.total, tr.e + dt);
@@ -2780,6 +2799,17 @@
     if (to.length) lines.push([`${talkName(Bm.get(pick(to)))}は、うちらの影響を受けてるらしい`, "to"]);
     lines.push([pick(SINGLE_SCHOOL), "school"]);
     return lines;
+  }
+  // 黒板に注目させる一言（指示書 068）。先生の名前で話すが、本人の発言や口ぐせに見える言い方はしない
+  const ATTN_LINES = ["さあ、黒板に注目！", "みんな、黒板を見て。ここに歴史が全部つながっているよ", "黒板を押すと、近くで見られるよ",
+    "授業は黒板から。前を見て", "黒板の線をたどると、だれがだれに影響を与えたか分かるよ"];
+  function attnCount(roomId) {
+    let m = {};
+    try { m = JSON.parse(localStorage.getItem("school.attn") || "{}") || {}; } catch (_) { m = {}; }
+    const n = (m[roomId] || 0) + 1;
+    m[roomId] = n;
+    try { localStorage.setItem("school.attn", JSON.stringify(m)); } catch (_) { /* 残せなくても動く */ }
+    return n;
   }
   function teacherLine() {
     const rn = data.rooms.find((r) => r.id === room.id).name;
@@ -3712,6 +3742,12 @@
     ctx.drawImage(Ls.bg, 0, 0);
     toHalf();
     roomLive(ctx, now);
+    // 先生が黒板に注目させている間は、黒板の縁が光る（指示書 068）
+    if (room.glowUntil > room.clock) {
+      const bx0 = ox * 2 + 56, bx1 = ox * 2 + ROOM_W * 2 - 56, a = 0.55 + 0.35 * Math.sin(room.clock * 6);
+      ctx.fillStyle = `rgba(255,217,90,${a.toFixed(2)})`;
+      for (const [x, y, w, h] of [[bx0 - 5, 15, bx1 - bx0 + 10, 3], [bx0 - 5, 106, bx1 - bx0 + 10, 3], [bx0 - 5, 15, 3, 94], [bx1 + 2, 15, 3, 94]]) ctx.fillRect(x, y, w, h);
+    }
     // チョークの樹形図（先生が書いていく）。似ている人・メンバーは点線
     const T = room.teacher, tr = room.tree;
     const G = boardGeom();
@@ -3766,7 +3802,7 @@
         T.nameEl.style.fontSize = `${Math.round(Math.min(14, Math.max(10, scale * 2.9)))}px`;
       }
       if (!T.look) T.look = { ...lookOf(T.n.id), outfit: "teacher", coat: COATS[room.id] || C.coat, hair: "#3a3a3a" };
-      drawKid(ctx, T.x * 2, TEACHER_Y * 2, { dir: T.dir, look: T.look, arm: T.mode === "write" || erasing ? "up" : null, moving, frame: T.step || 0 });
+      drawKid(ctx, T.x * 2, TEACHER_Y * 2, { dir: T.dir, look: T.look, arm: T.mode === "write" || T.mode === "attn" || erasing ? "up" : null, moving, frame: T.step || 0 });
       if (T.mode === "write" || erasing) R(ctx, Math.round(T.x * 2) + 10, TEACHER_Y * 2 - 61, 1, 2, C.chalk); // チョーク
       if (T.faceEl) {
         const show = T.dir === "down";
@@ -4817,8 +4853,13 @@
     // 初めての人への案内（1回だけ）と「？」
     let glow = now < touch.glowUntil, seq = false;
     if (touch.tour && now >= touch.tour.at) {
-      if (!touch.tour.shown) { touch.tour.shown = true; TC().banner(overlay, `光っているものは押せます（「？」でもう一度見られます）。気になる物は、近づいて押してみよう${scene === "corridor" ? "。自分を押すと生徒手帳" : ""}`, 5); TC().markTour(TOUR_KEY[scene]); }
-      if (now < touch.tour.at + 3800) { glow = true; seq = true; } else touch.tour = null;
+      // ツアー（指示書 068）が話しかけている間は待たせ、終わってから出す。ツアーを見た画面では、もう出さない
+      // （もう出した案内は、あとからツアーが話しかけても、光り終わるまで続ける）
+      if (touch.tour.shown) { /* 下で光らせる */ }
+      else if (TC().held && TC().held()) touch.tour.at = now + 700;
+      else if (TC().tourDone(TOUR_KEY[scene])) touch.tour = null;
+      else { touch.tour.shown = true; TC().banner(overlay, `光っているものは押せます（「？」でもう一度見られます）。気になる物は、近づいて押してみよう${scene === "corridor" ? "。自分を押すと生徒手帳" : ""}`, 5); TC().markTour(TOUR_KEY[scene]); }
+      if (touch.tour && touch.tour.shown) { if (now < touch.tour.at + 3800) { glow = true; seq = true; } else touch.tour = null; }
     }
     // 案内図のボタンでドアの前に着いたら、そのドアの目印を光らせる（指示書 038）
     const hot = scene === "corridor" && corridor.atDoor != null && !corridor.entering ? [doorTouchId(corridor.atDoor)] : [];
@@ -4869,6 +4910,21 @@
     // 職員室の「教室へ行く」: 廊下を開いてから、その教室にすぐ入る
     enterClassroom(roomId) { if (scene === "corridor" && data.rooms.some((r) => r.id === roomId && r.count >= 12)) showClassroom(roomId); },
     hide() { stop(); if (root) root.hidden = true; },
+    // ツアー（指示書 068）が使うもの: 案内係の生徒の絵、近道のボタンと同じ動き、教室のドアの前へ、黒板を見る
+    guideArt(k = 3) {
+      const cv = document.createElement("canvas");
+      cv.width = 30 * k; cv.height = 62 * k;
+      const g = cv.getContext("2d");
+      if (!g) return "";
+      g.imageSmoothingEnabled = false;
+      g.setTransform(k, 0, 0, k, 0, 0);
+      drawKid(g, 15, 58, { dir: "down", arm: "up", look: { hair: HAIR_COLORS[1], style: HAIR_STYLES[2], skin: SKINS[1], outfit: OUTFITS[2] } });
+      return cv.toDataURL();
+    },
+    goShortcut(id) { if (scene === "corridor") goShortcut(id); },
+    goDoor(id) { if (scene !== "corridor") return; const sp = SPECIAL_DOORS.find((q) => q.id === id); const i = data.rooms.findIndex((r) => r.id === id); if (sp) goNearDoor(sp); else if (i >= 0) goNearDoor(i); },
+    toBoard() { if (scene === "classroom") finishToBoard(null); },
+    attnLine: () => (scene === "classroom" ? room.attnLine || null : null),
     // 検索を開いている間は歩かない（指示書 022）
     block(on) { blocked = !!on; if (blocked) { keysHeld.clear(); gesture.id = null; gesture.mode = null; } },
     // 画面の自動確認（tests/）が廊下の様子を読むためのもの

@@ -1,5 +1,6 @@
 // リクエストされた人（指示書 015）は、だれともつながっていなくても、世界と日本のどちらの学校でも黒板の真ん中に開く
 const { test, expect } = require("@playwright/test");
+require("./tour-off")(test);
 const { loadGraph } = require("./graph-data");
 
 const g = loadGraph();

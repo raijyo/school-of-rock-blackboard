@@ -3,6 +3,7 @@
 // 0.1秒以内に押した場所が反応し（輪が出る）、起きたことの言葉か画面の変化が出ることを確かめる。
 // あとで押せるものを足しても、登録すればここで自動で確かめられる。
 const { test, expect } = require("@playwright/test");
+require("./tour-off")(test);
 const { enterByMap } = require("./school-helpers");
 const fs = require("fs");
 const path = require("path");
@@ -281,7 +282,8 @@ test("押せるもの（023）: 初めの案内は1回だけ出て、「？」�
   await corridor(page);
   await expect(page.locator("#school-overlay .tap-banner")).toBeVisible({ timeout: 4000 });
   await expect(page.locator("#school-overlay .tap-banner")).toContainText("光っているものは押せます");
-  expect(await page.locator("#school-overlay .tap-mark.glow").count()).toBeGreaterThan(0);
+  // 光るのは順に始まるので、少し待って数える
+  await expect.poll(() => page.locator("#school-overlay .tap-mark.glow").count(), { timeout: 3000 }).toBeGreaterThan(0);
   // 開き直すと、もう出ない
   await page.reload();
   await expect.poll(() => scene(page), { timeout: 30_000 }).toBe("corridor");

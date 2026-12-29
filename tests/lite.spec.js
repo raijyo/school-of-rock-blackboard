@@ -1,5 +1,6 @@
 // スマホの読み込みを軽くする（指示書 004）の確認
 const { test, expect } = require("@playwright/test");
+require("./tour-off")(test);
 const { enterByMap } = require("./school-helpers");
 const { compact, expand, raw } = require("./graph-data");
 

@@ -1,5 +1,6 @@
 // ハート（指示書 008）の確認。スマホ（タッチ）と PC（マウス）の両方で動かす
 const { test, expect } = require("@playwright/test");
+require("./tour-off")(test);
 const fs = require("fs");
 const path = require("path");
 

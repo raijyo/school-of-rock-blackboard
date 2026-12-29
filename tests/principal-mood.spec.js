@@ -1,6 +1,7 @@
 // 指示書 071 の確認（2回目）: 「今日の気分は?」の6枚のカードと、気分の日記。
 // 校長室の中身は写真に撮らない（画面の字は数と決まった値で確かめる）。謎の答えは出さない（解き終えた状態を作ってから入る）
 const { test, expect } = require("@playwright/test");
+require("./tour-off")(test);
 const fs = require("fs");
 const path = require("path");
 

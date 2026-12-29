@@ -2,6 +2,7 @@
 // 第2章と校長室の中身を残さない: 写真・トレース・動画を撮らず、終わる前にページを閉じる。確かめは数と記録の値で行う。
 // 合言葉はテスト用の別の言葉を使う（本物の合言葉は、リポジトリのどこにも書かない）
 const { test, expect } = require("@playwright/test");
+require("./tour-off")(test);
 const fs = require("fs");
 const path = require("path");
 const crypto = require("crypto");

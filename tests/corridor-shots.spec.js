@@ -2,6 +2,7 @@
 // 世界と日本の学校、日本時間の昼（12時）と夜（21時）。tests/screens/廊下の前後/ に残し、
 // CI ではログにも出す（「SHOT 名前 番号/数 base64」の行。作業する人がログから画像に戻す）。
 const { test, expect } = require("@playwright/test");
+require("./tour-off")(test);
 const fs = require("fs");
 const path = require("path");
 

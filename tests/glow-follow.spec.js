@@ -1,5 +1,6 @@
 // 廊下を移動しているあいだ、押せるものの光と札が、景色から遅れてずれない（2026-12-26 raijyo さんの指摘）
 const { test, expect } = require("@playwright/test");
+require("./tour-off")(test);
 
 test("廊下が流れているあいだも、光と札は物の横にぴったり付いてくる", async ({ page }) => {
   await page.addInitScript(() => localStorage.setItem("touch.tour.corridor", "1"));
