@@ -153,9 +153,11 @@ test("校長（071）: 名前から黒板へ行って戻ると続きから。途
   await page.evaluate(() => window.Mystery.close());
   await page.evaluate(() => window.Mystery.openOffice());
   await expect(talk(page)).toBeVisible();
+  // 今日の気分をまだ選んでいないので、入ると聞かれる。校長を押すと選ぶ画面
+  await page.locator(".mys-panel.office .prn-name").click();
   await expect(act(page, "話を聞く")).toHaveCount(1);
   const m = await page.evaluate(() => JSON.parse(localStorage.getItem("principal.v1")));
   expect(m.thanked).toBe(true);
-  expect(m.songs).toEqual(OLD.songs);
+  expect(m.songs).toMatchObject(OLD.songs);
   expect(await page.evaluate(() => localStorage.getItem("hearts"))).toContain("keep-me");
 });

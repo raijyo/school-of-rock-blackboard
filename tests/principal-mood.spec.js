@@ -174,7 +174,7 @@ test("気分の日記（071）: 選ぶと積み重なり、同じ日は置き換
   expect(m.diary.map((e) => e.date)).toEqual(["2026-12-28"]);
   // 前からの記録は1つも消えない
   expect(m.thanked).toBe(true);
-  expect(m.songs).toEqual(OLD.songs);
+  expect(m.songs, "君の1曲の紙はそのまま（読み込むとき、空の artistId が足されるだけ）").toMatchObject(OLD.songs);
   const ls = await page.evaluate(() => ({ h: JSON.parse(localStorage.getItem("hearts")), r: JSON.parse(localStorage.getItem("school.read")) }));
   expect(ls.h.hearts.map((x) => x.id)).toContain("keep-me");
   expect(ls.r.people["keep-read"]).toMatchObject({ at: 1, deep: true });
