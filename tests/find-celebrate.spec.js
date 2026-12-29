@@ -202,3 +202,18 @@ test("お祝い（049）: 動きを減らす設定では、紙吹雪が出ず、
   await expect(page.locator(".celebrate .cel-img")).toBeVisible();
   await shot(page, testInfo, "049_お祝い_動きを減らす");
 });
+
+test("お祝い: ノートに書いたことは「手に入れた」と言わず、「ノートに書いた」と言って「📓 ノート」へ飛ぶ", async ({ page }) => {
+  await corridor(page);
+  await fire(page, "spot-principal");
+  const name = page.locator(".celebrate .cel-name");
+  await expect(name).toContainText("をノートに書いた", { timeout: 5000 });
+  await expect(name).not.toContainText("手に入れた");
+  await expect(page.locator(".celebrate .cel-img.fly")).toHaveCount(1, { timeout: 3000 });
+  // 絵の行き先が、ノートのボタンの中
+  const d = await page.evaluate(() => {
+    const im = document.querySelector(".celebrate .cel-img.fly"), b = document.querySelector(".mys-note-open").getBoundingClientRect(), p = im.offsetParent.getBoundingClientRect();
+    return { fx: parseFloat(im.style.getPropertyValue("--fx")), cx: p.left + im.offsetLeft + im.offsetWidth / 2, bx: b.left + b.width / 2 };
+  });
+  expect(Math.sign(d.fx) || 0, "ノートのほうへ").toBe(Math.sign(Math.round(d.bx - d.cx)) || 0);
+});
