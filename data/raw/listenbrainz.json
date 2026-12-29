@@ -1239,6 +1239,7 @@
     "score": 62
    }
   ],
+  "02216ef4-cafe-422d-ad11-c162c2552421": [],
   "022589ac-7177-460d-a178-9976cf70e29f": [
    {
     "mbid": "0383dadf-2a4e-4d10-a46a-e9e041da8eb3",
@@ -1951,6 +1952,7 @@
     "score": 2895
    }
   ],
+  "04122c97-2702-4556-ad15-bbb7a8664d2f": [],
   "0418d904-f8dc-4632-b960-7113ade095ea": [
    {
     "mbid": "b954e3cf-09ae-4f61-81e9-e0af7fbe63d9",
@@ -3407,6 +3409,7 @@
     "score": 19
    }
   ],
+  "06c46986-b42a-4c52-93a2-6d548d55d49b": [],
   "06defc41-779e-4c45-9491-56357b8cb53b": [],
   "06fb1c8b-566e-4cb2-985b-b467c90781d4": [
    {
@@ -3530,6 +3533,68 @@
     "mbid": "83d91898-7763-47d7-b03b-b92132375c47",
     "name": "Pink Floyd",
     "score": 2942
+   }
+  ],
+  "072fc136-4c3b-45f4-8a01-f901dc35ad7f": [
+   {
+    "mbid": "d87475fa-76a1-4e12-962c-fc9941fdda72",
+    "name": "Krewella",
+    "score": 120
+   },
+   {
+    "mbid": "217d2250-cc74-479b-91be-847d3393917c",
+    "name": "清水靖晃",
+    "score": 73
+   },
+   {
+    "mbid": "4e249ccf-c4de-4237-aef1-922f90a2f786",
+    "name": "Arrested Youth",
+    "score": 60
+   },
+   {
+    "mbid": "aaae25bf-c794-45d7-bab7-cdc7c655bfa6",
+    "name": "Broadcast",
+    "score": 53
+   },
+   {
+    "mbid": "ff95eb47-41c4-4f7f-a104-cdc30f02e872",
+    "name": "Brian Eno",
+    "score": 53
+   },
+   {
+    "mbid": "f43370e3-6d86-44e7-ae4c-ca098962dcd0",
+    "name": "Arthur Russell",
+    "score": 50
+   },
+   {
+    "mbid": "f1df0431-9250-4ec8-95d8-f19ce7cf7fb6",
+    "name": "Stereolab",
+    "score": 49
+   },
+   {
+    "mbid": "ac5af671-1df0-4312-8b7b-e61992ecc883",
+    "name": "Yellow Magic Orchestra",
+    "score": 44
+   },
+   {
+    "mbid": "2ac21bc6-38e3-47b2-a455-462219cb886e",
+    "name": "Saâda Bonaire",
+    "score": 42
+   },
+   {
+    "mbid": "5441c29d-3602-4898-b1a1-b77fa23b8e50",
+    "name": "David Bowie",
+    "score": 42
+   },
+   {
+    "mbid": "9cea062d-d476-447f-98b4-e67e14bfd1e4",
+    "name": "Oneohtrix Point Never",
+    "score": 40
+   },
+   {
+    "mbid": "aaddb5e3-f8a5-4a9d-8674-f885112ecf0e",
+    "name": "The Durutti Column",
+    "score": 40
    }
   ],
   "073a7869-e45b-4343-a776-27a50dcc3c76": [
@@ -3931,6 +3996,68 @@
     "score": 59
    }
   ],
+  "07e857bd-ca54-4754-ba6a-a0f3a5d7d1c4": [
+   {
+    "mbid": "62b61409-d13e-4281-9e3f-06941c2c5f5f",
+    "name": "L’Arc〜en〜Ciel",
+    "score": 39
+   },
+   {
+    "mbid": "9e414497-23b7-4ab7-9ec6-8ea9864c9e87",
+    "name": "椎名林檎",
+    "score": 35
+   },
+   {
+    "mbid": "0f718079-e5ea-4cfb-b512-b2d04da66901",
+    "name": "BUMP OF CHICKEN",
+    "score": 32
+   },
+   {
+    "mbid": "acf20c38-8a14-4406-9039-fe78d26c2e4e",
+    "name": "Every Little Thing",
+    "score": 31
+   },
+   {
+    "mbid": "20172e89-b8a5-4675-bd79-792d50d846a9",
+    "name": "B’z",
+    "score": 29
+   },
+   {
+    "mbid": "8bfac288-ccc5-448d-9573-c33ea2aa5c30",
+    "name": "Red Hot Chili Peppers",
+    "score": 29
+   },
+   {
+    "mbid": "b539e453-c4fe-47e3-8a07-8517eac74429",
+    "name": "宇多田ヒカル",
+    "score": 29
+   },
+   {
+    "mbid": "e69c8ccb-25b1-4c4a-89c6-8fdad1172951",
+    "name": "the pillows",
+    "score": 29
+   },
+   {
+    "mbid": "cc197bad-dc9c-440d-a5b5-d52ba2e14234",
+    "name": "Coldplay",
+    "score": 28
+   },
+   {
+    "mbid": "27f0af0e-4d1f-4808-a58b-090e400dcc43",
+    "name": "Mr.Children",
+    "score": 26
+   },
+   {
+    "mbid": "2b615bcf-baa0-4657-b9a5-1a5f34c386c4",
+    "name": "浜崎あゆみ",
+    "score": 24
+   },
+   {
+    "mbid": "85c1ff8e-b819-416d-9b73-5be468f7211a",
+    "name": "山口百恵",
+    "score": 24
+   }
+  ],
   "07eb40a2-2914-439c-a01d-15a685b84ddf": [
    {
     "mbid": "8f92558c-2baa-4758-8c38-615519e9deda",
@@ -4311,6 +4438,7 @@
    }
   ],
   "0892aa20-ffec-43ef-a847-a9e2ec8c85c3": [],
+  "08a07581-4cd0-42c6-8a9d-1a71c643a511": [],
   "08aeb0b3-fda7-4369-851f-6c0696e17e6d": [
    {
     "mbid": "1008b912-cbb1-4e4c-bd4d-b9adf6937e8e",
@@ -12977,6 +13105,13 @@
     "score": 162
    }
   ],
+  "184b90ca-19b1-480d-8785-06d2c1b6d911": [
+   {
+    "mbid": "3abf6188-f41c-46f5-abde-594df1ccd8f3",
+    "name": "守永初美",
+    "score": 20
+   }
+  ],
   "1882fe91-cdd9-49c9-9956-8e06a3810bd4": [
    {
     "mbid": "20244d07-534f-4eff-b4d4-930878889970",
@@ -14049,6 +14184,7 @@
     "score": 3045
    }
   ],
+  "1a37cc19-f55c-4794-b6d7-4b050446e6b5": [],
   "1a3be88e-ace6-47e2-b092-66f9314b7e35": [],
   "1a425bbd-cca4-4b2c-aeb7-71cb176c828a": [
    {
@@ -14736,6 +14872,7 @@
     "score": 747
    }
   ],
+  "1b9de4fe-00fc-40ae-b26b-f876c83d1465": [],
   "1ba1d493-7114-45e2-b163-a36d49a0c065": [
    {
     "mbid": "561d854a-6a28-4aa7-8c99-323e6ce46c2a",
@@ -14858,6 +14995,68 @@
     "mbid": "b7442f18-d9be-4185-8b51-482510046156",
     "name": "Girls’ Generation",
     "score": 16
+   }
+  ],
+  "1bbb60c9-6b1b-4bb1-a442-2b669436b50e": [
+   {
+    "mbid": "b10bbbfc-cf9e-42e0-be17-e2c3e1d2600d",
+    "name": "The Beatles",
+    "score": 270
+   },
+   {
+    "mbid": "a74b1b7f-71a5-4011-9441-d0b5e4122711",
+    "name": "Radiohead",
+    "score": 228
+   },
+   {
+    "mbid": "df765d93-621c-437f-99fe-fda9e135f89a",
+    "name": "Cornelius",
+    "score": 227
+   },
+   {
+    "mbid": "b6b2bb8d-54a9-491f-9607-7b546023b433",
+    "name": "Pixies",
+    "score": 215
+   },
+   {
+    "mbid": "5441c29d-3602-4898-b1a1-b77fa23b8e50",
+    "name": "David Bowie",
+    "score": 210
+   },
+   {
+    "mbid": "9beb62b2-88db-4cea-801e-162cd344ee53",
+    "name": "Beastie Boys",
+    "score": 170
+   },
+   {
+    "mbid": "69ee3720-a7cb-4402-b48d-a02c366f2bcf",
+    "name": "The Cure",
+    "score": 169
+   },
+   {
+    "mbid": "87c5dedd-371d-4a53-9f7f-80522fb7f3cb",
+    "name": "Björk",
+    "score": 166
+   },
+   {
+    "mbid": "dc4968ba-1fe0-43b9-bba0-81c09acd6326",
+    "name": "Cibo Matto",
+    "score": 165
+   },
+   {
+    "mbid": "8f6bd1e4-fbe1-4f50-aa9b-94c450ec0f11",
+    "name": "Portishead",
+    "score": 159
+   },
+   {
+    "mbid": "ea4dfa26-f633-4da6-a52a-f49ea4897b58",
+    "name": "R.E.M.",
+    "score": 157
+   },
+   {
+    "mbid": "a505bb48-ad65-4af4-ae47-29149715bff9",
+    "name": "Thievery Corporation",
+    "score": 154
    }
   ],
   "1bbe34ab-a88f-4b69-8c68-9af774a44779": [
@@ -15333,6 +15532,68 @@
    }
   ],
   "1c9d2e11-ebd5-414e-a6a9-6ebea0e61c50": [],
+  "1ca30529-e9b1-4478-8455-c885974cb1d7": [
+   {
+    "mbid": "80d1d7e0-fdab-4009-8375-54bd63d74c0e",
+    "name": "YUI",
+    "score": 74
+   },
+   {
+    "mbid": "9c492c6c-ef67-48e7-b347-a410993b3274",
+    "name": "GRe4N BOYZ",
+    "score": 60
+   },
+   {
+    "mbid": "27f0af0e-4d1f-4808-a58b-090e400dcc43",
+    "name": "Mr.Children",
+    "score": 60
+   },
+   {
+    "mbid": "20172e89-b8a5-4675-bd79-792d50d846a9",
+    "name": "B’z",
+    "score": 53
+   },
+   {
+    "mbid": "62b61409-d13e-4281-9e3f-06941c2c5f5f",
+    "name": "L’Arc〜en〜Ciel",
+    "score": 52
+   },
+   {
+    "mbid": "e476adc4-d5e7-427a-b86f-70ecc970b009",
+    "name": "大塚愛",
+    "score": 51
+   },
+   {
+    "mbid": "b539e453-c4fe-47e3-8a07-8517eac74429",
+    "name": "宇多田ヒカル",
+    "score": 49
+   },
+   {
+    "mbid": "d7e28bb6-366a-46d8-92a9-ae574375c75d",
+    "name": "スキマスイッチ",
+    "score": 48
+   },
+   {
+    "mbid": "6f500293-7396-4903-b4fd-118127d06f9e",
+    "name": "RADWIMPS",
+    "score": 42
+   },
+   {
+    "mbid": "d796574f-db13-41d2-9dd7-82a55c5bd71f",
+    "name": "ゆず",
+    "score": 42
+   },
+   {
+    "mbid": "a3396621-f15d-49d2-8ac5-5fe574204375",
+    "name": "絢香",
+    "score": 40
+   },
+   {
+    "mbid": "95de09ab-3142-4798-9c70-c2e8e1d7374d",
+    "name": "ポルノグラフィティ",
+    "score": 39
+   }
+  ],
   "1cde368a-043e-4428-aed7-87af3e31ed78": [],
   "1cfbd7c8-2980-492c-9f4f-ab77dbec6782": [],
   "1d0ae4e0-384f-4854-a1b4-ebb4cc81414b": [
@@ -15771,6 +16032,7 @@
     "score": 307
    }
   ],
+  "1e649949-85d0-4607-9bfd-07587852d685": [],
   "1e69316c-14fa-42ba-88f2-06f6743632f7": [
    {
     "mbid": "650e7db6-b795-4eb5-a702-5ea2fc46c848",
@@ -15837,6 +16099,68 @@
    {
     "mbid": "ed2ac1e9-d51d-4eff-a2c2-85e81abd6360",
     "name": "Bob Marley",
+    "score": 20
+   }
+  ],
+  "1e8e2b7c-836c-4dfd-91b4-aa3cc4968b00": [
+   {
+    "mbid": "5c281371-5d95-43ae-9019-6375707648de",
+    "name": "RATS & STAR",
+    "score": 24
+   },
+   {
+    "mbid": "51a70d52-5eca-4d41-92c8-a4bb014c5fff",
+    "name": "由紀さおり",
+    "score": 23
+   },
+   {
+    "mbid": "9608b28d-f9db-4609-87fa-d7243833ae1c",
+    "name": "佐良直美",
+    "score": 22
+   },
+   {
+    "mbid": "eba9a947-a224-481b-90b8-838d235fea04",
+    "name": "カルメン・マキ",
+    "score": 21
+   },
+   {
+    "mbid": "127e80f7-a2c9-4648-b8dd-92f1ef104c83",
+    "name": "Beauty Pair",
+    "score": 20
+   },
+   {
+    "mbid": "99938a7f-d635-4c5e-8e42-f3f2b8b2539e",
+    "name": "弘田三枝子",
+    "score": 20
+   },
+   {
+    "mbid": "d4d7a21e-cb56-43c9-a173-7d3ebc11f826",
+    "name": "ダウン・タウン・ブギウギ・バンド",
+    "score": 20
+   },
+   {
+    "mbid": "6e478916-d7b3-46e6-a8fc-92e0d10c0401",
+    "name": "C‐C‐B",
+    "score": 20
+   },
+   {
+    "mbid": "ec79fc88-5258-48c5-8a58-c06419911e01",
+    "name": "坂本九",
+    "score": 20
+   },
+   {
+    "mbid": "66d26aee-73d3-4698-ad93-9d276ff8f2b1",
+    "name": "西郷輝彦",
+    "score": 20
+   },
+   {
+    "mbid": "5c5cb762-d95e-47af-a7bf-35171eeab8e6",
+    "name": "鄧麗君",
+    "score": 20
+   },
+   {
+    "mbid": "d4999ca1-8d3e-4f6b-948c-cf2818a9d97a",
+    "name": "黛ジュン",
     "score": 20
    }
   ],
@@ -17100,6 +17424,43 @@
     "score": 50
    }
   ],
+  "2083ffc2-8256-4a43-af14-1828cb2368f2": [
+   {
+    "mbid": "b10bbbfc-cf9e-42e0-be17-e2c3e1d2600d",
+    "name": "The Beatles",
+    "score": 25
+   },
+   {
+    "mbid": "9e414497-23b7-4ab7-9ec6-8ea9864c9e87",
+    "name": "椎名林檎",
+    "score": 23
+   },
+   {
+    "mbid": "ae336f33-70ea-4dc3-839d-4e94bc64951c",
+    "name": "EGO-WRAPPIN’",
+    "score": 20
+   },
+   {
+    "mbid": "7538fec7-a618-4c8a-b008-8e2c35fb92a5",
+    "name": "Rin'",
+    "score": 20
+   },
+   {
+    "mbid": "3db58207-409a-4c64-a2b2-bbcaab4d6f65",
+    "name": "Cymbals",
+    "score": 18
+   },
+   {
+    "mbid": "32a56b19-ff74-4a0b-aea9-29220e053e37",
+    "name": "ACO",
+    "score": 17
+   },
+   {
+    "mbid": "b3d0f168-cb34-47c6-8529-fc05d1fce3ee",
+    "name": "東京事変",
+    "score": 17
+   }
+  ],
   "20883363-1ea4-4d72-ad72-c0e767038f3e": [
    {
     "mbid": "a74b1b7f-71a5-4011-9441-d0b5e4122711",
@@ -18055,6 +18416,7 @@
     "score": 606
    }
   ],
+  "229dc778-9a54-4c16-b661-48322348de12": [],
   "22a1f4d7-81ff-4216-ac06-3387da6bc118": [
    {
     "mbid": "a466c2a2-6517-42fb-a160-1087c3bafd9f",
@@ -18736,6 +19098,68 @@
     "mbid": "f4a31f0a-51dd-4fa7-986d-3095c40c5ed9",
     "name": "Evanescence",
     "score": 3142
+   }
+  ],
+  "238addd3-ec38-4946-aab0-108997af5569": [
+   {
+    "mbid": "85c1ff8e-b819-416d-9b73-5be468f7211a",
+    "name": "山口百恵",
+    "score": 28
+   },
+   {
+    "mbid": "87c5dedd-371d-4a53-9f7f-80522fb7f3cb",
+    "name": "Björk",
+    "score": 26
+   },
+   {
+    "mbid": "2fb99ff4-0fc2-48ea-99ed-19c67409132f",
+    "name": "松山千春",
+    "score": 26
+   },
+   {
+    "mbid": "694ba29c-5b5f-46ae-ba19-0ad3b3c5b24f",
+    "name": "八代亜紀",
+    "score": 25
+   },
+   {
+    "mbid": "b10bbbfc-cf9e-42e0-be17-e2c3e1d2600d",
+    "name": "The Beatles",
+    "score": 24
+   },
+   {
+    "mbid": "7f4b1f97-b010-4a02-ba3e-6af929799c28",
+    "name": "岩崎宏美",
+    "score": 23
+   },
+   {
+    "mbid": "cb67438a-7f50-4f2b-a6f1-2bb2729fd538",
+    "name": "Air",
+    "score": 21
+   },
+   {
+    "mbid": "7197f5ed-5167-4e73-8ee6-bebf18831fb2",
+    "name": "五木ひろし",
+    "score": 20
+   },
+   {
+    "mbid": "327bf843-788a-4da6-b2b8-e164c923b5f6",
+    "name": "Cortes",
+    "score": 20
+   },
+   {
+    "mbid": "8c51bcf0-f05e-47e1-bcd3-237e2570412a",
+    "name": "西城秀樹",
+    "score": 20
+   },
+   {
+    "mbid": "c4bed4ba-8019-43c4-b1ce-6e2912ff5aa8",
+    "name": "田原俊彦",
+    "score": 20
+   },
+   {
+    "mbid": "2640642e-cd44-407b-80d1-fb51d3177d96",
+    "name": "Jean Bart",
+    "score": 20
    }
   ],
   "23994c03-de9d-4766-8505-854decf28d41": [
@@ -22882,6 +23306,7 @@
    }
   ],
   "2b7d41d8-21d4-4410-a57b-5ddaeb131094": [],
+  "2ba779e5-b43d-4bca-bfc3-57998553590f": [],
   "2bc63794-5802-4e52-80ac-55a8a26d7ac3": [
    {
     "mbid": "67e344da-ec54-4e26-b2a4-8351d744a14c",
@@ -23130,6 +23555,7 @@
     "score": 362
    }
   ],
+  "2c1b2cdd-45fa-4628-9bcd-7f70d12686b7": [],
   "2c28f809-c494-4e61-bb86-385e98ea14ba": [
    {
     "mbid": "85d76093-9865-4605-97fa-8c910929d366",
@@ -25770,6 +26196,68 @@
     "mbid": "d1834301-1ca3-4576-a0af-a81479d5c6b6",
     "name": "Magic Sam",
     "score": 34
+   }
+  ],
+  "308fed7e-cab6-47a0-917d-bae08994d278": [
+   {
+    "mbid": "0df05846-b031-4ed3-a8ed-ad4335ff6d02",
+    "name": "Tempalay",
+    "score": 33
+   },
+   {
+    "mbid": "3d0654e4-63ba-43b9-82f7-cbc7c7ecdcb6",
+    "name": "For Tracy Hyde",
+    "score": 28
+   },
+   {
+    "mbid": "5e284bdc-3774-41dc-b5e2-b125d0349acf",
+    "name": "Kero Kero Bonito",
+    "score": 27
+   },
+   {
+    "mbid": "b3d0f168-cb34-47c6-8529-fc05d1fce3ee",
+    "name": "東京事変",
+    "score": 24
+   },
+   {
+    "mbid": "b539e453-c4fe-47e3-8a07-8517eac74429",
+    "name": "宇多田ヒカル",
+    "score": 24
+   },
+   {
+    "mbid": "df6c619f-4334-43e2-8b6a-4a32af1e4f85",
+    "name": "YOASOBI",
+    "score": 24
+   },
+   {
+    "mbid": "b38dddeb-a858-42d3-87c9-dda8eed23b08",
+    "name": "Awesome City Club",
+    "score": 23
+   },
+   {
+    "mbid": "6dddd7a2-5583-49d0-a8b2-9ee46d04f27e",
+    "name": "Official髭男dism",
+    "score": 23
+   },
+   {
+    "mbid": "c418660c-d115-46a4-a899-010d4f886518",
+    "name": "chelmico",
+    "score": 23
+   },
+   {
+    "mbid": "d473a353-c709-408d-b32b-cc4952bdf6d8",
+    "name": "yonige",
+    "score": 21
+   },
+   {
+    "mbid": "6cfbccef-c89b-4ee2-b037-1b4d695259f1",
+    "name": "中村佳穂",
+    "score": 21
+   },
+   {
+    "mbid": "338f5d97-3133-4bf8-a58e-068ff9b5405d",
+    "name": "King Gnu",
+    "score": 21
    }
   ],
   "309c62ba-7a22-4277-9f67-4a162526d18a": [
@@ -28617,6 +29105,68 @@
     "mbid": "9516242e-ab62-4e6e-8404-c453668567c2",
     "name": "Anita O’Day",
     "score": 1074
+   }
+  ],
+  "353823eb-08a8-47c8-9aeb-c6c8a369cce0": [
+   {
+    "mbid": "cd8fcaa2-7217-483b-8b63-4f7e5b0689d7",
+    "name": "ミト",
+    "score": 90
+   },
+   {
+    "mbid": "e7ad7e55-d504-49ac-8fe2-214b624fcd19",
+    "name": "Mountain Mocha Kilimanjaro",
+    "score": 86
+   },
+   {
+    "mbid": "e53069c1-2b09-4c1b-98f0-e87b36f628a5",
+    "name": "TeddyLoid",
+    "score": 77
+   },
+   {
+    "mbid": "d5126b59-0914-4108-8768-be3ab9c578c0",
+    "name": "向井秀徳",
+    "score": 76
+   },
+   {
+    "mbid": "3f5999c4-6647-45a1-90d6-857c667ca80b",
+    "name": "牛尾憲輔",
+    "score": 76
+   },
+   {
+    "mbid": "4fb4b520-8e9b-459a-9c86-b95f5998d893",
+    "name": "Latin Quarter",
+    "score": 68
+   },
+   {
+    "mbid": "da3d15ea-4011-4cc7-bd73-b4192891c1d4",
+    "name": "岡村靖幸",
+    "score": 66
+   },
+   {
+    "mbid": "32fd1b89-19c1-4262-bfb9-277e7caf6ce4",
+    "name": "川辺ヒロシ",
+    "score": 63
+   },
+   {
+    "mbid": "5ffb73c0-b739-4231-ba22-f8d361be1d45",
+    "name": "菅野よう子",
+    "score": 61
+   },
+   {
+    "mbid": "11f19a25-e0e9-405c-bc36-76cdcc983fdc",
+    "name": "ロボ宙",
+    "score": 58
+   },
+   {
+    "mbid": "146ada07-7286-48ac-be4c-a2589cbffbac",
+    "name": "Dokaka",
+    "score": 57
+   },
+   {
+    "mbid": "18a7861d-a578-4e20-a0c8-951a4c94f8d1",
+    "name": "OGRE YOU ASSHOLE",
+    "score": 55
    }
   ],
   "35478a71-541f-46cc-a740-e834a566f43a": [
@@ -31955,6 +32505,68 @@
     "score": 49
    }
   ],
+  "3a867999-ba59-4518-80e7-0654ae403e9b": [
+   {
+    "mbid": "d4999ca1-8d3e-4f6b-948c-cf2818a9d97a",
+    "name": "黛ジュン",
+    "score": 29
+   },
+   {
+    "mbid": "ec79fc88-5258-48c5-8a58-c06419911e01",
+    "name": "坂本九",
+    "score": 29
+   },
+   {
+    "mbid": "d47a3bbc-1b21-465b-8521-fa9115c90f05",
+    "name": "ジャッキー吉川とブルー・コメッツ",
+    "score": 27
+   },
+   {
+    "mbid": "5c3c492f-dee9-4e9d-925a-3a6749afe679",
+    "name": "伊東ゆかり",
+    "score": 27
+   },
+   {
+    "mbid": "fb9df002-f711-44ce-85f4-eb023580b7a9",
+    "name": "森山良子",
+    "score": 27
+   },
+   {
+    "mbid": "82a5c203-0cc4-44f6-b59d-64662714ecd6",
+    "name": "梓みちよ",
+    "score": 27
+   },
+   {
+    "mbid": "66d26aee-73d3-4698-ad93-9d276ff8f2b1",
+    "name": "西郷輝彦",
+    "score": 27
+   },
+   {
+    "mbid": "ad00c322-8c82-48a0-964c-6313f3471623",
+    "name": "ザ・スパイダース",
+    "score": 27
+   },
+   {
+    "mbid": "cc8c8787-3993-4e79-aad9-878c0dc84046",
+    "name": "吉永小百合",
+    "score": 27
+   },
+   {
+    "mbid": "f113f814-5a2d-470c-9dab-90c216f40786",
+    "name": "荒木一郎",
+    "score": 27
+   },
+   {
+    "mbid": "32adb396-c3ae-4d60-b8c6-3431b24c55ae",
+    "name": "ザ・カーナビーツ",
+    "score": 26
+   },
+   {
+    "mbid": "46c9f6f6-1b81-4ab9-a4a6-92ec3b0ab763",
+    "name": "ザ・ワイルド・ワンズ",
+    "score": 26
+   }
+  ],
   "3aafbaf4-34ae-4519-8fbd-44e1c6f37184": [],
   "3ab7295a-54ac-40e8-b1b2-3d110a143550": [
    {
@@ -32956,6 +33568,7 @@
     "score": 155
    }
   ],
+  "3bedaaf7-f5c9-42c0-9e48-67d6547b2a2c": [],
   "3bef5827-7f0e-4011-8f3c-50cf29bb187e": [
    {
     "mbid": "8a8bbba6-72f7-4900-a306-c40b94f2631b",
@@ -33368,6 +33981,33 @@
     "score": 1274
    }
   ],
+  "3cc033f4-765d-44fc-b136-321b791e71bc": [
+   {
+    "mbid": "327bf843-788a-4da6-b2b8-e164c923b5f6",
+    "name": "Cortes",
+    "score": 20
+   },
+   {
+    "mbid": "405d19e2-f970-46c7-b2fb-85e1186682cc",
+    "name": "永井真理子",
+    "score": 16
+   },
+   {
+    "mbid": "fb09984d-e928-4c53-9e40-ab331dd148ed",
+    "name": "森川由加里",
+    "score": 16
+   },
+   {
+    "mbid": "501e6b82-4e8b-43df-abbf-60661f53627e",
+    "name": "岡村孝子",
+    "score": 16
+   },
+   {
+    "mbid": "9aa07e2a-e915-4f73-a722-b49b52594436",
+    "name": "田村直美",
+    "score": 16
+   }
+  ],
   "3ccd2160-2d09-4835-8782-0aa68faa278e": [
    {
     "mbid": "534ee493-bfac-4575-a44a-0ae41e2c3fe4",
@@ -33555,6 +34195,68 @@
    }
   ],
   "3d14cf87-3ca3-462e-860a-436122465104": [],
+  "3d187d11-9c00-4960-b838-018e776b3ea5": [
+   {
+    "mbid": "f3f9fae8-663a-4a30-8ba5-e4a551c7d664",
+    "name": "泰葉",
+    "score": 36
+   },
+   {
+    "mbid": "ef013257-e584-410e-88e8-05ea9ae9ea3a",
+    "name": "松田聖子",
+    "score": 35
+   },
+   {
+    "mbid": "1c006b2c-eb12-4f50-a339-2d0c697c9045",
+    "name": "大橋純子",
+    "score": 34
+   },
+   {
+    "mbid": "ad1aaeab-67a6-4bbf-8676-9450e95ff234",
+    "name": "亜蘭知子",
+    "score": 28
+   },
+   {
+    "mbid": "6cbac548-3b1f-49db-a028-b73906e25011",
+    "name": "中原めいこ",
+    "score": 25
+   },
+   {
+    "mbid": "6feb4263-08ae-44d4-b857-4490bd4c5196",
+    "name": "太田裕美",
+    "score": 24
+   },
+   {
+    "mbid": "545216f0-3285-41bd-a504-d2af818ba4c0",
+    "name": "渡辺真知子",
+    "score": 24
+   },
+   {
+    "mbid": "fd2a8893-08fc-491e-8a19-69c2c9e0f240",
+    "name": "清水健太郎",
+    "score": 23
+   },
+   {
+    "mbid": "6da364fa-08c2-4755-a68a-ee519acd1664",
+    "name": "五輪真弓",
+    "score": 23
+   },
+   {
+    "mbid": "09fb68a0-04ce-4a36-9383-5dea953e5ba3",
+    "name": "水越けいこ",
+    "score": 22
+   },
+   {
+    "mbid": "4ee954e7-f20b-46e6-8e7a-972395673e2f",
+    "name": "吉田美奈子",
+    "score": 22
+   },
+   {
+    "mbid": "909b72fe-1582-4bda-aba5-b6b2ed01a729",
+    "name": "菊池桃子",
+    "score": 22
+   }
+  ],
   "3d264dc4-b1f2-409f-8ab4-3d17d8b42b02": [
    {
     "mbid": "1c81c012-154f-40f7-99e2-482dae97a50d",
@@ -42381,6 +43083,7 @@
     "score": 170
    }
   ],
+  "4d648881-7064-4f93-acc0-224d93ecb9cd": [],
   "4d71df8c-4aca-4abf-9423-e71431bd4475": [],
   "4d89d6d8-96ed-49a1-933e-f862e215d584": [],
   "4d8a7964-df16-4db5-a892-e5bda99d84d2": [
@@ -43408,6 +44111,7 @@
     "score": 457
    }
   ],
+  "4f545074-e3c0-46f4-a2b7-e1489b979003": [],
   "4f764abb-ba0b-4ace-8e50-f9a97728d53e": [
    {
     "mbid": "4760bf03-6921-4acf-bd6f-8743f5336008",
@@ -47454,6 +48158,7 @@
     "score": 1476
    }
   ],
+  "5732b4db-4190-47b1-8890-5bd777787c92": [],
   "574be8fa-8c4b-43c0-adf5-44412507ba78": [],
   "57652bf8-cfe8-42e7-b9a7-5572a7080d8d": [
    {
@@ -48138,6 +48843,68 @@
     "mbid": "af37c51c-0790-4a29-b995-456f98a6b8c9",
     "name": "Vampire Weekend",
     "score": 3747
+   }
+  ],
+  "58531adc-d602-4e77-b94a-5f8f93832dea": [
+   {
+    "mbid": "bfe7386b-b9bd-4859-bac3-846594b1b777",
+    "name": "岡本真夜",
+    "score": 29
+   },
+   {
+    "mbid": "431edbb0-1093-4f43-9b6d-be123466a8f5",
+    "name": "globe",
+    "score": 28
+   },
+   {
+    "mbid": "acf20c38-8a14-4406-9039-fe78d26c2e4e",
+    "name": "Every Little Thing",
+    "score": 27
+   },
+   {
+    "mbid": "f984ebbf-8534-4163-9cb8-295c91535446",
+    "name": "DREAMS COME TRUE",
+    "score": 24
+   },
+   {
+    "mbid": "63b6dd9a-916d-4076-b898-43763aac6bce",
+    "name": "JUDY AND MARY",
+    "score": 23
+   },
+   {
+    "mbid": "18fba8c3-76b4-42b3-b630-931166d91e1b",
+    "name": "槇原敬之",
+    "score": 22
+   },
+   {
+    "mbid": "85c1ff8e-b819-416d-9b73-5be468f7211a",
+    "name": "山口百恵",
+    "score": 22
+   },
+   {
+    "mbid": "db060c42-4879-4539-9472-54973abe5f17",
+    "name": "米米CLUB",
+    "score": 20
+   },
+   {
+    "mbid": "b128a994-2400-432d-b26a-8feede87daa8",
+    "name": "Do As Infinity",
+    "score": 20
+   },
+   {
+    "mbid": "ed8e205b-2b03-48f8-b068-37b7a553fdad",
+    "name": "PUFFY",
+    "score": 20
+   },
+   {
+    "mbid": "6feb4263-08ae-44d4-b857-4490bd4c5196",
+    "name": "太田裕美",
+    "score": 19
+   },
+   {
+    "mbid": "888994e5-6f53-4f53-bced-b20482aea42a",
+    "name": "安室奈美恵",
+    "score": 17
    }
   ],
   "589b461c-dd16-451d-9bd8-8172a7e7a7bf": [],
@@ -50112,6 +50879,68 @@
     "score": 93
    }
   ],
+  "5c281371-5d95-43ae-9019-6375707648de": [
+   {
+    "mbid": "30f851bb-dba3-4e9b-811c-5f27f595c86a",
+    "name": "鈴木雅之",
+    "score": 38
+   },
+   {
+    "mbid": "ef013257-e584-410e-88e8-05ea9ae9ea3a",
+    "name": "松田聖子",
+    "score": 33
+   },
+   {
+    "mbid": "1e5a7213-c5b3-4471-bc47-4ee768ae2de1",
+    "name": "大沢誉志幸",
+    "score": 31
+   },
+   {
+    "mbid": "dc60afa6-1588-4cd6-97fd-7db108074494",
+    "name": "LOOK",
+    "score": 30
+   },
+   {
+    "mbid": "9f22635f-1987-49c4-ab55-a1fd1975db07",
+    "name": "薬師丸ひろ子",
+    "score": 30
+   },
+   {
+    "mbid": "03f3839d-adb0-425f-bf19-61c6c3750dfd",
+    "name": "小比類巻かほる",
+    "score": 27
+   },
+   {
+    "mbid": "c9966482-268c-4a30-b951-7eb72b539268",
+    "name": "安全地帯",
+    "score": 26
+   },
+   {
+    "mbid": "545216f0-3285-41bd-a504-d2af818ba4c0",
+    "name": "渡辺真知子",
+    "score": 26
+   },
+   {
+    "mbid": "5c5cb762-d95e-47af-a7bf-35171eeab8e6",
+    "name": "鄧麗君",
+    "score": 26
+   },
+   {
+    "mbid": "db855eff-9d28-4bd7-ab2c-7301495b4669",
+    "name": "THE ALFEE",
+    "score": 25
+   },
+   {
+    "mbid": "149b3826-8a1e-4eda-becd-ee7883e4154b",
+    "name": "Wink",
+    "score": 24
+   },
+   {
+    "mbid": "85c1ff8e-b819-416d-9b73-5be468f7211a",
+    "name": "山口百恵",
+    "score": 24
+   }
+  ],
   "5c4c90a4-539f-4101-83cf-301bc6a94e06": [
    {
     "mbid": "5cbef01b-cc35-4f52-af7b-d0df0c4f61b9",
@@ -50621,6 +51450,68 @@
     "mbid": "a80b9231-3a25-44d3-bb3d-55526d8b278d",
     "name": "水樹奈々",
     "score": 67
+   }
+  ],
+  "5db75657-02ba-48f2-98f0-feccfa5b0c00": [
+   {
+    "mbid": "d2fcc4b3-66b3-4764-aca3-03dcf9f9b7c6",
+    "name": "財津和夫",
+    "score": 30
+   },
+   {
+    "mbid": "2fb99ff4-0fc2-48ea-99ed-19c67409132f",
+    "name": "松山千春",
+    "score": 27
+   },
+   {
+    "mbid": "fd7aa6ad-9ecc-47d5-9cd6-446a578de6bc",
+    "name": "オフコース",
+    "score": 25
+   },
+   {
+    "mbid": "88d8f38f-adb4-48a0-8c1f-ec34f2a675ff",
+    "name": "陰陽座",
+    "score": 25
+   },
+   {
+    "mbid": "85c1ff8e-b819-416d-9b73-5be468f7211a",
+    "name": "山口百恵",
+    "score": 25
+   },
+   {
+    "mbid": "b2e1e69c-e24f-4f89-9621-250ca3b176c1",
+    "name": "吉田拓郎",
+    "score": 25
+   },
+   {
+    "mbid": "6feb4263-08ae-44d4-b857-4490bd4c5196",
+    "name": "太田裕美",
+    "score": 24
+   },
+   {
+    "mbid": "7898ecd5-340c-4bab-9af5-d6dd684adba9",
+    "name": "尾崎亜美",
+    "score": 23
+   },
+   {
+    "mbid": "92444949-9c6b-4864-a5bd-7a782b6b32fe",
+    "name": "清水由貴子",
+    "score": 22
+   },
+   {
+    "mbid": "4308a0e3-32a0-419c-8aec-7651b2851580",
+    "name": "布施明",
+    "score": 22
+   },
+   {
+    "mbid": "8c51bcf0-f05e-47e1-bcd3-237e2570412a",
+    "name": "西城秀樹",
+    "score": 22
+   },
+   {
+    "mbid": "a482658f-165c-4765-b0eb-c98c4c39cf1a",
+    "name": "ガロ",
+    "score": 22
    }
   ],
   "5db7a892-7d6b-4fef-baa6-e6dd9ad5e451": [],
@@ -51684,6 +52575,68 @@
   "5f77a71e-5015-4e2b-b41f-4a1afd21c9d8": [],
   "5f7d9c69-8978-4115-8847-ecb3c4f197e7": [],
   "5f8b00e3-edaf-4d1d-8f7c-484c137b8c57": [],
+  "5faecc38-b590-47ee-aca7-6e197f5b0cd1": [
+   {
+    "mbid": "42fde172-d4ee-4ed5-ab00-82b3453388a6",
+    "name": "尾崎紀世彦",
+    "score": 24
+   },
+   {
+    "mbid": "ef0ed4b3-614e-4cdc-8a5c-c012c28e3b65",
+    "name": "河合奈保子",
+    "score": 22
+   },
+   {
+    "mbid": "83e89692-d6d5-4e2c-9cc5-b9926dc42967",
+    "name": "新沼謙治",
+    "score": 22
+   },
+   {
+    "mbid": "8c51bcf0-f05e-47e1-bcd3-237e2570412a",
+    "name": "西城秀樹",
+    "score": 22
+   },
+   {
+    "mbid": "3820290a-5eb7-4d30-abaf-6c95e2881ec5",
+    "name": "ささきいさお",
+    "score": 22
+   },
+   {
+    "mbid": "05875a89-f1c2-4136-941e-6c4990a755c9",
+    "name": "内藤やす子",
+    "score": 22
+   },
+   {
+    "mbid": "b3b3524e-944f-4bd7-8985-5ee4b7104f72",
+    "name": "丸山圭子",
+    "score": 20
+   },
+   {
+    "mbid": "c296e10c-110a-4103-9e77-47bfebb7fb2e",
+    "name": "Bob Marley & The Wailers",
+    "score": 20
+   },
+   {
+    "mbid": "7898ecd5-340c-4bab-9af5-d6dd684adba9",
+    "name": "尾崎亜美",
+    "score": 20
+   },
+   {
+    "mbid": "88d8f38f-adb4-48a0-8c1f-ec34f2a675ff",
+    "name": "陰陽座",
+    "score": 20
+   },
+   {
+    "mbid": "f9615cbd-026a-4e30-80c8-2fd0d89e76ff",
+    "name": "水木一郎",
+    "score": 20
+   },
+   {
+    "mbid": "85c1ff8e-b819-416d-9b73-5be468f7211a",
+    "name": "山口百恵",
+    "score": 20
+   }
+  ],
   "5fb91901-b627-4b03-b7f4-b17cc4649c19": [
    {
     "mbid": "6f500293-7396-4903-b4fd-118127d06f9e",
@@ -55038,6 +55991,7 @@
     "score": 6780
    }
   ],
+  "662f657e-1ba7-4884-bdd1-f6f1acd53475": [],
   "663f8232-8c46-4851-803f-a91d31593b14": [
    {
     "mbid": "561d854a-6a28-4aa7-8c99-323e6ce46c2a",
@@ -55599,6 +56553,7 @@
     "score": 7723
    }
   ],
+  "678db965-00fd-4f2f-acab-bb23ad1f98ba": [],
   "679530cc-a02b-4e08-b0d5-68abdf258ffd": [
    {
     "mbid": "ef58d4c9-0d40-42ba-bfab-9186c1483edd",
@@ -56645,6 +57600,68 @@
    }
   ],
   "6aab54fc-321c-4734-8e2a-3b2e7d7b734c": [],
+  "6aaeb333-31bd-42e8-af37-5516a9d5797f": [
+   {
+    "mbid": "130d679a-9a92-4373-8348-0800b6b93a30",
+    "name": "初音ミク",
+    "score": 253
+   },
+   {
+    "mbid": "9b15ff5e-5bd1-43c2-821d-e31240aad334",
+    "name": "supercell",
+    "score": 141
+   },
+   {
+    "mbid": "e60d22ee-7e77-44ab-93a0-54f986e112af",
+    "name": "IA",
+    "score": 106
+   },
+   {
+    "mbid": "ef46bbef-dba2-46e3-b534-1b44cbddf249",
+    "name": "GUMI",
+    "score": 104
+   },
+   {
+    "mbid": "85d76093-9865-4605-97fa-8c910929d366",
+    "name": "LiSA",
+    "score": 97
+   },
+   {
+    "mbid": "e1aa2807-9cdf-412b-a390-2103cfc725ef",
+    "name": "鏡音リン",
+    "score": 97
+   },
+   {
+    "mbid": "827608e4-0ff7-4bfb-bf05-ed4bd134b2e2",
+    "name": "MARiA",
+    "score": 88
+   },
+   {
+    "mbid": "846fc434-3c94-4992-98c6-14dd1cee1a2a",
+    "name": "巡音ルカ",
+    "score": 83
+   },
+   {
+    "mbid": "bd247ab3-c22d-4b5d-a6fd-437771cacbbe",
+    "name": "DECO*27",
+    "score": 82
+   },
+   {
+    "mbid": "fb483f0a-d1ec-4a98-8237-0b1d7542aca7",
+    "name": "EGOIST",
+    "score": 78
+   },
+   {
+    "mbid": "45999eb0-e665-4ab0-a809-0d6cd54ffe25",
+    "name": "鏡音レン",
+    "score": 77
+   },
+   {
+    "mbid": "e447a971-e4e2-4ea7-9330-472deb070e90",
+    "name": "Mitchie M",
+    "score": 74
+   }
+  ],
   "6ab7953b-8480-41fe-a9fe-5e220d8e9429": [
    {
     "mbid": "d0f25f16-7782-42e8-8047-c16a1cb2b450",
@@ -56957,6 +57974,68 @@
   ],
   "6b6a8abf-e1bf-417e-aa3f-a51da7b8e8a6": [],
   "6b77a3ad-9e41-4149-9922-54915213e096": [],
+  "6b77d8ef-c405-4846-9d5f-2b93e6533101": [
+   {
+    "mbid": "f22942a1-6f70-4f48-866e-238cb2308fbd",
+    "name": "Aphex Twin",
+    "score": 134
+   },
+   {
+    "mbid": "df765d93-621c-437f-99fe-fda9e135f89a",
+    "name": "Cornelius",
+    "score": 113
+   },
+   {
+    "mbid": "7b05d6fe-91e8-4cb9-a401-2a13b1578716",
+    "name": "Susumu Yokota",
+    "score": 111
+   },
+   {
+    "mbid": "477d1c52-3100-4493-a049-473d8f183e23",
+    "name": "高木正勝",
+    "score": 89
+   },
+   {
+    "mbid": "a5f649af-a07e-4e9b-884e-0d4f05573eb5",
+    "name": "小瀬村晶",
+    "score": 85
+   },
+   {
+    "mbid": "a7f7df4a-77d8-4f12-8acd-5c60c93f4de8",
+    "name": "坂本龍一",
+    "score": 85
+   },
+   {
+    "mbid": "c16702a1-2b4b-4b09-821f-c9f49ec56ffb",
+    "name": "Jens Buchert",
+    "score": 78
+   },
+   {
+    "mbid": "a74b14a2-28c5-4cfd-95a4-9ebb1c5d1a18",
+    "name": "Baby Mammoth",
+    "score": 68
+   },
+   {
+    "mbid": "bbf7b7f4-3b46-4599-bd34-48e908cd3a45",
+    "name": "冥丁",
+    "score": 68
+   },
+   {
+    "mbid": "cbef45a9-7acb-4325-94c9-70081ac8d1b8",
+    "name": "Tycho",
+    "score": 66
+   },
+   {
+    "mbid": "c3cf7f15-4a5e-4e9e-bce7-5e5b101fa29c",
+    "name": "Tipper",
+    "score": 65
+   },
+   {
+    "mbid": "ff95eb47-41c4-4f7f-a104-cdc30f02e872",
+    "name": "Brian Eno",
+    "score": 62
+   }
+  ],
   "6bb12589-36ea-433c-9473-09a6c90f1781": [
    {
     "mbid": "ab309b83-904f-4e2c-8d11-a0223bba51f9",
@@ -57393,6 +58472,68 @@
    }
   ],
   "6c586229-1157-44dc-8e3f-7b45938e9ecc": [],
+  "6c6869ac-cd89-4740-b808-949bff1652fa": [
+   {
+    "mbid": "fdb2f0b2-2e3a-493b-9b15-7fafb2d460d3",
+    "name": "okadada",
+    "score": 131
+   },
+   {
+    "mbid": "bb3efa6e-673f-415e-a766-9770b7abadc9",
+    "name": "Dream Ami",
+    "score": 127
+   },
+   {
+    "mbid": "7faffffa-d808-4e1e-b523-d6eacc6cde31",
+    "name": "LIZ",
+    "score": 100
+   },
+   {
+    "mbid": "2dab2dc5-28c1-4a3f-b350-571fb42e64ec",
+    "name": "玉城ティナ",
+    "score": 92
+   },
+   {
+    "mbid": "8627f0c6-7ff3-4dee-b42d-48163e8187db",
+    "name": "Daoko",
+    "score": 87
+   },
+   {
+    "mbid": "255ca2fd-c88d-4d7e-8e9e-3905f7ecbcbf",
+    "name": "KREVA",
+    "score": 84
+   },
+   {
+    "mbid": "ffa25bb8-a082-4b47-aa4c-9ef48df98dc6",
+    "name": "BONNIE PINK",
+    "score": 79
+   },
+   {
+    "mbid": "de242082-2f3e-4ce5-99e1-7839559da089",
+    "name": "小室哲哉",
+    "score": 74
+   },
+   {
+    "mbid": "c1439dbc-2424-4142-b96b-cadcaf0cc2e0",
+    "name": "iri",
+    "score": 57
+   },
+   {
+    "mbid": "85ffe9d6-2f9e-4113-a774-d7be47680c6e",
+    "name": "オノマトペ大臣",
+    "score": 56
+   },
+   {
+    "mbid": "9e414497-23b7-4ab7-9ec6-8ea9864c9e87",
+    "name": "椎名林檎",
+    "score": 48
+   },
+   {
+    "mbid": "853c102b-b4d6-415c-86e0-002d93f0dba8",
+    "name": "森高千里",
+    "score": 47
+   }
+  ],
   "6c73a591-2666-42e9-aa96-311734a6702a": [],
   "6c8fd0be-d961-454c-aee0-4366a6dbc993": [
    {
@@ -59955,6 +61096,7 @@
     "score": 22
    }
   ],
+  "706cf685-505e-4810-bd00-cae0537e077f": [],
   "709efa3b-5e64-4fb1-a987-a20aa6daa877": [],
   "70cb4669-ad7a-4d5c-b99e-7582df393cc7": [
    {
@@ -61355,6 +62497,68 @@
     "score": 622
    }
   ],
+  "7363c329-6aec-4a30-ab64-a1c426a6bc86": [
+   {
+    "mbid": "c502a882-ea55-4bdf-b6e0-a95330e14682",
+    "name": "Aqua Timez",
+    "score": 58
+   },
+   {
+    "mbid": "80d1d7e0-fdab-4009-8375-54bd63d74c0e",
+    "name": "YUI",
+    "score": 57
+   },
+   {
+    "mbid": "a0387b9b-236d-475f-8846-b2dea4af1112",
+    "name": "FLOW",
+    "score": 54
+   },
+   {
+    "mbid": "234d7f1f-e54e-4046-83aa-04a8b30fff95",
+    "name": "SABOTEN",
+    "score": 36
+   },
+   {
+    "mbid": "b10bbbfc-cf9e-42e0-be17-e2c3e1d2600d",
+    "name": "The Beatles",
+    "score": 34
+   },
+   {
+    "mbid": "e69c8ccb-25b1-4c4a-89c6-8fdad1172951",
+    "name": "the pillows",
+    "score": 33
+   },
+   {
+    "mbid": "e21857d5-3256-4547-afb3-4b6ded592596",
+    "name": "Gorillaz",
+    "score": 31
+   },
+   {
+    "mbid": "b539e453-c4fe-47e3-8a07-8517eac74429",
+    "name": "宇多田ヒカル",
+    "score": 31
+   },
+   {
+    "mbid": "779353f3-6401-4cda-a8a2-6fd3ec9bc11b",
+    "name": "The Mighty Mighty Bosstones",
+    "score": 31
+   },
+   {
+    "mbid": "9b127d23-f877-4541-83cd-44f46393dfb7",
+    "name": "鷺巣詩郎",
+    "score": 29
+   },
+   {
+    "mbid": "fee8e811-a2dc-4c09-8484-3c2aca38c3f9",
+    "name": "ORANGE RANGE",
+    "score": 28
+   },
+   {
+    "mbid": "e8575463-1ef4-4fc7-8d63-b8b12fe3c13b",
+    "name": "BEAT CRUSADERS",
+    "score": 26
+   }
+  ],
   "7364dea6-ca9a-48e3-be01-b44ad0d19897": [
    {
     "mbid": "8538e728-ca0b-4321-b7e5-cff6565dd4c0",
@@ -62064,6 +63268,68 @@
    }
   ],
   "74cb7b75-20e8-4939-b266-a0b8a97983e2": [],
+  "74df7dd3-9c3f-464b-a829-b5eb55e6e169": [
+   {
+    "mbid": "ac221f2e-0e19-41f4-8b5b-e345f24bead5",
+    "name": "phonosychographDISK",
+    "score": 270
+   },
+   {
+    "mbid": "7bb2067c-ec6a-4e9c-8336-ab475d4f4984",
+    "name": "Company Flow",
+    "score": 235
+   },
+   {
+    "mbid": "5f39d33c-a167-4a63-9c44-71d27618b712",
+    "name": "Black Thought",
+    "score": 226
+   },
+   {
+    "mbid": "381dea75-f40a-456f-92c1-04730e15002e",
+    "name": "N’Dea Davenport",
+    "score": 220
+   },
+   {
+    "mbid": "50c0ec9a-a2a3-4888-a8b0-a0cf565e5ac7",
+    "name": "Zap Mama",
+    "score": 218
+   },
+   {
+    "mbid": "9436fbf8-5498-43e9-9a8d-eccbe53df6ad",
+    "name": "?uestlove",
+    "score": 216
+   },
+   {
+    "mbid": "96bca089-e39f-478d-82df-314a72f19f90",
+    "name": "Boss the MC",
+    "score": 189
+   },
+   {
+    "mbid": "fc202dc6-aabf-47b9-b3bc-d5830dac8645",
+    "name": "Tunde Ayanyemi",
+    "score": 174
+   },
+   {
+    "mbid": "b74f935a-68aa-4e0b-9d4d-116a03852b84",
+    "name": "Kukoo Da Baga Bonez",
+    "score": 156
+   },
+   {
+    "mbid": "ecfb835c-299f-43e7-ad44-f04636fa53c0",
+    "name": "森田柊山",
+    "score": 127
+   },
+   {
+    "mbid": "60c1d441-c1c8-481d-9fbf-4d1e81ca455c",
+    "name": "The Opus",
+    "score": 126
+   },
+   {
+    "mbid": "efa2c11a-1a35-4b60-bc1b-66d37de88511",
+    "name": "DJ Shadow",
+    "score": 124
+   }
+  ],
   "75167b8b-44e4-407b-9d35-effe87b223cf": [
    {
     "mbid": "72c536dc-7137-4477-a521-567eeb840fa8",
@@ -63869,6 +65135,7 @@
    }
   ],
   "77de7e8d-cbc5-417a-975e-1d28c7ba6a60": [],
+  "77e19e0b-b878-44a8-9795-be49b9abf9f6": [],
   "77f1d23e-3f4f-47a1-a19f-af56312ca918": [],
   "78087c87-0666-45b3-8fa8-1ca2a822ac20": [
    {
@@ -65258,6 +66525,68 @@
    }
   ],
   "7a77627e-78f3-489f-827a-7caea3342bba": [],
+  "7a80fe36-c854-47a1-baed-4de2e2e9230b": [
+   {
+    "mbid": "80d1d7e0-fdab-4009-8375-54bd63d74c0e",
+    "name": "YUI",
+    "score": 65
+   },
+   {
+    "mbid": "b6c18308-82c7-4ec1-a42d-e8488bce6618",
+    "name": "坂本真綾",
+    "score": 59
+   },
+   {
+    "mbid": "b539e453-c4fe-47e3-8a07-8517eac74429",
+    "name": "宇多田ヒカル",
+    "score": 57
+   },
+   {
+    "mbid": "0550993e-ddec-468e-b05f-da81bf6f7694",
+    "name": "スピッツ",
+    "score": 52
+   },
+   {
+    "mbid": "a74b1b7f-71a5-4011-9441-d0b5e4122711",
+    "name": "Radiohead",
+    "score": 48
+   },
+   {
+    "mbid": "eb440023-8eb3-4c92-836d-91e4772bae41",
+    "name": "川田まみ",
+    "score": 47
+   },
+   {
+    "mbid": "b10bbbfc-cf9e-42e0-be17-e2c3e1d2600d",
+    "name": "The Beatles",
+    "score": 47
+   },
+   {
+    "mbid": "a0387b9b-236d-475f-8846-b2dea4af1112",
+    "name": "FLOW",
+    "score": 42
+   },
+   {
+    "mbid": "9b127d23-f877-4541-83cd-44f46393dfb7",
+    "name": "鷺巣詩郎",
+    "score": 41
+   },
+   {
+    "mbid": "904dfcc4-6973-4311-9580-b052a124b0cd",
+    "name": "angela",
+    "score": 41
+   },
+   {
+    "mbid": "7b684693-2b64-4f38-b747-359d111dafbb",
+    "name": "Kalafina",
+    "score": 40
+   },
+   {
+    "mbid": "9e414497-23b7-4ab7-9ec6-8ea9864c9e87",
+    "name": "椎名林檎",
+    "score": 40
+   }
+  ],
   "7a8dbe84-f4c0-4457-bfa3-edced1f8cde0": [
    {
     "mbid": "8f2422ab-0ec6-4c92-80c4-afe9622fab32",
@@ -65702,6 +67031,7 @@
    }
   ],
   "7b7c2513-5ef2-4c63-acae-147be83b01f1": [],
+  "7b818e5d-4189-4315-a71a-c25e78703955": [],
   "7b8c4e81-9ec7-400f-abf5-7be8da80487b": [
    {
     "mbid": "eb440023-8eb3-4c92-836d-91e4772bae41",
@@ -66512,6 +67842,68 @@
    }
   ],
   "7cd0c121-76ea-41fe-a2ee-4f9f066f6f1c": [],
+  "7cdd30dd-363a-4bfc-932c-8bb46b8c3e95": [
+   {
+    "mbid": "85c1ff8e-b819-416d-9b73-5be468f7211a",
+    "name": "山口百恵",
+    "score": 29
+   },
+   {
+    "mbid": "545216f0-3285-41bd-a504-d2af818ba4c0",
+    "name": "渡辺真知子",
+    "score": 29
+   },
+   {
+    "mbid": "f2ada226-75ec-4898-b709-85a91e3a2c50",
+    "name": "庄野真代",
+    "score": 26
+   },
+   {
+    "mbid": "863b93e2-495e-4b79-a17a-c686a9c2c2dd",
+    "name": "MAKI",
+    "score": 25
+   },
+   {
+    "mbid": "5fcb2f65-cc16-4ffd-b353-97dab78aea78",
+    "name": "サリー",
+    "score": 24
+   },
+   {
+    "mbid": "a8bc806f-3f27-49b3-9b9a-402dfe63f9fa",
+    "name": "黒沢年雄",
+    "score": 22
+   },
+   {
+    "mbid": "c9966482-268c-4a30-b951-7eb72b539268",
+    "name": "安全地帯",
+    "score": 22
+   },
+   {
+    "mbid": "694ba29c-5b5f-46ae-ba19-0ad3b3c5b24f",
+    "name": "八代亜紀",
+    "score": 20
+   },
+   {
+    "mbid": "2640642e-cd44-407b-80d1-fb51d3177d96",
+    "name": "Jean Bart",
+    "score": 20
+   },
+   {
+    "mbid": "c4bed4ba-8019-43c4-b1ce-6e2912ff5aa8",
+    "name": "田原俊彦",
+    "score": 18
+   },
+   {
+    "mbid": "2fb99ff4-0fc2-48ea-99ed-19c67409132f",
+    "name": "松山千春",
+    "score": 18
+   },
+   {
+    "mbid": "7197f5ed-5167-4e73-8ee6-bebf18831fb2",
+    "name": "五木ひろし",
+    "score": 16
+   }
+  ],
   "7cf0ea9d-86b9-4dad-ba9e-2355a64899ea": [
    {
     "mbid": "a74b1b7f-71a5-4011-9441-d0b5e4122711",
@@ -67105,6 +68497,68 @@
     "mbid": "83b9cbe7-9857-49e2-ab8e-b57b01038103",
     "name": "Pearl Jam",
     "score": 5482
+   }
+  ],
+  "7de9990c-46d3-4894-87dd-af15a6f9c2fa": [
+   {
+    "mbid": "7f4b1f97-b010-4a02-ba3e-6af929799c28",
+    "name": "岩崎宏美",
+    "score": 23
+   },
+   {
+    "mbid": "3abf6188-f41c-46f5-abde-594df1ccd8f3",
+    "name": "守永初美",
+    "score": 20
+   },
+   {
+    "mbid": "3e331911-8e0e-479b-8884-fc2662e7064b",
+    "name": "森昌子",
+    "score": 20
+   },
+   {
+    "mbid": "f7b9d4cc-39b7-436d-80ba-2cb87eefa8c7",
+    "name": "JUJU",
+    "score": 20
+   },
+   {
+    "mbid": "d297cfee-21d2-414f-9ec6-02a9d705b6e9",
+    "name": "小畑ミキ",
+    "score": 20
+   },
+   {
+    "mbid": "85c1ff8e-b819-416d-9b73-5be468f7211a",
+    "name": "山口百恵",
+    "score": 20
+   },
+   {
+    "mbid": "88d8f38f-adb4-48a0-8c1f-ec34f2a675ff",
+    "name": "陰陽座",
+    "score": 20
+   },
+   {
+    "mbid": "327bf843-788a-4da6-b2b8-e164c923b5f6",
+    "name": "Cortes",
+    "score": 20
+   },
+   {
+    "mbid": "a5e9afe4-a554-4ac1-a025-3fa269c5a7fc",
+    "name": "郷ひろみ",
+    "score": 18
+   },
+   {
+    "mbid": "8c51bcf0-f05e-47e1-bcd3-237e2570412a",
+    "name": "西城秀樹",
+    "score": 18
+   },
+   {
+    "mbid": "6454bb18-a6f9-4f28-9be1-24fafc68f98a",
+    "name": "野口五郎",
+    "score": 16
+   },
+   {
+    "mbid": "99efea01-a103-441c-b6ab-f08444e5d501",
+    "name": "山口由子",
+    "score": 16
    }
   ],
   "7dea80e3-0861-4c9c-86df-eec42fc2c5a8": [
@@ -69681,6 +71135,50 @@
     "score": 1028
    }
   ],
+  "81e1a53f-8d8c-408d-9627-e3db4ec8b351": [
+   {
+    "mbid": "85c1ff8e-b819-416d-9b73-5be468f7211a",
+    "name": "山口百恵",
+    "score": 20
+   },
+   {
+    "mbid": "496bd9bb-902a-49ed-9aba-edf430762a14",
+    "name": "陳美齡",
+    "score": 18
+   },
+   {
+    "mbid": "285f078b-3602-4d97-9af7-48c81e4ac632",
+    "name": "南沙織",
+    "score": 17
+   },
+   {
+    "mbid": "9f4ec2c0-8d3b-43e5-9a73-d85357ae5b3d",
+    "name": "藤山一郎",
+    "score": 16
+   },
+   {
+    "mbid": "4308a0e3-32a0-419c-8aec-7651b2851580",
+    "name": "布施明",
+    "score": 16
+   },
+   {
+    "mbid": "0b5ba767-b1b0-45e9-ba81-826ce6a92eb9",
+    "name": "あべ静江",
+    "score": 16
+   }
+  ],
+  "820eba45-24a9-4698-a5cb-73230ab96c19": [
+   {
+    "mbid": "a107bff6-58da-4302-83ad-317e86a1811c",
+    "name": "UVERworld",
+    "score": 18
+   },
+   {
+    "mbid": "b6c18308-82c7-4ec1-a42d-e8488bce6618",
+    "name": "坂本真綾",
+    "score": 17
+   }
+  ],
   "82315599-2215-4c3e-a36f-87be58d06ec0": [
    {
     "mbid": "b6b2bb8d-54a9-491f-9607-7b546023b433",
@@ -70125,6 +71623,33 @@
     "mbid": "9c9f1380-2516-4fc9-a3e6-f9f61941d090",
     "name": "Muse",
     "score": 1899
+   }
+  ],
+  "82d9a8c4-b480-4f3b-9683-7a973d09ec48": [
+   {
+    "mbid": "85c1ff8e-b819-416d-9b73-5be468f7211a",
+    "name": "山口百恵",
+    "score": 24
+   },
+   {
+    "mbid": "b2e1e69c-e24f-4f89-9621-250ca3b176c1",
+    "name": "吉田拓郎",
+    "score": 20
+   },
+   {
+    "mbid": "5db75657-02ba-48f2-98f0-feccfa5b0c00",
+    "name": "チューリップ",
+    "score": 20
+   },
+   {
+    "mbid": "6feb4263-08ae-44d4-b857-4490bd4c5196",
+    "name": "太田裕美",
+    "score": 20
+   },
+   {
+    "mbid": "4d241b0c-526e-4cd4-b9bd-511542a9b3e1",
+    "name": "森田公一とトップギャラン",
+    "score": 16
    }
   ],
   "82eb8936-7bf6-4577-8320-a2639465206d": [
@@ -72239,6 +73764,68 @@
     "score": 466
    }
   ],
+  "86d1b0e5-3661-4e20-8b30-9643fd9a63a0": [
+   {
+    "mbid": "b9455791-8459-41a5-bc79-788bfb1e5ef2",
+    "name": "久保田早紀",
+    "score": 32
+   },
+   {
+    "mbid": "5c281371-5d95-43ae-9019-6375707648de",
+    "name": "RATS & STAR",
+    "score": 30
+   },
+   {
+    "mbid": "6da364fa-08c2-4755-a68a-ee519acd1664",
+    "name": "五輪真弓",
+    "score": 29
+   },
+   {
+    "mbid": "ef013257-e584-410e-88e8-05ea9ae9ea3a",
+    "name": "松田聖子",
+    "score": 28
+   },
+   {
+    "mbid": "2d4513c5-b7bb-4c5d-b9ac-8c30e2c78dbf",
+    "name": "中村雅俊",
+    "score": 26
+   },
+   {
+    "mbid": "973fd630-551d-4cb3-a183-4d81f8491b23",
+    "name": "谷村新司",
+    "score": 26
+   },
+   {
+    "mbid": "4f0e5b03-edd7-41d4-9816-26c87562c820",
+    "name": "KINDOKO FAMILY",
+    "score": 26
+   },
+   {
+    "mbid": "765bc6a9-df6e-4c5b-a0b9-6f3a31813ee0",
+    "name": "堀江淳",
+    "score": 26
+   },
+   {
+    "mbid": "cf1b9b88-b0e4-4370-88d4-5c2dbeb2079d",
+    "name": "雅夢",
+    "score": 26
+   },
+   {
+    "mbid": "f9af8d1b-ea8d-47b6-802a-8a6add637634",
+    "name": "クリスタルキング",
+    "score": 24
+   },
+   {
+    "mbid": "fd7aa6ad-9ecc-47d5-9cd6-446a578de6bc",
+    "name": "オフコース",
+    "score": 24
+   },
+   {
+    "mbid": "9f18e7f6-08e8-4b85-a5d9-070a60ee522a",
+    "name": "中森明菜",
+    "score": 24
+   }
+  ],
   "86e2e2ad-6d1b-44fd-9463-b6683718a1cc": [
    {
     "mbid": "57fca0e2-f9ad-4ae6-af9d-6a6f50cbcd5f",
@@ -73820,6 +75407,7 @@
   ],
   "89bfe963-35e4-43c2-900c-ed2bd5a647c8": [],
   "89e03eda-e8c2-4acc-8e75-1d89ee5762a1": [],
+  "8a131bcb-3f37-4e60-a143-c0e233e72c8b": [],
   "8a14c00b-4779-44e4-9b2e-4cc9dcd92e9b": [
    {
     "mbid": "8a8bbba6-72f7-4900-a306-c40b94f2631b",
@@ -74586,6 +76174,7 @@
     "score": 16
    }
   ],
+  "8b0865b1-e9e2-4c33-bd83-0ab854d22be8": [],
   "8b22acd6-20e6-4463-a75c-c14b5cfdb666": [
    {
     "mbid": "e520459c-dff4-491d-a6e4-c97be35e0044",
@@ -75912,6 +77501,68 @@
   ],
   "8ceb3a1c-566d-440b-877e-e6919bd6bd71": [],
   "8d23b3bb-681d-4522-966b-08bc1560a0a7": [],
+  "8d35d726-487d-49ad-9b5f-8af762801ebe": [
+   {
+    "mbid": "eba9a947-a224-481b-90b8-838d235fea04",
+    "name": "カルメン・マキ",
+    "score": 28
+   },
+   {
+    "mbid": "d4999ca1-8d3e-4f6b-948c-cf2818a9d97a",
+    "name": "黛ジュン",
+    "score": 25
+   },
+   {
+    "mbid": "8773f8ac-73c3-47ae-9889-a859d0022592",
+    "name": "小川知子",
+    "score": 24
+   },
+   {
+    "mbid": "8f031794-80a5-451e-bed9-f00c3d9449c0",
+    "name": "奥村チヨ",
+    "score": 24
+   },
+   {
+    "mbid": "9608b28d-f9db-4609-87fa-d7243833ae1c",
+    "name": "佐良直美",
+    "score": 24
+   },
+   {
+    "mbid": "c566a9ca-19f6-43b2-af2e-5f5b68b4e7c3",
+    "name": "ザ・ゴールデン・カップス",
+    "score": 24
+   },
+   {
+    "mbid": "4632417f-6cb6-43c6-8a22-dac232b30906",
+    "name": "いしだあゆみ",
+    "score": 21
+   },
+   {
+    "mbid": "51a70d52-5eca-4d41-92c8-a4bb014c5fff",
+    "name": "由紀さおり",
+    "score": 21
+   },
+   {
+    "mbid": "ec79fc88-5258-48c5-8a58-c06419911e01",
+    "name": "坂本九",
+    "score": 20
+   },
+   {
+    "mbid": "99938a7f-d635-4c5e-8e42-f3f2b8b2539e",
+    "name": "弘田三枝子",
+    "score": 20
+   },
+   {
+    "mbid": "1ae6b050-c966-4d69-a453-95ba2a1fc321",
+    "name": "ザ・テンプターズ",
+    "score": 18
+   },
+   {
+    "mbid": "66d26aee-73d3-4698-ad93-9d276ff8f2b1",
+    "name": "西郷輝彦",
+    "score": 18
+   }
+  ],
   "8d4c13de-6e61-4a8e-ac4d-d0e1996bcef8": [
    {
     "mbid": "ab309b83-904f-4e2c-8d11-a0223bba51f9",
@@ -77484,6 +79135,13 @@
     "score": 3614
    }
   ],
+  "8f9d8fb8-f6cc-478c-8c5a-cb66ea7842d5": [
+   {
+    "mbid": "e434d298-fe00-4fc7-bfba-7fac8da9d6fe",
+    "name": "dj TAKA",
+    "score": 17
+   }
+  ],
   "8fa5d80d-37e8-4133-9d5c-6bad446c63f0": [
    {
     "mbid": "ca891d65-d9b0-4258-89f7-e6ba29d83767",
@@ -78049,6 +79707,68 @@
   "9082aea0-ee30-4175-8795-6540a8fd3605": [],
   "9087f2a8-234c-4aef-8186-f60eead36ba0": [],
   "90898b2c-a266-4ecb-9fe9-e98e92a9c935": [],
+  "908d9ac2-5187-4b9e-b281-601c6afb0791": [
+   {
+    "mbid": "dfc6a151-3792-4695-8fda-f64723eaa788",
+    "name": "ヨルシカ",
+    "score": 177
+   },
+   {
+    "mbid": "9388cee2-7d57-4598-905f-106019b267d3",
+    "name": "Aimer",
+    "score": 167
+   },
+   {
+    "mbid": "8627f0c6-7ff3-4dee-b42d-48163e8187db",
+    "name": "Daoko",
+    "score": 162
+   },
+   {
+    "mbid": "09d4a85c-4916-4b4e-bc96-c4cfcf371046",
+    "name": "米津玄師",
+    "score": 146
+   },
+   {
+    "mbid": "df6c619f-4334-43e2-8b6a-4a32af1e4f85",
+    "name": "YOASOBI",
+    "score": 138
+   },
+   {
+    "mbid": "9ce674b7-5180-41f7-9ac2-95dc0d8a0ed2",
+    "name": "Mrs. GREEN APPLE",
+    "score": 129
+   },
+   {
+    "mbid": "f35bfbe2-d30e-402c-9ac1-fa5f90b72ec2",
+    "name": "back number",
+    "score": 128
+   },
+   {
+    "mbid": "338f5d97-3133-4bf8-a58e-068ff9b5405d",
+    "name": "King Gnu",
+    "score": 107
+   },
+   {
+    "mbid": "9e414497-23b7-4ab7-9ec6-8ea9864c9e87",
+    "name": "椎名林檎",
+    "score": 102
+   },
+   {
+    "mbid": "6dddd7a2-5583-49d0-a8b2-9ee46d04f27e",
+    "name": "Official髭男dism",
+    "score": 96
+   },
+   {
+    "mbid": "b539e453-c4fe-47e3-8a07-8517eac74429",
+    "name": "宇多田ヒカル",
+    "score": 93
+   },
+   {
+    "mbid": "14d2a235-30e2-489f-b490-f9dc7d2c0861",
+    "name": "ずっと真夜中でいいのに。",
+    "score": 87
+   }
+  ],
   "908fedf4-548a-430f-b806-38fca9507dc4": [
    {
     "mbid": "f2fb0ff0-5679-42ec-a55c-15109ce6e320",
@@ -79470,6 +81190,13 @@
     "score": 2334
    }
   ],
+  "93ce7869-0fff-4bdf-98aa-b17444b80070": [
+   {
+    "mbid": "b14355d3-60d4-4cd4-b90a-3aa2a34954db",
+    "name": "Folder 5",
+    "score": 16
+   }
+  ],
   "93e3c4cf-2ca5-4e0a-8529-191d769aa563": [
    {
     "mbid": "0b1aed87-82b8-4e2a-a7d6-4c7141c427b6",
@@ -79958,6 +81685,7 @@
     "score": 51
    }
   ],
+  "94a50fbd-10a5-4b4c-8df4-97a2e7b4fee2": [],
   "94b0fb9d-a066-4823-b2ec-af1d324bcfcf": [
    {
     "mbid": "b10bbbfc-cf9e-42e0-be17-e2c3e1d2600d",
@@ -80082,6 +81810,7 @@
     "score": 815
    }
   ],
+  "94c04e47-6340-44e9-826d-301e5b1a7b17": [],
   "950938f4-b32c-4410-b7d3-1207560b4bdd": [],
   "951eccde-094c-4e65-a138-dee97b42c466": [
    {
@@ -80938,6 +82667,68 @@
     "mbid": "ebfc1398-8d96-47e3-82c3-f782abcdb13d",
     "name": "The Beach Boys",
     "score": 135
+   }
+  ],
+  "96ec7174-5836-4ff8-8d6a-11d90c7a5e62": [
+   {
+    "mbid": "a97f393a-13a7-4645-8bba-f10bd22d7228",
+    "name": "DREAMCATCHER",
+    "score": 138
+   },
+   {
+    "mbid": "bce172fc-51bb-43f7-9a25-b406a0a581d5",
+    "name": "ITZY",
+    "score": 117
+   },
+   {
+    "mbid": "fb588f59-af1a-493a-9508-ed487caa2a11",
+    "name": "MAMAMOO",
+    "score": 116
+   },
+   {
+    "mbid": "e53069c1-2b09-4c1b-98f0-e87b36f628a5",
+    "name": "TeddyLoid",
+    "score": 112
+   },
+   {
+    "mbid": "bd04c7b4-530c-4802-ae16-962d004a5093",
+    "name": "EVERGLOW",
+    "score": 93
+   },
+   {
+    "mbid": "a16d1433-ba89-4f72-a47b-a370add0bb55",
+    "name": "BoA",
+    "score": 90
+   },
+   {
+    "mbid": "aea6ccea-deb0-44bb-886e-d91aa4c358bf",
+    "name": "Reol",
+    "score": 90
+   },
+   {
+    "mbid": "8852b087-c17d-4df5-9699-96d52cb31fc5",
+    "name": "REOL",
+    "score": 85
+   },
+   {
+    "mbid": "a37c0d59-cce3-4141-8df4-f9285a226468",
+    "name": "FAKY",
+    "score": 81
+   },
+   {
+    "mbid": "f4fdbb4c-e4b7-47a0-b83b-d91bbfcfa387",
+    "name": "Ariana Grande",
+    "score": 79
+   },
+   {
+    "mbid": "b7442f18-d9be-4185-8b51-482510046156",
+    "name": "Girls’ Generation",
+    "score": 77
+   },
+   {
+    "mbid": "cf0dbc16-4e24-4957-b5b4-955c8978f690",
+    "name": "ATEEZ",
+    "score": 75
    }
   ],
   "971280a6-c66d-40bc-9f77-c2fe726a41d7": [
@@ -83648,6 +85439,68 @@
     "score": 783
    }
   ],
+  "9ba40854-1c67-4864-a3df-9a86050cd316": [
+   {
+    "mbid": "b539e453-c4fe-47e3-8a07-8517eac74429",
+    "name": "宇多田ヒカル",
+    "score": 78
+   },
+   {
+    "mbid": "a16d1433-ba89-4f72-a47b-a370add0bb55",
+    "name": "BoA",
+    "score": 70
+   },
+   {
+    "mbid": "9e414497-23b7-4ab7-9ec6-8ea9864c9e87",
+    "name": "椎名林檎",
+    "score": 48
+   },
+   {
+    "mbid": "b8e2848f-f5e1-448d-94cf-990c2983c05c",
+    "name": "SOIL&“PIMP”SESSIONS",
+    "score": 48
+   },
+   {
+    "mbid": "a107bff6-58da-4302-83ad-317e86a1811c",
+    "name": "UVERworld",
+    "score": 43
+   },
+   {
+    "mbid": "b6c18308-82c7-4ec1-a42d-e8488bce6618",
+    "name": "坂本真綾",
+    "score": 40
+   },
+   {
+    "mbid": "5d6047a8-f601-4157-a1ee-b8b87b162489",
+    "name": "AAA",
+    "score": 38
+   },
+   {
+    "mbid": "a83e47fb-d486-4c15-9919-ed8351cc395c",
+    "name": "miwa",
+    "score": 36
+   },
+   {
+    "mbid": "547ea003-708f-4073-bf5d-edefbeb0f2d4",
+    "name": "ビッケブランカ",
+    "score": 32
+   },
+   {
+    "mbid": "ec2bcb77-b9a1-49e2-bfe7-419586bbef48",
+    "name": "BIGBANG",
+    "score": 31
+   },
+   {
+    "mbid": "b7442f18-d9be-4185-8b51-482510046156",
+    "name": "Girls’ Generation",
+    "score": 30
+   },
+   {
+    "mbid": "a3396621-f15d-49d2-8ac5-5fe574204375",
+    "name": "絢香",
+    "score": 29
+   }
+  ],
   "9bd20e6a-b41d-4983-a5b6-c0ff849fa235": [],
   "9be2a5ac-8201-489b-b5f6-91f958bf9060": [
    {
@@ -85352,6 +87205,68 @@
     "mbid": "a74b1b7f-71a5-4011-9441-d0b5e4122711",
     "name": "Radiohead",
     "score": 5866
+   }
+  ],
+  "9f06d736-81b9-4cc5-b101-caed4e1ef9b8": [
+   {
+    "mbid": "df765d93-621c-437f-99fe-fda9e135f89a",
+    "name": "Cornelius",
+    "score": 114
+   },
+   {
+    "mbid": "938802a8-fc8d-43a3-bc2b-68180f748055",
+    "name": "カヒミ・カリィ",
+    "score": 41
+   },
+   {
+    "mbid": "dc4968ba-1fe0-43b9-bba0-81c09acd6326",
+    "name": "Cibo Matto",
+    "score": 33
+   },
+   {
+    "mbid": "d5ce36be-fa9b-4caa-b148-a8526dd8ed04",
+    "name": "CAPSULE",
+    "score": 28
+   },
+   {
+    "mbid": "ac5af671-1df0-4312-8b7b-e61992ecc883",
+    "name": "Yellow Magic Orchestra",
+    "score": 28
+   },
+   {
+    "mbid": "f1df0431-9250-4ec8-95d8-f19ce7cf7fb6",
+    "name": "Stereolab",
+    "score": 26
+   },
+   {
+    "mbid": "b6b2bb8d-54a9-491f-9607-7b546023b433",
+    "name": "Pixies",
+    "score": 24
+   },
+   {
+    "mbid": "c71ae637-cbc5-4f57-9c1a-38d691bd3c43",
+    "name": "Buffalo Daughter",
+    "score": 24
+   },
+   {
+    "mbid": "6ecb4081-8fdf-4665-8711-a3a4132629cc",
+    "name": "カジヒデキ",
+    "score": 24
+   },
+   {
+    "mbid": "ebfc1398-8d96-47e3-82c3-f782abcdb13d",
+    "name": "The Beach Boys",
+    "score": 23
+   },
+   {
+    "mbid": "fa97dd36-1b82-43d7-a6e4-2adeafd59cef",
+    "name": "Fleet Foxes",
+    "score": 22
+   },
+   {
+    "mbid": "a74b1b7f-71a5-4011-9441-d0b5e4122711",
+    "name": "Radiohead",
+    "score": 21
    }
   ],
   "9f0d5967-5b88-44d6-9fa1-7d4bb8b61ed0": [
@@ -87692,6 +89607,68 @@
     "score": 4019
    }
   ],
+  "a482658f-165c-4765-b0eb-c98c4c39cf1a": [
+   {
+    "mbid": "9021104c-b020-4c28-b120-e38ba0ff5513",
+    "name": "浅田美代子",
+    "score": 22
+   },
+   {
+    "mbid": "6eb90796-60de-4b7c-90aa-cdd27bad5e5d",
+    "name": "天地真理",
+    "score": 22
+   },
+   {
+    "mbid": "5db75657-02ba-48f2-98f0-feccfa5b0c00",
+    "name": "チューリップ",
+    "score": 22
+   },
+   {
+    "mbid": "285f078b-3602-4d97-9af7-48c81e4ac632",
+    "name": "南沙織",
+    "score": 20
+   },
+   {
+    "mbid": "4b809a9f-370e-4ad0-a4bb-d5e90ad01120",
+    "name": "堺正章",
+    "score": 20
+   },
+   {
+    "mbid": "b2e1e69c-e24f-4f89-9621-250ca3b176c1",
+    "name": "吉田拓郎",
+    "score": 20
+   },
+   {
+    "mbid": "4308a0e3-32a0-419c-8aec-7651b2851580",
+    "name": "布施明",
+    "score": 20
+   },
+   {
+    "mbid": "51a70d52-5eca-4d41-92c8-a4bb014c5fff",
+    "name": "由紀さおり",
+    "score": 18
+   },
+   {
+    "mbid": "6454bb18-a6f9-4f28-9be1-24fafc68f98a",
+    "name": "野口五郎",
+    "score": 18
+   },
+   {
+    "mbid": "6feb4263-08ae-44d4-b857-4490bd4c5196",
+    "name": "太田裕美",
+    "score": 18
+   },
+   {
+    "mbid": "a5e9afe4-a554-4ac1-a025-3fa269c5a7fc",
+    "name": "郷ひろみ",
+    "score": 18
+   },
+   {
+    "mbid": "2d4513c5-b7bb-4c5d-b9ac-8c30e2c78dbf",
+    "name": "中村雅俊",
+    "score": 18
+   }
+  ],
   "a4c717c6-fda3-4707-aa82-34345c85ae94": [
    {
     "mbid": "b556bdfa-e55f-4891-a9cd-ba40010634e8",
@@ -87880,6 +89857,68 @@
   ],
   "a4d194fd-78e0-480d-ad02-9968c11ce34f": [],
   "a4e3d7ca-41c0-46ee-aad0-f70164884e5b": [],
+  "a529385c-39a7-4be6-8dd4-0b34f9371d15": [
+   {
+    "mbid": "8d17b65b-8ccf-495c-8b79-1f53d6226448",
+    "name": "indigo la End",
+    "score": 102
+   },
+   {
+    "mbid": "01830cc1-8a04-4dfb-9e4a-d557dfda6a93",
+    "name": "サカナクション",
+    "score": 89
+   },
+   {
+    "mbid": "9e414497-23b7-4ab7-9ec6-8ea9864c9e87",
+    "name": "椎名林檎",
+    "score": 80
+   },
+   {
+    "mbid": "b539e453-c4fe-47e3-8a07-8517eac74429",
+    "name": "宇多田ヒカル",
+    "score": 70
+   },
+   {
+    "mbid": "b3d0f168-cb34-47c6-8529-fc05d1fce3ee",
+    "name": "東京事変",
+    "score": 69
+   },
+   {
+    "mbid": "6dddd7a2-5583-49d0-a8b2-9ee46d04f27e",
+    "name": "Official髭男dism",
+    "score": 57
+   },
+   {
+    "mbid": "b42dbf00-65cd-4751-8014-b7dd9df45377",
+    "name": "フレデリック",
+    "score": 53
+   },
+   {
+    "mbid": "f9f9f6a1-693b-43da-bbeb-70395bb0a66a",
+    "name": "水曜日のカンパネラ",
+    "score": 48
+   },
+   {
+    "mbid": "a0ecfe6b-1035-4d0a-b8c8-c75872139151",
+    "name": "凛として時雨",
+    "score": 48
+   },
+   {
+    "mbid": "9ce674b7-5180-41f7-9ac2-95dc0d8a0ed2",
+    "name": "Mrs. GREEN APPLE",
+    "score": 47
+   },
+   {
+    "mbid": "0f0caf6e-e815-4ad3-93db-fb37be9adcc8",
+    "name": "ポルカドットスティングレイ",
+    "score": 47
+   },
+   {
+    "mbid": "dfc6a151-3792-4695-8fda-f64723eaa788",
+    "name": "ヨルシカ",
+    "score": 42
+   }
+  ],
   "a539208d-e5ff-4add-bdab-59f129fa2ee6": [],
   "a54d9cd2-1359-4ea3-98a1-fe068fc66814": [
    {
@@ -89533,6 +91572,13 @@
     "score": 38
    }
   ],
+  "a9508723-98f0-4a59-b3b5-b7841e9f9151": [
+   {
+    "mbid": "b539e453-c4fe-47e3-8a07-8517eac74429",
+    "name": "宇多田ヒカル",
+    "score": 16
+   }
+  ],
   "a96e61bc-1da0-45d0-816d-ebd00b70ff9d": [
    {
     "mbid": "022589ac-7177-460d-a178-9976cf70e29f",
@@ -89751,6 +91797,7 @@
     "score": 43
    }
   ],
+  "a9997bca-f146-4413-bf29-e08c69021e98": [],
   "a9a838c5-5577-4d21-8f7f-ee57fead51c8": [
    {
     "mbid": "81f476c8-9ad1-4771-a5b6-1fe53cbf7481",
@@ -89875,6 +91922,53 @@
     "score": 81
    }
   ],
+  "a9d1c0f3-269f-436f-b163-41d6fd9ebf13": [
+   {
+    "mbid": "d4999ca1-8d3e-4f6b-948c-cf2818a9d97a",
+    "name": "黛ジュン",
+    "score": 25
+   },
+   {
+    "mbid": "eba9a947-a224-481b-90b8-838d235fea04",
+    "name": "カルメン・マキ",
+    "score": 21
+   },
+   {
+    "mbid": "9608b28d-f9db-4609-87fa-d7243833ae1c",
+    "name": "佐良直美",
+    "score": 20
+   },
+   {
+    "mbid": "8773f8ac-73c3-47ae-9889-a859d0022592",
+    "name": "小川知子",
+    "score": 20
+   },
+   {
+    "mbid": "8f031794-80a5-451e-bed9-f00c3d9449c0",
+    "name": "奥村チヨ",
+    "score": 20
+   },
+   {
+    "mbid": "99938a7f-d635-4c5e-8e42-f3f2b8b2539e",
+    "name": "弘田三枝子",
+    "score": 18
+   },
+   {
+    "mbid": "51a70d52-5eca-4d41-92c8-a4bb014c5fff",
+    "name": "由紀さおり",
+    "score": 18
+   },
+   {
+    "mbid": "1e8e2b7c-836c-4dfd-91b4-aa3cc4968b00",
+    "name": "Billy Banban",
+    "score": 18
+   },
+   {
+    "mbid": "4632417f-6cb6-43c6-8a22-dac232b30906",
+    "name": "いしだあゆみ",
+    "score": 16
+   }
+  ],
   "a9ee533f-8871-4f62-a6bb-91eb264abc90": [
    {
     "mbid": "87c5dedd-371d-4a53-9f7f-80522fb7f3cb",
@@ -89938,6 +92032,7 @@
    }
   ],
   "a9f6d2d3-c260-431c-8a37-b53abd2dbb41": [],
+  "aa0f6383-d1dc-46a8-abf2-c5703d4fd56f": [],
   "aa19c37b-32be-4c96-b80d-536ec676d275": [],
   "aa266ac7-d919-4132-982e-76cbd95591a7": [
    {
@@ -93568,6 +95663,13 @@
     "score": 575
    }
   ],
+  "b0ac6c8c-edc7-43db-a942-480aba29eee0": [
+   {
+    "mbid": "fabd81f5-3be8-4890-9932-05852d933ccf",
+    "name": "神田沙也加",
+    "score": 19
+   }
+  ],
   "b0b33754-a664-43b7-ba00-be0dc4ec2396": [
    {
     "mbid": "4d5447d7-c61c-4120-ba1b-d7f471d385b9",
@@ -94994,6 +97096,68 @@
     "mbid": "e3742063-06ef-4c81-be08-598497e26f6c",
     "name": "NONA REEVES",
     "score": 23
+   }
+  ],
+  "b2584ae4-0a31-423d-8bc7-90495e311fc0": [
+   {
+    "mbid": "176650bf-db9c-48dd-8c01-376104966997",
+    "name": "電気グルーヴ",
+    "score": 25
+   },
+   {
+    "mbid": "c0a1179b-b14a-4d68-a3c1-1fdab16ed602",
+    "name": "Common",
+    "score": 25
+   },
+   {
+    "mbid": "53bfc28e-2c48-4776-8949-1953c78dd187",
+    "name": "中田ヤスタカ",
+    "score": 24
+   },
+   {
+    "mbid": "89d184a4-ebcf-479e-b21f-5bfc02b3e9d0",
+    "name": "神山羊",
+    "score": 24
+   },
+   {
+    "mbid": "e21857d5-3256-4547-afb3-4b6ded592596",
+    "name": "Gorillaz",
+    "score": 22
+   },
+   {
+    "mbid": "fc7376fe-1a6f-4414-b4a7-83f50ed59c92",
+    "name": "Flying Lotus",
+    "score": 21
+   },
+   {
+    "mbid": "d2db1078-c170-4e22-b261-14f3ad60a690",
+    "name": "DEVO",
+    "score": 21
+   },
+   {
+    "mbid": "b72cbca4-c004-4c62-8223-8314fd1a532e",
+    "name": "ZARD",
+    "score": 18
+   },
+   {
+    "mbid": "cfbc0924-0035-4d6c-8197-f024653af823",
+    "name": "Nas",
+    "score": 18
+   },
+   {
+    "mbid": "cb67438a-7f50-4f2b-a6f1-2bb2729fd538",
+    "name": "Air",
+    "score": 17
+   },
+   {
+    "mbid": "4f8e2cc5-053c-46fe-963f-577ec074e983",
+    "name": "Indeed",
+    "score": 17
+   },
+   {
+    "mbid": "b3c94036-6166-41d2-91a2-dc3a0b5fa188",
+    "name": "Q‐Tip",
+    "score": 17
    }
   ],
   "b25bf0cf-ee0e-45b5-8b54-27e1064401a7": [],
@@ -96505,6 +98669,23 @@
     "mbid": "e6358374-5eea-4205-be22-382ed6df493c",
     "name": "Noir Désir",
     "score": 327
+   }
+  ],
+  "b5912009-2faa-4260-8c47-9bfd0a3dceb0": [
+   {
+    "mbid": "af211ac3-06f6-48ce-b9c8-e8a53b025c51",
+    "name": "ハナレグミ",
+    "score": 31
+   },
+   {
+    "mbid": "959d75a2-44ed-4d14-9220-09f136b398ff",
+    "name": "秦基博",
+    "score": 23
+   },
+   {
+    "mbid": "d1c5a553-1fd0-43ca-a66a-da94c9f15570",
+    "name": "MAN WITH A MISSION",
+    "score": 16
    }
   ],
   "b59a59e9-b997-4a38-855d-19f00ed42e52": [
@@ -101699,6 +103880,7 @@
    }
   ],
   "be9c1edb-d6a7-4d3c-9647-a4eabb8fa199": [],
+  "becbc267-f0c8-458a-9463-c7bbf10a901d": [],
   "becca5db-ec3a-404d-8e94-03ebf27276e3": [],
   "bed19876-9f53-4c24-a619-286741e17847": [
    {
@@ -102308,6 +104490,43 @@
     "score": 1091
    }
   ],
+  "bf4a897a-297c-417d-9c94-82a82349fbf7": [
+   {
+    "mbid": "d4999ca1-8d3e-4f6b-948c-cf2818a9d97a",
+    "name": "黛ジュン",
+    "score": 22
+   },
+   {
+    "mbid": "eba9a947-a224-481b-90b8-838d235fea04",
+    "name": "カルメン・マキ",
+    "score": 22
+   },
+   {
+    "mbid": "8f031794-80a5-451e-bed9-f00c3d9449c0",
+    "name": "奥村チヨ",
+    "score": 18
+   },
+   {
+    "mbid": "9608b28d-f9db-4609-87fa-d7243833ae1c",
+    "name": "佐良直美",
+    "score": 18
+   },
+   {
+    "mbid": "24ae949c-cc31-448e-8b64-0ff1888b0ec2",
+    "name": "五つの赤い風船",
+    "score": 16
+   },
+   {
+    "mbid": "99938a7f-d635-4c5e-8e42-f3f2b8b2539e",
+    "name": "弘田三枝子",
+    "score": 16
+   },
+   {
+    "mbid": "6053dc2c-d646-4cd9-a0fc-d90badbe093b",
+    "name": "新谷のり子",
+    "score": 16
+   }
+  ],
   "bf600e2b-dc2d-4839-a1be-6ebef4087cd0": [
    {
     "mbid": "95f5b748-d370-47fe-85bd-0af2dc450bc0",
@@ -102806,6 +105025,43 @@
    }
   ],
   "bff76168-2f06-414a-89f9-6e92b345097b": [],
+  "c0347d84-96a8-4c8e-8992-178b7862468e": [
+   {
+    "mbid": "f92dd433-ba1c-4e5b-af4d-e4507f4dafe7",
+    "name": "黒田崇矢",
+    "score": 28
+   },
+   {
+    "mbid": "e3742063-06ef-4c81-be08-598497e26f6c",
+    "name": "NONA REEVES",
+    "score": 18
+   },
+   {
+    "mbid": "a744f047-d8c1-4eb2-80c3-3e0d86cd1daf",
+    "name": "YOSHIKA",
+    "score": 18
+   },
+   {
+    "mbid": "cc197bad-dc9c-440d-a5b5-d52ba2e14234",
+    "name": "Coldplay",
+    "score": 16
+   },
+   {
+    "mbid": "ead227f6-7689-46b6-9fd2-3f6a37acbdc1",
+    "name": "相対性理論",
+    "score": 16
+   },
+   {
+    "mbid": "ebfc1398-8d96-47e3-82c3-f782abcdb13d",
+    "name": "The Beach Boys",
+    "score": 16
+   },
+   {
+    "mbid": "01e60532-08e8-4ec9-8427-5bf5293a4ff7",
+    "name": "Marko Haavisto & Poutahaukat",
+    "score": 16
+   }
+  ],
   "c0386e58-15e8-43a8-8cf2-642e2361de5c": [],
   "c0b0d027-826a-4d22-97db-d89256302a8b": [
    {
@@ -102932,6 +105188,7 @@
    }
   ],
   "c0e2d2df-148e-4322-a015-935d273899ee": [],
+  "c0f7f052-f2aa-469a-917e-60f720b2ef6d": [],
   "c10de3ff-2412-4b06-9542-c586325f5823": [],
   "c10fe17c-d4e3-4620-8632-90d0cb4cb08c": [
    {
@@ -104248,6 +106505,14 @@
    }
   ],
   "c3017d3c-cd22-4737-90b6-bbe6510b2470": [],
+  "c3046714-50a4-4cde-a51e-237e076e2867": [],
+  "c32206a7-128d-4013-88a4-b13efd2867a5": [
+   {
+    "mbid": "e0fe7501-e15a-43d0-a8ac-f0187d361aff",
+    "name": "BAKU",
+    "score": 24
+   }
+  ],
   "c33c2065-b1c3-4406-b066-d33a9e2ea71a": [
    {
     "mbid": "012151a8-0f9a-44c9-997f-ebd68b5389f9",
@@ -105388,6 +107653,68 @@
     "score": 2499
    }
   ],
+  "c566a9ca-19f6-43b2-af2e-5f5b68b4e7c3": [
+   {
+    "mbid": "32adb396-c3ae-4d60-b8c6-3431b24c55ae",
+    "name": "ザ・カーナビーツ",
+    "score": 54
+   },
+   {
+    "mbid": "ad00c322-8c82-48a0-964c-6313f3471623",
+    "name": "ザ・スパイダース",
+    "score": 53
+   },
+   {
+    "mbid": "8694a2df-32c7-4fde-aa7b-a35ea98abbdd",
+    "name": "ザ・タイガース",
+    "score": 32
+   },
+   {
+    "mbid": "1ae6b050-c966-4d69-a453-95ba2a1fc321",
+    "name": "ザ・テンプターズ",
+    "score": 30
+   },
+   {
+    "mbid": "fb9df002-f711-44ce-85f4-eb023580b7a9",
+    "name": "森山良子",
+    "score": 29
+   },
+   {
+    "mbid": "ec79fc88-5258-48c5-8a58-c06419911e01",
+    "name": "坂本九",
+    "score": 29
+   },
+   {
+    "mbid": "d4999ca1-8d3e-4f6b-948c-cf2818a9d97a",
+    "name": "黛ジュン",
+    "score": 29
+   },
+   {
+    "mbid": "a0f956b1-6019-4ef4-8555-2f14d473e627",
+    "name": "D’Swooners",
+    "score": 28
+   },
+   {
+    "mbid": "66d26aee-73d3-4698-ad93-9d276ff8f2b1",
+    "name": "西郷輝彦",
+    "score": 27
+   },
+   {
+    "mbid": "f113f814-5a2d-470c-9dab-90c216f40786",
+    "name": "荒木一郎",
+    "score": 27
+   },
+   {
+    "mbid": "d47a3bbc-1b21-465b-8521-fa9115c90f05",
+    "name": "ジャッキー吉川とブルー・コメッツ",
+    "score": 27
+   },
+   {
+    "mbid": "641cd0bb-db59-4fc8-9b8a-5689462a2d00",
+    "name": "パープル・シャドウズ",
+    "score": 27
+   }
+  ],
   "c5a0a216-c33c-42dc-92b8-4b60236f8dad": [
    {
     "mbid": "896f0194-8ab2-4278-81e0-c56a0444b569",
@@ -105947,6 +108274,7 @@
     "score": 27
    }
   ],
+  "c64efe28-9191-4919-90dc-7e8cc905df46": [],
   "c64faf7a-55bb-47bb-9c92-c037e25df9aa": [
    {
     "mbid": "c15576a7-48dd-4916-a3b7-e31c9824f36c",
@@ -107430,6 +109758,7 @@
     "score": 260
    }
   ],
+  "c83c41b7-496d-48a8-a938-a0ee18075082": [],
   "c842d29f-a297-48cd-bb71-4f77fd672b16": [
    {
     "mbid": "b071f9fa-14b0-4217-8e97-eb41da73f598",
@@ -112294,6 +114623,13 @@
     "score": 150
    }
   ],
+  "d2b6085b-0022-4136-8b05-d6905fe87ac2": [
+   {
+    "mbid": "d4c7c69d-a1f9-4717-a409-0346fd90d517",
+    "name": "SCANDAL",
+    "score": 16
+   }
+  ],
   "d2ced2f1-6b58-47cf-ae87-5943e2ab6d99": [
    {
     "mbid": "1f9df192-a621-4f54-8850-2c5373b7eac9",
@@ -113156,6 +115492,7 @@
    }
   ],
   "d47420aa-8e85-4cee-adb3-188978cd2ad3": [],
+  "d4923554-68c4-4dc8-ac4c-1e76adeff35e": [],
   "d4a1404d-e00c-4bac-b3ba-e3557f6468d6": [
    {
     "mbid": "f27ec8db-af05-4f36-916e-3d57f91ecf5e",
@@ -113280,6 +115617,7 @@
     "score": 879
    }
   ],
+  "d4b458ef-40b9-494d-8ed2-3b2b67ea49e7": [],
   "d4c7c69d-a1f9-4717-a409-0346fd90d517": [
    {
     "mbid": "80d1d7e0-fdab-4009-8375-54bd63d74c0e",
@@ -114661,7 +116999,131 @@
     "score": 74
    }
   ],
+  "d62c1eba-72a7-4373-a861-b97b6c16879e": [
+   {
+    "mbid": "b8070575-02b9-4793-b7cf-55bd85be8636",
+    "name": "Carmen Lundy",
+    "score": 75
+   },
+   {
+    "mbid": "48935d1c-8b9e-4f50-9a61-50810644df02",
+    "name": "中村雅人",
+    "score": 69
+   },
+   {
+    "mbid": "b8e2848f-f5e1-448d-94cf-990c2983c05c",
+    "name": "SOIL&“PIMP”SESSIONS",
+    "score": 65
+   },
+   {
+    "mbid": "56c6ebf8-a19d-4462-913d-049f954608ed",
+    "name": "Jazztronik",
+    "score": 59
+   },
+   {
+    "mbid": "87682a9b-a617-4bd5-844a-62798dbe8cd0",
+    "name": "有坂美香",
+    "score": 55
+   },
+   {
+    "mbid": "68435cab-5975-4925-8022-a804ba9a03bd",
+    "name": "Sleep Walker",
+    "score": 55
+   },
+   {
+    "mbid": "376c0890-ec82-4612-a8e9-e3382837470e",
+    "name": "indigo jam unit",
+    "score": 49
+   },
+   {
+    "mbid": "4f15ae0a-cad3-4953-aee7-1dc353541875",
+    "name": "畠山美由紀",
+    "score": 46
+   },
+   {
+    "mbid": "f1560407-8826-4ec9-b78f-e0c3fa3ea4f5",
+    "name": "Quantic",
+    "score": 39
+   },
+   {
+    "mbid": "0412cd16-5507-4474-86e2-3c94dd1428f2",
+    "name": "土岐麻子",
+    "score": 39
+   },
+   {
+    "mbid": "11169133-202b-43fc-8efd-8155ec7e659d",
+    "name": "The Five Corners Quintet",
+    "score": 36
+   },
+   {
+    "mbid": "d71e0d5e-97df-4ff5-9e17-e9ae5a76e3f9",
+    "name": "JABBERLOOP",
+    "score": 36
+   }
+  ],
   "d6417bc0-9ce9-4cc9-a4c1-e04ea08b9942": [],
+  "d64c7a66-7c43-4fe4-971d-dbd66296b6c2": [
+   {
+    "mbid": "729f53d9-7def-468e-9060-263f3772ec07",
+    "name": "RIP SLYME",
+    "score": 39
+   },
+   {
+    "mbid": "1ca30529-e9b1-4478-8455-c885974cb1d7",
+    "name": "コブクロ",
+    "score": 31
+   },
+   {
+    "mbid": "9c492c6c-ef67-48e7-b347-a410993b3274",
+    "name": "GRe4N BOYZ",
+    "score": 30
+   },
+   {
+    "mbid": "d7e28bb6-366a-46d8-92a9-ae574375c75d",
+    "name": "スキマスイッチ",
+    "score": 26
+   },
+   {
+    "mbid": "f984ebbf-8534-4163-9cb8-295c91535446",
+    "name": "DREAMS COME TRUE",
+    "score": 26
+   },
+   {
+    "mbid": "6011bcce-9f6b-4aae-adae-68727eaef7e0",
+    "name": "mihimaru GT",
+    "score": 23
+   },
+   {
+    "mbid": "f8d6e5df-069e-4b8d-9a13-cc7e0a558dd1",
+    "name": "中島美嘉",
+    "score": 23
+   },
+   {
+    "mbid": "cdc00f5c-5e99-4b64-98f3-5eabda3636cf",
+    "name": "Dragon Ash",
+    "score": 22
+   },
+   {
+    "mbid": "e476adc4-d5e7-427a-b86f-70ecc970b009",
+    "name": "大塚愛",
+    "score": 22
+   },
+   {
+    "mbid": "255ca2fd-c88d-4d7e-8e9e-3905f7ecbcbf",
+    "name": "KREVA",
+    "score": 20
+   },
+   {
+    "mbid": "ffa25bb8-a082-4b47-aa4c-9ef48df98dc6",
+    "name": "BONNIE PINK",
+    "score": 19
+   },
+   {
+    "mbid": "d9dbfe6a-8346-4337-8614-fe96aab63927",
+    "name": "SEKAI NO OWARI",
+    "score": 18
+   }
+  ],
   "d67d1a21-6e45-4dd6-aef0-0191ba3796e0": [
    {
     "mbid": "d43d12a1-2dc9-4257-a2fd-0a3bb1081b86",
@@ -115183,8 +117645,132 @@
    }
   ],
   "d7918177-b1dc-4297-898e-359d2f84b042": [],
+  "d796574f-db13-41d2-9dd7-82a55c5bd71f": [
+   {
+    "mbid": "27f0af0e-4d1f-4808-a58b-090e400dcc43",
+    "name": "Mr.Children",
+    "score": 69
+   },
+   {
+    "mbid": "9c492c6c-ef67-48e7-b347-a410993b3274",
+    "name": "GRe4N BOYZ",
+    "score": 50
+   },
+   {
+    "mbid": "95de09ab-3142-4798-9c70-c2e8e1d7374d",
+    "name": "ポルノグラフィティ",
+    "score": 49
+   },
+   {
+    "mbid": "dfc6a151-3792-4695-8fda-f64723eaa788",
+    "name": "ヨルシカ",
+    "score": 48
+   },
+   {
+    "mbid": "d7e28bb6-366a-46d8-92a9-ae574375c75d",
+    "name": "スキマスイッチ",
+    "score": 47
+   },
+   {
+    "mbid": "f3688ad9-cd14-4cee-8fa0-0f4434e762bb",
+    "name": "ClariS",
+    "score": 46
+   },
+   {
+    "mbid": "1ca30529-e9b1-4478-8455-c885974cb1d7",
+    "name": "コブクロ",
+    "score": 42
+   },
+   {
+    "mbid": "53e90c12-6ad0-4d1e-ad5b-f2e5d0059946",
+    "name": "aiko",
+    "score": 35
+   },
+   {
+    "mbid": "44624735-6317-4b56-b1c6-283b8854cb71",
+    "name": "flumpool",
+    "score": 35
+   },
+   {
+    "mbid": "ffa25bb8-a082-4b47-aa4c-9ef48df98dc6",
+    "name": "BONNIE PINK",
+    "score": 34
+   },
+   {
+    "mbid": "908d9ac2-5187-4b9e-b281-601c6afb0791",
+    "name": "あいみょん",
+    "score": 34
+   },
+   {
+    "mbid": "df6c619f-4334-43e2-8b6a-4a32af1e4f85",
+    "name": "YOASOBI",
+    "score": 34
+   }
+  ],
   "d7c4833e-b6dd-4c61-8857-0efb717b483b": [],
   "d7defc5c-2869-40f0-9d56-2a0292aaeba5": [],
+  "d7e28bb6-366a-46d8-92a9-ae574375c75d": [
+   {
+    "mbid": "c8524763-e7d7-4225-8a9a-e7b64db5a1e2",
+    "name": "CHEMISTRY",
+    "score": 108
+   },
+   {
+    "mbid": "959d75a2-44ed-4d14-9220-09f136b398ff",
+    "name": "秦基博",
+    "score": 105
+   },
+   {
+    "mbid": "21bb7399-b4e5-4f2f-8312-a7ad51273c87",
+    "name": "NICO Touches the Walls",
+    "score": 102
+   },
+   {
+    "mbid": "df6c619f-4334-43e2-8b6a-4a32af1e4f85",
+    "name": "YOASOBI",
+    "score": 90
+   },
+   {
+    "mbid": "ec93e078-ef9c-4f0b-aab0-6eec009443dc",
+    "name": "シド",
+    "score": 86
+   },
+   {
+    "mbid": "cb191900-8ad8-46b9-b021-a093ee2b2f9b",
+    "name": "SawanoHiroyuki[nZk]",
+    "score": 81
+   },
+   {
+    "mbid": "54d69c70-dc39-4efd-b303-23de50dc72e2",
+    "name": "福原美穂",
+    "score": 80
+   },
+   {
+    "mbid": "f35bfbe2-d30e-402c-9ac1-fa5f90b72ec2",
+    "name": "back number",
+    "score": 79
+   },
+   {
+    "mbid": "d4c7c69d-a1f9-4717-a409-0346fd90d517",
+    "name": "SCANDAL",
+    "score": 77
+   },
+   {
+    "mbid": "731552b6-04d5-4d5d-9fdf-4e38b410c04b",
+    "name": "中川翔子",
+    "score": 75
+   },
+   {
+    "mbid": "dfc6a151-3792-4695-8fda-f64723eaa788",
+    "name": "ヨルシカ",
+    "score": 73
+   },
+   {
+    "mbid": "f3688ad9-cd14-4cee-8fa0-0f4434e762bb",
+    "name": "ClariS",
+    "score": 73
+   }
+  ],
   "d7f95537-2b48-403d-9ac2-f1fc7aad0960": [
    {
     "mbid": "4e64ce27-3326-49ac-abf0-494c63979c96",
@@ -117553,6 +120139,58 @@
    }
   ],
   "dd496176-fd65-426a-8b98-5f768570b406": [],
+  "dd6d7db8-273b-453a-8cac-389908a8509e": [
+   {
+    "mbid": "3e331911-8e0e-479b-8884-fc2662e7064b",
+    "name": "森昌子",
+    "score": 20
+   },
+   {
+    "mbid": "d297cfee-21d2-414f-9ec6-02a9d705b6e9",
+    "name": "小畑ミキ",
+    "score": 20
+   },
+   {
+    "mbid": "7f4b1f97-b010-4a02-ba3e-6af929799c28",
+    "name": "岩崎宏美",
+    "score": 20
+   },
+   {
+    "mbid": "f7b9d4cc-39b7-436d-80ba-2cb87eefa8c7",
+    "name": "JUJU",
+    "score": 20
+   },
+   {
+    "mbid": "3abf6188-f41c-46f5-abde-594df1ccd8f3",
+    "name": "守永初美",
+    "score": 20
+   },
+   {
+    "mbid": "8c51bcf0-f05e-47e1-bcd3-237e2570412a",
+    "name": "西城秀樹",
+    "score": 18
+   },
+   {
+    "mbid": "a5e9afe4-a554-4ac1-a025-3fa269c5a7fc",
+    "name": "郷ひろみ",
+    "score": 17
+   },
+   {
+    "mbid": "6454bb18-a6f9-4f28-9be1-24fafc68f98a",
+    "name": "野口五郎",
+    "score": 17
+   },
+   {
+    "mbid": "46da999e-db0d-415e-bd57-889295563d98",
+    "name": "浅丘ルリ子",
+    "score": 16
+   },
+   {
+    "mbid": "2e355f1c-a65c-4aed-b990-0c2fd1736277",
+    "name": "福原真理子",
+    "score": 16
+   }
+  ],
   "ddcfbdcf-cf8d-4776-8a69-10f39376b5a2": [
    {
     "mbid": "8a8bbba6-72f7-4900-a306-c40b94f2631b",
@@ -120306,6 +122944,68 @@
     "score": 509
    }
   ],
+  "e3087942-a74b-4623-9349-d22cde0a9ad5": [
+   {
+    "mbid": "ea4dfa26-f633-4da6-a52a-f49ea4897b58",
+    "name": "R.E.M.",
+    "score": 203
+   },
+   {
+    "mbid": "4e083f26-965f-436f-9227-c2c47ad18ffc",
+    "name": "The Posies",
+    "score": 175
+   },
+   {
+    "mbid": "ebfc1398-8d96-47e3-82c3-f782abcdb13d",
+    "name": "The Beach Boys",
+    "score": 168
+   },
+   {
+    "mbid": "e6f8912b-7df9-4aae-b551-2cd03dc29588",
+    "name": "Teenage Fanclub",
+    "score": 151
+   },
+   {
+    "mbid": "e5c7b94f-e264-473c-bb0f-37c85d4d5c70",
+    "name": "Belle and Sebastian",
+    "score": 123
+   },
+   {
+    "mbid": "54c49b97-22bd-4e0e-998f-60ba4b9d7abf",
+    "name": "Jason Falkner",
+    "score": 118
+   },
+   {
+    "mbid": "e3347fbd-2595-480e-926d-278566debf9d",
+    "name": "Sugar",
+    "score": 114
+   },
+   {
+    "mbid": "f1106b17-dcbb-45f6-b938-199ccfab50cc",
+    "name": "New Order",
+    "score": 103
+   },
+   {
+    "mbid": "fae2cd4c-f847-4cb3-b311-60c8906cdb0b",
+    "name": "The Smithereens",
+    "score": 101
+   },
+   {
+    "mbid": "f1999057-4be4-40f5-bfc9-c33b362a94e5",
+    "name": "Brendan Benson",
+    "score": 96
+   },
+   {
+    "mbid": "fa7b9055-3703-473a-8a09-adf2fe031a24",
+    "name": "CAKE",
+    "score": 80
+   },
+   {
+    "mbid": "f181961b-20f7-459e-89de-920ef03c7ed0",
+    "name": "The Strokes",
+    "score": 78
+   }
+  ],
   "e337c918-098f-418e-97a2-81dc224b1bf9": [
    {
     "mbid": "f4abc0b5-3f7a-4eff-8f78-ac078dbce533",
@@ -121489,6 +124189,7 @@
     "score": 18
    }
   ],
+  "e4ad754f-1d4e-4eb9-830c-19b9c5c97e8f": [],
   "e4b06dc9-c196-49e1-a20a-554e72d95268": [
    {
     "mbid": "247efe0f-80f1-477c-a4a0-b5cb1b8c832e",
@@ -122521,6 +125222,18 @@
     "score": 364
    }
   ],
+  "e64ad5ad-9bdf-4ef1-a943-e1121aca8eef": [
+   {
+    "mbid": "c23bd334-dd28-4571-8a98-2fb25f289122",
+    "name": "David Parry",
+    "score": 29
+   },
+   {
+    "mbid": "fa37018e-3557-4cb7-973f-555003c30174",
+    "name": "London Philharmonic Orchestra",
+    "score": 19
+   }
+  ],
   "e64bf907-c90f-4cf1-bd0c-81593b42d4d9": [
    {
     "mbid": "fb147b8f-0144-4418-acaa-90b2d9779840",
@@ -122852,6 +125565,7 @@
     "score": 53
    }
   ],
+  "e6e5c43c-54ca-4eac-9900-995c327877db": [],
   "e6e879c0-3d56-4f12-b3c5-3ce459661a8e": [
    {
     "mbid": "a74b1b7f-71a5-4011-9441-d0b5e4122711",
@@ -123956,6 +126670,7 @@
     "score": 407
    }
   ],
+  "e9863e7e-59ad-4112-a917-b269f6d251e6": [],
   "e9ac8497-1517-4c94-a3e9-5611e934ca87": [],
   "e9b9efb6-d441-4ae3-892e-4c514e2368c5": [],
   "e9ba8ccb-505f-4e5c-b909-65998d0d35b5": [
@@ -128285,6 +131000,68 @@
    }
   ],
   "f1f59272-c86f-4227-80b6-dc5ad4c2c76a": [],
+  "f1f81989-dfa9-4bd3-805e-dcf3900c43e3": [
+   {
+    "mbid": "0c361ea5-98c6-4947-900b-201833f2dd84",
+    "name": "Lee Ritenour",
+    "score": 308
+   },
+   {
+    "mbid": "5c44b1b8-07ad-4aca-ac5d-ebdad8e62e12",
+    "name": "Earl Klugh",
+    "score": 232
+   },
+   {
+    "mbid": "9a7c8025-1af8-42cd-8df8-857220610bc5",
+    "name": "Spyro Gyra",
+    "score": 227
+   },
+   {
+    "mbid": "f4d2fc5a-cacb-47c8-b096-ee73864b1aa8",
+    "name": "Bob James",
+    "score": 215
+   },
+   {
+    "mbid": "92fe3bef-fa69-4595-96ed-6d485f5546ea",
+    "name": "Norman Brown",
+    "score": 194
+   },
+   {
+    "mbid": "00ce2ec6-5ccb-4dc3-ac89-08779926d2b3",
+    "name": "David Sanborn",
+    "score": 193
+   },
+   {
+    "mbid": "22f5e7bb-1ac9-4c8f-935c-3e10c36b955d",
+    "name": "Jeff Lorber",
+    "score": 191
+   },
+   {
+    "mbid": "7b1388d3-9511-4625-8433-77c0d157f4bb",
+    "name": "The Rippingtons",
+    "score": 187
+   },
+   {
+    "mbid": "2833d222-f057-43a5-a90b-e44f0df63acb",
+    "name": "Peter White",
+    "score": 186
+   },
+   {
+    "mbid": "7a296e7b-1c9c-4d03-b856-3ef1e323bb34",
+    "name": "Chuck Loeb",
+    "score": 183
+   },
+   {
+    "mbid": "ab75b65a-0a14-4f41-a9fe-307779556e17",
+    "name": "Fourplay",
+    "score": 181
+   },
+   {
+    "mbid": "34832720-12d3-44b4-bb80-8f06bcfb09ba",
+    "name": "David Benoit",
+    "score": 177
+   }
+  ],
   "f205743d-4441-471d-a3af-66f584738e29": [
    {
     "mbid": "8a8bbba6-72f7-4900-a306-c40b94f2631b",
@@ -130905,6 +133682,18 @@
     "score": 505
    }
   ],
+  "f5989e42-11b9-49d2-a752-7768ac2d4b3c": [
+   {
+    "mbid": "15f27586-9157-4f6e-b469-557a414308b7",
+    "name": "宮本浩次",
+    "score": 22
+   },
+   {
+    "mbid": "701f915e-8ed0-4520-82b0-2f25f7b2a149",
+    "name": "浮雲",
+    "score": 20
+   }
+  ],
   "f59c5520-5f46-4d2c-b2c4-822eabf53419": [
    {
     "mbid": "084308bd-1654-436f-ba03-df6697104e19",
@@ -133034,6 +135823,48 @@
    }
   ],
   "fa01ddc3-8b62-4cf8-a541-734bfcaecdc2": [],
+  "fa04e212-bbda-4c5c-bae0-350a1081937c": [
+   {
+    "mbid": "aa5a3ede-e824-4662-ba34-debf79ce5e60",
+    "name": "戸川純",
+    "score": 77
+   },
+   {
+    "mbid": "8666a0d1-c7b5-4853-bc98-bb8235c82cc7",
+    "name": "ヤプーズ",
+    "score": 69
+   },
+   {
+    "mbid": "d4e67bbc-c47f-4690-83c1-33991c23c114",
+    "name": "ハルメンズ",
+    "score": 33
+   },
+   {
+    "mbid": "aa5a3ede-e824-4662-ba34-debf79ce5e60",
+    "name": "戸川純",
+    "score": 31
+   },
+   {
+    "mbid": "86541154-197d-4839-af16-f213afa4e6e6",
+    "name": "東口トルエンズ",
+    "score": 26
+   },
+   {
+    "mbid": "2f7e29c2-dc7a-4d57-afa6-bbfb6b869c9c",
+    "name": "アポジー＆ペリジー",
+    "score": 24
+   },
+   {
+    "mbid": "be6c5b33-d44f-448c-9bfe-3023a337fb3a",
+    "name": "戸川純ユニット",
+    "score": 24
+   },
+   {
+    "mbid": "b215b03a-8e0b-48ca-b832-bbbd0db504f0",
+    "name": "矢野顕子",
+    "score": 16
+   }
+  ],
   "fa19a8b6-e7f4-40d4-af15-7a7c41ac7d8f": [
    {
     "mbid": "b972f589-fb0e-474e-b64a-803b0364fa75",
@@ -135530,6 +138361,68 @@
     "score": 1488
    }
   ],
+  "fd7aa6ad-9ecc-47d5-9cd6-446a578de6bc": [
+   {
+    "mbid": "c9966482-268c-4a30-b951-7eb72b539268",
+    "name": "安全地帯",
+    "score": 47
+   },
+   {
+    "mbid": "ef013257-e584-410e-88e8-05ea9ae9ea3a",
+    "name": "松田聖子",
+    "score": 45
+   },
+   {
+    "mbid": "2fb99ff4-0fc2-48ea-99ed-19c67409132f",
+    "name": "松山千春",
+    "score": 42
+   },
+   {
+    "mbid": "6da364fa-08c2-4755-a68a-ee519acd1664",
+    "name": "五輪真弓",
+    "score": 37
+   },
+   {
+    "mbid": "3305d1ad-c935-45ea-b79d-b4d1caba8757",
+    "name": "小田和正",
+    "score": 36
+   },
+   {
+    "mbid": "db855eff-9d28-4bd7-ab2c-7301495b4669",
+    "name": "THE ALFEE",
+    "score": 34
+   },
+   {
+    "mbid": "6eb08ad8-4d22-4fa2-9291-db5892caa9c0",
+    "name": "村下孝蔵",
+    "score": 34
+   },
+   {
+    "mbid": "9f22635f-1987-49c4-ab55-a1fd1975db07",
+    "name": "薬師丸ひろ子",
+    "score": 32
+   },
+   {
+    "mbid": "c4bed4ba-8019-43c4-b1ce-6e2912ff5aa8",
+    "name": "田原俊彦",
+    "score": 32
+   },
+   {
+    "mbid": "f9af8d1b-ea8d-47b6-802a-8a6add637634",
+    "name": "クリスタルキング",
+    "score": 31
+   },
+   {
+    "mbid": "081fd4e0-a888-40ce-8269-ff366d6a2420",
+    "name": "チェッカーズ",
+    "score": 31
+   },
+   {
+    "mbid": "9f18e7f6-08e8-4b85-a5d9-070a60ee522a",
+    "name": "中森明菜",
+    "score": 31
+   }
+  ],
   "fd87acc7-e0a0-4a45-bc2a-d2ab5c10be68": [
    {
     "mbid": "be465d4f-c28d-4ba1-94ab-ebaada7db8af",
@@ -135594,6 +138487,13 @@
   ],
   "fd9eb163-bb48-477d-a44a-2ae1e8e48321": [],
   "fdcc6897-5c84-45db-b966-7f46ec4317ae": [],
+  "fe138dd7-e65a-446c-9eb3-0028761feb76": [
+   {
+    "mbid": "ca2355a3-47a2-48c3-8d79-74889cc55e9a",
+    "name": "Babacar y Sabor Internacional",
+    "score": 18
+   }
+  ],
   "fe37acd4-893c-4b2c-8ad2-7fd394280354": [
    {
     "mbid": "d339efbb-77b9-4147-ba9e-59f2f24550b2",
@@ -136641,6 +139541,7 @@
    }
   ],
   "ffbcbcb9-b0c1-4692-b2c7-d5452f10c809": [],
+  "ffbcd48d-7a6a-453e-abe0-6c4017b10c22": [],
   "ffe02aed-ef7e-4736-a186-c2f1dd55ce8d": [
    {
     "mbid": "d700b3f5-45af-4d02-95ed-57d301bda93e",
