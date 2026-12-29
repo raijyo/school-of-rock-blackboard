@@ -1836,6 +1836,8 @@ button.items-card { cursor: pointer; }
 /* 右下の小さな地図 */
 .mini-map { position: fixed; right: 10px; bottom: max(10px, env(safe-area-inset-bottom)); z-index: 7; width: 132px; height: 66px; padding: 0; border: 2px solid #f4f1e6; border-radius: 8px;
   background: #2b2219; cursor: pointer; box-shadow: 0 2px 8px rgba(0, 0, 0, .5); overflow: hidden; }
+/* スマホの廊下の案内は、「持ち物」と小さな地図の後ろに隠れないよう、その上に出す */
+@media (max-width: 640px) { .school-hint.walk { bottom: calc(max(10px, env(safe-area-inset-bottom)) + 74px); } }
 .mini-map[hidden] { display: none; }
 .mini-map canvas { display: block; width: 100%; height: 100%; }
 .mini-map-label { position: absolute; left: 6px; top: 3px; font: 700 15px/1 var(--font, sans-serif); color: #f4f1e6; text-shadow: 0 1px 0 #000; pointer-events: none; }

@@ -694,7 +694,7 @@
     sign.textContent = data.edition === "jp" ? "日本の学校" : "世界の学校";
     overlay.append(sign);
     const hint = document.createElement("div");
-    hint.className = "school-hint";
+    hint.className = "school-hint walk";
     hint.textContent = "床を押すと歩き、横になぞると先を見渡せます";
     overlay.append(hint);
   }
@@ -5415,6 +5415,14 @@
     enterClassroom(roomId) { if (scene === "corridor" && data.rooms.some((r) => r.id === roomId && r.count >= 12)) showClassroom(roomId); },
     hide() { stop(); if (root) root.hidden = true; },
     // ツアー（指示書 068）が使うもの: 案内係の生徒の絵、近道のボタンと同じ動き、教室のドアの前へ、黒板を見る
+    // 自分の姿（学校の行き来の場面でも、廊下と同じ姿で走る）。足元が (x, y)
+    drawMe(g, x, y, scale, o) {
+      g.save();
+      g.translate(Math.round(x), Math.round(y));
+      g.scale(scale, scale);
+      drawHD(g, 0, 0, { guitar: true, moving: true, ...o });
+      g.restore();
+    },
     guideArt(k = 3) {
       const cv = document.createElement("canvas");
       cv.width = 30 * k; cv.height = 62 * k;
