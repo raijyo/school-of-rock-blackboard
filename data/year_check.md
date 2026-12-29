@@ -9,11 +9,11 @@
 
 | 年の種類 | 人数 |
 |---|---:|
-| 最初のリリース（`release`） | 2974 |
-| 活動開始（`active`） | 412 |
-| 結成（`formed`） | 7 |
-| 生年+20 の目安（`guess`） | 190 |
-| 年なし | 1446 |
+| 最初のリリース（`release`） | 3044 |
+| 活動開始（`active`） | 433 |
+| 結成（`formed`） | 8 |
+| 生年+20 の目安（`guess`） | 196 |
+| 年なし | 1436 |
 
 ## 正解データと違う人（17 組）
 
@@ -41,18 +41,8 @@
 
 The Fall、The B-52's
 
-## 前回から年が変わった人（11 組）
+## 前回から年が変わった人（1 組）
 
 | 名前 | 前 | 後 | 年の種類 |
 |---|---:|---:|---|
-| Chris Cornell | 1997 | 1987 | release |
-| Charly García | 1982 | 1972 | release |
-| Prince Far I | 1975 | 1976 | release |
-| Seiji Kameda | — | 2004 | release |
-| Kazuya Yoshii | — | 1991 | release |
-| Ichiyo Izawa | — | 2004 | release |
-| Ryosuke Nagaoka | — | 2004 | release |
-| Toshiki Hata | — | 2004 | release |
-| Kōzō Niida | — | 1970 | release |
-| Shūtoku Mukai | — | 1997 | release |
-| Tatsuyuki Hiyamuta | — | 1989 | release |
+| Prince Far I | 1976 | 1975 | release |
