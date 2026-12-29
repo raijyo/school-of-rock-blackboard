@@ -411,9 +411,14 @@ def add(path, nodes):
 
 def faces():
     try:
-        return json.loads(FACES.read_text(encoding="utf-8"))
+        fc = json.loads(FACES.read_text(encoding="utf-8"))
     except FileNotFoundError:
         return {"faces": {}, "files": {}}
+    # 写真の出典は faces_credits.json に分けた（指示書 073）。前の形（faces.json の中）も読める
+    cr = FACES.with_name("faces_credits.json")
+    if "files" not in fc:
+        fc["files"] = json.loads(cr.read_text(encoding="utf-8")).get("files", {}) if cr.exists() else {}
+    return fc
 
 
 def canon(aid, nodes):
