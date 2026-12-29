@@ -1682,3 +1682,4 @@ button.items-card { cursor: pointer; }
 .prn-day p { margin: 2px 0; font-size: 15px; }
 .prn-mood-group { margin: 6px 0; }
 .prn-mood-list { margin: 2px 0 0; padding-left: 18px; font-size: 15px; }
+.prn-cal-day small { font-size: 15px; line-height: 1; }
