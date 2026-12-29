@@ -116,5 +116,94 @@ class PlaylistTests(unittest.TestCase):
         self.assertNotIn('channels', output)
         self.assertEqual(channels, {'rock': 'PL123'})
 
+    def test_nonrock_pick_requires_primary_room_and_includes_pre_1900(self):
+        nodes = [
+            {'id': 'old', 'name': 'Old', 'rooms': ['classical'], 'since': 1685, 'pop': 10},
+            {'id': 'primary', 'name': 'Primary', 'rooms': ['classical', 'rock'], 'since': 1900, 'pop': 10},
+            {'id': 'secondary', 'name': 'Secondary', 'rooms': ['rock', 'classical'], 'since': 1901, 'pop': 1000},
+        ] + [{'id': str(i), 'name': str(i), 'rooms': ['classical'], 'since': 1900 + i, 'pop': 10} for i in range(28)]
+        (self.root / 'docs/data/graph.json').write_text(json.dumps({'nodes': nodes, 'edges': []}))
+        scores = {n['id']: 10 for n in nodes}
+        scores['secondary'] = 1000
+        with patch.object(p, 'importance', return_value=scores):
+            p.pick('classical')
+        rows = p.read_csv(self.data / 'classical.csv')
+        self.assertEqual(len(rows), 30)
+        self.assertIn('old', {r['artist_id'] for r in rows})
+        self.assertIn('primary', {r['artist_id'] for r in rows})
+        self.assertNotIn('secondary', {r['artist_id'] for r in rows})
+
+    def test_rock_pick_keeps_secondary_room_fallback(self):
+        nodes = [{'id': str(i), 'name': str(i), 'rooms': ['rock'], 'since': 1960, 'pop': 10}
+                 for i in range(29)]
+        nodes.append({'id': 'secondary', 'name': 'Secondary', 'rooms': ['blues', 'rock'], 'since': 1960, 'pop': 10})
+        (self.root / 'docs/data/graph.json').write_text(json.dumps({'nodes': nodes, 'edges': []}))
+        p.pick('rock')
+        self.assertIn('secondary', {r['artist_id'] for r in p.read_csv(self.data / 'rock.csv')})
+
+    def test_resolve_all_shares_90_search_limit_in_room_order(self):
+        for room in p.ROOMS:
+            p.write_csv(self.data / (room + '.csv'), p.FIELDS,
+                        [{'artist_id': str(i), 'artist': 'Artist', 'title': 'Song'} for i in range(20)])
+        searched = []
+        def request(resource, params, key):
+            if resource == 'search': searched.append(params['q'])
+            return {'items': []}
+        p.resolve('all', 'key', request)
+        self.assertEqual(len(searched), 90)
+        self.assertTrue(all(p.read_csv(self.data / (room + '.csv')) for room in p.ROOMS))
+        self.assertTrue(all(r['checked'] for r in p.read_csv(self.data / 'rock.csv')))
+        self.assertTrue(all(r['checked'] for r in p.read_csv(self.data / 'soul.csv')))
+        hiphop = p.read_csv(self.data / 'hiphop.csv')
+        self.assertEqual(sum(bool(r['checked']) for r in hiphop), 10)
+        self.assertFalse(any(r['checked'] for r in p.read_csv(self.data / 'pop.csv')))
+
+    def test_classical_topic_requires_work_and_composer(self):
+        candidate = {'snippet': {'channelTitle': 'Johann Sebastian Bach - Topic',
+                                 'title': 'Brandenburg Concerto No. 3: Allegro', 'description': ''}}
+        self.assertTrue(p.is_classical_candidate(candidate, 'Johann Sebastian Bach', 'Brandenburg Concerto No. 3'))
+        candidate['snippet']['description'] = 'Performed by the orchestra'
+        candidate['snippet']['channelTitle'] = 'Classical Archive - Topic'
+        self.assertFalse(p.is_classical_candidate(candidate, 'Johann Sebastian Bach', 'Brandenburg Concerto No. 3'))
+
+    def test_resolve_selects_classical_topic_video(self):
+        p.write_csv(self.data / 'classical.csv', p.FIELDS, [
+            {'artist_id': 'bach', 'artist': 'Johann Sebastian Bach', 'title': 'Brandenburg Concerto No. 3'}])
+        def request(resource, params, key):
+            if resource == 'search':
+                return {'items': [
+                    {'id': {'videoId': 'unofficial'}, 'snippet': {'title': 'Brandenburg Concerto No. 3',
+                     'channelTitle': 'Concert Archive', 'description': 'Johann Sebastian Bach'}},
+                    {'id': {'videoId': 'topic'}, 'snippet': {'title': 'Brandenburg Concerto No. 3: Allegro',
+                     'channelTitle': 'Bach - Topic', 'description': 'Johann Sebastian Bach'}}]}
+            return {'items': [{'id': 'topic', 'status': {'privacyStatus': 'public', 'embeddable': True},
+                               'contentDetails': {}}]}
+        p.resolve('classical', 'key', request)
+        self.assertEqual(p.read_csv(self.data / 'classical.csv')[0]['video_id'], 'topic')
+
+    def test_playlist_rows_have_unique_artists_and_reasons(self):
+        for room in p.ROOMS[1:]:
+            rows = p.read_csv(Path(__file__).resolve().parent.parent / 'data/playlists' / (room + '.csv'))
+            self.assertEqual(len(rows), 30, room)
+            self.assertEqual(len({r['artist_id'] for r in rows}), 30, room)
+            self.assertTrue(all(r['title'] and r['year'] for r in rows), room)
+            # 理由は空でもよいが、名前と曲名だけを入れ替えた使い回しは認めない
+            whys = [r['why'].replace(r['artist'], '').replace(r['title'], '') for r in rows if r['why']]
+            self.assertEqual(len(set(whys)), len(whys), room)
+
+    def test_api_refusal_keeps_earlier_results(self):
+        self.save([{'artist_id': str(i), 'artist': 'Artist', 'title': 'Song'} for i in range(3)])
+        calls = []
+        def request(resource, params, key):
+            calls.append(resource)
+            if len(calls) > 2: raise RuntimeError('断られた')
+            if resource == 'search':
+                return {'items': [{'id': {'videoId': 'v1'}, 'snippet': {'channelTitle': 'Artist - Topic', 'title': 'Song'}}]}
+            return {'items': [{'id': 'v1', 'status': {'privacyStatus': 'public', 'embeddable': True}, 'contentDetails': {}}]}
+        p.resolve('rock', 'key', request)
+        rows = p.read_csv(self.data / 'rock.csv')
+        self.assertEqual([r['video_id'] for r in rows], ['v1', '', ''])
+        self.assertEqual(rows[1]['checked'], '')
+
 
 if __name__ == '__main__': unittest.main()

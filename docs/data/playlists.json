@@ -1,4 +1,12 @@
 {
+  "blues": [],
+  "classical": [],
+  "electronic": [],
+  "folk": [],
+  "hiphop": [],
+  "jazz": [],
+  "pop": [],
+  "reggae": [],
   "rock": [
     {
       "artist_id": "01809552-4f87-45b0-afff-2c6f0730a3be",
@@ -253,5 +261,6 @@
       "video_channel": "Paramore - Topic",
       "checked": "2026-12-29"
     }
-  ]
+  ],
+  "soul": []
 }
