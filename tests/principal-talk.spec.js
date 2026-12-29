@@ -30,7 +30,7 @@ const start = (page, principal) => page.addInitScript((pr) => {
   } catch (_) { /* よい */ }
 }, principal || null);
 const dbg = (page) => page.evaluate(() => window.School && window.School._debug && window.School._debug());
-async function office(page) {
+async function office(page, skipMood = true) {
   await page.goto("about:blank");
   await page.goto("index.html#/");
   await expect.poll(async () => ((await dbg(page)) || {}).scene, { timeout: 30_000 }).toBe("corridor");
@@ -38,6 +38,8 @@ async function office(page) {
   await page.evaluate(() => { const m = window.Mystery.peek(); m.started = true; m.solved = { box: true, lock: true, frames: true, name: true }; window.Mystery.openOffice(); });
   await expect(page.locator(".mys-panel.office")).toBeVisible();
   await expect.poll(() => page.evaluate(() => !!(window.Principal.ready() && window.Principal._talk())), { timeout: 10_000 }).toBe(true);
+  // 入ると「今日の気分は?」も聞かれる（2回目の B）。ここでは「あとで」で校長の選ぶ画面へ
+  if (skipMood && ((await page.evaluate(() => window.Principal._state())) || {}).kind === "mood") await talk(page).locator(".prn-acts > *", { hasText: "あとで" }).click();
 }
 const talk = (page) => page.locator(".mys-panel.office .prn-talk");
 const act = (page, label) => talk(page).locator(".prn-acts > *", { hasText: label });
@@ -47,11 +49,14 @@ const OLD = { thanked: true, songs: [{ id: "s1", title: "Blackbird", artist: "Th
 test("校長（071）: 入ると時間帯の一言。押すと「話を聞く」「名言を聞く」「お礼を読み返す」。話は1文ずつ進み、「もっと聞く」で次の話へ", async ({ page }) => {
   test.setTimeout(120_000);
   await start(page, OLD);
-  await office(page);
+  await office(page, false);
   const hellos = Object.values(TALK.hello).flat();
   await expect(talk(page).locator(".prn-hello")).toHaveCount(1);
   expect(hellos).toContain(await talk(page).locator(".prn-hello").textContent());
-  for (const l of ["話を聞く", "名言を聞く", "お礼を読み返す"]) await expect(act(page, l)).toHaveCount(1);
+  // 続けて「今日の気分は?」と聞く。「あとで」で校長の選ぶ画面へ
+  await expect(talk(page).locator(".prn-line").last()).toHaveText("今日の気分は?");
+  await act(page, "あとで").click();
+  for (const l of ["話を聞く", "名言を聞く", "今日の1曲", "お礼を読み返す"]) await expect(act(page, l)).toHaveCount(1);
   await act(page, "話を聞く").click();
   const s0 = await st(page);
   const c = TALK.chats.find((x) => x.id === s0.id);
