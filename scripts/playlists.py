@@ -2,6 +2,7 @@
 """教室のプレイリストを選び、動画を確認して配布データを作る。"""
 import argparse
 import csv
+import html
 import json
 import math
 import os
@@ -111,11 +112,12 @@ def candidate_score(item, artist, song=""):
     snippet = item.get('snippet', {})
     channel = snippet.get('channelTitle', '').casefold()
     title = snippet.get('title', '').casefold()
-    name = artist.casefold()
+    name = fold_name(artist)
+    channel_name = fold_name(snippet.get('channelTitle', ''))
     score = 0
-    if channel == name + ' - topic': score += 100
-    elif channel == name: score += 90
-    elif 'vevo' in channel and name.replace(' ', '') in channel.replace(' ', ''): score += 80
+    if channel_name == name + ' topic': score += 100
+    elif channel_name in (name, name + ' official'): score += 90
+    elif 'vevo' in channel_name and name.replace(' ', '') in channel_name.replace(' ', ''): score += 80
     song_words = set(re.findall(r'[a-z]+', song.casefold()))
     banned = ('cover', 'live', 'lyrics', 'reaction', 'カバー', 'ライブ', '歌詞')
     if any(word not in song_words and (word.isascii() or word not in song.casefold()) and re.search(r'(?<![a-z])' + re.escape(word) + r'(?![a-z])', title) for word in banned): score -= 100
@@ -123,9 +125,19 @@ def candidate_score(item, artist, song=""):
 
 
 def normalize_title(value):
+    value = html.unescape(value)
     value = unicodedata.normalize('NFKD', value).casefold()
-    value = re.sub(r'\([^)]*\)|\[[^]]*\]', ' ', value)
+    # Part/Pt の番号は、かっこの中にあっても曲名の一部として残す。
+    # それ以外の括弧書きでは、動画の装飾情報だけを取り除く。
+    value = re.sub(r'\(([^)]*)\)|\[([^]]*)\]', lambda m: (' ' if re.search(r'\b(?:remaster(?:ed)?|official|video|audio|lyrics?|version|edit)\b', m.group(1) or m.group(2), re.I) else ' ' + (m.group(1) or m.group(2)) + ' '), value)
+    value = re.sub(r'\b(?:part|pt)\.?\s*(\d+)\b', r'part\1', value, flags=re.I)
     return ''.join(c for c in value if c.isalnum())
+
+
+def fold_name(value):
+    value = unicodedata.normalize('NFKD', html.unescape(value)).casefold()
+    folded = ''.join(c if c.isalnum() or c.isspace() else ' ' for c in value if not unicodedata.combining(c))
+    return ' '.join(folded.split())
 
 
 def has_song_title(video_title, song_title):
@@ -140,6 +152,14 @@ def resolve(room, key=None, request=api_get):
         return
     path = DATA / (room + '.csv')
     rows = read_csv(path)
+    unescaped = False
+    for row in rows:
+        title = html.unescape(row.get('video_title', ''))
+        if title != row.get('video_title', ''):
+            row['video_title'] = title
+            unescaped = True
+    if unescaped:
+        write_csv(path, FIELDS, rows)
     searches = 0
     for row in rows:
         if row.get('video_id') or not row.get('title'):
@@ -171,7 +191,7 @@ def resolve(room, key=None, request=api_get):
             for item in items:
                 vid = item.get('id', {}).get('videoId')
                 if vid in valid and has_song_title(item['snippet']['title'], row['title']):
-                    row.update(video_id=vid, video_title=item['snippet']['title'], video_channel=item['snippet']['channelTitle'], checked=date.today().isoformat())
+                    row.update(video_id=vid, video_title=html.unescape(item['snippet']['title']), video_channel=item['snippet']['channelTitle'], checked=date.today().isoformat())
                     break
         if not row.get('video_id'):
             print(f"{row['artist']}: 条件を満たす公式候補がありません")
@@ -183,9 +203,14 @@ def build():
     for path in sorted(DATA.glob('*.csv')):
         if path.name == 'pins.csv': continue
         rows = [r for r in read_csv(path) if r.get('video_id')]
+        for row in rows:
+            row['video_title'] = html.unescape(row.get('video_title', ''))
         result[path.stem] = sorted(rows, key=lambda r: (int(r['year']) if r.get('year', '').isdigit() else 9999, r['artist']))
     output = ROOT / 'docs/data/playlists.json'
     output.write_text(json.dumps(result, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
+    channels = DATA / 'channels.json'
+    channel_output = ROOT / 'docs/data/playlist_channels.json'
+    channel_output.write_text(json.dumps(json.loads(channels.read_text(encoding='utf-8')) if channels.exists() else {}, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
 
 
 def main():
