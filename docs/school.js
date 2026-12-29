@@ -1311,8 +1311,8 @@
 
   // 069 の2回目から、校内News の掲示板はホールの左、「今年で○年」の掲示板はホールの右、額の壁はホールの正面の中央
   const newsX = () => hallX(0.3);
-  const noticeX = () => hallX(0.85);
-  const framesX = () => hallX(0.55);
+  const noticeX = () => hallX(0.16);
+  const framesX = () => hallX(0.58);
   const FS = 1.5; // ホールの額の壁の大きさ（今までの額の何倍か）
   // ---- 触ると反応するもの（ドットの座標。hit は触れる範囲、kind で動きを変える）
   function hotspots() {
@@ -1328,8 +1328,8 @@
       { kind: "trophy", x: d(5) - 28, hit: [d(5) - 35, 50, 13, 46], label: "トロフィー棚" },
       { kind: "pick", x: d(5) + 16, hit: [d(5) + 9, 110, 15, 16], label: "ピック" },
       { kind: "plant", x: d(3) - 22, hit: [d(3) - 28, 62, 9, 34], label: "鉢植え" },
-      // ホールの入口の自動販売機（069）
-      { kind: "vending", x: hallX(0.04), hit: [hallX(0.04) - 10, 58, 20, 38], label: "自動販売機" },
+      // ホールの奥の自動販売機（069）
+      { kind: "vending", x: hallX(0.93), hit: [hallX(0.93) - 10, 58, 20, 38], label: "自動販売機" },
       { kind: "metronome", x: sgap(1), hit: [sgap(1) - 6, 58, 11, 38], label: "メトロノーム" },
       // 謎解きを始める前の額の壁の布（069）。日誌や校長室の扉より先に並べる
       { kind: "cloth", x: framesX(), hit: [framesX() - 28 * FS, 51 - 8, 56 * FS, 24 * FS], label: "布のかかった額" },
