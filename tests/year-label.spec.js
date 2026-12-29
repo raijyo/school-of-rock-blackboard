@@ -27,6 +27,8 @@ async function openBoard(page, room, id) {
   await expect(page.locator("#classroom")).toBeVisible({ timeout: 30_000 });
   await expect.poll(async () => page.locator("#nodes g.node:not(.hidden)").count(), { timeout: 30_000 }).toBeGreaterThan(0);
   await page.waitForTimeout(1200);
+  // 生徒の会話の年（school.js）を見るので、学校のファイルを読んでおく（黒板を直接開いたときはあとで読む。指示書 073）
+  await page.evaluate(() => window.__ensureSchool && window.__ensureSchool());
 }
 
 const graph = JSON.parse(fs.readFileSync(path.join(__dirname, "..", "docs", "data", "graph.json"), "utf8"));
