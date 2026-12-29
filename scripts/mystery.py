@@ -23,6 +23,8 @@ ROOT = Path(__file__).resolve().parent.parent
 MYSTERY = ROOT / "docs" / "data" / "mystery.json"
 GRAPH = ROOT / "docs" / "data" / "graph.json"
 PRINCIPAL = ROOT / "docs" / "data" / "principal.json"
+PRINCIPAL_TALK = ROOT / "docs" / "data" / "principal_talk.json"
+QUOTES = ROOT / "docs" / "data" / "quotes.json"
 MYSTERY2 = ROOT / "docs" / "data" / "mystery2.json"
 NOTE = {"A": "A", "Bb": "B", "C": "C", "D": "D", "E": "E", "F": "F", "G": "G", "H": "H"}
 GERMAN = set("ABCDEFGH")
@@ -230,6 +232,44 @@ def check_principal(p, g=None):
     return errs
 
 
+def check_talk(t, quotes):
+    """校長の長い話と名言の解説（指示書 071）を確かめる。名言の text が quotes.json にあるか、
+    空の文がないか、1つの吹き出しが100字まで・4文まで、「間違い」「正解」と言っていないか"""
+    errs = []
+    texts = {q.get("text") for q in quotes}
+    said = []
+    for part, v in (t.get("hello") or {}).items():
+        for x in v:
+            said.append((f"あいさつ {part}", x))
+    for x in t.get("after") or []:
+        said.append(("選んだあと", x))
+    for c in t.get("chats") or []:
+        if not c.get("lines"):
+            errs.append(f"話 {c.get('id')}: 文がありません")
+        for x in c.get("lines") or []:
+            said.append((f"話 {c.get('id')}", x))
+    for i, c in enumerate(t.get("comments") or []):
+        who = c.get("artist_id") or f"{i + 1}つ目"
+        if c.get("text") not in texts:
+            errs.append(f"名言の解説 {who}: text が quotes.json の名言と同じではありません")
+        if not c.get("say"):
+            errs.append(f"名言の解説 {who}: 解説（say）がありません")
+        for x in c.get("say") or []:
+            said.append((f"名言の解説 {who}", x))
+    for where, x in said:
+        if not isinstance(x, str) or not x.strip():
+            errs.append(f"{where}: 空の文があります")
+            continue
+        if len(x) > 100:
+            errs.append(f"{where}: 1つの吹き出しは100字まで「{x[:20]}…」")
+        if sentences_ja(x) > 4:
+            errs.append(f"{where}: 1つの吹き出しは4文まで「{x[:20]}…」")
+        for w in ("まちがい", "間違い", "正解"):
+            if w in x:
+                errs.append(f"{where}: 「{w}」と言わない「{x[:20]}…」")
+    return errs
+
+
 def shortest_between(E, a, b, limit=40):
     """a から b へ、影響の線の向きにたどったときの、間にいる人の数（つながらなければ None）"""
     out = {}
@@ -342,6 +382,9 @@ def main(argv=None):
     errs = check(d, g)
     if PRINCIPAL.exists():
         errs += check_principal(json.loads(PRINCIPAL.read_text(encoding="utf-8")), g)
+    if PRINCIPAL_TALK.exists():
+        q = json.loads(QUOTES.read_text(encoding="utf-8")) if QUOTES.exists() else []
+        errs += check_talk(json.loads(PRINCIPAL_TALK.read_text(encoding="utf-8")), q if isinstance(q, list) else q.get("quotes", []))
     if MYSTERY2.exists():
         errs += check_mystery2(json.loads(MYSTERY2.read_text(encoding="utf-8")), g)
     for e in errs:
