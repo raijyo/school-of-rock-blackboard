@@ -1,12 +1,15 @@
 """日本の学校の教室の名簿（data/jp_rooms.csv）。raijyo さん 2026-12-29「ソウルやファンクにももクロがいるのは絶対おかしい」"""
 import csv
 import sys
+import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "scripts"))
 import build  # noqa: E402
+import collect  # noqa: E402
 
 
 class JpRooms(unittest.TestCase):
@@ -38,6 +41,30 @@ class JpRooms(unittest.TestCase):
         self.assertEqual([n["rooms"] for n in nodes],
                          [["pop", "rock"], ["jazz", "pop"], ["blues"], ["pop", "soul", "rock"]])
         self.assertNotIn("guessRoom", nodes[2])
+
+    def test_wikidata_lookup(self):
+        """名前で探し、日本の音楽の人だけを残す。同じ名前の医師や海外の人は拾わない"""
+        def hit(a, name, sl):
+            return {"a": {"value": f"http://x/{a}"}, "name": {"value": name}, "links": {"value": str(sl)}, "mb": {"value": f"mb-{a}"}}
+
+        def fake(q, retries=4):
+            if "rdfs:label" in q:
+                return [hit("Q1", "永井隆", 30), hit("Q2", "永井隆", 3), hit("Q3", "ICE", 50)]
+            if "altLabel" in q:
+                return [hit("Q4", "ICE", 2), hit("Q9", "永井隆", 90)]
+            ids = {"wd:Q17 .": ["Q1", "Q2", "Q4", "Q9"], "P136": ["Q2", "Q3", "Q4", "Q9"]}
+            return [{"a": {"value": f"http://x/{a}"}} for k, v in ids.items() if k in q for a in v]
+        rows = [{"names": ["永井隆"], "rooms": ["blues"], "qid": ""}, {"names": ["ICE"], "rooms": ["soul"], "qid": ""},
+                {"names": ["だれか"], "rooms": ["soul"], "qid": ""}]
+        with tempfile.TemporaryDirectory() as d, mock.patch.object(collect, "sparql", fake), \
+                mock.patch.object(collect.time, "sleep"), mock.patch.object(collect, "pick_mb", lambda q, v: v), \
+                mock.patch.object(collect, "ROOT", Path(d)):
+            (Path(d) / "data").mkdir()
+            got = collect.wikidata_jp_list(rows)
+            miss = (Path(d) / "data" / "jp_rooms_check.md").read_text(encoding="utf-8")
+        self.assertEqual({q: c["jp_row"] for q, c in got.items()}, {"Q2": "永井隆", "Q4": "ICE"})
+        self.assertIn("- だれか", miss)
+        self.assertNotIn("- ICE", miss)
 
 
 if __name__ == "__main__":
