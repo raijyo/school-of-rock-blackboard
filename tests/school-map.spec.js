@@ -195,9 +195,9 @@ for (const [label, hash] of [["世界", "#/"], ["日本", "#/jp/"]]) {
     }
     expect(d.doors.concat(d.specials).some((x) => inZ(x.x, Z.hall)), "ホールに教室のドアは置かない").toBe(false);
     const spot = (k) => d.spots.find((q) => q.kind === k);
-    for (const k of ["frames", "cloth", "board", "vending", "trophy"]) expect(inZ(spot(k).x + spot(k).w / 2, Z.hall), `${k} はホール`).toBe(true);
+    for (const k of ["frames", "cloth", "board", "vending"]) expect(inZ(spot(k).x + spot(k).w / 2, Z.hall), `${k} はホール`).toBe(true);
     for (const k of ["principal", "diary", "metronome"]) expect(inZ(spot(k).x + spot(k).w / 2, Z.staff), `${k} は職員棟`).toBe(true);
-    for (const k of ["locker", "cowbell", "clock", "plant", "pick"]) expect(inZ(spot(k).x + spot(k).w / 2, Z.class), `${k} は教室棟`).toBe(true);
+    for (const k of ["locker", "cowbell", "clock", "plant", "pick", "trophy"]) expect(inZ(spot(k).x + spot(k).w / 2, Z.class), `${k} は教室棟`).toBe(true);
     // 生徒も3つの場所に
     for (const z of [Z.class, Z.hall, Z.staff]) expect(d.npcs.some((n) => inZ(n.x, z)), `${z.id} に生徒`).toBe(true);
     // 左の端から右の奥まで歩く（途中で止まらず、場所の区切りを全部通る）

@@ -396,7 +396,7 @@
     if (dest.go) { const t = touchById(dest.go); if (!t || !t.rect) return; x = t.rect[0] + t.rect[2] / 2; }
     else x = targetX(dest.door);
     const far = Math.abs(x - me.x) > Math.max(160, VW * 0.8);
-    corridor.atDoor = corridor.stopAt = null; // 前に止まったドアは、走り出したら消す
+    corridor.atDoor = null; // 前に止まったドアは、走り出したら消す（stopAt は、走っている間にもう一度押すとすぐ着くのに使う）
     const go = () => { if (dest.go) goShortcut(dest.go); else goNearDoor(dest.door, true); };
     if (!far || reduceMotion()) { if (far) warpTo(x); go(); return; }
     // 走り出し → 暗く → 手前に出る → 走って着く
@@ -1325,8 +1325,7 @@
       { kind: "board", x: noticeX(), hit: [noticeX() - 19, 18, 38, 30], label: "掲示板" },
       { kind: "cowbell", x: d(1) + 22, hit: [d(1) + 19.5, 55, 9, 17], label: "非常ベル" },
       { kind: "clock", x: d(2), hit: [d(2) - 8, 12, 16, 16], label: "時計" },
-      // ホールの入口のトロフィー棚（069）
-      { kind: "trophy", x: hallX(0.16), hit: [hallX(0.16) - 7, 50, 13, 46], label: "トロフィー棚" },
+      { kind: "trophy", x: d(5) - 28, hit: [d(5) - 35, 50, 13, 46], label: "トロフィー棚" },
       { kind: "pick", x: d(5) + 16, hit: [d(5) + 9, 110, 15, 16], label: "ピック" },
       { kind: "plant", x: d(3) - 22, hit: [d(3) - 28, 62, 9, 34], label: "鉢植え" },
       // ホールの入口の自動販売機（069）
