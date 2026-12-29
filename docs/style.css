@@ -1752,9 +1752,9 @@ button.items-card { cursor: pointer; }
 .fd-key { width: 12px; height: 44px; background: #f8f6ee; box-shadow: 0 0 0 2px #2b2219; animation: fd-key .3s steps(2) both; }
 @keyframes fd-key { from { transform: translateY(-14px); } to { transform: translateY(0); background: #ffd95a; } }
 /* 札 */
-.fd-card { position: absolute; left: 50%; top: calc(var(--cy) + 96px); transform: translateX(-50%); width: max-content; max-width: min(88vw, 420px);
+.fd-card { position: absolute; left: 50%; top: min(calc(var(--cy) + 96px), calc(100% - 150px)); transform: translateX(-50%); width: max-content; max-width: min(88vw, 420px);
   display: flex; flex-direction: column; align-items: center; gap: 6px; opacity: 0; visibility: hidden; }
-.fd.big .fd-card { top: calc(var(--cy) + 150px); }
+.fd.big .fd-card { top: min(calc(var(--cy) + 150px), calc(100% - 150px)); }
 .fd.show .fd-card { visibility: visible; animation: fd-card .35s ease-out both; }
 .fd.now .fd-card { animation: none; opacity: 1; }
 @keyframes fd-card { from { transform: translate(-50%, 12px); opacity: 0; } to { transform: translateX(-50%); opacity: 1; } }

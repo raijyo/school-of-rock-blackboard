@@ -123,7 +123,8 @@
     start(queue.shift());
   }
 
-  function center() { return { x: innerWidth / 2, y: Math.min(innerHeight * 0.42, innerHeight / 2 - 40) }; }
+  // 絵と札は画面の上寄りに出す（下の自分の生徒が両手を上げるのが見えるように）
+  function center() { return { x: innerWidth / 2, y: innerHeight < 520 ? Math.max(70, innerHeight * 0.24) : Math.max(130, innerHeight * 0.3) }; }
   function target(o) {
     const b = o.to === "note" ? doc.querySelector(".mys-note-open") : o.kind === "item" ? doc.getElementById("items-open") : null;
     return b && b.getClientRects().length ? b : null;
