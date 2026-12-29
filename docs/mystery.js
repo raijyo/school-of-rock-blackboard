@@ -56,7 +56,7 @@
   // 手に入れたときのお祝い（指示書 049）。謎が1つ解けたときは少し豪華に
   const cheer = (o) => { if (window.Touch && window.Touch.celebrate) window.Touch.celebrate(o); };
   function give(id) { if (!item(id) || mem.have.includes(id)) return false; mem.have.push(id); const it = item(id); cheer({ name: it.name, img: artURL(it.art, 8) }); return true; }
-  function addDoc(id) { if (!D || !D.docs[id] || mem.docs.includes(id)) return false; mem.docs.push(id); addNote(`doc:${id}`); cheer({ name: `「${D.docs[id].title}」`, img: artURL("diary", 8) }); return true; }
+  function addDoc(id) { if (!D || !D.docs[id] || mem.docs.includes(id)) return false; mem.docs.push(id); addNote(`doc:${id}`); cheer({ text: `「${D.docs[id].title}」をノートに書いた！`, to: "note", img: artURL("diary", 8) }); return true; }
   function solvedCheer() { cheer({ text: "謎が1つ解けた！", big: true, img: artURL("diary", 8) }); }
   // 謎が解けた（記録して、ノートに「解けた」と分かったことを足す）
   function markSolved(k) { mem.solved[k] = true; addNote(`solved:${k}`); solvedCheer(); }

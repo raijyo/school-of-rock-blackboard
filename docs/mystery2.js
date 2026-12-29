@@ -55,7 +55,7 @@
     if (!D || !D.docs[id] || mem.docs.includes(id)) return false;
     mem.docs.push(id);
     addNote(`doc:${id}`);
-    K.cheer({ name: `「${D.docs[id].title}」`, img: K.artURL("diary", 8) });
+    K.cheer({ text: `「${D.docs[id].title}」をノートに書いた！`, to: "note", img: K.artURL("diary", 8) });
     return true;
   }
   function markSolved(k) {

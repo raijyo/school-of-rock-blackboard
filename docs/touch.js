@@ -426,7 +426,7 @@
     celQ = o;
     setTimeout(() => { const q = celQ; celQ = null; showCelebrate(q); }, 300);
   }
-  function showCelebrate({ name = "", img = "", text = "", big = false }) {
+  function showCelebrate({ name = "", img = "", text = "", big = false, to = "" }) {
     clearCelebrate();
     const box = div(`celebrate${big ? " big" : ""}`);
     box.setAttribute("role", "status");
@@ -449,10 +449,10 @@
     box.append(div("cel-name", text || `${name}を手に入れた！`));
     doc.body.append(box);
     celEl = box;
-    // 最後に「🎒 持ち物」のボタンへ飛んで吸い込まれる
+    // 最後に「🎒 持ち物」（ノートに書いたことは「📓 ノート」）のボタンへ飛んで吸い込まれる
     celT.push(setTimeout(() => {
-      const bag = doc.getElementById("items-open"), im = box.querySelector(".cel-img");
-      if (bag && im && bag.offsetParent) {
+      const bag = to === "note" ? doc.querySelector(".mys-note-open") : doc.getElementById("items-open"), im = box.querySelector(".cel-img");
+      if (bag && im && bag.getClientRects().length) {
         const a = im.getBoundingClientRect(), b = bag.getBoundingClientRect();
         im.style.setProperty("--fx", `${Math.round(b.left + b.width / 2 - (a.left + a.width / 2))}px`);
         im.style.setProperty("--fy", `${Math.round(b.top + b.height / 2 - (a.top + a.height / 2))}px`);
