@@ -1642,3 +1642,18 @@ button.items-card { cursor: pointer; }
 .mys-wall-path .mys-note { color: #2b2219; }
 .mys-panel .mys-wall-path .mys-person { background: #fff; border: 2px solid #8a5a2a; }
 .mys-panel .mys-wall-path .mys-del { align-self: flex-end; background: transparent; color: #8a2a2a; border: 2px solid #8a2a2a; }
+
+/* ---------------------------------------------------------------- 校長の長い話と名言（指示書 071） */
+/* 話のあいだは箱の大きさを変えず、ボタンをいつも下に置く（押し間違えないように） */
+.prn-talk.long { height: 400px; overflow-y: auto; box-sizing: border-box; }
+.prn-talk.long > .prn-acts { margin-top: auto; position: sticky; bottom: -10px; padding: 8px 0 10px; background: #f4f1e6; }
+.prn-title-line { margin: 0; font-size: 15px; color: #6b5a44; }
+.prn-quote { display: flex; flex-direction: column; gap: 4px; padding: 8px 10px; border-radius: 8px; background: #2a1f34; color: #f4f1e6; }
+.prn-q-who { display: flex; align-items: center; gap: 8px; }
+.prn-q-who img, .prn-q-who canvas { width: 48px; height: 48px; border-radius: 50%; flex: none; }
+.mys-panel .prn-talk .prn-q-name { background: transparent; color: #ffd95a; border: 0; padding: 0; min-height: 44px; font-size: 16px; font-weight: 700; text-decoration: underline; cursor: pointer; }
+.prn-q-ja { margin: 0; font-size: 19px; line-height: 1.55; font-weight: 700; }
+.prn-q-en { margin: 0; font-size: 15px; line-height: 1.45; color: #d8d0c4; font-style: italic; }
+.prn-talk .prn-quote a.prn-q-src { color: #bfe6f8; display: inline-flex; align-items: center; min-height: 44px; font-size: 15px; }
+.prn-talk .prn-auto.on { background: #e2b84a; color: #2a1f34; }
+@media (max-width: 640px) { .prn-talk.long { height: 440px; } .prn-q-ja { font-size: 17px; } }

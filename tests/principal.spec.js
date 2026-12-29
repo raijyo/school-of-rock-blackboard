@@ -143,7 +143,9 @@ test("校長室（063）: 初めて入るとお礼が1文ずつ出て、その�
   await shot(page, testInfo, "063_壁の紙");
   // 2回目: お礼は出ない。同じ日なので、今日の紙を見せるだけ（もう1曲は足せる）
   await office(page);
-  await expect(talk(page)).toBeHidden();
+  // 2回目からは、お礼ではなく、時間帯の一言から（指示書 071）
+  await expect(talk(page).locator(".prn-hello")).toHaveCount(1);
+  await expect(talk(page)).not.toContainText(P.thanks[0]);
   await expect(wall.locator(".prn-paper")).toHaveCount(1);
   await page.locator(".mys-panel.office .prn-name").click();
   await expect(act(page, "もう一度聴く")).toHaveCount(0);
@@ -161,7 +163,8 @@ test("校長室（063）: 別の日は同じ曲をすすめ、書くまで前の
   const prev = { date: ago(2, "month"), mood: "さびしい", heard: "前の日の答え" };
   await start(page, { thanked: true, songs: [{ id: "s1", title: "Blackbird", artist: "The Beatles", entries: [prev] }] });
   await office(page);
-  await expect(talk(page), "お礼はもう読んだ").toBeHidden();
+  await expect(talk(page).locator(".prn-hello"), "お礼はもう読んだ。時間帯の一言から（指示書 071）").toHaveCount(1);
+  await expect(talk(page)).not.toContainText(P.thanks[0]);
   await expect(page.locator(".mys-panel.office"), "書くまで前の答えは見えない").not.toContainText("前の日の答え");
   await expect(page.locator(".mys-panel.office .prn-hidden")).toBeVisible();
   await page.locator(".mys-panel.office .prn-name").click();

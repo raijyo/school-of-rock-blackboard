@@ -9,7 +9,8 @@
   const MAX_SONGS = 5, HEARD_MAX = 60;
   const doc = document;
   let P = null;
-  const blank = () => ({ thanked: false, songs: [] });
+  // lastVisit: 最後に来た日（7日ぶり以上なら back の一言）。chats / quotes: 聞き終わるまで同じ話・名言を出さないための記録（指示書 071）
+  const blank = () => ({ thanked: false, songs: [], lastVisit: "", chats: [], quotes: [] });
   let mem = blank();
   let todayOverride = null; // 確認用（日付を動かす）
 
@@ -19,6 +20,10 @@
       if (v && typeof v === "object") {
         mem = blank();
         mem.thanked = !!v.thanked;
+        if (typeof v.lastVisit === "string") mem.lastVisit = v.lastVisit;
+        if (Array.isArray(v.chats)) mem.chats = v.chats.filter((x) => typeof x === "string");
+        if (Array.isArray(v.quotes)) mem.quotes = v.quotes.filter((x) => typeof x === "string");
+        for (const k of Object.keys(v)) if (!(k in mem)) mem[k] = v[k]; // 知らない項目も消さずに残す
         if (Array.isArray(v.songs)) mem.songs = v.songs.filter((s) => s && typeof s.title === "string").slice(0, MAX_SONGS)
           .map((s) => ({ id: String(s.id || Math.random().toString(36).slice(2)), title: s.title, artist: String(s.artist || ""), artistId: s.artistId || "",
             entries: (Array.isArray(s.entries) ? s.entries : []).filter((e) => e && /^\d{4}-\d{2}-\d{2}$/.test(e.date)).map((e) => ({ date: e.date, mood: String(e.mood || ""), heard: String(e.heard || "") })) }));
@@ -90,8 +95,10 @@
     for (let k = 0; k < 6; k++) R(156 + k * 12, 96, 8, 10, ["#c0392b", "#2d6a9a", "#e2b84a", "#3a9a4a"][k % 4]);
     // 校長（窓の前。こちらに背を向けて立つ。3倍のドット）
     const still = reduce();
-    const breath = still ? 0 : Math.round((Math.sin(t / 1400) + 1) * 0.6); // 肩が息で上下する
-    const nod = still ? 0 : (Math.floor(t / 4200) % 5 === 2 ? 2 : 0); // ときどき頭が少し動く
+    const breath = still ? 0 : Math.round((Math.sin(t / (ui && ui.talking ? 520 : 1400)) + 1) * (ui && ui.talking ? 1.2 : 0.6)); // 肩が息で上下する
+    const talking = !!(ui && ui.talking);
+    // ときどき頭が少し動く。話しているあいだは、頭と肩が少し多く動く（指示書 071。顔は見せない）
+    const nod = still ? 0 : talking ? (Math.sin(t / 240) > 0.3 ? 2 : 0) : (Math.floor(t / 4200) % 5 === 2 ? 2 : 0);
     const S = 3, cx = 345, base = 168;
     const B = (x, y, w, h, c) => R(cx + x * S, base + y * S, w * S, h * S, c);
     B(-5, -2, 4, 2, look.shoe); B(1, -2, 4, 2, look.shoe); // 靴
@@ -134,7 +141,7 @@
     if (buttons && buttons.length) { const row = el("div", "prn-acts"); for (const b of buttons) row.append(b); t.append(row); }
     t.hidden = false;
   }
-  function close() { ui.talk.hidden = true; ui.talk.replaceChildren(); ui.state = null; renderWall(); }
+  function close() { stopAuto(); ui.talking = false; ui.talk.classList.remove("long"); ui.talk.hidden = true; ui.talk.replaceChildren(); ui.state = null; renderWall(); }
 
   // お礼（1文ずつ押して進む。最後の文から「初めての日」につながる。やらずに閉じてもよい）
   function thanks(i = 0) {
@@ -147,7 +154,12 @@
   }
   // 校長を押したとき（校長は話さず、できることのボタンだけ出す。別の日なら、同じ曲をもう一度すすめる）
   function menu() {
+    stopAuto();
+    ui.talking = false;
+    ui.talk.classList.remove("long");
     const acts = [];
+    if (TALK && TALK.chats && TALK.chats.length) acts.push(btn("話を聞く", "prn-chat-btn", () => chat()));
+    if (TALK && liveComments().length) acts.push(btn("名言を聞く", "prn-quote-btn", () => quoteTalk()));
     for (const s of due()) acts.push(btn(`「${s.title}」をもう一度聴く`, "prn-again", () => listen(s)));
     if (mem.songs.length < MAX_SONGS) acts.push(btn(mem.songs.length ? "もう1曲教える" : "1曲教える", "prn-go", () => pick()));
     acts.push(btn("お礼を読み返す", "prn-reread", () => thanks(0)));
@@ -322,6 +334,127 @@
     ui.state = { kind: "portrait", id: q.id };
   }
 
+  // ---------------------------------------------------------------- 長い話と名言（指示書 071）
+  // 文は docs/data/principal_talk.json（変えない、足さない）。名言は docs/data/quotes.json の、text が同じもの
+  let TALK = null, QUOTES = null, talkLoad = null;
+  function loadTalk() {
+    if (!talkLoad) {
+      const get = (u) => fetch(u, { cache: "no-cache" }).then((r) => (r.ok ? r.json() : null)).catch(() => null);
+      talkLoad = Promise.all([get("data/principal_talk.json"), get("data/quotes.json")]).then(([t, q]) => {
+        TALK = t;
+        QUOTES = Array.isArray(q) ? q : q && Array.isArray(q.quotes) ? q.quotes : [];
+        return t;
+      });
+    }
+    return talkLoad;
+  }
+  const quoteOf = (c) => (QUOTES || []).find((q) => q.text === c.text) || null;
+  // 解説があり、名言の text が合うものだけ（合わないものは飛ばす）
+  const liveComments = () => ((TALK && TALK.comments) || []).filter((c) => c && c.text && Array.isArray(c.say) && c.say.length && quoteOf(c));
+  const nodeOf = (id) => (ui.ctx.nodes() || []).find((n) => n.id === id) || null;
+  // 自動で話す（最初は切る。動きを減らす設定の人には、押して進む形だけ）
+  let auto = false, autoT = 0;
+  const canAuto = () => !reduce();
+  function stopAuto() { clearTimeout(autoT); autoT = 0; }
+  function autoNext(text, fn) {
+    stopAuto();
+    if (!auto || !canAuto()) return;
+    autoT = setTimeout(fn, Math.max(3000, String(text || "").length * 90));
+  }
+  function autoBtn(redo) {
+    if (!canAuto()) return null;
+    const b = btn(auto ? "自動で話す: 入" : "自動で話す: 切", `prn-auto${auto ? " on" : ""}`, () => { auto = !auto; redo(); });
+    b.setAttribute("aria-pressed", auto ? "true" : "false");
+    return b;
+  }
+  // 話の箱は大きさを変えず、ボタンが動いて押し間違えないようにする
+  function talkBox(head, lines, acts, tag) {
+    ui.talking = true;
+    say(lines, acts.filter(Boolean), tag);
+    ui.talk.classList.add("long");
+    if (head) ui.talk.insertBefore(head, ui.talk.querySelector(".prn-line") || ui.talk.querySelector(".prn-acts"));
+  }
+  // 話を聞く: 話を1つ。吹き出し1つに1文ずつ、「次へ」で進む。終わったら「もっと聞く」で次の話へ
+  function nextChat() {
+    const all = (TALK && TALK.chats) || [];
+    let left = all.filter((c) => !mem.chats.includes(c.id));
+    if (!left.length) { mem.chats = []; left = all.slice(); } // 全部聞き終わったら、また初めから
+    const c = left[0];
+    if (c) { mem.chats.push(c.id); save(); }
+    return c;
+  }
+  function chat(c = null, i = 0) {
+    c = c || nextChat();
+    if (!c) return menu();
+    const n = c.lines.length, line = c.lines[i];
+    const redo = () => chat(c, i);
+    const more = i >= n - 1;
+    const go = more ? btn("もっと聞く", "prn-more", () => chat()) : btn("次へ", "prn-next", () => chat(c, i + 1));
+    talkBox(el("p", "prn-title-line", `${c.title}（${i + 1} / ${n}）`), [line], [btn("止める", "prn-stop", () => menu()), autoBtn(redo), go]);
+    ui.state = { kind: "chat", id: c.id, i };
+    autoNext(line, () => (more ? chat() : chat(c, i + 1)));
+  }
+  // 名言を聞く: 名言を大きく見せ、校長が解説を1文ずつ話す。終わったら次の名言へ進み、止めるまで続く
+  function nextComment() {
+    const all = liveComments();
+    if (!all.length) return null;
+    let left = all.filter((c) => !mem.quotes.includes(c.text));
+    if (!left.length) { mem.quotes = mem.quotes.slice(-1); left = all.filter((c) => !mem.quotes.includes(c.text)); } // 全部聞き終わったら、また初めから
+    const lastId = (() => { const t = mem.quotes[mem.quotes.length - 1]; const c = all.find((x) => x.text === t); return c ? c.artist_id : ""; })();
+    const other = left.filter((c) => c.artist_id !== lastId); // 同じ人の名言は続けて出さない
+    if (other.length) left = other;
+    const pop = (c) => { const nd = nodeOf(c.artist_id); return nd ? nd.pop || 0 : 0; };
+    // 最初の5つは、黒板の知名度の高い人から。そのあとは混ぜて出す
+    const c = mem.quotes.length < 5 ? left.slice().sort((a, b) => pop(b) - pop(a))[0] : left[Math.floor(Math.random() * left.length)];
+    mem.quotes.push(c.text);
+    if (mem.quotes.length > 400) mem.quotes = mem.quotes.slice(-400);
+    save();
+    return c;
+  }
+  function quoteHead(c) {
+    const q = quoteOf(c), nd = nodeOf(c.artist_id);
+    const box = el("div", "prn-quote");
+    const who = el("div", "prn-q-who");
+    if (nd && ui.ctx.face) { const im = ui.ctx.face(nd, 48); if (im) who.append(im); }
+    const name = nd ? ui.ctx.name(nd) : q.name || "";
+    if (nd && ui.ctx.board) {
+      // 名前を押すと、黒板のその人へ。戻ると続きから
+      who.append(btn(name, "prn-q-name", () => { resume = { kind: "quote", text: c.text, i: (ui.state && ui.state.i) || 0 }; stopAuto(); if (window.Mystery && window.Mystery.close) window.Mystery.close(); ui.ctx.board(nd.id); }));
+    } else who.append(el("b", "prn-q-name", name));
+    box.append(who);
+    if (q.ja) box.append(el("p", "prn-q-ja", `「${q.ja}」`));
+    box.append(el("p", "prn-q-en", q.text));
+    const src = [q.where, q.date].filter(Boolean).join("、");
+    if (q.url && /^https:\/\//.test(q.url)) { const a = el("a", "prn-q-src", `出典: ${src || "出典"} ↗`); a.href = q.url; a.target = "_blank"; a.rel = "noopener"; box.append(a); }
+    else if (src) box.append(el("small", "prn-q-src", `出典: ${src}`));
+    return box;
+  }
+  function quoteTalk(c = null, i = 0) {
+    c = c || nextComment();
+    if (!c) return menu();
+    const n = c.say.length, line = c.say[i];
+    const last1 = i >= n - 1;
+    const go = btn(last1 ? "次の名言へ" : "次へ", "prn-next", () => (last1 ? quoteTalk() : quoteTalk(c, i + 1)));
+    talkBox(quoteHead(c), [line], [btn("止める", "prn-stop", () => menu()), autoBtn(() => quoteTalk(c, i)), go]);
+    ui.state = { kind: "quote", text: c.text, artist: c.artist_id, i };
+    autoNext(line, () => (last1 ? quoteTalk() : quoteTalk(c, i + 1)));
+  }
+  let resume = null; // 名前から黒板へ行って戻ったとき、続きから
+  // 入ったときの一言（時間帯ごと。7日以上来ていなければ back）
+  function hello() {
+    const H = (TALK && TALK.hello) || {};
+    const gap = mem.lastVisit ? days(mem.lastVisit, today()) : 0;
+    const part = partOfDay();
+    const list = gap >= 7 && H.back && H.back.length ? H.back : H[part] || [];
+    if (!list.length) return false;
+    const line = list[Math.floor(Math.random() * list.length)];
+    menu();
+    ui.talk.insertBefore(el("p", "prn-line prn-hello", line), ui.talk.querySelector(".prn-acts"));
+    ui.talk.insertBefore(el("b", "prn-tag", "校長 raijyo"), ui.talk.firstChild);
+    ui.state = { kind: "hello" };
+    return true;
+  }
+
   // ---------------------------------------------------------------- 校長室に置く
   // stage: 絵の入る箱（canvas を中に作る）、after: お礼と問いかけを出す場所（種明かしより先）、ctx: mystery.js の ctx
   function mount(stage, after, ctx, look) {
@@ -354,12 +487,20 @@
     const speak = () => { if (P && !(ui.state && ui.state.kind === "thanks")) menu(); };
     tag.addEventListener("click", (e) => { e.stopPropagation(); speak(); });
     hit.addEventListener("click", (e) => { e.stopPropagation(); speak(); });
-    ready.then(() => {
+    Promise.all([ready, loadTalk()]).then(() => {
       if (!P || !ui || ui.talk !== talk) return;
       renderPortraits(ports);
       renderWall();
-      // 初めて入ったとき（すでに謎を解いた人も、次に入ったとき1回）お礼を言う
-      if (!mem.thanked) thanks(0);
+      const first = !mem.thanked;
+      // 黒板から戻ってきたら、名言の続きから
+      const r = resume;
+      resume = null;
+      // 初めて入ったとき（すでに謎を解いた人も、次に入ったとき1回）お礼を言う。2回目からは、時間帯の一言から
+      if (first) thanks(0);
+      else if (r && r.kind === "quote") { const c = liveComments().find((x) => x.text === r.text); if (c) quoteTalk(c, Math.min(r.i, c.say.length - 1)); else hello(); }
+      else hello();
+      mem.lastVisit = today();
+      save();
     });
   }
 
@@ -367,5 +508,6 @@
     mount, ready: () => !!P, data: () => P,
     _mem: () => JSON.parse(JSON.stringify(mem)), _today: (s) => { todayOverride = s || null; }, _reload: () => load(),
     _state: () => (ui && ui.state ? { ...ui.state } : null), _text: textAll,
+    _talking: () => !!(ui && ui.talking), _talk: () => TALK, _auto: (on) => { auto = !!on; },
   };
 })();
