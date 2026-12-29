@@ -110,6 +110,24 @@ def chunks(xs, n):
         yield xs[i:i + n]
 
 
+def name_lits(n: str) -> str:
+    return " ".join(f"{json.dumps(n, ensure_ascii=False)}@{lang}" for lang in ("en", "ja"))
+
+
+def name_chunks(names, n=60, limit=5000):
+    """名前を、問い合わせの URL が長くなりすぎない数ずつに分ける。日本語は1文字が9文字に延びるので、数だけで分けると 414 で断られる"""
+    part, size = [], 0
+    for x in names:
+        w = len(urllib.parse.quote(name_lits(x))) + 3
+        if part and (len(part) >= n or size + w > limit):
+            yield part
+            part, size = [], 0
+        part.append(x)
+        size += w
+    if part:
+        yield part
+
+
 JAPAN = "Q17"
 
 
@@ -252,8 +270,8 @@ def wikidata_canon(names: list[str], rock_only: bool = True, canon: bool = True,
     """data/canon.txt の名前を Wikidata の名前（英語・日本語）で探す。
     rock_only のときはロック系か日本の人に限る（canon_rooms.txt はジャンルを問わない）。"""
     found = {}
-    for part in chunks(names, 60):
-        lits = " ".join(f'{json.dumps(n, ensure_ascii=False)}@{lang}' for n in part for lang in ("en", "ja"))
+    for part in name_chunks(names):
+        lits = " ".join(name_lits(n) for n in part)
         # any_genre: ジャンル（P136）が書かれていない人も探す（音楽室の名手。バディ・リッチやグレン・グールドは Wikidata にジャンルがない）
         where = (f"{{ ?a wdt:P136/wdt:P279* wd:{ROCK} }} UNION {{ ?a wdt:P495 wd:{JAPAN} }} UNION "
                  f"{{ ?a wdt:P27 wd:{JAPAN} }}") if rock_only else "" if any_genre else "?a wdt:P136 ?genre ."
@@ -306,11 +324,11 @@ def wikidata_jp_list(rows: list[dict], budget: float = 900) -> dict:
     start = time.time()
     # 1. 名前で探す（索引だけで済む軽い問い合わせ。国や職業の条件を一緒に付けると、時間切れになる）
     for main, prop in ((1, "rdfs:label"), (0, "skos:altLabel")):
-        for part in chunks(sorted(row_of), 60):
+        for part in name_chunks(sorted(row_of)):
             if time.time() - start > budget:
                 log("  japan rooms list: 時間の上限。残りは次の回")
                 break
-            lits = " ".join(f"{json.dumps(n, ensure_ascii=False)}@{lang}" for n in part for lang in ("en", "ja"))
+            lits = " ".join(name_lits(n) for n in part)
             q = f"""
 SELECT ?a ?name (GROUP_CONCAT(DISTINCT ?mbid; separator=" ") AS ?mb) (MAX(?sl) AS ?links) WHERE {{
   VALUES ?name {{ {lits} }}
