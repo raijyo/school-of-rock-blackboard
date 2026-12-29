@@ -1652,10 +1652,13 @@
     if (window.Tour && window.Tour.active()) return;
     const seen = tourSeen();
     if (seen.intro || usedBefore()) return;
-    // 廊下が描かれてから話しかける
+    // 廊下が描かれてから話しかける。それまで、廊下の5秒の案内は待たせる（「自分で歩く」を選んだら、そのあと出る）
+    const T0 = window.Touch;
+    if (T0 && T0.hold) T0.hold(true);
+    const release = () => { if (T0 && T0.hold && !(window.Tour && window.Tour.active())) T0.hold(false); };
     setTimeout(() => {
-      if ($("#school").hidden || tourSeen().intro) return;
-      loadTour().then((T) => { if (T && !T.active() && !$("#school").hidden) T.intro(); });
+      if ($("#school").hidden || tourSeen().intro) { release(); return; }
+      loadTour().then((T) => { if (T && !T.active() && !$("#school").hidden) T.intro(); else release(); }, release);
     }, 900);
   }
   function boardGuideMaybe() {

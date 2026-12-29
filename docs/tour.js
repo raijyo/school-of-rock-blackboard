@@ -30,6 +30,8 @@
       for (const ev of ["pointerdown", "pointerup", "mousedown", "touchstart", "click"]) box.addEventListener(ev, (e) => e.stopPropagation());
       box.addEventListener("keydown", (e) => { if (e.key === "Escape") { e.preventDefault(); stop("x"); } });
       doc.body.append(box);
+      // 絵が読み込まれて箱の高さが変わったら、置き直す（画面の外へはみ出さない）
+      if (window.ResizeObserver) new ResizeObserver(() => { if (box) place(lastR); }).observe(box);
     }
   }
   function clear() {
@@ -46,7 +48,7 @@
     const body = el("div", "tour-body");
     if (art) {
       const src = window.School && window.School.guideArt ? window.School.guideArt(3) : "";
-      if (src) { const im = el("img", "tour-art"); im.alt = ""; im.src = src; body.append(im); }
+      if (src) { const im = el("img", "tour-art"); im.alt = ""; im.addEventListener("load", () => place(lastR)); im.src = src; body.append(im); }
     }
     body.append(el("p", "tour-text", text));
     box.append(body);
@@ -79,7 +81,9 @@
     } else hole.hidden = true;
     place(r);
   }
+  let lastR = null;
   function place(r) {
+    lastR = r || null;
     if (!box) return;
     const W = innerWidth, H = innerHeight;
     const bw = Math.min(360, W - 16);
