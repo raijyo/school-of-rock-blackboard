@@ -141,3 +141,56 @@ test("軽くする（073）: 黒板を直接開いたあとも、持ち物と謎
   await page.waitForTimeout(1500);
   expect(await page.evaluate(() => localStorage.getItem("school.grade")), "学校のファイルを読む前は、学年を数え直さない").toBe("3");
 });
+
+// 指示書 073: 変える前と後で、5秒に読む量（圧縮前・圧縮後）と、黒板に最初の写真が届くまでの時間を比べる（スマホ 360×740）。
+// 「前」は、公開ページ（main）の写真のシートと faces.json を使い、学校のファイルも最初に全部読む形にして測る（届かないときは「後」だけ）
+const zlib = require("zlib");
+const PAGES = "https://raijyo.github.io/school-of-rock-blackboard/";
+async function measure073(page, before) {
+  const got = new Map();
+  let t0 = 0, first = null;
+  page.on("response", async (r) => {
+    try {
+      const u = new URL(r.url());
+      const name = u.pathname.split("/").pop() || u.pathname;
+      const b = await r.body();
+      const gz = /\.(jpg|png|woff2?)$/.test(name) ? b.length : zlib.gzipSync(b).length;
+      const x = got.get(name) || { raw: 0, gz: 0 };
+      got.set(name, { raw: x.raw + b.length, gz: x.gz + gz });
+      if (/^faces-\d+\.jpg$/.test(name) && first == null) first = Date.now() - t0;
+    } catch (_) { /* 中身のない応答 */ }
+  });
+  if (before) {
+    await page.route("**/index.html*", async (route) => {
+      const res = await route.fetch();
+      const body = (await res.text()).replace(/if \(\/\^#.*?__schoolLater = SCHOOL_ONLY;.*?\}/, "");
+      await route.fulfill({ response: res, body });
+    });
+    await page.route(/\/data\/faces\.json/, async (route) => route.fulfill({ response: await route.fetch({ url: `${PAGES}data/faces.json` }) }));
+    await page.route(/\/img\/faces-\d+\.jpg/, async (route) => {
+      const name = new URL(route.request().url()).pathname.split("/").pop();
+      await route.fulfill({ response: await route.fetch({ url: `${PAGES}img/${name}` }) });
+    });
+  }
+  t0 = Date.now();
+  await page.goto("index.html#/room/rock/");
+  await page.waitForTimeout(5000);
+  const raw = [...got.values()].reduce((a, b) => a + b.raw, 0), gz = [...got.values()].reduce((a, b) => a + b.gz, 0);
+  return { raw, gz, first, sheets: [...got.keys()].filter((k) => /^faces-/.test(k)).length, school: got.has("school.js") };
+}
+test("軽くする（073）: 変える前と後の、5秒に読む量と最初の写真までの時間", async ({ browser }, testInfo) => {
+  test.skip(testInfo.project.name !== "スマホ", "スマホの幅で測る");
+  test.setTimeout(120_000);
+  const use = testInfo.project.use;
+  const run = async (before) => {
+    const ctx = await browser.newContext({ viewport: use.viewport, hasTouch: use.hasTouch, isMobile: use.isMobile, deviceScaleFactor: use.deviceScaleFactor, baseURL: use.baseURL || "http://127.0.0.1:8000/" });
+    await ctx.addInitScript(() => { try { for (const k of ["corridor", "classroom", "staff", "board", "music"]) localStorage.setItem(`touch.tour.${k}`, "1"); } catch (_) { /* よい */ } });
+    const page = await ctx.newPage();
+    try { return await measure073(page, before); } catch (e) { return { err: String(e) }; } finally { await ctx.close(); }
+  };
+  const mb = (n) => (n / 1024 / 1024).toFixed(2);
+  const after = await run(false);
+  const prev = await run(true);
+  for (const [k, r] of [["前", prev], ["後", after]]) console.log(r.err ? `LITE073 ${k} 測れない ${r.err}` : `LITE073 ${k} 圧縮前=${mb(r.raw)}MB 圧縮後=${mb(r.gz)}MB 最初の写真=${r.first}ms シート=${r.sheets}枚 学校のファイル=${r.school ? "読んだ" : "読まない"}`);
+  expect(after.raw, "後は6MB以下").toBeLessThanOrEqual(6 * 1024 * 1024);
+});
