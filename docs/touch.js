@@ -234,7 +234,7 @@
     clearTimeout(b._t);
     const life = (buttons.length ? sec + 3 : sec) * 1000;
     // お祝い（指示書 049）が出ている間は、吹き出しを隠して待たせ、お祝いが終わってから出す（重なって読めないので。指示書 055）
-    if (celQ || (celEl && celEl.isConnected)) { b.classList.add("cel-wait"); celWait.push({ b, life }); return b; }
+    if (celQ || (celEl && celEl.isConnected) || (window.Find && window.Find.busy())) { b.classList.add("cel-wait"); celWait.push({ b, life }); return b; }
     b._t = setTimeout(() => b.remove(), life);
     return b;
   }
@@ -429,6 +429,8 @@
     for (const { b, life } of w) { if (!b.isConnected) continue; b.classList.remove("cel-wait"); clearTimeout(b._t); b._t = setTimeout(() => b.remove(), life); }
   }
   function celebrate(o) {
+    // 見つけたときの見せ場（指示書 072。docs/find.js）があれば、そちらで順に出す（ツアーなどの途中は、そちらが待たせる）
+    if (window.Find && window.Find.show) { window.Find.show(o); return; }
     if (held) { if (!heldCel || (o.big && !heldCel.big)) heldCel = o; return; }
     if (celQ) { if (o.big && !celQ.big) celQ = o; return; }
     celQ = o;
@@ -474,6 +476,6 @@
   // 画面のどこかを押すと、すぐ終わる（押したものは止めない）
   doc.addEventListener("pointerdown", () => { if (celEl) endCelebrate(); }, { capture: true, passive: true });
 
-  window.Touch = { celebrate, hold, held: () => held, closeX, tipOf, sync, follow, press, pulse, note, say, going, clearGoing, helpButton, tourDone, markTour, banner, wire, loading, showTip, hideTip, layer };
+  window.Touch = { celebrate, _release: releaseSays, hold, held: () => held, closeX, tipOf, sync, follow, press, pulse, note, say, going, clearGoing, helpButton, tourDone, markTour, banner, wire, loading, showTip, hideTip, layer };
   if (doc.readyState === "loading") doc.addEventListener("DOMContentLoaded", wire); else wire();
 })();

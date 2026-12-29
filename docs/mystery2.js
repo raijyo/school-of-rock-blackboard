@@ -43,7 +43,8 @@
   function give(id) {
     if (!item(id) || mem.have.includes(id)) return false;
     mem.have.push(id);
-    K.cheer({ name: item(id).name, img: K.artURL(item(id).art, 8) });
+    const all = D && D.items ? D.items.length : 0;
+    K.cheer({ kind: "item", id, name: item(id).name, img: K.artURL(item(id).art, 8), desc: K.firstLine ? K.firstLine(item(id).hint) : "", first: true, left: all ? Math.max(0, all - mem.have.length) : null, count: mem.have.length });
     return true;
   }
   function addNote(k, t) {
@@ -55,13 +56,14 @@
     if (!D || !D.docs[id] || mem.docs.includes(id)) return false;
     mem.docs.push(id);
     addNote(`doc:${id}`);
-    K.cheer({ text: `「${D.docs[id].title}」をノートに書いた！`, to: "note", img: K.artURL("diary", 8) });
+    K.cheer({ kind: "doc", id, text: `「${D.docs[id].title}」をノートに書いた！`, to: "note", img: K.artURL("diary", 8), count: mem.docs.length });
     return true;
   }
   function markSolved(k) {
     mem.solved[k] = true;
     addNote(`solved:${k}`);
-    K.cheer({ text: "謎が1つ解けた！", big: true, img: K.artURL("diary", 8) });
+    const last = D && D.puzzles && Object.keys(D.puzzles).every((q) => mem.solved[q]);
+    K.cheer({ kind: last ? "chapter" : "solve", id: k, text: last ? "謎が全部解けた！ 第2章クリア" : "謎が1つ解けた！", big: true, img: K.artURL("diary", 8) });
   }
   function noteSay(pid, kind, text) { if (addNote(`say:${pid}:${kind}`, text)) save(); }
   function start() {
