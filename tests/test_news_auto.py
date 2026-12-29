@@ -37,6 +37,25 @@ class Releases(unittest.TestCase):
         # 日本語名がない人は英語名
         self.assertEqual(self.rows(rg(**{"artist-credit": [{"artist": {"id": "s1"}}]}))[0]["headline"], "Solo Singer、アルバム『New Album』を発売")
 
+    def test_long_title_is_shortened_not_dropped(self):
+        # 見出しが60字を超えると build.py の確かめで記事ごと外されるので、題の終わりを「…」にして収める
+        long = "AKB48-studio recordings collection-TeamA 7th Stage [M.T.ni sasagu]"
+        head = self.rows(rg(title=long))[0]["headline"]
+        self.assertLessEqual(len(head), na.HEAD_MAX)
+        self.assertTrue(head.startswith("テスト・バンド、アルバム『AKB48-studio"))
+        self.assertTrue(head.endswith("…』を発売"))
+        # 本文は150字までなので、この長さの題はそのまま書く
+        self.assertIn(long, self.rows(rg(title=long))[0]["summary"])
+        huge = self.rows(rg(title="y" * 200))[0]
+        self.assertLessEqual(len(huge["summary"]), na.SUM_MAX)
+        self.assertLessEqual(len(huge["headline"]), na.HEAD_MAX)
+        # 上限は紙面の確かめ（news.py）と同じ
+        import news
+        self.assertEqual((na.HEAD_MAX, na.SUM_MAX), (news.AUTO_HEAD_MAX, news.AUTO_SUM[1]))
+        # ちょうど60字ならそのまま
+        t = "x" * (60 - len("テスト・バンド、アルバム『』を発売"))
+        self.assertEqual(self.rows(rg(title=t))[0]["headline"], f"テスト・バンド、アルバム『{t}』を発売")
+
     def test_skips_what_should_not_be_news(self):
         self.assertEqual(self.rows(
             rg(**{"secondary-types": ["Live"]}), rg(**{"secondary-types": ["Compilation"]}),
