@@ -396,6 +396,7 @@
     if (dest.go) { const t = touchById(dest.go); if (!t || !t.rect) return; x = t.rect[0] + t.rect[2] / 2; }
     else x = targetX(dest.door);
     const far = Math.abs(x - me.x) > Math.max(160, VW * 0.8);
+    corridor.atDoor = corridor.stopAt = null; // 前に止まったドアは、走り出したら消す
     const go = () => { if (dest.go) goShortcut(dest.go); else goNearDoor(dest.door, true); };
     if (!far || reduceMotion()) { if (far) warpTo(x); go(); return; }
     // 走り出し → 暗く → 手前に出る → 走って着く
@@ -1331,13 +1332,14 @@
       // ホールの入口の自動販売機（069）
       { kind: "vending", x: hallX(0.04), hit: [hallX(0.04) - 10, 58, 20, 38], label: "自動販売機" },
       { kind: "metronome", x: sgap(1), hit: [sgap(1) - 6, 58, 11, 38], label: "メトロノーム" },
+      // 謎解きを始める前の額の壁の布（069）。日誌や校長室の扉より先に並べる
+      { kind: "cloth", x: framesX(), hit: [framesX() - 28 * FS, 51 - 8, 56 * FS, 24 * FS], label: "布のかかった額" },
       // 謎解き（指示書 042）: 廊下の端の校長室の扉と、足もとの日誌。額の壁は謎解きを始めてから出る
       { kind: "diary", x: worldW() - 66, hit: [worldW() - 74, 106, 16, 14], label: "日誌", mystery: "corridor:diary" },
       { kind: "principal", x: worldW() - 40, hit: [worldW() - 40 - DOOR_W / 2 - 4, WALL_BASE - DOOR_H - 15, DOOR_W + 8, DOOR_H + 21], label: "校長室の扉", mystery: "corridor:door" },
       // 額の壁は窓の下の目の高さに、大きめの額を5つ（指示書 062）
       // 069: ホールの正面の中央に大きく。謎解きを始める前は、布がかかっている
       { kind: "frames", x: framesX(), hit: [framesX() - 28 * FS, 51 - 8, 56 * FS, 24 * FS], label: "額の壁", mystery: "corridor:frames" },
-      { kind: "cloth", x: framesX(), hit: [framesX() - 28 * FS, 51 - 8, 56 * FS, 24 * FS], label: "布のかかった額" },
       // 謎解き 第2章（指示書 065）: 校長室と反対の端の放送室の扉と、壁の配電盤。始めてから出る
       { kind: "broadcast", x: 70, hit: [70 - DOOR_W / 2 - 4, WALL_BASE - DOOR_H - 15, DOOR_W + 8, DOOR_H + 21], label: "放送室の扉", mystery: "corridor:broadcast" },
       { kind: "panel", x: gap(PANEL_GAP), hit: [gap(PANEL_GAP) - 16, 49, 32, 28], label: "配電盤", mystery: "corridor:panel" },
@@ -1371,11 +1373,11 @@
     const W = worldW();
     return [
       { x: 140, y: FLOOR_FAR + 30, from: 110, to: Math.min(W - 40, 420), speed: 22, hair: "#1a1a1a", skin: "#f2c9a0", dir: "right", step: 0, stepT: 0, carry: null, walk: true },
-      // 069: 話している2人はホール、ケースを持った生徒は職員棟
-      { x: hallX(0.72), y: FLOOR_FAR + 8, from: hallX(0.72), to: hallX(0.72), hair: "#c9a25a", skin: "#e8b890", dir: "right", step: 0, stepT: 0, chat: 1 },
-      { x: hallX(0.72) + 20, y: FLOOR_FAR + 8, from: hallX(0.72) + 20, to: hallX(0.72) + 20, hair: "#4a2e1a", skin: "#f2c9a0", dir: "left", step: 0, stepT: 0, chat: 2 },
+      // 069: 鍵を持った生徒はホール、ケースを持った生徒は職員棟
+      { x: 380, y: FLOOR_FAR + 8, from: 380, to: 380, hair: "#c9a25a", skin: "#e8b890", dir: "right", step: 0, stepT: 0, chat: 1 },
+      { x: 400, y: FLOOR_FAR + 8, from: 400, to: 400, hair: "#4a2e1a", skin: "#f2c9a0", dir: "left", step: 0, stepT: 0, chat: 2 },
       { x: staffA() + 60, y: FLOOR_FAR + 18, from: staffA() + 20, to: Math.min(W - 70, staffA() + 200), speed: 16, hair: "#7a4a22", skin: "#d9a07a", dir: "left", step: 0, stepT: 0, carry: "case", walk: true },
-      { x: 250, y: FLOOR_FAR + 44, from: 200, to: 330, speed: 14, hair: "#2a1d14", skin: "#f2c9a0", dir: "right", step: 0, stepT: 0, carry: "keys", walk: true },
+      { x: hallX(0.4), y: FLOOR_FAR + 44, from: hallX(0.25), to: hallX(0.75), speed: 14, hair: "#2a1d14", skin: "#f2c9a0", dir: "right", step: 0, stepT: 0, carry: "keys", walk: true },
     ];
   }
   function updateNPCs(dt) {
