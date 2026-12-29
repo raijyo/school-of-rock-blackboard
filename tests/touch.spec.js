@@ -17,6 +17,8 @@ const ITEM_NAMES = JSON.parse(fs.readFileSync(path.join(__dirname, "..", "docs",
 // 指示書 042 の謎解き: 文書（日誌など）とアイテムが手に入る、仕掛けの画面へ進める
 const MYS = JSON.parse(fs.readFileSync(path.join(__dirname, "..", "docs", "data", "mystery.json"), "utf8"));
 ITEM_NAMES.push(...MYS.items.map((x) => x.name), ...Object.values(MYS.docs).map((x) => x.title), "校長室");
+// 指示書 069: 謎解きを始める前の額の壁（ホール）の布は、押すと「まだ布がかかっている」とだけ言う（謎解きの額のこと）
+ITEM_NAMES.push("まだ布がかかっている");
 const aboutItem = (text) => ITEM_NAMES.some((nm) => text.includes(nm));
 function realRule(done, where) {
   for (const d of done) if (d.kind === "act" && d.result === "say") expect(hasRealName(d.text) || aboutItem(d.text), `${where}の${d.name}: 押したあとに実在の人・作品の名前か、アイテムのことが出る（「${d.text}」）`).toBe(true);
