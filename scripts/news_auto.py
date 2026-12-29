@@ -87,6 +87,18 @@ def jp_date(s):
 
 # ---- 新譜（MusicBrainz） ----
 
+HEAD_MAX, SUM_MAX = 60, 150  # 自動の記事の見出しと本文の長さの上限（news.py の確かめと同じ。超えると記事ごと外される）
+
+
+def fit_title(make, title, limit):
+    """make(題) の長さが limit を超えるときは、題の終わりを「…」にして収める（12-29 に長い題の新譜3本が外された）"""
+    text = make(title)
+    over = len(text) - limit
+    if over > 0:
+        keep = len(title) - over - 1
+        text = make(title[:keep].rstrip() + "…" if keep > 0 else "…")
+    return text
+
 def release_rows(groups, by_mbid, since, today, checked):
     """MusicBrainz の release-group の一覧から、載せる新譜の行を作る（テストで中身を確かめる部分）"""
     out = []
@@ -108,8 +120,9 @@ def release_rows(groups, by_mbid, since, today, checked):
         name, word = display_name(n), MB_TYPES[typ]
         out.append({
             "id": f"auto-mb-{rg['id']}", "date": date, "kind": "新譜", "artist": n.get("name") or name,
-            "artist_id": n["id"], "room": "", "headline": f"{name}、{word}『{title}』を発売",
-            "summary": f"{name}が{jp_date(date)}、{word}『{title}』を出した。MusicBrainz の記録から自動で作った記事。",
+            "artist_id": n["id"], "room": "", "headline": fit_title(lambda t: f"{name}、{word}『{t}』を発売", title, HEAD_MAX),
+            "summary": fit_title(lambda t: f"{name}が{jp_date(date)}、{word}『{t}』を出した。MusicBrainz の記録から自動で作った記事。",
+                                 title, SUM_MAX),
             "source_name": "MusicBrainz", "source_url": f"https://musicbrainz.org/release-group/{rg['id']}",
             "source_url2": "", "checked_at": checked, "lang": ""})
     return out
