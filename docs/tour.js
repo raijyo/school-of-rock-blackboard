@@ -31,7 +31,16 @@
       box.addEventListener("keydown", (e) => { if (e.key === "Escape") { e.preventDefault(); stop("x"); } });
       doc.body.append(box);
       // 絵が読み込まれて箱の高さが変わったら、置き直す（画面の外へはみ出さない）
-      if (window.ResizeObserver) new ResizeObserver(() => { if (box) place(lastR); }).observe(box);
+      if (window.ResizeObserver) {
+        let lastH = 0, raf = 0;
+        new ResizeObserver(() => {
+          const h = box ? box.offsetHeight : 0;
+          if (!box || Math.abs(h - lastH) < 2) return;
+          lastH = h;
+          cancelAnimationFrame(raf);
+          raf = requestAnimationFrame(() => { if (box) { place(lastR); lastH = box.offsetHeight; } });
+        }).observe(box);
+      }
     }
   }
   function clear() {
@@ -86,24 +95,41 @@
     lastR = r || null;
     if (!box) return;
     const W = innerWidth, H = innerHeight;
-    const bw = Math.min(360, W - 16);
-    box.style.width = `${bw}px`;
-    const bh = box.offsetHeight || 120;
-    // 上のボタン（探す・メニュー・廊下へ戻るなど）の下から、下の端まで
+    const full = Math.min(360, W - 16);
+    // 上のボタン（探す・メニュー・廊下へ戻るなど）の下から、下の端まで。廊下の案内図（ボタンの列）にも重ねない
     const top0 = 64, bot0 = H - 10;
-    const cands = [];
-    const left = Math.round((W - bw) / 2);
-    cands.push({ x: left, y: bot0 - bh }, { x: left, y: top0 });
+    const rectIf = (q) => { const e = doc.querySelector(q); if (!e || e.hidden) return null; const x = e.getBoundingClientRect(); return x.width && x.height ? x : null; };
+    const walls = [rectIf(".school-map"), rectIf("#school-overlay .tap-banner")].filter(Boolean);
+    const hits = (c, bw, bh, o) => o && c.x < o.right + 4 && c.x + bw > o.left - 4 && c.y < o.bottom + 4 && c.y + bh > o.top - 4;
+    const area = (c, bw, bh, o) => (o ? Math.max(0, Math.min(c.x + bw, o.right) - Math.max(c.x, o.left)) * Math.max(0, Math.min(c.y + bh, o.bottom) - Math.max(c.y, o.top)) : 0);
+    // 幅の候補: いつもの幅、押す所の右・左に入る幅（細い目盛りの横など）
+    const widths = [{ w: full, x: Math.round((W - full) / 2) }];
     if (r) {
-      cands.push({ x: left, y: r.bottom + 12 }, { x: left, y: r.top - bh - 12 });
-      cands.push({ x: Math.min(W - bw - 8, r.right + 12), y: Math.max(top0, Math.min(bot0 - bh, r.top)) });
-      cands.push({ x: Math.max(8, r.left - bw - 12), y: Math.max(top0, Math.min(bot0 - bh, r.top)) });
+      const rw = Math.min(full, W - r.right - 20), lw = Math.min(full, r.left - 20);
+      if (rw >= 220) widths.push({ w: rw, x: Math.round(r.right + 12) });
+      if (lw >= 220) widths.push({ w: lw, x: Math.round(r.left - 12 - lw) });
     }
-    const ok = (c) => c.x >= 8 && c.x + bw <= W - 8 && c.y >= top0 && c.y + bh <= bot0
-      && !(r && c.x < r.right + 4 && c.x + bw > r.left - 4 && c.y < r.bottom + 4 && c.y + bh > r.top - 4);
-    const c = cands.find(ok) || cands[0];
-    box.style.left = `${Math.round(c.x)}px`;
-    box.style.top = `${Math.round(Math.max(8, c.y))}px`;
+    let best = null;
+    for (const { w, x } of widths) {
+      box.style.width = `${w}px`;
+      const bh = box.offsetHeight || 120;
+      const ys = [bot0 - bh, top0];
+      if (r) ys.push(r.bottom + 12, r.top - bh - 12, Math.max(top0, Math.min(bot0 - bh, r.top)));
+      for (const o of walls) ys.push(o.top - bh - 8, o.bottom + 8);
+      for (const y of ys) {
+        const c = { x, y, w };
+        if (c.x < 8 || c.x + w > W - 8 || c.y < top0 || c.y + bh > bot0) continue;
+        // 押す所に重ならないことが一番。次に案内図などに重ならないこと
+        const cost = (hits(c, w, bh, r) ? 1e6 + area(c, w, bh, r) : 0) + walls.reduce((t, o) => t + (hits(c, w, bh, o) ? 1e3 + area(c, w, bh, o) / 100 : 0), 0);
+        if (!best || cost < best.cost) best = { ...c, cost };
+        if (!cost) break;
+      }
+      if (best && !best.cost) break;
+    }
+    if (!best) { box.style.width = `${full}px`; best = { x: Math.round((W - full) / 2), y: bot0 - (box.offsetHeight || 120), w: full }; }
+    box.style.width = `${best.w}px`;
+    box.style.left = `${Math.round(best.x)}px`;
+    box.style.top = `${Math.round(Math.max(8, best.y))}px`;
   }
 
   // ---------------------------------------------------------------- どこを明るくするか
