@@ -60,7 +60,7 @@ async function studio(page) {
   await page.goto("index.html#/");
   await expect.poll(async () => ((await dbg(page)) || {}).scene, { timeout: 30_000 }).toBe("corridor");
   await expect.poll(() => page.evaluate(() => !!(window.Mystery && window.Mystery.ready() && window.Mystery2 && window.Mystery2.ready())), { timeout: 10_000 }).toBe(true);
-  await page.evaluate(() => { localStorage.setItem("debug.backup", "test"); window.Mystery.debugFill(); window.Mystery.open("bdoor"); });
+  await page.evaluate(() => { localStorage.setItem("debug.backup", "test"); window.Mystery._itemsOnly(); window.Mystery.open("bdoor"); });
   await panel(page).locator("button", { hasText: "放送室に入る" }).click();
   await expect(panel(page).locator(".mys-chain")).toBeVisible();
 }
@@ -119,6 +119,19 @@ test("065 最後の謎: 左からだけ足してつなぐ。足すたびに「�
   // 4つの謎の種明かしを読み返せる
   await panel(page).locator(".mys-explains summary").click();
   await expect(panel(page).locator(".mys-explains h3")).toHaveCount(4);
+  // デバッグで全部そろえた記録も、つないだ人の記録と同じ形（指示書 070）。数と形だけを比べる
+  const natural = await page.evaluate(() => window.Mystery2._mem());
+  const filled = await page.evaluate(() => { window.Mystery.debugFill(); return window.Mystery2._mem(); });
+  expect(Object.keys(filled).sort()).toEqual(Object.keys(natural).sort());
+  expect(filled.paths.length).toBe(1);
+  expect(Object.keys(filled.paths[0]).sort()).toEqual(Object.keys(natural.paths[0]).sort());
+  expect(filled.paths[0].first).toBe(true);
+  expect(filled.paths[0].ids[0] === B.left && filled.paths[0].ids[filled.paths[0].ids.length - 1] === B.right, "道は左の端から右の端まで").toBe(true);
+  expect(filled.paths[0].ids.length).toBe(natural.paths[0].ids.length);
+  expect(filled.chain).toEqual(natural.chain);
+  expect(typeof filled.doneAt).toBe(typeof natural.doneAt);
+  expect(filled.solved.broadcast && natural.solved.broadcast).toBe(true);
+  for (const f of ["plugged", "used"]) expect([...filled[f]].sort(), f).toEqual([...natural[f]].sort());
 });
 
 test("065 最後の謎: 右からだけ足してもつながる（一覧は「この人に教えた人」）", async ({ page }) => {

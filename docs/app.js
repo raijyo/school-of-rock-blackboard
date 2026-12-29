@@ -579,8 +579,9 @@
     );
   }
 
-  // ---------------------------------------------------------------- デバッグ（指示書 061）
-  // 合言葉が合ったら、トリビアと謎解きのアイテムを全部持った状態にする（謎は解けたことにしない）。
+  // ---------------------------------------------------------------- デバッグ（指示書 061・070）
+  // 合言葉が合ったら、トリビアと謎解きのアイテムを全部持ち、トリビアも全部聞き、謎も全部解けた状態にする（070）。
+  // 「謎だけ最初から」で始める前に戻し（デバッグは続く）、「全部そろえる」でまた全部にする。
   // 合言葉はリポジトリに書かない。docs/data/debug.json の照らし合わせの値（PBKDF2-HMAC-SHA256）とだけ比べる。
   // 入れる前の持ち物と記録は debug.backup に残し、「デバッグをやめる」で戻す
   const DEBUG_KEY = "debug.backup", DEBUG_KEYS = ["items.v1", "mystery.v1", "mystery2.v1", "school.grade"];
@@ -593,16 +594,33 @@
     const bits = await crypto.subtle.deriveBits({ name: "PBKDF2", salt, iterations: cfg.iterations || 300000, hash: "SHA-256" }, key, 256);
     return [...new Uint8Array(bits)].map((b) => b.toString(16).padStart(2, "0")).join("") === String(cfg.hash).toLowerCase();
   }
+  const debugReady = () => !!(window.Items && window.Items.ready() && window.Mystery && window.Mystery.ready());
   function debugStart() {
-    if (!window.Items || !window.Items.ready() || !window.Mystery || !window.Mystery.ready()) return false;
+    if (!debugReady()) return false;
     if (!debugOn()) store.set(DEBUG_KEY, JSON.stringify(Object.fromEntries(DEBUG_KEYS.map((k) => [k, store.get(k)]))));
+    return debugFillAll();
+  }
+  // 全部そろえる（デバッグ中なら何度でも。入れる前の記録 debug.backup は変えない）
+  function debugFillAll() {
+    if (!debugReady() || !debugOn()) return false;
     state.quietGrade = true; // 学年のお祝いも出さない（お祝いはまとめて1回）
     window.Items.fillAll();
     window.Mystery.debugFill();
     gradeCheck();
     state.quietGrade = false;
-    if (window.Touch && window.Touch.celebrate) window.Touch.celebrate({ text: "デバッグ: アイテムを全部入れた", big: true });
-    debugBadge();
+    if (window.Touch && window.Touch.celebrate) window.Touch.celebrate({ text: "デバッグ: 全部そろえた", big: true });
+    debugBadge(true);
+    return true;
+  }
+  // 謎だけ最初から（070）: 持ち物と謎解きを始める前に戻す。デバッグは続き、学年や読んだ記録、ハート、校長室で書いたものはそのまま
+  function debugClearAll() {
+    if (!debugReady() || !debugOn()) return false;
+    state.quietGrade = true;
+    window.Items.clearAll();
+    window.Mystery.debugClear();
+    state.quietGrade = false;
+    if (window.Mystery.close) window.Mystery.close();
+    debugBadge(true);
     return true;
   }
   function debugStop() {
@@ -613,12 +631,16 @@
     location.reload(); // 持ち物と謎解きを、入れる前の記録から読み直す
   }
   // 「デバッグ中」の小さな印（どの画面にも出す）
-  function debugBadge() {
+  function debugBadge(redo) {
     let b = $("#debug-badge");
     if (!debugOn()) { if (b) b.remove(); return; }
-    if (b) return;
+    if (b && !redo) return;
+    if (b) b.remove();
+    const act = (cls, label, fn) => h("button", { type: "button", class: cls, onclick: (e) => { e.stopPropagation(); fn(); } }, label);
     b = h("div", { id: "debug-badge", class: "debug-badge", role: "status" }, h("span", {}, "🛠 デバッグ中"),
-      h("button", { type: "button", class: "debug-stop", onclick: (e) => { e.stopPropagation(); debugStop(); } }, "デバッグをやめる"));
+      act("debug-stop", "デバッグをやめる", debugStop),
+      act("debug-clear", "謎だけ最初から", debugClearAll),
+      act("debug-fill", "全部そろえる", debugFillAll));
     document.body.append(b);
   }
   function debugSection() {
@@ -626,7 +648,12 @@
     const open = h("button", { type: "button", class: "about-debug-open" }, "デバッグ");
     open.onclick = () => {
       open.hidden = true;
-      if (debugOn()) { box.append(h("button", { type: "button", class: "chip debug-stop", onclick: debugStop }, "デバッグをやめる")); return; }
+      if (debugOn()) {
+        box.append(h("button", { type: "button", class: "chip debug-stop", onclick: debugStop }, "デバッグをやめる"),
+          h("button", { type: "button", class: "chip debug-clear", onclick: debugClearAll }, "謎だけ最初から"),
+          h("button", { type: "button", class: "chip debug-fill", onclick: debugFillAll }, "全部そろえる"));
+        return;
+      }
       const inp = h("input", { type: "password", class: "debug-word", autocomplete: "off", "aria-label": "合言葉" });
       const msg = h("p", { class: "about-note debug-msg", role: "status" });
       const go = h("button", { type: "submit", class: "chip debug-go" }, "入れる");
@@ -639,7 +666,7 @@
         go.disabled = false;
         inp.value = "";
         if (!ok) { msg.textContent = "合言葉がちがいます"; return; }
-        msg.textContent = debugStart() ? "全部のアイテムを入れました。謎は解けていません" : "まだ読み込み中です。少し待ってからもう一度";
+        msg.textContent = debugStart() ? "全部のアイテムを入れ、謎も全部解けた状態にしました" : "まだ読み込み中です。少し待ってからもう一度";
       });
       box.append(form, msg);
       inp.focus();

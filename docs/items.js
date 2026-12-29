@@ -321,11 +321,20 @@
   // 謎解きの記録が変わったら、開いている持ち物も描き直す（mystery.js はこのあとに読み込まれる）
   setTimeout(function hook() { if (window.Mystery) window.Mystery.onChange(() => { if (panel && !panel.hidden && tab === "mystery") render(); }); else setTimeout(hook, 300); }, 0);
 
-  // デバッグ（指示書 061）: トリビアのアイテムを全部持っている状態にする。1つずつのお祝いは出さない
-  function fillAll() { if (!D) return false; mem.have = D.items.map((x) => x.id); mem.sel = null; save(); return true; }
+  // デバッグ（指示書 061・070）: トリビアのアイテムを全部持ち、トリビアも全部聞いた状態にする。1つずつのお祝いは出さない
+  function fillAll() {
+    if (!D) return false;
+    mem.have = D.items.map((x) => x.id);
+    mem.heard = D.trivia.map((t) => t.tid);
+    mem.sel = null; mem.taught = true; mem.done = true;
+    save();
+    return true;
+  }
+  // 「謎だけ最初から」（070）: 持ち物も、始める前に戻す
+  function clearAll() { mem.have = []; mem.heard = []; mem.sel = null; mem.taught = false; mem.done = false; save(); return true; }
   window.Items = {
     ready, whenReady, item, target, has, give, select, sel: () => mem.sel, have: () => mem.have.slice(), itemsFor, targetsOf, triviaFor, plan,
     heardCount, total, artURL, artImg, open, close, setBoard(fn) { onBoard = fn; },
-    data: () => D, _mem: () => JSON.parse(JSON.stringify(mem)), _place: place, fillAll,
+    data: () => D, _mem: () => JSON.parse(JSON.stringify(mem)), _place: place, fillAll, clearAll,
   };
 })();
