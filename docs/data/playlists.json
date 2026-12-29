@@ -1,3 +1,257 @@
 {
-  "rock": []
+  "rock": [
+    {
+      "artist_id": "01809552-4f87-45b0-afff-2c6f0730a3be",
+      "artist": "Elvis Presley",
+      "title": "Jailhouse Rock",
+      "year": "1957",
+      "why": "ロックンロールを映画と結びつけ、若者文化の象徴にした。",
+      "video_id": "xqBdTn3_0Rw",
+      "video_title": "Elvis Presley - Jailhouse Rock (&#39;68 Comeback Special)",
+      "video_channel": "ElvisPresleyVEVO",
+      "checked": "2026-12-29"
+    },
+    {
+      "artist_id": "0bbbc496-c7b5-4b3f-bb6d-bd312827d6e5",
+      "artist": "Roy Orbison",
+      "title": "Oh, Pretty Woman",
+      "year": "1964",
+      "why": "ドラマ性の高い歌唱でロックの表現幅を広げた。",
+      "video_id": "3KFvoDDs0XM",
+      "video_title": "Oh, Pretty Woman",
+      "video_channel": "Roy Orbison - Topic",
+      "checked": "2026-12-29"
+    },
+    {
+      "artist_id": "b071f9fa-14b0-4217-8e97-eb41da73f598",
+      "artist": "The Rolling Stones",
+      "title": "(I Can’t Get No) Satisfaction",
+      "year": "1965",
+      "why": "荒々しいギターリフでブルース由来のロックを更新した。",
+      "video_id": "MSSxnv1_J2g",
+      "video_title": "(I Can&#39;t Get No) Satisfaction (Mono)",
+      "video_channel": "The Rolling Stones - Topic",
+      "checked": "2026-12-29"
+    },
+    {
+      "artist_id": "06fb1c8b-566e-4cb2-985b-b467c90781d4",
+      "artist": "Jimi Hendrix",
+      "title": "Purple Haze",
+      "year": "1967",
+      "why": "革新的なギターの音色でサイケデリックロックを広げた。",
+      "video_id": "E8E11gM5Huo",
+      "video_title": "Purple Haze",
+      "video_channel": "Jimi Hendrix - Topic",
+      "checked": "2026-12-29"
+    },
+    {
+      "artist_id": "b10bbbfc-cf9e-42e0-be17-e2c3e1d2600d",
+      "artist": "The Beatles",
+      "title": "A Day in the Life",
+      "year": "1967",
+      "why": "スタジオ録音を創作の一部に変えた革新作。",
+      "video_id": "UYeV7jLBXvA",
+      "video_title": "A Day In The Life (Remastered 2009)",
+      "video_channel": "The Beatles - Topic",
+      "checked": "2026-12-29"
+    },
+    {
+      "artist_id": "9efff43b-3b29-4082-824e-bc82f646f93d",
+      "artist": "The Doors",
+      "title": "Light My Fire",
+      "year": "1967",
+      "why": "即興とオルガンを取り入れロックの表現を広げた。",
+      "video_id": "qoX6AKuYWL8",
+      "video_title": "Light My Fire (2017 Remaster)",
+      "video_channel": "The Doors - Topic",
+      "checked": "2026-12-29"
+    },
+    {
+      "artist_id": "5441c29d-3602-4898-b1a1-b77fa23b8e50",
+      "artist": "David Bowie",
+      "title": "Space Oddity",
+      "year": "1969",
+      "why": "物語とキャラクターでロックの表現世界を拡張した。",
+      "video_id": "tRNpjt29n6Y",
+      "video_title": "Space Oddity (2009 Remaster)",
+      "video_channel": "David Bowie - Topic",
+      "checked": "2026-12-29"
+    },
+    {
+      "artist_id": "678d88b2-87b0-403b-b63d-5da7465aecc3",
+      "artist": "Led Zeppelin",
+      "title": "Whole Lotta Love",
+      "year": "1969",
+      "why": "ブルースを重厚な音像へ発展させハードロックを築いた。",
+      "video_id": "oaSk5vnAVJ8",
+      "video_title": "Whole Lotta Love (Remaster)",
+      "video_channel": "Led Zeppelin - Topic",
+      "checked": "2026-12-29"
+    },
+    {
+      "artist_id": "5182c1d9-c7d2-4dad-afa0-ccfeada921a8",
+      "artist": "Black Sabbath",
+      "title": "Paranoid",
+      "year": "1970",
+      "why": "重いリフでヘヴィメタルの基本形を確立した。",
+      "video_id": "0qanF-91aJo",
+      "video_title": "BLACK SABBATH - &quot;Paranoid&quot; (Official Video)",
+      "video_channel": "Black Sabbath",
+      "checked": "2026-12-29"
+    },
+    {
+      "artist_id": "e1f1e33e-2e4c-4d43-b91b-7064068d3283",
+      "artist": "Kiss",
+      "title": "Rock and Roll All Nite",
+      "year": "1975",
+      "why": "演劇的なステージと合唱曲でハードロックを広めた。",
+      "video_id": "EFMD7Usflbg",
+      "video_title": "Kiss - Rock And Roll All Nite (From Kiss eXposed)",
+      "video_channel": "KissVEVO",
+      "checked": "2026-12-29"
+    },
+    {
+      "artist_id": "8f92558c-2baa-4758-8c38-615519e9deda",
+      "artist": "The Clash",
+      "title": "London Calling",
+      "year": "1979",
+      "why": "パンクに多彩な音楽と社会的な視点を持ち込んだ。",
+      "video_id": "LC2WpBcdM_A",
+      "video_title": "London Calling",
+      "video_channel": "The Clash - Topic",
+      "checked": "2026-12-29"
+    },
+    {
+      "artist_id": "ca891d65-d9b0-4258-89f7-e6ba29d83767",
+      "artist": "Iron Maiden",
+      "title": "The Number of the Beast",
+      "year": "1982",
+      "why": "ツインギターと物語性でNWOBHMを代表した。",
+      "video_id": "WxnN05vOuSM",
+      "video_title": "Iron Maiden - The Number Of The Beast (Official Video)",
+      "video_channel": "Iron Maiden",
+      "checked": "2026-12-29"
+    },
+    {
+      "artist_id": "65f4f0c5-ef9e-490c-aee3-909e7ae6b2ab",
+      "artist": "Metallica",
+      "title": "Master of Puppets",
+      "year": "1986",
+      "why": "複雑な構成でスラッシュメタルを広い聴衆へ届けた。",
+      "video_id": "uaIGhSfcKXo",
+      "video_title": "Master Of Puppets (Remastered)",
+      "video_channel": "Metallica - Topic",
+      "checked": "2026-12-29"
+    },
+    {
+      "artist_id": "a3cb23fc-acd3-4ce0-8f36-1e5aa6a18432",
+      "artist": "U2",
+      "title": "Where the Streets Have No Name",
+      "year": "1987",
+      "why": "大規模な音像と社会性を両立したスタジアムロック。",
+      "video_id": "WfunypXsBO4",
+      "video_title": "Where The Streets Have No Name (Remastered)",
+      "video_channel": "U2 - Topic",
+      "checked": "2026-12-29"
+    },
+    {
+      "artist_id": "5b11f4ce-a62d-471e-81fc-a69a8278c7da",
+      "artist": "Nirvana",
+      "title": "Smells Like Teen Spirit",
+      "year": "1991",
+      "why": "グランジを世界的なロックの潮流へ押し上げた。",
+      "video_id": "hTWKbfoikeg",
+      "video_title": "Nirvana - Smells Like Teen Spirit (Official Music Video)",
+      "video_channel": "NirvanaVEVO",
+      "checked": "2026-12-29"
+    },
+    {
+      "artist_id": "83b9cbe7-9857-49e2-ab8e-b57b01038103",
+      "artist": "Pearl Jam",
+      "title": "Alive",
+      "year": "1991",
+      "why": "グランジの内省的な歌を大舞台へ届けた。",
+      "video_id": "IBU2uq20tVU",
+      "video_title": "Alive",
+      "video_channel": "Pearl Jam - Topic",
+      "checked": "2026-12-29"
+    },
+    {
+      "artist_id": "8bfac288-ccc5-448d-9573-c33ea2aa5c30",
+      "artist": "Red Hot Chili Peppers",
+      "title": "Give It Away",
+      "year": "1991",
+      "why": "ファンクのリズムを代替ロックの中心へ持ち込んだ。",
+      "video_id": "Mr_uHJPUlO8",
+      "video_title": "Red Hot Chili Peppers - Give It Away [Official Music Video]",
+      "video_channel": "Red Hot Chili Peppers",
+      "checked": "2026-12-29"
+    },
+    {
+      "artist_id": "a74b1b7f-71a5-4011-9441-d0b5e4122711",
+      "artist": "Radiohead",
+      "title": "Paranoid Android",
+      "year": "1997",
+      "why": "実験的な構成でオルタナティブロックの境界を広げた。",
+      "video_id": "Lt8AfIeJOxw",
+      "video_title": "Paranoid Android",
+      "video_channel": "Radiohead - Topic",
+      "checked": "2026-12-29"
+    },
+    {
+      "artist_id": "cc197bad-dc9c-440d-a5b5-d52ba2e14234",
+      "artist": "Coldplay",
+      "title": "Yellow",
+      "year": "2000",
+      "why": "繊細なギター曲を世界規模のロックへ育てた。",
+      "video_id": "yKNxeF4KMsY",
+      "video_title": "Coldplay - Yellow (Official Video)",
+      "video_channel": "Coldplay",
+      "checked": "2026-12-29"
+    },
+    {
+      "artist_id": "f59c5520-5f46-4d2c-b2c4-822eabf53419",
+      "artist": "Linkin Park",
+      "title": "In the End",
+      "year": "2000",
+      "why": "ラップと重いギターを融合し新世代のロックを作った。",
+      "video_id": "gB9P0kpc1O4",
+      "video_title": "In the End",
+      "video_channel": "Linkin Park - Topic",
+      "checked": "2026-12-29"
+    },
+    {
+      "artist_id": "0103c1cc-4a09-4a5d-a344-56ad99a77193",
+      "artist": "Avril Lavigne",
+      "title": "Complicated",
+      "year": "2002",
+      "why": "女性の視点を持つポップパンクを世界へ広げた。",
+      "video_id": "5NPBIwQyPWE",
+      "video_title": "Avril Lavigne - Complicated (Official Video)",
+      "video_channel": "AvrilLavigneVEVO",
+      "checked": "2026-12-29"
+    },
+    {
+      "artist_id": "ada7a83c-e3e1-40f1-93f9-3e73dbc9298a",
+      "artist": "Arctic Monkeys",
+      "title": "I Bet You Look Good on the Dancefloor",
+      "year": "2005",
+      "why": "ネット発の注目を英国ギターロックの成功につないだ。",
+      "video_id": "CYpn8yUnX_c",
+      "video_title": "I Bet You Look Good On The Dancefloor",
+      "video_channel": "Arctic Monkeys - Topic",
+      "checked": "2026-12-29"
+    },
+    {
+      "artist_id": "44cf61b8-5197-448a-b82b-cef6ee89fac5",
+      "artist": "Paramore",
+      "title": "Misery Business",
+      "year": "2007",
+      "why": "ポップパンクの熱量を新しい世代へ受け継いだ。",
+      "video_id": "BxiqKGeuL2s",
+      "video_title": "Misery Business",
+      "video_channel": "Paramore - Topic",
+      "checked": "2026-12-29"
+    }
+  ]
 }
