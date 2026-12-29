@@ -2,9 +2,26 @@
 // 公開中の前の版（自動で入る）と比べる確認でも使えるよう、ボタンだけで入ったときは、そのまま進む
 const { expect } = require("@playwright/test");
 
+// 全体マップ（指示書 069）: 案内図のボタンは、右下の小さな地図を押して開く大きな地図の中にある
+async function openMap(page) {
+  if (await page.locator("#school-bigmap").isVisible().catch(() => false)) return;
+  const mini = page.locator("#mini-map");
+  if (await mini.isVisible().catch(() => false)) await mini.click();
+  else await page.evaluate(() => window.School.openMap());
+  await expect(page.locator("#school-bigmap")).toBeVisible();
+}
+async function closeMap(page) {
+  if (await page.locator("#school-bigmap").isVisible().catch(() => false)) await page.evaluate(() => window.School.closeMap());
+}
+// 地図を開いて、そのボタンを押す
+async function mapClick(page, btn) {
+  await openMap(page);
+  await btn.click();
+}
+
 async function enterByMap(page, btn) {
   const i = await btn.getAttribute("data-i"), sp = await btn.getAttribute("data-special");
-  await btn.click();
+  await mapClick(page, btn);
   const state = () => page.evaluate(() => {
     const g = document.querySelector("#school-overlay .tap-going");
     if (g && /ドアを押すと入ります/.test(g.textContent)) return "door";
@@ -17,4 +34,4 @@ async function enterByMap(page, btn) {
   await plate.click();
 }
 
-module.exports = { enterByMap };
+module.exports = { enterByMap, openMap, closeMap, mapClick };

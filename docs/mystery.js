@@ -866,8 +866,8 @@
     noteBtn.classList.toggle("has-new", fresh);
     noteBtn.setAttribute("aria-label", fresh ? "ノート（新しい手掛かりあり）" : "ノート");
     const w = noteBtn.offsetWidth || 96, hgt = noteBtn.offsetHeight || 40;
-    const map = doc.querySelector("#school .school-map");
-    const blocks = [...(map ? map.querySelectorAll("button") : [])].map((e) => e.getBoundingClientRect()).filter((q) => q.width);
+    const map = doc.getElementById("mini-map"); // 右下の小さな地図（指示書 069）に重ねない
+    const blocks = [map && !map.hidden ? map : null].filter(Boolean).map((e) => e.getBoundingClientRect()).filter((q) => q.width);
     const hits = (x, y) => blocks.some((q) => x < q.right + 4 && x + w > q.left - 4 && y < q.bottom + 4 && y + hgt > q.top - 4);
     let x = r.left - w - 8, y = r.top + (r.height - hgt) / 2;
     if (x < 8 || hits(x, y)) { x = r.right - w; y = r.top - hgt - 8; }

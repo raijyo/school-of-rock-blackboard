@@ -2,6 +2,7 @@
 // 2回に分けて入れたので、データの open が false の間は第2章を始められないことも確かめる（差し替えて試す）。答えはこのファイルにはあるが、画面の写真には出さない
 // （写真は答えを入れる前の画面だけを撮る）。
 const { test, expect } = require("@playwright/test");
+const { openMap, closeMap } = require("./school-helpers");
 require("./tour-off")(test);
 const fs = require("fs");
 const path = require("path");
@@ -156,7 +157,9 @@ test("065: 校長室のラジオで始まり、廊下の端に放送室の扉と
   const dx = after.doors[0].x - before.doors[0].x;
   expect(dx).toBeGreaterThan(0);
   expect(Math.round(after.me.x - before.me.x)).toBe(Math.round(dx));
+  await openMap(page);
   await expect(page.locator('.school-map .map-go[data-go="spot-broadcast"]')).toBeVisible();
+  await closeMap(page);
   const r = await press(page, "spot-broadcast");
   expect(r.text).toContain("0 / 3本");
   await page.evaluate((x) => window.School._look(x), bc.x + 40);

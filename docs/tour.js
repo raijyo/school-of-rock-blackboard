@@ -99,7 +99,7 @@
     // 上のボタン（探す・メニュー・廊下へ戻るなど）の下から、下の端まで。廊下の案内図（ボタンの列）にも重ねない
     const top0 = 64, bot0 = H - 10;
     const rectIf = (q) => { const e = doc.querySelector(q); if (!e || e.hidden) return null; const x = e.getBoundingClientRect(); return x.width && x.height ? x : null; };
-    const walls = [rectIf(".school-map"), rectIf("#school-overlay .tap-banner")].filter(Boolean);
+    const walls = [rectIf("#mini-map"), rectIf("#items-open"), rectIf(".mys-note-open"), rectIf("#school-overlay .tap-banner")].filter(Boolean);
     const hits = (c, bw, bh, o) => o && c.x < o.right + 4 && c.x + bw > o.left - 4 && c.y < o.bottom + 4 && c.y + bh > o.top - 4;
     const area = (c, bw, bh, o) => (o ? Math.max(0, Math.min(c.x + bw, o.right) - Math.max(c.x, o.left)) * Math.max(0, Math.min(c.y + bh, o.bottom) - Math.max(c.y, o.top)) : 0);
     // 幅の候補: いつもの幅、押す所の右・左に入る幅（細い目盛りの横など）
@@ -284,7 +284,7 @@
     const a = A();
     const third = a.principalOpen() ? { label: "進路相談室へ行ってみる", act: () => { stop("career"); a.toCareer(); } } : { label: "開かずの校長室へ行ってみる", act: () => { stop("principal"); a.toPrincipal(); } };
     show({
-      text: "案内はここまで。あとは自由に歩いてみて",
+      text: "案内はここまで。右下の地図で、どこへでも行けるよ", // 069: 地図を1回だけ光らせる（回の数は増やさない）
       count: `${N()} / ${N()}`, focus: true,
       buttons: [
         { label: "好きなアーティストを探す", act: () => { stop("search"); a.openSearch(); }, cls: "tour-end-search" },
@@ -293,7 +293,8 @@
       ],
     });
     if (box) box.classList.add("end");
-    spot(null);
+    const mm = doc.getElementById("mini-map");
+    spot(mm && !mm.hidden && mm.getClientRects().length ? mm.getBoundingClientRect() : null);
     lastKey = "end";
   }
   addEventListener("resize", () => { if (run) tick(false); });

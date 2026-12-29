@@ -1,5 +1,6 @@
 // 指示書 062 の確認: 案内図の近道（校内News・校長室・額の壁）、額の壁の場所と大きさ、窓からのぞく写真の顔
 const { test, expect } = require("@playwright/test");
+const { openMap, closeMap, mapClick } = require("./school-helpers");
 require("./tour-off")(test);
 const fs = require("fs");
 const path = require("path");
@@ -38,36 +39,40 @@ for (const [label, hash] of [["世界", "#/"], ["日本", "#/jp/"]]) {
   test(`近道（062）: ${label}の廊下で、校長室のボタンは扉の前まで走って吹き出しが出る。走っている間にもう一度押すとすぐ着く`, async ({ page }, testInfo) => {
     test.setTimeout(90_000);
     await corridor(page, hash);
-    // 謎解きを始める前は「額の壁」のボタンはない
+    // 謎解きを始める前は「額の壁」のボタンはない（全体マップの中。指示書 069）
+    await openMap(page);
     await expect(go(page, "spot-frames")).toBeHidden();
     for (const id of ["news", "spot-principal"]) {
       const r = await rectOf(page, `.school-map .map-go[data-go="${id}"]`);
       expect(r, `${id} のボタン`).toBeTruthy();
       expect(r.h, `${id} のボタンは 44px 以上`).toBeGreaterThanOrEqual(44);
     }
-    // 案内図が、自分と「持ち物」を隠さない
-    const map = await rectOf(page, ".school-map");
-    const me = (await page.evaluate(() => window.School._touchables())).find((q) => q.id === "me");
-    expect(me.y + me.h / 2, "自分の足もとは案内図より上").toBeLessThan(map.t + 1);
-    const bag = await rectOf(page, ".items-open");
-    if (bag) for (const id of ["news", "spot-principal", "spot-frames"]) expect(overlap(bag, await rectOf(page, `.school-map .map-go[data-go="${id}"]`)), `${id} と持ち物が重ならない`).toBeFalsy();
     await shot(page, testInfo, `062_案内図_${label}`);
+    await closeMap(page);
+    // 右下の小さな地図が、自分と「持ち物」を隠さない（指示書 069）
+    const map = await rectOf(page, "#mini-map");
+    const me = (await page.evaluate(() => window.School._touchables())).find((q) => q.id === "me");
+    expect(me.y + me.h / 2, "自分の足もとは小さな地図より上").toBeLessThan(map.t + 1);
+    const bag = await rectOf(page, ".items-open");
+    if (bag) expect(overlap(bag, map), "小さな地図と持ち物が重ならない").toBeFalsy();
 
     // 校長室は廊下のいちばん奥。押すと走り出し、もう一度押すとすぐ着いて、吹き出しが出る
     const t0 = Date.now();
-    await go(page, "spot-principal").click();
+    await mapClick(page, go(page, "spot-principal"));
     await expect.poll(async () => (await dbg(page)).pending, { timeout: 3000 }).toBe("spot-principal");
     await page.waitForTimeout(150);
-    await go(page, "spot-principal").click();
+    await mapClick(page, go(page, "spot-principal"));
     const say = page.locator("#school-overlay .tap-say");
     await expect(say).toContainText("校長室", { timeout: 1500 });
     console.log(`SHORTCUT ${label} 校長室: 2回目で ${Date.now() - t0}ms`);
     // 校長室の扉を調べたので、謎解きが始まり、その場で「額の壁」のボタンが出る
+    await openMap(page);
     await expect(go(page, "spot-frames")).toBeVisible({ timeout: 5000 });
+    await closeMap(page);
     await page.evaluate(() => window.School._resetTouch());
 
     // 額の壁: 1回押すと前まで走り、着いたら吹き出し（もう一度押さなくてよい）
-    await go(page, "spot-frames").click();
+    await mapClick(page, go(page, "spot-frames"));
     await expect(say).toContainText("額", { timeout: 8000 });
     await page.waitForTimeout(400);
     await shot(page, testInfo, `062_額の壁_${label}`);
@@ -85,7 +90,7 @@ for (const [label, hash] of [["世界", "#/"], ["日本", "#/jp/"]]) {
 
     // 校内News: 前まで走って、着いたら校内Newsが開く
     await page.evaluate(() => window.School._resetTouch());
-    await go(page, "news").click();
+    await mapClick(page, go(page, "news"));
     await expect.poll(() => page.evaluate(() => location.hash), { timeout: 8000 }).toContain("/news");
   });
 }
@@ -95,11 +100,11 @@ test("近道（062）: 教室のボタンも、走っている間にもう一度
   await corridor(page, "#/");
   const btns = page.locator(".school-map .map-room:not([disabled])");
   const last = btns.nth((await btns.count()) - 1);
-  await last.click();
+  await mapClick(page, last);
   await page.waitForTimeout(120);
   const mid = await dbg(page);
   expect(mid.atDoor, "まだ着いていない").toBeNull();
-  await last.click();
+  await mapClick(page, last);
   await expect.poll(async () => (await dbg(page)).atDoor, { timeout: 800, message: "2回目ですぐ着く" }).not.toBeNull();
 });
 

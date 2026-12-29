@@ -173,16 +173,13 @@
     }
     if (btn.parentNode !== doc.body) doc.body.append(btn);
     btn.classList.remove("inline");
-    // 廊下: ドアの名札や掲示は、画面を横に動かすとどこにでも来るので、動かない案内図の、最後の段の空いた所に置く（指示書 047）
-    const map = ctx === "corridor" && school.querySelector(".school-map");
-    const cells = map ? [...map.querySelectorAll("button")].map((e) => e.getBoundingClientRect()).filter((r) => r.width) : [];
-    if (cells.length) {
-      const mr = map.getBoundingClientRect(), last = cells[cells.length - 1];
+    // 廊下と進路相談室: 右下の小さな地図（指示書 069）のすぐ左に置く（地図に重ねない）
+    const mini = doc.getElementById("mini-map");
+    if ((ctx === "corridor" || ctx === "career") && mini && !mini.hidden && mini.getClientRects().length) {
+      const mr = mini.getBoundingClientRect();
       const w = btn.offsetWidth || 110, hgt = btn.offsetHeight || 40;
-      const x = mr.right - w - 8, free = x >= last.right + 6;
-      // 最後の段に空きがないときは、案内図のすぐ上の右
-      btn.style.left = `${Math.round(free ? x : mr.right - w)}px`;
-      btn.style.top = `${Math.round(free ? last.top + (last.height - hgt) / 2 : mr.top - hgt - 8)}px`;
+      btn.style.left = `${Math.round(Math.max(8, mr.left - w - 8))}px`;
+      btn.style.top = `${Math.round(mr.top + (mr.height - hgt) / 2)}px`;
       return;
     }
     if (help && ctx === "staff") {

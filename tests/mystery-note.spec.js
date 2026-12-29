@@ -67,7 +67,7 @@ test("ノート（061）: 始める前はボタンがない。始めると「�
   const items = await rect(page.locator("#items-open"));
   const nb = await rect(btn);
   expect(overlap(items, nb), "持ち物と重ならない").toBeFalsy();
-  for (const b of await page.locator("#school .school-map button:visible").all()) expect(overlap(await rect(b), nb), "案内図と重ならない").toBeFalsy();
+  if (await page.locator("#mini-map").isVisible()) expect(overlap(await rect(page.locator("#mini-map")), nb), "小さな地図と重ならない（指示書 069）").toBeFalsy();
   // 手掛かりを見つけた順: 日誌 1、扉 → クラシックの紙（右、左の順に拾う）
   await classroom(page, "classical");
   await press(page, "prop-right");

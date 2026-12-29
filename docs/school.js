@@ -234,6 +234,262 @@
   function doorX(i) { return LEFT_PAD() + slotOfRoom(i) * DOOR_GAP; }
   function worldW() { return LEFT_PAD() + (slotCount() - 1) * DOOR_GAP + 90; }
 
+  // ---------------------------------------------------------------- 全体マップ（指示書 069）
+  // 右下の小さな地図（校舎の形と、自分のいる所の光る点）。押すと大きな全体マップが開き、部屋や物を押すと、その前へ2秒以内に着く。
+  // 遠いときは途中を省く（走り出し → 短く暗くする → 着く手前から走る）。廊下のほか、教室・職員室・音楽室・進路相談室の中にも出す
+  let bigmap = null, mapNav = null, mini = null, pendingTravel = null, miniAt = 0;
+  const MAP_AREAS = [
+    { id: "class", name: "教室棟" },
+    { id: "hall", name: "ホール" },
+    { id: "staffwing", name: "職員棟" },
+    { id: "other", name: "ほかの場所" },
+  ];
+  // どのボタンをどの場所に並べるか（今の廊下のまま。校舎の並びは 069 の2回目で変える）
+  function areaOf(b) {
+    if (b.classList.contains("map-room") && !b.classList.contains("special")) return "class";
+    if (b.classList.contains("special")) return "staffwing";
+    if (b.dataset.go === "news" || b.dataset.go === "spot-frames") return "hall";
+    if (b.dataset.go === "spot-principal") return "staffwing";
+    return "other";
+  }
+  function ensureBigmap() {
+    if (bigmap) return bigmap;
+    bigmap = document.createElement("div");
+    bigmap.id = "school-bigmap";
+    bigmap.className = "bigmap";
+    bigmap.hidden = true;
+    bigmap.setAttribute("role", "dialog");
+    bigmap.setAttribute("aria-modal", "true");
+    bigmap.setAttribute("aria-label", "校内マップ");
+    bigmap.innerHTML = `<div class="bigmap-dim"></div><div class="bigmap-box"><div class="bigmap-head"><b>校内マップ</b><span class="bigmap-here"></span></div><canvas class="bigmap-plan" aria-hidden="true"></canvas><div class="bigmap-slot"></div><div class="bigmap-foot"></div></div>`;
+    bigmap.querySelector(".bigmap-dim").addEventListener("click", (e) => { e.stopPropagation(); closeMap(); });
+    bigmap.addEventListener("keydown", (e) => { if (e.key === "Escape") { e.preventDefault(); closeMap(true); } });
+    for (const ev of ["pointerdown", "click"]) bigmap.querySelector(".bigmap-box").addEventListener(ev, (e) => e.stopPropagation());
+    document.body.append(bigmap);
+    if (window.Touch && TC().closeX) TC().closeX(bigmap.querySelector(".bigmap-box"), () => closeMap(true));
+    // 世界の学校 ⇄ 日本の学校（今のメニューの入口と同じ動き）
+    const ed = document.createElement("button");
+    ed.type = "button";
+    ed.className = "chip bigmap-edition";
+    ed.addEventListener("click", (e) => { e.stopPropagation(); closeMap(); const m = document.getElementById("school-edition"); if (m) m.click(); });
+    bigmap.querySelector(".bigmap-foot").append(ed);
+    return bigmap;
+  }
+  function mountMap(nav) {
+    ensureBigmap();
+    // 場所ごとにまとめる（ボタンの動きと出し方は今の案内図のまま）
+    const btns = [...nav.children];
+    nav.replaceChildren();
+    for (const a of MAP_AREAS) {
+      const list = btns.filter((b) => areaOf(b) === a.id);
+      if (!list.length) continue;
+      const sec = document.createElement("section");
+      sec.className = `map-area map-area-${a.id}`;
+      const h = document.createElement("h3");
+      h.textContent = a.name;
+      const grid = document.createElement("div");
+      grid.className = "map-grid";
+      grid.append(...list);
+      sec.append(h, grid);
+      nav.append(sec);
+    }
+    bigmap.querySelector(".bigmap-slot").replaceChildren(nav);
+    mapNav = nav;
+    ensureMini();
+  }
+  const mapOpen = () => !!(bigmap && !bigmap.hidden);
+  let mapFrom = null;
+  function openMap() {
+    if (!mapNav) { pendingTravel = { open: true }; toCorridorFromHere(); return; }
+    ensureBigmap();
+    mapFrom = document.activeElement;
+    const ed = bigmap.querySelector(".bigmap-edition");
+    ed.textContent = data && data.edition === "jp" ? "🌏 世界の学校へ" : "🗾 日本の学校へ";
+    bigmap.querySelector(".bigmap-here").textContent = `いまここ: ${hereName()}`;
+    bigmap.hidden = false;
+    markHere();
+    drawPlan();
+    const f = mapNav.querySelector(".here") || mapNav.querySelector("button:not([disabled]):not([hidden])");
+    if (f) f.focus({ preventScroll: true });
+  }
+  function closeMap(back) {
+    if (!bigmap || bigmap.hidden) return;
+    bigmap.hidden = true;
+    if (back && mapFrom && mapFrom.isConnected) mapFrom.focus({ preventScroll: true });
+  }
+  // いまいる所（廊下ではいちばん近いドア、部屋の中ではその部屋）
+  function hereKey() {
+    const sc = curContext();
+    if (sc === "corridor") {
+      const me = corridor.me;
+      let best = null;
+      data.rooms.forEach((r, i) => { const d = Math.abs(doorX(i) - me.x); if (!best || d < best.d) best = { d, key: { door: i } }; });
+      for (const sp of SPECIAL_DOORS) { const d = Math.abs(specialX(sp) - me.x); if (d < best.d) best = { d, key: { door: sp } }; }
+      return best ? best.key : null;
+    }
+    if (sc === "classroom") { const i = data.rooms.findIndex((r) => r.id === room.id); return i >= 0 ? { door: i } : null; }
+    const sp = SPECIAL_DOORS.find((q) => q.id === sc);
+    return sp ? { door: sp } : null;
+  }
+  function hereName() {
+    const k = hereKey();
+    if (!k) return "";
+    const sc = curContext();
+    const nm = typeof k.door === "object" ? k.door.name : `${data.rooms[k.door].name}の教室`;
+    return sc === "corridor" ? `廊下（${nm}の前）` : nm;
+  }
+  function markHere() {
+    if (!mapNav) return;
+    const k = hereKey();
+    for (const b of mapNav.querySelectorAll(".map-room")) {
+      const on = !!k && (typeof k.door === "object" ? b.dataset.special === k.door.id : +b.dataset.i === k.door && !b.dataset.special);
+      b.classList.toggle("here", on);
+      if (on) b.setAttribute("aria-current", "location"); else b.removeAttribute("aria-current");
+    }
+  }
+  // 今どこにいるか: corridor / classroom / staff / music / career / null（黒板・解説・校内News などでは地図を出さない）
+  function curContext() {
+    const vis = (id) => { const e = document.getElementById(id); return e && !e.hidden; };
+    if (root && !root.hidden && scene && !root.classList.contains("zooming")) return scene === "corridor" || scene === "classroom" || scene === "staff" ? scene : null;
+    if (vis("music")) return "music";
+    if (vis("career")) return "career";
+    return null;
+  }
+  function toCorridorFromHere() {
+    const sc = curContext();
+    if (sc === "classroom") { showCorridor(data, faces, room.id, onEnterRoom); return; }
+    if (sc === "staff" && handlers.special) { handlers.special(null); return; }
+    location.hash = data && data.edition === "jp" ? "#/jp/" : "#/";
+  }
+  // 地図で選んだ所へ行く
+  function mapTravel(dest) {
+    closeMap();
+    if (curContext() === "corridor") { arrive(dest); return; }
+    pendingTravel = dest;
+    const sc = curContext();
+    // 教室の中からは、行き先のドアの前（物なら、今の教室のドアの前）に出てから
+    if (sc === "classroom") { const id = typeof dest.door === "number" ? data.rooms[dest.door].id : dest.door ? dest.door.id : room.id; showCorridor(data, faces, id, onEnterRoom); return; }
+    toCorridorFromHere();
+  }
+  // 廊下で、その前へ。遠いときは短く暗くして、着く手前から走る
+  function arrive(dest) {
+    if (dest.open) { openMap(); return; }
+    if (scene !== "corridor" || corridor.entering) return;
+    const me = corridor.me;
+    let x;
+    if (dest.go) { const t = touchById(dest.go); if (!t || !t.rect) return; x = t.rect[0] + t.rect[2] / 2; }
+    else x = targetX(dest.door);
+    const far = Math.abs(x - me.x) > Math.max(160, VW * 0.8);
+    const go = () => { if (dest.go) goShortcut(dest.go); else goNearDoor(dest.door, true); };
+    if (!far || reduceMotion()) { if (far) warpTo(x); go(); return; }
+    // 走り出し → 暗く → 手前に出る → 走って着く
+    me.dir = x > me.x ? "right" : "left";
+    root.classList.add("warp");
+    corridor.warping = true;
+    setTimeout(() => {
+      warpTo(x);
+      root.classList.remove("warp");
+      corridor.warping = false;
+      go();
+    }, 220);
+  }
+  function warpTo(x) {
+    const me = corridor.me, side = me.x < x ? -1 : 1;
+    me.x = me.tx = Math.max(16, Math.min(worldW() - 16, x + side * 70));
+    corridor.camX = clampCam(me.x - VW / 2);
+    corridor.freeCam = false;
+  }
+  // ---- 右下の小さな地図
+  function ensureMini() {
+    if (mini) return mini;
+    mini = document.createElement("button");
+    mini.type = "button";
+    mini.id = "mini-map";
+    mini.className = "mini-map";
+    mini.setAttribute("aria-label", "校内マップを開く");
+    mini.setAttribute("aria-haspopup", "dialog");
+    mini.hidden = true;
+    const cv = document.createElement("canvas");
+    cv.width = 240; cv.height = 96;
+    const lb = document.createElement("span");
+    lb.className = "mini-map-label";
+    lb.textContent = "地図";
+    mini.append(cv, lb);
+    for (const ev of ["pointerdown", "pointerup"]) mini.addEventListener(ev, (e) => e.stopPropagation());
+    mini.addEventListener("click", (e) => { e.stopPropagation(); openMap(); });
+    document.body.append(mini);
+    setInterval(placeMini, 300);
+    return mini;
+  }
+  function placeMini() {
+    if (!mini) return;
+    const sc = data ? curContext() : null;
+    const show = !!sc;
+    if (mini.hidden === show) mini.hidden = !show;
+    mini.dataset.ctx = sc || "";
+    if (show) drawMini();
+  }
+  // 地図の絵: 校舎の形（場所ごとに色を変えた帯）、ドアの印、自分の点
+  function mapShape(w, h) {
+    const W = worldW(), pad = 8, y = h * 0.34, bh = h * 0.38;
+    const X = (wx) => pad + (wx / W) * (w - pad * 2);
+    const first = doorX(0) - DOOR_GAP / 2, lastRoom = doorX(data.rooms.length - 1) + DOOR_GAP / 2;
+    const sp0 = Math.min(...SPECIAL_DOORS.map((q) => specialX(q))) - DOOR_GAP / 2;
+    return { X, y, bh, pad, segs: [
+      { a: 0, b: Math.max(first, 0), c: "#6b5a44" },
+      { a: Math.max(first, 0), b: lastRoom, c: "#a8743f", label: "教室棟" },
+      { a: lastRoom, b: sp0, c: "#c9a45a", label: "ホール" },
+      { a: sp0, b: W, c: "#5f7a68", label: "職員棟" },
+    ] };
+  }
+  function meWorldX() {
+    const sc = curContext();
+    if (sc === "corridor") return corridor.me.x;
+    const k = hereKey();
+    return k ? targetX(k.door) : 0;
+  }
+  function drawShape(g, w, h, opts = {}) {
+    const S = mapShape(w, h);
+    g.clearRect(0, 0, w, h);
+    g.fillStyle = "rgba(20,16,10,.82)";
+    g.fillRect(0, 0, w, h);
+    for (const sg of S.segs) {
+      const a = S.X(sg.a), b = S.X(sg.b);
+      if (b - a < 1) continue;
+      g.fillStyle = sg.c;
+      g.fillRect(a, S.y, b - a, S.bh);
+      if (opts.labels && sg.label) { g.fillStyle = "#f4f1e6"; g.font = `${Math.round(h * 0.16)}px sans-serif`; g.textAlign = "center"; g.fillText(sg.label, (a + b) / 2, S.y - h * 0.08); }
+    }
+    g.fillStyle = "#2b2219";
+    data.rooms.forEach((r, i) => g.fillRect(S.X(doorX(i)) - 1, S.y, 2, S.bh * 0.45));
+    for (const sp of SPECIAL_DOORS) g.fillRect(S.X(specialX(sp)) - 1, S.y, 2, S.bh * 0.45);
+    const mx = S.X(meWorldX()), my = S.y + S.bh * 0.7, t = performance.now() / 1000;
+    const r = h * 0.09 * (reduceMotion() ? 1 : 1 + 0.25 * Math.sin(t * 5));
+    g.fillStyle = "rgba(255,217,90,.35)";
+    g.beginPath(); g.arc(mx, my, r * 2, 0, Math.PI * 2); g.fill();
+    g.fillStyle = "#ffd95a";
+    g.beginPath(); g.arc(mx, my, r, 0, Math.PI * 2); g.fill();
+    g.strokeStyle = "#2b2219"; g.lineWidth = 2; g.stroke();
+  }
+  function drawMini() {
+    const now = performance.now();
+    if (now - miniAt < 120) return;
+    miniAt = now;
+    const cv = mini.querySelector("canvas");
+    const g = cv.getContext("2d");
+    if (g && data) drawShape(g, cv.width, cv.height);
+  }
+  function drawPlan() {
+    const cv = bigmap.querySelector(".bigmap-plan");
+    const w = Math.max(240, Math.round(cv.clientWidth || 300)), h = Math.round(w * 0.22);
+    cv.width = w * 2; cv.height = h * 2;
+    const g = cv.getContext("2d");
+    if (!g) return;
+    g.setTransform(2, 0, 0, 2, 0, 0);
+    drawShape(g, w, h, { labels: true });
+    g.setTransform(1, 0, 0, 1, 0, 0);
+  }
+
   function showCorridor(d, f, fromRoom, enter) {
     loadQuotes();
     data = d;
@@ -268,6 +524,8 @@
     corridor.camX = clampCam(corridor.me.x - VW / 2);
     buildCorridorLabels();
     start();
+    // 部屋の中の地図で選んだ行き先（指示書 069）: 廊下に出たら、すぐその前へ
+    if (pendingTravel) { const d = pendingTravel; pendingTravel = null; requestAnimationFrame(() => arrive(d)); }
   }
 
   function clampCam(x) { return Math.max(0, Math.min(x, worldW() - VW)); }
@@ -333,7 +591,7 @@
         b.append(sm);
       }
       b.setAttribute("aria-label", closed ? `${r.name}（準備中）` : `${r.name}の教室へ`);
-      b.addEventListener("click", (ev) => { ev.stopPropagation(); goNearDoor(i); });
+      b.addEventListener("click", (ev) => { ev.stopPropagation(); mapTravel({ door: i }); });
       map.append(b);
     });
     for (const sp of SPECIAL_DOORS) {
@@ -344,7 +602,7 @@
       nm.textContent = sp.name;
       b.append(nm);
       b.setAttribute("aria-label", `${sp.name}へ`);
-      b.addEventListener("click", (ev) => { ev.stopPropagation(); goNearDoor(sp); });
+      b.addEventListener("click", (ev) => { ev.stopPropagation(); mapTravel({ door: sp }); });
       map.append(b);
     }
     // 近道（指示書 062）: 教室ではない物の前まで走り、着いたら物を押したときと同じように反応する
@@ -361,10 +619,10 @@
       nm.textContent = sc.name;
       b.append(ic, nm);
       b.setAttribute("aria-label", `${sc.name}へ`);
-      b.addEventListener("click", (ev) => { ev.stopPropagation(); goShortcut(sc.id); });
+      b.addEventListener("click", (ev) => { ev.stopPropagation(); mapTravel({ go: sc.id }); });
       map.append(b);
     }
-    overlay.append(map);
+    mountMap(map); // 大きな全体マップの中に入れる（指示書 069。下の帯はやめ、右下の小さな地図から開く）
     // 掲示板の貼り紙（graph.json のアルバムから。押すとその人の黒板へ）
     const note = pickNotice();
     if (note) {
@@ -460,7 +718,7 @@
   }
   // 校内案内図のボタン: ドアの前まで歩いて（遠ければ走って）止まる。自動では入らない（指示書 038）。
   // 着いたら「○○: ドアを押すと入ります」を出し、ドアの目印を光らせる。ドアか名札を押すと入る
-  function goNearDoor(key) {
+  function goNearDoor(key, fast) {
     if (corridor.entering) return;
     if (typeof key === "number" && data.rooms[key].count < 12) return;
     const me = corridor.me;
@@ -477,7 +735,8 @@
     me.tx = x;
     me.ty = FLOOR_FAR + 4;
     const dist = Math.hypot(me.tx - me.x, me.ty - me.y);
-    me.speed = dist > RUN_FROM ? Math.max(SPEED, dist / RUN_TIME) : SPEED;
+    // 地図から（指示書 069）は2秒以内に着くように、少し速く走る
+    me.speed = dist > RUN_FROM ? Math.max(SPEED, dist / (fast ? 1.4 : RUN_TIME)) : fast ? Math.max(SPEED, dist / 1.4) : SPEED;
   }
   const doorName = (key) => (typeof key === "object" ? key.name : `${data.rooms[key].name}の教室`);
   const doorTouchId = (key) => (typeof key === "object" ? `door-${key.id}` : `door-${data.rooms[key].id}`);
@@ -607,8 +866,9 @@
 
   // 歩ける手前の端。校内案内図に隠れるところへは行かない
   function floorNear() {
-    const map = overlay && overlay.querySelector(".school-map");
-    if (!map) return FLOOR_NEAR;
+    // 右下の小さな地図（指示書 069）に、自分の生徒が隠れないところまで
+    const map = mini && !mini.hidden && mini.getClientRects().length ? mini : null;
+    if (!map || !canvas) return FLOOR_NEAR;
     const top = (map.getBoundingClientRect().top - canvas.getBoundingClientRect().top) / scale - 2;
     return Math.max(FLOOR_FAR + 20, Math.min(FLOOR_NEAR, top));
   }
@@ -2083,7 +2343,7 @@
       nw.style.fontSize = `${Math.max(9, Math.min(13, scale * 2.5))}px`;
     }
     // 近道の「額の壁」「校長室」は、その物が出ているときだけ（謎解きを始めたその場で増える。指示書 062）
-    for (const b of overlay.querySelectorAll(".map-go[data-kind]")) {
+    for (const b of mapNav ? mapNav.querySelectorAll(".map-go[data-kind]") : []) {
       const s = hotspots().find((q) => q.kind === b.dataset.kind), on = !!s && spotShown(s);
       if (b.hidden === on) b.hidden = !on;
     }
@@ -2091,7 +2351,7 @@
     for (let i = 1; i < data.rooms.length; i++) if (Math.abs(doorX(i) - me.x) < Math.abs(doorX(here) - me.x)) here = i;
     if (here !== corridor.here) {
       corridor.here = here;
-      for (const b of overlay.querySelectorAll(".map-room")) {
+      for (const b of mapNav ? mapNav.querySelectorAll(".map-room") : []) {
         const on = +b.dataset.i === here;
         b.classList.toggle("here", on);
         if (on) b.setAttribute("aria-current", "location"); else b.removeAttribute("aria-current");
@@ -4974,6 +5234,9 @@
   window.School = {
     // 見つけたときの見せ場（指示書 072）: 自分の生徒の動きと、いま押したものの画面の上の四角
     _react(k) { meReact = k ? { k, at: performance.now() } : null; },
+    // 全体マップ（指示書 069）
+    openMap, closeMap, mapOpen, _meTo(x) { if (scene === "corridor") { const me = corridor.me; me.x = me.tx = Math.max(16, Math.min(worldW() - 16, x)); corridor.camX = clampCam(me.x - VW / 2); corridor.atDoor = corridor.stopAt = null; } },
+    _worldW: () => (data ? worldW() : 0), _miniRect: () => (mini && !mini.hidden ? mini.getBoundingClientRect().toJSON() : null),
     // 生徒手帳のポスター帳から開き直す（今の学校の教室だけ）
     posterOpen(edition, roomId, kind) { if (!data || (data.edition || "world") !== edition || !window.Find) return false; return openPoster(roomId, kind, null); },
     posterAll() { return data ? data.rooms.filter((r) => r.count >= 12).flatMap((r) => POSTER_KINDS.filter((k) => posterOf(r.id, k)).map((k) => ({ key: `${data.edition || "world"}:${r.id}:${k}`, room: r.id, roomName: r.name, kind: k }))) : []; },
