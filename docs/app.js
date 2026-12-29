@@ -1520,6 +1520,7 @@
     }
     return schoolLoading;
   }
+  window.__ensureSchool = () => ensureSchool(); // 確認用・ほかのファイル用: 学校のファイルを読んでおく（指示書 073）
   function route() {
     // 学校の画面へ行くときは、先に学校のファイルを読む（黒板を直接開いたときだけ。指示書 073）
     if (window.__schoolLater && !BOARD_ONLY.test(location.hash)) {

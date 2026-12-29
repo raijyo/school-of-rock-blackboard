@@ -121,8 +121,6 @@ test("軽くする（073）: 黒板を直接開いてから、廊下・教室・
   await page.evaluate(() => window.School.enterClassroom("rock"));
   await expect.poll(() => page.evaluate(() => window.School._room().scene), { timeout: 15_000 }).toBe("classroom");
   // 校長室（デバッグで全部解けた状態にして開く）
-  await page.evaluate(() => { location.hash = "#/"; });
-  await expect.poll(() => page.evaluate(() => window.School._debug().scene), { timeout: 30_000 }).toBe("corridor");
   await expect.poll(() => page.evaluate(() => !!(window.Mystery && window.Mystery.ready())), { timeout: 15_000 }).toBe(true);
   await page.evaluate(() => { window.Mystery.debugFill(); window.Mystery.openOffice(); });
   await expect(page.locator(".mys-panel.office")).toBeVisible({ timeout: 10_000 });

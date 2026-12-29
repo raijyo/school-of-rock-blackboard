@@ -111,17 +111,19 @@ def read_extra_photos():
 
 
 def sheet_order(faces, graph):
-    """シートに並べる順（指示書 073）。まず教室ごとに知名度の高い HEAD 人ずつ、そのあとは教室ごとに知名度の順。
+    """シートに並べる順（指示書 073）。まず教室ごとに知名度の高い HEAD 人ずつ、そのあとは教室ごとに年の順。
     黒板を開いたときに見える人が、少ない枚数のシートに集まる"""
     by = {n["id"]: n for n in graph["nodes"]}
     order = {r["id"]: i for i, r in enumerate(graph.get("rooms", []))}
     room = lambda nid: ((by.get(nid) or {}).get("rooms") or ["~"])[0]
     pop = lambda nid: -((by.get(nid) or {}).get("pop") or 0)
     pos = {f[0]: i for i, f in enumerate(faces)}
-    key = lambda f: (order.get(room(f[0]), len(order)), pop(f[0]), pos[f[0]])
+    since = lambda nid: (by.get(nid) or {}).get("since") or 9999
+    # 黒板は年の順に並ぶので、教室の中は年の順（同じ年は知名度の順）。画面に見える人が、続きのシートに集まる
+    key = lambda f: (order.get(room(f[0]), len(order)), since(f[0]), pop(f[0]), pos[f[0]])
     ranked = sorted(faces, key=key)
     head, seen = [], {}
-    for f in ranked:
+    for f in sorted(ranked, key=lambda f: (pop(f[0]), pos[f[0]])):
         r = room(f[0])
         if seen.get(r, 0) < HEAD:
             seen[r] = seen.get(r, 0) + 1
