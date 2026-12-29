@@ -139,12 +139,12 @@
       // 出てきた校舎（扉が開き、自分が出て走り出す。道に出ると後ろへ流れていく）
       const p = ph === "exit" ? Math.min(1, t / T1) : 1;
       const door = W / 2 - dir * P * 16 - (ph === "road" ? dir * scroll : 0);
-      building(R, g, P, door - BW / 2, ground, fromJp, p, true);
+      building(R, g, P, door - BW / 2, ground, fromJp, p, true, night);
       if (ph === "exit") runner.x = door + dir * p * P * 16;
     } else if (ph === "arrive") {
       const p = Math.min(1, ta / (TOTAL - T2));
       const door = W / 2 + dir * P * 14 + dir * W * 0.6 * (1 - p);
-      building(R, g, P, door - BW / 2, ground, jp, p, false);
+      building(R, g, P, door - BW / 2, ground, jp, p, false, night);
       r.sign.hidden = false;
       r.sign.classList.toggle("big", p > 0.15);
       runner.x = W / 2 + dir * p * P * 16;
@@ -154,31 +154,26 @@
     if (r.event && ph === "road") {
       const e = r.event, q = (t - T1) / (T2 - T1);
       if (e === "cat") { const cx = W / 2 - dir * P * 14 + Math.sin(t * 9) * P; R(cx, ground - P * 4, P * 6, P * 3, "#2a2a2a"); R(cx + dir * P * 5, ground - P * 6, P * 3, P * 3, "#2a2a2a"); R(cx - dir * P * 2, ground - P * 6, P, P * 3, "#2a2a2a"); }
-      if (e === "player") { const px = W * (dir > 0 ? 1 - q : q); person(R, P, px, ground, "#3a7ad8", -dir, t, true); }
+      if (e === "player") { const px = W * (dir > 0 ? 1 - q : q); person(g, P, px, ground, -dir, t, { hair: "#c98a3a" }); }
       if (e === "notes") for (let k = 0; k < 6; k++) { const nx = (W * (k + 0.5)) / 6, ny = ((t * 120 + k * 70) % ground); R(nx, ny, P * 2, P * 2, "#2b2219"); R(nx + P * 2, ny - P * 4, P / 2 + 1, P * 5, "#2b2219"); }
     }
-    if (!runner.hide) person(R, P, runner.x, runner.y, "#c0392b", dir, t, false);
     if (night) { g.fillStyle = "rgba(12,16,40,.35)"; g.fillRect(0, 0, W, H); }
+    if (!runner.hide) person(g, P, runner.x, runner.y + P * 2, dir, t); // 夜でも自分は暗くしない
   }
 
-  function person(R, P, x, y, coat, dir, t, guitar) {
-    const step = Math.floor(t * 10) % 2;
-    R(x - P * 2, y - P * 14, P * 4, P * 4, "#f2c9a0"); // 頭
-    R(x - P * 2, y - P * 15, P * 4, P * 2, "#2a1d14");
-    R(x - P * 3, y - P * 10, P * 6, P * 6, coat);
-    R(x - P * 2 + (step ? P : -P), y - P * 4, P * 2, P * 4, "#2b2b3a"); R(x + (step ? -P : P), y - P * 4, P * 2, P * 4, "#2b2b3a");
-    R(x + dir * P * 3, y - P * 9 + (step ? P : 0), P * 2, P * 3, "#f2c9a0");
-    if (guitar) { R(x - dir * P * 5, y - P * 12, P * 2, P * 8, "#7a4a22"); R(x - dir * P * 6, y - P * 6, P * 4, P * 4, "#a8743e"); }
+  // 走る人は、廊下の自分と同じ絵（School.drawMe）
+  function person(g, P, x, y, dir, t, o = {}) {
+    if (window.School && window.School.drawMe) window.School.drawMe(g, x, y, P * 0.36, { dir: dir > 0 ? "right" : "left", frame: Math.floor(t * 10), ...o });
   }
 
   // 校舎の正面: 日本の学校は瓦屋根と木の色、世界の学校はれんが。open は扉の開き方（0→1）
-  function building(R, g, P, x, y, jp, open, exit) {
+  function building(R, g, P, x, y, jp, open, exit, night) {
     const w = P * 60, h = P * 40;
     R(x, y - h, w, h, jp ? "#e8e0c8" : "#a0522d");
     if (!jp) for (let b = 0; b < 10; b++) for (let c = 0; c < 12; c++) R(x + c * P * 5 + (b % 2) * P * 2, y - h + b * P * 4, P * 4, P, "#8a4422");
     if (jp) { R(x - P * 4, y - h - P * 6, w + P * 8, P * 6, "#3a3a44"); for (let k = 0; k < 16; k++) R(x - P * 4 + k * P * 4, y - h - P * 6, P, P * 6, "#5a5a66"); }
     else R(x - P * 2, y - h - P * 3, w + P * 4, P * 3, "#6a3018");
-    for (let k = 0; k < 4; k++) { R(x + P * 4 + k * P * 14, y - h + P * 8, P * 8, P * 8, "#bfe6f8"); R(x + P * 8 + k * P * 14, y - h + P * 8, P, P * 8, "#f4f1e6"); }
+    for (let k = 0; k < 4; k++) { R(x + P * 4 + k * P * 14, y - h + P * 8, P * 8, P * 8, night ? "#ffd978" : "#bfe6f8"); R(x + P * 8 + k * P * 14, y - h + P * 8, P, P * 8, "#f4f1e6"); }
     const dx = x + w / 2 - P * 7, dw = P * 14, dh = P * 16;
     R(dx - P, y - dh - P, dw + P * 2, dh + P, "#3a2716");
     R(dx, y - dh, dw, dh, "#1d1712");
