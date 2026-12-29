@@ -277,3 +277,21 @@ test("今日の気分（071）: カードと日記は、字が15px以上、押�
   });
   expect(bad).toEqual([]);
 });
+
+test("今日の気分: カードは写真の右に題と名前が並び、下のカードを押しても次の問いが見える", async ({ page }) => {
+  await start(page, {}, null);
+  await office(page);
+  const cards = talk(page).locator(".prn-card");
+  await expect(cards).toHaveCount(6);
+  for (let i = 0; i < 6; i++) {
+    const r = await cards.nth(i).evaluate((c) => {
+      const f = c.querySelector(".prn-card-face"), t = c.querySelector(".prn-card-t").getBoundingClientRect(), box = c.getBoundingClientRect();
+      return { face: f ? f.getBoundingClientRect().right : box.left, left: t.left, room: box.right - t.left, w: box.width };
+    });
+    expect(r.left, "題は写真の右").toBeGreaterThanOrEqual(r.face);
+    expect(r.room / r.w, "題の幅が細くならない").toBeGreaterThan(0.6);
+  }
+  await cards.last().click();
+  const v = await talk(page).evaluate((t) => ({ top: t.getBoundingClientRect().top, body: t.closest(".mys-body").getBoundingClientRect().top }));
+  expect(v.top, "校長の言葉が画面の上に隠れない").toBeGreaterThanOrEqual(v.body - 1);
+});
