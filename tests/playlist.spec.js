@@ -60,6 +60,18 @@ test("廊下へ戻るとボタンが消える", async ({ page }) => {
   await expect(page.locator(".playlist-open")).toHaveCount(0);
 });
 
+test("窓を開いたまま職員室や黒板へ移っても、ボタンと窓が残らない", async ({ page }) => {
+  await routePlaylists(page);
+  for (const to of ["#/staff/", "#/room/rock/"]) {
+    await enterRoom(page);
+    await page.locator(".playlist-open").click();
+    await expect(page.locator(".playlist-window")).toBeVisible();
+    await page.evaluate((h) => { location.hash = h; }, to);
+    await expect(page.locator(".playlist-open")).toHaveCount(0);
+    await expect(page.locator(".playlist-window")).toHaveCount(0);
+  }
+});
+
 test("チャンネルの番号があると公開プレイリストを開き、✕ と Esc で閉じる", async ({ page }) => {
   await routePlaylists(page, { rock: songs }, { rock: "PL123" });
   await enterRoom(page);

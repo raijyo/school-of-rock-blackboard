@@ -94,7 +94,7 @@
         const ay = Number(a.year) || 9999, by = Number(b.year) || 9999;
         return ay - by || String(a.artist || "").localeCompare(String(b.artist || ""), "ja");
       }) : [];
-      if (requestId !== generation || !songs.length || !root || root.hidden || root.dataset.scene !== "classroom") return;
+      if (requestId !== generation || !songs.length || !root || root.hidden || root.dataset.place !== "classroom") return;
       button = document.createElement("button");
       button.type = "button";
       button.className = "playlist-open";
@@ -120,5 +120,8 @@
 
   document.addEventListener("keydown", (event) => { if (event.key === "Escape" && modal) close(); });
   root = document.getElementById("school");
+  // 教室から廊下・職員室・黒板などへどう移っても、ボタンと窓を片付ける
+  if (root) new MutationObserver(() => { if (root.hidden || root.dataset.place !== "classroom") hide(); })
+    .observe(root, { attributes: true, attributeFilter: ["hidden", "data-place"] });
   window.PlaylistButton = { showRoom, hide };
 })();
