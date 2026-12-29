@@ -161,3 +161,21 @@ test("校長（071）: 名前から黒板へ行って戻ると続きから。途
   expect(m.songs).toMatchObject(OLD.songs);
   expect(await page.evaluate(() => localStorage.getItem("hearts"))).toContain("keep-me");
 });
+
+test("校長（071）: 名言が長くても、校長の言葉はスクロールせずに見える", async ({ page }) => {
+  await start(page, OLD);
+  await office(page);
+  await act(page, "名言を聞く").click();
+  for (let i = 0; i < 24; i++) {
+    const r = await talk(page).evaluate((t) => {
+      const b = (q) => t.querySelector(q).getBoundingClientRect();
+      const q = t.querySelector(".prn-quote");
+      return { line: b(".prn-line").bottom, acts: b(".prn-acts").top, quote: b(".prn-quote").bottom, top: b(".prn-line").top, over: t.scrollHeight - t.clientHeight, h: q.clientHeight };
+    });
+    expect(r.line, "言葉はボタンに隠れない").toBeLessThanOrEqual(r.acts + 1);
+    expect(r.quote, "名言の枠と重ならない").toBeLessThanOrEqual(r.top + 1);
+    expect(r.over, "箱そのものはスクロールしない").toBeLessThanOrEqual(1);
+    expect(r.h).toBeGreaterThan(110);
+    await talk(page).locator(".prn-next").click();
+  }
+});

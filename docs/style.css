@@ -1647,6 +1647,9 @@ button.items-card { cursor: pointer; }
 /* 話のあいだは箱の大きさを変えず、ボタンをいつも下に置く（押し間違えないように） */
 .prn-talk.long { height: 400px; overflow-y: auto; box-sizing: border-box; }
 .prn-talk.long > .prn-acts { margin-top: auto; position: sticky; bottom: -10px; padding: 8px 0 10px; background: #f4f1e6; }
+/* 長い名言は名言の枠の中だけを動かし、校長の言葉とボタンはいつも見えるようにする */
+.prn-talk.long > .prn-quote { flex: 0 1 auto; min-height: 130px; overflow-y: auto; }
+.prn-talk.long > .prn-quote > * { flex: none; }
 .prn-title-line { margin: 0; font-size: 15px; color: #6b5a44; }
 .prn-quote { display: flex; flex-direction: column; gap: 4px; padding: 8px 10px; border-radius: 8px; background: #2a1f34; color: #f4f1e6; }
 .prn-q-who { display: flex; align-items: center; gap: 8px; }
@@ -1656,7 +1659,7 @@ button.items-card { cursor: pointer; }
 .prn-q-en { margin: 0; font-size: 15px; line-height: 1.45; color: #d8d0c4; font-style: italic; }
 .prn-talk .prn-quote a.prn-q-src { color: #bfe6f8; display: inline-flex; align-items: center; min-height: 44px; font-size: 15px; }
 .prn-talk .prn-auto.on { background: #e2b84a; color: #2a1f34; }
-@media (max-width: 640px) { .prn-talk.long { height: 440px; } .prn-q-ja { font-size: 17px; } }
+@media (max-width: 640px) { .prn-talk.long { height: 480px; } .prn-q-ja { font-size: 17px; } }
 /* 今日の気分は?（6枚のカード）と気分の日記（指示書 071） */
 .prn-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 8px; }
 .mys-panel .prn-talk button.prn-card { display: grid; grid-template-columns: 48px 1fr; grid-template-rows: auto auto auto; column-gap: 8px; align-items: center; text-align: left;
