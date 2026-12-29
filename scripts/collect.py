@@ -60,8 +60,8 @@ def http_json(url: str, params: dict | None = None, retries: int = 4, accept="ap
     raise RuntimeError(f"failed: {url[:200]} ({last})")
 
 
-def sparql(query: str):
-    data = http_json(WIKIDATA_SPARQL, {"query": query, "format": "json"}, accept="application/sparql-results+json")
+def sparql(query: str, retries: int = 4):
+    data = http_json(WIKIDATA_SPARQL, {"query": query, "format": "json"}, retries=retries, accept="application/sparql-results+json")
     return data["results"]["bindings"]
 
 
@@ -293,35 +293,59 @@ def jp_room_rows() -> list[dict]:
              "rooms": [x.strip() for x in r["rooms"].split(";") if x.strip()]} for r in csv.DictReader(lines)]
 
 
-def wikidata_jp_list(rows: list[dict]) -> dict:
+# 音楽の職業（音楽家・歌手・作曲家・ギタリスト・ラッパー・指揮者・ピアニスト・作詞作曲・ジャズ・制作・DJ・バイオリン）
+MUSIC_JOBS = ["Q639669", "Q177220", "Q36834", "Q855091", "Q2252262", "Q158852", "Q486748", "Q753110", "Q488205",
+              "Q15981151", "Q183945", "Q130857", "Q1259917"]
+
+
+def wikidata_jp_list(rows: list[dict], budget: float = 900) -> dict:
     """名簿の人を Wikidata で探す。日本の人・グループで、音楽の人だけ（同じ名前の医師・作家などを拾わない）。別名でも探す。
     見つからなかった人は data/jp_rooms_check.md に書く"""
     row_of = {n: r["names"][0] for r in rows if not r["qid"] for n in r["names"]}
-    found, got = {}, {}
-    for part in chunks(sorted(row_of), 40):
-        lits = " ".join(f"{json.dumps(n, ensure_ascii=False)}@{lang}" for n in part for lang in ("en", "ja"))
-        q = f"""
-SELECT ?a ?name (GROUP_CONCAT(DISTINCT ?mbid; separator=" ") AS ?mb) (MAX(?sl) AS ?links) (MAX(?m) AS ?main) WHERE {{
+    found, got, cands = {}, {}, []
+    start = time.time()
+    # 1. 名前で探す（索引だけで済む軽い問い合わせ。国や職業の条件を一緒に付けると、時間切れになる）
+    for main, prop in ((1, "rdfs:label"), (0, "skos:altLabel")):
+        for part in chunks(sorted(row_of), 60):
+            if time.time() - start > budget:
+                log("  japan rooms list: 時間の上限。残りは次の回")
+                break
+            lits = " ".join(f"{json.dumps(n, ensure_ascii=False)}@{lang}" for n in part for lang in ("en", "ja"))
+            q = f"""
+SELECT ?a ?name (GROUP_CONCAT(DISTINCT ?mbid; separator=" ") AS ?mb) (MAX(?sl) AS ?links) WHERE {{
   VALUES ?name {{ {lits} }}
-  {{ ?a rdfs:label ?name . BIND(1 AS ?m) }} UNION {{ ?a skos:altLabel ?name . BIND(0 AS ?m) }}
-  ?a wdt:P434 ?mbid ; wikibase:sitelinks ?sl .
-  FILTER EXISTS {{ {{ ?a wdt:P495 wd:{JAPAN} }} UNION {{ ?a wdt:P27 wd:{JAPAN} }} UNION {{ ?a wdt:P740/wdt:P17 wd:{JAPAN} }} UNION {{ ?a wdt:P17 wd:{JAPAN} }} UNION {{ ?a wdt:P19/wdt:P17 wd:{JAPAN} }} }}
-  FILTER EXISTS {{ {{ ?a wdt:P136 [] }} UNION {{ ?a wdt:P1303 [] }} UNION {{ ?a wdt:P106/wdt:P279* wd:Q639669 }} UNION {{ ?a wdt:P31/wdt:P279* wd:Q215380 }} }}
+  ?a {prop} ?name ; wdt:P434 ?mbid ; wikibase:sitelinks ?sl .
 }}
 GROUP BY ?a ?name
 """
-        try:
-            res = sparql(q)
-        except Exception as e:  # noqa: BLE001
-            log(f"  japan rooms list part skip: {e}")
-            continue
-        for r in res:
-            row, a = row_of[r["name"]["value"]], qid(r["a"]["value"])
-            # 名前そのものの人を、別名の人より先に。同じなら知名度の高いほう
-            cand = (int(r["main"]["value"]), int(r["links"]["value"]), a, r["mb"]["value"])
-            if row not in got or cand > got[row]:
-                got[row] = cand
-        time.sleep(1)
+            try:
+                res = sparql(q, retries=2)
+            except Exception as e:  # noqa: BLE001
+                log(f"  japan rooms list part skip: {e}")
+                continue
+            cands += [(row_of[r["name"]["value"]], main, int(r["links"]["value"]), qid(r["a"]["value"]), r["mb"]["value"])
+                      for r in res]
+            time.sleep(1)
+    # 2. 日本の人・グループで、音楽の人だけ残す
+    ok = {}
+    for part in chunks(sorted({c[3] for c in cands}), 150):
+        vals = " ".join(f"wd:{q}" for q in part)
+        jobs = " ".join(f"wd:{q}" for q in MUSIC_JOBS)
+        for key, where in (("jp", f"?a wdt:P495|wdt:P27|wdt:P17|(wdt:P740/wdt:P17)|(wdt:P19/wdt:P17) wd:{JAPAN} ."),
+                           ("music", "?a wdt:P136|wdt:P1303|wdt:P264 ?x ."),
+                           ("music", f"VALUES ?x {{ {jobs} }} ?a wdt:P106 ?x ."),
+                           ("music", "?a wdt:P31 ?x . FILTER(?x != wd:Q5)")):
+            try:
+                for r in sparql(f"SELECT DISTINCT ?a WHERE {{ VALUES ?a {{ {vals} }} {where} }}", retries=2):
+                    ok.setdefault(key, set()).add(qid(r["a"]["value"]))
+            except Exception as e:  # noqa: BLE001
+                log(f"  japan rooms list check skip: {e}")
+            time.sleep(1)
+    good = ok.get("jp", set()) & ok.get("music", set())
+    for row, main, sl, a, mb in cands:
+        # 名前そのものの人を、別名の人より先に。同じなら知名度の高いほう
+        if a in good and (row not in got or (main, sl, a, mb) > got[row]):
+            got[row] = (main, sl, a, mb)
     for row, (_, sl, a, mb) in got.items():
         found.setdefault(a, {"mbid": pick_mb(a, mb), "sitelinks": sl, "japan": True, "jp_row": row})
     by_qid = {r["qid"]: r["names"][0] for r in rows if r["qid"]}
