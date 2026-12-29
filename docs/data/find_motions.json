@@ -1,0 +1,16 @@
+{
+  "_": "見つけたときの物ごとの動き（指示書 072）。アイテムの id だけで持つ（名前は書かない）。動きの形は docs/find.js の MOTIONS。新しいアイテムを足したら、ここにも足す（tests/find-motion.spec.js と tests/test_find_motions.py が確かめる）",
+  "motions": {
+    "spin": ["record", "dubplate", "adapter45", "m-rec-bach", "m-rec-armstrong", "m-rec-bwj"],
+    "shine": ["key"],
+    "twang": ["pick"],
+    "coil": ["cable", "w-red", "w-blue", "w-yellow"],
+    "coin": ["sixpence"],
+    "rewind": ["t-tape-a", "t-tape-b", "t-tape-c", "t-tape-d"],
+    "unfold": ["memo", "staffpaper", "m-paper-a", "m-paper-b", "m-paper"],
+    "drum": ["sticks"],
+    "slide": ["bottleneck", "needle"],
+    "wave": ["mic", "mute"],
+    "flip": ["m-frame-rj", "m-frame-ae"]
+  }
+}

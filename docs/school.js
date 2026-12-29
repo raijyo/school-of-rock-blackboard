@@ -1123,6 +1123,16 @@
   }
 
   // ---- 人（半ドット）。(x, y) は足元（半ドット）。frame: 0〜3 の歩くコマ
+  // 見つけたときの自分の生徒（指示書 072。find.js が _react で知らせる）: bang = 驚いて「!」と跳ねる、cheer = 両手を上げる
+  let meReact = null;
+  function meReactNow() {
+    if (!meReact) return { on: false, hop: 0, bang: false, cheer: false };
+    const e = performance.now() - meReact.at;
+    if (e > 4500) { meReact = null; return { on: false, hop: 0, bang: false, cheer: false }; }
+    const bang = meReact.k === "bang", cheer = meReact.k === "cheer";
+    const hop = bang && e < 420 && !reduceMotion() ? Math.sin((Math.PI * e) / 420) * 5 : 0;
+    return { on: true, hop, bang, cheer };
+  }
   function drawHD(g, x, y, o) {
     const { dir = "down", frame = 0, moving = false, guitar = false, hair = "#2a1d14", skin = C.skin, carry = null, alpha = 1 } = o;
     x = Math.round(x); y = Math.round(y);
@@ -1215,6 +1225,14 @@
       R(g, hx + 4, top + 8, 1, 1, "#ffffff"); R(g, hx + 10, top + 8, 1, 1, "#ffffff");
       R(g, hx + 2, top + 12, 2, 1, C.cheek); R(g, hx + 12, top + 12, 2, 1, C.cheek);
       R(g, hx + 6, top + 13, 4, 1, C.skinShade);
+    }
+    // 見つけたとき（指示書 072）: 頭の上の「!」と、両手を上げる
+    if (o.cheer) {
+      for (const ax of [x - 14, x + 10]) { R(g, ax, top - 6, 4, 24, out); R(g, ax + 1, top - 5, 2, 22, ax < x ? cloth : clothD); R(g, ax, top - 9, 4, 4, skin); }
+    }
+    if (o.bang) {
+      R(g, x - 5, top - 24, 10, 16, out); R(g, x - 4, top - 23, 8, 14, "#fffbea");
+      R(g, x - 1, top - 21, 2, 7, "#c0392b"); R(g, x - 1, top - 12, 2, 2, "#c0392b");
     }
     g.globalAlpha = 1;
   }
@@ -1961,7 +1979,7 @@
       }
       if (n.look && !still) R(m, n.x * U - cam - 1, n.y * U - 62, 2, 4, "#f3d86b"); // 気づいた印
     } }));
-    people.push({ y: me.y, draw: () => drawHD(m, me.x * U - cam, me.y * U, { dir: me.dir, frame: me.step, moving: Math.abs(me.tx - me.x) > 0.8 || Math.abs(me.ty - me.y) > 0.8, guitar: true, alpha: me.a }) });
+    people.push({ y: me.y, draw: () => { const rx = meReactNow(); drawHD(m, me.x * U - cam, me.y * U - rx.hop * U, { dir: rx.on ? "down" : me.dir, frame: me.step, moving: !rx.on && (Math.abs(me.tx - me.x) > 0.8 || Math.abs(me.ty - me.y) > 0.8), guitar: true, alpha: me.a, bang: rx.bang, cheer: rx.cheer }); } });
     people.sort((a, b) => a.y - b.y).forEach((p) => p.draw());
     if (dark) {
       mctx.globalCompositeOperation = "source-atop";
@@ -3845,7 +3863,7 @@
       ctx.strokeStyle = "#f3d86b"; ctx.lineWidth = 1; ctx.strokeRect(sp.x * 2 - 15.5, sp.y * 2 - 41.5, 31, 43);
     }
     // 歩いている自分（廊下と同じ絵。ギターを背負う）
-    if (!seated) drawHD(ctx, me.x * 2, me.y * 2, { dir: me.dir, frame: me.step, moving: Math.abs(me.tx - me.x) > 0.8 || Math.abs(me.ty - me.y) > 0.8, guitar: true });
+    if (!seated) { const rx = meReactNow(); drawHD(ctx, me.x * 2, me.y * 2 - rx.hop * 2, { dir: rx.on ? "down" : me.dir, frame: me.step, moving: !rx.on && (Math.abs(me.tx - me.x) > 0.8 || Math.abs(me.ty - me.y) > 0.8), guitar: true, bang: rx.bang, cheer: rx.cheer }); }
     toPx();
   }
 
@@ -4277,6 +4295,46 @@
     return { n, a: al[Math.floor(Math.random() * al.length)] };
   }
   // その教室で、影響を与えた人の数が多い順
+  // ---- 教室のポスター（指示書 072）。古い人・新しい人・影響の多い人の3種類。中身は今の吹き出しの言葉と同じ
+  const POSTER_KINDS = ["old", "new", "top"];
+  function posterOf(roomId, kind) {
+    if (!data) return null;
+    const rm = data.rooms.find((r) => r.id === roomId);
+    const ppl = data.nodes.filter((q) => q.rooms && q.rooms[0] === roomId && q.since).sort((p, q) => p.since - q.since);
+    if (kind === "old" && ppl[0]) return { n: ppl[0], head: "この教室で いちばん古い", sub: sinceLabel(ppl[0]) };
+    if (kind === "new" && ppl.length) { const x = ppl[ppl.length - 1]; return { n: x, head: "この教室で いちばん新しい", sub: sinceLabel(x) }; }
+    const top = influencers(roomId)[0];
+    if (kind === "top" && top) return { n: top.n, head: "いちばん多くの人に 影響を与えた", sub: `${rm ? rm.count : ppl.length}組のうち ${top.k}組へ` };
+    return null;
+  }
+  function posterPhoto(n, size) {
+    const f = faceOf(n), im = f && sheetImg(f.sheet);
+    const d = document.createElement("div");
+    d.className = "fp-photo";
+    if (!f || !im) { d.textContent = nm(n).slice(0, 1); d.classList.add("none"); return d; }
+    const { tile, cols } = faces;
+    d.style.backgroundImage = `url(${im.src})`;
+    d.style.backgroundSize = `${cols * size}px auto`;
+    d.style.backgroundPosition = `${-(f.i % cols) * size}px ${-Math.floor(f.i / cols) * size}px`;
+    d.dataset.tile = String(tile);
+    return d;
+  }
+  // from: 画面の上の四角（壁のポスターの所）。ない（生徒手帳から開いた）ときは真ん中から
+  function openPoster(roomId, kind, from) {
+    const p = posterOf(roomId, kind);
+    if (!p) return false;
+    const rm = data.rooms.find((r) => r.id === roomId);
+    const credit = faces && faces.files && faces.files[p.n.id];
+    window.Find.poster({
+      key: `${data.edition || "world"}:${roomId}:${kind}`, edition: data.edition || "world", room: roomId, roomName: rm ? rm.name : roomId, kind,
+      head: p.head, name: nm(p.n), en: p.n.ja && p.n.name !== p.n.ja ? p.n.name : "", sub: p.sub, photo: (size) => posterPhoto(p.n, size),
+      credit: credit ? `https://commons.wikimedia.org/wiki/File:${encodeURIComponent(credit.replace(/ /g, "_"))}` : "",
+      school: data.edition === "jp" ? "日本の学校" : "世界の学校",
+      from: from && performance.now() - (from.at || 0) < 2000 ? from : null,
+      board: () => goBoard(p.n),
+    });
+    return true;
+  }
   function influencers(roomId) {
     return data.nodes.filter((n) => n.rooms && n.rooms[0] === roomId).map((n) => ({ n, k: rel(n.id).to.length }))
       .filter((x) => x.k > 0).sort((p, q) => q.k - p.k);
@@ -4436,6 +4494,8 @@
     box.append(h, p, w);
     return box;
   }
+  // 説明の最初の1文（見つけたときの札。指示書 072）
+  const firstLine = (t) => { const m = String(t || "").match(/^[^。！？!?]*[。！？!?]?/); return m ? m[0] : ""; };
   // ---- アイテムとトリビア（指示書 041）。持ち物とデータは items.js（window.Items）
   const IT = () => (window.Items && window.Items.ready() ? window.Items : null);
   // 拾った言葉（初めての1つには、使い方を1回だけ添える）。拾えなかったら ""
@@ -4448,7 +4508,9 @@
     touch.log.push({ id: `item-${id}`, result: "item", text: it.name, at: performance.now() });
     // 手に入れたときのお祝い（指示書 049）。全部そろったときは少し豪華に
     const D = I.data(), all = D && D.items && I.have().length >= D.items.length;
-    if (TC() && TC().celebrate) TC().celebrate({ name: it.name, img: I.artURL(id, 8), big: !!all, text: all ? `${it.name}を手に入れた！ これで全部そろった` : "" });
+    const left = D && D.items ? Math.max(0, D.items.length - I.have().length) : null;
+    if (TC() && TC().celebrate) TC().celebrate({ kind: "item", id, name: it.name, img: I.artURL(id, 8), big: !!all, text: all ? `${it.name}を手に入れた！ これで全部そろった` : "",
+      desc: firstLine(it.hint), first: true, left, count: I.have().length });
     return { text: `${it.name}を手に入れた。${it.hint}${r === "first" ? "\n使えそうなものを探して押してみよう（持ち物は「🎒 持ち物」）" : ""}`, img: I.artURL(id, 5) };
   }
   // 拾える場所の言葉。base（今までの中身）があれば先に、なければアイテムの言葉だけ
@@ -4632,6 +4694,9 @@
         act: () => { const x = albumYearsAgo(room.id); return x ? { text: `今は${hm()}。${x.age}年前の今年、${albumLine(x)}が出た`, buttons: toBoardBtn(x.n) } : { text: `今は${hm()}` }; } },
       { id: "poster", kind: "act", name: "ポスター", verb: "読む", rect: [ox + W - 23, 26 + oy, 14, 19],
         act: (n) => {
+          // 壁からはがれて大きな1枚になる（指示書 072）。押すたびに3種類が順に変わる
+          const kind = POSTER_KINDS[(n - 1) % 3];
+          if (window.Find && window.Find.poster && openPoster(room.id, kind, touch.lastBox)) return { result: "poster" };
           const ppl = data.nodes.filter((q) => q.rooms && q.rooms[0] === room.id && q.since).sort((p, q) => p.since - q.since);
           const old = ppl[0], neu = ppl[ppl.length - 1];
           // 1回目から実在の人を出す。組数だけの一言は出さない（指示書 038）
@@ -4749,6 +4814,9 @@
     if (!t) return null;
     const n = (touch.n.get(t.id) || 0) + 1;
     touch.n.set(t.id, n);
+    // 押したものの、画面の上の四角（見つけたときに、そこから絵が飛び出す。指示書 072）
+    const b0 = touchBox(t);
+    if (b0 && root) { const rr = root.getBoundingClientRect(); touch.lastBox = { x: rr.left + b0.x, y: rr.top + b0.y, w: b0.w, h: b0.h, at: performance.now() }; }
     const r = t.act(n) || {};
     keepView();
     const result = r.result || (r.text ? "say" : "go");
@@ -4904,6 +4972,16 @@
   function stop() { cancelAnimationFrame(raf); scene = null; }
 
   window.School = {
+    // 見つけたときの見せ場（指示書 072）: 自分の生徒の動きと、いま押したものの画面の上の四角
+    _react(k) { meReact = k ? { k, at: performance.now() } : null; },
+    // 生徒手帳のポスター帳から開き直す（今の学校の教室だけ）
+    posterOpen(edition, roomId, kind) { if (!data || (data.edition || "world") !== edition || !window.Find) return false; return openPoster(roomId, kind, null); },
+    posterAll() { return data ? data.rooms.filter((r) => r.count >= 12).flatMap((r) => POSTER_KINDS.filter((k) => posterOf(r.id, k)).map((k) => ({ key: `${data.edition || "world"}:${r.id}:${k}`, room: r.id, roomName: r.name, kind: k }))) : []; },
+    edition() { return data ? data.edition || "world" : null; },
+    _lastTouchRect() {
+      const l = touch.lastBox;
+      return l && performance.now() - l.at < 2000 ? { x: l.x, y: l.y, w: l.w, h: l.h } : null;
+    },
     showCorridor,
     showStaffRoom,
     setHandlers(h) { handlers = h || {}; },

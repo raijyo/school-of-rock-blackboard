@@ -100,6 +100,7 @@ async function resultShown(page, entry) {
     if (e.result === "tag") return vis("#school-overlay .name-tag");
     if (e.result === "menu") return vis("#school-overlay .staff-menu");
     if (e.result === "dialog") return vis("#school-overlay .duty-info");
+    if (e.result === "poster") return vis(".fp .fp-sheet"); // 教室のポスターは大きな1枚になる（指示書 072）
     if (e.result === "go") return vis("#school-overlay .tap-going") || location.hash !== e.hash || document.getElementById("school").hidden || (window.School._room().phase === "zoom");
     return false;
   }, entry);
@@ -216,7 +217,7 @@ test("押せるもの（023）: 教室（ロック）の押せるものを全部
     const t = (await touchables(page)).find((q) => q.id === t0.id);
     done.push(await pressOne(page, testInfo, t));
     if (t.id === "board") break;
-    await page.evaluate(() => window.School._resetTouch());
+    await page.evaluate(() => { if (window.Find) { window.Find.closePoster(true); window.Find.end(); } window.School._resetTouch(); });
     await page.waitForTimeout(150);
   }
   console.log(`TOUCH 教室 ${testInfo.project.name}: ${done.map((d) => `${d.name}=${d.result}${d.text ? `「${d.text}」` : ""}(${(d.delay * 1000).toFixed(0)}ms)`).join(" / ")}`);

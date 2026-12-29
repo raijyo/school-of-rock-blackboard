@@ -49,7 +49,7 @@ test("お祝いと吹き出し（055）: アイテムを手に入れたとき、
   const t0 = await page.evaluate(() => performance.now());
   await page.evaluate((id) => window.School._fire(id), `spot-${items[0].spot}`);
   let both = 0, nameSeen = false, sayAt = null, shotDone = false;
-  for (let k = 0; k < 60; k++) {
+  for (let k = 0; k < 90; k++) { // 見せ場は3秒ほど（指示書 072）
     const s = await seen(page);
     if (s.name) nameSeen = true;
     if (s.name && s.say && hit(s.name, s.say)) both++;
@@ -69,6 +69,10 @@ test("お祝いと吹き出し（055）: アイテムを手に入れたとき、
   expect((await seen(page)).say, "お祝いの間は吹き出しを待たせる").toBeNull();
   const vp = page.viewportSize();
   const tEnd = Date.now();
+  // 1回目は札まで進む（指示書 072）。もう一度押すと終わり、すぐ吹き出し
+  await page.touchscreen.tap(Math.round(vp.width / 2), 60);
+  await page.waitForTimeout(150);
+  expect((await seen(page)).say, "札の間も吹き出しは待つ").toBeNull();
   await page.touchscreen.tap(Math.round(vp.width / 2), 60);
   await expect.poll(async () => !!(await seen(page)).say, { timeout: 1000, message: "押すとすぐ吹き出しが出る" }).toBe(true);
   console.log(`CEL 2つめ: 押してから吹き出しまで ${Date.now() - tEnd}ms`);
