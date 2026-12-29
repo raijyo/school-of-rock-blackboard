@@ -168,7 +168,15 @@
     if (i === 0) return rectOf("#ruler");
     if (i === 1 || i === 3) return a.nodeBox(i === 1 ? g.target : a.center());
     // 線の先の人: 左右の列が出ていれば列を、なければ黒板の上の、つながっているいちばん近い人
-    const sides = rectOf("#sides");
+    // 列は大きいので、さかのぼる側（影響を受けた）の上の3人だけを明るくする（箱を置く場所を残す）
+    const vis = (sel) => [...doc.querySelectorAll(sel)].map((e) => e.getBoundingClientRect()).filter((q) => q.width && q.bottom > 0 && q.top < innerHeight).slice(0, 3);
+    let chips = vis("#sides:not([hidden]) .side.in .side-chip");
+    if (!chips.length) chips = vis("#sides:not([hidden]) .side.out .side-chip");
+    if (chips.length) {
+      const u = { left: Math.min(...chips.map((q) => q.left)), top: Math.min(...chips.map((q) => q.top)), right: Math.max(...chips.map((q) => q.right)), bottom: Math.max(...chips.map((q) => q.bottom)) };
+      return { ...u, width: u.right - u.left, height: u.bottom - u.top };
+    }
+    const sides = rectOf("#sides .side.in") || rectOf("#sides");
     if (sides) return sides;
     for (const id of a.linked(g.target)) { const r = a.nodeBox(id); if (inView(r)) return r; }
     return null;
