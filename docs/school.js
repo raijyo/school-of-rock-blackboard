@@ -1945,7 +1945,7 @@
         }
         case "frames": { // 額の壁（謎解きを始めてから。指示書 042。069 からホールに大きく）
           if (!spotShown(s)) break;
-          const M = MY(), mm = M && M.peek(), ids = mm && Array.isArray(mm.frames) ? mm.frames : [1, 1, null, 1, null];
+          const M = MY(), ids = frameList();
           const ok = !!(M && M.solved("frames")), { FW, FH, STEP, top } = FR, left = sx - (5 * STEP - (STEP - FW)) / 2;
           R(g, left - 3, top - 8, 5 * STEP + 2, 3, "#5a4a3a"); // 額を掛ける横木
           for (let k = 0; k < 5; k++) {
@@ -2415,9 +2415,16 @@
   }
   // 額の壁の写真（069。064 と同じく HTML で重ねる）: 掛かっている額の肖像の所に、その人の顔
   const frameFaceEls = [];
+  // 今の額の並び（まだ触っていなければ、始めの並び。謎解きのデータから）
+  function frameList() {
+    const M = MY(), mm = M && M.peek();
+    if (mm && Array.isArray(mm.frames) && mm.frames.length === 5) return mm.frames;
+    const P = M && M.data && M.data() && M.data().puzzles && M.data().puzzles.frames;
+    return P ? P.start.map((id) => (P.missing && P.missing[id] ? null : id)) : [1, 1, null, 1, null];
+  }
   function placeFrameFaces(cam) {
     const s = hotspots().find((q) => q.kind === "frames"), on = !!s && spotShown(s) && scene === "corridor";
-    const mm = on && MY() && MY().peek(), ids = mm && Array.isArray(mm.frames) ? mm.frames : [];
+    const ids = on ? frameList() : [];
     const hs = scale / U, cols = faces ? faces.cols : 16;
     const left = -(5 * FR.STEP - (FR.STEP - FR.FW)) / 2;
     for (let k = 0; k < 5; k++) {
@@ -5379,6 +5386,7 @@
     _react(k) { meReact = k ? { k, at: performance.now() } : null; },
     // 全体マップ（指示書 069）
     openMap, closeMap, mapOpen, _meTo(x) { if (scene === "corridor") { const me = corridor.me; me.x = me.tx = Math.max(16, Math.min(worldW() - 16, x)); corridor.camX = clampCam(me.x - VW / 2); corridor.atDoor = corridor.stopAt = null; } },
+    _walkTo(x) { if (scene === "corridor") { const me = corridor.me; me.tx = Math.max(16, Math.min(worldW() - 16, x)); me.ty = me.y; corridor.freeCam = false; corridor.target = null; } }, // 確認用: 歩いてそこへ（069）
     _worldW: () => (data ? worldW() : 0), _miniRect: () => (mini && !mini.hidden ? mini.getBoundingClientRect().toJSON() : null),
     // 生徒手帳のポスター帳から開き直す（今の学校の教室だけ）
     posterOpen(edition, roomId, kind) { if (!data || (data.edition || "world") !== edition || !window.Find) return false; return openPoster(roomId, kind, null); },
