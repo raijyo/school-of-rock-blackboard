@@ -26,6 +26,12 @@ async function openRoom(page, hash, id, iso, base = "index.html") {
   await page.addStyleTag({ content: ".tap-banner { display: none !important; }" });
   await page.waitForTimeout(1200);
 }
+// 廊下へ戻る（左上の「廊下」のボタン）
+async function back(page) {
+  await page.evaluate(() => document.querySelector("#school-overlay .school-back").click());
+  await expect.poll(() => page.evaluate(() => window.School._debug().scene), { timeout: 15_000 }).toBe("corridor");
+  await page.waitForTimeout(300);
+}
 const out = (name, buf) => { const b64 = buf.toString("base64"), size = 6000, n = Math.ceil(b64.length / size); for (let i = 0; i < n; i++) console.log(`SHOT ${name} ${i + 1}/${n} ${b64.slice(i * size, (i + 1) * size)}`); };
 
 // 前（公開中）と後で同じように測るため、requestAnimationFrame の中で使った時間を数える
@@ -52,8 +58,7 @@ for (const [when, base] of [["前", PUBLIC], ["後", "index.html"]]) test(`教�
       const rf = await page.evaluate(() => window.__raf), p = has ? await page.evaluate(() => window.School._roomPerf()) : null;
       console.log(`ART086 ${when} ${school} ${id} 1コマの仕事=${(rf.sum / Math.max(1, rf.n)).toFixed(2)}ms（${rf.n}回）${p ? ` 教室=${(p.sum / Math.max(1, p.n)).toFixed(2)}ms 最大=${p.max.toFixed(1)}ms` : ""}`);
       if (p) expect(p.sum / Math.max(1, p.n), "1コマの平均（ミリ秒）").toBeLessThanOrEqual(8);
-      await page.evaluate(() => { location.hash = location.hash.startsWith("#/jp") ? "#/jp/" : "#/"; });
-      await expect.poll(() => page.evaluate(() => window.School._debug().scene), { timeout: 15_000 }).toBe("corridor");
+      await back(page);
     }
   }
 });
@@ -66,8 +71,7 @@ for (const [school, hash] of [["世界", "#/"], ["日本", "#/jp/"]]) {
     for (const id of ROOMS) {
       await openRoom(page, hash, id);
       if (process.env.CI) out(`${testInfo.project.name}_086_${school}_${id}_昼`, await page.screenshot({ scale: "css" }));
-      await page.evaluate((h) => { location.hash = h; }, hash);
-      await expect.poll(() => page.evaluate(() => window.School._debug().scene), { timeout: 15_000 }).toBe("corridor");
+      await back(page);
     }
   });
   for (const [time, iso] of [["朝", "2026-12-13T22:30:00Z"], ["夕方", "2026-12-14T08:30:00Z"], ["夜", "2026-12-14T12:00:00Z"]]) {
@@ -75,8 +79,7 @@ for (const [school, hash] of [["世界", "#/"], ["日本", "#/jp/"]]) {
       for (const id of ["rock", "jazz"]) {
         await openRoom(page, hash, id, iso);
         if (process.env.CI) out(`${testInfo.project.name}_086_${school}_${id}_${time}`, await page.screenshot({ scale: "css" }));
-        await page.evaluate((h) => { location.hash = h; }, hash);
-        await expect.poll(() => page.evaluate(() => window.School._debug().scene), { timeout: 15_000 }).toBe("corridor");
+        await back(page);
       }
     });
   }

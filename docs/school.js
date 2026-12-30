@@ -3811,8 +3811,14 @@
       const rb = root.getBoundingClientRect(), W = root.clientWidth;
       const blocks = [...overlay.querySelectorAll(".seat-name, .seat-face:not([hidden]), .board-name, .board-title, .name-tag:not([hidden]), .speech:not([hidden])")].filter((e) => e !== sl.el)
         .map((e) => e.getBoundingClientRect()).filter((r) => r.width).map((r) => ({ l: r.left - rb.left - 2, t: r.top - rb.top - 2, r: r.right - rb.left + 2, b: r.bottom - rb.top + 2 }));
-      // まだ写真が読めていない席の顔も、あとで出るので、その場所をよける
+      // 先生は前を歩くので、先生の名札と顔は、通る横一列の帯ごとよける（指示書 086）
       const ob = overlay.getBoundingClientRect();
+      if (!isT && room.teacher) for (const e of [room.teacher.nameEl, room.teacher.faceEl]) {
+        if (!e) continue;
+        const t = parseFloat(e.style.top) + ob.top - rb.top, h = e.offsetHeight || parseFloat(e.style.height) || 0;
+        if (h > 0 && t === t) blocks.push({ l: -9999, t: t - 2, r: 9999, b: t + h + 2 });
+      }
+      // まだ写真が読めていない席の顔も、あとで出るので、その場所をよける
       for (const e of overlay.querySelectorAll(".seat-face[hidden]")) {
         const l = parseFloat(e.style.left), t = parseFloat(e.style.top), w = parseFloat(e.style.width);
         if (w > 0) blocks.push({ l: ob.left - rb.left + l - 2, t: ob.top - rb.top + t - 2, r: ob.left - rb.left + l + w + 2, b: ob.top - rb.top + t + w + 2 });
@@ -4137,6 +4143,34 @@
   }
 
   // 胴（20×20 半ドット）。制服の着方を描き分ける
+  // 先生の服（指示書 086）: 職員室（082）の TEACHER_WEAR と同じ種類と色。胴（20×20 半ドット）の上に描く
+  function teacherWear(g, x, by, dir, w, col, dk, lt) {
+    const side = dir === "left" || dir === "right";
+    const V = (c) => { for (let k = 0; k < 8; k++) R(g, x - 4 + Math.floor(k / 2), by + 1 + k, 8 - Math.floor(k / 2) * 2, 1, c); };
+    const lapels = () => { for (let k = 0; k < 9; k++) { R(g, x - 5 + Math.floor(k / 2), by + 1 + k, 1, 1, shade(col, -0.25)); R(g, x + 4 - Math.floor(k / 2), by + 1 + k, 1, 1, shade(col, -0.45)); } };
+    if (w.kind === "check") { for (let yy = by + 3; yy < by + 19; yy += 4) R(g, x - 9, yy, 18, 1, w.inner); for (let xx = x - 8; xx < x + 9; xx += 4) R(g, xx, by + 1, 1, 18, w.inner); }
+    if (w.kind === "stripe") { R(g, x - 9, by + 5, 18, 2, w.hi); R(g, x - 9, by + 9, 18, 2, w.inner); R(g, x - 9, by + 13, 18, 2, w.hi); }
+    if (w.kind === "sparkle") for (let k = 0; k < 6; k++) R(g, x - 8 + Math.floor(PX().hash(k * 7 + 3) * 16), by + 2 + Math.floor(PX().hash(k * 3 + 1) * 15), 1, 1, "#fff0f8");
+    if (dir === "up") {
+      if (w.kind === "hoodie") { R(g, x - 6, by, 12, 6, shade(col, -0.15)); R(g, x - 5, by + 1, 10, 4, dk); }
+      if (w.kind === "tails") { R(g, x - 1, by + 10, 2, 9, dk); R(g, x - 9, by + 17, 7, 2, col); R(g, x + 2, by + 17, 7, 2, col); }
+      if (w.kind === "suit" || w.kind === "bow" || w.kind === "leather") R(g, x - 1, by + 12, 2, 7, dk);
+      if (w.kind === "turtle") R(g, x - 4, by - 1, 8, 2, shade(col, 0.15));
+      return;
+    }
+    if (side) { if (w.kind === "turtle") R(g, x - 3, by - 1, 6, 2, shade(col, 0.15)); if (w.kind === "hoodie") R(g, x - 6, by - 1, 6, 5, shade(col, -0.15)); return; }
+    switch (w.kind) {
+      case "leather": V(w.inner); R(g, x - 7, by + 1, 3, 4, w.hi); R(g, x + 4, by + 1, 3, 4, w.hi); R(g, x + 1, by + 6, 1, 13, "#c9ccd1"); R(g, x + 1, by + 8, 2, 1, "#ffffff"); break; // 革のジャンパーと、ファスナー
+      case "suit": V(w.inner); lapels(); R(g, x - 1, by + 2, 2, 9, w.tie || "#1a1a2a"); R(g, x - 1, by + 2, 2, 1, shade(w.tie || "#1a1a2a", 0.3)); break; // 背広とネクタイ
+      case "bow": case "tails": V(w.inner); lapels(); R(g, x - 3, by + 1, 2, 3, w.tie); R(g, x + 1, by + 1, 2, 3, w.tie); R(g, x - 1, by + 2, 2, 1, shade(w.tie, -0.2)); if (w.kind === "tails") { R(g, x - 1, by + 8, 1, 1, "#9a9a9a"); R(g, x - 1, by + 12, 1, 1, "#9a9a9a"); } break; // 蝶ネクタイ（燕尾服は白）
+      case "collar": V(w.inner); for (let k = 0; k < 5; k++) { R(g, x - 4 - k, by + 1 + k, 2, 1, w.inner); R(g, x + 3 + k, by + 1 + k, 2, 1, shade(w.inner, -0.15)); } break; // 大きな襟のシャツ
+      case "hoodie": R(g, x - 6, by - 1, 12, 4, shade(col, -0.15)); R(g, x - 3, by + 3, 1, 6, "#e8e8e8"); R(g, x + 2, by + 3, 1, 5, "#e8e8e8"); R(g, x - 6, by + 12, 12, 5, dk); R(g, x - 5, by + 12, 10, 1, lt); break; // フード・ひも・ポケット
+      case "sparkle": V(w.inner); break;
+      case "turtle": R(g, x - 4, by - 2, 8, 3, shade(col, 0.15)); R(g, x - 4, by + 1, 8, 1, shade(col, -0.3)); break; // タートルネック
+      case "check": R(g, x - 1, by + 1, 2, 18, shade(col, -0.25)); for (let k = 0; k < 3; k++) R(g, x, by + 4 + k * 5, 1, 1, "#e8e4d8"); break; // チェックのシャツとボタン
+      case "stripe": R(g, x - 3, by, 6, 2, w.inner); break; // しまのセーター
+    }
+  }
   function drawTorso(g, x, by, dir, L) {
     const o = L.outfit, side = dir === "left" || dir === "right", fl = dir === "left" ? -1 : 1;
     const col = { gaku: "#1d2030", gakuOpen: "#1d2030", blazer: "#2e3b5e", sailor: "#1f2a4a", vest: "#c9b48a", parka: "#5a7a8a", teacher: L.coat || "#5b4a3a" }[o] || "#1d2030";
@@ -4145,6 +4179,9 @@
     R(g, x - 9, by + 1, 18, 18, col);
     R(g, x + 3, by + 2, 6, 17, dk); // 右の影
     R(g, x - 9, by + 1, 18, 2, lt); // 肩の光
+    if (o === "teacher" && L.wear) { teacherWear(g, x, by, dir, L.wear, col, dk, lt); return; }
+    // 服のしわ（脇とおなかのあたり）と、前のすその影（指示書 086）
+    R(g, x - 7, by + 11, 3, 1, dk); R(g, x + 3, by + 14, 3, 1, dk); R(g, x - 9, by + 18, 18, 1, shade(col, -0.2));
     if (dir === "up") {
       R(g, x, by + 3, 1, 15, dk);
       if (o === "sailor") { R(g, x - 9, by + 1, 18, 8, "#1a2440"); R(g, x - 8, by + 7, 16, 1, "#f4f1e6"); R(g, x - 8, by + 5, 16, 1, "#f4f1e6"); }
@@ -4162,8 +4199,8 @@
     }
     // 前向き
     if (o === "gaku") {
-      R(g, x - 3, by, 6, 3, lt);
-      for (let k = 0; k < 3; k++) R(g, x - 1, by + 5 + k * 5, 2, 2, C.button);
+      R(g, x - 4, by - 1, 8, 3, dk); R(g, x - 3, by, 6, 3, lt); R(g, x - 3, by, 6, 1, "#f4f1e6"); // 立てえりと白いカラー
+      for (let k = 0; k < 3; k++) { R(g, x - 1, by + 5 + k * 5, 2, 2, C.button); R(g, x - 1, by + 5 + k * 5, 1, 1, "#fff3c0"); } // ボタンと照り
     } else if (o === "gakuOpen") {
       R(g, x - 3, by + 1, 6, 18, "#f4f1e6"); R(g, x - 3, by + 1, 1, 18, "#cfc9b8"); R(g, x + 2, by + 1, 1, 18, "#cfc9b8");
       R(g, x - 5, by + 1, 2, 18, dk); R(g, x + 3, by + 1, 2, 18, dk);
@@ -4324,21 +4361,29 @@
     const sky = SKY[part];
     R(g, x - 3, y - 3, w + 6, h + 6, "#f4f1e6"); R(g, x - 3, y + h + 1, w + 6, 3, "#cfc6ae");
     sky.bands.forEach((c, k) => R(g, x, y + Math.floor((k * h) / 4), w, Math.ceil(h / 4) + 1, c));
-    R(g, x, y + h - 14, w, 14, sky.far);
-    for (let k = 0; k < w; k += 2) { const hh = 3 + Math.round(3 * Math.abs(Math.sin(k / 6))); R(g, x + k, y + h - 8 - hh, 2, hh + 8, sky.hill); }
-    if (part === "night") { R(g, x + w - 14, y + 6, 6, 6, sky.sun); R(g, x + w - 12, y + 6, 4, 4, sky.bands[0]); }
-    else R(g, x + w - 14, y + (part === "day" ? 6 : 20), 7, 7, sky.sun);
-    if (jp) { R(g, x, y + h - 16, 14, 10, "#f4b6c8"); R(g, x + 3, y + h - 20, 10, 6, "#f7c9d6"); R(g, x + w - 16, y + h - 12, 16, 10, "#f4b6c8"); R(g, x + 4, y + h - 10, 2, 10, "#6a4a3a"); }
-    R(g, x + Math.floor(w / 2) - 1, y, 3, h, "#f4f1e6"); R(g, x, y + Math.floor(h / 2) - 1, w, 3, "#f4f1e6");
+    // 外は廊下（084）と同じ空・山・町（月はその日の満ち欠け）
+    g.save(); g.beginPath(); g.rect(x, y, w, h); g.clip();
+    skyBody(g, x - 2, y - 2, w + 4, part, sky, 0);
+    windowView(g, x, y + 2, w, h - 2, part, sky, 3);
+    if (jp) for (const [tx, ty, tr] of [[x + 6, y + h - 12, 5], [x + w - 6, y + h - 9, 4]]) { R(g, tx - 1, ty + 2, 2, y + h - ty - 2, "#5a3a2a"); const dim = part === "night" ? 0.45 : 1; g.globalAlpha = dim; disc(g, tx, ty, tr, "#f4b6c8"); disc(g, tx - 2, ty + 1, tr - 2, "#f7c9d6"); g.globalAlpha = 1; } // 桜
+    g.globalAlpha = part === "night" ? 0.07 : 0.16; for (let k = 0; k < 10; k++) R(g, x + 3 + k, y + 18 - k, 2, 1, "#ffffff"); g.globalAlpha = 1; // ガラスの照り
+    g.restore();
+    R(g, x + Math.floor(w / 2) - 1, y, 3, h, "#f4f1e6"); R(g, x + Math.floor(w / 2) + 1, y, 1, h, "#c9c2ac"); R(g, x, y + Math.floor(h / 2) - 1, w, 3, "#f4f1e6"); R(g, x, y + Math.floor(h / 2) + 1, w, 1, "#c9c2ac");
     R(g, x, y, w, 1, "#ffffff80");
-    // カーテン（両わき）
-    for (const cx of [x - 8, x + w + 2]) { R(g, cx, y - 6, 7, h + 14, P.curtain); for (let k = 1; k < 7; k += 3) R(g, cx + k, y - 6, 1, h + 14, shade(P.curtain, -0.25)); }
-    R(g, x - 10, y - 8, w + 20, 3, "#6a4a30");
+    // カーテン（両わき）: ひだの明るい所と暗い所、すそ、たばねるひも
+    for (const cx of [x - 8, x + w + 2]) {
+      R(g, cx, y - 6, 7, h + 14, P.curtain);
+      for (let k = 1; k < 7; k += 3) { R(g, cx + k, y - 6, 1, h + 14, shade(P.curtain, -0.25)); R(g, cx + k + 1, y - 6, 1, h + 14, shade(P.curtain, 0.15)); }
+      R(g, cx, y + h + 7, 7, 1, shade(P.curtain, -0.35));
+      R(g, cx - 1, y + Math.floor(h * 0.6), 9, 2, shade(P.curtain, -0.4)); R(g, cx - 1, y + Math.floor(h * 0.6), 9, 1, "#e2b84a");
+    }
+    R(g, x - 10, y - 8, w + 20, 3, "#6a4a30"); R(g, x - 10, y - 8, w + 20, 1, "#8a6a4a"); disc(g, x - 10, y - 7, 2, "#c9a24a"); disc(g, x + w + 10, y - 7, 2, "#c9a24a"); // カーテンレールと端の飾り
   }
 
   // 黒板の上の時計の文字盤（針は動く絵）
   function clockFace(g, cx, cy) {
-    ellipse(g, cx, cy, 9, 9, "#3a2716"); ellipse(g, cx, cy, 8, 8, "#f8f6ee");
+    disc(g, cx + 1, cy + 1, 9, "#00000030"); // 壁に落ちる影
+    ellipse(g, cx, cy, 9, 9, "#3a2716"); ellipse(g, cx, cy, 8, 8, "#f8f6ee"); R(g, cx - 5, cy - 7, 4, 1, "#ffffff"); R(g, cx - 6, cy - 9, 4, 1, "#6a4a2e"); // 枠の照り
     for (let k = 0; k < 12; k++) { const a = (k / 12) * Math.PI * 2; R(g, cx + Math.round(Math.sin(a) * 6), cy - Math.round(Math.cos(a) * 6), 1, 1, "#555"); }
   }
 
@@ -4479,9 +4524,11 @@
         break;
       }
     }
+    roomExtras(g, id, Lx, Rx, by, shadow, pole);
     // 右の壁の貼り物（ジャンルの印のポスター）
     const px0 = X0 + WW - 46, py0 = 52;
-    R(g, px0 - 1, py0 - 1, 30, 40, "#2a1a0e"); R(g, px0, py0, 28, 38, "#f4f1e6");
+    R(g, px0 + 1, py0 + 1, 30, 40, "#00000030"); // 壁に落ちる影（明かりは左の窓から）
+    R(g, px0 - 1, py0 - 1, 30, 40, "#2a1a0e"); R(g, px0, py0, 28, 38, "#f4f1e6"); R(g, px0 + 24, py0 + 34, 4, 4, "#d8d2c0"); // 角のめくれ
     const A = (ROOM_LOOK[id] || FALLBACK_LOOK).accent;
     R(g, px0 + 2, py0 + 2, 24, 24, shade(A, -0.2));
     switch (id) {
@@ -4497,7 +4544,47 @@
       case "classical": for (let k = 0; k < 5; k++) R(g, px0 + 5, py0 + 6 + k * 4, 18, 1, "#f4f1e6"); R(g, px0 + 9, py0 + 12, 3, 3, "#f4f1e6"); R(g, px0 + 16, py0 + 16, 3, 3, "#f4f1e6"); break; // 五線
     }
     R(g, px0 + 3, py0 + 29, 22, 2, "#7f8c8d"); R(g, px0 + 3, py0 + 33, 16, 2, "#7f8c8d");
-    R(g, px0 + 13, py0 - 2, 2, 2, "#e8443a");
+    R(g, px0 + 13, py0 - 2, 3, 3, "#8a1a14"); R(g, px0 + 13, py0 - 2, 2, 2, "#e8443a");
+  }
+  // 教室ごとに足した小物（1教室に2つまで。指示書 086）と、今ある楽器の照り。どれも置き物の上か、その足もと
+  function roomExtras(g, id, Lx, Rx, by, shadow, pole) {
+    const pn = PX().pen(g), { P, O, Ln } = pn;
+    switch (id) {
+      case "rock": // アンプの上のドラムスティック2本、床に巻いたケーブル
+        Ln(Lx + 6, by - 42, Lx + 26, by - 45, "#e8c88a", 2); Ln(Lx + 8, by - 45, Lx + 28, by - 41, "#d8b070", 2); R(g, Lx + 26, by - 45, 2, 2, "#f4e0b0");
+        for (const r0 of [6, 4]) { O(Lx + 52, by - 2, r0, 2, "#111"); O(Lx + 52, by - 2, r0 - 1, 1, "#3a3a3a"); }
+        R(g, Lx + 4, by - 39, 26, 1, "#55555f"); break;
+      case "blues": // 丸いすの上の中折れ帽、木の箱の上の金属のスライド（指にはめる管）
+        R(g, Rx + 6, by - 21, 18, 2, "#3a2a1e"); R(g, Rx + 9, by - 26, 12, 5, "#4a3626"); R(g, Rx + 9, by - 23, 12, 1, "#8a2a24"); R(g, Rx + 10, by - 26, 4, 1, "#6a5040");
+        R(g, Lx + 22, by - 24, 3, 4, "#c9ccd1"); R(g, Lx + 22, by - 24, 1, 4, "#ffffff"); break;
+      case "jazz": // ピアノの上のメトロノームと、譜面台の楽譜
+        P([[Lx + 32, by - 40], [Lx + 40, by - 40], [Lx + 37, by - 52], [Lx + 35, by - 52]], "#5a3a20"); R(g, Lx + 36, by - 50, 1, 9, "#e2c06a"); R(g, Lx + 33, by - 41, 6, 1, "#8a5a3a");
+        R(g, Lx + 8, by - 34, 18, 10, "#f4f1e6"); for (let k = 0; k < 3; k++) R(g, Lx + 9, by - 32 + k * 3, 16, 1, "#8a8a80"); R(g, Lx + 12, by - 31, 2, 2, "#222"); R(g, Lx + 19, by - 28, 2, 2, "#222");
+        R(g, Lx + 2, by - 37, 18, 1, "#5a4a44"); break; // ピアノのふたの照り
+      case "soul": // 床の舞台用ライトと、レコード箱の上のタンバリン
+        shadow(Lx + 44, 12); R(g, Lx + 46, by - 6, 2, 6, "#3a3a3a"); P([[Lx + 42, by - 14], [Lx + 52, by - 16], [Lx + 53, by - 8], [Lx + 43, by - 6]], "#2a2a2a"); O(Lx + 52, by - 12, 2, 3, "#fff2c0");
+        O(Lx + 24, by - 20, 7, 2, "#c9975a"); O(Lx + 24, by - 20, 5, 1, "#e8d8b0"); for (const dx of [-6, -2, 2, 6]) R(g, Lx + 24 + dx, by - 21, 1, 2, "#e2b84a"); break;
+      case "hiphop": // スプレーの缶3本と、ラジカセの前のスニーカー
+        for (const [k, c] of [[0, "#9be564"], [1, "#e04ad0"], [2, "#3ae8ff"]]) { const x = Lx + 44 + k * 4; R(g, x, by - 10, 3, 10, c); R(g, x, by - 12, 3, 2, "#c9c9c9"); R(g, x, by - 10, 1, 10, shade(c, 0.3)); }
+        for (const x of [Rx + 10, Rx + 24]) { R(g, x, by - 4, 11, 4, "#f4f1e6"); R(g, x, by - 6, 6, 2, "#f4f1e6"); R(g, x, by - 1, 11, 1, "#d8402e"); R(g, x + 2, by - 5, 2, 1, "#2a2a2a"); }
+        break;
+      case "pop": // 床のペンライト2本と、マイクスタンドのリボン
+        for (const [x, c] of [[Lx + 36, "#ff7ac0"], [Lx + 42, "#7ad8ff"]]) { R(g, x, by - 3, 8, 2, "#e8e8e8"); R(g, x + 8, by - 3, 4, 2, c); g.globalAlpha = 0.35; O(x + 10, by - 2, 4, 3, c); g.globalAlpha = 1; }
+        R(g, Lx + 15, by - 44, 4, 3, "#ff7ac0"); R(g, Lx + 21, by - 44, 4, 3, "#ff7ac0"); R(g, Lx + 18, by - 43, 3, 2, "#e04a8a"); R(g, Lx + 18, by - 41, 1, 5, "#ff7ac0"); R(g, Lx + 21, by - 41, 1, 4, "#ff7ac0"); break;
+      case "electronic": // シンセの台にかけたヘッドホンと、箱の上の小さなパッド
+        R(g, Lx + 40, by - 20, 2, 6, "#2a2a2a"); R(g, Lx + 44, by - 20, 2, 6, "#2a2a2a"); R(g, Lx + 40, by - 22, 6, 2, "#2a2a2a"); R(g, Lx + 38, by - 16, 4, 5, "#1a1a1a"); R(g, Lx + 44, by - 16, 4, 5, "#1a1a1a"); R(g, Lx + 39, by - 15, 1, 3, "#3ae8ff");
+        R(g, Rx + 10, by - 46, 22, 6, "#2a2e38"); for (let k = 0; k < 8; k++) R(g, Rx + 11 + (k % 4) * 5, by - 45 + Math.floor(k / 4) * 3, 4, 2, k % 3 ? "#4a5060" : "#e2b84a"); break;
+      case "folk": // 干し草の上の麦わら帽子と、ハーモニカ
+        O(Lx + 20, by - 21, 11, 2, "#e8c870"); O(Lx + 20, by - 23, 6, 3, "#e8c870"); R(g, Lx + 14, by - 22, 12, 1, "#8a2a24"); R(g, Lx + 15, by - 25, 4, 1, "#f8e0a0");
+        R(g, Lx + 30, by - 23, 9, 3, "#c0c0c0"); R(g, Lx + 30, by - 23, 9, 1, "#e8e8e8"); break;
+      case "reggae": // 床のボンゴと、スピーカーの上の3色の毛糸の帽子
+        for (const [x, r0] of [[Lx + 44, 5], [Lx + 54, 4]]) { R(g, x - r0, by - 10, r0 * 2, 10, "#8a5a30"); R(g, x - r0, by - 10, 1, 10, "#a87a44"); O(x, by - 10, r0, 1.5, "#e8dcc0"); R(g, x - r0, by - 6, r0 * 2, 1, "#c9a24a"); }
+        for (const [k, c] of [[0, "#2e8a3e"], [1, "#e8c83a"], [2, "#c8382e"]]) R(g, Lx + 10, by - 50 + k * 2, 16, 2, c); O(Lx + 18, by - 51, 7, 2, "#2e8a3e"); break;
+      case "classical": // ケースの上のバイオリンと、譜面台の足もとのメトロノーム
+        shadow(Rx - 14, 22); R(g, Rx - 16, by - 6, 24, 6, "#2a1a14"); R(g, Rx - 16, by - 6, 24, 1, "#4a3020"); O(Rx - 8, by - 9, 5, 3, "#a8501e"); O(Rx - 1, by - 9, 4, 3, "#a8501e"); R(g, Rx + 2, by - 10, 8, 2, "#2a1d14"); R(g, Rx - 9, by - 11, 2, 1, "#e8a05a");
+        P([[Lx + 34, by], [Lx + 42, by], [Lx + 39, by - 12], [Lx + 37, by - 12]], "#5a3a20"); R(g, Lx + 38, by - 11, 1, 9, "#e2c06a");
+        R(g, Rx + 15, by - 42, 2, 1, "#c87a3a"); R(g, Rx + 13, by - 24, 2, 1, "#c87a3a"); break; // チェロの照り
+    }
   }
   // 立てかけたアコースティックギター（半ドット）。(x, by) はギターの下の端
   function acoustic(g, x, by, c) {
@@ -4531,7 +4618,8 @@
     const wy = WAIN_Y * 2;
     R(g, X0, wy, WW, (FLOOR_Y - WAIN_Y) * 2, wain);
     R(g, X0, wy, WW, 2, wL); R(g, X0, wy + 2, WW, 1, wD);
-    for (let x = X0 + 10; x < X0 + WW; x += 40) { R(g, x, wy + 4, 1, 10, wD); R(g, x + 1, wy + 4, 1, 10, wL); }
+    for (let x = X0 + 10; x < X0 + WW; x += 40) { R(g, x, wy + 4, 1, 10, wD); R(g, x + 1, wy + 4, 1, 10, wL); g.globalAlpha = 0.45; grain(g, x + 2, wy + 4, 38, 10, wD, x + hash(room.id), 2); g.globalAlpha = 1; }
+    { const r0 = rng(hash(room.id) + 3); for (let k = 0; k < WW / 50; k++) { g.globalAlpha = 0.3; scuff(g, X0 + Math.floor(r0() * WW), wy + 9 + Math.floor(r0() * 5), 3 + Math.floor(r0() * 5), (r0() - 0.5) * 0.5, "#000", null); g.globalAlpha = 1; } } // こすれた跡
     R(g, X0, FLOOR_Y * 2 - 2, WW, 2, wD);
     // 床（板張り。手前ほど板が太い）
     const fy = FLOOR_Y * 2, fl = P.floor, flD = shade(fl, -0.2), flL = shade(fl, 0.14);
@@ -4544,7 +4632,8 @@
       gp += 0.9;
     }
     const r = rng(hash(room.id));
-    for (let k = 0; k < WW / 14; k++) R(g, X0 + Math.floor(r() * WW), fy + 6 + Math.floor(r() * (HH - fy - 6)), 2 + Math.floor(r() * 7), 1, "#00000020");
+    // 床の傷: 細い斜めの線と明るいすり跡（四角に見えないように。指示書 086）、板の色むら
+    for (let k = 0; k < WW / 16; k++) { const fx = X0 + Math.floor(r() * WW), fy2 = fy + 6 + Math.floor(r() * (HH - fy - 8)); g.globalAlpha = 0.16; scuff(g, fx, fy2, 3 + Math.floor(r() * 8), (r() - 0.5) * 0.6, "#000", null); g.globalAlpha = 0.08; scuff(g, fx + 1, fy2 - 1, 2 + Math.floor(r() * 4), 0, "#fff", null); g.globalAlpha = 1; }
     // 窓から床に落ちる光
     g.fillStyle = SKY[part].pool;
     g.beginPath(); g.moveTo(X0, fy + 4); g.lineTo(X0 + 40, fy + 4); g.lineTo(X0 + 110, HH); g.lineTo(X0, HH); g.closePath(); g.fill();
@@ -4555,20 +4644,27 @@
     const bx0 = X0 + 56, bx1 = X0 + WW - 56, byT = BOARD_Y * 2, byB = BOARD_B * 2;
     R(g, bx0 - 2, byT - 2, bx1 - bx0 + 4, byB - byT + 4, "#2a1a0e");
     R(g, bx0, byT, bx1 - bx0, byB - byT, "#6b4a2b"); R(g, bx0, byT, bx1 - bx0, 2, "#8e6640"); R(g, bx0, byB - 2, bx1 - bx0, 2, "#4a321c");
+    g.globalAlpha = 0.5; grain(g, bx0 + 2, byT + 1, bx1 - bx0 - 4, 4, "#4a321c", 31, 2); grain(g, bx0 + 2, byB - 6, bx1 - bx0 - 4, 4, "#4a321c", 37, 1); g.globalAlpha = 1; // 枠の木目
+    R(g, bx0 + 1, byT + 2, 1, byB - byT - 4, "#8e6640"); R(g, bx1 - 2, byT + 2, 1, byB - byT - 4, "#4a321c"); // 枠の左は明るく、右は暗く
     const sx0 = bx0 + 6, sx1 = bx1 - 6, sy0 = byT + 6, sy1 = byB - 6;
     R(g, sx0, sy0, sx1 - sx0, sy1 - sy0, C.board);
     R(g, sx0, sy0, sx1 - sx0, 3, C.boardDark);
     const rr = rng(77 + hash(room.id));
     for (let k = 0; k < 18; k++) { const w = 10 + Math.floor(rr() * 30); R(g, sx0 + Math.floor(rr() * (sx1 - sx0 - w)), sy0 + 4 + Math.floor(rr() * (sy1 - sy0 - 8)), w, 1 + Math.floor(rr() * 2), "rgba(255,255,255,.035)"); }
+    // 黒板消しで消したあと（横に弧を描くようにうすく残る）
+    for (let k = 0; k < 6; k++) { const cx0 = sx0 + 20 + Math.floor(rr() * (sx1 - sx0 - 60)), cy0 = sy0 + 10 + Math.floor(rr() * (sy1 - sy0 - 24)), ww = 26 + Math.floor(rr() * 20); for (let q = 0; q < ww; q++) R(g, cx0 + q, cy0 + Math.round(Math.sin((q / ww) * Math.PI) * -3), 1, 4, "rgba(255,255,255,.03)"); }
     R(g, bx0 - 4, byB - 4, bx1 - bx0 + 8, 4, "#4a321c"); R(g, bx0 - 4, byB - 4, bx1 - bx0 + 8, 1, "#8e6640");
-    for (const [cx, c] of [[bx0 + 20, "#f4f1e6"], [bx0 + 28, "#f4f1e6"], [bx0 + 36, "#e85a4a"], [bx0 + 44, "#f2d24a"]]) R(g, cx, byB - 6, 6, 2, c);
+    for (const [cx, c] of [[bx0 + 20, "#f4f1e6"], [bx0 + 28, "#f4f1e6"], [bx0 + 36, "#e85a4a"], [bx0 + 44, "#f2d24a"]]) { R(g, cx, byB - 6, 6, 2, c); R(g, cx, byB - 6, 6, 1, shade(c, 0.3)); }
+    for (let k = 0; k < 14; k++) R(g, bx0 + 8 + Math.floor(rr() * (bx1 - bx0 - 16)), byB - 3, 1, 1, "#f4f1e6aa"); // 粉受けのチョークの粉
+    R(g, bx1 - 40, byB - 8, 14, 4, "#3a5a9a"); R(g, bx1 - 40, byB - 5, 14, 2, "#d8c8a0"); R(g, bx1 - 40, byB - 8, 14, 1, "#5a7aba"); // 黒板消し
     // 教壇（先生が立つ段）
     R(g, bx0 - 8, 120, bx1 - bx0 + 16, 10, "#a87a4a"); R(g, bx0 - 8, 120, bx1 - bx0 + 16, 2, "#c9975a");
     R(g, bx0 - 8, 130, bx1 - bx0 + 16, 8, "#7a5230"); R(g, bx0 - 8, 137, bx1 - bx0 + 16, 1, "#4a321c");
-    for (let x = bx0; x < bx1; x += 50) R(g, x, 120, 1, 10, "#8a5a30");
+    for (let x = bx0; x < bx1; x += 50) { R(g, x, 120, 1, 10, "#8a5a30"); g.globalAlpha = 0.4; grain(g, x + 2, 122, 46, 7, "#8a5a30", x, 2); g.globalAlpha = 1; }
     // 右の壁のドア（入口）
     const dx = X0 + WW - 8;
-    R(g, dx, HH - 84, 8, 84, "#4a321c"); R(g, dx + 2, HH - 80, 6, 80, "#7a5230"); R(g, dx + 3, HH - 70, 4, 24, "#bfe6f8"); R(g, dx + 3, HH - 30, 2, 6, "#e2b84a");
+    R(g, dx, HH - 84, 8, 84, "#4a321c"); R(g, dx + 2, HH - 80, 6, 80, "#7a5230"); R(g, dx + 2, HH - 80, 1, 80, "#9a7250"); R(g, dx + 3, HH - 70, 4, 24, "#bfe6f8"); R(g, dx + 3, HH - 70, 1, 24, "#ffffff"); R(g, dx + 3, HH - 30, 2, 6, "#e2b84a"); R(g, dx + 3, HH - 30, 1, 2, "#fff3c0");
+    R(g, dx + 2, HH - 10, 6, 8, "#5a3a20"); g.globalAlpha = 0.3; scuff(g, dx + 3, HH - 7, 4, 0.2, "#000", null); g.globalAlpha = 1; // 下の蹴り板
     // 置き物と貼り物
     roomProps(g, room.id, X0, WW, jp);
     // 日本の学校: 腰壁の上に書道の半紙（筆で円を描いたもの。字ではない）を2枚
@@ -4588,13 +4684,17 @@
       const sp = seatPos(rr2, c), X = sp.x * 2, Y = sp.y * 2;
       g = ch.g; g.setTransform(DOT / 2, 0, 0, DOT / 2, 0, Y0 * DOT / 2);
       // いすの背もたれ（肩の後ろから両わきがのぞく）と、パイプの脚
+      g.globalAlpha = 0.22; ellipse(g, X + 3, Y + 17, 22, 2, "#000"); g.globalAlpha = 1; // 机といすの床の影（右へ少しずれる）
       R(g, X - 18, Y - 36, 36, 12, OUT); R(g, X - 17, Y - 35, 34, 10, "#9c6f40"); R(g, X - 17, Y - 35, 34, 2, "#c9975a"); R(g, X - 17, Y - 27, 34, 2, "#7a5230");
-      R(g, X - 17, Y - 24, 2, 20, "#7a7f86"); R(g, X + 15, Y - 24, 2, 20, "#7a7f86"); R(g, X - 17, Y - 24, 1, 20, "#a0a6ae");
+      g.globalAlpha = 0.5; grain(g, X - 16, Y - 33, 32, 6, "#7a5230", X + Y, 2); g.globalAlpha = 1; // 背もたれの木目
+      R(g, X - 17, Y - 24, 2, 20, "#7a7f86"); R(g, X + 15, Y - 24, 2, 20, "#7a7f86"); R(g, X - 17, Y - 24, 1, 20, "#a0a6ae"); R(g, X + 16, Y - 24, 1, 20, "#5a5f66");
       g = dk.g; g.setTransform(DOT / 2, 0, 0, DOT / 2, 0, Y0 * DOT / 2);
       R(g, X - 21, Y - 2, 42, 14, OUT);
       R(g, X - 20, Y - 1, 40, 4, "#d6a56a"); R(g, X - 20, Y - 1, 40, 1, "#e8c08a"); // 天板
+      g.globalAlpha = 0.35; grain(g, X - 19, Y, 38, 3, "#a87a44", X * 3 + Y, 1); g.globalAlpha = 1; R(g, X - 18, Y, 8, 1, "#f4d8a8"); // 天板の木目と、左からの照り
+      if (hash(`${rr2}|${c}|${room.id}`) % 4 === 0) { g.globalAlpha = 0.5; scuff(g, X + 2 + (hash(`${c}${rr2}`) % 10), Y + 1, 5, 0.2, "#7a5230", null); g.globalAlpha = 1; } // 使い込んだ傷
       R(g, X - 20, Y + 3, 40, 8, "#9c6f40"); R(g, X - 16, Y + 4, 32, 4, "#6b4a2b"); R(g, X - 16, Y + 4, 32, 1, "#4a321c"); // 前の板と物入れ
-      R(g, X - 19, Y + 11, 3, 5, "#7a7f86"); R(g, X + 16, Y + 11, 3, 5, "#7a7f86");
+      R(g, X - 19, Y + 11, 3, 5, "#7a7f86"); R(g, X + 16, Y + 11, 3, 5, "#7a7f86"); R(g, X - 19, Y + 11, 1, 5, "#a0a6ae"); R(g, X + 18, Y + 11, 1, 5, "#5a5f66");
       R(g, X - 20, Y + 15, 40, 2, "rgba(0,0,0,.18)");
     }
     // 教卓
@@ -4602,8 +4702,14 @@
     const cx = X0 + WW / 2;
     R(g, cx - 46, 110, 92, 28, OUT); R(g, cx - 45, 111, 90, 5, "#c9975a"); R(g, cx - 45, 111, 90, 1, "#e0b37a");
     R(g, cx - 45, 116, 90, 21, "#8a5a30"); R(g, cx - 38, 119, 76, 15, "#7a4a24"); R(g, cx - 38, 119, 76, 1, "#5a3418");
+    // 教卓の木目、左の照りと右の影、前の板の飾りの溝（指示書 086）
+    g.globalAlpha = 0.45; grain(g, cx - 44, 112, 88, 3, "#a87a44", 91, 1); grain(g, cx - 37, 121, 74, 12, "#5a3418", 93, 3); g.globalAlpha = 1;
+    R(g, cx - 45, 116, 2, 21, "#a8783e"); R(g, cx + 42, 116, 3, 21, "#5a3418");
+    R(g, cx - 38, 133, 76, 1, "#9a6a3a"); R(g, cx - 2, 121, 4, 2, "#c9a24a"); // 前の板の下のふちと、取っ手
     R(g, cx - 30, 106, 22, 5, "#2e4a8a"); R(g, cx - 30, 106, 22, 1, "#4a6aaa"); // 出席簿
     R(g, cx + 14, 107, 14, 4, "#f4f1e6"); R(g, cx + 16, 105, 3, 2, "#f4f1e6"); R(g, cx + 21, 105, 3, 2, "#e85a4a"); // チョークの箱
+    R(g, cx - 30, 106, 1, 5, "#1e3a6a"); R(g, cx - 9, 107, 1, 4, "#1e3a6a"); R(g, cx - 28, 108, 18, 1, "#f4f1e6"); // 出席簿の背と紙の端
+    R(g, cx - 2, 108, 10, 3, "#e8c06a"); R(g, cx - 2, 108, 10, 1, "#f8e0a0"); R(g, cx + 6, 107, 3, 1, "#d8402e"); // 鉛筆
     room.layers = { key, bg: bg.cv, chairs: ch.cv, desks: dk.cv };
     return room.layers;
   }
@@ -4730,7 +4836,8 @@
         T.nameEl.style.top = `${(TEACHER_Y + (DESK_DY < 30 ? 6 : 8) + room.oy) * scale}px`; // 横長（PC）は前の段の顔にかからない高さ（指示書 083）
         T.nameEl.style.fontSize = `${Math.round(Math.min(14, Math.max(10, scale * 2.9)))}px`;
       }
-      if (!T.look) T.look = { ...lookOf(T.n.id), outfit: "teacher", coat: COATS[room.id] || C.coat, hair: "#3a3a3a" };
+      // 服は、職員室（082）のその教室の先生と同じ（指示書 086）
+      if (!T.look) { const w = TEACHER_WEAR[room.id]; T.look = { ...lookOf(T.n.id), outfit: "teacher", coat: (w && w.coat) || COATS[room.id] || C.coat, wear: w || null, hair: "#3a3a3a" }; }
       drawKid(ctx, T.x * 2, TEACHER_Y * 2, { dir: T.dir, look: T.look, arm: T.mode === "write" || T.mode === "attn" || erasing ? "up" : null, moving, frame: T.step || 0 });
       if (T.mode === "write" || erasing) R(ctx, Math.round(T.x * 2) + 10, TEACHER_Y * 2 - 61, 1, 2, C.chalk); // チョーク
       if (T.faceEl) {
