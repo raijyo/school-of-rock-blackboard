@@ -189,6 +189,16 @@ test("相談室: 黒板にいない人は、記事のつながり・ジャンル
   }
 });
 
+test("相談室（075）: つながりの問い合わせだけ遅いときも、ジャンルから15秒以内に質問が始まる", async ({ page }) => {
+  await mockDB(page, { linksSlow: 20_000 });
+  await openCareer(page);
+  const t0 = Date.now();
+  await ask(page, "Glasswing Orchestra");
+  await expect(page.locator("#career-talk")).toContainText("Glasswing Orchestraは、ロックの人のようですね", { timeout: 15_000 });
+  await expect(page.locator("#career-ask .career-ans").first()).toBeVisible();
+  expect(Date.now() - t0).toBeLessThan(15_000);
+});
+
 test("相談室（038）: 係でない端末では、最後の質問が出ない。通信が切れたときは止まらずに言う", async ({ page }) => {
   const calls = await mockDB(page);
   await openCareer(page);
