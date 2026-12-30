@@ -16,6 +16,9 @@ import subprocess
 import time
 import unicodedata
 from pathlib import Path
+import sys
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from ids import read_graph  # noqa: E402  graph_more.json も足して読む（指示書 077）
 
 ROOT = Path(__file__).resolve().parent.parent
 GRAPH = ROOT / "docs" / "data" / "graph.json"
@@ -42,7 +45,7 @@ def previous_graph() -> dict | None:
 
 def main():
     from ids import restore_mbid
-    g = restore_mbid(json.loads(GRAPH.read_text(encoding="utf-8")))
+    g = read_graph(GRAPH)
     nodes = g["nodes"]
     by_mb = {n["mbid"]: n for n in nodes if n.get("mbid")}
     by_name: dict[str, list] = {}

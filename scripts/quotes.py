@@ -16,6 +16,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import ids  # noqa: E402  前の ID を別名（alt）として扱う（指示書 037）
+from ids import read_graph  # noqa: E402  graph_more.json も足して読む（指示書 077）
 
 ROOT = Path(__file__).resolve().parent.parent
 QUOTES = ROOT / "docs" / "data" / "quotes.json"
@@ -84,7 +85,7 @@ def check(quotes, nodes):
 
 
 def load_nodes():
-    g = json.loads(GRAPH.read_text(encoding="utf-8"))
+    g = read_graph(GRAPH)
     return g["nodes"]
 
 

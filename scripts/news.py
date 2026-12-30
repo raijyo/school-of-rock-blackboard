@@ -30,6 +30,8 @@ import sys
 import urllib.request
 from pathlib import Path
 from urllib.parse import urlencode, urlparse
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from ids import read_graph  # noqa: E402  graph_more.json も足して読む（指示書 077）
 
 ROOT = Path(__file__).resolve().parent.parent
 VISITS = ROOT / "data" / "news" / "visits.csv"
@@ -88,7 +90,7 @@ def write(rows):
 
 def graph_nodes():
     try:
-        g = json.loads(GRAPH.read_text(encoding="utf-8"))
+        g = read_graph(GRAPH)
     except FileNotFoundError:
         return {}
     return {n["id"]: n for n in g.get("nodes", [])}

@@ -1,5 +1,5 @@
 /* 音楽の学校 — 黒板の樹形図
- * データ: data/graph.json（scripts/build.py が作る）
+ * データ: data/graph.json と、あとから足す data/graph_more.json（scripts/build.py が作る。指示書 077）
  * 画面: #/ → 廊下, #/room/<教室>/<中心のアーティストID> → 教室
  */
 (() => {
@@ -95,9 +95,60 @@
     delete out.srcs; delete out.edge_types; delete out.format;
     return out;
   }
+  // 指示書 077: 黒板の最初の表示に使わない項目（アルバムの2枚目から・wiki の住所・ジャンル）は data/graph_more.json に分けてある
+  // （scripts/build.py と scripts/ids.py の split_more）。graph.json の more にファイルの名前と版があり、ensureMore で読んで足す。
+  // 解説・進路相談室・学校の中は、足し終わるのを待つか、届いたら出し直す。more のない graph.json（分ける前の形）は、そのまま全部ある
+  let morePromise = null;
+  function ensureMore() {
+    const m = state.moreInfo;
+    if (!m) return Promise.resolve(true);
+    if (morePromise) return morePromise;
+    morePromise = (async () => {
+      try {
+        const r = await fetch(`data/${m.file || "graph_more.json"}?v=${encodeURIComponent(m.v)}`, { cache: "no-cache" });
+        if (!r.ok) throw new Error(String(r.status));
+        const b = await r.json();
+        // 別の回のファイル（版がちがう・人の数がちがう）は混ぜない
+        if (b.v !== m.v || !Array.isArray(b.rows) || b.rows.length !== state.all.nodes.length) throw new Error("版がちがう");
+        mergeMore(b.rows);
+        state.moreInfo = null;
+        window.dispatchEvent(new Event("graph-more"));
+        return true;
+      } catch (_) {
+        morePromise = null; // あとでもう一度
+        state.moreFailed = true; // 待たずに、ある分で動く
+        return false;
+      }
+    })();
+    return morePromise;
+  }
+  function mergeMore(rows) {
+    const byId = new Map();
+    state.all.nodes.forEach((n, i) => {
+      const row = rows[i];
+      if (row) {
+        const [rest, wiki, genres] = row;
+        if (rest) n.albums = (n.albums || []).concat(rest);
+        if (wiki) n.wiki = wiki;
+        if (genres !== 0) n.genres = genres;
+      }
+      byId.set(n.id, n);
+    });
+    // 今の黒板のデータは、人を写したもの（applyEdition）。同じ人に足す。音楽室の年など（music）で上書きした欄はそのまま
+    for (const d of (state.data && state.data.nodes) || []) {
+      const n = byId.get(d.id);
+      if (!n || n === d) continue;
+      if (!(d.music && d.music.albums)) d.albums = n.albums;
+      if (!(d.music && d.music.wiki)) d.wiki = n.wiki;
+      d.genres = n.genres || [];
+    }
+  }
   async function load() {
     const res = await fetch("data/graph.json", { cache: "no-cache" });
     const all = expandGraph(await res.json());
+    state.moreInfo = all.more && all.more.v ? all.more : null;
+    delete all.more;
+    if (state.moreInfo) for (const n of all.nodes) if (!n.genres) n.genres = [];
     // 人の別名（alt。指示書 037）: データの作り直しで ID が変わった人の、前の ID → 今の ID。
     // ♥・足あと・共有した URL・リクエスト済みの確かめで、前の ID も同じ人として扱う
     state.alias = new Map();
@@ -1543,6 +1594,8 @@
   }
   window.__ensureSchool = () => ensureSchool(); // 確認用・ほかのファイル用: 学校のファイルを読んでおく（指示書 073）
   function route() {
+    // 学校の中は、分けた項目（指示書 077）も使うので読んでおく（黒板を直接開いたときは、8秒あとか、解説を開いたときに読む）
+    if (state.moreInfo && !BOARD_ONLY.test(location.hash)) ensureMore();
     // 学校の画面へ行くときは、先に学校のファイルを読む（黒板を直接開いたときだけ。指示書 073）
     if (window.__schoolLater && !BOARD_ONLY.test(location.hash)) {
       const p = ensureSchool();
@@ -1628,6 +1681,13 @@
       if (prev && !/^#(\/jp)?\/career(\/|$)/.test(prev)) state.careerBack = prev;
       if (!prev) state.careerBack = null;
       if (window.School) window.School.hide();
+      // 進路相談室はアルバムの一覧とジャンルを使うので、分けた項目が届くのを待つ（読めなかったときは、ある分で始める。指示書 077）
+      if (state.moreInfo && !state.moreFailed && window.Career) {
+        const h0 = location.hash, p = ensureMore();
+        if (window.Touch && window.Touch.loading) window.Touch.loading(p);
+        p.then(() => { if (location.hash === h0) route(); });
+        return;
+      }
       return window.Career ? window.Career.show(cm[1] ? canonId(decodeURIComponent(cm[1])) : null) : showHallway();
     }
     { const c = $("#career"); if (c) c.hidden = true; }
@@ -3326,7 +3386,14 @@
     const t = currentTree && currentTree.get(id);
     const body = $("#panel-body");
     const year = n.year ? (n.human ? `${n.year}年生まれ` : `結成 ${n.year}`) : ""; // グループの year は結成の年（指示書 012）
-    const genres = n.genres.slice(0, 5).join(" / ");
+    const genres = (n.genres || []).slice(0, 5).join(" / ");
+    // 分けた項目（代表アルバム・ジャンル・Wikipedia）がまだなら、届いたら同じ場所のまま出し直す（指示書 077）
+    if (state.moreInfo) ensureMore().then((ok) => {
+      const panel = $("#panel");
+      if (!ok || !panel || panel.hidden || state.panelFor !== id) return;
+      state.panelBack = { id, top: panel.scrollTop };
+      select(id);
+    });
     const actions = [];
     if (id !== state.center) {
       actions.push(h("button", { class: "btn wide", onclick: () => go(inRoom(n) ? state.room : n.rooms[0], id) },
@@ -4142,6 +4209,8 @@
     if (!window.__schoolLater) loadCredits(); // 学校から始めたときは、写真の出典もすぐ読む
     // 黒板が出て落ち着いたあとに、学校のファイルを先に読んでおく（指示書 073。最初の5秒には読まない）
     if (window.__schoolLater) setTimeout(() => { if ("requestIdleCallback" in window) requestIdleCallback(() => ensureSchool(), { timeout: 4000 }); else ensureSchool(); }, 8000);
+    // 分けた項目（指示書 077）も、黒板を直接開いたときは同じく8秒あとに（最初の5秒には読まない）
+    if (state.moreInfo) setTimeout(() => ensureMore(), window.__schoolLater ? 8000 : 0);
   }
 
   // ---------------------------------------------------------------- 廊下・職員室・校内News の検索（指示書 022）

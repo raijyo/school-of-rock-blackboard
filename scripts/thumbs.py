@@ -24,6 +24,8 @@ import urllib.request
 from pathlib import Path
 
 from PIL import Image, ImageOps
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from ids import read_graph  # noqa: E402  graph_more.json も足して読む（指示書 077）
 
 ROOT = Path(__file__).resolve().parent.parent
 CACHE = ROOT / "data" / "thumbs"
@@ -138,7 +140,7 @@ def sheet_order(faces, graph):
 def main():
     offline = "--offline" in sys.argv[1:]  # 写真を取りに行かず、キャッシュだけで作り直す
     wd = json.loads((ROOT / "data" / "raw" / "wikidata.json").read_text(encoding="utf-8")).get("artists", {})
-    graph = json.loads(GRAPH.read_text(encoding="utf-8"))
+    graph = read_graph(GRAPH)
     CACHE.mkdir(parents=True, exist_ok=True)
     OUT_IMG.mkdir(parents=True, exist_ok=True)
 

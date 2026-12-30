@@ -20,6 +20,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import ids  # noqa: E402  前の ID を別名（alt）として扱う（指示書 037）
+from ids import read_graph  # noqa: E402  graph_more.json も足して読む（指示書 077）
 
 ROOT = Path(__file__).resolve().parent.parent
 GRAPH = ROOT / "docs" / "data" / "graph.json"
@@ -49,7 +50,7 @@ WIKI = re.compile(r"wikipedia\.org", re.I)
 
 # ---------------------------------------------------------------- グラフ
 def load_graph():
-    g = json.loads(GRAPH.read_text(encoding="utf-8"))
+    g = read_graph(GRAPH)
     if g.get("format") == 2:  # 形 2（指示書 004）を元の形に戻す
         ids = [n["id"] for n in g["nodes"]]
         types = g["edge_types"]
