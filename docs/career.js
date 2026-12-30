@@ -17,6 +17,7 @@
     hop2: 0.5, // 線を2本たどった人は、1本の人の半分
     late: -0.8, // 最初の活動から35年より後のアルバム（亡くなったあとの編集盤など）しかない人
     close: { base: -0.3, sim: 1.4, year: 0.3 }, // 黒板にいない人の相談で、ジャンル・年の近さから足した人（ジャンルの重なり 0〜1 にかける・年が12年以内）
+    out: { sim: 1.4, room: 0.6, year: 0.3, home: 0.3, keep: 40 }, // 黒板にいない人の相談: ジャンルの重なり・同じ教室・年が12年以内・同じ国（日本か外か）を足し、近い順に40人だけを候補に残す
     fallback: -3, // 直接のつながりがなく、同じ教室・同じ年代から補った人
     fame: 0.35, // 重要度（0〜1 にならしたもの）にかける
     sameRoom: 0.4, // 好きな人と同じ教室の人
@@ -120,6 +121,21 @@
         if (!al) continue;
         out.push({ n, path: [{ id: s.id }, { id: n.id, e: null }], str: 0, hop: 9, album: al.a, late: al.late, rel: "fallback", seed: s.id, via: null, fallback: true, ...(g ? { close: true, sim: g.v, genre: g.top, sameAge: !!y && !!yearOfNode(n) && Math.abs(yearOfNode(n) - y) <= 12 } : {}) });
       }
+    }
+    // 黒板にいない人の相談: 線を2本たどると、ジャンルも教室も遠い有名な人が大勢入る（ジャズの人にポップのグループが並ぶなど）。
+    // どの答えを選んでも近い人が残るように、その人との近さを付け、近い人だけを候補にする
+    for (const s of seeds.filter((q) => q.out)) {
+      const sim = genreSim(G), y = yearOfNode(s), room = (s.rooms || [])[0], O = SCORE.out;
+      const mine = out.filter((x) => x.seed === s.id);
+      for (const x of mine) {
+        const g = sim(s, x.n).v, inRoom = (x.n.rooms || []).includes(room), e = x.path[1].e;
+        x.fit = g * O.sim + (x.n.rooms[0] === room ? O.room : inRoom ? O.room / 2 : 0) + (y && yearOfNode(x.n) && Math.abs(yearOfNode(x.n) - y) <= 12 ? O.year : 0) + (s.jp != null && !!x.n.jp === !!s.jp ? O.home : 0);
+        x.far = !inRoom && g < 0.25 && !(x.hop === 1 && e && (e.type === "influence" || e.type === "member" || e.w >= 0.45)); // 教室もジャンルもちがい、強いつながりもない
+      }
+      const near = mine.filter((x) => !x.far).sort((a, b) => b.str * 2 + b.fit - a.str * 2 - a.fit);
+      if (near.length < 8) continue; // 近い人が少なすぎるときは、そのまま
+      const keep = new Set(near.slice(0, O.keep));
+      for (let i = out.length - 1; i >= 0; i--) if (out[i].seed === s.id && !keep.has(out[i])) out.splice(i, 1);
     }
     // 重要度を、候補の中で 0〜1 にならす
     const imps = out.map((x) => G.imp(x.n.id)).sort((a, b) => a - b);
@@ -269,7 +285,7 @@
   function rank(G, pool, mode) {
     const sc = (x) => {
       const seedRoom = (G.byId.get(x.seed).rooms || [])[0];
-      let v = x.str * 2 + x.fame * SCORE.fame + (x.late ? SCORE.late : 0) + (x.close ? SCORE.close.base + x.sim * SCORE.close.sim + (x.sameAge ? SCORE.close.year : 0) : x.fallback ? SCORE.fallback : 0) + (x.n.rooms[0] === seedRoom ? SCORE.sameRoom : 0);
+      let v = x.str * 2 + x.fame * SCORE.fame + (x.late ? SCORE.late : 0) + (x.close ? SCORE.close.base + x.sim * SCORE.close.sim + (x.sameAge ? SCORE.close.year : 0) : x.fallback ? SCORE.fallback : 0) + (x.fit && !x.close ? x.fit : 0) + (x.n.rooms[0] === seedRoom ? SCORE.sameRoom : 0);
       if (mode === "adventure") v += (x.hop === 2 ? SCORE.adventure.hop2 : 0) + (x.n.rooms[0] !== seedRoom ? SCORE.adventure.otherRoom : 0) + (1 - x.fame) * SCORE.adventure.hidden - x.str;
       if (mode === "near") v += (x.hop === 1 ? SCORE.near.hop1 : 0) + (x.n.rooms[0] === seedRoom ? SCORE.near.sameRoom : 0);
       return v;

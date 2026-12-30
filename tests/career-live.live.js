@@ -74,7 +74,7 @@ test("進路相談室（075）: 黒板にいない20人を本物の返事で相�
         await page.waitForTimeout(250);
       }
       let live = await page.evaluate(() => window.Career._live());
-      // 「ちがう教室で探す」→ 別の教室を選ぶと、質問が始まるか（頼成さんの「選んでも何も起きない」）
+      // 「ちがう教室で探す」→ 別の教室を選ぶと、質問が始まるか（raijyo さんの「選んでも何も起きない」）
       const other = page.locator(".career-other");
       if (await other.first().isVisible().catch(() => false)) {
         await other.first().click();
@@ -107,7 +107,8 @@ test("進路相談室（075）: 黒板にいない20人を本物の返事で相�
         if (linked.has(x.id) || (ADJ.get(x.id) || []).some((y) => top12.has(y))) why.push("つながり");
         if ((n.rooms || []).some((r) => (FIT[who] || []).includes(r))) why.push("ジャンル");
         if (row.since && x.year && Math.abs(x.year - row.since) <= 10) why.push("年");
-        return { name: x.name, album: x.album, year: x.year, room: x.room, ok: why };
+        // 遠い人: 直接つながってもいないし、その人に合う教室にもいない
+        return { name: x.name, album: x.album, year: x.year, room: x.room, ok: why, far: !linked.has(x.id) && !why.includes("ジャンル") };
       });
     } catch (e) {
       row.err = String(e).split("\n")[0].slice(0, 160);
@@ -121,13 +122,13 @@ test("進路相談室（075）: 黒板にいない20人を本物の返事で相�
   for (const r of rows) {
     if (r.skip) { md.push(`| ${r.who} | （${r.skip}） | | | | |`); continue; }
     if (r.err) { md.push(`| ${r.who} | 止まった: ${r.err} | | | | |`); continue; }
-    const res = (r.results || []).map((x) => `${x.name}『${x.album}』（${x.ok.join("・") || "理由なし"}）`).join("<br>");
+    const res = (r.results || []).map((x) => `${x.name}『${x.album}』（${x.ok.join("・") || "理由なし"}${x.far ? "・遠い" : ""}）`).join("<br>");
     md.push(`| ${r.who} | ${r.ask.toFixed(1)}秒${r.cands ? "（候補から選んだ）" : ""}${r.pickedRoom ? `（教室を選ぶ形→${r.afterPick}）` : ""} | ${r.room || "-"}（${r.roomFits ? "合う" : "合わない"}） | ${r.repick ? `${r.repick}→${r.afterRepick}` : r.afterRepick || "-"} | ${r.wd}・${r.mention}・${r.like} | ${res} |`);
   }
   const ok2 = rows.filter((r) => r.results && r.results.filter((x) => x.ok.length).length >= 2).length;
   const fast = rows.filter((r) => r.ask != null && r.ask <= 15).length;
   const fits = rows.filter((r) => r.roomFits).length;
-  md.push("", `15秒以内に質問か教室: ${fast} / ${rows.filter((r) => !r.skip).length} 人。3枚のうち2枚以上に理由: ${ok2} 人。合う教室になった: ${fits} 人`);
+  md.push("", `15秒以内に質問か教室: ${fast} / ${rows.filter((r) => !r.skip).length} 人。3枚のうち2枚以上に理由: ${ok2} 人。合う教室になった: ${fits} 人。遠い人: ${rows.reduce((k, r) => k + (r.results || []).filter((x) => x.far).length, 0)} 枚`);
   const out = path.join(__dirname, "live-out");
   fs.mkdirSync(out, { recursive: true });
   fs.writeFileSync(path.join(out, "career.md"), md.join("\n") + "\n");
