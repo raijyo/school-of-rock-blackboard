@@ -84,6 +84,13 @@ async function linkedPerson(page) {
     return null;
   });
 }
+// 黒板が動き終わるまで待つ: 人を押すと、その人へ黒板がすべるように動く（0.4〜0.9秒）。動いている間に
+// 次に押す人の場所を読むと、押すころには人がずれていて、何もない所を押してしまう（指示書 068 の確認、12-31 の点検）
+async function boardStill(page) {
+  const snap = () => page.evaluate(() => { const A = window.__tourApp, r = A && A.nodeBox(A.center()); return r ? `${Math.round(r.left)},${Math.round(r.top)}` : ""; });
+  let prev = await snap();
+  await expect.poll(async () => { await page.waitForTimeout(120); const now = await snap(); const still = now !== "" && now === prev; prev = now; return still; }, { timeout: 5_000, message: "黒板が止まる" }).toBe(true);
+}
 async function tapAt(page, testInfo, p) {
   if (testInfo.project.use.hasTouch) await page.touchscreen.tap(p.x, p.y);
   else await page.mouse.click(p.x, p.y);
@@ -142,6 +149,7 @@ for (const [ed, hash] of [["世界の学校", "#/"], ["日本の学校", "#/jp/"
     await page.waitForTimeout(500);
     await boxPlaced(page, "5 線の先");
     if (ed === "世界の学校") await shot(page, testInfo, "068_5_線の先");
+    await boardStill(page);
     const p = await linkedPerson(page);
     expect(p, "線の先の人が押せる").toBeTruthy();
     await tapAt(page, testInfo, p);
@@ -271,6 +279,7 @@ test("黒板の最初の案内（068）: ツアーを断った人にも、黒板
   const st = await tour(page);
   await tapAt(page, testInfo, await nodeCenter(page, st.target));
   await expect(box(page).locator(".tour-count")).toHaveText("3 / 4", { timeout: 10_000 });
+  await boardStill(page);
   await tapAt(page, testInfo, await linkedPerson(page));
   await expect(box(page).locator(".tour-count")).toHaveText("4 / 4", { timeout: 10_000 });
   expect(await stepText(page)).toMatch(testInfo.project.use.hasTouch ? /長押し/ : /右クリック/);
