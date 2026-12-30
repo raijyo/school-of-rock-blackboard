@@ -4710,7 +4710,6 @@
     R(g, bx0 - 4, byB - 4, bx1 - bx0 + 8, 4, "#4a321c"); R(g, bx0 - 4, byB - 4, bx1 - bx0 + 8, 1, "#8e6640");
     for (const [cx, c] of [[bx0 + 20, "#f4f1e6"], [bx0 + 28, "#f4f1e6"], [bx0 + 36, "#e85a4a"], [bx0 + 44, "#f2d24a"]]) { R(g, cx, byB - 6, 6, 2, c); R(g, cx, byB - 6, 6, 1, shade(c, 0.3)); }
     for (let k = 0; k < 14; k++) R(g, bx0 + 8 + Math.floor(rr() * (bx1 - bx0 - 16)), byB - 3, 1, 1, "#f4f1e6aa"); // 粉受けのチョークの粉
-    R(g, bx1 - 40, byB - 8, 14, 4, "#3a5a9a"); R(g, bx1 - 40, byB - 5, 14, 2, "#d8c8a0"); R(g, bx1 - 40, byB - 8, 14, 1, "#5a7aba"); // 黒板消し
     // 教壇（先生が立つ段）
     R(g, bx0 - 8, 120, bx1 - bx0 + 16, 10, "#a87a4a"); R(g, bx0 - 8, 120, bx1 - bx0 + 16, 2, "#c9975a");
     R(g, bx0 - 8, 130, bx1 - bx0 + 16, 8, "#7a5230"); R(g, bx0 - 8, 137, bx1 - bx0 + 16, 1, "#4a321c");
