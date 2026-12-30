@@ -1,0 +1,295 @@
+{
+ "title": "Invincible",
+ "title_ja": "インヴィンシブル",
+ "release": "2001-10-30",
+ "label": "Epic / MJJ",
+ "chalk": "silver",
+ "period": "前作『HIStory』（1995年）から6年ぶり、生前最後となった10作目のスタジオ・アルバムだ。1997年10月から2001年9月にかけて、ニューヨークのThe Hit FactoryやマイアミのCriteria Studiosなど10か所以上のスタジオで制作された。総制作費は約3,000万ドルと伝えられ、10人のプロデューサーと100人以上の演奏者が参加した大がかりな工程だった。2001年10月30日にEpic Recordsから発売された。",
+ "change": "制作の中核に若手プロデューサーのロドニー・ジャーキンスを迎え、マイケルは往年の作風に寄せた初期案ではなく、より「未来的」で硬質なサウンドを求めた。その結果、廃材置き場で金属を叩いて採取したような鋭い打撃音や、ダブステップを先取りしたとも評される断片的な電子ビートが導入された。一方で『Dangerous』以来のテディ・ライリーをはじめ、ベイビーフェイス、ドクター・フリーズ、アンドレ・ハリス、R・ケリーらとも組み、ネオ・ソウルからアフロ・ラテン、アカペラを交えたバラードまで多彩な表現を並べている。",
+ "about": "全16曲・77分01秒で、14曲にマイケルが作詞作曲で関わっている。Billboard 200で初登場1位を獲得（初週36万3,000枚）したほか、イギリス、フランス、ドイツ、オーストラリアなど13か国でも首位に立った。先行シングル「You Rock My World」は全米10位に入り、2002年のグラミー賞最優秀男性ポップ・ボーカル部門にノミネートされた。アメリカではRIAAにより2×プラチナ認定され、全世界の売上は800万〜1,000万枚（出典によっては1,300万枚）とされる。発売後はレーベルとの対立やプロモーション縮小もあり、ツアーは行われなかった。",
+ "comment": "長い制作期間と多層的な音作りゆえに発売当初の評価は割れたが、一曲ごとに聴き直すと声の柔軟さと音響への実験精神がはっきりと浮かび上がる。鋭い電子ビートの前半から、「Butterflies」や「Whatever Happens」の洗練された質感へ移ろう1枚として、後年の再評価につながっている。",
+ "picks": [
+  {
+   "title": "You Rock My World",
+   "note": "軽快なグルーヴと伸びやかな歌唱が重なる先行シングル"
+  },
+  {
+   "title": "Butterflies",
+   "note": "余白を生かしたネオ・ソウル調の滑らかな1曲"
+  },
+  {
+   "title": "Whatever Happens",
+   "note": "カルロス・サンタナのギターが情熱的に絡む異色ナンバー"
+  }
+ ],
+ "influenced_by": [
+  {
+   "name": "Teddy Riley",
+   "id": "04e3a60e-5f8c-42f6-b4b8-4885adbf7b7d"
+  },
+  {
+   "name": "Babyface",
+   "id": "7fa62c0b-2c74-491e-a2a1-17c3b043f326"
+  },
+  {
+   "name": "Carlos Santana",
+   "id": "f7fda030-0ba1-42e9-a385-3deebc939bc9"
+  },
+  {
+   "name": "The Notorious B.I.G.",
+   "id": "d5d97b2b-b83b-4976-814a-056d9076c8c3"
+  }
+ ],
+ "influenced": [],
+ "sources": [
+  "https://en.wikipedia.org/wiki/Invincible_(Michael_Jackson_album)",
+  "https://simple.wikipedia.org/wiki/Invincible_(Michael_Jackson_album)",
+  "https://albumism.com/features/michael-jackson-final-studio-album-invincible-album-anniversary"
+ ],
+ "spotify": "",
+ "tracks": [
+  {
+   "no": 1,
+   "title": "Unbreakable",
+   "title_ja": "アンブレイカブル",
+   "length": "6:25",
+   "writers": "Michael Jackson, Christopher Wallace, Rodney Jerkins, Fred Jerkins III, LaShawn Daniels, Nora Payne, Robert Smith",
+   "vocal": "マイケル・ジャクソン、ノトーリアス・B.I.G.（ラップ）",
+   "recorded": "1999年〜2001年",
+   "players": "ロドニー・ジャーキンス（共同制作）、ノトーリアス・B.I.G.（没後収録ラップ）",
+   "note": "重く弾むビートと硬質な打撃音で幕を開けるオープニング曲。プレ・コーラスで宙に浮くように広がるマイケルの歌唱と、ロドニー・ジャーキンスの鋭いリズム設計が対照的な立体感を作る。後半にはシャキール・オニールの楽曲から引用したノトーリアス・B.I.G.のラップが織り込まれ、強靭なグルーヴでアルバムの姿勢を打ち出している。",
+   "sources": [
+    "https://en.wikipedia.org/wiki/Invincible_(Michael_Jackson_album)",
+    "https://albumism.com/features/michael-jackson-final-studio-album-invincible-album-anniversary"
+   ]
+  },
+  {
+   "no": 2,
+   "title": "Heartbreaker",
+   "title_ja": "ハートブレイカー",
+   "length": "5:10",
+   "writers": "Michael Jackson, Rodney Jerkins, Fred Jerkins III, LaShawn Daniels, Mischke, Norman Gregg",
+   "vocal": "マイケル・ジャクソン、ファッツ（ラップ）",
+   "recorded": "1999年〜2001年",
+   "players": "ロドニー・ジャーキンス（共同制作）、ファッツ（ラップ）",
+   "note": "細かく切り刻まれたグリッチ風の電子音と重厚な低音が特徴の、後年ダブステップの初期的な試みとも評されたダンス・ファンク。張り詰めた不規則なビートの上で、マイケルは滑らかで穏やかなハーモニーを対置させ、緊張と緩和を同時に鳴らす。無名だった若手ラッパーのファッツを起用し、エッジの効いた質感を強めた1曲。",
+   "sources": [
+    "https://en.wikipedia.org/wiki/Invincible_(Michael_Jackson_album)",
+    "https://albumism.com/features/michael-jackson-final-studio-album-invincible-album-anniversary"
+   ]
+  },
+  {
+   "no": 3,
+   "title": "Invincible",
+   "title_ja": "インヴィンシブル",
+   "length": "4:45",
+   "writers": "Michael Jackson, Rodney Jerkins, Fred Jerkins III, LaShawn Daniels, Mischke, Norman Gregg",
+   "vocal": "マイケル・ジャクソン、ファッツ（ラップ）",
+   "recorded": "1999年〜2001年",
+   "players": "ロドニー・ジャーキンス（共同制作）、ファッツ（ラップ）",
+   "note": "ヒップホップ寄りの引き締まったグルーヴに、マイケルならではの滑らかな旋律が重なる表題曲。前曲に続いてラッパーのファッツが参加し、ロドニー・ジャーキンスによる硬質な打楽器と広がりのあるコード進行が共存している。報われない想いを語る抑揚の効いたボーカルと、リズムの切れ味を活かした中盤までの流れが聴きどころ。",
+   "sources": [
+    "https://en.wikipedia.org/wiki/Invincible_(Michael_Jackson_album)",
+    "https://albumism.com/features/michael-jackson-final-studio-album-invincible-album-anniversary"
+   ]
+  },
+  {
+   "no": 4,
+   "title": "Break of Dawn",
+   "title_ja": "ブレイク・オブ・ドーン",
+   "length": "5:32",
+   "writers": "Michael Jackson, Elliot Straite",
+   "vocal": "マイケル・ジャクソン",
+   "recorded": "1997年〜2001年",
+   "players": "ドクター・フリーズ（共同制作）",
+   "note": "冒頭3曲の激しい電子ビートから空気を柔らげる、艶やかで落ち着いたR&Bスロー・ナンバー。ドクター・フリーズとの共同制作による温かく厚みのあるキーボードと緩やかなリズムの上で、マイケルは息遣いを含んだ親密な声質で滑らかに歌い上げる。余韻を生かしたアレンジが、アルバム前半の表情に陰影を添えている。",
+   "sources": [
+    "https://en.wikipedia.org/wiki/Invincible_(Michael_Jackson_album)",
+    "https://albumism.com/features/michael-jackson-final-studio-album-invincible-album-anniversary"
+   ]
+  },
+  {
+   "no": 5,
+   "title": "Heaven Can Wait",
+   "title_ja": "ヘヴン・キャン・ウェイト",
+   "length": "4:49",
+   "writers": "Michael Jackson, Teddy Riley, Andreao Heard, Nate Smith, Teron Beal, Eritza Laues, Kenny Quiller",
+   "vocal": "マイケル・ジャクソン",
+   "recorded": "1999年〜2001年",
+   "players": "テディ・ライリー（共同制作）、アンドレアオ・“ファナティック”・ハード（共同制作）、ネイト・スミス（共同制作）",
+   "note": "テディ・ライリーの温かみのある制作のもとで歌われる、ソウル色の強いミッド・バラード。柔らかな伴奏に乗せて、大切な人のそばにもう少しだけいたいという切実な感情を、伸びやかで情熱的なボーカルで押し出す。公式シングルにはならなかったものの、ラジオ放送だけでアメリカのR&Bチャート入りを果たした1曲。",
+   "sources": [
+    "https://en.wikipedia.org/wiki/Invincible_(Michael_Jackson_album)",
+    "https://albumism.com/features/michael-jackson-final-studio-album-invincible-album-anniversary"
+   ]
+  },
+  {
+   "no": 6,
+   "title": "You Rock My World",
+   "title_ja": "ユー・ロック・マイ・ワールド",
+   "length": "5:39",
+   "writers": "Michael Jackson, Rodney Jerkins, Fred Jerkins III, LaShawn Daniels, Nora Payne",
+   "vocal": "マイケル・ジャクソン",
+   "recorded": "1999年",
+   "players": "ロドニー・ジャーキンス（共同制作）",
+   "note": "『Off the Wall』（1979年）期の軽やかなグルーヴを2000年代初頭のR&Bへ接続した先行シングル。マイアミのCriteria Studiosでロドニー・ジャーキンスと録音され、弾力のあるベースとシンセ・ストリングスが軽快な推進力を生む。クリス・タッカーとの寸劇に続く本編では、マイケルの自在で張りのあるボーカルが冴えわたる。",
+   "pick": true,
+   "sources": [
+    "https://en.wikipedia.org/wiki/Invincible_(Michael_Jackson_album)",
+    "https://albumism.com/features/michael-jackson-final-studio-album-invincible-album-anniversary"
+   ]
+  },
+  {
+   "no": 7,
+   "title": "Butterflies",
+   "title_ja": "バタフライズ",
+   "length": "4:40",
+   "writers": "Andre Harris, Marsha Ambrosius",
+   "vocal": "マイケル・ジャクソン",
+   "recorded": "2000年〜2001年",
+   "players": "アンドレ・ハリス（共同制作）、マーシャ・アンブロージアス（コーラス／スキャット）",
+   "note": "アンドレ・ハリスとマーシャ・アンブロージアスが書いた、洗練されたネオ・ソウル調のナンバー。過剰な装飾を抑えた滑らかな伴奏の中で、マイケルの軽やかな高音とアンブロージアスとのスキャットの掛け合いが美しく溶け合う。アルバムの中でも抑制と品位が際立つ1曲で、アメリカではラジオオンエアを中心にR&Bチャート2位を記録した。",
+   "pick": true,
+   "sources": [
+    "https://en.wikipedia.org/wiki/Invincible_(Michael_Jackson_album)",
+    "https://albumism.com/features/michael-jackson-final-studio-album-invincible-album-anniversary"
+   ]
+  },
+  {
+   "no": 8,
+   "title": "Speechless",
+   "title_ja": "スピーチレス",
+   "length": "3:18",
+   "writers": "Michael Jackson",
+   "vocal": "マイケル・ジャクソン",
+   "recorded": "1999年〜2001年",
+   "players": "マイケル・ジャクソン（制作）",
+   "note": "マイケルが単独で作詞作曲・制作したバラード。子どもたちとの水風船遊びから得た喜びを着想源としており、冒頭と終盤に置かれた無伴奏のアカペラが声の透明感と繊細な震えをまっすぐ伝える。中盤で分厚いオーケストラや合唱が加わって大きく膨らむが、その華やかさを囲む静かな素声の対比が印象的な1曲。",
+   "sources": [
+    "https://en.wikipedia.org/wiki/Invincible_(Michael_Jackson_album)",
+    "https://albumism.com/features/michael-jackson-final-studio-album-invincible-album-anniversary"
+   ]
+  },
+  {
+   "no": 9,
+   "title": "2000 Watts",
+   "title_ja": "2000ワッツ",
+   "length": "4:24",
+   "writers": "Michael Jackson, Teddy Riley, Tyrese Gibson, JaRon Henson",
+   "vocal": "マイケル・ジャクソン",
+   "recorded": "2000年〜2001年",
+   "players": "テディ・ライリー（共同制作）",
+   "note": "テディ・ライリーとの共同制作による、重低音と機械的なリズムを前面に出した実験的ダンス・トラック。最大の特徴はマイケルの声質にあり、いつもの軽やかな高音域を封印して、低く太いバリトン気味のトーンで歌い進める。タイリース・ギブソンも制作に関わった、重くうねるクラブ向けのサウンド設計がアルバムに異彩を放つ。",
+   "sources": [
+    "https://en.wikipedia.org/wiki/Invincible_(Michael_Jackson_album)",
+    "https://albumism.com/features/michael-jackson-final-studio-album-invincible-album-anniversary"
+   ]
+  },
+  {
+   "no": 10,
+   "title": "You Are My Life",
+   "title_ja": "ユー・アー・マイ・ライフ",
+   "length": "4:33",
+   "writers": "Michael Jackson, Kenneth Edmonds, Carole Bayer Sager, John McClain",
+   "vocal": "マイケル・ジャクソン",
+   "recorded": "2001年9月",
+   "players": "ベイビーフェイス（共同制作）",
+   "note": "発売のおよそ8週間前に完成した、ベイビーフェイスとの共同制作による温かいバラード。我が子へ向けた愛情を、控えめなピアノと柔らかな弦楽、そして語りかけるような穏やかな歌声で丁寧に紡いでいる。音数を絞った端正なアレンジが、アルバム後半に向けての落ち着いた空気を作っている。",
+   "sources": [
+    "https://en.wikipedia.org/wiki/Invincible_(Michael_Jackson_album)",
+    "https://albumism.com/features/michael-jackson-final-studio-album-invincible-album-anniversary"
+   ]
+  },
+  {
+   "no": 11,
+   "title": "Privacy",
+   "title_ja": "プライバシー",
+   "length": "5:05",
+   "writers": "Michael Jackson, Rodney Jerkins, Fred Jerkins III, LaShawn Daniels, Bernard Belle",
+   "vocal": "マイケル・ジャクソン",
+   "recorded": "1999年〜2001年",
+   "players": "ロドニー・ジャーキンス（共同制作）、スラッシュ（ギター）、デヴィッド・キャンベル（弦楽編曲）",
+   "note": "「Leave Me Alone」や「Tabloid Junkie」に連なる、過熱する報道への怒りをぶつけたハードな楽曲。重厚なビートとデヴィッド・キャンベルの弦楽編曲に、スラッシュの鋭いギターが切り込む重層的な作りだ。カメラのシャッター音などの効果音を織り交ぜながら、しゃがれた叫び声で緊張感を保った1曲。",
+   "sources": [
+    "https://en.wikipedia.org/wiki/Invincible_(Michael_Jackson_album)",
+    "https://albumism.com/features/michael-jackson-final-studio-album-invincible-album-anniversary"
+   ]
+  },
+  {
+   "no": 12,
+   "title": "Don't Walk Away",
+   "title_ja": "ドント・ウォーク・アウェイ",
+   "length": "4:25",
+   "writers": "Michael Jackson, Teddy Riley, Richard Stites, Reed Vertelney",
+   "vocal": "マイケル・ジャクソン",
+   "recorded": "1999年〜2001年",
+   "players": "テディ・ライリー（共同制作）、リチャード・スタイツ（共同制作）",
+   "note": "アコースティック・ギターの柔らかな響きを軸に据えた、切ない別れのバラード。打ち込みや電子音の多い本作の中では比較的素朴な編成で、マイケルは声を張り上げすぎず、繊細な揺らぎと抑えた息づかいで喪失感を表現する。終盤にかけて控えめに厚みを増すハーモニーが、静かな余韻を残していく。",
+   "sources": [
+    "https://en.wikipedia.org/wiki/Invincible_(Michael_Jackson_album)",
+    "https://albumism.com/features/michael-jackson-final-studio-album-invincible-album-anniversary"
+   ]
+  },
+  {
+   "no": 13,
+   "title": "Cry",
+   "title_ja": "クライ",
+   "length": "5:01",
+   "writers": "R. Kelly",
+   "vocal": "マイケル・ジャクソン",
+   "recorded": "1999年〜2001年",
+   "players": "R・ケリー（制作）",
+   "note": "「You Are Not Alone」に続いてR・ケリーが提供した、ゴスペル色の強いアンセム風バラード。穏やかな導入から後半に向けて転調と合唱を重ね、マイケルもアドリブを交えて力強く歌い上げる。個人的な悲しみを越えて連帯を呼びかける作風は「Man in the Mirror」などの系譜にあり、ヨーロッパを中心にシングルとして発売された。",
+   "sources": [
+    "https://en.wikipedia.org/wiki/Invincible_(Michael_Jackson_album)",
+    "https://albumism.com/features/michael-jackson-final-studio-album-invincible-album-anniversary"
+   ]
+  },
+  {
+   "no": 14,
+   "title": "The Lost Children",
+   "title_ja": "ザ・ロスト・チルドレン",
+   "length": "4:00",
+   "writers": "Michael Jackson",
+   "vocal": "マイケル・ジャクソン",
+   "recorded": "1999年〜2001年",
+   "players": "マイケル・ジャクソン（制作）、ブラッド・バクサー（共同制作）",
+   "note": "マイケルが作詞作曲・制作した、穏やかで童話的な響きを持つバラード。ブラッド・バクサーとともに組み上げられた優しい伴奏の中に、テレビ番組『トワイライト・ゾーン』の一挿話「Kick the Can」の音声断片がさりげなく重ねられている。柔らかな歌声と子どもたちのコーラスが、大人の中にある無垢な心への呼びかけを響かせる。",
+   "sources": [
+    "https://en.wikipedia.org/wiki/Invincible_(Michael_Jackson_album)",
+    "https://albumism.com/features/michael-jackson-final-studio-album-invincible-album-anniversary"
+   ]
+  },
+  {
+   "no": 15,
+   "title": "Whatever Happens",
+   "title_ja": "ホワットエヴァー・ハプンズ",
+   "length": "4:56",
+   "writers": "Michael Jackson, Teddy Riley, Gil Cang, Jasmine Quay, Geoffrey Williams",
+   "vocal": "マイケル・ジャクソン",
+   "recorded": "1999年〜2001年",
+   "players": "テディ・ライリー（共同制作）、カルロス・サンタナ（ギター）",
+   "note": "アフロ・ラテンのリズムにカルロス・サンタナの情熱的なギターとシンフォニックな広がりを重ねた異色ナンバー。テディ・ライリーの緻密なリズムの上で、マイケルは三人称の物語を鋭い張り詰めた声で語り、口笛やアドリブを交えて緊張と哀愁を引き出す。発売当時から後年の再評価まで、本作の中でも特に評価の高い1曲。",
+   "pick": true,
+   "sources": [
+    "https://en.wikipedia.org/wiki/Invincible_(Michael_Jackson_album)",
+    "https://albumism.com/features/michael-jackson-final-studio-album-invincible-album-anniversary"
+   ]
+  },
+  {
+   "no": 16,
+   "title": "Threatened",
+   "title_ja": "スレットンド",
+   "length": "4:19",
+   "writers": "Michael Jackson, Rodney Jerkins, Fred Jerkins III, LaShawn Daniels",
+   "vocal": "マイケル・ジャクソン、ロッド・サーリング（音声サンプリング）",
+   "recorded": "1999年〜2001年",
+   "players": "ロドニー・ジャーキンス（共同制作）",
+   "note": "『トワイライト・ゾーン』の案内人ロッド・サーリングの音声を細かく編集し、ラップのように織り込んだホラー風味のクロージング曲。不穏にうねるファンク・ビートと金属的な効果音の上で、マイケルの鋭い歌唱が緊張感を保ったまま疾走する。「Thriller」の系譜を引く劇場的な演出で、全16曲の長尺盤を鮮烈に締めくくる。",
+   "sources": [
+    "https://en.wikipedia.org/wiki/Invincible_(Michael_Jackson_album)",
+    "https://albumism.com/features/michael-jackson-final-studio-album-invincible-album-anniversary"
+   ]
+  }
+ ]
+}

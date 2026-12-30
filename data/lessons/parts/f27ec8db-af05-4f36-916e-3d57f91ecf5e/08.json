@@ -1,0 +1,263 @@
+{
+ "title": "Dangerous",
+ "title_ja": "デンジャラス",
+ "release": "1991-11-21",
+ "release_note": "アメリカ発売日は1991年11月26日、日本盤は11月25日",
+ "label": "Epic",
+ "chalk": "sky",
+ "period": "前作『Bad』（1987年）と大規模なワールド・ツアーを終えたマイケル・ジャクソンは、1979年から続いていたクインシー・ジョーンズとの共同制作を離れ、自らの主導で新作に挑んだ。当初はベスト盤に新曲を足す企画『Decade』も検討されたが、1989年6月から1991年10月にかけてRecord OneやLarrabeeなどのスタジオで60〜70曲を録音する中でフル・アルバムへと発展した。制作にはビル・ボトレル、ブルース・スウェディーン、ブラッド・バクサー、そしてニュージャックスウィングを牽引したテディ・ライリーが参加した。",
+ "change": "クインシー不在のもとで初めて全体を総括し、1990年代初頭のヒップホップやニュージャックスウィングを正面から取り込んだのが大きな転換点だ。サンプラーやドラムマシンを軸に、自動車のクラクション、金属音、ガラスの割れる音、鎖の音といった異質な音響を打楽器のように織り込んだ。マイケル自身もラップやビートボックス、スキャットを多用し、より粒立ちの粗いアーバンな音像を作っている。前半にライリー色の濃いダンス曲を並べ、後半はロック、ゴスペル、オーケストラを交えた多彩な構成をとった。",
+ "about": "1991年11月21日にイギリスなどで、同26日にアメリカでEpic Recordsから発売された。Billboard 200で初登場1位を獲得して4週連続で首位を守り、世界14か国以上でも1位となった。全14曲・約77分の長尺盤で、「Black or White」が全米1位に、「Remember the Time」「In the Closet」「Will You Be There」がトップ10に入った。1993年のグラミー賞では最優秀録音賞（非クラシック）を受賞し、全世界での売上は3,200万枚以上（アメリカで8×プラチナ認定）とされる。マーク・ライデンが描いた細密なジャケット画や、大作短編映像群も話題を呼んだ。",
+ "comment": "1980年代の洗練されたポップスから一歩踏み出し、ストリートのリズムと重厚なゴスペル、ハード・ロックまでを1枚に詰め込んだ意欲作だ。打楽器や生活音まで楽器として扱う実験精神と、マイケル自身の幅広い声の表現がぶつかり合い、ソロ作の中でもひときわ立体的な質感を持っている。",
+ "picks": [
+  {
+   "title": "Jam",
+   "note": "スクラッチとホーンが炸裂するニュージャックスウィングの幕開け"
+  },
+  {
+   "title": "Remember the Time",
+   "note": "モータウンの温もりと跳ねるリズムが融合したダンス・ナンバー"
+  },
+  {
+   "title": "Black or White",
+   "note": "軽快なロック・ギターとラップを交えた代表シングル"
+  }
+ ],
+ "influenced_by": [
+  {
+   "name": "Janet Jackson",
+   "id": "6be2828f-6c0d-4059-99d4-fa18acf1a296"
+  },
+  {
+   "name": "James Brown",
+   "id": "20ff3303-4fe2-4a47-a1b6-291e26aa3438"
+  },
+  {
+   "name": "Stevie Wonder",
+   "id": "1ee18fb3-18a6-4c7f-8ba0-bc41cdd0462e"
+  }
+ ],
+ "influenced": [],
+ "sources": [
+  "https://en.wikipedia.org/wiki/Dangerous_(Michael_Jackson_album)",
+  "https://simple.wikipedia.org/wiki/Dangerous_(Michael_Jackson_album)",
+  "https://albumism.com/features/tribute-celebrating-25-years-of-michael-jackson-dangerous"
+ ],
+ "spotify": "",
+ "tracks": [
+  {
+   "no": 1,
+   "title": "Jam",
+   "title_ja": "ジャム",
+   "length": "5:39",
+   "writers": "Michael Jackson, René Moore, Bruce Swedien, Teddy Riley",
+   "vocal": "マイケル・ジャクソン、ヘヴィ・D（ラップ）",
+   "recorded": "1990年6月〜1991年10月",
+   "players": "テディ・ライリー（共同制作）、ブルース・スウェディーン（共同制作）、ヘヴィ・D（ラップ）",
+   "note": "ガラスの割れるような効果音とともに幕を開けるニュージャックスウィングのオープニング曲。鋭く跳ねるスネア、ターンテーブルのスクラッチ、引き締まったホーン・サンプルが渦を巻く密度の高い伴奏が特徴だ。マイケルの切れ味のある歌唱と、テディ・ライリーの推薦で招かれたヘヴィ・Dのラップが重なり、アルバム全体の激しい方向性を一曲目で印象づける。",
+   "pick": true,
+   "sources": [
+    "https://en.wikipedia.org/wiki/Dangerous_(Michael_Jackson_album)",
+    "https://albumism.com/features/tribute-celebrating-25-years-of-michael-jackson-dangerous"
+   ]
+  },
+  {
+   "no": 2,
+   "title": "Why You Wanna Trip on Me",
+   "title_ja": "ホワイ・ユー・ワナ・トリップ・オン・ミー",
+   "length": "5:25",
+   "writers": "Teddy Riley, Bernard Belle",
+   "vocal": "マイケル・ジャクソン",
+   "recorded": "1991年",
+   "players": "テディ・ライリー（共同制作／ギター）",
+   "note": "うねるファンク・ロックのビートに乗せて、世界の社会問題と過熱するメディア報道との対比を歌うナンバー。テディ・ライリーがOvationのアコースティック・ギターを弾いており、当初は別の演奏者に差し替えるつもりだったが、マイケルがその質感を気に入ってそのまま採用された。硬質なドラムと緊張感のある歌いまわしが組み合わさった編曲。",
+   "sources": [
+    "https://en.wikipedia.org/wiki/Dangerous_(Michael_Jackson_album)",
+    "https://albumism.com/features/tribute-celebrating-25-years-of-michael-jackson-dangerous"
+   ]
+  },
+  {
+   "no": 3,
+   "title": "In the Closet",
+   "title_ja": "イン・ザ・クローゼット",
+   "length": "6:32",
+   "writers": "Michael Jackson, Teddy Riley",
+   "vocal": "マイケル・ジャクソン、ミステリー・ガール（モナコ公女ステファニー）",
+   "recorded": "1991年3月〜5月",
+   "players": "テディ・ライリー（共同制作）",
+   "note": "当初マドンナとのデュエットが構想されたものの、最終的には「ミステリー・ガール」名義でモナコ公女ステファニーのささやき声を迎えたダンス・トラック。打ち鳴らされる硬いパーカッションと余白を生かした低音がじわじわと熱を帯びる。マイケルは抑えた息づかいから鋭い高音までを使い分け、静と動のコントラストで緊張感を持続させている。",
+   "sources": [
+    "https://en.wikipedia.org/wiki/Dangerous_(Michael_Jackson_album)",
+    "https://albumism.com/features/tribute-celebrating-25-years-of-michael-jackson-dangerous"
+   ]
+  },
+  {
+   "no": 4,
+   "title": "She Drives Me Wild",
+   "title_ja": "シー・ドライヴズ・ミー・ワイルド",
+   "length": "3:41",
+   "writers": "Michael Jackson, Teddy Riley（ラップ詞：Aqil Davidson）",
+   "vocal": "マイケル・ジャクソン、レックス・ン・エフェクト（ラップ）",
+   "recorded": "1990年",
+   "players": "テディ・ライリー（共同制作）、レックス・ン・エフェクト（ラップ）",
+   "note": "テディ・ライリーがドラムの代わりに自動車のクラクションなどのサンプル音CDをリズムとして組み込んだ実験的な1曲。雑踏のざわめきを思わせる打撃音に、スティーヴィー・ワンダー風のシンセサイザーが重なり、独特の弾むグルーヴを作る。レックス・ン・エフェクトのラップがストリート感を強め、アルバムの中でも異色の音響設計になっている。",
+   "sources": [
+    "https://en.wikipedia.org/wiki/Dangerous_(Michael_Jackson_album)",
+    "https://albumism.com/features/tribute-celebrating-25-years-of-michael-jackson-dangerous"
+   ]
+  },
+  {
+   "no": 5,
+   "title": "Remember the Time",
+   "title_ja": "リメンバー・ザ・タイム",
+   "length": "4:00",
+   "writers": "Teddy Riley, Michael Jackson, Bernard Belle",
+   "vocal": "マイケル・ジャクソン",
+   "recorded": "1991年3月",
+   "players": "テディ・ライリー（共同制作）",
+   "note": "テディ・ライリーのニュージャックスウィングに、往年のモータウンを思わせる温かく親しみやすい旋律を掛け合わせた1曲。弾むリズムと滑らかな鍵盤の音色の上で、マイケルは軽やかな主旋律から終盤の伸びやかなフェイクやスキャットへと自在に展開する。重厚な楽曲が多い前半の中で、もっとも明るく開放的な響きを放っている。",
+   "pick": true,
+   "sources": [
+    "https://en.wikipedia.org/wiki/Dangerous_(Michael_Jackson_album)",
+    "https://albumism.com/features/tribute-celebrating-25-years-of-michael-jackson-dangerous"
+   ]
+  },
+  {
+   "no": 6,
+   "title": "Can't Let Her Get Away",
+   "title_ja": "キャント・レット・ハー・ゲット・アウェイ",
+   "length": "5:00",
+   "writers": "Michael Jackson, Teddy Riley",
+   "vocal": "マイケル・ジャクソン",
+   "recorded": "1990年〜1991年",
+   "players": "テディ・ライリー（共同制作）",
+   "note": "ジェームス・ブラウンへの敬意を思わせるファンクの推進力を持った、前半ラストのダンス曲。連射するようなパーカッション、鋭く鳴るホーン、そしてマイケル自身のビートボックスが複雑に噛み合い、止まらない勢いを生み出す。音数を詰め込んだリズムの上でも歌の切れ味とグルーヴが緩まず、身体を揺らす純粋な快感に徹した作りだ。",
+   "sources": [
+    "https://en.wikipedia.org/wiki/Dangerous_(Michael_Jackson_album)",
+    "https://albumism.com/features/tribute-celebrating-25-years-of-michael-jackson-dangerous"
+   ]
+  },
+  {
+   "no": 7,
+   "title": "Heal the World",
+   "title_ja": "ヒール・ザ・ワールド",
+   "length": "6:25",
+   "writers": "Michael Jackson",
+   "vocal": "マイケル・ジャクソン",
+   "recorded": "1989年12月〜1991年10月",
+   "players": "ブラッド・バクサー（共同制作／編曲）、ブルース・スウェディーン（共同制作）",
+   "note": "前半6曲の激しいニュージャックスウィングから空気を一変させる、穏やかで広がりのあるバラード。ビル・ボトレルの紹介で参加したキーボーディストのブラッド・バクサーと息を合わせて作られ、温かい和声と優しい合唱が重なる。声を張り上げすぎず、語りかけるように歌う前半から、少しずつ厚みを増す後半へと自然に展開していく。",
+   "sources": [
+    "https://en.wikipedia.org/wiki/Dangerous_(Michael_Jackson_album)",
+    "https://albumism.com/features/tribute-celebrating-25-years-of-michael-jackson-dangerous"
+   ]
+  },
+  {
+   "no": 8,
+   "title": "Black or White",
+   "title_ja": "ブラック・オア・ホワイト",
+   "length": "4:16",
+   "writers": "Michael Jackson（ラップ詞：Bill Bottrell）",
+   "vocal": "マイケル・ジャクソン、L.T.B.（ビル・ボトレル）",
+   "recorded": "1989年8月〜1991年10月",
+   "players": "ビル・ボトレル（共同制作／ラップ）、スラッシュ（冒頭寸劇部のギター）",
+   "note": "ポップな旋律と軽快なロック・ギターのリフを融合させた先行シングル。ビル・ボトレルがドラムマシンとサンプラー（Akai S1000）を駆使してリズムを組み、自身もL.T.B.名義でラップを披露する。アルバム版では冒頭の寸劇パートにスラッシュのギターが加わり、本編の爽やかなバンド・サウンドと鮮やかな対比を描いている。",
+   "pick": true,
+   "sources": [
+    "https://en.wikipedia.org/wiki/Dangerous_(Michael_Jackson_album)",
+    "https://albumism.com/features/tribute-celebrating-25-years-of-michael-jackson-dangerous"
+   ]
+  },
+  {
+   "no": 9,
+   "title": "Who Is It",
+   "title_ja": "フー・イズ・イット",
+   "length": "6:34",
+   "writers": "Michael Jackson",
+   "vocal": "マイケル・ジャクソン",
+   "recorded": "1989年〜1990年",
+   "players": "ビル・ボトレル（共同制作）",
+   "note": "不穏な響きを持つ、失意と疑念を描いたミッドテンポのR&Bナンバー。幾重にも重なったマイケル自身の声とビートボックス、引き締まったベース・ラインが冷たく緻密なうねりを作り出す。切迫感のある主旋律と、空間に浮かぶようなコーラスの対比が印象的で、1993年のテレビ番組で即興のビートボックスを披露した際にも注目された。",
+   "sources": [
+    "https://en.wikipedia.org/wiki/Dangerous_(Michael_Jackson_album)",
+    "https://albumism.com/features/tribute-celebrating-25-years-of-michael-jackson-dangerous"
+   ]
+  },
+  {
+   "no": 10,
+   "title": "Give In to Me",
+   "title_ja": "ギヴ・イン・トゥ・ミー",
+   "length": "5:29",
+   "writers": "Michael Jackson, Bill Bottrell",
+   "vocal": "マイケル・ジャクソン",
+   "recorded": "1990年5月〜1991年10月",
+   "players": "スラッシュ（ギター）、ビル・ボトレル（共同制作）",
+   "note": "ガンズ・アンド・ローゼズのギタリストであるスラッシュを迎えた、重くうねるロック・ナンバー。スラッシュはアフリカからの帰国直後にスタジオへ入って即興的にLes Paulを弾き込んだという。静かな冒頭からじわじわと熱を上げ、歪んだギター・リフとマイケルのしゃがれた叫びがぶつかり合う激しい展開が持ち味だ。",
+   "sources": [
+    "https://en.wikipedia.org/wiki/Dangerous_(Michael_Jackson_album)",
+    "https://albumism.com/features/tribute-celebrating-25-years-of-michael-jackson-dangerous"
+   ]
+  },
+  {
+   "no": 11,
+   "title": "Will You Be There",
+   "title_ja": "ウィル・ユー・ビー・ゼア",
+   "length": "7:39",
+   "writers": "Michael Jackson",
+   "vocal": "マイケル・ジャクソン、アンドレ・クラウチ合唱団",
+   "recorded": "1990年〜1991年",
+   "players": "クリーヴランド管弦楽団（オーケストラ）、アンドレ・クラウチ合唱団（ゴスペル合唱）",
+   "note": "クリーヴランド管弦楽団の重厚なクラシック序奏から始まり、アンドレ・クラウチ合唱団の力強いゴスペル合唱へと連なる7分半超の大作。オーケストラの荘厳な響きと、抑制から叫びへと高まるマイケルの歌唱、そして終盤の静かな語りがひとつの組曲のように構成されている。映画『フリー・ウィリー』の主題歌としても広く親しまれた。",
+   "sources": [
+    "https://en.wikipedia.org/wiki/Dangerous_(Michael_Jackson_album)",
+    "https://simple.wikipedia.org/wiki/Dangerous_(Michael_Jackson_album)",
+    "https://albumism.com/features/tribute-celebrating-25-years-of-michael-jackson-dangerous"
+   ]
+  },
+  {
+   "no": 12,
+   "title": "Keep the Faith",
+   "title_ja": "キープ・ザ・フェイス",
+   "length": "5:57",
+   "writers": "Glen Ballard, Siedah Garrett, Michael Jackson",
+   "vocal": "マイケル・ジャクソン、アンドレ・クラウチ合唱団",
+   "recorded": "1990年",
+   "players": "ブルース・スウェディーン（制作）、アンドレ・クラウチ合唱団（ゴスペル合唱）",
+   "note": "「Man in the Mirror」と同じサイーダ・ギャレットとグレン・バラードにマイケルが加わって書いたゴスペル・ポップ。キーの不調に泣き崩れたマイケルをブルース・スウェディーンが励まし、明け方までかけて歌いきった逸話が残る。アンドレ・クラウチ合唱団との熱い掛け合いが後半に向けて幾度も転調しながら高まり、説教さながらの迫力を持つ。",
+   "sources": [
+    "https://en.wikipedia.org/wiki/Dangerous_(Michael_Jackson_album)",
+    "https://albumism.com/features/tribute-celebrating-25-years-of-michael-jackson-dangerous"
+   ]
+  },
+  {
+   "no": 13,
+   "title": "Gone Too Soon",
+   "title_ja": "ゴーン・トゥー・スーン",
+   "length": "3:24",
+   "writers": "Larry Grossman, Buz Kohan",
+   "vocal": "マイケル・ジャクソン",
+   "recorded": "1990年〜1991年",
+   "players": "マイケル・ジャクソン（共同制作）",
+   "note": "AIDSにより若くして亡くなったライアン・ホワイトに捧げられた静かなバラード。エレクトリック・ピアノの温かい和音と上品なストリングスだけを背にした余白の多い編曲が、繊細な旋律を引き立てている。高音だけでなく中音域も含めた自然な声の揺らぎで、アルバム終盤に静かな哀悼の時間を置いている。",
+   "sources": [
+    "https://en.wikipedia.org/wiki/Dangerous_(Michael_Jackson_album)",
+    "https://albumism.com/features/tribute-celebrating-25-years-of-michael-jackson-dangerous"
+   ]
+  },
+  {
+   "no": 14,
+   "title": "Dangerous",
+   "title_ja": "デンジャラス",
+   "length": "7:00",
+   "writers": "Michael Jackson, Bill Bottrell, Teddy Riley",
+   "vocal": "マイケル・ジャクソン",
+   "recorded": "1990年9月〜1991年2月",
+   "players": "テディ・ライリー（共同制作）、ビル・ボトレル（原案制作）",
+   "note": "『Bad』期の未発表曲「Streetwalker」を起点に、ビル・ボトレルの粗い質感とテディ・ライリーの機械的なニュージャックスウィング・ビートを融合させた表題曲。硬質な打楽器と低いうねりの上で、ささやきに近い語りと鋭い歌唱が交錯する。長尺アルバムの最後を、危うさと冷たさを帯びた緊張感で引き締める。",
+   "sources": [
+    "https://en.wikipedia.org/wiki/Dangerous_(Michael_Jackson_album)",
+    "https://albumism.com/features/tribute-celebrating-25-years-of-michael-jackson-dangerous"
+   ]
+  }
+ ]
+}

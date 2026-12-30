@@ -26,7 +26,7 @@ function realRule(done, where) {
 
 test.beforeEach(async ({ page }, testInfo) => {
   testInfo.jsErrors = [];
-  page.on("pageerror", (e) => testInfo.jsErrors.push(String(e)));
+  page.on("pageerror", (e) => testInfo.jsErrors.push(String(e) + (e.stack || "")));
 });
 test.afterEach(async ({}, testInfo) => {
   expect(testInfo.jsErrors, "JavaScript のエラー").toEqual([]);
@@ -196,6 +196,7 @@ test("押せるもの（023）: 廊下の押せるものを全部押すと、0.1
       console.log(`NPCAT ${testInfo.project.name} ${all.map((q) => `${q.id}:${q.at}`).join(" ")}`);
       t = all.find((q) => q.at.startsWith("CANVAS"));
     }
+    if (!t) throw new Error(`${t0.id} が一覧から消えた。直前に押したもの: ${done.slice(-3).map((d) => `${d.name}=${d.result}`).join(" / ")}、画面: ${JSON.stringify(await page.evaluate(() => [location.hash, window.School._debug().scene]))}、${testInfo.jsErrors.join(" ")}`);
     const r = await pressOne(page, testInfo, t);
     done.push(r);
     await page.evaluate(() => { window.School._stopWalk(); window.School._resetTouch(); });
@@ -205,6 +206,21 @@ test("押せるもの（023）: 廊下の押せるものを全部押すと、0.1
   console.log(`TOUCH 廊下 ${testInfo.project.name}: ${done.map((d) => `${d.name}=${d.result}${d.text ? `「${d.text}」` : ""}(${(d.delay * 1000).toFixed(0)}ms)`).join(" / ")}`);
   expect(done.length, "押したもの（生徒は1人）").toBe(list.filter((q) => !q.id.startsWith("npc-")).length + (list.some((q) => q.id.startsWith("npc-")) ? 1 : 0));
   realRule(done, "廊下");
+});
+
+test("廊下: ドアに入りかけたところで止めても、画面が止まらず、廊下を続けられる", async ({ page }, testInfo) => {
+  await seenTour(page);
+  await corridor(page);
+  const door = (await touchables(page)).find((t) => t.id === "door-rock");
+  if (door.world != null) await page.evaluate((x) => window.School._meTo(x), door.world);
+  await page.waitForTimeout(250);
+  const at = (await touchables(page)).find((t) => t.id === "door-rock");
+  await tap(page, testInfo, at.x, at.y);
+  await expect.poll(() => page.evaluate(() => window.School._debug().entering), { timeout: 15_000, intervals: [20] }).toBeGreaterThan(0);
+  await page.evaluate(() => window.School._stopWalk());
+  await page.waitForTimeout(1500);
+  expect(await page.evaluate(() => [window.School._debug().scene, window.School._debug().entering])).toEqual(["corridor", 0]);
+  expect((await touchables(page)).some((t) => t.id === "door-pop"), "ほかのドアが押せる").toBe(true);
 });
 
 test("押せるもの（023）: 教室（ロック）の押せるものを全部押すと、0.1秒以内に反応し、結果が出る", async ({ page }, testInfo) => {
