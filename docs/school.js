@@ -3378,7 +3378,7 @@
   }
 
   function updateClassroom(dt) {
-    if (room.hintEl && performance.now() - (room.hintAt || 0) > 150) { room.hintAt = performance.now(); placeHint(); } // 下の案内の文を、ボタンに重ならない所へ（指示書 086）
+    if (room.hintEl && performance.now() - (room.hintAt || 0) > 250) { room.hintAt = performance.now(); placeHint(); } // 下の案内の文を、ボタンに重ならない所へ（指示書 086）
     room.t += dt;
     room.clock += dt;
     const me = room.me;
@@ -3758,14 +3758,15 @@
     const pool = room.students.filter((q) => !(busyT && q.r === 0));
     if (!pool.length) { room.talkT = 0.5; return; }
     room.talkN++;
-    for (let tries = 0; tries < 8; tries++) {
+    let failed = 0; // 吹き出しを出せなかった回数（顔や名札にかかって）。2回出せなければ、少しあとでまた
+    for (let tries = 0; tries < 8 && failed < 2; tries++) {
       if (kind === "pair") {
         const [A, B] = pairOf(pool);
         if (!B) continue;
         const cand = pairLines(A, B).filter(([x, y]) => fresh(x, y));
         if (!cand.length) continue;
         const [x, y, ty] = choose(cand, (c) => !seen(c[0]) && !seen(c[1]), (c) => c[2]);
-        if (!say(A, x, 3.0)) continue; // 顔や名札にかかって出せない人のときは、別の2人にする（指示書 086）
+        if (!say(A, x, 3.0)) { failed++; continue; } // 顔や名札にかかって出せない人のときは、別の2人にする（指示書 086）
         room.types.set(ty, (room.types.get(ty) || 0) + 1);
         room.pending = { who: B, text: y, at: now + 1.3 };
         room.talkT = 3.6 + Math.random() * 1.2;
@@ -3775,7 +3776,7 @@
       const cand = studentLine(A).filter(([t]) => fresh(t));
       if (!cand.length) continue;
       const [t, ty] = choose(cand, (c) => !seen(c[0]), (c) => c[1]);
-      if (!say(A, t, 2.6)) continue;
+      if (!say(A, t, 2.6)) { failed++; continue; }
       room.types.set(ty, (room.types.get(ty) || 0) + 1);
       room.talkT = 2.4 + Math.random();
       return;
@@ -3876,14 +3877,15 @@
     for (let y = R0 - 4 - h; y >= 0; y -= 8) tops.push(y);
     for (let y = R1 + 4; y + h <= H; y += 8) tops.push(y);
     const inside = [];
-    for (let y = Math.max(0, R0); y + h <= Math.min(H, R1); y += 8) inside.push(y);
+    for (let y = Math.max(0, R0); y + h <= Math.min(H, R1); y += 12) inside.push(y);
     inside.sort((p, q) => Math.abs(p + h / 2 - near) - Math.abs(q + h / 2 - near));
     tops.push(...inside);
     const xs = [0];
     for (let d = 12; d < W; d += 12) xs.push(d, -d);
-    const freeAt = (dx, dy) => { const q0 = { l: b0.l + dx, t: b0.t + dy, r: b0.r + dx, b: b0.b + dy }; return q0.l >= 2 && q0.r <= W - 2 && q0.t >= 0 && q0.b <= H && !all.some((q) => q0.l < q.r && q.l < q0.r && q0.t < q.b && q.t < q0.b); };
     for (const ty of tops) {
-      const dy = ty - b0.t, dx = xs.find((x) => freeAt(x, dy));
+      // その高さに重なる物だけを先に選んでから、左右を調べる（軽くするため）
+      const row = all.filter((q) => ty < q.b && q.t < ty + h);
+      const dy = ty - b0.t, dx = xs.find((x) => { const l = b0.l + x, r = b0.r + x; return l >= 2 && r <= W - 2 && !row.some((q) => l < q.r && q.l < r); });
       if (dx !== undefined) { sl.el.style.left = `${Math.round(W / 2 + dx)}px`; sl.el.style.top = `${Math.round(dy)}px`; markRoomTalking(); return true; }
     }
     sl.el.classList.remove("wall", "away");
