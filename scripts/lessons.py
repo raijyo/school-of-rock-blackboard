@@ -605,6 +605,57 @@ def jackets(nodes, parts=PARTS, path=JACKETS, get=http_json, sleep=time.sleep, t
     return data
 
 
+STORIES = ROOT / "docs" / "data" / "principal_stories.json"
+PJACKETS = ROOT / "docs" / "data" / "principal_jackets.json"
+PJ_DAILY = 20  # 校長室のジャケットを1日に探す数の上限（指示書 074）
+
+
+def story_key(a):
+    """校長室のアルバムの名前（docs/office.js の albumKey と同じ形）"""
+    return f"{a.get('artist_id') or a.get('artist')}::{a.get('title')}"
+
+
+def principal_jackets(nodes, stories=STORIES, path=PJACKETS, get=http_json, sleep=time.sleep, today=None, limit=PJ_DAILY):
+    """校長室のおすすめアルバム（指示書 074）のジャケットの番号を find_jacket で探し、principal_jackets.json に残す。
+    一度確かめたものは取り直さない。見つからなかった1枚は MISS_RETRY_DAYS たってから探し直す。1日に探すのは limit 枚まで"""
+    today = today or dt.date.today().isoformat()
+    if not stories.exists():
+        return {}
+    s = json.loads(stories.read_text(encoding="utf-8"))
+    old = json.loads(path.read_text(encoding="utf-8")) if path.exists() else {}
+    data = {k: v for k, v in old.items() if not k.startswith("_")}
+    asked = 0
+    for t in s.get("talks", []):
+        for a in t.get("albums", []):
+            k = story_key(a)
+            mine = data.get(k) or {}
+            if mine.get("spotify"):
+                continue  # 確かめ済み
+            if mine.get("checked_at") and (dt.date.fromisoformat(today) - dt.date.fromisoformat(mine["checked_at"])).days < MISS_RETRY_DAYS:
+                continue
+            aid = a.get("artist_id") or ""
+            n = nodes.get(aid) or {}
+            if not aid:
+                data[k] = {"title": a.get("title"), "spotify": "", "reason": "黒板にいない人（番号を探す手がかりがない）", "checked_at": today}
+                continue
+            if asked >= limit:
+                continue
+            asked += 1
+            try:
+                r = find_jacket(n.get("qid"), n.get("mbid") or aid, {"title": a.get("title"), "release": str(a.get("year") or "")}, get, sleep)
+            except Exception as e:  # noqa: BLE001 1枚が止まっても、ほかは続ける
+                print(f"校長室「{a.get('title')}」: 探せなかった（{e}）")
+                continue
+            data[k] = {"title": a.get("title"), **r, "checked_at": today}
+            print(f"校長室「{a.get('title')}」: " + (f"{r['found']} で見つけた（Spotify の題「{r['checked_title']}」）" if r["spotify"] else f"見つからない（{r['reason']}）"))
+    out = {"_": "校長室のおすすめアルバムのジャケット（指示書 074）。scripts/lessons.py --principal-jackets が find_jacket で探して書く。キーは artist_id（ない人は artist）と題"}
+    out.update({k: v for k, v in sorted(data.items()) if v})
+    path.write_text(json.dumps(out, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+    found = sum(1 for v in data.values() if v.get("spotify"))
+    print(f"校長室のジャケット: 番号あり {found} 枚、今日探した {asked} 枚")
+    return data
+
+
 def import_issue(text, parts_root=ROOT):
     """Issue の本文から parts のファイルを取り出す。「=== data/lessons/parts/<id>/01.json ===」の行に JSON が続く形"""
     blocks = re.split(r"^===\s*(\S+)\s*===\s*$", text, flags=re.M)
@@ -646,6 +697,7 @@ def main():
     ap.add_argument("--assemble", action="store_true", help="届いた分から docs/data/lessons/<id>.json と index.json を作る（指示書 058）")
     ap.add_argument("--import", dest="imp", metavar="FILE", help="Issue の本文から data/lessons/parts/ のファイルを取り出す（指示書 058）")
     ap.add_argument("--jackets", action="store_true", help="spotify が空の1枚のジャケットの番号を、公開のデータから探して data/lessons/jackets.json に書く（指示書 059）")
+    ap.add_argument("--principal-jackets", action="store_true", help="校長室のおすすめアルバムのジャケットの番号を探して docs/data/principal_jackets.json に書く（指示書 074）")
     ap.add_argument("files", nargs="*", help="確かめる JSON（初めは docs/data/lessons/*.json）")
     a = ap.parse_args()
     nodes = {}
@@ -677,6 +729,9 @@ def main():
         return
     if a.jackets:
         jackets(nodes)
+        return
+    if a.principal_jackets:
+        principal_jackets(nodes)
         return
     if a.assemble:
         assemble(nodes)

@@ -11,6 +11,8 @@
 校長の言葉（thanks と lines）は1つの吹き出しが2文まで、「まちがい」「正解」を言わない。肖像画の人は graph.json にいる。
 指示書 065: 第2章の mystery2.json も確かめる。カセットの4人の年が全部違い順が答えと合う、3組の全部から教わった人が1人だけ、
 配電盤の6本は5本が正しい向きだけ・1本が逆向きだけに線がある、放送の2人の間に道があり間が決めた人数以下。
+指示書 074: 校長室の話 principal_stories.json も確かめる。必要な欄がある、id が重ならない、place と moods が決まった言葉だけ、
+artist_id が空でなければ黒板にいる、1つの吹き出しが90字以内。
 """
 import argparse
 import itertools
@@ -26,6 +28,8 @@ PRINCIPAL = ROOT / "docs" / "data" / "principal.json"
 PRINCIPAL_TALK = ROOT / "docs" / "data" / "principal_talk.json"
 QUOTES = ROOT / "docs" / "data" / "quotes.json"
 MYSTERY2 = ROOT / "docs" / "data" / "mystery2.json"
+STORIES = ROOT / "docs" / "data" / "principal_stories.json"
+ROOM_PLACES = ("window", "guitar", "epiano", "organ", "shelf")  # 校長室の居場所（指示書 074）
 NOTE = {"A": "A", "Bb": "B", "C": "C", "D": "D", "E": "E", "F": "F", "G": "G", "H": "H"}
 GERMAN = set("ABCDEFGH")
 
@@ -370,6 +374,83 @@ def check_mystery2(d, g):
     return errs
 
 
+def check_stories(s, g=None, moods=None):
+    """校長室の話とおすすめアルバム（指示書 074）の形を確かめる"""
+    errs = []
+    ids = set()
+    if g:
+        for n in g.get("nodes", []):
+            ids.add(n.get("id"))
+            ids.update(n.get("alt") or [])
+    moods = set(moods or [])
+    said = []
+    h = s.get("hello")
+    if not isinstance(h, dict):
+        errs.append("hello がありません")
+        h = {}
+    for k in ("first", "again", "bridge", "end"):
+        if not isinstance(h.get(k), list) or not h.get(k):
+            errs.append(f"hello.{k} がありません（文の並び）")
+        for x in h.get(k) or []:
+            said.append((f"hello.{k}", x))
+    for k in ("mood_ask", "mood_skip"):
+        if not isinstance(h.get(k), str) or not h.get(k):
+            errs.append(f"hello.{k} がありません（1つの文）")
+        else:
+            said.append((f"hello.{k}", h[k]))
+    ms = h.get("mood_say")
+    if not isinstance(ms, dict) or not ms:
+        errs.append("hello.mood_say がありません（気分ごとの文）")
+        ms = {}
+    for k, x in ms.items():
+        if moods and k not in moods:
+            errs.append(f"hello.mood_say: 「{k}」は principal.json の moods にない気分です")
+        said.append((f"hello.mood_say.{k}", x))
+    talks = s.get("talks")
+    if not isinstance(talks, list) or not talks:
+        errs.append("talks がありません")
+        talks = []
+    seen = set()
+    for i, t in enumerate(talks):
+        tid = t.get("id") if isinstance(t, dict) else None
+        where = f"話 {tid or f'{i + 1}つ目'}"
+        if not isinstance(t, dict):
+            errs.append(f"{where}: 形が違います")
+            continue
+        for k in ("id", "title", "place", "lines"):
+            if not t.get(k):
+                errs.append(f"{where}: {k} がありません")
+        if tid in seen:
+            errs.append(f"{where}: id が重なっています")
+        seen.add(tid)
+        if t.get("place") and t["place"] not in ROOM_PLACES:
+            errs.append(f"{where}: place「{t['place']}」は決まった言葉（{' / '.join(ROOM_PLACES)}）ではありません")
+        for x in t.get("lines") or []:
+            said.append((where, x))
+        for j, a in enumerate(t.get("albums") or []):
+            aw = f"{where} のアルバム {a.get('title') or j + 1}"
+            for k in ("artist", "ja", "title", "year", "moods", "say"):
+                if not a.get(k):
+                    errs.append(f"{aw}: {k} がありません")
+            if "artist_id" not in a:
+                errs.append(f"{aw}: artist_id の欄がありません（黒板にいない人は空にする）")
+            elif a.get("artist_id") and g and a["artist_id"] not in ids:
+                errs.append(f"{aw}: artist_id が graph.json にいません")
+            if a.get("year") and not isinstance(a["year"], int):
+                errs.append(f"{aw}: year は数で書きます")
+            for m in a.get("moods") or []:
+                if moods and m not in moods:
+                    errs.append(f"{aw}: 気分「{m}」は principal.json の moods にありません")
+            for x in [a["say"]] if isinstance(a.get("say"), str) else a.get("say") or []:
+                said.append((aw, x))
+    for where, x in said:
+        if not isinstance(x, str) or not x.strip():
+            errs.append(f"{where}: 空の文があります")
+        elif len(x) > 90:
+            errs.append(f"{where}: 1つの吹き出しは90字まで（{len(x)}字）「{x[:20]}…」")
+    return errs
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--check", action="store_true", help="mystery.json を graph.json と照らす")
@@ -385,6 +466,9 @@ def main(argv=None):
     if PRINCIPAL_TALK.exists():
         q = json.loads(QUOTES.read_text(encoding="utf-8")) if QUOTES.exists() else []
         errs += check_talk(json.loads(PRINCIPAL_TALK.read_text(encoding="utf-8")), q if isinstance(q, list) else q.get("quotes", []))
+    if STORIES.exists():
+        pm = json.loads(PRINCIPAL.read_text(encoding="utf-8")).get("moods") if PRINCIPAL.exists() else None
+        errs += check_stories(json.loads(STORIES.read_text(encoding="utf-8")), g, pm)
     if MYSTERY2.exists():
         errs += check_mystery2(json.loads(MYSTERY2.read_text(encoding="utf-8")), g)
     for e in errs:
