@@ -11,12 +11,13 @@ const DB = {
   Q9000007: { en: "Quen", desc: "ポーランドのロックバンド", mb: mb(7), start: "2011" }, // 打ち間違いと同じ名前の別のバンド
   Q9000008: { ja: "雨宿りテスト団", en: "Amayadori Test Dan", desc: "日本のスカパンク・バンド", mb: mb(8), start: "1995" }, // つながりは Wikipedia の記事からだけ
   Q9000009: { en: "Nanimo Testo", desc: "", mb: mb(9) }, // 名前だけで、何も分からない
+  Q9000010: { en: "Testo Fusion Ensemble", desc: "American jazz ensemble", mb: mb(10), start: "2004" }, // 記事の内容が近いのは、別の教室のポップの人ばかり（指示書 075 の続き）
   Q15862: { en: "Queen", ja: "クイーン", desc: "イギリスのロックバンド", mb: "0383dadf-2a4e-4d10-a46a-e9e041da8eb3", start: "1970" },
 };
 const SEARCH = {
   "春風テストバンド": ["Q9000001"], "glasswing orchestra": ["Q9000002"], "mira testwood": ["Q9000003"],
   "genesis test": ["Q9000004", "Q9000005"], "barack testbama": ["Q9000006"], "quen": ["Q9000007", "Q15862"],
-  "the queen band": ["Q15862"], "雨宿りテスト団": ["Q9000008"], "nanimo testo": ["Q9000009"],
+  "the queen band": ["Q15862"], "雨宿りテスト団": ["Q9000008"], "nanimo testo": ["Q9000009"], "testo fusion ensemble": ["Q9000010"],
 };
 // 別名で当たったとき（Wikidata は match に当たった別名を返す）
 const ALIAS = { "the queen band": { Q15862: "The Queen Band" } };
@@ -26,9 +27,12 @@ const REL = {
   Q9000003: { links: [], genres: ["pop music"] }, // Mira Testwood: つながりはなく、ジャンルだけ
   Q9000001: { links: [], genres: [] }, // 春風テストバンド: 説明（日本のロックバンド）だけ
   Q9000008: { links: [], genres: ["ska punk"], countries: ["Q17"], articles: { ja: "雨宿りテスト団" } },
+  Q9000010: { links: [], genres: ["jazz fusion"], countries: ["Q30"], articles: { en: "Testo Fusion Ensemble" } },
 };
 // Wikipedia の記事に名前が出てくる人・内容が近い人（題名 → Wikidata の番号。2回に分けて返す）
-const WIKI = { "雨宿りテスト団": { links: [["Q742464", "Q17"], ["Q15862"]], like: ["Q742464"] } };
+const WIKI = { "雨宿りテスト団": { links: [["Q742464", "Q17"], ["Q15862"]], like: ["Q742464"] },
+  // 本物でよく起きた形: 英語の記事の「内容が近い」が、同じ国のポップの人ばかり（ABBA・Spice Girls・Backstreet Boys・NSYNC・Destiny's Child）
+  "Testo Fusion Ensemble": { links: [[]], like: ["Q18233", "Q55641", "Q17140", "Q154454", "Q153056"] } };
 const json = (route, body, status = 200) => route.fulfill({ status, contentType: "application/json", headers: { "Access-Control-Allow-Origin": "*" }, body: JSON.stringify(body) });
 
 async function mockDB(page, opt = {}) {
