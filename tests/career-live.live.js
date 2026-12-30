@@ -14,6 +14,14 @@ const PEOPLE = [
   "Khruangbin", "Tinariwen", "Nubya Garcia", "Snarky Puppy", "Rhiannon Giddens",
   "Kae Tempest", "Arooj Aftab", "Anoushka Shankar", "Mdou Moctar", "Tems",
 ];
+// 「ジャンル」を理由に数えるのは、その人に合う教室（一般に知られている音楽のジャンルから、確かめる側が決めた。画面のコードは使わない）の人のときだけ。
+// 前は「その人に決まった教室と同じ」で数えていたので、教室の決め方がずれていても理由があることになっていた
+const FIT = {
+  吾妻光良: ["blues", "jazz"], 陳信輝: ["rock"], 思い出野郎Aチーム: ["soul", "pop"], 田我流: ["hiphop"], KEMURI: ["rock", "reggae"],
+  toe: ["rock"], 七尾旅人: ["folk", "rock", "pop"], 中村佳穂: ["pop", "soul", "jazz"], Ovall: ["soul", "jazz", "hiphop"], 民謡クルセイダーズ: ["folk", "reggae", "soul"],
+  Khruangbin: ["rock", "soul"], Tinariwen: ["blues", "rock", "folk"], "Nubya Garcia": ["jazz"], "Snarky Puppy": ["jazz", "soul"], "Rhiannon Giddens": ["folk", "blues"],
+  "Kae Tempest": ["hiphop"], "Arooj Aftab": ["jazz", "folk", "classical"], "Anoushka Shankar": ["classical", "folk", "jazz"], "Mdou Moctar": ["rock", "blues"], Tems: ["soul", "hiphop", "pop"],
+};
 const names = new Set(GRAPH.nodes.flatMap((n) => [n.name, n.ja].filter(Boolean).map((x) => x.toLowerCase())));
 const byId = new Map(GRAPH.nodes.map((n) => [n.id, n]));
 
@@ -59,9 +67,23 @@ test("進路相談室（075）: 黒板にいない20人を本物の返事で相�
         await b.click();
         await page.waitForTimeout(250);
       }
-      const live = await page.evaluate(() => window.Career._live());
+      let live = await page.evaluate(() => window.Career._live());
+      // 「ちがう教室で探す」→ 別の教室を選ぶと、質問が始まるか（raijyo さんの「選んでも何も起きない」）
+      const other = page.locator(".career-other");
+      if (await other.first().isVisible().catch(() => false)) {
+        await other.first().click();
+        const cur = live.outs[0] ? live.outs[0].room : null;
+        const alt = page.locator(`.career-pickroom:not([data-room="${cur}"])`).first();
+        if (await alt.isVisible().catch(() => false)) {
+          row.repick = await alt.getAttribute("data-room");
+          await alt.click();
+          row.afterRepick = await page.locator(".career-answers button").first().waitFor({ state: "visible", timeout: 10_000 }).then(() => "質問が出た", () => "何も起きない");
+        }
+      } else row.afterRepick = "ボタンなし";
+      live = { ...live, outs: live.outs.length ? live.outs : [] };
       const o = live.outs[0] || null;
       row.room = o ? o.room : row.pickedRoom || null;
+      row.roomFits = row.room ? (FIT[who] || []).includes(row.room) : false;
       row.since = o ? o.since : null;
       row.wd = o ? o.links.filter((l) => l.type === "influence" || l.type === "member").length : 0;
       row.mention = o ? o.links.filter((l) => l.type === "mention").length : 0;
@@ -72,7 +94,7 @@ test("進路相談室（075）: 黒板にいない20人を本物の返事で相�
         const n = byId.get(x.id) || {};
         const why = [];
         if (linked.has(x.id)) why.push("つながり");
-        if (row.room && (n.rooms || []).includes(row.room)) why.push("ジャンル");
+        if ((n.rooms || []).some((r) => (FIT[who] || []).includes(r))) why.push("ジャンル");
         if (row.since && x.year && Math.abs(x.year - row.since) <= 10) why.push("年");
         return { name: x.name, album: x.album, year: x.year, room: x.room, ok: why };
       });
@@ -84,16 +106,17 @@ test("進路相談室（075）: 黒板にいない20人を本物の返事で相�
     await page.waitForTimeout(4000); // 問い合わせの間を空ける
   }
   // 表
-  const md = ["| 人 | 質問か教室まで | 教室 | つながり（Wikidata・記事に名前・内容が近い） | 出た3枚（理由） |", "|---|---|---|---|---|"];
+  const md = ["| 人 | 質問か教室まで | 教室（合う?） | ちがう教室で探す | つながり（Wikidata・記事に名前・内容が近い） | 出た3枚（理由） |", "|---|---|---|---|---|---|"];
   for (const r of rows) {
-    if (r.skip) { md.push(`| ${r.who} | （${r.skip}） | | | |`); continue; }
-    if (r.err) { md.push(`| ${r.who} | 止まった: ${r.err} | | | |`); continue; }
+    if (r.skip) { md.push(`| ${r.who} | （${r.skip}） | | | | |`); continue; }
+    if (r.err) { md.push(`| ${r.who} | 止まった: ${r.err} | | | | |`); continue; }
     const res = (r.results || []).map((x) => `${x.name}『${x.album}』（${x.ok.join("・") || "理由なし"}）`).join("<br>");
-    md.push(`| ${r.who} | ${r.ask.toFixed(1)}秒${r.cands ? "（候補から選んだ）" : ""}${r.pickedRoom ? `（教室を選ぶ形→${r.afterPick}）` : ""} | ${r.room || "-"} | ${r.wd}・${r.mention}・${r.like} | ${res} |`);
+    md.push(`| ${r.who} | ${r.ask.toFixed(1)}秒${r.cands ? "（候補から選んだ）" : ""}${r.pickedRoom ? `（教室を選ぶ形→${r.afterPick}）` : ""} | ${r.room || "-"}（${r.roomFits ? "合う" : "合わない"}） | ${r.repick ? `${r.repick}→${r.afterRepick}` : r.afterRepick || "-"} | ${r.wd}・${r.mention}・${r.like} | ${res} |`);
   }
   const ok2 = rows.filter((r) => r.results && r.results.filter((x) => x.ok.length).length >= 2).length;
   const fast = rows.filter((r) => r.ask != null && r.ask <= 15).length;
-  md.push("", `15秒以内に質問か教室: ${fast} / ${rows.filter((r) => !r.skip).length} 人。3枚のうち2枚以上に理由: ${ok2} 人`);
+  const fits = rows.filter((r) => r.roomFits).length;
+  md.push("", `15秒以内に質問か教室: ${fast} / ${rows.filter((r) => !r.skip).length} 人。3枚のうち2枚以上に理由: ${ok2} 人。合う教室になった: ${fits} 人`);
   const out = path.join(__dirname, "live-out");
   fs.mkdirSync(out, { recursive: true });
   fs.writeFileSync(path.join(out, "career.md"), md.join("\n") + "\n");
