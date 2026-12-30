@@ -602,8 +602,8 @@
   const GENRE_SPECIAL = [["electronic", /\b(dubstep|trip[ -]?hop|drum (and|&|n) bass|synth[ -]?pop|electropop)\b/], ["rock", /\b(rock opera|ska[ -]punk|metal|metalcore)\b/],
     ["soul", /\b(rhythm and blues|new jack swing|contemporary r&b)\b/], ["pop", /\b(baroque pop|chamber pop)\b/]];
   const GENRE_ROOM = [["classical", /\b(classical|opera|baroque|symphon\w*|romantic music|chamber music)\b/], ["jazz", /\b(jazz|swing|bebop)\b/], ["blues", /\bblues\b/],
-    ["reggae", /\b(reggae|ska|dub|dancehall|rocksteady)\b/], ["hiphop", /\b(hip[ -]?hop|rap|trap)\b/], ["electronic", /\b(electronic|electronica|techno|house|trance|ambient|synth\w*|edm|idm)\b/],
-    ["soul", /(\b(soul|funk|disco|gospel)\b|\br&b\b)/], ["folk", /\b(folk|country|bluegrass|americana)\b/], ["rock", /\b(rock|punk|grunge|indie|alternative)\b/], ["pop", /\b(pop|idol|j-pop|k-pop)\b/]];
+    ["reggae", /\b(reggae|ska|dub|dancehall|rocksteady)\b/], ["hiphop", /\b(hip[ -]?hop|rap|trap|spoken word)\b/], ["electronic", /\b(electronic|electronica|techno|house|trance|ambient|synth\w*|edm|idm)\b/],
+    ["soul", /(\b(soul|funk|disco|gospel)\b|\br&b\b)/], ["folk", /\b(folk|country|bluegrass|americana|world music|traditional music)\b|min'?y[oō]/], ["rock", /\b(rock|punk|grunge|indie|alternative)\b/], ["pop", /\b(pop|idol|j-pop|k-pop)\b/]];
   function roomOfGenre(g, rooms) {
     const s = String(g).toLowerCase();
     for (const [id, re] of GENRE_SPECIAL.concat(GENRE_ROOM)) if (re.test(s) && (!rooms || rooms.has(id))) return id;
@@ -724,6 +724,11 @@
     for (const [r, v] of votes) add(r, vmax ? 1.5 * v / vmax : 0);
     const room = pick || ([...score].sort((a, b) => b[1] - a[1])[0] || [])[0] || null;
     node.roomScore = [...score].map(([r, v]) => [r, Math.round(v * 100) / 100]); // 確かめる用（Career._live）
+    // 記事から見つけた人（名前が出てくる・内容が近い）のうち、決めた教室の人を少し重くする（教室とちがう人ばかりが並ばないように）
+    if (room) {
+      for (const l of links) if (l.e.type !== "influence" && l.e.type !== "member" && (ctx.byId().get(l.to).rooms || []).includes(room)) l.e.w *= 1.4;
+      links.sort((a, b) => b.e.w - a.e.w || ctx.imp(b.to) - ctx.imp(a.to));
+    }
     node.desc = it.desc || "";
     entry = { it, rel, near, id: node.id, asked: entry && entry.it === it ? entry.asked : false };
     if (!room) return roomChoice(`${name}のことは、調べても分かりませんでした。どんな音楽に近いですか？ 教室を選ぶと、そこから質問を始めます。`);
