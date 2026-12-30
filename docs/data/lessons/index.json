@@ -3,5 +3,9 @@
  "ids": [
   "b10bbbfc-cf9e-42e0-be17-e2c3e1d2600d",
   "f27ec8db-af05-4f36-916e-3d57f91ecf5e"
- ]
+ ],
+ "counts": {
+  "b10bbbfc-cf9e-42e0-be17-e2c3e1d2600d": 13,
+  "f27ec8db-af05-4f36-916e-3d57f91ecf5e": 10
+ }
 }

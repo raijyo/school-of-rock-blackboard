@@ -49,7 +49,9 @@ class Parts(unittest.TestCase):
         self.assertEqual([a["title"] for a in d["albums"]], ["Test Work No. 1", "Test Work No. 2"])
         self.assertTrue(d["partial"], "まとめがまだなので準備中")
         self.assertEqual(d["words"]["tracks"], "全楽章")
-        self.assertIn(TID, json.loads((self.out / "index.json").read_text(encoding="utf-8"))["ids"])
+        idx = json.loads((self.out / "index.json").read_text(encoding="utf-8"))
+        self.assertIn(TID, idx["ids"])
+        self.assertEqual(idx["counts"][TID], 2, "職員室の「新しい授業」の印のために、枚数も index.json に書く（指示書 080）")
         self.assertEqual(L.check_lesson(self.out / f"{TID}.json", {}), [], "組み上げたものは --check も通る")
 
     def test_assemble_skips_broken_album_but_shows_the_rest(self):
@@ -57,6 +59,7 @@ class Parts(unittest.TestCase):
         L.assemble({}, parts=self.parts, out=self.out)
         d = json.loads((self.out / f"{TID}.json").read_text(encoding="utf-8"))
         self.assertEqual(len(d["albums"]), 1)
+        self.assertEqual(json.loads((self.out / "index.json").read_text(encoding="utf-8"))["counts"][TID], 1, "枚数は、出した分だけ")
 
     def test_no_lesson_json_no_page(self):
         (self.dir / "lesson.json").unlink()
