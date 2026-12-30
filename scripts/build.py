@@ -1350,7 +1350,8 @@ def main():
         "generated": time.strftime("%Y-%m-%d"),
         "sources": {k: v for k, v in raw_dates.items() if v},
         "rooms": rooms,
-        "nodes": nodes,
+        # mbid は id と同じなら書かない（読む側は ids.restore_mbid と docs/app.js の expandGraph で戻す）
+        "nodes": [{k: v for k, v in n.items() if k != "mbid" or v != n["id"]} for n in nodes],
         **compact_edges(nodes, edges),
     }
     OUT.parent.mkdir(parents=True, exist_ok=True)

@@ -72,7 +72,8 @@ def log(*a):
 
 
 def board():
-    g = json.loads(GRAPH.read_text(encoding="utf-8"))
+    from ids import restore_mbid
+    g = restore_mbid(json.loads(GRAPH.read_text(encoding="utf-8")))
     return g.get("nodes", [])
 
 
