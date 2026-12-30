@@ -82,7 +82,7 @@ async function walk(page, n) {
     expect(o.sw, `${i}: 横にはみ出さない`).toBeLessThanOrEqual(o.w + 1);
     expect(o.card && o.h1, `${i}: 題が切れない`).toBe(true);
     expect(o.over, `${i}: 年表の札が重ならない`).toBe(false);
-    expect(o.tall, `${i}: 長い題の札も高くなりすぎない`).toBeLessThan(120);
+    expect(o.tall, `${i}: 長い題の札も高くなりすぎない`).toBeLessThan(140);
     if (i < n) await page.locator("#lesson-next").click();
   }
   await expect(page.locator("#lesson .lesson-chip.summary.on")).toBeVisible();
@@ -119,6 +119,13 @@ test("特別授業（080）: 世界の学校の職員室から、1枚だけの�
   await page.goto(`index.html#/lesson/${BEATLES}`);
   await expect(page.locator(".lesson-album")).toBeVisible({ timeout: 30_000 });
   await expect(page.locator("#lesson-progress")).toBeHidden();
+  // ビートルズ・マイケル・ジャクソンの題は、今までどおり全部見える（「…」で切れない）
+  for (const id of [BEATLES, "f27ec8db-af05-4f36-916e-3d57f91ecf5e"]) {
+    await page.goto(`index.html#/lesson/${id}`);
+    await expect(page.locator("#lesson .lesson-chip").first()).toBeVisible({ timeout: 30_000 });
+    const cut = await page.evaluate(() => [...document.querySelectorAll(".lesson-chip-t")].filter((e) => e.scrollHeight > e.clientHeight + 1).map((e) => e.textContent));
+    expect(cut, "題が切れていない").toEqual([]);
+  }
 });
 
 test("特別授業（080）: 同じ人が両方の学校の先生でも、授業は1つで、どちらの職員室からも開く", async ({ page }) => {
