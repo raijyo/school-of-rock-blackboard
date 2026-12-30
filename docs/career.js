@@ -94,7 +94,7 @@
         }
       }
     }
-    const out = [];
+    let out = [];
     for (const x of best.values()) {
       const al = albumOf(x.n, skip);
       if (!al) continue;
@@ -120,6 +120,17 @@
         const al = albumOf(n, skip);
         if (!al) continue;
         out.push({ n, path: [{ id: s.id }, { id: n.id, e: null }], str: 0, hop: 9, album: al.a, late: al.late, rel: "fallback", seed: s.id, via: null, fallback: true, ...(g ? { close: true, sim: g.v, genre: g.top, sameAge: !!y && !!yearOfNode(n) && Math.abs(yearOfNode(n) - y) <= 12 } : {}) });
+      }
+    }
+    // 黒板にいない人: 決めた教室の人か、ジャンルの近い人が十分いれば、候補をその人たちを中心にする（ほかは3分の1まで）。
+    // 記事が似ているだけの、ほかの教室の人ばかりが残る答え方（「日本の人」「定番」など）をしても、3枚が遠くならないように（指示書 075 の続き）
+    if (seeds[0].out && !seeds[0].pick) {
+      const s = seeds[0], room = s.rooms && s.rooms[0], sim = genreSim(G);
+      const isNear = (x) => (x.n.rooms || []).includes(room) || sim(s, x.n).v >= 0.2;
+      const nearX = out.filter(isNear);
+      if (nearX.length >= 12) {
+        const far = out.filter((x) => !isNear(x)).sort((a, b) => b.str - a.str);
+        out = nearX.concat(far.slice(0, Math.round(nearX.length / 3)));
       }
     }
     // 重要度を、候補の中で 0〜1 にならす
