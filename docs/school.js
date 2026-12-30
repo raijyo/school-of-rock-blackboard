@@ -3738,7 +3738,9 @@
   const TALK_PATTERN = ["pair", "one", "pair", "pair", "one"];
   function updateTalk(dt) {
     const now = room.clock;
-    for (const sl of room.slots || []) if (!sl.el.hidden && now > sl.until) { sl.el.hidden = true; sl.who = null; }
+    let gone = false;
+    for (const sl of room.slots || []) if (!sl.el.hidden && now > sl.until) { sl.el.hidden = true; sl.who = null; gone = true; }
+    if (gone) markRoomTalking();
     if (room.phase === "zoom") return;
     if (room.pending && now >= room.pending.at) {
       const p = room.pending;
@@ -3791,6 +3793,7 @@
     sl.el.style.width = "";
     sl.el.hidden = false;
     sl.el.classList.toggle("teacher", isT);
+    sl.el.classList.remove("wall");
     sl.until = room.clock + sec;
     sl.who = who;
     const half = 110;
@@ -3838,6 +3841,9 @@
           const dx = xs.find((x) => freeAt(x, dy));
           if (dx !== undefined) { ok = true; sl.el.style.left = `${Math.round(x0 + dx)}px`; sl.el.style.top = `${Math.round(y0 + dy)}px`; }
         }
+        // 生徒の頭の上のどこにも空きがないとき（スマホの縦の画面など）は、教室の絵の上か下の空いた所に、名前を付けて出す。
+        // 話している人の名札が光る（職員室 083 と同じ）
+        if (!ok && !isT) ok = sayAway(sl, who, text, blocks, W);
         // どこに出しても顔や名札にかかるときは、今は話さない（少しあとで別の言葉を話す）
         if (!ok) { sl.el.hidden = true; sl.who = null; sl.el.classList.remove("teacher"); sl.el.style.width = ""; return false; }
       }
@@ -3845,6 +3851,42 @@
     room.said.set(text, seen(text) + 1);
     room.log.push({ t: +room.clock.toFixed(2), who: isT ? "teacher" : who.n.id, text, reply });
     return true;
+  }
+
+  function sayAway(sl, who, text, blocks, W) {
+    const rb = root.getBoundingClientRect();
+    const rect = (e) => { const r = e.getBoundingClientRect(); return r.width && r.height ? { l: r.left - rb.left - 2, t: r.top - rb.top - 2, r: r.right - rb.left + 2, b: r.bottom - rb.top + 2 } : null; };
+    const shown = (e) => !e.hidden && e.getClientRects().length && getComputedStyle(e).display !== "none";
+    const more = [...document.querySelectorAll("#items-open, .mys-note-open, #mini-map, .school-skip, .tap-help"), ...overlay.querySelectorAll(".school-back, .school-sign, .school-hint"),
+      ...root.querySelectorAll(":scope > button, .school-top button, #school-top button")].filter(shown).map(rect).filter(Boolean);
+    const all = blocks.concat(more);
+    sl.el.textContent = "";
+    const nm = document.createElement("b");
+    nm.className = "speech-who";
+    nm.textContent = `${who.n.ja || who.n.name}: `;
+    sl.el.append(nm, document.createTextNode(text));
+    sl.el.classList.add("wall");
+    sl.el.style.width = ""; sl.el.style.left = `${Math.round(W / 2)}px`; sl.el.style.top = "0px";
+    { const w = Math.min(sl.el.offsetWidth, W - 8); sl.el.style.width = `${w}px`; }
+    const b0 = speechBox(sl.el), h = b0.b - b0.t;
+    const R0 = room.oy * scale, R1 = (room.oy + roomH()) * scale, H = root.clientHeight;
+    const tops = [];
+    for (let y = R0 - 4 - h; y >= 0; y -= 8) tops.push(y); // 教室の絵の上（下から上へ）
+    for (let y = R1 + 4; y + h <= H; y += 8) tops.push(y); // 教室の絵の下
+    const xs = [0];
+    for (let d = 12; d < W; d += 12) xs.push(d, -d);
+    const freeAt = (dx, dy) => { const q0 = { l: b0.l + dx, t: b0.t + dy, r: b0.r + dx, b: b0.b + dy }; return q0.l >= 2 && q0.r <= W - 2 && q0.t >= 0 && q0.b <= H && !all.some((q) => q0.l < q.r && q.l < q0.r && q0.t < q.b && q.t < q0.b); };
+    for (const ty of tops) {
+      const dy = ty - b0.t, dx = xs.find((x) => freeAt(x, dy));
+      if (dx !== undefined) { sl.el.style.left = `${Math.round(W / 2 + dx)}px`; sl.el.style.top = `${Math.round(dy)}px`; markRoomTalking(); return true; }
+    }
+    sl.el.classList.remove("wall");
+    return false;
+  }
+  // 教室の絵の外に出した吹き出しの、話している人の名札を光らせる
+  function markRoomTalking() {
+    const on = new Set((room.slots || []).filter((x) => !x.el.hidden && x.who && x.el.classList.contains("wall")).map((x) => room.students.indexOf(x.who)));
+    for (const e of overlay.querySelectorAll(".seat-name[data-k]")) e.classList.toggle("talking", on.has(+e.dataset.k));
   }
 
   // ---- 日直（指示書 021）。実在のバンドやグループのメンバーから、教室ごとに1日（日本時間）1人。

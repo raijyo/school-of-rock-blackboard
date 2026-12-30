@@ -487,7 +487,8 @@ body.panel-dragging, body.panel-dragging * { cursor: ew-resize !important; -webk
 /* 職員室: 顔と名札にかからない上の壁の側に出す吹き出し（指示書 083）。しっぽはなく、話している先生の名札が光る */
 .speech.wall { transform: translate(-50%, 0); animation-name: speech-in-down; }
 .speech.wall::after { display: none; }
-.staff-name.talking { outline: 2px solid #f3d86b; outline-offset: 1px; border-radius: 6px; background: rgba(243,216,107,.25); }
+.staff-name.talking, .seat-name.talking { outline: 2px solid #f3d86b; outline-offset: 1px; border-radius: 6px; background: rgba(243,216,107,.25); }
+.speech .speech-who { font-weight: bold; color: #7a4a24; } /* 教室の絵の外に出した生徒の吹き出しの、話している人の名前（指示書 086） */
 .speech[hidden] { display: none; }
 @keyframes speech-in { from { transform: translate(-50%, -90%); opacity: 0; } }
 .teacher-name { background: rgba(74,50,28,.85); color: #f3d86b; }
