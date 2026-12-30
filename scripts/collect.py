@@ -518,6 +518,59 @@ def player_qids() -> list[str]:
     return sorted({r["qid"].strip() for r in player_rows() if re.fullmatch(r"Q\d+", (r.get("qid") or "").strip())})
 
 
+# 名手の一覧（手で選んだ人）とは別に、Wikidata から自動で足すギタリスト（raijyo さん 2026-12-30「音楽室のギターリストが少なすぎて寂しい」）
+GUITARIST = "Q855091"
+GUITAR_DESC = re.compile(r"(?<!bass )guitarist|guitar player|(?<!ベース)ギタリスト|ギター奏者", re.I)
+
+
+def is_guitarist(desc: dict) -> bool:
+    """Wikidata の短い説明（descriptions）で「ギタリスト」と紹介されている人だけ。職業の欄だけで選ぶと、
+    ギターも弾く歌手や俳優がたくさん入る。説明にギターの名人とある人は、ベースも弾いていてよい"""
+    return any(GUITAR_DESC.search(t) for t in desc.values())
+
+
+def pick_guitarists(cands: dict, descs: dict, before: set, limit: int) -> dict:
+    """説明がギタリストの人を知名度（Wikipedia の言語版の数）順に limit 人。前の回にいた人は、枠の境目でも残す"""
+    ok = sorted((q for q in cands if is_guitarist(descs.get(q, {}))), key=lambda q: (-cands[q]["sitelinks"], q))
+    keep = set(ok[:limit]) | (before & set(ok))
+    return {q: cands[q] for q in ok if q in keep}
+
+
+def wikidata_guitarists(limit: int, jp_limit: int) -> dict:
+    """職業がギタリスト（下位の職業も）で MusicBrainz の ID がある人。世界の知名度順だと日本の人が埋もれるので、日本は別枠"""
+    before = {q for q, d in load("wikidata.json", {}).get("artists", {}).items() if d.get("auto_inst")}
+    found = {}
+    for where, low, lim in (("", 8, limit), (f"?a wdt:P27 wd:{JAPAN} .", 2, jp_limit)):
+        cands = {}
+        for r in sparql(f"""
+SELECT ?a (GROUP_CONCAT(DISTINCT ?mbid; separator=" ") AS ?mb) (MAX(?sl) AS ?links) WHERE {{
+  ?occ wdt:P279* wd:{GUITARIST} .
+  ?a wdt:P106 ?occ ; wdt:P434 ?mbid ; wikibase:sitelinks ?sl .
+  {where}
+  FILTER(?sl >= {low})
+}}
+GROUP BY ?a
+ORDER BY DESC(?links)
+LIMIT {lim * 5}
+"""):
+            a = qid(r["a"]["value"])
+            cands[a] = {"mbid": pick_mb(a, r["mb"]["value"]), "sitelinks": int(r["links"]["value"])}
+            if where:
+                cands[a]["japan"] = True
+        descs = {}
+        for part in chunks(sorted(cands), 150):
+            values = " ".join(f"wd:{q}" for q in part)
+            for r in sparql(f"""SELECT ?a ?d WHERE {{ VALUES ?a {{ {values} }} ?a schema:description ?d .
+  FILTER(LANG(?d) IN ("en", "ja")) }}"""):
+                descs.setdefault(qid(r["a"]["value"]), {})[r["d"]["xml:lang"]] = r["d"]["value"]
+            time.sleep(1)
+        got = pick_guitarists(cands, descs, before, lim)
+        log(f"  guitarists{' (japan)' if where else ''}: {len(got)} / {len(cands)}")
+        for q, c in got.items():
+            found.setdefault(q, c)
+    return found
+
+
 def wikidata_instruments(qids: list[str]) -> dict:
     """QID → 演奏する楽器（P1303）の英語名。音楽室の名手の楽器を確かめるのに使う（指示書 010）"""
     out = {}
@@ -665,6 +718,22 @@ def wikidata_artists(limit: int, min_sitelinks: int):
         log(f"  music room players: found {len(found)} / {len(names)} names, +{added}")
     except Exception as e:  # noqa: BLE001
         log(f"  music room players skip: {e}")
+    # 自動で足すギタリスト。取れなかった回は、前の回の人をそのまま使う
+    try:
+        found = wikidata_guitarists(int(os.environ.get("GUITARIST_LIMIT", 350)), int(os.environ.get("JP_GUITARIST_LIMIT", 100)))
+    except Exception as e:  # noqa: BLE001
+        log(f"  guitarists skip（前の回の人を使う）: {e}")
+        found = {q: {"mbid": d["mb"], "sitelinks": d.get("sitelinks", 0), **({"japan": True} if d.get("japan") else {})}
+                 for q, d in load("wikidata.json", {}).get("artists", {}).items() if d.get("auto_inst") and d.get("mb")}
+    added = 0
+    for q, c in found.items():
+        if q not in chosen:
+            chosen[q] = c
+            c["player_only"] = True
+            added += 1
+        chosen[q]["player"] = True
+        chosen[q]["auto_inst"] = ["guitar"]
+    log(f"  music room guitarists: found {len(found)}, +{added}")
     return chosen
 
 
@@ -812,6 +881,9 @@ def collect_requested(details: dict, per_artist: int = 12) -> dict:
         if q in core:
             d["sitelinks"] = core[q]["sitelinks"]
             d["request"] = True
+            # 音楽室の印は、次の週の更新を待たずに引き継ぐ（自動で足したギタリスト）
+            if (details.get(q) or {}).get("auto_inst"):
+                d["player"], d["auto_inst"] = True, details[q]["auto_inst"]
         details[q] = d
     known = {(e["from"], e["to"]) for e in wd.get("influences", [])}
     wd["influences"] = wd.get("influences", []) + [{"from": e["from"], "to": e["to"]} for e in infl if (e["from"], e["to"]) not in known]
@@ -997,6 +1069,8 @@ def collect_wikidata(limit: int, min_sitelinks: int):
                 d["player"] = True
             if core[q].get("player_only"):
                 d["player_only"] = True
+            if core[q].get("auto_inst"):
+                d["auto_inst"] = core[q]["auto_inst"]
     # 音楽室の名手が演奏する楽器（P1303）。build.py が data/canon_players.csv と食い違う人を一覧にする
     players = [q for q in core if core[q].get("player")]
     if players:
