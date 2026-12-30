@@ -822,6 +822,12 @@
       if (picks.length >= 10) break;
     }
     // 来日とニュースの両方が、大と中の記事に入るように
+    // （ニュースが多い日は、上の10本に来日が1本も入らないことがある。そのときは、いちばん上の来日を最後の1本と入れ替える）
+    for (const t of ["live", "news"]) {
+      if (picks.length < 5 || picks.some((c) => c.type === t)) continue;
+      const c = cand.find((x) => x.type === t && !used.has(x.item.artist_id || nkey(x.item.artist)) && x.item.kind !== "ゴシップ");
+      if (c) picks.splice(picks.length >= 10 ? 9 : picks.length, 1, c);
+    }
     const top = picks.slice(0, 4);
     for (const t of ["live", "news"]) {
       if (top.some((c) => c.type === t)) continue;
