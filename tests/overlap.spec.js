@@ -12,7 +12,7 @@ const solvedM1 = { started: true, have: [], used: [], docs: [], solved: Object.f
 
 // 集める物（種類: 名札 label・印 mark・ボタン button）
 const KINDS = [
-  ["label", ".plate-label, .frames-plate, .seat-name, .staff-new, .music-plate, .tap-tag, .speech, .tap-say, .mini-map-label"],
+  ["label", ".plate-label, .frames-plate, .seat-name, .seat-face, .staff-new, .music-plate, .tap-tag, .speech, .tap-say, .mini-map-label"],
   ["mark", ".tap-mark"],
   ["button", ".school-back, .school-skip, #items-open, .mys-note-open, #mini-map, .tap-help, .staff-menu, .chip, .music-frame, .music-btn, .music-back, #office button, #career button, #lesson button, .search-open, #search-open, .hall-search"],
 ];
@@ -61,10 +61,16 @@ function overlaps({ items, nest }) {
   }
   return res;
 }
+let shots = 0;
 async function check(page, testInfo, where) {
   const got = await collect(page);
   const o = overlaps(got);
   console.log(`OVL083 ${testInfo.project.name} ${where} ${got.items.length}個 重なり${o.length}${o.length ? ": " + o.join(" / ") : ""}`);
+  if (o.length && process.env.CI && shots < 4) {
+    shots++;
+    const b64 = (await page.screenshot({ scale: "css" })).toString("base64"), size = 6000, n = Math.ceil(b64.length / size);
+    for (let i = 0; i < n; i++) console.log(`SHOT ${testInfo.project.name}_083_重なり${shots} ${i + 1}/${n} ${b64.slice(i * size, (i + 1) * size)}`);
+  }
   return o;
 }
 

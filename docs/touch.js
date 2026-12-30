@@ -95,7 +95,8 @@
     const W = host.clientWidth, H = host.clientHeight;
     // 初めの案内の文（tap-banner）の上には、目印も札も置かない（指示書 018 の 023 の直し）
     const hb = host.getBoundingClientRect();
-    avoid = [...avoid, ...[...L.querySelectorAll(".tap-banner")].map((b) => {
+    // 「？」のボタン（押せるものを光らせる）の上にも置かない（指示書 083）
+    avoid = [...avoid, ...[...L.querySelectorAll(".tap-banner"), ...host.querySelectorAll(":scope > .tap-help")].map((b) => {
       const a = b.getBoundingClientRect();
       return { x: a.left - hb.left - 4, y: a.top - hb.top - 4, w: a.width + 8, h: a.height + 8 };
     })];

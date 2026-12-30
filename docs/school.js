@@ -3362,6 +3362,20 @@
         sl.el.style.top = `${Math.max(a.height + 2, top)}px`;
       }
     }
+    // 先生のふきだしが名札や顔にかかるときは、左右へずらす（指示書 083）
+    if (isT) {
+      const rb = root.getBoundingClientRect(), W = root.clientWidth;
+      const blocks = [...overlay.querySelectorAll(".seat-name, .seat-face:not([hidden]), .board-name, .board-title, .name-tag:not([hidden]), .speech:not([hidden])")].filter((e) => e !== sl.el)
+        .map((e) => e.getBoundingClientRect()).filter((r) => r.width).map((r) => ({ l: r.left - rb.left - 2, t: r.top - rb.top - 2, r: r.right - rb.left + 2, b: r.bottom - rb.top + 2 }));
+      const free = () => { const r = sl.el.getBoundingClientRect(), q0 = { l: r.left - rb.left, t: r.top - rb.top, r: r.right - rb.left, b: r.bottom - rb.top }; return !blocks.some((q) => q0.l < q.r && q.l < q0.r && q0.t < q.b && q.t < q0.b); };
+      if (!free()) {
+        const w = sl.el.getBoundingClientRect().width, x0 = parseFloat(sl.el.style.left), half2 = w / 2 + 4;
+        const xs = [];
+        for (let d = 12; d < W; d += 12) xs.push(x0 + d, x0 - d);
+        const ok = xs.filter((x) => x - half2 >= 2 && x + half2 <= W - 2).find((x) => { sl.el.style.left = `${Math.round(x)}px`; return free(); });
+        if (ok == null) sl.el.style.left = `${Math.round(x0)}px`;
+      }
+    }
     room.said.set(text, seen(text) + 1);
     room.log.push({ t: +room.clock.toFixed(2), who: isT ? "teacher" : who.n.id, text, reply });
     return true;
@@ -4503,27 +4517,52 @@
     out.push([st[0], typeof st[1] === "function" ? st[1](A, B) : st[1], "school"]);
     return out.filter(([x, y]) => sseen(x) < 2 && sseen(y) < 2);
   }
+  // 吹き出しを置く（指示書 083）: 先生の顔・名札・印・画面のボタン・もう1つの吹き出しにかからない所。
+  // まず話す先生の頭の上。かかるときは、上の壁の側（先生の顔の段より上）に出し、話している先生の名札を光らせる
+  const staffPhone = () => staff.cols <= 2;
+  function staffBlockers(sl, k) {
+    const rb = root.getBoundingClientRect(), out = [];
+    const add = (e) => { const r = e.getBoundingClientRect(); if (r.width && r.height) out.push({ l: r.left - rb.left - 2, t: r.top - rb.top - 2, r: r.right - rb.left + 2, b: r.bottom - rb.top + 2 }); };
+    for (const e of overlay.querySelectorAll(".staff-name, .staff-new, .seat-face:not([hidden]), .staff-menu:not([hidden]), .speech:not([hidden])")) if (e !== sl.el) add(e);
+    for (const e of root.querySelectorAll(".school-back, .school-sign, .school-top button, #school-top button, .tap-help")) if (getComputedStyle(e).display !== "none") add(e);
+    for (const sel of ["#items-open", ".mys-note-open", "#mini-map"]) { const e = document.querySelector(sel); if (e && !e.hidden && e.getClientRects().length) add(e); }
+    return out;
+  }
+  function placeStaffSpeech(sl, k) {
+    const el = sl.el, sp = staffSeat(k), W = root.clientWidth, half = Math.min(110, W / 2 - 6);
+    const cx = Math.max(half, Math.min(W - half, sp.x * scale));
+    const blocks = staffBlockers(sl, k);
+    const rb = root.getBoundingClientRect();
+    const free = () => { const r = el.getBoundingClientRect(), a = { l: r.left - rb.left, t: r.top - rb.top, r: r.right - rb.left, b: r.bottom - rb.top };
+      return a.t >= 0 && !blocks.some((q) => a.l < q.r && q.l < a.r && a.t < q.b && q.t < a.b); };
+    const at = (x, y, wall) => { el.classList.toggle("wall", wall); el.style.left = `${Math.round(x)}px`; el.style.top = `${Math.round(y)}px`; return free(); };
+    // 1. 頭の上（スマホは上の段の先生にかかるので使わない）
+    if (!staffPhone() && at(cx, (sp.y - 22 + staff.oy) * scale, false)) return;
+    // 2. 上の壁の側。顔の段（いちばん上の段の顔の上の端）より上で、上から順に空いている所
+    const top0 = (staff.oy + 10) * scale; // 部屋の上の端（題の帯）の下から
+    const lim = (STAFF_TOP + 18 - 19.5 + staff.oy) * scale; // いちばん上の段の顔の上の端
+    for (let y = top0; y + 20 < lim; y += 6) for (const x of [cx, W / 2, half, W - half]) if (at(x, y, true)) return;
+    at(cx, (sp.y - 22 + staff.oy) * scale, false); // どこも空いていなければ、今までどおり頭の上
+  }
+  // 吹き出しが壁の側に出ている間は、話している先生の名札を光らせる
+  function markTalking() {
+    const on = new Set((staff.slots || []).filter((x) => !x.el.hidden && x.who && x.el.classList.contains("wall")).map((x) => staff.list.indexOf(x.who)));
+    for (const e of overlay.querySelectorAll(".staff-name")) e.classList.toggle("talking", on.has(+e.dataset.k));
+  }
   function staffSay(q, text, sec, reply = false) {
     const sl = staff.slots && staff.slots.find((x) => x.el.hidden);
     if (!sl) return false;
-    const k = staff.list.indexOf(q), sp = staffSeat(k);
+    const k = staff.list.indexOf(q);
+    // スマホでは1つずつ出す（前の吹き出しは消す）
+    if (staffPhone()) for (const o of staff.slots) if (o !== sl && !o.el.hidden) { o.el.hidden = true; o.who = null; }
     sl.el.textContent = text;
     sl.el.hidden = false;
     sl.el.classList.remove("teacher");
     sl.until = staff.clock + sec;
     sl.who = q;
-    const half = 110;
-    sl.el.style.left = `${Math.max(half, Math.min(root.clientWidth - half, sp.x * scale))}px`;
-    let top = (sp.y - 22 + staff.oy) * scale;
-    sl.el.style.top = `${top}px`;
-    const other = staff.slots.find((x) => x !== sl && !x.el.hidden);
-    if (other) {
-      const a = sl.el.getBoundingClientRect(), b = other.el.getBoundingClientRect();
-      if (Math.min(a.right, b.right) > Math.max(a.left, b.left) && Math.min(a.bottom, b.bottom) > Math.max(a.top, b.top)) {
-        top -= a.bottom - b.top + 4;
-        sl.el.style.top = `${Math.max(a.height + 2, top)}px`;
-      }
-    }
+    placeStaffSpeech(sl, k);
+    markTalking();
+    touch.syncAt = 0; // 押せる印を、すぐ吹き出しをよけた所へ置き直す
     staff.said.set(text, sseen(text) + 1);
     staff.log.push({ t: +staff.clock.toFixed(2), who: q.n.id, text, reply });
     return true;
@@ -4533,7 +4572,9 @@
     for (const q of staff.list) if (q.wave) q.wave = Math.max(0, q.wave - dt);
     // 黒電話は、ときどき鳴りっぱなしになる
     staff.ring = (staff.clock % 14) < 3 || staff.clock < (staff.tapRing || 0) ? 1 : 0; // 押したときも少し鳴る
-    for (const sl of staff.slots || []) if (!sl.el.hidden && staff.clock > sl.until) { sl.el.hidden = true; sl.who = null; }
+    let gone = false;
+    for (const sl of staff.slots || []) if (!sl.el.hidden && staff.clock > sl.until) { sl.el.hidden = true; sl.who = null; gone = true; }
+    if (gone) { markTalking(); touch.syncAt = 0; }
     if (staff.pending && staff.clock >= staff.pending.at) { const p = staff.pending; staff.pending = null; staffSay(p.who, p.text, 2.6, true); }
     staff.talkT -= dt;
     if (staff.talkT > 0 || staff.pending || staff.list.length < 2) return;
@@ -4552,8 +4593,9 @@
       const [x, y, ty] = pick(pool.filter((c) => (staff.types.get(c[2]) || 0) === least));
       staff.types.set(ty, (staff.types.get(ty) || 0) + 1);
       staffSay(A, x, 3.0);
-      staff.pending = { who: B, text: y, at: staff.clock + 1.3 };
-      staff.talkT = 3.4 + Math.random() * 1.4;
+      // スマホは1つずつなので、答えは前の吹き出しが消えてから
+      staff.pending = { who: B, text: y, at: staff.clock + (staffPhone() ? 3.1 : 1.3) };
+      staff.talkT = (staffPhone() ? 6.2 : 3.4) + Math.random() * 1.4;
       return;
     }
     staff.talkT = 1;
