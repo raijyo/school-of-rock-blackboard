@@ -617,7 +617,8 @@
 
   window.Office = {
     init(c) { ctx = { ...ctx, ...c }; }, show, hide, shown,
-    talking: () => shown() && !!E.tl[E.ix] && !blocked(),
+    // 見つけたときの見せ場（072）は、今の吹き出しの字が出終わるまで待つ（出ている間は、話が止まる）
+    talking: () => shown() && !!E.tl[E.ix] && E.typed < E.tl[E.ix].text.length && !blocked(),
     // 確認用（tests/ だけが使う）
     _state: () => ({ ix: E.ix, beat: E.tl[E.ix] ? { text: E.tl[E.ix].text, place: E.tl[E.ix].place, talk: E.tl[E.ix].talk || null, ask: !!E.tl[E.ix].ask, thanks: !!E.tl[E.ix].thanks, card: E.tl[E.ix].card ? E.tl[E.ix].card.kind : null, album: E.tl[E.ix].card && E.tl[E.ix].card.a ? albumKey(E.tl[E.ix].card.a) : null, extra: E.tl[E.ix].extra || null } : null, paused: E.paused, blocked: shown() && blocked(), place: E.place, x: me.x, typed: E.typed }),
     _mem: () => JSON.parse(JSON.stringify(mem)), _reload: () => load(), _next: () => next(), _skip: (ms) => { const t = (E.tl[E.ix] || {}).text || ""; E.wait += ms; E.typed = t.length; if (ui) ui.text.textContent = t; tick(); },
