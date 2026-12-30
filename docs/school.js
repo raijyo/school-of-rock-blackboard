@@ -5324,6 +5324,7 @@
     return staff.layers;
   }
   const STAFF_PERF = { n: 0, sum: 0, last: 0 }; // 1コマを描く時間（確認用。指示書 082）
+  const ROOM_PERF = { n: 0, sum: 0, max: 0 }; // 教室の1コマ（動かす・描く）の時間（確認用。指示書 086）
   const NOTICE_SHOWN = []; // 貼った紙の種類（確認用。指示書 084）
   const CORR_PERF = { n: 0, sum: 0, max: 0, build: 0, builds: 0 }; // 廊下の1コマ（動かす・描く）の時間と、動かない絵を描いた時間（確認用。指示書 084）
   function drawStaff(now) {
@@ -6086,7 +6087,7 @@
     const dt = Math.min(0.05, (now - last) / 1000 || 0) * timeScale;
     last = now;
     if (scene === "corridor") { const c0 = performance.now(); updateCorridor(dt); drawCorridor(now); const ms = performance.now() - c0; CORR_PERF.n++; CORR_PERF.sum += ms; CORR_PERF.max = Math.max(CORR_PERF.max, ms); }
-    else if (scene === "classroom") { updateClassroom(dt); drawClassroom(now); }
+    else if (scene === "classroom") { const c0 = performance.now(); updateClassroom(dt); drawClassroom(now); const ms = performance.now() - c0; ROOM_PERF.n++; ROOM_PERF.sum += ms; ROOM_PERF.max = Math.max(ROOM_PERF.max, ms); }
     else if (scene === "staff") { updateStaff(dt); drawStaff(now); }
     // 押せるものの光と札を、景色と一緒に動かす（置き場所の計算は syncTouch が0.12秒ごと）
     if (window.Touch && overlay && scene) TC().follow(overlay, scene === "corridor" ? corridor.camX * scale : 0);
@@ -6224,6 +6225,8 @@
     _dutyReady() { return dutyExtra !== null; },
     // 確認用: 職員室の様子
     _corrPerf() { return { ...CORR_PERF }; },
+    _roomPerf() { return { ...ROOM_PERF }; },
+    _roomPerfReset() { Object.assign(ROOM_PERF, { n: 0, sum: 0, max: 0 }); },
     _corrArt() { return { notices: NOTICE_SHOWN.slice(), silhouettes: data.rooms.filter((r) => r.count >= 12).map((r) => SIL_KIND[r.id] || "人"), moon: moonPhase() }; },
     _corrPerfReset() { Object.assign(CORR_PERF, { n: 0, sum: 0, max: 0 }); }, // 動かない絵の時間（build）は、開いたときの分を残す
     _staffPerf() { return { ...STAFF_PERF }; },
