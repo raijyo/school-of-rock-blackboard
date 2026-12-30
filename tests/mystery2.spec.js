@@ -54,6 +54,13 @@ async function corridor(page) {
 // 第1章を解き終えた状態（答えは入れない。記録だけ）
 const solveChapter1 = (page) => page.evaluate(() => { const m = window.Mystery.peek(); m.started = true; m.solved = { box: true, lock: true, frames: true, name: true }; });
 const panel = (page) => page.locator(".mys-panel");
+// 第2章の始まりの棚のラジオ（指示書 074 でホールに移した）。押して「ラジオを聴く」
+async function radio(page) {
+  const r = await press(page, "spot-radio");
+  expect(r.buttons.join(" ")).toContain("ラジオを聴く");
+  await page.locator("#school-overlay .tap-say button", { hasText: "ラジオを聴く" }).click();
+}
+const radioShown = async (page) => { const s = ((await dbg(page)).spots || []).find((x) => x.kind === "radio"); return !!(s && s.shown); };
 async function press(page, id) {
   const t = (await page.evaluate(() => window.School._touchables())).find((q) => q.id === id);
   expect(t, `${id} が押せる`).toBeTruthy();
@@ -108,10 +115,11 @@ test("065: データの open が false の間は、第1章を解いても第2章
   await corridor(page);
   await solveChapter1(page);
   expect(await page.evaluate(() => window.Mystery2.canStart())).toBe(false);
+  expect(await radioShown(page), "ホールの棚のラジオは出ない").toBe(false);
   await page.evaluate(() => window.Mystery.openOffice());
-  await expect(page.locator(".mys-panel.office")).toBeVisible();
-  await expect(page.locator(".mys-radio")).toHaveCount(0);
-  await page.evaluate(() => window.Mystery.close());
+  await expect(page.locator("#office")).toBeVisible();
+  await page.evaluate(() => { location.hash = "#/"; });
+  await expect.poll(async () => ((await dbg(page)) || {}).scene, { timeout: 10_000 }).toBe("corridor");
   const d = await dbg(page);
   expect(d.spots.find((s) => s.kind === "broadcast").shown).toBe(false);
   expect(d.spots.find((s) => s.kind === "panel").shown).toBe(false);
@@ -130,19 +138,24 @@ test("065: 第1章をまだ解いていない人には、第2章のラジオは�
   expect(await page.evaluate(() => window.Mystery2.canStart())).toBe(false);
   const d = await dbg(page);
   expect(d.spots.find((s) => s.kind === "broadcast").shown).toBe(false);
+  expect(await radioShown(page)).toBe(false);
 });
 
-test("065: 校長室のラジオで始まり、廊下の端に放送室の扉と近道が出る。教室のドアとの位置はずれない", async ({ page }, testInfo) => {
+test("065・074: 棚のラジオで始まり、廊下の端に放送室の扉と近道が出る。教室のドアとの位置はずれない", async ({ page }, testInfo) => {
   test.setTimeout(120_000);
   await fresh(page);
   await openData(page);
   await corridor(page);
   const before = await dbg(page);
   await solveChapter1(page);
+  // 校長室の中にはもうない（指示書 074）
   await page.evaluate(() => window.Mystery.openOffice());
-  await expect(page.locator(".mys-radio")).toBeVisible();
-  await tappable(page, ".mys-radio"); // 校長室のほかの所（063）は、そちらの試験で見ている
-  await page.locator(".mys-radio-btn").click();
+  await expect(page.locator("#office")).toBeVisible();
+  await expect(page.locator("#office .mys-radio, #office .mys-radio-btn")).toHaveCount(0);
+  await page.evaluate(() => { location.hash = "#/"; });
+  await expect.poll(async () => ((await dbg(page)) || {}).scene, { timeout: 10_000 }).toBe("corridor");
+  expect(await radioShown(page)).toBe(true);
+  await radio(page);
   await expect(panel(page).locator(".mys-doc")).toContainText(D2.docs.memo1.text.slice(0, 8));
   await guided(page);
   await shot(page, testInfo, "065_ラジオ");
@@ -315,8 +328,7 @@ test("065: 端末に残せないブラウザでも、その場では第2章を�
   await openData(page);
   await corridor(page);
   await solveChapter1(page);
-  await page.evaluate(() => window.Mystery.openOffice());
-  await page.locator(".mys-radio-btn").click();
+  await radio(page);
   expect(await page.evaluate(() => window.Mystery2.started())).toBe(true);
   await page.evaluate(() => window.Mystery.open("locker"));
   await expect(panel(page).locator(".mys-name-in")).toBeVisible();

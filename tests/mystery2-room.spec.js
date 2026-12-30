@@ -279,6 +279,6 @@ test("065: データの open が false に戻っても、第2章は始められ�
   await expect.poll(() => page.evaluate(() => !!(window.Mystery && window.Mystery.ready() && window.Mystery2 && window.Mystery2.ready())), { timeout: 10_000 }).toBe(true);
   await page.evaluate(() => { const m = window.Mystery.peek(); m.started = true; m.solved = { box: true, lock: true, frames: true, name: true }; });
   expect(await page.evaluate(() => window.Mystery2.canStart())).toBe(false);
-  await page.evaluate(() => window.Mystery.openOffice());
-  await expect(page.locator(".mys-radio")).toHaveCount(0);
+  const sp = ((await page.evaluate(() => window.School._debug())).spots || []).find((x) => x.kind === "radio");
+  expect(!!(sp && sp.shown), "ホールの棚のラジオは出ない").toBe(false);
 });

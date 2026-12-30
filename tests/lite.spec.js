@@ -123,7 +123,7 @@ test("軽くする（073）: 黒板を直接開いてから、廊下・教室・
   // 校長室（デバッグで全部解けた状態にして開く）
   await expect.poll(() => page.evaluate(() => !!(window.Mystery && window.Mystery.ready())), { timeout: 15_000 }).toBe(true);
   await page.evaluate(() => { window.Mystery.debugFill(); window.Mystery.openOffice(); });
-  await expect(page.locator(".mys-panel.office")).toBeVisible({ timeout: 10_000 });
+  await expect(page.locator("#office")).toBeVisible({ timeout: 10_000 }); // 校長室は画面（指示書 074）
   await page.evaluate(() => { window.Mystery.close(); window.Mystery.debugClear(); });
   // 日本の学校
   await page.evaluate(() => { location.hash = "#/jp/"; });

@@ -76,14 +76,22 @@ test("前の版の記録: 第1章の途中の人は、続きから遊べて、�
   expect(readLeft, "生徒手帳の読んだ記録は残る").toBe(people.length);
 });
 
-test("前の版の記録: 第1章を解いた人は、校長室と1曲がそのまま。第2章を始められる", async ({ page }, testInfo) => {
+test("前の版の記録: 第1章を解いた人は、校長室に入れて、1曲は生徒手帳に残る。第2章を始められる", async ({ page }, testInfo) => {
   test.setTimeout(120_000);
   await seed(page, OLD.solved);
   await open(page, testInfo);
+  const r = await page.evaluate(() => ({ radio: (window.School._debug().spots.find((x) => x.kind === "radio") || {}).shown ? 1 : 0, opened: window.Mystery.opened(), can: window.Mystery2.canStart(), s2: window.Mystery2.started() }));
+  // 校長室は画面（指示書 074）。前の版の「君の1曲」は、生徒手帳の「校長室の記録」で見られる
   await page.evaluate(() => window.Mystery.openOffice());
-  await expect(page.locator(".mys-panel.office")).toBeVisible();
-  const r = await page.evaluate(() => ({ radio: document.querySelectorAll(".mys-radio").length, opened: window.Mystery.opened(), can: window.Mystery2.canStart(), s2: window.Mystery2.started() }));
-  await page.evaluate(() => window.Mystery.close());
+  await expect(page.locator("#office")).toBeVisible();
+  await expect.poll(() => page.evaluate(() => (window.Office._state().beat || {}).text || ""), { timeout: 10_000 }).not.toBe("");
+  await page.evaluate(() => { location.hash = "#/"; });
+  await expect.poll(() => page.evaluate(() => !!(window.School._debug() && window.School._debug().scene === "corridor")), { timeout: 20_000 }).toBe(true);
+  await page.evaluate(() => window.dispatchEvent(new CustomEvent("school:me")));
+  await page.locator("#handbook .hb-office > summary").click();
+  await expect(page.locator("#handbook .prn-songwall")).toHaveCount(1);
+  await expect(page.locator("#handbook .prn-heard-v")).toContainText("前の版で書いた紙");
+  await page.keyboard.press("Escape");
   await walk(page);
   const left = await page.evaluate(() => JSON.parse(localStorage.getItem("principal.v1")).songs.length);
   const m1 = await page.evaluate(() => Object.keys(JSON.parse(localStorage.getItem("mystery.v1")).solved).length);
@@ -100,7 +108,8 @@ test("前の版の記録: 第2章の記録が壊れていても、エラーに�
   await seed(page, OLD.solved, { "mystery2.v1": '{"started":true,"have":"x","chain":{"L":3},"paths":[null,{"ids":"a"}],"plugged":5' });
   await open(page, testInfo);
   await page.evaluate(() => window.Mystery.openOffice());
-  await page.evaluate(() => window.Mystery.close());
+  await expect(page.locator("#office")).toBeVisible();
+  await page.evaluate(() => { location.hash = "#/"; });
   await walk(page);
   const r = await page.evaluate(() => ({ s2: window.Mystery2.started(), m1: !!localStorage.getItem("mystery.v1") }));
   // 形の違う第2章の記録（読める JSON だが型が違う）

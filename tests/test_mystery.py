@@ -206,3 +206,34 @@ class Talk(unittest.TestCase):
         t = json.loads(mystery.PRINCIPAL_TALK.read_text(encoding="utf-8"))
         q = json.loads(mystery.QUOTES.read_text(encoding="utf-8"))
         self.assertEqual(mystery.check_talk(t, q), [])
+
+
+class Stories(unittest.TestCase):
+    """指示書 074: 校長室の話とおすすめアルバム（principal_stories.json）の形の確かめ"""
+
+    def setUp(self):
+        self.s = json.loads(mystery.STORIES.read_text(encoding="utf-8"))
+        self.g = json.loads(mystery.GRAPH.read_text(encoding="utf-8"))
+        self.m = json.loads(mystery.PRINCIPAL.read_text(encoding="utf-8"))["moods"]
+
+    def test_real_data(self):
+        self.assertEqual(mystery.check_stories(self.s, self.g, self.m), [])
+
+    def test_finds_problems(self):
+        s = copy.deepcopy(self.s)
+        s["talks"][1]["id"] = s["talks"][0]["id"]
+        s["talks"][0]["place"] = "kitchen"
+        a = s["talks"][0]["albums"][0]
+        a["moods"] = ["ねむい"]
+        a["artist_id"] = "no-such-person"
+        a["say"] = ["あ" * 91]
+        del s["talks"][2]["title"]
+        s["hello"]["mood_say"]["ねむい"] = "おやすみ。"
+        errs = "\n".join(mystery.check_stories(s, self.g, self.m))
+        for w in ("id が重なって", "place「kitchen」", "気分「ねむい」", "graph.json にいません", "90字まで", "title がありません", "mood_say: 「ねむい」"):
+            self.assertIn(w, errs)
+
+    def test_empty_artist_id_is_ok(self):
+        s = copy.deepcopy(self.s)
+        s["talks"][0]["albums"][0]["artist_id"] = ""
+        self.assertEqual(mystery.check_stories(s, self.g, self.m), [])

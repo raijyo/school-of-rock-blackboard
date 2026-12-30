@@ -527,7 +527,7 @@
     resize();
     const i = Math.max(0, data.rooms.findIndex((r) => r.id === fromRoom));
     const spFrom = SPECIAL_DOORS.find((q) => q.id === fromRoom);
-    const fx = spFrom ? specialX(spFrom) : doorX(i);
+    const fx = fromRoom === "office" ? worldW() - 40 : spFrom ? specialX(spFrom) : doorX(i); // 校長室（指示書 074）から戻ったら、校長室の扉の前
     // 教室から戻ってきたら、そのドアの前に立つ
     corridor.me = { x: fx, y: FLOOR_FAR + 14, tx: fx, ty: FLOOR_FAR + 14, dir: "down", step: 0, stepT: 0, s: 1, a: 1 };
     if (!fromRoom) { corridor.me.x = corridor.me.tx = doorX(0) - 30; corridor.me.y = corridor.me.ty = 150; }
@@ -1353,6 +1353,8 @@
       // 謎解き 第2章（指示書 065）: 校長室と反対の端の放送室の扉と、壁の配電盤。始めてから出る
       { kind: "broadcast", x: 70, hit: [70 - DOOR_W / 2 - 4, WALL_BASE - DOOR_H - 15, DOOR_W + 8, DOOR_H + 21], label: "放送室の扉", mystery: "corridor:broadcast" },
       { kind: "panel", x: gap(PANEL_GAP), hit: [gap(PANEL_GAP) - 16, 49, 32, 28], label: "配電盤", mystery: "corridor:panel" },
+      // 第2章の始まり（指示書 074 で移した）。第1章を解いた人だけに出る
+      { kind: "radio", x: hallX(0.78), hit: [hallX(0.78) - 14, WALL_BASE - 30, 28, 30], label: "棚のラジオ", mystery: "corridor:radio" },
     ];
     for (const s of list) s.t = -10; // 触ってからの秒数（-10 は触っていない）
     // 前に拾ったピックは、床にない（持ち物に残っている。指示書 041）
@@ -2057,6 +2059,19 @@
             const dy = Math.min(8, age * 30);
             R(g, x0 + 14, y0 + 52 + dy, 4, 6, drinks[s.n % 6]);
           }
+          break;
+        }
+        case "radio": { // 棚のラジオ（指示書 074）。ザーと鳴っている
+          if (!spotShown(s)) break;
+          const x0 = sx - 26, y0 = WB - 30 + shake;
+          R(g, x0, y0, 52, 30, "#6a3a1a"); R(g, x0, y0, 52, 3, "#8a5028"); R(g, x0 + 4, y0 + 8, 44, 18, "#4a2810"); R(g, x0 + 24, y0 + 8, 2, 18, "#6a3a1a");
+          const ry = y0 - 22;
+          R(g, x0 + 8, ry, 36, 22, "#3a2a1a"); R(g, x0 + 10, ry + 2, 32, 18, "#c9a46a");
+          for (let k = 0; k < 4; k++) R(g, x0 + 12, ry + 5 + k * 4, 14, 2, "#7a5a3a"); // スピーカーの網
+          R(g, x0 + 30, ry + 5, 10, 6, "#f4f1e6"); R(g, x0 + 32 + (still ? 2 : Math.floor(t / 400) % 6), ry + 6, 1, 4, "#c0392b"); // 目盛り
+          R(g, x0 + 32, ry + 13, 6, 5, "#2a1a10");
+          for (let k = 0; k < 10; k++) R(g, x0 + 40 - k, ry - 2 - k * 2, 1, 2, "#999"); // アンテナ
+          if (!still && Math.floor(t / 500) % 2) { R(g, x0 + 2, ry + 4, 2, 2, "#f4f1e6"); R(g, x0 - 2, ry + 2, 2, 2, "#f4f1e6"); }
           break;
         }
         case "metronome": {
@@ -4772,7 +4787,7 @@
 
   // ---- 廊下
   const SPOT_VERB = { diary: "拾う", principal: "調べる", frames: "並べ替える", broadcast: "調べる", panel: "開けてみる", locker: "開けてみる", board: "見る", cowbell: "スティックで叩く", clock: "今の時刻", trophy: "いちばんの人", pick: "拾う",
-    plant: "かげを見る", vending: "1枚出てくる", metronome: "ネジを巻く", cloth: "見る" };
+    plant: "かげを見る", vending: "1枚出てくる", metronome: "ネジを巻く", cloth: "見る", radio: "聴く" };
   const SPOT_TARGET = { cowbell: "cowbell", metronome: "metronome" }; // 使い先（指示書 041）
   // 押したあとに実在の人・曲・作品が1つ分からない、動くだけのしかけ（指示書 038）。絵と置き場所は残す
   // 041 で、ピックと鉢植えは拾う場所、非常ベルとメトロノームは使い先になった
@@ -4789,7 +4804,7 @@
         return withItem(x ? { text: `楽譜がなだれ落ちた！ 間にはさまっていたのは${albumLine(x)}`, buttons: toBoardBtn(x.n) } : { text: "楽譜がなだれ落ちた！" }, "sticks");
       }
       case "cowbell": return useTarget("cowbell"); // スティックで叩くとトリビア（指示書 041）
-      case "diary": case "principal": case "frames": case "broadcast": case "panel": { // 謎解き（指示書 042・065）
+      case "diary": case "principal": case "frames": case "broadcast": case "panel": case "radio": { // 謎解き（指示書 042・065・074）
         const r = MY() && MY().spot(s.mystery);
         return r || { text: s.kind === "principal" ? "校長室の扉。いまは開かない" : "" };
       }
