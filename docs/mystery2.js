@@ -1,7 +1,7 @@
 // 謎解き 第2章「だれもいない放送室」（指示書 065）。第1章（docs/mystery.js）の部品を共通に使い、extend() で足す。
 // データは docs/data/mystery2.json（答えと条件。scripts/mystery.py --check で graph.json と照らす）。
 // 記録は localStorage の "mystery2.v1"（第1章の "mystery.v1" とは別。消すのも章ごと）。読めない・書けない端末でも、その場では遊べる。
-// 第1章を解いた人だけが、校長室の棚のラジオから始められる（データの open が true のときだけ。分けて入れている途中は始められない）。
+// 第1章を解いた人だけが、ホールの棚のラジオから始められる（指示書 074 で校長室から移した）（データの open が true のときだけ。分けて入れている途中は始められない）。
 (function () {
   "use strict";
   const KEY = "mystery2.v1";
@@ -104,7 +104,7 @@
     return true;
   }
 
-  // 校長室の棚のラジオ（始まり）
+  // ホールの棚のラジオ（始まり）
   function renderRadio(p) {
     p.setAttribute("aria-label", "棚のラジオ");
     p.append(K.head("棚のラジオ", true));
@@ -669,6 +669,9 @@
     const tape = D.items.find((x) => x.spot === where);
     if (tape) return pickup(tape.id);
     switch (where) {
+      case "corridor:radio": // ホールの棚のラジオ（第1章を解いた人だけ。指示書 074）
+        if (!canStart()) return null;
+        return { text: started() ? "第2章の途中。棚のラジオはザーと鳴っている" : "棚のラジオが、ザーと鳴っている", buttons: [sbtn(started() ? "ラジオを聴く" : "ラジオを聴く（第2章が始まる）", () => K.show({ kind: "radio" }))] };
       case "corridor:broadcast":
         if (!started()) return null;
         if (opened()) return { text: solved("broadcast") ? "放送室。好きな2人を選ぶと、放送してくれる" : "放送室の扉。3本の線が差してある", buttons: [sbtn("放送室に入る", () => K.show({ kind: "studio" }))] };
@@ -688,6 +691,7 @@
     }
   }
   function spotLive(where) {
+    if (where === "corridor:radio") return canStart();
     if (!started()) return false;
     return ["corridor:broadcast", "corridor:panel", "music:locker", "staff:phone"].includes(where);
   }
@@ -770,15 +774,6 @@
     return true;
   }
 
-  // ---------------------------------------------------------------- 校長室の棚のラジオ（第1章を解いた人だけ）
-  function office() {
-    if (!D || !D.open || !(K.opened() || debugOn())) return null;
-    const box = el("section", "mys-radio");
-    box.append(el("h3", "", "棚のラジオ"), el("p", "mys-note", started() ? "第2章の途中。ラジオはザーと鳴っている" : "棚のラジオが、ザーと鳴っている"));
-    box.append(btn(started() ? "ラジオを聴く" : "ラジオを聴く（第2章が始まる）", "mys-radio-btn", () => K.show({ kind: "radio" })));
-    return box;
-  }
-
   // ---------------------------------------------------------------- デバッグ（061 の合言葉・070）: 第2章も最後まで解いた人と同じ記録にする
   // 線は3本とも差し、謎は4つとも解け、最後の謎で作った道を1本貼ってある。答えは data/mystery2.json と黒板から作る（ここには書かない）
   function debugFill() {
@@ -821,7 +816,7 @@
     init(kit) { K = kit; },
     started: () => started(),
     fresh: () => started() && mem.notes.length > (mem.noteSeen || 0),
-    render, spot, spotLive, finds, pending, noteSection, office, debugFill, debugClear, itemsOnly,
+    render, spot, spotLive, finds, pending, noteSection, debugFill, debugClear, itemsOnly,
     items: () => (started() ? D.items.filter((x) => has(x.id)) : []),
   };
   fetch("data/mystery2.json", { cache: "no-cache" }).then((r) => (r.ok ? r.json() : null)).then((j) => {

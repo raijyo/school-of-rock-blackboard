@@ -126,5 +126,34 @@ class JacketsFile(unittest.TestCase):
         self.assertEqual({p.name: p.read_text(encoding="utf-8") for p in (self.parts / T).glob("*.json")}, src, "届いたファイルは変えない")
 
 
+class PrincipalJackets(unittest.TestCase):
+    """校長室のおすすめアルバムのジャケット（指示書 074）"""
+    def setUp(self):
+        self.tmp = Path(tempfile.mkdtemp())
+        self.stories = self.tmp / "stories.json"
+        self.path = self.tmp / "principal_jackets.json"
+        albums = [{"artist_id": T, "artist": "X", "title": "Thriller", "year": 1982}, {"artist_id": T, "artist": "X", "title": "Bad", "year": 1987},
+                  {"artist_id": "", "artist": "Nobody", "title": "Lost", "year": 1999}]
+        self.stories.write_text(json.dumps({"talks": [{"id": "a", "albums": albums}]}), encoding="utf-8")
+
+    def tearDown(self):
+        shutil.rmtree(self.tmp)
+
+    def test_finds_keeps_and_limits(self):
+        net = FakeNet(wd=[{"item": "Q1", "title": "Thriller", "sp": SP["A"], "y": 1982}], titles={SP["A"]: "Thriller"})
+        L.principal_jackets({T: {"qid": QID}}, stories=self.stories, path=self.path, get=net, sleep=nosleep, today="2026-12-30", limit=1)
+        j = json.loads(self.path.read_text(encoding="utf-8"))
+        self.assertEqual(j[f"{T}::Thriller"]["spotify"], SP["A"])
+        self.assertNotIn(f"{T}::Bad", j, "1日の上限を超えた分は、次の日に探す")
+        self.assertEqual(j["Nobody::Lost"]["spotify"], "")
+        # 確かめたものは取り直さない。次の日は残りの1枚だけ
+        net2 = FakeNet()
+        L.principal_jackets({T: {"qid": QID}}, stories=self.stories, path=self.path, get=net2, sleep=nosleep, today="2026-12-31", limit=1)
+        self.assertTrue(all("Thriller" not in c for c in net2.calls))
+        j = json.loads(self.path.read_text(encoding="utf-8"))
+        self.assertEqual(j[f"{T}::Bad"]["spotify"], "")
+        self.assertEqual(j[f"{T}::Thriller"]["spotify"], SP["A"])
+
+
 if __name__ == "__main__":
     unittest.main()
