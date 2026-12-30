@@ -1682,9 +1682,9 @@
   // 窓の空の太陽と月（朝は低く、昼は高く、夕方は山の近くで大きく赤く。夜は月）
   function skyBody(g, wx, wy0, ww, part, sky, i) {
     if (part === "night") {
-      const f = moonPhase(), r = 6, cx = i % 2 ? wx + ww - 13 : wx + 13, cy = wy0 + 12, k = Math.cos(f * Math.PI * 2); // 窓の桟にかからない所
+      const f = moonPhase(), r = 6, cx = wx + 12 + (i % 2) * 2, cy = wy0 + 12, k = Math.cos(f * Math.PI * 2); // 窓の桟にかからない所
       g.globalAlpha = 0.18; disc(g, cx, cy, r + 4, "#c8d4ff"); g.globalAlpha = 1; // 月のまわりのうすい光
-      g.globalAlpha = 0.35; disc(g, cx, cy, r, "#3a4a80"); g.globalAlpha = 1; // 欠けている所（空より少しだけ明るい）
+      g.globalAlpha = 0.22; disc(g, cx, cy, r, "#3a4a80"); g.globalAlpha = 1; // 欠けている所（空より少しだけ明るい）
       g.fillStyle = sky.sun;
       for (let y = -r; y <= r; y++) {
         const w = Math.sqrt(Math.max(0, r * r - y * y));
