@@ -222,6 +222,10 @@
 "at": 1797951978,
 "t": "Black Oak Arkansas is an American Southern rock band named after the band's hometown of Black Oak, Arkansas. The band reached the height of its fame in the 1970s, charting ten albums. Their style is notable for multiple guitar players and the raspy voice and on-stage antics of vocalist Jim \"Dandy\" Mangrum."
 },
+"https://en.wikipedia.org/api/rest_v1/page/summary/Blind_Boy_Fuller": {
+"at": 1798621653,
+"t": "Fulton Allen, known as Blind Boy Fuller, was an American blues guitarist and singer. Fuller was one of the most popular of the recorded Piedmont blues artists, along with Blind Blake, Josh White, and Buddy Moss."
+},
 "https://en.wikipedia.org/api/rest_v1/page/summary/Blind_Channel": {
 "at": 1797829649,
 "t": "Blind Channel is a Finnish nu metal band from Oulu. They represented Finland in the Eurovision Song Contest 2021 with the song \"Dark Side\", finishing in sixth place. The band define their musical style as \"violent pop\"."
@@ -238,6 +242,10 @@
 "at": 1797951978,
 "m": "Originally formed in 1992 with the name Golden Age, the band switched to the name Bluvertigo shortly before recording their first album. The founding members are Morgan (Marco Castoldi), Andy (Andrea Fumagalli) and Marco Pancaldi. Drummer Sergio Carnevale joined the band in 1994 while Pancaldi was replaced by Livio Magnini in 1996. Bluvertigo's first album, Acidi e basi (\"Acids and Bases\"), was released in 1995.",
 "t": "Bluvertigo was an Italian alternative rock band from Milan."
+},
+"https://en.wikipedia.org/api/rest_v1/page/summary/Bob_Gibson_(musician)": {
+"at": 1798621653,
+"t": "Samuel Robert Gibson was an American folk musician and a key figure in the folk music revival in the late 1950s and early 1960s. His principal instruments were banjo and 12-string guitar."
 },
 "https://en.wikipedia.org/api/rest_v1/page/summary/Bob_Weir": {
 "at": 1798618221,
@@ -287,6 +295,10 @@
 "https://en.wikipedia.org/api/rest_v1/page/summary/Brent_Faiyaz": {
 "at": 1797951978,
 "t": "Christopher Brent Wood, known professionally as Brent Faiyaz, is an American singer, songwriter, rapper, and record producer. Faiyaz rose to prominence with his guest performance alongside Shy Glizzy on GoldLink's 2016 single \"Crew\". The song peaked at number 45 on the Billboard Hot 100, received octuple platinum certification by the Recording Industry Association of America (RIAA), and was nominated for Best Rap/Sung Performance at the 59th Annual Grammy Awards. The following year, Faiyaz released his debut studio album, Sonder Son (2017). He is noted for his \"sly vocals\" and \"atmospheric slow jam productions,\" along with occasional rapping."
+},
+"https://en.wikipedia.org/api/rest_v1/page/summary/Brenton_Wood": {
+"at": 1798621653,
+"t": "Alfred Jesse Smith, known professionally as Brenton Wood, was an American singer and songwriter. Three 1967 singles of Wood's, \"The Oogum Boogum Song\", \"Gimme Little Sign\", and \"Baby You Got It\" were hits."
 },
 "https://en.wikipedia.org/api/rest_v1/page/summary/Brody_Dalle": {
 "at": 1798124737,
@@ -935,6 +947,10 @@
 "at": 1797951978,
 "t": "Guy-Hervé Imboua, better known by his stage name H Magnum, is an Ivorian rapper and singer signed to the LoudSchool Production record label."
 },
+"https://en.wikipedia.org/api/rest_v1/page/summary/Harry_Chapin": {
+"at": 1798621653,
+"t": "Harry Forster Chapin was an American singer-songwriter, philanthropist, and hunger activist best known for his folk rock and pop rock songs. He achieved worldwide success in the 1970s. Chapin, a Grammy Award-winning artist and Grammy Hall of Fame inductee, has sold over 16 million records worldwide."
+},
 "https://en.wikipedia.org/api/rest_v1/page/summary/Hatari_(band)": {
 "at": 1797829649,
 "t": "Hatari are an Icelandic techno, industrial and punk rock band and performance art group from Reykjavík. Their public image incorporates elements of anti-capitalism and BDSM attire. The band currently consists of Klemens Hannigan, Einar Stefánsson and Davíð Katrínarson, the latter of whom replacing original member Matthías Haraldsson in 2023. They have released an album and an extended play, encompassing several singles. Hatari represented Iceland in the Eurovision Song Contest 2019 with their song \"Hatrið mun sigra\", finishing tenth."
@@ -1066,6 +1082,10 @@
 "at": 1797951978,
 "t": "Jason Ricci is an American harmonica player and singer. In addition to his solo albums, Ricci has appeared as a guest harmonica player on albums with Johnny Winter, Terence Blanchard, Nick Curran, Ana Popović, Walter Trout, Cedric Burnside, The Mannish Boys and Joe Louis Walker among others. Ricci was named \"Best Harmonica Player\" at the 2010 Blues Music Awards, and also performed on Grammy winning 2014 Johnny Winter album Step Back. In February 2015, Ricci played at the Rock and Roll Hall of Fame with the Paul Shaffer Band, Tom Morello and Zac Brown to induct The Paul Butterfield Blues Band. Ricci also continues touring with his band Jason Ricci and the Bad Kind as well as with other bands such as: \"Harmonicon\", \"JJ Appleton and Jason Ricci\" and \"Mark Hummel's Harmonica Blowout\". In 2017, Jason Ricci and The Bad Kind signed a record deal with the Eller Soul label and released their new album Approved By Snakes released on June 16, 2017."
 },
+"https://en.wikipedia.org/api/rest_v1/page/summary/Jason_Wade": {
+"at": 1798621653,
+"t": "Jason Michael Wade is an American musician, best known as the lead vocalist and guitarist of the alternative rock band Lifehouse."
+},
 "https://en.wikipedia.org/api/rest_v1/page/summary/Jawbreaker_(band)": {
 "at": 1798413423,
 "t": "Jawbreaker is an American punk rock band that was initially active from 1986 to 1996, and reunited in 2017. The band is considered to be extremely influential to the 1990s emo and punk genre with their \"poetic take on hardcore.\" Their influence on the punk scene has led some critics to label Jawbreaker as the best punk rock band of the 1990s."
@@ -1078,6 +1098,14 @@
 "at": 1797951978,
 "m": "After spending her younger years in Erbray near Châteaubriant, Cherhal studied philosophy before moving to Paris. She started her singing career playing piano – solo, or accompanied by her guitarist Éric Löhrer in small concert venues. At the time she sported long, plaited hair. After a six-title CD (edited by Madame Suzie), she released an album entitled \"Jeanne Cherhal\" with the independent label Tôt ou tard.",
 "t": "Jeanne Cherhal is a French singer-songwriter."
+},
+"https://en.wikipedia.org/api/rest_v1/page/summary/Jeff_Tweedy": {
+"at": 1798621653,
+"t": "Jeffrey Scot Tweedy is an American musician, author, and record producer, best known as the lead vocalist and guitarist of the band Wilco. Tweedy, originally from Belleville, Illinois, began his music career in high school with his band The Plebes along with Jay Farrar, also in the band. The Plebes later became the alternative country band Uncle Tupelo."
+},
+"https://en.wikipedia.org/api/rest_v1/page/summary/Jeff_Young": {
+"at": 1798621653,
+"t": "Jeffrey \"Jeff\" Young is an American guitarist. He graduated from Musicians Institute in 1985, and is best known for his time with the thrash metal band Megadeth, appearing on the 1988 album So Far, So Good... So What!. In 1998, Young co-wrote, produced and played on the world-fusion album Chameleon by Badi Assad. In addition to his subsequent music projects, he served as a writer for Guitar for the Practicing Musician."
 },
 "https://en.wikipedia.org/api/rest_v1/page/summary/Jeremy_Spencer": {
 "at": 1798124737,
@@ -1102,6 +1130,10 @@
 "https://en.wikipedia.org/api/rest_v1/page/summary/Jimmy_Nolen": {
 "at": 1798124002,
 "t": "Jimmy Nolen was an American guitarist, known for his distinctive \"chicken scratch\" lead guitar playing in James Brown's bands. In its survey of \"The 100 Greatest Guitarists of All Time,\" the English magazine Mojo ranks Nolen number 12. Rolling Stone named Nolen the 12th greatest guitarist of all time in 2023."
+},
+"https://en.wikipedia.org/api/rest_v1/page/summary/Joan_Armatrading": {
+"at": 1798621653,
+"t": "Joan Anita Barbara Armatrading is an English singer-songwriter and guitarist. Her first major commercial success came with her third and fourth albums, Joan Armatrading (1976) and Show Some Emotion (1977), and she continues to play live and record studio albums. A three-time Grammy Award nominee, Armatrading has also been nominated twice for BRIT Awards as Best Female Artist. She received an Ivor Novello Award for Outstanding Contemporary Song Collection in 1996."
 },
 "https://en.wikipedia.org/api/rest_v1/page/summary/Joe_Stump": {
 "at": 1798113656,
@@ -1349,6 +1381,10 @@
 "at": 1797951978,
 "t": "Liniker de Barros Ferreira Campos, widely known as Liniker, is a Brazilian singer-songwriter and former bandleader for Brazilian soul and Black music band Liniker e os Caramelows. Her voice has been described as 'powerful and low-pitched' with a 'slightly raspy, soul-singer' character as well as 'versatile' with a 'recurrent falsetto' and 'easily recognisable timbre', with occasional comparisons arising towards Tim Maia. Liniker is an openly trans woman, and her music is an influence on young Brazilians facing gender discrimination, an audience which 'rarely finds itself represented in Brazilian music'."
 },
+"https://en.wikipedia.org/api/rest_v1/page/summary/Lisa_Hannigan": {
+"at": 1798621653,
+"t": "Lisa Margaret Hannigan is an Irish musician, singer, composer, and voice actress. She began her musical career as a member of Damien Rice's band. Since beginning her solo career in 2007, she has released three albums: Sea Sew (2008), Passenger (2011), and At Swim (2016). Hannigan's music has received award nominations in Ireland and the United States. Hannigan drew attention in North America for her role as Blue Diamond in Steven Universe, an animated television series created by Rebecca Sugar."
+},
 "https://en.wikipedia.org/api/rest_v1/page/summary/Lisa_LeBlanc": {
 "at": 1797951978,
 "t": "Lisa LeBlanc, is a Canadian singer-songwriter and banjoist, known for her enthusiastic \"trash folk\" performances. She has been noted for her \"distinct\" blend of folk, rock, and disco with both English and French language lyrics combined with chiac and her Acadian accent. Her accolades include two Félix Awards and an East Coast Music Award. She has also been nominated for three Juno Awards, the SOCAN Songwriting Prize, and shortlisted for the Polaris Music Prize twice."
@@ -1360,6 +1396,10 @@
 "https://en.wikipedia.org/api/rest_v1/page/summary/Little_Boots": {
 "at": 1797829649,
 "t": "Victoria Christina Mason, known professionally as Little Boots, is an English singer, songwriter, and DJ. Formerly the lead singer and keyboardist of Dead Disco, she started her musical career in 2005, and rose to prominence after releasing her single, \"Stuck on Repeat\" (2008). Little Boots is known for her blend of electropop, synth-pop, and disco, with her music focusing on lyrical themes of love, heartbreak, and personal acceptance."
+},
+"https://en.wikipedia.org/api/rest_v1/page/summary/Little_Green_Cars": {
+"at": 1798621653,
+"t": "Little Green Cars was an Irish indie rock band formed in Dublin in 2008. The band announced on 21 March 2019 that they were disbanding. In the wake of the band's breakup, four of the band members formed Soda Blonde while Stevie Appleby went on to a solo career."
 },
 "https://en.wikipedia.org/api/rest_v1/page/summary/Liv_Kristine": {
 "at": 1797829649,
@@ -2114,6 +2154,10 @@
 "at": 1797951978,
 "t": "Gregory Skyler Taylor, known professionally as Skyzoo, is an American rapper, director, and songwriter. He has released a number of notable solo and collaborative albums, including Cloud 9: The 3 Day High with 9th Wonder in 2006, The Salvation in 2009, A Dream Deferred in 2012, Music for My Friends in 2015, The Easy Truth with Apollo Brown in 2016, Retropolitan with Pete Rock in 2019, and his most recent solo album Keep Me Company. Skyzoo has also released a plethora of mixtapes including Corner Store Classic and The Great Debater throughout his career, and has worked with artists such as Jill Scott, Wale, Lloyd Banks, Dr. Dre, Black Thought, Jadakiss, Talib Kweli, Spike Lee, John Legend, among others. Skyzoo has headlined or co-headlined often-yearly tours throughout America, Europe, Africa, Australia, and Asia, and he owns and operates the independent record label First Generation Rich."
 },
+"https://en.wikipedia.org/api/rest_v1/page/summary/Sleigh_Bells_(band)": {
+"at": 1798621653,
+"t": "Sleigh Bells is an American musical duo based in Brooklyn, New York, formed in 2008 and consisting of vocalist Alexis Krauss and guitarist/producer Derek Miller. The group became known for its overdriven style of noise pop, which incorporates elements from various genres, including pop, hip hop, metal, and punk."
+},
 "https://en.wikipedia.org/api/rest_v1/page/summary/Smokie_(band)": {
 "at": 1797829649,
 "t": "Smokie are an English rock band from Bradford, Yorkshire. The band found success at home and abroad after teaming up with Mike Chapman and Nicky Chinn. They have had a number of lineup changes and were still actively touring in 2024. Their most popular hit single, \"Living Next Door to Alice\", peaked at No. 3 on the UK Singles Chart and, in March 1977, reached No. 25 on the Billboard Hot 100, as well as going to No. 1 on the Australian singles chart. Other hit singles include \"If You Think You Know How to Love Me\", \"Oh Carol\", \"Lay Back in the Arms of Someone\", and \"I'll Meet You at Midnight\"."
@@ -2169,6 +2213,10 @@
 "https://en.wikipedia.org/api/rest_v1/page/summary/Stephen_Marley": {
 "at": 1797839941,
 "t": "Stephen Robert Nesta Marley is a Jamaican-American musician. The son of Bob Marley, Marley is an eight-time Grammy Award winner, three times as a solo artist, twice as a producer of his younger paternal half-brother Damian Marley's Halfway Tree and Welcome to Jamrock albums, and a further three times as a member of his older brother Ziggy Marley's group Ziggy Marley & The Melody Makers."
+},
+"https://en.wikipedia.org/api/rest_v1/page/summary/Steve_Earle": {
+"at": 1798621653,
+"t": "Stephen Fain Earle is an American country, rock, and folk singer-songwriter and actor. He began his career as a songwriter in Nashville."
 },
 "https://en.wikipedia.org/api/rest_v1/page/summary/Steve_Lacy": {
 "at": 1798618221,
@@ -2310,6 +2358,10 @@
 "https://en.wikipedia.org/api/rest_v1/page/summary/The_Dream_Syndicate": {
 "at": 1797951978,
 "t": "The Dream Syndicate is an American alternative rock band from Los Angeles, California, originally active from 1981 to 1989, and reunited since 2012. The band is associated with the Paisley Underground music movement; of the bands in that movement, according to the Los Angeles Times, the Dream Syndicate \"rocked with the highest degree of unbridled passion and conviction.\" Though never commercially successful, the band met with considerable acclaim, especially for its songwriting and guitar playing. Bandleader Steve Wynn reformed the band in 2012, and four studio albums have been released since 2017."
+},
+"https://en.wikipedia.org/api/rest_v1/page/summary/The_Dubliners": {
+"at": 1798621653,
+"t": "The Dubliners were an Irish folk band founded in Dublin in 1962 as The Ronnie Drew Ballad Group, named after its founding member; they subsequently renamed themselves The Dubliners. The line-up saw many changes in personnel over their fifty-year career, but the group's success was centred on lead singers Luke Kelly and Ronnie Drew. The band achieved international success with their lively Irish folk songs, traditional street ballads, and instrumentals."
 },
 "https://en.wikipedia.org/api/rest_v1/page/summary/The_Equals": {
 "at": 1797951978,
@@ -2484,6 +2536,10 @@
 "at": 1797839941,
 "t": "Daystar Shemuel Shua Peterson, known professionally as Tory Lanez, is a Canadian singer and rapper. Known for his versatility and blending R&B and hip-hop in his music, he was first discovered by Sean Kingston. He came to initial recognition with his mixtape Conflicts of My Soul: The 416 Story, released in August 2013. In 2015, Lanez signed with record producer Benny Blanco's Mad Love Records, an imprint of Interscope Records."
 },
+"https://en.wikipedia.org/api/rest_v1/page/summary/Tosin_Abasi": {
+"at": 1798621653,
+"t": "Tosin Abasi is an American musician, best known as the founder and lead guitarist of the instrumental progressive metal band Animals as Leaders. He has recorded and released five albums with Animals as Leaders: a self-titled debut, Weightless, The Joy of Motion, The Madness of Many, and their most recent album, Parrhesia."
+},
 "https://en.wikipedia.org/api/rest_v1/page/summary/Touch%C3%A9_Amor%C3%A9": {
 "at": 1797951978,
 "t": "Touché Amoré is an American post-hardcore band from Los Angeles formed in 2007. Since 2010, the band has consisted of vocalist Jeremy Bolm, guitarists Clayton Stevens and Nick Steinhardt, bassist Tyler Kirby, and drummer Elliot Babin. To date, Touché Amoré has released six studio albums: ...To the Beat of a Dead Horse in 2009, Parting the Sea Between Brightness and Me in 2011, Is Survived By in 2013, Stage Four in 2016, Lament in 2020, and Spiral in a Straight Line in 2024."
@@ -2495,6 +2551,10 @@
 "https://en.wikipedia.org/api/rest_v1/page/summary/Travie_McCoy": {
 "at": 1797839941,
 "t": null
+},
+"https://en.wikipedia.org/api/rest_v1/page/summary/Trey_Anastasio": {
+"at": 1798621653,
+"t": "Ernest Joseph \"Trey\" Anastasio III is an American guitarist, composer, and singer-songwriter best known as the lead guitarist of the rock band Phish, which he co-founded in 1983. He is credited by name as composer of 152 Phish original songs, 141 of them as a solo credit, in addition to 41 credits attributed to the band as a whole."
 },
 "https://en.wikipedia.org/api/rest_v1/page/summary/Ulf_Lundell": {
 "at": 1797829649,
@@ -3568,6 +3628,10 @@
 "m": "1882年6月17日（当時ロシアで使用されていたユリウス暦では6月5日）、サンクトペテルブルク近郊のオラニエンバウム（現・ロモノソフ）に生まれ、首都のサンクトペテルブルクで育った。ストラヴィンスキー家は16世紀末にさかのぼるポーランド系小貴族で、伝統的にその領地はリトアニア大公国の中にあったが、徐々に没落していった。父のフョードルは三男だったために財産を受け継ぐことはなかったが、マリインスキー劇場づきの、当時のロシアを代表するバス歌手として有名だった。両親の希望で官吏の道を目ざして、イーゴリは現在のサンクトペテルブルク大学法学部へ1901年に入学したが、その一方で週に一度音楽理論を学んだ。法学部で知りあったリムスキー＝コルサコフの末子であるウラディーミルの勧めによって、1902年夏にリムスキー＝コルサコフと会い、個人授業が受けられることになった。同年11月に父が没した。",
 "t": "イーゴリ・フョードロヴィチ・ストラヴィンスキー は、ロシアの作曲家。"
 },
+"https://ja.wikipedia.org/api/rest_v1/page/summary/%E3%82%A4%E3%83%BC%E3%82%B5%E3%83%BC%E3%83%B3_(%E3%83%9F%E3%83%A5%E3%83%BC%E3%82%B8%E3%82%B7%E3%83%A3%E3%83%B3)": {
+"at": 1798621653,
+"t": "イーサーン は、ノルウェー出身のヘヴィメタルミュージシャン。ノルウェーのシンフォニックブラックメタルバンド、エンペラーの中心人物として著名。現在は、自身と同名のソロプロジェクトを中心に活動している。"
+},
 "https://ja.wikipedia.org/api/rest_v1/page/summary/%E3%82%A4%E3%83%BC%E3%82%B8%E3%83%BC%E3%83%BB%E3%82%A4%E3%83%BC": {
 "at": 1797839941,
 "t": "イージー・イー（Eazy-E）の芸名で知られるエリック・リン・ライト は、アメリカ合衆国の音楽プロデューサー、ラッパー、実業家（レーベル経営者）。ヒップホップ・グループ、N.W.Aでの活動のほか、ソロ活動、レコード・プロデュース、レーベル経営を行った。ファンからは、「ギャングスタ・ラップのゴッドファーザー」とも呼ばれることがあった。カリフォルニア州コンプトンで生まれ、10年生の時に高校を退学し、主に麻薬の売買で生計を立て、後にルースレス・レコード を設立。イージーはラッパーとなった。"
@@ -3944,6 +4008,7 @@
 },
 "https://ja.wikipedia.org/api/rest_v1/page/summary/%E3%82%A8%E3%83%AA%E3%83%83%E3%82%AF%E3%83%BB%E3%82%B8%E3%83%A7%E3%83%B3%E3%82%BD%E3%83%B3": {
 "at": 1798618221,
+"m": "11歳の頃からギターを始め、1969年にサイケデリック・ロックバンドMarianiに加入。シングル\"Re-birth Day\"でデビュー。アルバムレコーディングを行うも当時未発表のままバンドは自然消滅する。1974年に、スタジオ・ミュージシャンとしての活動を開始する。同年にエレクトロマグネッツを結成、1枚のアルバムを発表後、しばらくスタジオ・ミュージシャンとしての活動が続く。1970年代後半から1980年代前半には、キャット・スティーヴンス、クリストファー・クロス、キャロル・キング等のレコーディングに参加しており、1984年、クロスの推薦によりソロ名義でのレコーディング契約を得た。1986年の4月に、初のソロ・アルバム『Tones』をリリース。収録曲「Zap」は第29回グラミー賞で最優秀ロック・インストゥルメンタル・パフォーマンス賞にノミネートされ、自身初のグラミー賞ノミネートを果たした。",
 "t": "エリック・ジョンソン は、アメリカテキサス州オースティン出身のギタリスト、作曲家、音楽家。"
 },
 "https://ja.wikipedia.org/api/rest_v1/page/summary/%E3%82%A8%E3%83%AA%E3%83%83%E3%82%AF%E3%83%BB%E3%83%89%E3%83%AB%E3%83%95%E3%82%A3%E3%83%BC": {
@@ -4089,6 +4154,11 @@
 "https://ja.wikipedia.org/api/rest_v1/page/summary/%E3%82%AA%E3%83%95%E3%82%B9%E3%83%97%E3%83%AA%E3%83%B3%E3%82%B0": {
 "at": 1797829649,
 "t": "オフスプリング は、1984年に結成された、アメリカ合衆国カリフォルニア州オレンジ郡出身のポップパンクバンド。代表曲は「プリティ・フライ」、「オール・アイ・ウォント」、「ヒット! ザット」、「カム・アウト・アンド・プレイ」など。作品の売り上げは全世界で4000万枚以上を記録している。"
+},
+"https://ja.wikipedia.org/api/rest_v1/page/summary/%E3%82%AA%E3%83%AA%E3%82%A2%E3%83%B3%E3%83%86%E3%82%A3%E3%83%BB%E3%83%91%E3%83%8A%E3%82%AC%E3%83%AA%E3%82%B9": {
+"at": 1798621653,
+"m": "オリアンティはオーストラリアのアデレードで、ギリシャ人の血を引く一家に生まれた。父の影響を受け6歳からアコースティックギターをはじめ、11歳でエレクトリックギターを手にした。そして、作曲と演奏に専念するため15歳のときに学校をやめた。14歳の時からイングランドとフランスでいくつかの親しいバンドとセッションしてきたが、15歳の時からスティーヴ・ヴァイのサポート・アクトとして本格的なキャリアをスタートさせ、18歳にしてカルロス・サンタナとの共演を果たした。2006年にゲフィン・レコードと契約し、2008年にはサイモン・フラー（Simon Fuller）率いる19エンタテインメントからマネージメントを受けることになった。現在はロサンゼルス在住である。",
+"t": "オリアンティ・パナガリス は、オーストラリア・アデレード出身のロックミュージシャン・ギタリスト。オリアンティ（Orianthi）の名義で歌手活動も行っている。"
 },
 "https://ja.wikipedia.org/api/rest_v1/page/summary/%E3%82%AA%E3%83%AA%E3%83%90%E3%83%BC%E3%83%BB%E3%82%A6%E3%82%A9%E3%83%AC%E3%82%B9": {
 "at": 1798413423,
@@ -4297,6 +4367,10 @@
 "m": "1960年代末、フィル・イハート（ドラムス）、デイヴ・ホープ（ベース）、リチャード・ウィリアムス（ギター）はカンサス州トピカのトピカ・ウエスト・ハイ・スクールの同学年に在学していた。彼等の一級上にはケリー・リヴグレン（キーボード、ギター）がいた。1969年、フランク・ザッパに触発されたリヴグレンは「サラトガ」（Saratoga）を結成して、カバー曲と自分が書いたプログレッシブ・ロック様のオリジナル曲を演奏し始めた。一方、イハート、ホープ、ウィリアムスが参加した「ホワイト・クローヴァー」（White Clover）というバンドも地盤を固めようとしていた。やがてホワイト・クローヴァーは成功を求めてニューオーリンズに移住して、ジャニス・ジョプリンやグレイトフル・デッドなどと交流した。",
 "t": "カンサス（Kansas）は、アメリカ合衆国出身のプログレッシブ・ロックバンドである。"
 },
+"https://ja.wikipedia.org/api/rest_v1/page/summary/%E3%82%AB%E3%83%B3%E3%83%88%E3%83%AA%E3%83%BC%E3%83%BB%E3%82%B8%E3%83%A7%E3%83%BC%E3%83%BB%E3%83%9E%E3%82%AF%E3%83%89%E3%83%8A%E3%83%AB%E3%83%89": {
+"at": 1798621653,
+"t": "ジョセフ・アレン・マクドナルド は、カントリー・ジョー・マクドナルド の名で知られるアメリカ合衆国の歌手。1960年代のサイケデリック・ロック・バンドであるカントリー・ジョー&ザ・フィッシュのリード・シンガーとして知られる。"
+},
 "https://ja.wikipedia.org/api/rest_v1/page/summary/%E3%82%AB%E3%83%B3%E3%83%8B%E3%83%90%E3%83%AB%E3%83%BB%E3%82%B3%E3%83%BC%E3%83%97%E3%82%B9": {
 "at": 1797829649,
 "t": null
@@ -4354,6 +4428,11 @@
 "at": 1797829649,
 "m": "1967年2月20日、アイルランド及びフランス系の自動車整備工ドナルド・リーランド・コバーンと、イングランド及びドイツ系のウェイトレスのウェンディ・フレイデンバーグ夫妻の間に誕生。ビートルズが大好きで、絵の上手な子供だったという。幸せな幼年期を送っていたが、1975年に両親が当時まだアメリカでは珍しかった離婚をしたことで大きな精神的衝撃を受ける。その影響からかカートは内向的で、引きこもりがちな少年に変わった。カートは、その後も父親に棄てられたという感覚を拭い去ることができなかったという。離婚後、最初は父の元へ引き取られる。トレーラーハウスの中で、ブラック・サバス、レッド・ツェッペリン、エアロスミスを聴いて育つ。特にブラック・サバスの音楽性から多大な影響を受ける。学校では友達を作らず、図書館で深く敬愛するチャールズ・ブコウスキーなどの本を借り、それを読んで過ごしていた。",
 "t": "カート・ドナルド・コバーン は、アメリカ合衆国のシンガーソングライター。ロックバンドニルヴァーナのフロントマンであり、ギタリスト、リードボーカリスト、メインソングライター。"
+},
+"https://ja.wikipedia.org/api/rest_v1/page/summary/%E3%82%AB%E3%83%BC%E3%83%88%E3%83%BB%E3%83%AD%E3%83%BC%E3%82%BC%E3%83%B3%E3%82%A6%E3%82%A3%E3%83%B3%E3%82%B1%E3%83%AB": {
+"at": 1798621653,
+"m": "1970年10月28日にペンシルベニア州フィラデルフィアで生まれる。その後、バークリー音楽大学に入学し約2年半在籍するがゲイリー・バートンのツアーのサポート・メンバーとして誘われ、そのまま活動拠点をニューヨークへ移しプロとしてのキャリアをスタートさせた。その後、ローゼンウィンケルはブルックリンに移った。1990年からジャズ・カルテット「ヒューマン・フィール」に参画した。1994年にニューヨーク市のグリニッチ・ヴィレッジ地区に開店したジャズクラブ「スモールズ」を拠点とするようになり、マーク・ターナーと本格的に共同作業を行うようになった。初リーダー・アルバム『East Coast Love Affair』（1996年）は、このクラブにおけるライブ録音である。1995年、全米芸術基金（National Endowment for the Arts）から作曲賞を受賞し「ヴァーヴ・レコード」と契約した。",
+"t": "カート・ローゼンウィンケル は、アメリカ合衆国のジャズ・ギタリスト。"
 },
 "https://ja.wikipedia.org/api/rest_v1/page/summary/%E3%82%AB%E3%83%BC%E3%83%9A%E3%83%B3%E3%82%BF%E3%83%BC%E3%82%BA": {
 "at": 1797838365,
@@ -4724,6 +4803,11 @@
 "m": "1948年3月4日、ロンドン生まれ。身長189cm。1965年、リズム・アンド・ブルース・バンドの「ザ・シン」を結成。1966年、同バンドでプロ・ミュージシャンとしてデビューし、デラム・レコードから2枚のシングルをリリース。1967年11月に解散し、翌12月に「メイベル・グリアーズ・トイショップ」に参加。マーキー・クラブ（Marquee Club）で前座バンドとして活動を開始する。メイベル・グリアーズ・トイショップが活動を開始した直後、マーキー・クラブの近くにあってミュージシャンやプロモーターなどの音楽関係者が多く集まるLa Chasse Clubでボーカリストのジョン・アンダーソンと出会い、お互いの音楽観などを話し合って意気投合して、アンダーソンをメイベル・グリアーズ・トイショップに迎え入れた。",
 "t": "クリス・スクワイア は、イングランド出身のミュージシャン。"
 },
+"https://ja.wikipedia.org/api/rest_v1/page/summary/%E3%82%AF%E3%83%AA%E3%82%B9%E3%83%BB%E3%83%89%E3%83%AC%E3%83%A4": {
+"at": 1798621653,
+"m": "サリー州サービトンで生まれ、キングストン・アポン・テムズで育った。ヤードバーズのリズムギターおよびベースを担当した。アルバム『ロジャー・ジ・エンジニア』（1966年）のジャケットの風変わりなイラストは彼の手による。ヤードバーズが解散した後、ドレヤはメンバーだったジミー・ペイジに新しいバンドのベースを担当するよう要請されたが、彼は写真家になるために断った。そしてペイジが結成したレッド・ツェッペリンのデビュー・アルバム『レッド・ツェッペリン I』の裏ジャケット写真を撮影した。1969年、ヤードバーズのメンバーだったキース・レルフの要請でルネッサンスの結成に関わるものの、すぐに脱退している。1980年代の新ヤードバーズとも言えるボックス・オブ・フロッグスに加わり、久しぶりに元気な姿を見せた。2012年・13年ごろに脳卒中により活動を引退した。長い闘病の末、2025年9月25日に78歳で亡くなったことが2025年10月2日に発表された。",
+"t": "クリス・ドレヤ は、イングランドのロック・ミュージシャン、写真家。ヤードバーズのオリジナル・のメンバー。"
+},
 "https://ja.wikipedia.org/api/rest_v1/page/summary/%E3%82%AF%E3%83%AA%E3%82%B9%E3%83%BB%E3%83%8E%E3%83%B4%E3%82%A9%E3%82%BB%E3%83%AA%E3%83%83%E3%82%AF": {
 "at": 1797829649,
 "m": "1965年5月16日、アメリカ合衆国カリフォルニア州コンプトンで生まれる。1歳の頃に、同じ州のサンペドロに移った。その後、家族の都合で1979年にワシントン州アバディーンに引っ越すが、この土地に馴染めなかったクリスは1980年の一年間を親戚の住むクロアチア（当時はユーゴスラビアの一部）のザダルで過ごした。アメリカに戻り高校を卒業した後、弟の友人であったカート・コバーンと出会う。クリスがセックス・ピストルズやラモーンズを好んで聴くことに感心したカートは、一緒にバンドを組むことを持ちかけたが、気乗りしなかったクリスはこの申し出を断った。しかし、カートから渡されたバンドのデモテープを聴き、彼の音楽的才能に感銘を受けたことで遂にバンド結成に同意した。これがニルヴァーナの始まりである。結成当初はカートがドラムを叩き、クリスがギターとボーカルを担当していた。",
@@ -4798,6 +4882,11 @@
 "m": "1991年に結成。当初のオリジナルメンバーは、ダニ・フィルス (Dani Filth) ことダニエル・デイヴィー(Vo)、ジョン・プリチャード(B)、ダレン・ホワイト(Dr)、ポール・ライアン(G)の4人であった。4作目のデモ『トータル・ファッキング・ダークネス』から、アンダーグラウンドシーンにおいて実力を発揮し始め、1994年の1stアルバム『ザ・プリンシプル・オブ・イーヴル・メイド・フレッシュ』は3万枚を超えるセールスを記録、ブラックメタルバンドとして大きな評価を得るようになった。1995年にはニコラス・バーカーがドラマーとして新たに加入。翌1996年にはバックボーカルのアンドレ・メイヤーが脱退し、それに伴う形でサラ・イザベル・デヴァが新たに加入。続けて発売したEP『ヴェンパイア・オア・ダーク・フェアリィテイルズ・イン・ファルスタイン』は、このバンド史上初の女性ボーカルとしてのデヴァを前面に押し出していた。",
 "t": "クレイドル・オブ・フィルス は、イングランド出身のエクストリーム・メタルバンド。"
 },
+"https://ja.wikipedia.org/api/rest_v1/page/summary/%E3%82%AF%E3%83%AC%E3%82%A4%E3%83%AD": {
+"at": 1798621653,
+"m": "ジョージア州アトランタで生まれ、マサチューセッツ州で育つ。クレイロは13歳で曲のカバーを始め、インターネットでギターを独学。この時期に彼女のカバーの1つがMTVの目に留まり、番組のバックグラウンド・ミュージックの制作について連絡を受けた。使用はされなかったものの、実際のスタジオで経験を得て、ミュージシャンになることがただの夢ではなくなった。2017年にシラキュース大学に入学。クレイロが最初に注目を集めたのは、2017年後半に彼女の動画「Pretty Girl」であった。もともとこの曲はトランスジェンダー法律センターのためのインディー・ロック・コンピレーションのために制作した。この曲の制作について彼女は「身の回りにあった機材を使った。小さいキーボードを使って、お母さんからの影響もあって80年代のポップスがすごく好きだったから、自分でも作ってみようと思った」と述べる。",
+"t": "クレイロ は、アメリカ合衆国のシンガーソングライター。"
+},
 "https://ja.wikipedia.org/api/rest_v1/page/summary/%E3%82%AF%E3%83%AD%E3%82%B9%E3%83%93%E3%83%BC%E3%83%BB%E3%82%B9%E3%83%86%E3%82%A3%E3%83%AB%E3%82%B9%E3%83%BB%E3%83%8A%E3%83%83%E3%82%B7%E3%83%A5%26%E3%83%A4%E3%83%B3%E3%82%B0": {
 "at": 1797829649,
 "m": "元バーズのデヴィッド・クロスビー、元バッファロー・スプリングフィールドのスティーヴン・スティルス、ホリーズ脱退間近だったグラハム・ナッシュの3人がグループを結成するきっかけとなった場所はキャス・エリオットの家だったと証言する者もいれば、ジョニ・ミッチェルの家だったと証言する者もいる。近年刊行された評伝（2019年。邦訳は2020年）では以下の説明がなされている。1968年2月14日、ホリーズはカリフォルニア州ウェスト・ハリウッドのウィスキー・ア・ゴーゴーに出演した。終演後、クロスビー、スティルス、ナッシュは車に乗り込み、ローレル・キャニオンにあるキャス・エリオットの家へ赴いた。評伝の著者ピーター・ドゲットは、「彼らがこの機会に一緒に歌わなかったとは考えられない。おそらく3人で声を合わせ、ハーモニーを楽しみ、またやりたいと思っただろう」と推測している。",
@@ -4853,6 +4942,11 @@
 "m": "2000年に1stアルバム『グッド・シャーロット(Good Charlotte)』でメジャーデビュー。2002年に発売された2ndアルバム『ヤング・アンド・ホープレス(The Young And The Hopeless)』収録の「Lifestyle Of The Rich & Famous」や「The Anthem」がヒット。アルバム自体の全世界トータルセールスも、500万枚を超えるモンスターアルバムとなる。2004年には、前作より、更にダークでポップなアルバム『クロニクル・オヴ・ライフ・アンド・デス(The Chronicles of Life and Death)』をリリース。2005年のソニックマニアでは当初トリを務める予定だったBECKとの交渉が纏まらず、替わりにトリを務めた。",
 "t": "グッド・シャーロット は、1996年にアメリカ合衆国メリーランド州で結成された5人組パンク・ロック・バンドである。日本では「グッシャー」と略されることがある。"
 },
+"https://ja.wikipedia.org/api/rest_v1/page/summary/%E3%82%B0%E3%83%A9%E3%82%A4%E3%83%A0%E3%82%B9": {
+"at": 1798621653,
+"m": "1988年カナダのバンクーバーに生まれる。独学で作曲を学び、宅録で作品を作り、2007年からグライムス名義で活動を始める。2010年1月10日、小説『デューン』からインスパイアされたデビュー・アルバム『ガイディ・プライムス』をArbutusレコーズからカセットテープで発表。同年9月20日、2枚目のアルバム『Halfaxa』をArbutusから発表。2011年5月にはリッキ・リーの北米ツアーにオープニングアクトとして参加する。2012年1月31日、4ADから3枚目のアルバム『ヴィジョンズ』をリリース。この作品は批評家から絶賛を受け、グライムスは世界的に知られるようになる。2015年11月6日、4枚目のアルバム『アート・エンジェルズ』を4ADから発表。『NME』が年間ベスト・アルバムに選ぶなど、音楽メディアから高く評価された。2020年2月21日、5枚目のアルバム『ミス・アントロポセン』を発表。",
+"t": "グライムス は、カナダ・バンクーバー出身の女性ソロ・ミュージシャン、芸術家。本名クレア・ブーシェイ。"
+},
 "https://ja.wikipedia.org/api/rest_v1/page/summary/%E3%82%B0%E3%83%A9%E3%82%B9%E3%82%B8%E3%83%A7%E3%83%BC_(%E3%83%90%E3%83%B3%E3%83%89)": {
 "at": 1797951978,
 "t": "グラスジョー は、アメリカ合衆国のポスト・ハードコアバンド。ニューヨーク州ロングアイランド出身。1993年より活動しており、現在は、ダリル・パルンボ、ジャスティン・ベック、ドゥリジャー・ラング、マニュエル・カーレロの4人がメンバーとなっている。"
@@ -4883,6 +4977,15 @@
 "https://ja.wikipedia.org/api/rest_v1/page/summary/%E3%82%B0%E3%83%AA%E3%83%BC%E3%83%B3%E3%83%BB%E3%83%AA%E3%83%B4%E3%82%A1%E3%83%BC": {
 "at": 1797951978,
 "t": "グリーン・リヴァー は、アメリカのバンド。1984年にワシントン州シアトルにて結成され1988年まで活動していたバンドで後にグランジとして1990年代前半のアメリカで大流行するジャンルの先駆者として知られる。メンバーの内ストーン・ゴッサード、ジェフ・アメンはパール・ジャム、マーク・アームとスティーヴ・ターナーはマッドハニーというグランジシーンの中で重要な役割を果たすバンドを構成することとなる。"
+},
+"https://ja.wikipedia.org/api/rest_v1/page/summary/%E3%82%B0%E3%83%AC%E3%82%A2%E3%83%A0%E3%83%BB%E3%83%91%E3%83%BC%E3%82%AB%E3%83%BC": {
+"at": 1798621653,
+"m": "1960年代後期および70年代初期、グレアム・パーカーは手袋工場やガソリンスタンドといった仕事で働きながら、「Black Rockers」や「Deep Cut Three」のようなイングランドのローカル・バンドで歌っていた。1975年、まもなくスティッフ・レコードを設立し、パーカーを著名な最初のバックバンドと結びつけたデイヴ・ロビンソンと、ロンドンで2、3曲のデモ・トラックを録音した。1975年夏に結成されたグレアム・パーカー&ルーモア（パーカーおよび、ギターのブリンズリー・シュウォーツとマーティン・ベルモント、キーボードのボブ・アンドリュース、ベースのアンドリュー・ボドナー、ドラムのスティーヴ・グールディング）は、イングランドのパブ・ロック・シーンで演奏を始めた。",
+"t": "グレアム・パーカー は、イギリス・ロンドン生まれのロック歌手、作曲家である。"
+},
+"https://ja.wikipedia.org/api/rest_v1/page/summary/%E3%82%B0%E3%83%AC%E3%82%A4%E3%82%B9%E3%83%BB%E3%82%B8%E3%83%A7%E3%83%BC%E3%83%B3%E3%82%BA": {
+"at": 1798621653,
+"t": "グレイス・ジョーンズ は、ジャマイカ系アメリカ人の歌手、モデル、女優。\n1970年代初頭からブラック・ニュー・ウェイヴの代表的モデルとして活躍し、アンディ・ウォーホルのミューズとなった。"
 },
 "https://ja.wikipedia.org/api/rest_v1/page/summary/%E3%82%B0%E3%83%AC%E3%82%A4%E3%83%88%E3%83%95%E3%83%AB%E3%83%BB%E3%83%87%E3%83%83%E3%83%89": {
 "at": 1797829649,
@@ -5088,6 +5191,11 @@
 "m": "1997年6月11日、コダック・ブラックはフロリダ州ポンパノビーチでハイチ系移民の息子として生まれる。コダック・ブラックはポンパノビーチの公営住宅であるゴールデン・エーカーズで母親に育てられた。コダック・ブラックは小学生の頃からラップを始め、放課後に音楽を録音するようになる。語彙を増やすために類語辞典や辞書を読んで青春時代を過ごした。友達との乱闘や家宅侵入を頻繁に行なっており、小学5年生の時にはケンカで退学になる。中学時代には自動車窃盗で逮捕された。2009年、コダック・ブラックは12歳の時にJ-Blackの名でBrutal Youngnzというラップグループに加入、その後The Kolyonsという地元のラップグループにも加入した。2013年12月にコダック・ブラックは初のミックステープ『Project Baby』をリリースした。",
 "t": "コダック・ブラック は、アメリカ合衆国フロリダ州ポンパノビーチ出身のラッパー、歌手、ソングライター、ヒップホップミュージシャン。"
 },
+"https://ja.wikipedia.org/api/rest_v1/page/summary/%E3%82%B3%E3%83%8A%E3%83%B3%E3%83%BB%E3%82%B0%E3%83%AC%E3%82%A4": {
+"at": 1798621653,
+"m": "9歳で動画制作を始め、2013年にYouTubeの公式チャンネルを作成。音楽や芸術など様々なコンテンツの動画を作成し、2,500万回を超える視聴回数を記録している。2017年3月にデビュー・シングル「Idle Town」をセルフリリース。Spotifyで1,400万回以上ストリーミングされ、YouTubeで1,200万回以上再生された。2018年10月にシングル「Generation Why」を、同年11月にデビューEP『Sunset Season』をリパブリック・レコードよりリリース。デビューEPは、ビルボード・トップ・ヒートシーカーズ・アルバム・チャートで2位、Billboard 200で116位を獲得。ガール・イン・レッドと共に初の北米ツアーを行った。グレイはパニック!アット・ザ・ディスコのオープニングアクトとしてツアー公演を行い、イギリスのザ・グレイト・エスケイプ・フェスティバルの出演も果たした。",
+"t": "コナン・リー・グレイ は、アメリカ合衆国出身で日系人のシンガーソングライター、インターネットセレブリティ。広島県三次市観光大使。"
+},
 "https://ja.wikipedia.org/api/rest_v1/page/summary/%E3%82%B3%E3%83%8B%E3%83%BC%E3%83%BB%E3%83%95%E3%83%A9%E3%83%B3%E3%82%B7%E3%82%B9": {
 "at": 1797838365,
 "m": "11歳の頃からショーに出演し、1955年に「Freddy」で歌手デビューしたが、しばらくヒット曲はなかった。1958年にリリースされた「Who's Sorry Now?」が大ヒットしてからは、1960年代前半にかけてヒット曲を連発。1960年「Everybody’s Somebody’s Fool」で全米シングル・チャート（Billboard Hot 100）1位を獲得し、同チャートで1位となった最初の女性アーティストとなった。1961年には「Together」がヒットし、『ビルボード』誌のアダルト・コンテンポラリーのシングルチャートで女性として初めて1位を獲得した。女性初のロックンロール歌手とされ、さまざまなジャンルの歌を歌った。日本語、ドイツ語、ユダヤ語など、15の外国語でのレコードを吹き込んでいる。",
@@ -5263,6 +5371,11 @@
 "https://ja.wikipedia.org/api/rest_v1/page/summary/%E3%82%B5%E3%83%9E%E3%83%B3%E3%82%B5%E3%83%BB%E3%83%95%E3%82%A3%E3%83%83%E3%82%B7%E3%83%A5": {
 "at": 1797829649,
 "t": "サマンサ・フィッシュ は、アメリカ合衆国ミズーリ州カンザスシティ出身のギタリスト、シンガーソングライターである。彼女はブルース・アーティストとして紹介されることが多いものの、その作品はロック、カントリー、ファンク、ブルーグラスなど多様な音楽の要素を含んでいる。"
+},
+"https://ja.wikipedia.org/api/rest_v1/page/summary/%E3%82%B5%E3%83%9F%E3%83%A5%E3%82%A8%E3%83%AB%E3%83%BB%E3%83%91%E3%83%BC%E3%83%9E%E3%83%BC": {
+"at": 1798621653,
+"m": "ロンドンの本屋の息子に生まれた。14歳になった頃には水彩画を、ロイヤル・アカデミー・オブ・アーツの展覧会に出展した。パブリックスクールのマーチャント・テイラーズ・スクールで美術の授業を受けたと思われるが、本格的な美術学校で学んだことはなかった。画家のジョン・リネル（1792–1882)と知り合い、ドイツのルネサンス期の画家アルブレヒト・デューラーの作品を研究した。1824年にリネルを通して、詩人で画家でもあったウィリアム・ブレイク（1757-1827）と会い、強い影響を受け、宗教的なテーマで幻想的な雰囲気の風景画を描くようになった。1843年に王立水彩画協会（Royal Watercolour Society）の準会員、1854年に正会員となった。1853年にはイギリス・エッチング・クラブ（English Etching Club）の会員に選ばれ、版画にも取り組んだが作品数は多くない。",
+"t": "サミュエル・パーマー は、イギリス・ロマン主義の画家である。主に風景画と肖像画を描いた。"
 },
 "https://ja.wikipedia.org/api/rest_v1/page/summary/%E3%82%B5%E3%83%9F%E3%83%BC%E3%83%BB%E3%83%87%E3%82%A4%E3%83%B4%E3%82%A3%E3%82%B9Jr.": {
 "at": 1797829649,
@@ -5454,6 +5567,11 @@
 "m": "結成から解散に至るまで、オリジナルのヒット曲はあったが、ステージ上ではこれらの曲を演奏することを好まず（ただし、平尾のサービス精神もあり全く演奏しないわけではなかった）、もっぱら当時のアメリカやイギリスで流行していたロックやリズム・アンド・ブルースのカバー曲を演奏していた。グループと親しかったのが、カーマニアの若者の集団だったナポレオン党である。さらに、ナポレオン党と親しかったファッション・ダンス愛好家の女性グループがクレオパトラ党で、メンバーには山口小夜子、キャシー中島らがいたという。",
 "t": "ザ・ゴールデン・カップス は、1966年12月、神奈川県横浜市でデイヴ平尾を中心に結成されたグループ・サウンズである。"
 },
+"https://ja.wikipedia.org/api/rest_v1/page/summary/%E3%82%B6%E3%83%BB%E3%82%B6": {
+"at": 1798621653,
+"m": "1978年のデビュー時は、批評家からの支持が高く、熱心なファンを獲得した。1983年発表のアルバム『ソウル・マイニング』は、イギリスの音楽誌『メロディ・メイカー』において、年間ベスト・アルバムの「第3位」に選ばれている。1989年発表のサード・アルバム『マインド・ボム』は初めてバンド形態をとり、イギリス国内のみならず国際的にもミリオン・セールスを記録した。またザ・ザは、極めて政治的な歌詞で物議をかもしたことが多々ある。1986年発表のシングル「ハートランド」では、第二次世界大戦後、イギリスは政治的、軍事的にアメリカ合衆国に追従し、自国内に在英米軍を駐留させていた事で、「ここ（英国）はアメリカ合衆国の51番目の州なのさ」と歌い、放送禁止措置を受けている。アルバム『マインド・ボム』収録曲「アルマゲドン・デイズ」では、宗教対立が招いた戦争と世界の終焉をテーマにしている。",
+"t": "ザ・ザ は、イギリスのバンド。ボーカルを務める中心人物マット・ジョンソンのみが不変のメンバーであり、マットのソロ・プロジェクトともとらえられる。"
+},
 "https://ja.wikipedia.org/api/rest_v1/page/summary/%E3%82%B6%E3%83%BB%E3%82%B7%E3%83%BC%E3%82%BA": {
 "at": 1797951978,
 "t": "ザ・シーズ は、1965 年にカリフォルニア州ロサンゼルスで結成されたアメリカのサイケデリック、ガレージ・ロックバンドで、チャート最高位のシングル「 Pushin' Too Hard 」で最もよく知られている。"
@@ -5502,6 +5620,10 @@
 "at": 1797829649,
 "m": "北ロンドン周辺で殆どの土曜日にライブを行っていた彼らは当初「エンパイア」というプログレ・バンド（ジャスティン、ダン、フランキー）で活動していたが、ジャスティンが叔母の経営するパブのカラオケ大会で、クイーンの「ボヘミアン・ラプソディ」を1行も狂わずに歌ったジャスティンのスター性を弟のダンが感じ取った事をきっかけに、ホーキンス兄弟の学友であるエド・グラハムを加えてザ・ダークネスが誕生する。2003年、デビュー・アルバム『パーミッション・トゥ・ランド』をリリース。このアルバムは全英アルバムチャート初登場2位にランクイン（後に4週連続1位を獲得）。『ケラング!』アワードで2部門受賞するだけでなくマーキュリー・アワードにレディオヘッドやコールドプレイらと共にノミネートされている。同年、初来日公演を開催。2005年5月23日、ベーシストのフランキー・ポーレインが脱退を発表、翌月6月13日に新メンバーとしてリッチー・エドワーズが加入した。",
 "t": "ザ・ダークネス は、イングランド出身のロック・バンド。"
+},
+"https://ja.wikipedia.org/api/rest_v1/page/summary/%E3%82%B6%E3%83%BB%E3%83%81%E3%83%83%E3%82%AF%E3%82%B9": {
+"at": 1798621653,
+"t": "ザ・チックス は、アメリカ合衆国出身のエミリー・ロビソン 、マーティ・マグワイア とナタリー・メインズ からなるカントリー・ミュージックの3人組バンドである。カントリーだけではなく、全ての音楽ジャンルで販売枚数が最も多い女性グループである。"
 },
 "https://ja.wikipedia.org/api/rest_v1/page/summary/%E3%82%B6%E3%83%BB%E3%83%86%E3%82%A3%E3%83%B3%E3%83%BB%E3%83%86%E3%82%A3%E3%83%B3%E3%82%BA": {
 "at": 1797829649,
@@ -5731,6 +5853,11 @@
 "at": 1797838365,
 "m": "過去4枚のアルバムで累計8500万枚のアルバムセールスを誇る。サードアルバム『Come On Over』はカントリージャンルのアルバムとして全世界4000万枚売り上げを記録しトップ10チャートに50週間ランクイン、シャナイアは女性アーティストのアルバムとして歴史上最高の売り上げを記録している。5つのグラミー賞を受賞するなど評価も高い。1965年、オンタリオ州のウインザーに生まれるが、2歳の頃に母親の離婚・再婚などで同じオンタリオ州の田舎町、ティミンズのインディアンコミュニティーに移り、実母と先住民族オジブワ族の義父のもとで他の異父弟妹3人と共に育てられる。経済的に貧しい生活だったが、母親のサポートにより音楽的才能が見出され、地元のレストランやバーなどでの演奏で家計を助けるようになる。1987年、彼女が22歳の時、両親が事故により他界。",
 "t": "シャナイア・トゥエイン は、カナダ オンタリオ州出身のカントリー歌手。女優。日本語においては“トウェイン”という表記もある。"
+},
+"https://ja.wikipedia.org/api/rest_v1/page/summary/%E3%82%B7%E3%83%A3%E3%83%8E%E3%83%B3%E3%83%BB%E3%82%AB%E3%83%BC%E3%83%95%E3%83%9E%E3%83%B3": {
+"at": 1798621653,
+"m": "ノースダコタ州ファーゴに生まれ、祖母の手ほどきにより、7歳でギターを手にする。1996年、地元で行われたファーゴ・ブルース・フェスティバルに出演したジェフ・ヒーリーと対面し、彼のツアーバス内で数時間のジャム・セッションを経験したことをきっかけに、バンド活動に専念していくこととなる。のちにミネソタ州ミネアポリスへと活動の拠点を移し、1999年、インディーズレーベルであるポップセンスからLoud Guitars, Big Suspicionsをリリース。同年のうちに数曲を入れ替えた内容でアリスタ・レコードよりメジャーデビュー。この作品は1999年のビルボード・トップ・ブルース・アルバムチャートで3位を記録し、50万枚を超えるヒットとなった。2006年、インディーズレーベルであるパーディ・レコードからTake It Like a Man（EP）をリリース。",
+"t": "シャノン・マリー・カーフマン は、アメリカ合衆国のロック・シンガー・ギタリスト。1999年に14歳でデビューした際には、天才少女ギタリストとして世間の注目を集めた。"
 },
 "https://ja.wikipedia.org/api/rest_v1/page/summary/%E3%82%B7%E3%83%A3%E3%83%A069": {
 "at": 1798413423,
@@ -6008,6 +6135,7 @@
 },
 "https://ja.wikipedia.org/api/rest_v1/page/summary/%E3%82%B8%E3%82%A7%E3%83%AA%E3%83%BC%E3%83%BB%E3%82%AB%E3%83%B3%E3%83%88%E3%83%AC%E3%83%AB": {
 "at": 1798618221,
+"m": "",
 "t": "ジェリー・カントレル は、ロックバンド、アリス・イン・チェインズのギタリスト兼ボーカリスト。アメリカ合衆国ワシントン州タコマ出身。"
 },
 "https://ja.wikipedia.org/api/rest_v1/page/summary/%E3%82%B8%E3%82%A7%E3%83%AA%E3%83%BC%E3%83%BB%E3%82%AC%E3%83%AB%E3%82%B7%E3%82%A2": {
@@ -6725,6 +6853,11 @@
 "https://ja.wikipedia.org/api/rest_v1/page/summary/%E3%82%B8%E3%83%A7%E3%83%BC%E3%83%BB%E3%82%B8%E3%83%A3%E3%82%AF%E3%82%BD%E3%83%B3_(%E3%83%9F%E3%83%A5%E3%83%BC%E3%82%B8%E3%82%B7%E3%83%A3%E3%83%B3)": {
 "at": 1797829649,
 "t": "ジョー・ジャクソン は、イギリス・スタッフォードシャー、バートン・アポン・トレント (Burton-Upon-Trent) 生まれのミュージシャンである。本名デイヴィッド・イアン・ジャクソン。"
+},
+"https://ja.wikipedia.org/api/rest_v1/page/summary/%E3%82%B8%E3%83%A7%E3%83%BC%E3%83%BB%E3%82%B9%E3%83%88%E3%83%A9%E3%83%9E%E3%83%BC": {
+"at": 1798621653,
+"m": "トルコのアンカラで生まれる。父親は外交官、母親は看護師。父の海外転勤に伴い、カイロ、メキシコシティ、ボンで幼少期を過ごした。10歳の時、ジョーは兄のデヴィッドと共にロンドン近郊のサリーにあるシティ・オブ・ロンドン・フリーメンズ・スクールに寄宿生として入学。学生時代、両親に会うことはほとんど無かった。この頃、ビートルズやビーチ・ボーイズ、ローリング・ストーンズ、ウッディ・ガスリーのレコードを聴くようになり、ロックへの興味を持ち始めた（この影響からか、彼はThe 101'ers時代に名前を“ジョー・ストラマー”に改める前は、“ウッディ”と名乗っていた時期もあった）。在学中、兄のデヴィッドは極右思想にはまり、リージェンツ・パークで薬物を過剰摂取し自殺。遺体の発見者はジョーだった。彼とデヴィッドは兄弟として決して親しい間柄ではなかったようだが、デヴィッドの自殺は彼の人生観を決定的に変えた出来事であった。",
+"t": "ジョン・グレアム・メラー は、イングランド出身のロックミュージシャン。パンク・ロックバンド「ザ・クラッシュ」のボーカル兼ギタリスト、ジョー・ストラマー の名で知られる。"
 },
 "https://ja.wikipedia.org/api/rest_v1/page/summary/%E3%82%B8%E3%83%A7%E3%83%BC%E3%83%BB%E3%83%88%E3%83%AD%E3%83%BC%E3%83%9E%E3%83%B3": {
 "at": 1798618221,
@@ -7936,6 +8069,10 @@
 "m": "1973年、ワシントンD.C.に生まれる。両親はそれぞれ大学教授だった。後に両親が別居すると、母親と暮らすようになったが、夏の間はオハイオ州の大学で教鞭をとっていた教授の父親と過ごした。地元の高校を卒業した後は、ワシントンD.C.にある芸術学校「Duke Ellington School of the Arts」で演劇を学んだ。その後、ニューヨークへ渡り、本格的にコメディアンとしてのキャリアをスタート。皮肉とブラックユーモアをあわせた芸風が徐々に認められていき、コメディアンとしての知名度も上がっていった。19歳の1993年に、メル・ブルックスが監督した『ロビン・フッド/キング・オブ・タイツ』へ出演して映画デビュー。1996年にはエディ・マーフィ主演のコメディ映画『ナッティ・プロフェッサー クランプ教授の場合』へ出演し、マーフィー演じる主人公の男をののしるコメディアンを演じた。",
 "t": "デイヴ・シャペル は、アメリカ合衆国の俳優・コメディアンである。"
 },
+"https://ja.wikipedia.org/api/rest_v1/page/summary/%E3%83%87%E3%82%A4%E3%83%B4%E3%83%BB%E3%83%87%E3%82%A4%E3%83%B4%E3%82%A3%E3%82%B9": {
+"at": 1798621653,
+"t": "デイヴ・デイヴィス は、イギリスのシンガーソングライター、ギタリスト。 彼はキンクスのリード・ギタリスト、バック・シンガー（時折リード・シンガーを務めた）であった。バンドは兄のレイも参加した。"
+},
 "https://ja.wikipedia.org/api/rest_v1/page/summary/%E3%83%87%E3%82%A4%E3%83%B4%E3%83%BB%E3%83%96%E3%83%AB%E3%83%BC%E3%83%99%E3%83%83%E3%82%AF": {
 "at": 1797829649,
 "m": "ブルーベックは、母親からクラシックの教育を受けた。また、ダリウス・ミヨーに師事していた時期もある。彼の作品では4分の5拍子など、ユニークな拍子を持ったものもある。長年の音楽的パートナーだったサックス奏者、ポール・デスモンドが作曲の\"テイク・ファイヴ\"（アルバムTime Out収録）が代表曲であり、同曲はジャズのスタンダードとなっている。惜しくも誕生日の前日である2012年12月5日に、コネチカット州ノーウォークの病院で死去。91歳没。",
@@ -8393,6 +8530,11 @@
 "at": 1797838365,
 "t": "ドロタ・ラプチェフスカ は、Dodaの名でも知られるポーランドのミュージシャンであり、勝ち取った賞の数の点において今までで最も成功したポーランド人アーティストの1人と称せられる。最初に彼女の名が知られるようになったのは\"Virgin\"のメンバーとしてである。グループ脱退後はソロとして2007年にアルバム『Diamond Bitch』、2011年にアルバム『The Seven Temptations』をリリースした。\n彼女は、CNNにおいて歴史上最も有名なポーランド人として10番目に取り上げられた。2011年、ポーランドにおいて最も影響力がある女性10人の一人としてポーランド誌Viva!に掲載された。"
 },
+"https://ja.wikipedia.org/api/rest_v1/page/summary/%E3%83%89%E3%83%AD%E3%83%83%E3%83%97%E3%82%AD%E3%83%83%E3%82%AF%E3%83%BB%E3%83%9E%E3%83%BC%E3%83%95%E3%82%A3%E3%83%BC%E3%82%BA": {
+"at": 1798621653,
+"m": "ドロップキック・マーフィーズは1996年に結成し、1997年にファースト・アルバム『Do or Die』を発表。1998年にボーカルのマイク・マコーガンが脱退し、後にアル・バーがボーカルとして加入。マイク・マコーガンは2002年にボストンパンク・バンドのストリート・ドッグスを結成。バグパイプやアコーディオン、マンドリンなどを使用し、アイリッシュ・トラッド・ミュージックの影響を多分に受けたドロップキック・マーフィーズはアイリッシュ・パンクの代表格となった。メンバー全員が熱狂的なボストン・レッドソックスのファンである。2004年にはレッドソックスの前身チームが1904年にワールドシリーズを初めて制した際、私設応援団が歌ったことで知られる「Tessie」をチームのワールドシリーズ初制覇から100年を記念してリバイバルで発表した。",
+"t": "ドロップキック・マーフィーズ は、アメリカ合衆国マサチューセッツ州クインシーのケルティック・パンク・バンドである。"
+},
 "https://ja.wikipedia.org/api/rest_v1/page/summary/%E3%83%89%E3%83%AD%E3%83%AC%E3%82%B9%E3%83%BB%E3%82%AA%E3%83%AA%E3%82%AA%E3%83%BC%E3%83%80%E3%83%B3": {
 "at": 1797829649,
 "m": "",
@@ -8744,6 +8886,10 @@
 "m": "イングランドのウスターシャー・レディッチにて、アン・コックスとデズモンド・スタイルズの間に生まれた。幼少時代は、姉のジェマと共に、チェシャーで育ちホームズ・チャペルの学校に通った。7歳の時に両親が離婚し、ほどなく母親が再婚した。16歳のころ、ベーカリーでアルバイトをしていた。学生時代、クラスメイトとホワイト・エスキモーというバンドを組んでいたことがある。2010年4月11日、母親の勧めでイギリスのテレビ番組「The X Factor」の第7シリーズのソロコンテストに出場した。ハリーはオーディションでスティービー・ワンダーの「Isn't She Lovely」を歌った。 彼はブートキャンプに進んだが、「審査員の家」を突破できなかった。",
 "t": "ハリー・エドワード・スタイルズ は、イングランドの歌手、俳優。イギリスのボーイ・バンド、ワン・ダイレクションのメンバーである。身長約183cm。瞳の色はグリーン。"
 },
+"https://ja.wikipedia.org/api/rest_v1/page/summary/%E3%83%8F%E3%83%AA%E3%83%BC%E3%83%BB%E3%83%8B%E3%83%AB%E3%82%BD%E3%83%B3": {
+"at": 1798621653,
+"t": "ハリー・エドワード・ニルソンIII世 は、アメリカ合衆国のシンガーソングライター。1960年代後半から1970年代にかけて、｢ニルソン｣名義で数多くのヒット曲を残した。代表曲に「うわさの男」、「ウィザウト・ユー」（1972年全米No.1）、「ワン」、「アローは友だち」、「孤独のニューヨーク」などがある。"
+},
 "https://ja.wikipedia.org/api/rest_v1/page/summary/%E3%83%8F%E3%83%AA%E3%83%BC%E3%83%BB%E3%83%99%E3%83%A9%E3%83%95%E3%82%A9%E3%83%B3%E3%83%86": {
 "at": 1797839941,
 "t": "ハリー・ベラフォンテ は、アメリカ合衆国の歌手、俳優、社会活動家。「バナナ・ボート」などのヒット曲やアフリカ支援のチャリティソング「ウィ・アー・ザ・ワールド」の制作にも携わる。「USAフォー・アフリカ」の提唱者として知られる。"
@@ -8848,6 +8994,7 @@
 },
 "https://ja.wikipedia.org/api/rest_v1/page/summary/%E3%83%90%E3%82%B1%E3%83%83%E3%83%88%E3%83%98%E3%83%83%E3%83%89": {
 "at": 1798618221,
+"m": "これまでにソロ・アルバムのほか、ビル・ラズウェル、ブーツィー・コリンズ、システム・オブ・ア・ダウンのサージ・タンキアンとのコラボレーション・アルバムをリリースしており、名人芸とも言えるギターテクニックを持ち、また非常に幅広いジャンルをこなす。ケンタッキーフライドチキンの紙バケツ（最近は無地の白いバケツに変更）と白い仮面を被っている。また、鶏小屋で鶏とともに育ったというバイオグラフィを持つ。さらにマスクは「狼に襲われて大きな傷を負っているのを隠すため」という。インタビューでは一切言葉を発しない為、その際は彼の事を一番良く理解しているという友人（ハービィー）が「通訳」として加わる。2000年からガンズ・アンド・ローゼズに加入。2008年に発表されたアルバム『チャイニーズ・デモクラシー』の製作にも参加していたが、2004年に個人的な問題により脱退している。",
 "t": "バケットヘッド は、アメリカのギタリスト、ミュージシャン。"
 },
 "https://ja.wikipedia.org/api/rest_v1/page/summary/%E3%83%90%E3%82%B9%E3%83%86%E3%83%83%E3%83%89_(%E3%83%90%E3%83%B3%E3%83%89)": {
@@ -9232,6 +9379,10 @@
 "m": "アイスランドの首都レイキャヴィークで生まれ育つ。ソロで精力的に活動する以前は、オルタナティヴ・ロックバンド「シュガーキューブス」のメイン・ボーカルとして活動していた。彼女は様々なジャンルの音楽に影響を受けた革新的な音楽を生み出すことで知られ、グラミー賞に12回、アカデミー賞に1回ノミネートされるなど多数の賞を獲得している。所属するレコード・レーベルのワン・リトル・インディアンによると、2003年現在、彼女は全世界で1,500万枚のアルバムを売り上げている。「ローリング・ストーンの選ぶ歴史上最も偉大な100人のシンガー」において第60位にランクインしている。また、「Q誌の選ぶ歴史上最も偉大な100人のシンガー」において第35位にランクインしている。名前の「ビョーク」（アイスランド語: björk）はカバノキを意味する。「グズムンズドッティル」とは「グズムンドゥルの娘」を意味する父称である。",
 "t": "ビョーク (Björk、本名ビョーク・グズムンズドッティル 、OTF、1965年11月21日 - ）は、アイスランド出身のミュージシャン、シンガーソングライター。"
 },
+"https://ja.wikipedia.org/api/rest_v1/page/summary/%E3%83%93%E3%83%A7%E3%83%BC%E3%83%B3%E3%83%BB%E3%82%A4%E3%82%A8%E3%83%AD%E3%83%83%E3%83%86": {
+"at": 1798621653,
+"t": "ビョーン・イングヴァル・イエロッテ は、スウェーデンのヘヴィメタルミュージシャン（ギタリスト、ドラマー）、作曲家。メロディックデスメタルバンド、イン・フレイムスのギタリストとして著名。"
+},
 "https://ja.wikipedia.org/api/rest_v1/page/summary/%E3%83%93%E3%83%A8%E3%83%B3%E3%82%BB": {
 "at": 1797829649,
 "t": "ビヨンセことビヨンセ・ノウルズ・カーター は、アメリカ合衆国・テキサス州ヒューストン出身のシンガーソングライター、ダンサー、音楽プロデューサー、女優。デスティニーズ・チャイルドのメンバー。妹は同じく歌手のソランジュ。夫はジェイ・Z。"
@@ -9275,6 +9426,15 @@
 "at": 1797829649,
 "m": "",
 "t": "ビリー・ホリデイ は、アメリカ合衆国のジャズ歌手。"
+},
+"https://ja.wikipedia.org/api/rest_v1/page/summary/%E3%83%93%E3%83%AA%E3%83%BC%E3%83%BB%E3%83%9C%E3%83%96%E3%83%BB%E3%82%BD%E3%83%BC%E3%83%B3%E3%83%88%E3%83%B3": {
+"at": 1798621653,
+"m": "高校教師の父親と自称サイキッカーの母親との間に、アーカンソー州に生まれる。野球が上手く、カンザスシティ・ロイヤルズへ入団しようとしたこともあったが、怪我のため夢は叶わなかった。その後、地元のヘンダーソン州立大学へ進学して心理学を専攻するが、わずか2学期で中退。1980年代に入ると、芸能界を目指して友人のトム・エッパーソンと共にロサンゼルスに移り住む。俳優としてデビューする前はドラマーまたシンガーとしてバンド活動をしていたが、俳優になるためにロサンゼルスで演技を学び始めた。ロサンゼルスでの下積み時代はかなり過酷なものだったらしく、金欠のためにじゃがいもオンリーの食事を続けたせいで心臓発作を起こしたこともある。しかし、電話勧誘販売や風力発電会社の作業員、ファーストフード店員としてバイトしながら、オーディションを重ねた。",
+"t": "ビリー・ボブ・ソーントン は、アメリカ合衆国の俳優、映画監督、脚本家、ミュージシャン。アーカンソー州出身。"
+},
+"https://ja.wikipedia.org/api/rest_v1/page/summary/%E3%83%93%E3%83%AA%E3%83%BC%E3%83%BB%E3%83%9D%E3%83%BC%E3%83%AB": {
+"at": 1798621653,
+"t": "ビリー・ポール は、アメリカ合衆国のソウル歌手。\nフィラデルフィア（フィリー）・ソウルを代表するミュージシャンの一人で、1972年の全米No1シングル・「Me and Mrs. Jones」で知られる。"
 },
 "https://ja.wikipedia.org/api/rest_v1/page/summary/%E3%83%93%E3%83%AA%E3%83%BC%E3%83%BB%E3%83%AC%E3%82%A4%E3%83%BB%E3%82%B5%E3%82%A4%E3%83%A9%E3%82%B9": {
 "at": 1797829649,
@@ -10334,6 +10494,10 @@
 "m": "ゲルドフはダブリン県のダン・レアリーで、アイルランドとベルギーの血統を持つ家庭に生まれた。彼はダブリン近郊のブラックロック・カレッジに学び、屠殺業や道路人夫、エンドウ豆缶製造業を経た後、カナダのバンクーバーで音楽ジャーナリストとして活動を始め、週刊誌「ジョージア・ストレート」の出版に携わった。その後、1975年にロックバンド、ブームタウン・ラッツを結成し、当時のパンク・ムーヴメントと密接に関わることとなる。1978年にブームタウン・ラッツは、「ラット・トラップ」（RAT TRAP）で初のシングル1位を獲得する。同シングルは、イギリスで初めてチャートのトップを獲得したニュー・ウェイヴ・シングルであった。引き続き1979年には「哀愁のマンデイ」（I Don't Like Mondays）がヒットし、同時に議論の的となった。",
 "t": "ボブ・ゲルドフ こと、ロバート・フレデリック・ゼノン・ゲルドフ は、アイルランドのシンガーソングライター、政治活動家。ブームタウン・ラッツのボーカリスト。"
 },
+"https://ja.wikipedia.org/api/rest_v1/page/summary/%E3%83%9C%E3%83%96%E3%83%BB%E3%82%B7%E3%83%BC%E3%82%AC%E3%83%BC": {
+"at": 1798621653,
+"t": "ボブ・シーガー は、アメリカ合衆国出身のロックミュージシャン、シンガーソングライター。本名は、ロバート・クラーク・シーガー。全世界の総レコード・カセット・CD等の売り上げは7,500万枚以上とされている。"
+},
 "https://ja.wikipedia.org/api/rest_v1/page/summary/%E3%83%9C%E3%83%96%E3%83%BB%E3%83%87%E3%82%A3%E3%83%A9%E3%83%B3": {
 "at": 1797829649,
 "t": "ボブ・ディラン は、アメリカ合衆国のシンガーソングライター。出生名は上記の通りだが、後に法的な本名もボブ・ディランに改名している。「ボブ」はロバートの愛称、「ディラン」は詩人ディラン・トマスにちなむ。"
@@ -10461,6 +10625,10 @@
 "https://ja.wikipedia.org/api/rest_v1/page/summary/%E3%83%9E%E3%82%A4%E3%82%AF%E3%83%BB%E3%82%A2%E3%82%A4%E3%83%B3%E3%82%B8%E3%82%AC%E3%83%BC": {
 "at": 1797951978,
 "t": "マイク・アインジガー は、アメリカ合衆国のミュージシャン、研究家である。ロックバンド、インキュバスのギターリストである。グラミー賞でも複数ノミネートされたミュージシャン、ソングライター、レコードプロデューサー、発明家、テクノロジー起業家。インキュバスの共同創設者およびギタリストとして最もよく知られており、ファレル・ウィリアムス 、ハンス・ジマー、 スクリレックス、タイラー・ザ・クリエイター、アヴィーチー、ダミアン・マーリー、ジェイソン・シュワルツマン、スティーヴ・マーティンなどと協働。"
+},
+"https://ja.wikipedia.org/api/rest_v1/page/summary/%E3%83%9E%E3%82%A4%E3%82%AF%E3%83%BB%E3%82%AA%E3%83%BC%E3%83%AB%E3%83%89%E3%83%95%E3%82%A3%E3%83%BC%E3%83%AB%E3%83%89": {
+"at": 1798621653,
+"t": "マイク・オールドフィールド は、イングランドのロック・ミュージシャン。デビュー・アルバム『チューブラー・ベルズ』（1973年）やシングル「ムーンライト・シャドウ」（1983年）のヒットで世界的に知られる。"
 },
 "https://ja.wikipedia.org/api/rest_v1/page/summary/%E3%83%9E%E3%82%A4%E3%82%AF%E3%83%BB%E3%82%B7%E3%83%8E%E3%83%80": {
 "at": 1797829649,
@@ -11339,6 +11507,10 @@
 "m": "レコードデビュー当時、よくコンビで演奏をしていたピアニストのサンダー・スミスのサンダー（雷）にちなんで自らをライトニン（稲妻）と名乗るようになる。黒いサングラスに葉巻をくわえたスタイルで演奏し、アメリカン・フォーク・ブルース・フェスティバルに出演したり、マンス・リプスカムと共演したりした。初録音は1946年で、1959年に白人により再発見され、ようやく世界にその「ライトニン節」を轟かせる事になる。アラジン・レコードから初のシングル「Katie Mae Blues」をリリースし、ヒットを記録。その後もR&Bチャートにランク・インするような曲を次々にリリースし、50年頃は「ハロー･セントラル」がビルボードにチャートインするほど大変な人気ぶりで、カントリー･ブルース界でも極めて稀な存在となり、戦争を題材にした歌などもリリースする。",
 "t": "ライトニン・ホプキンス はアメリカのブルース・ミュージシャン。本名はサム・ジョン・ホプキンス。"
 },
+"https://ja.wikipedia.org/api/rest_v1/page/summary/%E3%83%A9%E3%82%A4%E3%83%89_(%E3%83%90%E3%83%B3%E3%83%89)": {
+"at": 1798621653,
+"t": "ライド（Ride）は、1988年にイギリスのオックスフォードで結成されたロックバンド。1988年結成。1996年に解散したが、2014年におよそ18年ぶりとなる再結成が発表された。"
+},
 "https://ja.wikipedia.org/api/rest_v1/page/summary/%E3%83%A9%E3%82%A4%E3%83%95%E3%83%8F%E3%82%A6%E3%82%B9": {
 "at": 1797829649,
 "t": null
@@ -11993,6 +12165,10 @@
 "at": 1797951978,
 "t": "レモンヘッズ は、アメリカ合衆国マサチューセッツ州ボストン出身のオルタナティヴ・ロック・バンド。中心人物のイヴァン・ダンドは、ルックスの良さと温かく甘い歌声で、1990年代初頭にティーンエイジャーのアイドルとして人気を得た。"
 },
+"https://ja.wikipedia.org/api/rest_v1/page/summary/%E3%83%AC%E3%83%B4%E3%82%A1%E3%83%AC%E3%83%B3%E3%83%89%E3%83%BB%E3%82%B2%E3%82%A4%E3%83%AA%E3%83%BC%E3%83%BB%E3%83%87%E3%82%A4%E3%83%B4%E3%82%A3%E3%82%B9": {
+"at": 1798621653,
+"t": "レヴァレンド・ゲイリー・デイヴィス はアメリカ合衆国のブルース、ゴスペル歌手、ギタリストである。ブラインド・ゲイリー・デイヴィスの名でも知られ、ギターの他に、バンジョー、ハーモニカの名手でもあった。"
+},
 "https://ja.wikipedia.org/api/rest_v1/page/summary/%E3%83%AC%E3%83%BC%E3%83%8A%E3%83%BC%E3%83%89%E3%83%BB%E3%82%B9%E3%82%AD%E3%83%8A%E3%83%BC%E3%83%89": {
 "at": 1797829649,
 "m": "1964年にフロリダ州ジャクソンビルで「マイ・バックヤード (My Backyard)」として結成され、その後「ノーブル・ファイブ (The Noble Five)」「ワン・パーセント (One Percent)」の名で活動、1969年に「レーナード・スキナード」と改名した。バンドはそのライブ・パフォーマンスや「スウィート・ホーム・アラバマ」「フリー・バード」と言った代表曲でその認知度を高めていった。だが、成功のピークであった1977年に飛行機事故でメンバー2人とバックアップシンガーが死亡。人気の絶頂時に活動を停止した。バンドはアメリカ合衆国で2,800万枚のレコード販売を記録した。生き残ったメンバーは1987年に、リードボーカルにジョニー・ヴァン・ザント（バンドの創設者、ロニー・ヴァン・ザントの弟）を迎えリユニオン・ツアーを行った。",
@@ -12102,6 +12278,10 @@
 "m": "クイーンズのアストリア地区出身。父親はイタリア人、母親もイタリア系アメリカ人のため、幼少期よりイタリア語を話すようになる。ホフストラ大学で学んだ。1977年にテレビ映画『マンハッタン特捜官』でデビュー。1989年の007映画『007 消されたライセンス』では悪役である南アメリカ人の犯罪者を演じた。",
 "t": "ロバート・デヴィ はアメリカ合衆国ニューヨーク出身の俳優・歌手・脚本家・監督。"
 },
+"https://ja.wikipedia.org/api/rest_v1/page/summary/%E3%83%AD%E3%83%90%E3%83%BC%E3%83%88%E3%83%BB%E3%83%8A%E3%82%A4%E3%83%88%E3%83%9B%E3%83%BC%E3%82%AF": {
+"at": 1798621653,
+"t": "ロバート・ナイトホーク は、アメリカ合衆国のブルース・ミュージシャンである。本名はロバート・リー・マッコラムだがロバート・ナイトホーク、あるいはロバート・リー・マッコイの名前で演奏活動及びレコーディングを行なった。彼はブルース・ミュージシャンのサム・カーの父に当たる。ナイトホークは1983年、ブルースの殿堂入りをした。"
+},
 "https://ja.wikipedia.org/api/rest_v1/page/summary/%E3%83%AD%E3%83%90%E3%83%BC%E3%83%88%E3%83%BB%E3%83%95%E3%83%AA%E3%83%83%E3%83%97": {
 "at": 1797829649,
 "m": "ドーセットのウィンボーン・ミンスターで生まれ、当地のグラマー・スクールに通った。アッカー・ビルク、モンティ・サンシャイン、クリス・バーバーなどの伝統的なジャズを聴き始め、1957年の4月に初めて、エルヴィス・プレスリーの「ハウンド・ドッグ」とトミー・スティールの'Singing the Blues'のレコードを買った。同年のクリスマスには、彼の音楽に対する熱狂ぶりを知った母親にギターを買い与えられた。彼は左利きだったがギターを右利きとして演奏することにして、11歳でCorfe Mullenの音楽学校のKathleen Gartellというピアノ教師にクラシックギターを学び始めた。13歳の時、Gartellによる20課程を終え、彼女の紹介でドン・ストライクというギター教師の生徒になった。",
@@ -12126,6 +12306,7 @@
 },
 "https://ja.wikipedia.org/api/rest_v1/page/summary/%E3%83%AD%E3%83%93%E3%83%BC%E3%83%BB%E3%82%AF%E3%83%AA%E3%83%BC%E3%82%AC%E3%83%BC": {
 "at": 1798618221,
+"m": "クリーガーがギターを学んだのはメンロー・スクール在学時の頃で、ウクレレをチューニングしフラメンコ・ギターのレコードを真似ることから始めた。後の1963年に、クリスマス休暇で訪れたプエルト・バジャルタでフラメンコ・ギターを購入、その演奏スタイルをマスターし、やがてブルースやジャズ等の音楽にも傾倒した。フラメンコギターの影響から、5本の指全てを使うフィンガー・ピッキングで演奏するが、ジャズの影響も強く受けた浮遊感のあるフレーズを得意とし、そのロックギターのスタイルに捉われない演奏から、独自のバンドサウンドの構築に貢献している。ドアーズ時代は、ギタリストとしてよりもソングライターとして評価されている。ドアーズが発表した13枚のシングルのA面曲は、13曲中8曲がクリーガーの作曲による。",
 "t": "ロビー・クリーガー は、アメリカ合衆国カリフォルニア州ロサンゼルス出身のギタリスト。ロックバンド、ドアーズのメンバー。"
 },
 "https://ja.wikipedia.org/api/rest_v1/page/summary/%E3%83%AD%E3%83%93%E3%83%BC%E3%83%BB%E3%83%AD%E3%83%90%E3%83%BC%E3%83%88%E3%82%BD%E3%83%B3": {
@@ -12475,6 +12656,7 @@
 },
 "https://ja.wikipedia.org/api/rest_v1/page/summary/%E4%B8%AD%E5%B7%9D%E3%82%A4%E3%82%B5%E3%83%88": {
 "at": 1798618221,
+"m": "五つの赤い風船で、西岡たかし、長野たかし、藤原秀子らとともに活動。解散後、金延幸子、瀬尾一三、松田幸一らと愚を結成した。シンガーソングライターとしては、『1970年』『お茶の時間』『黄昏気分』をリリース。村上律と中川イサトというフォークデュオでアルバムをリリース。1972年から村上律とともに吉祥寺に住み、当時、吉祥寺で興っていたフォークムーブメントに参加した。『1310』を皮切りにアコースティックギターのインストゥルメンタル作品の発表、コンサートも行っている。1975年の中川イサト名義のオムニバスライヴ『鼻歌とお月さん』では、いとうたかお、大塚まさじ、加川良、金森幸介、シバ（三橋誠）、西岡恭蔵をボーカルに迎えている。泉谷しげる、西岡たかし名義のアルバムでも両者の味を引き出している。その他、参加アルバム多数。",
 "t": "中川 イサト は、日本のギタリスト、シンガーソングライター。日本におけるフィンガーピッカーの草分けの一人。1960年代頃は本名の中川 砂人（いさと）として活動していた。"
 },
 "https://ja.wikipedia.org/api/rest_v1/page/summary/%E4%B8%AD%E5%B7%9D%E4%BA%94%E9%83%8E": {
@@ -13501,6 +13683,7 @@
 },
 "https://ja.wikipedia.org/api/rest_v1/page/summary/%E5%B0%8F%E9%B3%A9%E3%83%9F%E3%82%AF": {
 "at": 1798618221,
+"m": "2013年、過去に秋葉原のあっとほぉーむカフェでアルバイトをしていた小鳩がメイド服のかわいい格好でかっこいい音楽のバンドをやりたいと思いメンバーを集めBAND-MAIDを結成。2021年3月9日、ギターメーカーのゼマティスは小鳩自身によってアートワークがデザインされたシグネチャ・モデルのギター「A24MF-FP “Flappy Pigeon”」を発売した。2021年4月1日、ソロプロジェクト「cluppo」（クルッポ）を始動し、1stシングル「PEACE&LOVE」をリリースした。4月1日に発表されたため、ソロプロジェクト始動が、エイプリルフールフールネタなのではないのかと思われていたが、4月3日に小鳩がTwitterにてネタではないことを発表した。",
 "t": "小鳩ミク は、日本の歌手、ギタリスト、作詞家である。熊本県出身。ロックバンドBAND-MAIDと、ソロプロジェクトcluppoのメンバー。"
 },
 "https://ja.wikipedia.org/api/rest_v1/page/summary/%E5%B0%91%E5%A5%B3%E6%99%82%E4%BB%A3": {
@@ -14536,6 +14719,10 @@
 "m": "声優としては、幅広い声質でさまざまなタイプのキャラクターの声を演じる。『ひぐらしのなく頃に』での古手梨花では二面性のある役の声を演じ、『極上生徒会』では主人公の蘭堂りのと、人形（パペット）のプッチャンの1人2役を一度の収録でこなした（ランス・ビーン登場時は1人3役）。歌手活動では、恋愛を「永遠のテーマ」としている。元気で明るい曲調を定番とするが、ジャズ風の曲やラップの入った曲があるなど、曲調は多彩である。声優である自身の声を活用することが重要との考えから、バックコーラスには自身の声を使用している。コンサートでは衣装・ぬいぐるみなどによる視覚効果の高い演出がなされており、観客との一体感が強い。声優・歌手双方に関連する活動として、『魔法少女リリカルなのは』シリーズなどのアニメでは声優として主演すると同時に、テーマソングを担当した。また、テレビアニメ『のうりん』作中では、自身のコンサートの様子をパロディ化したシーンを演じた。",
 "t": "田村 ゆかり は、日本の女性声優、歌手。"
 },
+"https://ja.wikipedia.org/api/rest_v1/page/summary/%E7%94%B0%E6%B8%95%E3%81%B2%E3%81%95%E5%AD%90": {
+"at": 1798621653,
+"t": "田渕 ひさ子 は、日本のミュージシャン。福岡県福岡市出身。ナンバーガールのギタリストとして知られ、解散後はbloodthirsty butchers、toddle、LAMA、磯部正文BANDなどに在籍。また、同郷の椎名林檎との発育ステータス、小谷美紗子とのodani misako･ta-taでも活動。PEDROのサポートメンバーとしての活動もしている。"
+},
 "https://ja.wikipedia.org/api/rest_v1/page/summary/%E7%94%B0%E7%AB%AF%E7%BE%A9%E5%A4%AB": {
 "at": 1798618221,
 "t": "田端 義夫 は、日本の歌手、ギタリスト。本名：田畑 義夫（読み同じ）。第二次世界大戦前から21世紀初頭まで現役歌手として活躍した。愛称はバタヤン。高い位置で構えるエレクトリック・ギター（ナショナル1124）、独特の哀愁を帯びた歌声、「オーッス！」という威勢のよい挨拶がトレードマークで、広く国民に親しまれた。日本で最初にエレキギターを弾きながら歌うというスタイルを確立したのは田端義夫だと言われている。"
@@ -14855,6 +15042,11 @@
 "https://ja.wikipedia.org/api/rest_v1/page/summary/%E8%8D%89%E9%87%8E%E3%83%9E%E3%82%B5%E3%83%A0%E3%83%8D": {
 "at": 1797829649,
 "t": "草野 マサムネ は、日本のシンガーソングライター。ロックバンドスピッツでボーカル・ギターを担当。本名および作詞名義は、草野 正宗。1987年にスピッツを結成し、1991年にメジャー・デビュー。同バンドのほぼ全ての楽曲の作詞・作曲を手がけ、「ロビンソン」「空も飛べるはず」など複数の楽曲でミリオンセラーを記録した。"
+},
+"https://ja.wikipedia.org/api/rest_v1/page/summary/%E8%8D%98%E6%9D%91%E6%B8%85%E5%BF%97": {
+"at": 1798621653,
+"m": "岐阜県岐阜市本荘出身。9歳より父・荘村正人に学び、後に小原安正に師事する。1963年、来日したナルシソ・イエペスに認められ、翌年にはスペインに渡り4年間イエペスに師事。1967年マドリッド王立音楽院を中退し、同年イタリア各地で、翌年にはミラノなど22都市でリサイタルを行う。帰国後、1969年に日本デビュー・リサイタルを行い、評価を得た。1971年、イタリアで開かれた世界青少年協会国際フェスティヴァルに日本代表ギタリストとして参加、この成功により北米各都市で28回にのぼる公演を開いた。1974年及び1981年、NHK教育テレビ「ギターを弾こう」に講師として出演し、その名が知られることになった。2007年にはNHK教育テレビ「趣味悠々」の講師として再登場した。母方の伯父が伊丹万作であり、伊丹十三は従兄にあたる。",
+"t": "荘村 清志 は、日本のクラシックギターのギタリスト。"
 },
 "https://ja.wikipedia.org/api/rest_v1/page/summary/%E8%8F%85%E8%B0%B7%E6%A2%A8%E6%B2%99%E5%AD%90": {
 "at": 1797829649,
@@ -15998,6 +16190,7 @@
 },
 "https://ja.wikipedia.org/api/rest_v1/page/summary/Ichika_Nito": {
 "at": 1798618221,
+"m": "2016年にInstagramにギターの演奏動画の投稿を開始。タッピングなどを駆使した独創的な奏法によるテクニカルな演奏、想像力を掻き立てる個性的なメロディで、その動画の多くが3万再生を超えるなど国内外で話題を集める。2017年1月にTaWaRaのViViXレーベルより1st EP『forn』をリリースしデビュー。5月にIbanezとのエンドース契約を締結。6月にギタリスト・genとのユニット・Among the SleepとしてEP『Casket』をリリース。7月にDADARAYの大阪BIGCAT公演でオープニング・アクトを務め初ライブ。9月にはシンガポールで行われたCHARA EXPO 2017でのMYTH & ROIDのステージにサポート・ギタリストとして参加。2018年3月、川谷絵音に声を掛けられインストゥルメンタルバンド・ichikoroを結成、配信シングル『ichiroove』をリリース。",
 "t": "Ichika Nito は日本のギタリスト。バンド・Diosのメンバーで、ギターを担当。所属事務所はアミューズ。妻はシンガーソングライターのみゆはん。"
 },
 "https://ja.wikipedia.org/api/rest_v1/page/summary/Iri": {

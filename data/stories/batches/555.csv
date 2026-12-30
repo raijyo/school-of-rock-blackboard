@@ -1,0 +1,6 @@
+id,name,ja,qid,year,genres,albums,influenced_by,influenced,rooms,tier,wiki
+c5abb6a7-2c8c-4788-b58f-ebdfc8dc4b83,Hisako Tabuchi,田渕ひさ子,Q11577121,1990,alternative rock,,,,rock,C,https://ja.wikipedia.org/wiki/%E7%94%B0%E6%B8%95%E3%81%B2%E3%81%95%E5%AD%90
+a323a798-424d-4aab-8b91-c4f1f1847795,Kiyoshi Shōmura,荘村清志,Q11618918,1967,,,,,rock,C,https://ja.wikipedia.org/wiki/%E8%8D%98%E6%9D%91%E6%B8%85%E5%BF%97
+x:trashcansinatras,Trashcan Sinatras,,,,indie rock,,,[クレイロ](id:d786f59b-1836-4ddb-8393-ab753edbe984),rock,C,
+x:sixtorodríguez,Sixto Rodríguez,,,,folk,,[ウディ・ガスリー](id:cbd827e1-4e38-427e-a436-642683433732),,folk,C,
+x:girlinred,Girl in Red,,,,indie pop,,[テイラー・スウィフト](id:20244d07-534f-4eff-b4d4-930878889970),,pop,C,
