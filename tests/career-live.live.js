@@ -24,6 +24,9 @@ const FIT = {
 };
 const names = new Set(GRAPH.nodes.flatMap((n) => [n.name, n.ja].filter(Boolean).map((x) => x.toLowerCase())));
 const byId = new Map(GRAPH.nodes.map((n) => [n.id, n]));
+// 黒板の線（影響・似ている・メンバー）。結果の人が、つながった人から1本先にいるかを見る
+const ADJ = new Map();
+for (const e of require("./graph-data").loadGraph().edges) for (const [a, b] of [[e.s, e.t], [e.t, e.s]]) { if (!ADJ.has(a)) ADJ.set(a, []); ADJ.get(a).push(b); }
 
 test("進路相談室（075）: 黒板にいない20人を本物の返事で相談する", async ({ page }) => {
   const rows = [];
@@ -56,8 +59,11 @@ test("進路相談室（075）: 黒板にいない20人を本物の返事で相�
       row.say = (await page.locator("#career-talk p").last().textContent().catch(() => "")) || "";
       // 教室を選ぶ形になったら、いちばん上の教室を選ぶ。選ぶと質問が始まるか
       if (await page.locator(".career-pickroom").count() && !(await page.locator(".career-answers button").count())) {
-        row.pickedRoom = await page.locator(".career-pickroom").first().getAttribute("data-room");
-        await page.locator(".career-pickroom").first().click();
+        // 人が選ぶときと同じく、その人に合う教室を選ぶ（なければいちばん上）
+        const fitBtn = page.locator((FIT[who] || []).map((r) => `.career-pickroom[data-room="${r}"]`).join(", ") || ".career-pickroom");
+        const btn = (await fitBtn.count()) ? fitBtn.first() : page.locator(".career-pickroom").first();
+        row.pickedRoom = await btn.getAttribute("data-room");
+        await btn.click();
         row.afterPick = await page.locator(".career-answers button").first().waitFor({ state: "visible", timeout: 10_000 }).then(() => "質問が出た", () => "何も起きない");
       }
       // 最後まで答える（いちばん上の答え）
@@ -88,12 +94,17 @@ test("進路相談室（075）: 黒板にいない20人を本物の返事で相�
       row.wd = o ? o.links.filter((l) => l.type === "influence" || l.type === "member").length : 0;
       row.mention = o ? o.links.filter((l) => l.type === "mention").length : 0;
       row.like = o ? o.links.filter((l) => l.type === "like").length : 0;
+      row.genres = o ? o.genres.slice(0, 8) : [];
+      row.desc = o ? o.desc : "";
+      row.roomScore = o ? o.roomScore : [];
       row.top = o ? o.links.slice(0, 5).map((l) => { const n = byId.get(l.to); return n ? n.ja || n.name : l.to; }) : [];
       const linked = new Set(o ? o.links.map((l) => l.to) : []);
+      const top12 = new Set(o ? o.links.slice(0, 12).map((l) => l.to) : []); // 1本先を数えるのは、強いつながりの12人から
       row.results = live.results.map((x) => {
         const n = byId.get(x.id) || {};
         const why = [];
-        if (linked.has(x.id)) why.push("つながり");
+        // つながり: その人と線でつながった人か、その人から1本先の人（画面の「道すじ」と同じ数え方）
+        if (linked.has(x.id) || (ADJ.get(x.id) || []).some((y) => top12.has(y))) why.push("つながり");
         if ((n.rooms || []).some((r) => (FIT[who] || []).includes(r))) why.push("ジャンル");
         if (row.since && x.year && Math.abs(x.year - row.since) <= 10) why.push("年");
         return { name: x.name, album: x.album, year: x.year, room: x.room, ok: why };

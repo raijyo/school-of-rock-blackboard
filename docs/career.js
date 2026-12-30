@@ -703,7 +703,7 @@
     for (const [qid, o] of onBoard) {
       const n = byQ.get(qid);
       if (have.has(n.id)) continue;
-      const g = sim(node, n).v, like = o.like ? 1 - o.like / 41 : 0;
+      const g = sim(node, n).v, like = o.like ? 1 - Math.min(o.like, 100) / 120 : 0; // 内容が近い順（1位がいちばん近い。100位まで来る）
       let w = 0.45 * like + 0.35 * g + (o.links ? 0.12 * Math.min(2, o.links) * (o.like ? 1 : crowd) : 0);
       if (o.links && !o.like && g < 0.2) w *= 0.5; // 名前が出てくるだけで、ジャンルも遠い
       if (w < 0.05) continue;
@@ -723,6 +723,8 @@
     const vmax = Math.max(0, ...votes.values());
     for (const [r, v] of votes) add(r, vmax ? 1.5 * v / vmax : 0);
     const room = pick || ([...score].sort((a, b) => b[1] - a[1])[0] || [])[0] || null;
+    node.roomScore = [...score].map(([r, v]) => [r, Math.round(v * 100) / 100]); // 確かめる用（Career._live）
+    node.desc = it.desc || "";
     entry = { it, rel, near, id: node.id, asked: entry && entry.it === it ? entry.asked : false };
     if (!room) return roomChoice(`${name}のことは、調べても分かりませんでした。どんな音楽に近いですか？ 教室を選ぶと、そこから質問を始めます。`);
     node.rooms = [room];
@@ -969,6 +971,7 @@
     // 確認用（tests/ だけが使う。指示書 075）: 黒板にいない人で始めたときの、つながりと出た3枚
     _live: () => ({
       outs: outs.map((o) => ({ name: o.node.name, room: (o.node.rooms || [])[0] || null, since: o.node.since || o.node.guess || null, genres: o.node.genres || [],
+        desc: o.node.desc || "", roomScore: o.node.roomScore || [],
         links: o.links.map((l) => ({ to: l.to, type: l.e.type, w: Math.round(l.e.w * 100) / 100 })) })),
       results: st && st.results ? st.results.map((x) => ({ id: x.n.id, name: ctx.dispName(x.n), room: (x.n.rooms || [])[0] || null, album: x.album.t, year: x.album.y || null, why: x.why })) : [],
     }) };
