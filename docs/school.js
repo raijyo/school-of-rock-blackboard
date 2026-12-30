@@ -3645,6 +3645,7 @@
     // 先生のふきだしは黒板の下（黒板の名前を隠さないように）、生徒は頭の上
     const p = isT ? { x: room.teacher.x, y: 53 } : (() => { const q = seatPos(who.r, who.c); return { x: q.x, y: q.y - 22 }; })();
     sl.el.textContent = text;
+    sl.el.style.width = "";
     sl.el.hidden = false;
     sl.el.classList.toggle("teacher", isT);
     sl.until = room.clock + sec;
@@ -3668,6 +3669,14 @@
       const rb = root.getBoundingClientRect(), W = root.clientWidth;
       const blocks = [...overlay.querySelectorAll(".seat-name, .seat-face:not([hidden]), .board-name, .board-title, .name-tag:not([hidden]), .speech:not([hidden])")].filter((e) => e !== sl.el)
         .map((e) => e.getBoundingClientRect()).filter((r) => r.width).map((r) => ({ l: r.left - rb.left - 2, t: r.top - rb.top - 2, r: r.right - rb.left + 2, b: r.bottom - rb.top + 2 }));
+      // まだ写真が読めていない席の顔も、あとで出るので、その場所をよける
+      const ob = overlay.getBoundingClientRect();
+      for (const e of overlay.querySelectorAll(".seat-face[hidden]")) {
+        const l = parseFloat(e.style.left), t = parseFloat(e.style.top), w = parseFloat(e.style.width);
+        if (w > 0) blocks.push({ l: ob.left - rb.left + l - 2, t: ob.top - rb.top + t - 2, r: ob.left - rb.left + l + w + 2, b: ob.top - rb.top + t + w + 2 });
+      }
+      // 右や左の端へずらしても細長く折り返さないよう、幅は真ん中に出したときのままにする
+      { const lx = sl.el.style.left; sl.el.style.left = "0px"; const w = Math.min(sl.el.offsetWidth, W - 8); sl.el.style.left = lx; sl.el.style.width = `${w}px`; }
       const free = () => { const q0 = speechBox(sl.el); return q0.l >= 2 && q0.r <= W - 2 && q0.t >= 0 && !blocks.some((q) => q0.l < q.r && q.l < q0.r && q0.t < q.b && q.t < q0.b); };
       if (!free()) {
         const x0 = parseFloat(sl.el.style.left), y0 = parseFloat(sl.el.style.top);
