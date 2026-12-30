@@ -3280,6 +3280,21 @@
     info: () => ({ edition: state.edition, nodes: state.data.nodes.length, edges: state.data.edges.length,
       rooms: state.data.rooms.map((r) => [r.id, r.count]), via: state.data.edges.filter((e) => e.type === "via").length }),
     roomsOf: (name) => { const n = state.data.nodes.find((x) => x.name === name); return n ? n.rooms : null; } };
+  // 機材は Equipboard（だれがどの機材を使っているかのサイト）へのリンクだけ（raijyo さん 2026-12-30）。
+  // その人のページがあると分かっていれば（scripts/gear.py）そのページへ、なければ Equipboard の中を探す検索へ。歌だけの人には出さない
+  function loadGear() {
+    return state.gearP || (state.gearP = fetch("data/gear.json", { cache: "no-cache" }).then((r) => (r.ok ? r.json() : {})).catch(() => ({})));
+  }
+  function gearLink(n) {
+    if (!n.rooms.some((r) => r !== "vocal")) return null;
+    const a = h("a", { class: "btn wide gear-link", href: `https://www.google.com/search?q=${encodeURIComponent(`site:equipboard.com ${n.name}`)}`, target: "_blank", rel: "noopener" }, "機材を探す（Equipboard・英語）");
+    loadGear().then((all) => {
+      if (!all[n.id]) return;
+      a.href = `https://equipboard.com/pros/${encodeURIComponent(all[n.id])}`;
+      a.textContent = "機材を見る（Equipboard・英語）";
+    });
+    return a;
+  }
   // 音楽室の解説: 楽器・ジャンル（教室）・在籍したバンド（指示書 010）
   function musicInfo(n) {
     const bands = [];
@@ -3295,7 +3310,8 @@
     return h("div", { class: "music-info" },
       h("p", {}, `楽器: ${n.rooms.map(instName).join("・")}　ジャンル: ${genreName(n.groom)}`),
       h("p", {}, bands.length ? `在籍したバンド: ${bands.slice(0, 6).join("、")}${bands.length > 6 ? ` ほか${bands.length - 6}` : ""}` : "在籍したバンド: 記録なし（ソロ・個人の名義）"),
-      infl ? null : h("p", { class: "music-no-link" }, "影響のつながりは、まだ見つかっていません"));
+      infl ? null : h("p", { class: "music-no-link" }, "影響のつながりは、まだ見つかっていません"),
+      gearLink(n));
   }
   function select(id) {
     markSelected(id);
