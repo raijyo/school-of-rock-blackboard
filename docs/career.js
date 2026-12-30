@@ -941,5 +941,11 @@
     if (run.results[0]) { run.replace(run.results[0].n.id); after.owned = out(run.results); }
     return { seed: s.id, name: ctx.dispName(s), total: run.total, qs, results, after };
   }
-  window.Career = { init(c) { ctx = c; }, show, _run, _roomOfGenre: (g) => roomOfGenre(g, null), _state: () => st && { done: st.done, results: st.results && st.results.map((x) => ({ id: x.n.id, album: x.album.t, why: x.why, check: whyCheck(st, x) })), answers: st.answers.length, q: st.q && st.q.type, pool: st.stack[st.stack.length - 1].length }, _sheet: () => sheetCanvas().toDataURL("image/png").length };
+  window.Career = { init(c) { ctx = c; }, show, _run, _roomOfGenre: (g) => roomOfGenre(g, null), _state: () => st && { done: st.done, results: st.results && st.results.map((x) => ({ id: x.n.id, album: x.album.t, why: x.why, check: whyCheck(st, x) })), answers: st.answers.length, q: st.q && st.q.type, pool: st.stack[st.stack.length - 1].length }, _sheet: () => sheetCanvas().toDataURL("image/png").length,
+    // 確認用（tests/ だけが使う。指示書 075）: 黒板にいない人で始めたときの、つながりと出た3枚
+    _live: () => ({
+      outs: outs.map((o) => ({ name: o.node.name, room: (o.node.rooms || [])[0] || null, since: o.node.since || o.node.guess || null, genres: o.node.genres || [],
+        links: o.links.map((l) => ({ to: l.to, type: l.e.type, w: Math.round(l.e.w * 100) / 100 })) })),
+      results: st && st.results ? st.results.map((x) => ({ id: x.n.id, name: ctx.dispName(x.n), room: (x.n.rooms || [])[0] || null, album: x.album.t, year: x.album.y || null, why: x.why })) : [],
+    }) };
 })();
