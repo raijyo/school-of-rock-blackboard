@@ -5,13 +5,93 @@
  "room": "soul",
  "scope": "アメリカで出たソロのスタジオ・アルバム10枚（『HIStory』は新しく録った2枚目のみ全曲紹介）",
  "note": "出典をもとに書いた解説です。本人の言葉ではありません。",
- "checked_at": "2026-12-26",
+ "checked_at": "2026-12-30",
  "summary": {
   "title": "",
   "text": "",
   "sources": []
  },
  "others": [
+  {
+   "title": "Diana Ross Presents The Jackson 5",
+   "year": 1969,
+   "kind": "グループ作（The Jackson 5）"
+  },
+  {
+   "title": "ABC",
+   "year": 1970,
+   "kind": "グループ作（The Jackson 5）"
+  },
+  {
+   "title": "Third Album",
+   "year": 1970,
+   "kind": "グループ作（The Jackson 5）"
+  },
+  {
+   "title": "Jackson 5 Christmas Album",
+   "year": 1970,
+   "kind": "グループ作（The Jackson 5）"
+  },
+  {
+   "title": "Maybe Tomorrow",
+   "year": 1971,
+   "kind": "グループ作（The Jackson 5）"
+  },
+  {
+   "title": "Lookin' Through the Windows",
+   "year": 1972,
+   "kind": "グループ作（The Jackson 5）"
+  },
+  {
+   "title": "Skywriter",
+   "year": 1973,
+   "kind": "グループ作（The Jackson 5）"
+  },
+  {
+   "title": "G.I.T.: Get It Together",
+   "year": 1973,
+   "kind": "グループ作（The Jackson 5）"
+  },
+  {
+   "title": "Dancing Machine",
+   "year": 1974,
+   "kind": "グループ作（The Jackson 5）"
+  },
+  {
+   "title": "Moving Violation",
+   "year": 1975,
+   "kind": "グループ作（The Jackson 5）"
+  },
+  {
+   "title": "The Jacksons",
+   "year": 1976,
+   "kind": "グループ作（The Jacksons）"
+  },
+  {
+   "title": "Goin' Places",
+   "year": 1977,
+   "kind": "グループ作（The Jacksons）"
+  },
+  {
+   "title": "Destiny",
+   "year": 1978,
+   "kind": "グループ作（The Jacksons）"
+  },
+  {
+   "title": "Triumph",
+   "year": 1980,
+   "kind": "グループ作（The Jacksons）"
+  },
+  {
+   "title": "Victory",
+   "year": 1984,
+   "kind": "グループ作（The Jacksons）"
+  },
+  {
+   "title": "2300 Jackson Street",
+   "year": 1989,
+   "kind": "グループ作（The Jacksons）"
+  },
   {
    "title": "Blood on the Dance Floor: HIStory in the Mix",
    "year": 1997,
@@ -39,6 +119,7 @@
   }
  ],
  "others_sources": [
-  "https://en.wikipedia.org/wiki/Michael_Jackson_albums_discography"
+  "https://en.wikipedia.org/wiki/Michael_Jackson_albums_discography",
+  "https://en.wikipedia.org/wiki/The_Jackson_5_discography"
  ]
 }

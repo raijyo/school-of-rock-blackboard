@@ -1,0 +1,228 @@
+{
+ "title": "Bad",
+ "title_ja": "バッド",
+ "release": "1987-08-31",
+ "label": "Epic",
+ "chalk": "gold",
+ "period": "前作『Thriller』（1982年）の世界的な成功からおよそ5年、マイケル・ジャクソンはクインシー・ジョーンズとの3作目にして最後の共同制作に取り組んだ。1985年から1986年にかけてロサンゼルスの自宅スタジオでビル・ボトレル、マット・フォージャー、ジョン・バーンズ、クリストファー・カレルらとデモを作り込み、1986年8月から1987年7月にかけてウエストレイク・スタジオでクインシー・ジョーンズおよびブルース・スウェディーンと仕上げた。マイケルは約60曲を書いて33曲を録音し、3枚組も考えたが、クインシーの助言で11曲（LPは10曲）に絞り込んだ。",
+ "change": "前作までのディスコや軽いポップの手触りから離れ、より重く引き締まったリズムと鋭い歌唱へ舵を切ったのが最大の変化だ。FM音源シンセサイザーやFairlight CMI、Synclavierといった当時のデジタル機器を重ね、生ドラム、ギター、オルガン、パーカッション、管楽器、デジタル・ギターと組み合わせた。さらに収録11曲中9曲をマイケル自身が作詞作曲し、全曲で共同プロデューサーを務めたことで、音楽面の主導権がいっそう強まった。ハード・ロックからゴスペル、シャッフルのR&B、エキゾチックなバラードまで幅が広がっている。",
+ "about": "1987年8月31日にEpic Recordsから発売されると、Billboard Top Pop Albumsで初登場1位を獲得して6週連続で首位を守り、日本やイギリスを含む24か国以上でも1位となった。LP版は10曲構成（43分28秒）、CD版は「Leave Me Alone」を加えた11曲構成（48分08秒）である。アルバムからは5曲がBillboard Hot 100で1位となり、同一アルバムからの5曲全米1位という史上初の記録を作った。グラミー賞では最優秀録音賞（非クラシック）と、「Leave Me Alone」の最優秀短編ミュージック・ビデオ賞を受賞している。全世界の売上は3,500万枚以上とされ、ソロ初のワールド・ツアー「Bad World Tour」とともに1980年代後半のポップ音楽を象徴する1枚となった。",
+ "comment": "『Thriller』の後という重圧の中で、マイケル自身が曲作りと音作りの中心に立ちきった意欲作だ。デジタル楽器の鋭い質感と生演奏の厚み、そして多彩な歌唱法が1枚の中に同居しており、90年代のセルフ・プロデュース路線へつながる橋渡しの役割もはっきり見える。",
+ "picks": [
+  {
+   "title": "Bad",
+   "note": "重厚なリズムとオルガンがうねる自作曲の表題ナンバー"
+  },
+  {
+   "title": "Man in the Mirror",
+   "note": "ゴスペル合唱団との掛け合いで高まる自己省察のバラード"
+  },
+  {
+   "title": "Smooth Criminal",
+   "note": "心音と鋭いビートで緊張感を組み立てたシンセ・ファンク"
+  }
+ ],
+ "influenced_by": [
+  {
+   "name": "Quincy Jones",
+   "id": "5803c81e-739a-4057-9a5c-cf84e55db630"
+  },
+  {
+   "name": "Stevie Wonder",
+   "id": "1ee18fb3-18a6-4c7f-8ba0-bc41cdd0462e"
+  }
+ ],
+ "influenced": [
+  {
+   "name": "Janet Jackson",
+   "id": "6be2828f-6c0d-4059-99d4-fa18acf1a296"
+  }
+ ],
+ "sources": [
+  "https://en.wikipedia.org/wiki/Bad_(album)",
+  "https://en.wikipedia.org/wiki/Smooth_Criminal",
+  "https://albumism.com/features/tribute-celebrating-30-years-of-michael-jackson-bad"
+ ],
+ "spotify": "",
+ "tracks": [
+  {
+   "side": "A",
+   "no": 1,
+   "title": "Bad",
+   "title_ja": "バッド",
+   "length": "4:07",
+   "writers": "Michael Jackson",
+   "vocal": "マイケル・ジャクソン",
+   "recorded": "1986年11月",
+   "players": "ジョン・ロビンソン（ドラムス）、クインシー・ジョーンズ（制作）、マイケル・ジャクソン（共同制作）",
+   "note": "『Off the Wall』以来の参加となるジョン・ロビンソンの重みのある生ドラムに、デジタル・シンセサイザーの鋭い響きを重ねた表題曲。力強い低域のビートと叫びを交えた張りのあるボーカルが、それまでの柔らかなイメージから一転したタフな音像を打ち出す。当初はプリンスとのデュエット案もあったが、マイケル単独の歌唱で仕上げられた。",
+   "pick": true,
+   "sources": [
+    "https://en.wikipedia.org/wiki/Bad_(album)",
+    "https://albumism.com/features/tribute-celebrating-30-years-of-michael-jackson-bad"
+   ]
+  },
+  {
+   "side": "A",
+   "no": 2,
+   "title": "The Way You Make Me Feel",
+   "title_ja": "ザ・ウェイ・ユー・メイク・ミー・フィール",
+   "length": "4:58",
+   "writers": "Michael Jackson",
+   "vocal": "マイケル・ジャクソン",
+   "recorded": "1986年後半〜1987年前半",
+   "players": "ジェリー・ヘイ（ホーン編曲）、グレッグ・フィリンゲインズ（キーボード）、クインシー・ジョーンズ（制作）、マイケル・ジャクソン（共同制作）",
+   "note": "母キャサリンの「シャッフルのリズムで」という要望から生まれた、弾むようなグルーヴのR&Bナンバー。ブルースの和声と往年のモータウンを思わせるジャズ寄りの明るい質感に、ジェリー・ヘイ率いるホーン隊の編曲と、オフビートで跳ねるグレッグ・フィリンゲインズのベース・ラインや鍵盤が重なる。軽快なコーラスと指パッチンが一体となった1曲。",
+   "sources": [
+    "https://en.wikipedia.org/wiki/Bad_(album)",
+    "https://albumism.com/features/tribute-celebrating-30-years-of-michael-jackson-bad"
+   ]
+  },
+  {
+   "side": "A",
+   "no": 3,
+   "title": "Speed Demon",
+   "title_ja": "スピード・デーモン",
+   "length": "4:02",
+   "writers": "Michael Jackson",
+   "vocal": "マイケル・ジャクソン",
+   "recorded": "1987年前半",
+   "players": "クリストファー・カレル（Synclavier／効果音）、グレッグ・フィリンゲインズ（シンセサイザー）、パウリーニョ・ダ・コスタ（パーカッション）",
+   "note": "交通違反の切符を切られた体験から書かれたファンク・ロック。クリストファー・カレルの提案によるレーシングカーのエンジン音で幕を開け、きびきびとしたベース・ラインとパウリーニョ・ダ・コスタのパーカッションが疾走感を生む。グレッグ・フィリンゲインズのシンセサイザーと硬質なボーカルがかみ合い、機械音と生々しいリズムが交錯する編曲になっている。",
+   "sources": [
+    "https://en.wikipedia.org/wiki/Bad_(album)",
+    "https://albumism.com/features/tribute-celebrating-30-years-of-michael-jackson-bad"
+   ]
+  },
+  {
+   "side": "A",
+   "no": 4,
+   "title": "Liberian Girl",
+   "title_ja": "リベリアン・ガール",
+   "length": "3:52",
+   "writers": "Michael Jackson",
+   "vocal": "マイケル・ジャクソン、レッタ・ンブル（スワヒリ語の語り）",
+   "recorded": "1986年後半",
+   "players": "マイケル・ボディッカー（シンセサイザー）、デヴィッド・ペイチ（シンセサイザー）、スティーヴ・ポーカロ（プログラミング）、パウリーニョ・ダ・コスタ（パーカッション）",
+   "note": "もともと『Victory』（1984年）用に書かれ、再録音で収録されたエキゾチックなバラード。マイケル・ボディッカーやTOTOのデヴィッド・ペイチとスティーヴ・ポーカロによる幾重ものシンセサイザー、波のように広がるパーカッション、シタールのような響きが幻想的な空間を描く。レッタ・ンブルのスワヒリ語の語りを受け、マイケルは柔らかな主旋律と厚いハーモニーを重ねて歌う。",
+   "sources": [
+    "https://en.wikipedia.org/wiki/Bad_(album)",
+    "https://albumism.com/features/tribute-celebrating-30-years-of-michael-jackson-bad"
+   ]
+  },
+  {
+   "side": "A",
+   "no": 5,
+   "title": "Just Good Friends",
+   "title_ja": "ジャスト・グッド・フレンズ",
+   "length": "4:07",
+   "writers": "Terry Britten, Graham Lyle",
+   "vocal": "マイケル・ジャクソン、スティーヴィー・ワンダー",
+   "recorded": "1987年6月",
+   "players": "スティーヴィー・ワンダー（シンセサイザー・ソロ）、クインシー・ジョーンズ（制作）、マイケル・ジャクソン（共同制作）",
+   "note": "アルバムで2曲しかない外部作家によるナンバーのひとつで、スティーヴィー・ワンダーとのデュエット曲。弾けるようなシンセサイザーと明るいモータウン風のポップ感覚が軸になっており、中盤ではスティーヴィー自身がシンセサイザー・ソロを演奏する。ふたりの軽快な声の掛け合いが楽しめるが、後年クインシー・ジョーンズは選曲面で迷いを振り返っている。",
+   "sources": [
+    "https://en.wikipedia.org/wiki/Bad_(album)",
+    "https://albumism.com/features/tribute-celebrating-30-years-of-michael-jackson-bad"
+   ]
+  },
+  {
+   "side": "B",
+   "no": 1,
+   "title": "Another Part of Me",
+   "title_ja": "アナザー・パート・オブ・ミー",
+   "length": "3:54",
+   "writers": "Michael Jackson",
+   "vocal": "マイケル・ジャクソン",
+   "recorded": "1986年9月〜1987年中盤",
+   "players": "ジョン・バーンズ（制作協力）、クインシー・ジョーンズ（制作）、マイケル・ジャクソン（共同制作）",
+   "note": "3D短編映画『Captain EO』（1986年）の終盤で使われた楽曲を、アルバム向けに発展させたシンセ・ファンク。きらめくキーボードとジャズ寄りのブラス・セクションが絡み合い、弾力のあるグルーヴで一体感を高める。未発表曲「Streetwalker」との入れ替え案もあったが、クインシーの判断でB面の幕開けに残された。",
+   "sources": [
+    "https://en.wikipedia.org/wiki/Bad_(album)",
+    "https://albumism.com/features/tribute-celebrating-30-years-of-michael-jackson-bad"
+   ]
+  },
+  {
+   "side": "B",
+   "no": 2,
+   "title": "Man in the Mirror",
+   "title_ja": "マン・イン・ザ・ミラー",
+   "length": "5:18",
+   "writers": "Siedah Garrett, Glen Ballard",
+   "vocal": "マイケル・ジャクソン、アンドレ・クラウチ合唱団",
+   "recorded": "1987年5月〜6月",
+   "players": "アンドレ・クラウチ合唱団（ゴスペル合唱）、クインシー・ジョーンズ（制作）、マイケル・ジャクソン（共同制作）",
+   "note": "サイーダ・ギャレットとグレン・バラードが共作した、ゴスペルとポップを結びつけたバラード。マイケルの要望でミドルエイトを長く広げる構成へと手直しされ、クインシーが招いたアンドレ・クラウチ合唱団の厚いハーモニーが後半で一気に視界を開く。抑制の効いた歌い出しから、合唱団と叫ぶように応じ合うクライマックスまで、起伏の大きい歌唱設計が際立つ。",
+   "pick": true,
+   "sources": [
+    "https://en.wikipedia.org/wiki/Bad_(album)",
+    "https://albumism.com/features/tribute-celebrating-30-years-of-michael-jackson-bad"
+   ]
+  },
+  {
+   "side": "B",
+   "no": 3,
+   "title": "I Just Can't Stop Loving You",
+   "title_ja": "キャント・ストップ・ラヴィング・ユー",
+   "length": "4:13",
+   "writers": "Michael Jackson",
+   "vocal": "マイケル・ジャクソン、サイーダ・ギャレット",
+   "recorded": "1987年4月",
+   "players": "クインシー・ジョーンズ（制作）、マイケル・ジャクソン（共同制作）",
+   "note": "「Man in the Mirror」の共作者でもあるサイーダ・ギャレットを相手に迎えたデュエット・バラード。伴奏は指パッチンやティンパニなどを基調にした余白の多い作りで、ふたりの声の調和が前面に出る。マイケルのソロ作で女性シンガーとのデュエットは『Off the Wall』以来であり、穏やかな掛け合いが後半に向けて温かく膨らんでいく。",
+   "sources": [
+    "https://en.wikipedia.org/wiki/Bad_(album)",
+    "https://albumism.com/features/tribute-celebrating-30-years-of-michael-jackson-bad"
+   ]
+  },
+  {
+   "side": "B",
+   "no": 4,
+   "title": "Dirty Diana",
+   "title_ja": "ダーティ・ダイアナ",
+   "length": "4:40",
+   "writers": "Michael Jackson",
+   "vocal": "マイケル・ジャクソン",
+   "recorded": "1987年1月",
+   "players": "スティーヴ・スティーヴンス（ギター）、クインシー・ジョーンズ（制作）、マイケル・ジャクソン（共同制作）",
+   "note": "3つのヴァースと3つのブリッジを持つ構成で緊張を積み上げるハード・ロック調のナンバー。ビリー・アイドルのギタリストとして知られるスティーヴ・スティーヴンスが鋭いギター・ソロを弾き込み、ダークなうねりを生む。終盤ではマイケルのしゃがれた叫びとアドリブがギターの歪みとせめぎ合い、そのままフェードアウトしていく。",
+   "sources": [
+    "https://en.wikipedia.org/wiki/Bad_(album)",
+    "https://albumism.com/features/tribute-celebrating-30-years-of-michael-jackson-bad"
+   ]
+  },
+  {
+   "side": "B",
+   "no": 5,
+   "title": "Smooth Criminal",
+   "title_ja": "スムーズ・クリミナル",
+   "length": "4:17",
+   "writers": "Michael Jackson",
+   "vocal": "マイケル・ジャクソン",
+   "recorded": "1986年11月〜1987年4月",
+   "players": "ブルース・スウェディーン（エンジニア）、クインシー・ジョーンズ（制作）、マイケル・ジャクソン（共同制作）",
+   "note": "未発表曲「Al Capone」から発展した、緊張感あふれるシンセ・ファンク。冒頭でマイケルの速い心音と荒い呼吸音をHolophonics技術で左右に移動させ、物語の不安を一気に立ち上げる。鋭く刻まれるリズム隊とAマイナーの緊迫した和声の上で、息づかいまで計算されたボーカルが物語を駆動し、後のダンス映像とともに代表的な表現となった。",
+   "pick": true,
+   "sources": [
+    "https://en.wikipedia.org/wiki/Smooth_Criminal",
+    "https://en.wikipedia.org/wiki/Bad_(album)"
+   ]
+  },
+  {
+   "side": "B",
+   "no": 6,
+   "title": "Leave Me Alone",
+   "title_ja": "リーヴ・ミー・アローン",
+   "length": "4:40",
+   "writers": "Michael Jackson",
+   "vocal": "マイケル・ジャクソン",
+   "recorded": "1987年6月",
+   "players": "クインシー・ジョーンズ（制作）、マイケル・ジャクソン（共同制作）",
+   "note": "CD版にボーナス・トラックとして加えられた、アルバム最後の録音・ミックス曲。跳ねるようなリズムと皮肉の効いたメロディに、多重録音されたマイケル自身の厚いコーラスが絡み合う。恋の別れ歌の形式を借りながら、過熱するメディアへの距離感と苛立ちを軽快なポップ構造に包み込んだ1曲で、LP版とは異なる後味でアルバムを締めくくる。",
+   "sources": [
+    "https://en.wikipedia.org/wiki/Bad_(album)",
+    "https://albumism.com/features/tribute-celebrating-30-years-of-michael-jackson-bad"
+   ]
+  }
+ ]
+}
