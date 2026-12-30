@@ -1,3 +1,117 @@
 {
- "_": "校長室のおすすめアルバムのジャケット（指示書 074）。scripts/lessons.py --principal-jackets が find_jacket で探して書く。キーは artist_id（ない人は artist）と題"
+ "_": "校長室のおすすめアルバムのジャケット（指示書 074）。scripts/lessons.py --principal-jackets が find_jacket で探して書く。キーは artist_id（ない人は artist）と題",
+ "06fb1c8b-566e-4cb2-985b-b467c90781d4::Electric Ladyland": {
+  "title": "Electric Ladyland",
+  "spotify": "",
+  "reason": "Wikidata に Spotify アルバム ID がない、MusicBrainz に合う作品がない",
+  "checked_at": "2026-12-30"
+ },
+ "070d193a-845c-479f-980e-bef15710653e::Sign o' the Times": {
+  "title": "Sign o' the Times",
+  "spotify": "1XsXHctYSQNyAd9BANCk2B",
+  "found": "Wikidata",
+  "checked_title": "Sign \"O\" the Times",
+  "checked_at": "2026-12-30"
+ },
+ "10f89195-3af1-46f5-aa36-504aa3309f5a::Born Under a Bad Sign": {
+  "title": "Born Under a Bad Sign",
+  "spotify": "",
+  "reason": "Wikidata に Spotify アルバム ID がない、MusicBrainz の盤に Spotify のリンクがない",
+  "checked_at": "2026-12-30"
+ },
+ "1ee18fb3-18a6-4c7f-8ba0-bc41cdd0462e::Talking Book": {
+  "title": "Talking Book",
+  "spotify": "",
+  "reason": "Wikidata の番号の題が「Talking Book (Reissue)」で、原題と合わない",
+  "checked_at": "2026-12-30"
+ },
+ "6fbd2cfb-5f9c-497c-8e06-3c6668367681::Blues After Hours": {
+  "title": "Blues After Hours",
+  "spotify": "",
+  "reason": "Wikidata に Spotify アルバム ID がない、MusicBrainz に合う作品がない",
+  "checked_at": "2026-12-30"
+ },
+ "8446fcca-109e-4c6d-a2ff-5a269b32b4c2::Return to Forever": {
+  "title": "Return to Forever",
+  "spotify": "4XVDvZTvFoMRy2hUkPD1On",
+  "found": "Wikidata",
+  "checked_title": "Return To Forever",
+  "checked_at": "2026-12-30"
+ },
+ "D'Angelo::Voodoo": {
+  "title": "Voodoo",
+  "spotify": "",
+  "reason": "黒板にいない人（番号を探す手がかりがない）",
+  "checked_at": "2026-12-30"
+ },
+ "Derek and the Dominos::Layla and Other Assorted Love Songs": {
+  "title": "Layla and Other Assorted Love Songs",
+  "spotify": "",
+  "reason": "黒板にいない人（番号を探す手がかりがない）",
+  "checked_at": "2026-12-30"
+ },
+ "Dr. John::Dr. John's Gumbo": {
+  "title": "Dr. John's Gumbo",
+  "spotify": "",
+  "reason": "黒板にいない人（番号を探す手がかりがない）",
+  "checked_at": "2026-12-30"
+ },
+ "Little Feat::Dixie Chicken": {
+  "title": "Dixie Chicken",
+  "spotify": "",
+  "reason": "黒板にいない人（番号を探す手がかりがない）",
+  "checked_at": "2026-12-30"
+ },
+ "The Black Crowes::Shake Your Money Maker": {
+  "title": "Shake Your Money Maker",
+  "spotify": "",
+  "reason": "黒板にいない人（番号を探す手がかりがない）",
+  "checked_at": "2026-12-30"
+ },
+ "Todd Rundgren::Something/Anything?": {
+  "title": "Something/Anything?",
+  "spotify": "",
+  "reason": "黒板にいない人（番号を探す手がかりがない）",
+  "checked_at": "2026-12-30"
+ },
+ "a81259a0-a2f5-464b-866e-71220f2739f1::Tres Hombres": {
+  "title": "Tres Hombres",
+  "spotify": "0Em8m9kRctyH9S3MTXAHvY",
+  "found": "Wikidata",
+  "checked_title": "Tres Hombres (Expanded 2006 Remaster)",
+  "checked_at": "2026-12-30"
+ },
+ "ba550d0e-adac-4864-b88b-407cab5e76af::McCartney": {
+  "title": "McCartney",
+  "spotify": "24lX0YfUlQfqb2T2GioLji",
+  "found": "Wikidata",
+  "checked_title": "McCartney",
+  "checked_at": "2026-12-30"
+ },
+ "c544ed4d-2390-4442-a83e-1ea2883b09c8::(Pronounced 'Lĕh-'nérd 'Skin-'nérd)": {
+  "title": "(Pronounced 'Lĕh-'nérd 'Skin-'nérd)",
+  "spotify": "",
+  "reason": "Wikidata の番号の題が「Pronounced Leh-Nerd Skin-Nerd」で、原題と合わない",
+  "checked_at": "2026-12-30"
+ },
+ "ca5b38c2-f39d-45a4-ad3d-daf4448846ef::Howlin' Wolf": {
+  "title": "Howlin' Wolf",
+  "spotify": "26TtzBrPdUkHMSTPSbctbl",
+  "found": "MusicBrainz",
+  "checked_title": "Howlin' Wolf",
+  "checked_at": "2026-12-30"
+ },
+ "f5426431-f490-4678-ad44-a75c71097bb4::Texas Flood": {
+  "title": "Texas Flood",
+  "spotify": "1kaq17szaWKBGSKWYuZ06y",
+  "found": "Wikidata",
+  "checked_title": "Texas Flood",
+  "checked_at": "2026-12-30"
+ },
+ "f86f1f07-d182-45ce-ae93-ef610880ca72::Folk Singer": {
+  "title": "Folk Singer",
+  "spotify": "",
+  "reason": "Wikidata の番号の題が「The Folk Singer」で、原題と合わない",
+  "checked_at": "2026-12-30"
+ }
 }
