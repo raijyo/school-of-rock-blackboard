@@ -193,7 +193,7 @@
   }
 
   // 黒板にいない人のつながり（進路相談室で使う。指示書 038）: 影響を受けた人・与えた人・在籍したバンド・バンドにいた人と、ジャンルの名前
-  // 返す: { ok, links: [{ qid, mbid, rel: "in"|"out"|"memberOf"|"hasMember" }], genres: [英語の名前] }
+  // 返す: { ok, links: [{ qid, mbid, rel: "in"|"out"|"memberOf"|"hasMember" }], genres: [英語の名前], countries: [国の qid], articles: { ja, en } }
   async function relations(qid, signal) {
     if (!/^Q\d+$/.test(qid || "")) return { ok: false };
     const q = `wd:${qid}`;
@@ -202,21 +202,50 @@
   UNION { ${q} wdt:P463 ?other . BIND("memberOf" AS ?rel) } UNION { ?other wdt:P463 ${q} . BIND("hasMember" AS ?rel) }
   UNION { ${q} wdt:P527 ?other . BIND("hasMember" AS ?rel) } UNION { ?other wdt:P527 ${q} . BIND("memberOf" AS ?rel) }
   UNION { ${q} wdt:P136 ?g . ?g rdfs:label ?gl FILTER(LANG(?gl) = "en") BIND("genre" AS ?rel) }
+  UNION { ${q} wdt:P495|wdt:P27 ?other . BIND("country" AS ?rel) }
+  UNION { ?art schema:about ${q} ; schema:isPartOf <https://ja.wikipedia.org/> ; schema:name ?gl . BIND("ja" AS ?rel) }
+  UNION { ?art schema:about ${q} ; schema:isPartOf <https://en.wikipedia.org/> ; schema:name ?gl . BIND("en" AS ?rel) }
   OPTIONAL { ?other wdt:P434 ?mb }
 } LIMIT 300`;
     const r = await getJSON(API.sparql, { query, format: "json" }, signal);
-    const links = [], genres = [], seen = new Set();
+    const links = [], genres = [], countries = [], articles = {}, seen = new Set();
     for (const b of (r && r.results && r.results.bindings) || []) {
       const rel = b.rel && b.rel.value;
       if (rel === "genre") { if (b.gl && !genres.includes(b.gl.value)) genres.push(b.gl.value); continue; }
+      if (rel === "ja" || rel === "en") { if (b.gl) articles[rel] = b.gl.value; continue; }
       if (!b.other) continue;
       const id = b.other.value.replace(/^.*\//, "");
+      if (rel === "country") { if (!countries.includes(id)) countries.push(id); continue; }
       const k = `${rel}|${id}`;
       if (seen.has(k)) continue;
       seen.add(k);
       links.push({ qid: id, mbid: b.mb ? b.mb.value : null, rel });
     }
-    return { ok: true, links, genres };
+    return { ok: true, links, genres, countries, articles };
+  }
+  // その人の Wikipedia の記事から、近い人を探す（進路相談室）: 記事に名前が出てくるページと、記事の内容が近いページの Wikidata の番号
+  // 返す: Map(qid → { links: 名前が出てくる記事の数（日本語・英語で最大2）, like: 内容が近い順の番号（1から。なければ 0） })。取れなかった分は飛ばす
+  async function around(articles, signal) {
+    const out = new Map();
+    const at = (qid) => { if (!out.has(qid)) out.set(qid, { links: 0, like: 0 }); return out.get(qid); };
+    const ask = async (lang, params, put) => {
+      let more = {};
+      const seen = new Set();
+      for (let i = 0; i < 4; i++) { // 1回で返りきらないときは続きを取る（4回まで）
+        const r = await getJSON(API.wikipedia(lang), { action: "query", prop: "pageprops", ppprop: "wikibase_item", format: "json", origin: "*", ...params, ...more }, signal);
+        for (const p of Object.values((r && r.query && r.query.pages) || {})) {
+          const id = p.pageprops && p.pageprops.wikibase_item;
+          if (id && !seen.has(id)) { seen.add(id); put(at(id), p); }
+        }
+        if (!r || !r.continue) break;
+        more = r.continue;
+      }
+    };
+    await Promise.all(Object.entries(articles || {}).flatMap(([lang, title]) => [
+      ask(lang, { generator: "links", titles: title, redirects: "1", gplnamespace: "0", gpllimit: "500" }, (o) => { o.links++; }),
+      ask(lang, { generator: "search", gsrsearch: `morelike:${title}`, gsrnamespace: "0", gsrlimit: "40" }, (o, p) => { const i = p.index || 40; o.like = o.like ? Math.min(o.like, i) : i; }),
+    ].map((x) => x.catch(() => null))));
+    return out;
   }
 
   // ---------------------------------------------------------------- リクエスト一覧（端末の中）
@@ -495,5 +524,5 @@
     }
   }
 
-  window.Requests = { init, openBox, search, closeSheet, isOn, setOn, list, add, remove, batches, sentIds, syncSent, norm, lev, localSearch, lookup, relations, findNode, withTimeout, TIMEOUT, arrivals, API, _changed: changed };
+  window.Requests = { init, openBox, search, closeSheet, isOn, setOn, list, add, remove, batches, sentIds, syncSent, norm, lev, localSearch, lookup, relations, around, findNode, withTimeout, TIMEOUT, arrivals, API, _changed: changed };
 })();

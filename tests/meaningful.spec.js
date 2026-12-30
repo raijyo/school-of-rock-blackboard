@@ -99,18 +99,18 @@ test("相談室（038）: 係の端末で、つながる人がいる人（Glassw
   await becomeRequester(page);
   await openCareer(page);
   await ask(page, "Glasswing Orchestra");
-  await expect(page.locator("#career-talk")).toContainText("その人のことは、まだよく知らないんだ");
-  await expect(page.locator("#career-talk")).toContainText("Glasswing Orchestraが影響を受けたQueenから探しましょうか");
+  await expect(page.locator("#career-talk")).toContainText("Glasswing Orchestraは、Queenなどとつながりがありました");
   expect(await listOf(page), "名前を入れただけでは増えない").toEqual([]);
   await expect(page.locator("body")).not.toContainText("受け付けました");
   await shot(page, testInfo, "038_相談室_つながり");
-  await page.locator("#career-ask .career-near-pick").first().click();
   await expect(page.locator("#career-ask .career-ans").first()).toBeVisible();
   expect(await listOf(page)).toEqual([]);
   await answerAll(page);
   const path0 = page.locator("#career-result .career-card").first().locator(".career-path");
   await expect(path0).toContainText("Glasswing Orchestra");
-  await expect(path0).toContainText("Wikidata のつながり");
+  await expect(path0).toContainText("まだ黒板にいない人");
+  await expect(path0).toContainText("Queen");
+  await expect(path0).toContainText("出典: Wikidata");
   await expect(page.locator("#career-ask .career-addq")).toContainText("Glasswing Orchestraを黒板に加えてほしい？");
   await shot(page, testInfo, "038_相談室_最後の質問");
   await page.locator("#career-ask .career-add-yes").click();
@@ -122,9 +122,8 @@ test("相談室（038）: 係の端末で、つながる人がいる人（Glassw
   // 同じ人をもう一度入れても、「リクエスト済み」で終わらず、相談が続き、質問は出ない
   await page.locator("#career-ask button", { hasText: "最初から" }).click();
   await ask(page, "Glasswing Orchestra");
-  await expect(page.locator("#career-ask .career-near-pick").first()).toBeVisible();
+  await expect(page.locator("#career-ask .career-ans").first()).toBeVisible();
   await expect(page.locator("body")).not.toContainText("リクエスト済み");
-  await page.locator("#career-ask .career-near-pick").first().click();
   await answerAll(page);
   await expect(page.locator("#career-ask .career-addq")).toHaveCount(0);
   expect((await listOf(page)).length).toBe(1);
@@ -136,20 +135,20 @@ test("相談室（038）: 教室だけ分かる人（いいえ）・何も分か
   await openCareer(page);
   // 教室だけ分かる: 似た教室の人から。最後に「いいえ」
   await ask(page, "Mira Testwood");
-  await expect(page.locator("#career-ask")).toContainText("似た教室の人");
-  await page.locator("#career-ask .career-near-pick").first().click();
+  await expect(page.locator("#career-talk")).toContainText("Mira Testwoodは、ポップの人のようですね");
   await answerAll(page);
-  await expect(page.locator("#career-result .career-path").first()).toContainText("直接のつながりはありません");
+  await expect(page.locator("#career-result .career-path").first()).toContainText("直接のつながりは見つかっていません");
   await page.locator("#career-ask .career-add-no").click();
   await expect(page.locator("#career-ask .career-addq")).toHaveCount(0);
   expect(await listOf(page)).toEqual([]);
   // 何も分からない: 教室を選んで始められる。途中でやめたときは聞かない
   await page.locator("#career-ask button", { hasText: "最初から" }).click();
-  await ask(page, "春風テストバンド");
-  await expect(page.locator("#career-ask .career-room").first()).toBeVisible();
+  await ask(page, "Nanimo Testo");
+  await expect(page.locator("#career-ask .career-pickroom").first()).toBeVisible();
   await shot(page, testInfo, "038_相談室_教室を選ぶ");
-  await page.locator('#career-ask .career-room[data-room="rock"]').click();
-  await page.locator("#career-ask .career-near-pick").first().click();
+  // 教室を押したら、すぐ質問が始まる（raijyo さん 2026-12-30「選んでも何も起きない」）
+  await page.locator('#career-ask .career-pickroom[data-room="rock"]').click();
+  await expect(page.locator("#career-talk")).toContainText("ロックの教室で、Nanimo Testoに近い人");
   await expect(page.locator("#career-ask .career-ans").first()).toBeVisible();
   await page.goto("index.html#/");
   await openCareer(page);
@@ -163,11 +162,38 @@ test("相談室（038）: 教室だけ分かる人（いいえ）・何も分か
   expect(await listOf(page)).toEqual([]);
 });
 
+test("相談室: 黒板にいない人は、記事のつながり・ジャンル・年の近い人から、その人の名前のまま相談できる。教室はあとから変えられる", async ({ page }, testInfo) => {
+  await mockDB(page);
+  await openCareer(page);
+  await ask(page, "雨宿りテスト団");
+  await expect(page.locator("#career-talk")).toContainText("雨宿りテスト団は、", { timeout: 15_000 });
+  await expect(page.locator("#career-talk")).toContainText("Queenなどとつながりがありました");
+  await expect(page.locator("#career-ask .career-ans").first()).toBeVisible();
+  await shot(page, testInfo, "相談室_黒板にいない人");
+  await page.locator("#career-ask .career-other").click();
+  await expect(page.locator("#career-ask .career-pickroom").first()).toBeVisible();
+  await page.locator('#career-ask .career-pickroom[data-room="reggae"]').click();
+  await expect(page.locator("#career-talk")).toContainText("レゲエ・スカの教室で、雨宿りテスト団に近い人");
+  await answerAll(page);
+  await expect(page.locator("#career-result .career-card")).toHaveCount(3);
+  await expect(page.locator("#career-result")).toContainText(/同じジャンル（ska punk）|ジャンルの近い人/);
+  // どの教室を選んでも、質問か結果が出る
+  for (let i = 0; ; i++) {
+    await page.locator("#career-ask .career-other").click();
+    const n = await page.locator("#career-ask .career-pickroom").count();
+    if (i >= n) break;
+    const b = page.locator("#career-ask .career-pickroom").nth(i), room = await b.innerText();
+    await b.click();
+    await expect(page.locator("#career-talk"), room).toContainText(`${room}の教室で`);
+    await expect(page.locator("#career-ask .career-ans").first(), room).toBeVisible();
+  }
+});
+
 test("相談室（038）: 係でない端末では、最後の質問が出ない。通信が切れたときは止まらずに言う", async ({ page }) => {
   const calls = await mockDB(page);
   await openCareer(page);
   await ask(page, "Glasswing Orchestra");
-  await page.locator("#career-ask .career-near-pick").first().click();
+  await expect(page.locator("#career-ask .career-ans").first()).toBeVisible();
   await answerAll(page);
   await expect(page.locator("#career-ask .career-addq")).toHaveCount(0);
   expect(await listOf(page)).toEqual([]);
