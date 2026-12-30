@@ -3378,7 +3378,7 @@
   }
 
   function updateClassroom(dt) {
-    if (room.hintEl && performance.now() - (room.hintAt || 0) > 500) { room.hintAt = performance.now(); placeHint(); } // 下の案内の文を、ボタンに重ならない所へ（指示書 086）
+    if (room.hintEl && performance.now() - (room.hintAt || 0) > 150) { room.hintAt = performance.now(); placeHint(); } // 下の案内の文を、ボタンに重ならない所へ（指示書 086）
     room.t += dt;
     room.clock += dt;
     const me = room.me;
@@ -3826,16 +3826,17 @@
       }
       // 右や左の端へずらしても細長く折り返さないよう、幅は真ん中に出したときのままにする
       { const lx = sl.el.style.left; sl.el.style.left = "0px"; const w = Math.min(sl.el.offsetWidth, W - 8); sl.el.style.left = lx; sl.el.style.width = `${w}px`; }
-      const free = () => { const q0 = speechBox(sl.el); return q0.l >= 2 && q0.r <= W - 2 && q0.t >= 0 && !blocks.some((q) => q0.l < q.r && q.l < q0.r && q0.t < q.b && q.t < q0.b); };
-      if (!free()) {
-        const x0 = parseFloat(sl.el.style.left), y0 = parseFloat(sl.el.style.top);
-        const xs = [x0];
-        for (let d = 12; d < W; d += 12) xs.push(x0 + d, x0 - d);
+      // 大きさは1回だけ測り、置く場所の候補はずらした分を足して調べる（候補ごとに測り直すと、そのたびに画面の計算が走って重い。指示書 086）
+      const x0 = parseFloat(sl.el.style.left), y0 = parseFloat(sl.el.style.top), b0 = speechBox(sl.el);
+      const freeAt = (dx, dy) => { const q0 = { l: b0.l + dx, t: b0.t + dy, r: b0.r + dx, b: b0.b + dy }; return q0.l >= 2 && q0.r <= W - 2 && q0.t >= 0 && !blocks.some((q) => q0.l < q.r && q.l < q0.r && q0.t < q.b && q.t < q0.b); };
+      if (!freeAt(0, 0)) {
+        const xs = [0];
+        for (let d = 12; d < W; d += 12) xs.push(d, -d);
         // 黒板の下の左右 → それでもなければ、少し上（黒板の下の端の上）へ
         let ok = false;
         for (let dy = 0; dy >= -96 && !ok; dy -= 12) {
-          sl.el.style.top = `${Math.round(y0 + dy)}px`;
-          if (xs.some((x) => { sl.el.style.left = `${Math.round(x)}px`; return free(); })) ok = true;
+          const dx = xs.find((x) => freeAt(x, dy));
+          if (dx !== undefined) { ok = true; sl.el.style.left = `${Math.round(x0 + dx)}px`; sl.el.style.top = `${Math.round(y0 + dy)}px`; }
         }
         // どこに出しても顔や名札にかかるときは、今は話さない（少しあとで別の言葉を話す）
         if (!ok) { sl.el.hidden = true; sl.who = null; sl.el.classList.remove("teacher"); sl.el.style.width = ""; return false; }
@@ -4603,6 +4604,10 @@
     const part = partOfDay(jst().hour);
     const key = [room.id, data.edition, canvas.width, canvas.height, DOT, ROWS, COLS, room.ox, room.oy, part].join("|");
     if (room.layers && room.layers.key === key) return room.layers;
+    const t0 = performance.now();
+    try { return buildRoomLayers0(jp, part, key); } finally { ROOM_PERF.build += performance.now() - t0; ROOM_PERF.builds++; }
+  }
+  function buildRoomLayers0(jp, part, key) {
     const P = ROOM_LOOK[room.id] || FALLBACK_LOOK;
     const X0 = room.ox * 2, WW = ROOM_W * 2, HH = roomH() * 2, Y0 = room.oy * 2;
     const bg = layer(), ch = layer(), dk = layer();
@@ -4770,6 +4775,7 @@
   function drawClassroom(now) {
     const ox = room.ox;
     const Ls = buildRoomLayers();
+    let pt = performance.now();
     const D = DOT, oyPx = room.oy * D;
     const toDot = () => ctx.setTransform(D, 0, 0, D, 0, oyPx); // ドットの座標
     const toHalf = () => ctx.setTransform(D / 2, 0, 0, D / 2, 0, oyPx); // 半ドットの座標
@@ -4784,6 +4790,7 @@
       ctx.fillStyle = `rgba(255,217,90,${a.toFixed(2)})`;
       for (const [x, y, w, h] of [[bx0 - 5, 15, bx1 - bx0 + 10, 3], [bx0 - 5, 106, bx1 - bx0 + 10, 3], [bx0 - 5, 15, 3, 94], [bx1 + 2, 15, 3, 94]]) ctx.fillRect(x, y, w, h);
     }
+    pt = roomPart("bg", pt);
     // チョークの樹形図（先生が書いていく）。似ている人・メンバーは点線
     const T = room.teacher, tr = room.tree;
     const G = boardGeom();
@@ -4819,7 +4826,9 @@
       });
       if (tr.e < NAME_S) tip = { x: G.cx };
     }
+    pt = roomPart("tree", pt);
     updateTreeLabels(G, sweep);
+    pt = roomPart("labels", pt);
     // 黒板消し（消している間は先生が持って動かす）
     toHalf();
     const er = (x, y) => { R(ctx, x, y, 28, 8, OUT); R(ctx, x + 1, y + 1, 26, 3, "#3a5a9a"); R(ctx, x + 1, y + 4, 26, 3, "#d8c8a0"); R(ctx, x + 1, y + 6, 26, 1, "#ffffff55"); };
@@ -4856,6 +4865,7 @@
         }
       }
     }
+    pt = roomPart("teacher", pt);
     // いす（生徒の後ろ）→ 生徒 → 机（生徒の前）
     toPx(); ctx.drawImage(Ls.chairs, 0, 0); toHalf();
     for (const s of room.students) {
@@ -4884,6 +4894,7 @@
     // 歩いている自分（廊下と同じ絵。ギターを背負う）
     if (!seated) { const rx = meReactNow(); drawHD(ctx, me.x * 2, me.y * 2 - rx.hop * 2, { dir: rx.on ? "down" : me.dir, frame: me.step, moving: !rx.on && (Math.abs(me.tx - me.x) > 0.8 || Math.abs(me.ty - me.y) > 0.8), guitar: true, bang: rx.bang, cheer: rx.cheer }); }
     toPx();
+    roomPart("kids", pt);
   }
 
   // ---------------------------------------------------------------- 職員室（指示書 014）
@@ -5432,7 +5443,8 @@
     return staff.layers;
   }
   const STAFF_PERF = { n: 0, sum: 0, last: 0 }; // 1コマを描く時間（確認用。指示書 082）
-  const ROOM_PERF = { n: 0, sum: 0, max: 0 }; // 教室の1コマ（動かす・描く）の時間（確認用。指示書 086）
+  const ROOM_PERF = { n: 0, sum: 0, max: 0, build: 0, builds: 0, parts: {} }; // 教室の1コマ（動かす・描く）の時間（確認用。指示書 086）。止まった絵を作り直した時間（build）は別に数える
+  const roomPart = (k, t0) => { ROOM_PERF.parts[k] = (ROOM_PERF.parts[k] || 0) + performance.now() - t0; return performance.now(); };
   const NOTICE_SHOWN = []; // 貼った紙の種類（確認用。指示書 084）
   const CORR_PERF = { n: 0, sum: 0, max: 0, build: 0, builds: 0 }; // 廊下の1コマ（動かす・描く）の時間と、動かない絵を描いた時間（確認用。指示書 084）
   function drawStaff(now) {
@@ -6195,7 +6207,7 @@
     const dt = Math.min(0.05, (now - last) / 1000 || 0) * timeScale;
     last = now;
     if (scene === "corridor") { const c0 = performance.now(); updateCorridor(dt); drawCorridor(now); const ms = performance.now() - c0; CORR_PERF.n++; CORR_PERF.sum += ms; CORR_PERF.max = Math.max(CORR_PERF.max, ms); }
-    else if (scene === "classroom") { const c0 = performance.now(); updateClassroom(dt); drawClassroom(now); const ms = performance.now() - c0; ROOM_PERF.n++; ROOM_PERF.sum += ms; ROOM_PERF.max = Math.max(ROOM_PERF.max, ms); }
+    else if (scene === "classroom") { const c0 = performance.now(); updateClassroom(dt); roomPart("update", c0); const b0 = ROOM_PERF.build; drawClassroom(now); const ms = performance.now() - c0 - (ROOM_PERF.build - b0); ROOM_PERF.n++; ROOM_PERF.sum += ms; ROOM_PERF.max = Math.max(ROOM_PERF.max, ms); }
     else if (scene === "staff") { updateStaff(dt); drawStaff(now); }
     // 押せるものの光と札を、景色と一緒に動かす（置き場所の計算は syncTouch が0.12秒ごと）
     if (window.Touch && overlay && scene) TC().follow(overlay, scene === "corridor" ? corridor.camX * scale : 0);
@@ -6334,7 +6346,7 @@
     // 確認用: 職員室の様子
     _corrPerf() { return { ...CORR_PERF }; },
     _roomPerf() { return { ...ROOM_PERF }; },
-    _roomPerfReset() { Object.assign(ROOM_PERF, { n: 0, sum: 0, max: 0 }); },
+    _roomPerfReset() { Object.assign(ROOM_PERF, { n: 0, sum: 0, max: 0, parts: {} }); },
     _corrArt() { return { notices: NOTICE_SHOWN.slice(), silhouettes: data.rooms.filter((r) => r.count >= 12).map((r) => SIL_KIND[r.id] || "人"), moon: moonPhase() }; },
     _corrPerfReset() { Object.assign(CORR_PERF, { n: 0, sum: 0, max: 0 }); }, // 動かない絵の時間（build）は、開いたときの分を残す
     _staffPerf() { return { ...STAFF_PERF }; },

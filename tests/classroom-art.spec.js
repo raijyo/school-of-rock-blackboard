@@ -56,7 +56,7 @@ for (const [when, base] of [["前", PUBLIC], ["後", "index.html"]]) test(`教�
       await page.evaluate(() => { window.__raf.n = 0; window.__raf.sum = 0; });
       await page.waitForTimeout(3000);
       const rf = await page.evaluate(() => window.__raf), p = has ? await page.evaluate(() => window.School._roomPerf()) : null;
-      console.log(`ART086 ${when} ${school} ${id} 1コマの仕事=${(rf.sum / Math.max(1, rf.n)).toFixed(2)}ms（${rf.n}回）${p ? ` 教室=${(p.sum / Math.max(1, p.n)).toFixed(2)}ms 最大=${p.max.toFixed(1)}ms` : ""}`);
+      console.log(`ART086 ${when} ${school} ${id} 1コマの仕事=${(rf.sum / Math.max(1, rf.n)).toFixed(2)}ms（${rf.n}回）${p ? ` 教室=${(p.sum / Math.max(1, p.n)).toFixed(2)}ms 最大=${p.max.toFixed(1)}ms 止まった絵を作る=${(p.build || 0).toFixed(1)}ms（${p.builds || 0}回） 内わけ=${Object.entries(p.parts || {}).map(([k, v]) => `${k}:${(v / Math.max(1, p.n)).toFixed(2)}`).join(" ")}` : ""}`);
       if (p) expect(p.sum / Math.max(1, p.n), "1コマの平均（ミリ秒）").toBeLessThanOrEqual(8);
       await back(page);
     }
