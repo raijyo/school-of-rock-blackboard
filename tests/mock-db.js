@@ -9,12 +9,14 @@ const DB = {
   Q9000005: { en: "Genesis Test", desc: "フランスのエレクトロニックの二人組", mb: mb(5), start: "2008" },
   Q9000006: { en: "Barack Testbama", desc: "アメリカの政治家" }, // 音楽の人ではない（MusicBrainz の ID がない）
   Q9000007: { en: "Quen", desc: "ポーランドのロックバンド", mb: mb(7), start: "2011" }, // 打ち間違いと同じ名前の別のバンド
+  Q9000008: { ja: "雨宿りテスト団", en: "Amayadori Test Dan", desc: "日本のスカパンク・バンド", mb: mb(8), start: "1995" }, // つながりは Wikipedia の記事からだけ
+  Q9000009: { en: "Nanimo Testo", desc: "", mb: mb(9) }, // 名前だけで、何も分からない
   Q15862: { en: "Queen", ja: "クイーン", desc: "イギリスのロックバンド", mb: "0383dadf-2a4e-4d10-a46a-e9e041da8eb3", start: "1970" },
 };
 const SEARCH = {
   "春風テストバンド": ["Q9000001"], "glasswing orchestra": ["Q9000002"], "mira testwood": ["Q9000003"],
   "genesis test": ["Q9000004", "Q9000005"], "barack testbama": ["Q9000006"], "quen": ["Q9000007", "Q15862"],
-  "the queen band": ["Q15862"],
+  "the queen band": ["Q15862"], "雨宿りテスト団": ["Q9000008"], "nanimo testo": ["Q9000009"],
 };
 // 別名で当たったとき（Wikidata は match に当たった別名を返す）
 const ALIAS = { "the queen band": { Q15862: "The Queen Band" } };
@@ -22,8 +24,11 @@ const ALIAS = { "the queen band": { Q15862: "The Queen Band" } };
 const REL = {
   Q9000002: { links: [["Q15862", "in"]], genres: ["rock music"] }, // Glasswing Orchestra は Queen から影響を受けた
   Q9000003: { links: [], genres: ["pop music"] }, // Mira Testwood: つながりはなく、ジャンルだけ
-  Q9000001: { links: [], genres: [] }, // 春風テストバンド: 何も分からない
+  Q9000001: { links: [], genres: [] }, // 春風テストバンド: 説明（日本のロックバンド）だけ
+  Q9000008: { links: [], genres: ["ska punk"], countries: ["Q17"], articles: { ja: "雨宿りテスト団" } },
 };
+// Wikipedia の記事に名前が出てくる人・内容が近い人（題名 → Wikidata の番号。2回に分けて返す）
+const WIKI = { "雨宿りテスト団": { links: [["Q742464", "Q17"], ["Q15862"]], like: ["Q742464"] } };
 const json = (route, body, status = 200) => route.fulfill({ status, contentType: "application/json", headers: { "Access-Control-Allow-Origin": "*" }, body: JSON.stringify(body) });
 
 async function mockDB(page, opt = {}) {
@@ -46,7 +51,9 @@ async function mockDB(page, opt = {}) {
       if (opt.relOffline) return route.abort("internetdisconnected");
       const r = REL[ids[0]] || { links: [], genres: [] };
       const bindings = [...r.links.map(([q, rel]) => ({ rel: { value: rel }, other: { value: `http://www.wikidata.org/entity/${q}` }, ...(DB[q] && DB[q].mb ? { mb: { value: DB[q].mb } } : {}) })),
-        ...r.genres.map((g) => ({ rel: { value: "genre" }, gl: { value: g } }))];
+        ...r.genres.map((g) => ({ rel: { value: "genre" }, gl: { value: g } })),
+        ...(r.countries || []).map((q) => ({ rel: { value: "country" }, other: { value: `http://www.wikidata.org/entity/${q}` } })),
+        ...Object.entries(r.articles || {}).map(([lang, t]) => ({ rel: { value: lang }, gl: { value: t } }))];
       return json(route, { results: { bindings } });
     }
     const bindings = ids.filter((id) => DB[id] && DB[id].mb).map((id) => {
@@ -63,6 +70,12 @@ async function mockDB(page, opt = {}) {
   await page.route(/https:\/\/(ja|en)\.wikipedia\.org\/w\/api\.php.*/, (route) => {
     const u = new URL(route.request().url());
     if (u.searchParams.get("action") === "opensearch") return json(route, [u.searchParams.get("search"), [], [], []]);
+    const gen = u.searchParams.get("generator"), w = WIKI[(u.searchParams.get("titles") || u.searchParams.get("gsrsearch") || "").replace("morelike:", "")];
+    if (gen && w) {
+      const k = +(u.searchParams.get("gplcontinue") || 0), ids = gen === "links" ? w.links[k] : w.like;
+      return json(route, { ...(gen === "links" && w.links[k + 1] ? { continue: { gplcontinue: String(k + 1), continue: "x" } } : {}),
+        query: { pages: Object.fromEntries(ids.map((q, i) => [i, { index: i + 1, pageprops: { wikibase_item: q } }])) } });
+    }
     return json(route, { query: { pages: {} } });
   });
   await page.route(/https:\/\/api\.github\.com\/.*/, (route) => { calls.gh++; return json(route, opt.issues || []); });

@@ -13,9 +13,10 @@
 
   // ---------------------------------------------------------------- 点の付け方（ここ1か所で決める）
   const SCORE = {
-    type: { influence: 1.0, member: 0.9, similar: 0.75, other: 0.5 }, // 線の種類ごとの重み
+    type: { influence: 1.0, member: 0.9, similar: 0.75, mention: 0.8, like: 0.7, other: 0.5 }, // 線の種類ごとの重み
     hop2: 0.5, // 線を2本たどった人は、1本の人の半分
     late: -0.8, // 最初の活動から35年より後のアルバム（亡くなったあとの編集盤など）しかない人
+    close: { base: -0.3, sim: 1.4, year: 0.3 }, // 黒板にいない人の相談で、ジャンル・年の近さから足した人（ジャンルの重なり 0〜1 にかける・年が12年以内）
     fallback: -3, // 直接のつながりがなく、同じ教室・同じ年代から補った人
     fame: 0.35, // 重要度（0〜1 にならしたもの）にかける
     sameRoom: 0.4, // 好きな人と同じ教室の人
@@ -28,7 +29,8 @@
   const MAX_Q = 5, MIN_POOL = 30;
   // 質問の種類の好み（分け方が同じくらいなら、話として面白いほうを先に）
   const PREFER = { jp: 0.1, year: -0.1, dir: 0.35, pair: 0.3, era: 0.25, near: 0.15, hop: 0.05, area: 0.05, kind: 0, fame: -0.15 };
-  const TYPES = ["influence", "similar", "member"];
+  // mention・like は、黒板にいない人を入れたときだけの線（Wikipedia の記事に名前が出てくる・記事の内容が近い）
+  const TYPES = ["influence", "similar", "member", "mention", "like"];
 
   const AREA = { na: "北米", uk: "イギリス", eu: "ヨーロッパ", as: "アジア・オセアニア", la: "中南米・アフリカ" }; // 年表の「地域」と同じ分け方
 
@@ -43,6 +45,27 @@
   }
   const akey = (id, t) => `${id}|${t}`;
 
+  // ジャンルの重なり（0〜1）。めずらしいジャンルが重なるほど高い（rock だけの重なりは低く数える）。
+  // 「ska punk」と「Japanese ska」のように、言葉の一部が同じものも近いとみる（top は、名前がそっくり同じジャンルだけ）
+  const feats = (n) => {
+    const f = new Set();
+    for (const g of n.genres || []) { const t = g.toLowerCase(); f.add(t); for (const w of t.split(/[^a-z&]+/)) if (w.length >= 3 && w !== "music" && w !== "and") f.add(`~${w}`); }
+    return f;
+  };
+  function genreSim(G) {
+    if (!G.df) {
+      G.df = new Map();
+      for (const n of G.nodes) for (const g of feats(n)) G.df.set(g, (G.df.get(g) || 0) + 1);
+    }
+    const idf = (g) => Math.log((G.nodes.length + 1) / (1 + (G.df.get(g) || 0)));
+    return (a, b) => {
+      const A = [...feats(a)].filter((g) => G.df.has(g)), B = feats(b);
+      const tot = A.reduce((s, g) => s + idf(g), 0), hit = A.filter((g) => B.has(g)).sort((x, y) => idf(y) - idf(x));
+      return { v: tot ? hit.reduce((s, g) => s + idf(g), 0) / tot : 0, top: hit.find((g) => g[0] !== "~") || null };
+    };
+  }
+  const yearOfNode = (n) => n.since || n.year || n.guess || 0;
+
   function gather(G, seeds, opt = {}) {
     const S = new Set(seeds.map((n) => n.id));
     const skip = opt.skip || (() => false);
@@ -54,17 +77,19 @@
       best.set(c.id, { n: c, path, str, hop });
     };
     for (const s of seeds) {
+      let direct = 0;
       for (const { to, e } of G.adj.get(s.id) || []) {
         if (!TYPES.includes(e.type)) continue;
         const m = G.byId.get(to);
-        if (!m) continue;
+        if (!m || (s.pick && !(m.rooms || []).includes(s.pick))) continue; // 教室を選んだときは、その教室の人だけ
         const w1 = SCORE.type[e.type] * (e.w || 0.6);
         put(m, [{ id: s.id }, { id: m.id, e }], w1, 1);
+        if (s.out && ++direct > 8) continue; // 黒板にいない人は、つながりの強い8人の先だけ
         for (const { to: t2, e: e2 } of G.adj.get(m.id) || []) {
           if (!TYPES.includes(e2.type) || t2 === s.id) continue;
           const c = G.byId.get(t2);
-          if (!c) continue;
-          put(c, [{ id: s.id }, { id: m.id, e }, { id: c.id, e: e2 }], SCORE.hop2 * w1 * SCORE.type[e2.type] * (e2.w || 0.6), 2);
+          if (!c || (s.pick && !(c.rooms || []).includes(s.pick))) continue;
+          put(c, [{ id: s.id }, { id: m.id, e }, { id: c.id, e: e2 }], SCORE.hop2 * (e.type === "mention" || e.type === "like" ? 0.4 : 1) * w1 * SCORE.type[e2.type] * (e2.w || 0.6), 2);
         }
       }
     }
@@ -75,17 +100,25 @@
       out.push({ ...x, album: al.a, late: al.late, rel: relOf(x.path), seed: x.path[0].id, via: x.hop === 2 ? x.path[1].id : null });
     }
     // 直接のつながりが少ない人: 同じ教室・同じ年代の人で補う（「直接のつながりは見つからなかったので」と言う）
-    if (out.length < MIN_POOL) {
-      const s = seeds[0], room = s.rooms && s.rooms[0], y = s.since || s.year || 0, have = new Set(out.map((x) => x.n.id));
+    // 黒板にいない人は、つながりがあっても、ジャンルと年の近い人をいつも足す（つながりが有名な人だけに寄らないように）
+    const want = seeds[0].out ? Math.max(MIN_POOL, out.length + 20) : MIN_POOL;
+    if (out.length < want) {
+      const s = seeds[0], room = s.rooms && s.rooms[0], y = yearOfNode(s), have = new Set(out.map((x) => x.n.id));
       // 年代の近い順（15年ずつの幅で区切り、その中は重要度の高い順）
       const gap = (n) => (y ? Math.floor(Math.abs(n.since - y) / 15) : 0);
       const near = G.nodes.filter((n) => !S.has(n.id) && !have.has(n.id) && n.rooms && n.rooms[0] === room && n.since)
         .sort((a, b) => gap(a) - gap(b) || G.imp(b.id) - G.imp(a.id));
-      for (const n of near) {
-        if (out.length >= MIN_POOL) break;
+      const sim = s.out ? genreSim(G) : null;
+      // 黒板にいない人: ジャンルの重なり・年の近さ・国で近い順（有名な順にはしない）
+      const close = sim && G.nodes.filter((n) => !S.has(n.id) && !have.has(n.id) && n.rooms && n.rooms.length && (!s.pick || n.rooms.includes(s.pick)))
+        .map((n) => ({ n, g: sim(s, n) })).filter((q) => q.g.v > 0 || (q.n.rooms || []).includes(room))
+        .map((q) => ({ ...q, v: q.g.v * 3 + (q.n.rooms[0] === room ? 0.6 : 0) - (y && yearOfNode(q.n) ? Math.min(3, Math.abs(yearOfNode(q.n) - y) / 12) : 1.5) + (s.jp != null && !!q.n.jp === !!s.jp ? 1 : 0) }))
+        .sort((a, b) => b.v - a.v || G.imp(b.n.id) - G.imp(a.n.id));
+      for (const { n, g } of close || near.map((n) => ({ n, g: null }))) {
+        if (out.length >= want) break;
         const al = albumOf(n, skip);
         if (!al) continue;
-        out.push({ n, path: [{ id: s.id }, { id: n.id, e: null }], str: 0, hop: 9, album: al.a, late: al.late, rel: "fallback", seed: s.id, via: null, fallback: true });
+        out.push({ n, path: [{ id: s.id }, { id: n.id, e: null }], str: 0, hop: 9, album: al.a, late: al.late, rel: "fallback", seed: s.id, via: null, fallback: true, ...(g ? { close: true, sim: g.v, genre: g.top, sameAge: !!y && !!yearOfNode(n) && Math.abs(yearOfNode(n) - y) <= 12 } : {}) });
       }
     }
     // 重要度を、候補の中で 0〜1 にならす
@@ -236,7 +269,7 @@
   function rank(G, pool, mode) {
     const sc = (x) => {
       const seedRoom = (G.byId.get(x.seed).rooms || [])[0];
-      let v = x.str * 2 + x.fame * SCORE.fame + (x.late ? SCORE.late : 0) + (x.fallback ? SCORE.fallback : 0) + (x.n.rooms[0] === seedRoom ? SCORE.sameRoom : 0);
+      let v = x.str * 2 + x.fame * SCORE.fame + (x.late ? SCORE.late : 0) + (x.close ? SCORE.close.base + x.sim * SCORE.close.sim + (x.sameAge ? SCORE.close.year : 0) : x.fallback ? SCORE.fallback : 0) + (x.n.rooms[0] === seedRoom ? SCORE.sameRoom : 0);
       if (mode === "adventure") v += (x.hop === 2 ? SCORE.adventure.hop2 : 0) + (x.n.rooms[0] !== seedRoom ? SCORE.adventure.otherRoom : 0) + (1 - x.fame) * SCORE.adventure.hidden - x.str;
       if (mode === "near") v += (x.hop === 1 ? SCORE.near.hop1 : 0) + (x.n.rooms[0] === seedRoom ? SCORE.near.sameRoom : 0);
       return v;
@@ -270,15 +303,17 @@
     else if (miss.length > 1) parts.push("いくつかの答えには合いませんが、");
     if (x.cited) parts.push(`「${x.cited}」と答えたので、`);
     if (x.self) parts.push(`${sn}本人の1枚です。`);
-    else if (x.fallback) parts.push(`${sn}と直接のつながりは見つからなかったので、同じ${G.roomName(s.rooms[0])}の教室で、年の近い${cn}にしました。`);
+    else if (x.close) {
+      parts.push(`${x.genre ? `${sn}と同じジャンル（${x.genre}）` : x.sim > 0.15 ? `${sn}とジャンルの近い人` : `${G.roomName(s.rooms[0])}の教室`}で、${x.sameAge ? "年も近い" : "近いところにいる"}${cn}にしました。`);
+    } else if (x.fallback) parts.push(`${sn}と直接のつながりは見つからなかったので、同じ${G.roomName(s.rooms[0])}の教室で、年の近い${cn}にしました。`);
     else if (x.hop === 1) {
       const e = x.path[1].e;
-      const how = e.type === "influence" ? (x.rel === "root" ? `${sn}が影響を受けた` : `${sn}から影響を受けた`) : e.type === "member" ? `${sn}のメンバー・関係者の` : `${sn}と似ていると言われる`;
+      const how = e.type === "influence" ? (x.rel === "root" ? `${sn}が影響を受けた` : `${sn}から影響を受けた`) : e.type === "member" ? `${sn}のメンバー・関係者の` : e.type === "mention" ? `${sn}の記事（Wikipedia）に名前が出てくる` : e.type === "like" ? `${sn}と記事（Wikipedia）の内容が近い` : `${sn}と似ていると言われる`;
       parts.push(`${how}${cn}にしました。`);
     } else {
       const m = nm(G, x.via);
       const e1 = x.path[1].e, e2 = x.path[2].e;
-      const l1 = e1.type === "influence" ? (e1.t === s.id ? `${sn}が影響を受けた${m}` : `${sn}から影響を受けた${m}`) : e1.type === "member" ? `${sn}の仲間の${m}` : `${sn}と似ている${m}`;
+      const l1 = e1.type === "influence" ? (e1.t === s.id ? `${sn}が影響を受けた${m}` : `${sn}から影響を受けた${m}`) : e1.type === "member" ? `${sn}の仲間の${m}` : e1.type === "mention" ? `${sn}の記事に名前が出てくる${m}` : e1.type === "like" ? `${sn}と記事の内容が近い${m}` : `${sn}と似ている${m}`;
       const l2 = e2.type === "influence" ? (e2.t === x.via ? "が影響を受けた" : "から影響を受けた") : e2.type === "member" ? "の仲間の" : "と似ている";
       parts.push(`${l1}${l2}${cn}にしました。`);
     }
@@ -369,7 +404,7 @@
     return st;
   }
 
-  const Engine = { SCORE, gather, relOf, questionKinds, bestQuestion, rank, pickThree, reason, Session, akey, albumOf };
+  const Engine = { SCORE, gather, genreSim, relOf, questionKinds, bestQuestion, rank, pickThree, reason, Session, akey, albumOf };
   if (typeof module !== "undefined" && module.exports) { module.exports = Engine; return; }
   window.CareerEngine = Engine;
 })();
@@ -401,6 +436,7 @@
   function remember(key, list) { const s = store.get(key) || []; for (const x of list) if (!s.includes(x)) s.push(x); store.set(key, s.slice(-400)); }
 
   let ctx = null, G = null, st = null, seeds = [], teacher = null, embeds = null, said = 0, lastLine = {}, adding = false;
+  let outs = []; // この相談に入れた、黒板にいない人 [{ node, links }]
   const LINES = {
     hello: ["{s}が好きなんですね。では、次に聴く1枚を一緒に決めましょう。", "{s}ですね。そこから、次の1枚を探してみましょう。", "なるほど、{s}。では、いくつか聞かせてください。"],
     ok: ["なるほど、「{a}」ですね。", "「{a}」、と。分かりました。", "では、「{a}」で考えます。", "「{a}」ですね。書いておきます。"],
@@ -420,8 +456,12 @@
 
   function graph() {
     const d = ctx.data();
-    if (G && G.d === d) return G;
-    G = { d, nodes: d.nodes, byId: ctx.byId(), adj: ctx.adj(), imp: ctx.imp, name: ctx.dispName, roomName: ctx.roomName };
+    if (G && G.d === d && G.outs === outs) return G;
+    G = { d, nodes: d.nodes, byId: ctx.byId(), adj: ctx.adj(), imp: ctx.imp, name: ctx.dispName, roomName: ctx.roomName, outs };
+    if (outs.length) { // 黒板にいない人を、この相談のあいだだけ足す（黒板には出さない）
+      G.byId = new Map(G.byId); G.adj = new Map(G.adj);
+      for (const o of outs) { G.byId.set(o.node.id, o.node); G.adj.set(o.node.id, o.links); }
+    }
     return G;
   }
   async function loadEmbeds() {
@@ -534,7 +574,7 @@
   // 1. 好きなアーティストは？
   function askName() {
     st = null; teacher = adding ? teacher : null;
-    if (!adding) { seeds = []; entry = null; }
+    if (!adding) { seeds = []; entry = null; outs = []; }
     setWho(); setLeft();
     $("#career-result").replaceChildren();
     say(adding ? `もう1人足しますか？（あと${3 - seeds.length}人まで）` : "好きなアーティストは？ 名前を入れてください。", "guide");
@@ -555,11 +595,7 @@
     }
   }
   // ---- 黒板にいない人を入れたとき（指示書 038）: 名前を入れただけではリクエストに入れない。
-  // 先生が受け止め、Wikidata のつながり（影響・バンド）で黒板にいる人を探す。いなければジャンルから教室を決めて、その教室の人から
-  const REL_SAY = {
-    in: (a, b) => `${a}が影響を受けた${b}`, out: (a, b) => `${a}が影響を与えた${b}`,
-    memberOf: (a, b) => `${a}が在籍した${b}`, hasMember: (a, b) => `${a}にいた${b}`,
-  };
+  // 先生が受け止め、Wikidata のつながり・Wikipedia の記事・ジャンルと年から近い人を探して、すぐ質問に入る（人や教室を選び直させない）
   // Wikidata のジャンルの英語名 → 教室（前に書いたものほど先に見る）
   // ジャンルの言葉から教室を決める（指示書 045）。言葉の一部ではなく、単語の区切りで見る（dubstep を dub でレゲエに、rock opera を opera でクラシックにしない）。
   // まぎらわしい組み合わせを先に見て、そのあと上から順に当てる
@@ -578,8 +614,6 @@
     for (const g of genres) { const id = roomOfGenre(g, rooms); if (id) return id; }
     return null;
   }
-  const topOfRoom = (room, k = 3) => ctx.data().nodes.filter((n) => n.rooms && n.rooms[0] === room && (n.albums || []).length)
-    .sort((a, b) => ctx.imp(b.id) - ctx.imp(a.id)).slice(0, k);
   function chips(list) { return h("div", { class: "career-chips career-near" }, list); }
   async function find(q) {
     if (!q.trim()) return;
@@ -615,75 +649,86 @@
       h("b", {}, it.ja || it.name), h("small", {}, [it.desc, it.start ? `${it.start}年〜` : it.birth ? `${it.birth}年生まれ` : ""].filter(Boolean).join("・"))))),
       maybe, h("div", { class: "career-tools" }, h("button", { class: "chip", type: "button", onclick: () => askName() }, "入れ直す"))].filter(Boolean));
   }
-  // 黒板にいない人で相談を続ける
+  // ---- 黒板にいない人で相談を続ける。近い人を調べ、その人の名前のまま、すぐ質問に入る（人や教室を選び直させない）
+  const AREA_OF = { Q17: "as", Q30: "na", Q16: "na", Q145: "uk", Q21: "uk", Q22: "uk", Q25: "uk", Q142: "eu", Q183: "eu", Q38: "eu", Q29: "eu", Q34: "eu", Q20: "eu", Q33: "eu", Q35: "eu", Q55: "eu", Q31: "eu", Q27: "eu", Q189: "eu",
+    Q884: "as", Q148: "as", Q408: "as", Q664: "as", Q865: "as", Q155: "la", Q414: "la", Q96: "la", Q241: "la", Q766: "la" };
+  // Wikidata の説明（「日本のロックバンド」など）から教室を決める
+  const DESC_ROOM = [["hiphop", /ヒップホップ|ラッパー/], ["classical", /クラシック|指揮者|オペラ/], ["jazz", /ジャズ/], ["blues", /ブルース(?!・?ロック)/], ["reggae", /レゲエ|スカ(?:バンド|・|パンク)/],
+    ["electronic", /エレクトロ|テクノ|ハウス|DJ/], ["soul", /ソウル|ファンク|R&B|ゴスペル/], ["folk", /フォーク|カントリー/], ["rock", /ロック|パンク|メタル/], ["pop", /ポップ|アイドル|歌謡/]];
+  const roomOfDesc = (d) => { const x = DESC_ROOM.find(([id, re]) => re.test(d || "") && (ctx.data().rooms || []).some((r) => r.id === id)); return x ? x[0] : roomOfGenres([d || ""]); };
   async function outsider(it) {
-    const R = window.Requests, box = $("#career-ask");
-    const name = it.ja || it.name;
-    say(`${name}か。その人のことは、まだよく知らないんだ。近い人から一緒に探そう。`);
+    const R = window.Requests, box = $("#career-ask"), name = it.ja || it.name;
+    say(`${name}ですね。まだ黒板にいない人なので、近い人を調べます。少し待っていてください。`);
     box.replaceChildren(h("p", { class: "career-sub career-wait" }, "つながりを調べています…"));
-    const tm = R.withTimeout(R.TIMEOUT);
-    let rel;
-    try { rel = await R.relations(it.qid, tm.signal); } catch (_) { rel = { ok: false }; } finally { tm.done(); }
-    if (!rel.ok) {
-      say(`${name}か。その人のことは、まだよく知らないんだ。いまはつながりを調べられないので、教室を選んで、そこから一緒に探そう。`);
-      return roomChoice(it);
-    }
-    const byQ = new Map(ctx.data().nodes.filter((n) => n.qid).map((n) => [n.qid, n]));
-    const byMb = new Map(ctx.data().nodes.filter((n) => n.mbid).map((n) => [n.mbid, n]));
-    const found = [], seen = new Set();
-    for (const l of rel.links) {
-      const n = byQ.get(l.qid) || (l.mbid && byMb.get(l.mbid));
-      if (!n || seen.has(n.id)) continue;
-      seen.add(n.id);
-      found.push({ n, rel: l.rel });
-    }
-    found.sort((a, b) => ctx.imp(b.n.id) - ctx.imp(a.n.id));
-    if (found.length) {
-      const top = found.slice(0, 3);
-      say(`${name}か。その人のことは、まだよく知らないんだ。${REL_SAY[top[0].rel](name, ctx.dispName(top[0].n))}から探しましょうか。`);
-      box.replaceChildren(h("p", { class: "career-sub" }, "Wikidata のつながりで、黒板にいる人を見つけました:"),
-        chips(top.map((x) => h("button", { class: "chip career-pick career-near-pick", type: "button", "data-id": x.n.id,
-          onclick: () => choose(x.n, { it, rel: x.rel, via: x.n }) }, `${REL_SAY[x.rel](name, ctx.dispName(x.n))}`))),
-        h("div", { class: "career-tools" }, h("button", { class: "chip", type: "button", onclick: () => askName() }, "入れ直す")));
-      return;
-    }
-    const room = roomOfGenres(rel.genres);
-    if (room) {
-      const ppl = topOfRoom(room);
-      say(`${name}か。その人のことは、まだよく知らないんだ。つながりは見つからなかったけれど、${ctx.roomName(room)}の人のようだから、似た教室の人から探そう。`);
-      box.replaceChildren(h("p", { class: "career-sub" }, `似た教室の人（${ctx.roomName(room)}の教室。${name}と直接のつながりはありません）:`),
-        chips(ppl.map((n) => h("button", { class: "chip career-pick career-near-pick", type: "button", "data-id": n.id,
-          onclick: () => choose(n, { it, rel: "room", room, via: n }) }, ctx.dispName(n)))),
-        h("div", { class: "career-tools" }, h("button", { class: "chip", type: "button", onclick: () => roomChoice(it) }, "ほかの教室から選ぶ")));
-      return;
-    }
-    say(`${name}か。その人のことは、まだよく知らないんだ。どんな音楽に近いか、教室を選んでくれれば、そこから一緒に探そう。`);
-    roomChoice(it);
+    const limited = async (f, bad) => { const tm = R.withTimeout(R.TIMEOUT); try { return await f(tm.signal); } catch (_) { return bad; } finally { tm.done(); } };
+    const rel = await limited((sig) => R.relations(it.qid, sig), { ok: false });
+    const near = rel.ok && rel.articles && Object.keys(rel.articles).length ? await limited((sig) => R.around(rel.articles, sig), new Map()) : new Map();
+    if ($("#career").hidden || !box.querySelector(".career-wait")) return; // 待っているあいだに部屋を出た・入れ直した
+    begin(it, rel, near, null);
   }
-  // 何も分からないとき: 教室を選び、その教室の人から始める
-  function roomChoice(it) {
-    const box = $("#career-ask");
-    const rooms = (ctx.data().rooms || []).filter((r) => r.count >= 12);
-    box.replaceChildren(h("p", { class: "career-sub" }, "近いと思う教室:"),
-      chips(rooms.map((r) => h("button", { class: "chip career-room", type: "button", "data-room": r.id, onclick: () => {
-        const ppl = topOfRoom(r.id);
-        box.replaceChildren(h("p", { class: "career-sub" }, `${r.name}の教室の人（${it.ja || it.name}と直接のつながりはありません）:`),
-          chips(ppl.map((n) => h("button", { class: "chip career-pick career-near-pick", type: "button", "data-id": n.id,
-            onclick: () => choose(n, { it, rel: "pick", room: r.id, via: n }) }, ctx.dispName(n)))),
-          h("div", { class: "career-tools" }, h("button", { class: "chip", type: "button", onclick: () => roomChoice(it) }, "教室を選び直す")));
-      } }, r.name))),
+  // it: 入れた人、rel: Wikidata のつながり・ジャンル・国、near: Wikipedia の記事から見つけた近い人、pick: 自分で選んだ教室
+  function begin(it, rel, near, pick) {
+    const name = it.ja || it.name, base = ctx.data();
+    const node = { id: `out:${it.qid || name}`, out: true, name, ja: it.ja || null, qid: it.qid, genres: rel.genres || [], albums: [], rooms: [] };
+    if (it.start) node.since = it.start; else if (it.birth) node.guess = it.birth + 22; // 年が分からない人は、生まれた年から見当を付ける（画面には書かない）
+    const cs = (rel.countries || []).slice();
+    if (!cs.length) { const m = /^(日本|アメリカ|イギリス)/.exec(it.desc || ""); if (m) cs.push({ 日本: "Q17", アメリカ: "Q30", イギリス: "Q145" }[m[1]]); } // 国の欄がない人は、説明の書き出しで見る
+    if (cs.length) { node.jp = cs.includes("Q17") ? 1 : 0; const a = cs.map((c) => AREA_OF[c]).find(Boolean); if (a) node.area = a; }
+    const byQ = new Map(base.nodes.filter((n) => n.qid).map((n) => [n.qid, n])), byMb = new Map(base.nodes.filter((n) => n.mbid).map((n) => [n.mbid, n]));
+    const links = [], have = new Set();
+    const wd = [{ label: "Wikidata", url: `https://www.wikidata.org/wiki/${it.qid}` }];
+    for (const l of rel.links || []) {
+      const n = byQ.get(l.qid) || (l.mbid && byMb.get(l.mbid));
+      if (!n || have.has(n.id)) continue;
+      have.add(n.id);
+      const e = l.rel === "in" ? { s: n.id, t: node.id, type: "influence" } : l.rel === "out" ? { s: node.id, t: n.id, type: "influence" } : { s: node.id, t: n.id, type: "member" };
+      links.push({ to: n.id, e: { ...e, w: 1, src: wd } });
+    }
+    const lang = ["ja", "en"].find((l) => rel.articles && rel.articles[l]);
+    const wp = lang ? [{ label: "Wikipedia", url: `https://${lang}.wikipedia.org/wiki/${encodeURIComponent(rel.articles[lang].replace(/ /g, "_"))}` }] : [];
+    const sim = E.genreSim({ nodes: base.nodes });
+    for (const [qid, o] of near) {
+      const n = byQ.get(qid);
+      if (!n || have.has(n.id)) continue;
+      have.add(n.id);
+      const w = (o.links ? 0.35 : 0.25) + 0.35 * sim(node, n).v + (o.links > 1 ? 0.15 : 0) + (o.like ? 0.2 * (1 - o.like / 60) : 0);
+      links.push({ to: n.id, e: { s: node.id, t: n.id, type: o.links ? "mention" : "like", w, src: wp } });
+    }
+    links.sort((a, b) => b.e.w - a.e.w || ctx.imp(b.to) - ctx.imp(a.to));
+    // 教室: 選んだ教室 → ジャンル → 説明 → つながった人でいちばん多い教室
+    const votes = new Map();
+    for (const l of links.slice(0, 12)) { const r = (ctx.byId().get(l.to).rooms || [])[0]; if (r) votes.set(r, (votes.get(r) || 0) + 1); }
+    const room = pick || roomOfGenres(node.genres) || roomOfDesc(it.desc) || ([...votes].sort((a, b) => b[1] - a[1])[0] || [])[0];
+    entry = { it, rel, near, id: node.id, asked: entry && entry.it === it ? entry.asked : false };
+    if (!room) return roomChoice(`${name}のことは、調べても分かりませんでした。どんな音楽に近いですか？ 教室を選ぶと、そこから質問を始めます。`);
+    node.rooms = [room];
+    if (pick) node.pick = pick;
+    outs = outs.filter((o) => o.node.id !== node.id).concat([{ node, links }]);
+    seeds = seeds.filter((s) => s.id !== node.id).concat([node]).slice(0, 3);
+    if (seeds[0] === node) teacher = ctx.teacherOf(room);
+    adding = false;
+    const top = links.filter((l) => !pick || (ctx.byId().get(l.to).rooms || []).includes(pick)).slice(0, 3).map((l) => ctx.dispName(ctx.byId().get(l.to))).join("、");
+    start(pick ? `では、${ctx.roomName(pick)}の教室で、${name}に近い人を探しましょう。`
+      : top ? `${name}は、${top}などとつながりがありました。そのあたりから、次の1枚を探しましょう。`
+        : `${name}は、${ctx.roomName(room)}の人のようですね。音と年代の近い人から、次の1枚を探しましょう。`);
+  }
+  // 教室を選ぶ（何も分からないときと、「ちがう教室で探す」を押したとき）。選ぶと、すぐ質問が始まる
+  function roomChoice(text) {
+    const { it, rel, near } = entry;
+    say(text);
+    $("#career-result").replaceChildren();
+    $("#career-ask").replaceChildren(chips((ctx.data().rooms || []).filter((r) => r.count >= 12).map((r) => h("button", { class: "chip career-pickroom", type: "button", "data-room": r.id, onclick: () => begin(it, rel, near, r.id) }, r.name))),
       h("div", { class: "career-tools" }, h("button", { class: "chip", type: "button", onclick: () => askName() }, "入れ直す")));
   }
+  const otherRoom = () => (entry && seeds.some((s) => s.id === entry.id) ? h("button", { class: "chip career-other", type: "button", onclick: () => roomChoice("どの教室で探しましょうか。選ぶと、そこから質問を始めます。") }, "ちがう教室で探す") : null);
   function unknownStart(q, _it, maybe) {
-    say(`「${q}」という人は、調べても見つかりませんでした。つづりを確かめるか、近い教室を選んで、そこから一緒に探しましょう。`);
-    const box = $("#career-ask");
-    const pseudo = { qid: null, name: q.trim(), ja: null };
-    roomChoice(pseudo);
-    if (maybe) box.prepend(maybe);
+    entry = { it: { qid: null, name: q.trim(), ja: null }, rel: {}, near: new Map(), id: null };
+    roomChoice(`「${q}」という人は、調べても見つかりませんでした。つづりを確かめるか、近い教室を選んでください。教室を選ぶと、そこから質問を始めます。`);
+    if (maybe) $("#career-ask").prepend(maybe);
   }
-  let entry = null; // 黒板にいない、入れた人（{ it, rel, room, via }）。相談の道すじの最初に出す
-  function choose(n, from) {
-    entry = from || null;
+  let entry = null; // 黒板にいない、入れた人（{ it, rel, near, id }）
+  function choose(n) {
+    if (!adding) { entry = null; outs = []; }
     if (!ctx.byId().has(n.id)) { location.hash = `#/career/${encodeURIComponent(n.id)}`; return; } // 世界の学校の人
     if (!seeds.includes(n)) seeds.push(n);
     seeds = seeds.slice(0, 3);
@@ -691,7 +736,7 @@
     adding = false;
     start();
   }
-  function start() {
+  function start(hello) {
     if (!seeds.length) return askName();
     const seen = seenSet(), owned = ownedSet();
     st = E.Session(graph(), seeds, { skip: (n, a) => seen.has(E.akey(n.id, a.t)) || owned.has(E.akey(n.id, a.t)) });
@@ -702,7 +747,7 @@
     setWho();
     const names = seeds.map((s) => ctx.dispName(s)).join("と");
     $("#career-result").replaceChildren();
-    step(line("hello", { s: names })); // あいさつのあとに、最初の質問
+    step(hello || line("hello", { s: names })); // あいさつのあとに、最初の質問
   }
   function step(prevLine) {
     setLeft(); paintRoom();
@@ -718,12 +763,15 @@
       h("div", { class: "career-tools" },
         h("button", { class: "chip career-any", type: "button", onclick: () => { st.answer("any"); step(line("any", {})); } }, "どちらでも"),
         st.answers.length ? h("button", { class: "chip career-undo", type: "button", onclick: () => { st.back(); step(line("back", {})); } }, "← 1つ戻る") : null,
-        seeds.length < 3 && !st.answers.length ? h("button", { class: "chip career-add", type: "button", onclick: () => { adding = true; askName(); } }, "＋ 好きな人を足す") : null));
+        seeds.length < 3 && !st.answers.length ? h("button", { class: "chip career-add", type: "button", onclick: () => { adding = true; askName(); } }, "＋ 好きな人を足す") : null, otherRoom()));
   }
 
   // ---- 結果
   function relText(G, a, b, e) {
     const an = G.name(G.byId.get(a)), bn = G.name(G.byId.get(b));
+    if (!e && G.byId.get(a).out) return `${bn}は、${an}とジャンルか年代の近い人（直接のつながりは見つかっていません）`;
+    if (e && e.type === "mention") return `${bn}は、${an}の記事に名前が出てくる`;
+    if (e && e.type === "like") return `${bn}は、${an}と記事の内容が近い`;
     if (!e) return `${bn}は、${an}と同じ教室で年の近い人（直接の線はありません）`;
     if (e.type === "influence") return e.s === b ? `${bn}は、${an}に影響を与えた` : `${bn}は、${an}から影響を受けた`;
     if (e.type === "member") return `${bn}は、${an}のメンバー・関係者`;
@@ -732,17 +780,6 @@
   function pathView(x) {
     const G = graph();
     const box = h("div", { class: "career-path", "aria-label": "好きな人からこの1枚までの道すじ" });
-    // 黒板にいない人を入れたとき: その人と、最初の人へのつながり（Wikidata か、教室で選んだか）を先に書く（指示書 038）
-    if (entry && x.path[0] && x.path[0].id === entry.via.id) {
-      const nm = entry.it.ja || entry.it.name;
-      box.append(h("div", { class: "career-node career-entry" }, h("span", { class: "mini-face" }, nm.slice(0, 1)), h("span", {}, nm), h("small", {}, "まだ黒板にいない人")));
-      const text = REL_SAY[entry.rel] ? `${REL_SAY[entry.rel](nm, ctx.dispName(entry.via))}（黒板のデータではなく、Wikidata のつながり）`
-        : entry.rel === "room" ? `${ctx.dispName(entry.via)}は、${nm}のジャンル（Wikidata）から選んだ${ctx.roomName(entry.room)}の教室の人（直接のつながりはありません）`
-          : `${ctx.dispName(entry.via)}は、選んだ${ctx.roomName(entry.room)}の教室の人（${nm}との直接のつながりはありません）`;
-      const src = entry.it.qid && REL_SAY[entry.rel] ? `https://www.wikidata.org/wiki/${entry.it.qid}` : null;
-      box.append(h("div", { class: `career-line ${REL_SAY[entry.rel] ? "influence" : "none"} wikidata` }, h("span", {}, text),
-        src ? h("a", { href: src, target: "_blank", rel: "noopener" }, "出典: Wikidata ↗") : null));
-    }
     x.path.forEach((p, i) => {
       const n = G.byId.get(p.id);
       if (i > 0) {
@@ -751,7 +788,7 @@
           h("span", {}, relText(G, x.path[i - 1].id, p.id, e)),
           src && src.url ? h("a", { href: src.url, target: "_blank", rel: "noopener" }, `出典: ${src.label || "リンク"} ↗`) : null));
       }
-      box.append(h("div", { class: "career-node" }, ctx.miniFace(n, 34), h("span", {}, ctx.dispName(n)), i === x.path.length - 1 ? h("small", {}, `『${x.album.t}』${x.album.y ? `（${x.album.y}年）` : ""}`) : null));
+      box.append(h("div", { class: `career-node ${n.out ? "career-entry" : ""}` }, ctx.miniFace(n, 34), h("span", {}, ctx.dispName(n)), n.out ? h("small", {}, "まだ黒板にいない人") : i === x.path.length - 1 ? h("small", {}, `『${x.album.t}』${x.album.y ? `（${x.album.y}年）` : ""}`) : null));
     });
     return box;
   }
@@ -785,7 +822,7 @@
         h("button", { class: "btn", type: "button", onclick: () => ctx.toBoard(x.n) }, "この人の黒板へ"),
         ctx.heartButton(x.n.id, "btn heart"),
         h("button", { class: "btn career-own", type: "button", onclick: () => { remember(OWNED, [E.akey(x.n.id, x.album.t)]); st.replace(x.n.id); showResult(`『${x.album.t}』はお持ちなんですね。かわりの1枚です。`); } }, "もう持っている"),
-        h("button", { class: "btn career-again", type: "button", onclick: () => { seeds = [x.n]; teacher = ctx.teacherOf(x.n.rooms[0]); adding = false; start(); window.scrollTo(0, 0); } }, "この人で続けて相談")));
+        h("button", { class: "btn career-again", type: "button", onclick: () => { entry = null; outs = []; seeds = [x.n]; teacher = ctx.teacherOf(x.n.rooms[0]); adding = false; start(); window.scrollTo(0, 0); } }, "この人で続けて相談")));
   }
   function sheetView() {
     const G = graph();
@@ -844,7 +881,7 @@
       h("button", { class: "chip", type: "button", "data-mode": "adventure", onclick: () => { st.retry("adventure"); showResult("もう少し遠くまで探しました。"); } }, "もっと冒険したい"),
       h("button", { class: "chip", type: "button", "data-mode": "near", onclick: () => { st.retry("near"); showResult("近いところから選び直しました。"); } }, "もっと近いのがいい"),
       st.answers.length ? h("button", { class: "chip career-undo", type: "button", onclick: () => { st.back(); step(line("back", {})); } }, "← 1つ戻る") : null,
-      h("button", { class: "chip", type: "button", onclick: () => { adding = false; askName(); } }, "最初から")));
+      h("button", { class: "chip", type: "button", onclick: () => { adding = false; askName(); } }, "最初から"), otherRoom()));
     const res = $("#career-result");
     if (!st.results.length) { res.replaceChildren(h("p", { class: "career-empty" }, "この人から薦められるレコードが見つかりませんでした。")); return; }
     res.replaceChildren(h("div", { class: "career-cards" }, st.results.map(card)), sheetView());
@@ -873,7 +910,7 @@
     loadEmbeds().then(() => { if (st && st.done) showResult($("#career-talk p") ? $("#career-talk p").textContent : line("result", {})); });
     const n = seedId && ctx.byId().get(seedId);
     adding = false;
-    if (n) { seeds = [n]; teacher = ctx.teacherOf(n.rooms[0]); start(); } else askName();
+    if (n) { entry = null; outs = []; seeds = [n]; teacher = ctx.teacherOf(n.rooms[0]); start(); } else askName();
     requestAnimationFrame(paintRoom);
   }
   // 理由の文の確かめ（指示書 025）: 引いた答えでその人が残っていたか、外れた答えがあれば、そのことが書いてあるか
