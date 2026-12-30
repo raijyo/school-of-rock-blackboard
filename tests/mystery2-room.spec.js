@@ -175,7 +175,7 @@ test("065 最後の謎: 遠回りの道でもつながる。行き止まりに�
   let detour = null;
   for (const y of outs) { const d = dist(y, B.right); if (d >= 0 && d + 1 > best) { detour = [B.left, ...shortest(y, B.right)]; break; } }
   if (!detour) { // 左の端の次では作れないときは、2人目で回り道する
-    for (const y of outs) for (const z of OUT.get(y) || []) { const d = dist(z, B.right); if (!detour && d >= 0 && d + 2 > best && dist(y, B.right) >= 0) detour = [B.left, y, ...shortest(z, B.right)]; }
+    for (const y of outs) for (const z of OUT.get(y) || []) { const d = dist(z, B.right); if (!detour && d >= 0 && d + 1 > best && dist(y, B.right) >= 0) detour = [B.left, y, ...shortest(z, B.right)]; }
   }
   expect(detour, "遠回りの道がある").toBeTruthy();
   expect(detour.length - 2).toBeGreaterThan(best);
