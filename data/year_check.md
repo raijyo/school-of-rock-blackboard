@@ -45,5 +45,5 @@ The Fall、The B-52's
 
 | 名前 | 前 | 後 | 年の種類 |
 |---|---:|---:|---|
-| Jeff Tweedy | — | 1989 | release |
-| Joachim Kühn | 1967 | 1969 | release |
+| Ray Brown | 1957 | 1956 | release |
+| Joachim Kühn | 1969 | 1967 | release |
