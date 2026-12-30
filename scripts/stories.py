@@ -269,8 +269,13 @@ def check(changed=None, scope=False):
 
 
 # ---------------------------------------------------------------- 束
+def listed_player(n):
+    """手で選んだ名手（data/canon_players.csv）か。Wikidata から自動で足したギタリスト（inst_auto）は、解説の順番を先にしない"""
+    return bool(n.get("inst")) and not n.get("inst_auto")
+
+
 def tier_of(n, teachers):
-    if n["id"] in teachers or n.get("inst") or n.get("canon") or (n.get("pop") or 0) >= 50:
+    if n["id"] in teachers or listed_player(n) or n.get("canon") or (n.get("pop") or 0) >= 50:
         return "A"
     if n.get("wiki") and (n.get("pop") or 0) >= 8:
         return "B"
@@ -307,7 +312,7 @@ def ordered_people(g):
         if not moved:
             break
         k += 1
-    for n in sorted([n for n in nodes if n.get("inst")], key=imp, reverse=True):
+    for n in sorted([n for n in nodes if listed_player(n)], key=imp, reverse=True):
         take(n)
     for n in sorted(nodes, key=imp, reverse=True):
         take(n)

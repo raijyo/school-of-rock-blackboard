@@ -1177,6 +1177,15 @@ def mark_players(nodes):
             n["inst"] = sorted(set(n.get("inst") or []) | {rows[i]["inst"]}, key=INSTRUMENTS.index)
     inst = load("instruments.json", {}).get("instruments", {})
     arts = load("wikidata.json", {}).get("artists", {})
+    # 一覧の人とは別に、Wikidata から自動で足した名手（collect.py の auto_inst）。一覧にいない人には inst_auto の印を付ける
+    auto = 0
+    for n in nodes:
+        more = set((arts.get(node_qid(n) or "") or {}).get("auto_inst") or []) - set(n.get("inst") or [])
+        if more:
+            if not n.get("inst"):
+                n["inst_auto"] = 1
+            n["inst"] = sorted(set(n.get("inst") or []) | more, key=INSTRUMENTS.index)
+            auto += 1
     exclude = load_exclude()
     lines = ["# 音楽室の名手の点検（scripts/build.py が作る）", "",
              "data/canon_players.csv の名手のうち、音楽室に出ない人（理由つき）、年が分からず年表に置けない人、"
@@ -1201,6 +1210,7 @@ def mark_players(nodes):
         else:
             no_year.append(f"- {r['name']}: 生年・活動開始年・結成年・最初のリリースの年が、どれも分からない")
     lines.append(f"- 音楽室の年表に出る名手: {shown} / {len(people)}人")
+    lines.append(f"- Wikidata から自動で足した名手（説明がギタリストの人）: {auto}人。data/exclude.txt に書いた人は出ない（世界と日本の学校からも外れる）")
     lines.append("- 楽器ごとの人数: " + "、".join(f"{i} {c}" for i, c in counts.items()))
     lines += ["", f"## 音楽室に出ない人（{len(missing)}人）", "", *(sorted(missing) or ["- （いない）"])]
     lines += ["", f"## 音楽室にいるが、年が分からず年表に置けない人（{len(no_year)}人）", "", *(sorted(no_year) or ["- （いない）"])]
