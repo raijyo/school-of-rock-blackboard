@@ -267,8 +267,11 @@ test("データを分ける（077）: 分けた分が読めないときも、黒
   await page.goto("index.html#/room/rock/");
   const node = page.locator("#nodes g.node:not(.hidden)").first();
   await expect(node).toBeVisible({ timeout: 30_000 });
-  await node.click();
+  const id = await node.getAttribute("data-id");
+  await page.evaluate((i) => window.__board.select(i), id); // 名前が重なって押せないことがあるので、黒板の select で開く
   await expect(page.locator("#panel")).toBeVisible({ timeout: 15_000 });
+  await page.waitForTimeout(1500); // 分けた分を読みに行って失敗しても、解説は開いたまま
+  await expect(page.locator("#panel")).toBeVisible();
   await page.goto("index.html#/career/");
   await expect(page.locator("#career-input")).toBeVisible({ timeout: 30_000 });
   await page.goto("index.html#/");
