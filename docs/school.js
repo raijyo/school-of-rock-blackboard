@@ -3239,7 +3239,36 @@
     hint.className = "school-hint";
     hint.textContent = "前の席ほどデビューが古い人。タップで名前、黒板で年表へ";
     overlay.append(hint);
+    room.hintEl = hint; room.hintAt = 0;
   }
+  // 教室の下の案内の文（指示書 086）: 持ち物・ノート・地図・「黒板を見る」・「？」に重なるときは、
+  // それらの上（席の名札や顔にもかからない所）へ上げる。どこにも入らないときは、上の題の札の下へ
+  function placeHint() {
+    const el = room.hintEl;
+    if (!el || !el.isConnected) return;
+    const rb = root.getBoundingClientRect();
+    const rect = (e) => { const r = e.getBoundingClientRect(); return r.width && r.height ? { l: r.left - rb.left - 3, t: r.top - rb.top - 3, r: r.right - rb.left + 3, b: r.bottom - rb.top + 3 } : null; };
+    const shown = (e) => !e.hidden && e.getClientRects().length && getComputedStyle(e).display !== "none";
+    const low = [...document.querySelectorAll("#items-open, .mys-note-open, #mini-map, .school-skip, .tap-help")].filter(shown).map(rect).filter(Boolean);
+    const top = [...overlay.querySelectorAll(".school-back, .school-sign")].filter(shown).map(rect).filter(Boolean);
+    for (const e of root.querySelectorAll(":scope > button, .school-top button, #school-top button")) if (shown(e)) { const q = rect(e); if (q) top.push(q); }
+    const inRoom = [...overlay.querySelectorAll(".seat-name, .seat-face:not([hidden]), .row-era, .board-title, .board-name, .teacher-name, .speech:not([hidden])")].map(rect).filter(Boolean);
+    const blocks = [...low, ...top, ...inRoom];
+    const R0 = room.oy * scale, R1 = (room.oy + roomH()) * scale; // 教室の絵の上と下の端
+    const ok = () => { const q = rect(el); return q && !blocks.some((b) => q.l < b.r && b.l < q.r && q.t < b.b && b.t < q.b) && (q.b <= R0 + 6 || q.t >= R1 - 6 || (!el.style.top)); };
+    const H = root.clientHeight;
+    for (const tight of [false, true]) {
+      el.classList.toggle("tight", tight);
+      el.style.top = ""; el.style.bottom = "";
+      if (ok()) return;
+      const h = el.offsetHeight;
+      const lowTop = Math.min(H, ...low.map((b) => b.t)), topB = Math.max(0, ...top.map((b) => b.b));
+      // 下のボタンの上（教室の絵の下の端より下）→ 上の札の下（教室の絵の上の端より上）
+      for (const y of [lowTop - h - 2, lowTop - h - 6, topB + 2, topB + 6]) { el.style.bottom = "auto"; el.style.top = `${Math.round(y)}px`; if (ok()) return; }
+    }
+    el.style.top = ""; el.style.bottom = "";
+  }
+
 
   function classroomTap(p) {
     // 置き物・窓・時計・ポスター（登録したもの。指示書 023）は先に
@@ -3349,6 +3378,7 @@
   }
 
   function updateClassroom(dt) {
+    if (room.hintEl && performance.now() - (room.hintAt || 0) > 500) { room.hintAt = performance.now(); placeHint(); } // 下の案内の文を、ボタンに重ならない所へ（指示書 086）
     room.t += dt;
     room.clock += dt;
     const me = room.me;
@@ -3776,8 +3806,8 @@
         sl.el.style.top = `${Math.max(a.height + 2, top)}px`;
       }
     }
-    // 先生のふきだしが名札や顔にかかるときは、左右へずらす（指示書 083）
-    if (isT) {
+    // 先生と生徒のふきだしが名札や顔にかかるときは、左右へずらす（指示書 083。生徒は 086）
+    {
       const rb = root.getBoundingClientRect(), W = root.clientWidth;
       const blocks = [...overlay.querySelectorAll(".seat-name, .seat-face:not([hidden]), .board-name, .board-title, .name-tag:not([hidden]), .speech:not([hidden])")].filter((e) => e !== sl.el)
         .map((e) => e.getBoundingClientRect()).filter((r) => r.width).map((r) => ({ l: r.left - rb.left - 2, t: r.top - rb.top - 2, r: r.right - rb.left + 2, b: r.bottom - rb.top + 2 }));
@@ -3801,7 +3831,7 @@
           if (xs.some((x) => { sl.el.style.left = `${Math.round(x)}px`; return free(); })) ok = true;
         }
         // どこに出しても顔や名札にかかるときは、今は話さない（少しあとで別の言葉を話す）
-        if (!ok) { sl.el.hidden = true; sl.who = null; sl.el.classList.remove("teacher"); return false; }
+        if (!ok) { sl.el.hidden = true; sl.who = null; sl.el.classList.remove("teacher"); sl.el.style.width = ""; return false; }
       }
     }
     room.said.set(text, seen(text) + 1);

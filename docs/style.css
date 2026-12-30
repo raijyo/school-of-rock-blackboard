@@ -260,6 +260,7 @@ body.panel-dragging, body.panel-dragging * { cursor: ew-resize !important; -webk
 .school-hint { position: absolute; left: 50%; bottom: max(8px, env(safe-area-inset-bottom)); transform: translateX(-50%); background: rgba(0,0,0,.55); color: #f4f1e6;
   padding: 4px 12px; border-radius: 14px; font-size: 13px; pointer-events: none !important; max-width: 94vw; width: max-content;
   text-align: center; line-height: 1.35; } /* スマホでも途中で切れないよう、長いときは折り返す */
+.school-hint.tight { font-size: 11px; padding: 2px 8px; line-height: 1.3; } /* 教室の下で、ボタンの間に入らないとき（指示書 086） */
 /* 校内案内図: 廊下の下に全部の教室を並べる。PC は1列、スマホは5つずつ2段 */
 .school-map { position: absolute; left: 50%; transform: translateX(-50%); bottom: calc(max(8px, env(safe-area-inset-bottom)) + 30px);
   display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 4px; width: min(98vw, 1180px);
