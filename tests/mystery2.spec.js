@@ -58,7 +58,10 @@ const panel = (page) => page.locator(".mys-panel");
 async function radio(page) {
   const r = await press(page, "spot-radio");
   expect(r.buttons.join(" ")).toContain("ラジオを聴く");
-  await page.locator("#school-overlay .tap-say button", { hasText: "ラジオを聴く" }).click();
+  // 吹き出しは廊下の案内に合わせて動くことがあるので、出たボタンをそのまま押す
+  const b = page.locator("#school-overlay .tap-say button", { hasText: "ラジオを聴く" });
+  await expect(b).toBeVisible();
+  await b.evaluate((x) => x.click());
 }
 const radioShown = async (page) => { const s = ((await dbg(page)).spots || []).find((x) => x.kind === "radio"); return !!(s && s.shown); };
 async function press(page, id) {
