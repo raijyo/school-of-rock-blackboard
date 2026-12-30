@@ -77,8 +77,9 @@ async function findPerson(page, { exclude = [] } = {}) {
 async function findEmpty(page) {
   return page.evaluate(() => {
     const board = document.getElementById("board").getBoundingClientRect();
-    for (let fy = 0.3; fy <= 0.8; fy += 0.05) {
-      for (let fx = 0.15; fx <= 0.85; fx += 0.05) {
+    // 人の並びはデータの更新で変わるので、細かく探す（見えていて押せる空きを見落とさないように）
+    for (let fy = 0.2; fy <= 0.8; fy += 0.02) {
+      for (let fx = 0.15; fx <= 0.85; fx += 0.03) {
         const x = board.left + board.width * fx, y = board.top + board.height * fy;
         const hit = document.elementFromPoint(x, y);
         if (!hit || !hit.closest("#board") || hit.closest(".node")) continue;

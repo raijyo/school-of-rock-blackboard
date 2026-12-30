@@ -178,7 +178,7 @@ test("065 最後の謎: 遠回りの道でもつながる。行き止まりに�
     for (const y of outs) for (const z of OUT.get(y) || []) { const d = dist(z, B.right); if (!detour && d >= 0 && d + 2 > best && dist(y, B.right) >= 0) detour = [B.left, y, ...shortest(z, B.right)]; }
   }
   expect(detour, "遠回りの道がある").toBeTruthy();
-  expect(detour.length - 2).toBeGreaterThan(best);
+  expect(detour.length - 1, "線の本数が、いちばん短い道（dist も線の本数）より多い").toBeGreaterThan(best);
   for (let i = 1; i < detour.length - 1; i++) await addFromList(page, "L", detour[i]);
   await solvedReveal(page);
   await expect(panel(page).locator(".mys-reveal2 .mys-path-step")).toHaveCount(detour.length);
