@@ -202,7 +202,10 @@
     E.shownAt = performance.now();
     if (b.card && b.card.kind === "album") remember(b.card.a);
     renderBeat(b);
+    HIST.push(beatInfo(b)); if (HIST.length > 300) HIST.shift(); // 確認用: 出した吹き出しの順（早送りでも1つも落とさずに見られる）
   }
+  const HIST = [];
+  const beatInfo = (b) => ({ text: b.text, place: b.place, talk: b.talk || null, ask: !!b.ask, thanks: !!b.thanks, card: b.card ? b.card.kind : null, album: b.card && b.card.a ? albumKey(b.card.a) : null, extra: b.extra || null });
   function next() { if (E.tl[E.ix] && E.tl[E.ix].ask && E.tl[E.ix].answered === undefined) return; go(E.ix + 1); }
   function back() { if (E.ix > 0) go(E.ix - 1); }
   function remember(a) {
@@ -770,6 +773,7 @@
     ui.measuredW = 0;
     layout();
     // 入るたびに、あいさつから。途中の話があれば、その続き
+    HIST.length = 0;
     E.tl = []; E.ix = -1; E.phase = "open"; E.endSaid = false; E.extraAt = new Set(); E.marked = new Set(); E.paused = false; E.last = 0;
     ui.pause.textContent = "止める"; ui.pause.setAttribute("aria-pressed", "false");
     ui.card.dataset.key = "";
@@ -784,6 +788,7 @@
     if (root) root.hidden = true;
     clearInterval(tickT);
     tickT = 0;
+    HIST.length = 0; // 出た吹き出しの記録は、入るたびに初めから
     if (ui) { ui.shelf.hidden = true; const f = ui.card.querySelector("iframe"); if (f) f.remove(); ui.card.dataset.key = ""; }
   }
   function leave() { if (ctx.back) ctx.back(); else location.hash = "#/"; }
@@ -794,7 +799,8 @@
     // 見つけたときの見せ場（072）は、今の吹き出しの字が出終わるまで待つ（出ている間は、話が止まる）
     talking: () => shown() && !!E.tl[E.ix] && E.typed < E.tl[E.ix].text.length && !blocked(),
     // 確認用（tests/ だけが使う）
-    _state: () => ({ ix: E.ix, beat: E.tl[E.ix] ? { text: E.tl[E.ix].text, place: E.tl[E.ix].place, talk: E.tl[E.ix].talk || null, ask: !!E.tl[E.ix].ask, thanks: !!E.tl[E.ix].thanks, card: E.tl[E.ix].card ? E.tl[E.ix].card.kind : null, album: E.tl[E.ix].card && E.tl[E.ix].card.a ? albumKey(E.tl[E.ix].card.a) : null, extra: E.tl[E.ix].extra || null } : null, paused: E.paused, blocked: shown() && blocked(), place: E.place, x: me.x, typed: E.typed }),
+    _history: () => HIST.slice(),
+    _state: () => ({ ix: E.ix, beat: E.tl[E.ix] ? beatInfo(E.tl[E.ix]) : null, paused: E.paused, blocked: shown() && blocked(), place: E.place, x: me.x, typed: E.typed }),
     _mem: () => JSON.parse(JSON.stringify(mem)), _reload: () => load(), _next: () => next(), _skip: (ms) => { const t = (E.tl[E.ix] || {}).text || ""; E.wait += ms; E.typed = t.length; if (ui) ui.text.textContent = t; tick(); },
     _data: () => S, _key: albumKey, _skipChats: () => [...SKIP_CHATS],
     _perf: () => ({ n: PERF.n, avg: PERF.n ? PERF.sum / PERF.n : 0, last: PERF.last }), _perfReset: () => { PERF.n = 0; PERF.sum = 0; },
