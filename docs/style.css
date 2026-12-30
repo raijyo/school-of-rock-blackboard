@@ -488,7 +488,8 @@ body.panel-dragging, body.panel-dragging * { cursor: ew-resize !important; -webk
 .speech.wall { transform: translate(-50%, 0); animation-name: speech-in-down; }
 .speech.wall::after { display: none; }
 .staff-name.talking, .seat-name.talking { outline: 2px solid #f3d86b; outline-offset: 1px; border-radius: 6px; background: rgba(243,216,107,.25); }
-.speech .speech-who { font-weight: bold; color: #7a4a24; } /* 教室の絵の外に出した生徒の吹き出しの、話している人の名前（指示書 086） */
+.speech .speech-who { font-weight: bold; color: #7a4a24; }
+.speech.away { font-size: 12px; padding: 2px 8px; max-width: 200px; line-height: 1.35; } /* 教室の絵の外に出した生徒の吹き出しの、話している人の名前（指示書 086） */
 .speech[hidden] { display: none; }
 @keyframes speech-in { from { transform: translate(-50%, -90%); opacity: 0; } }
 .teacher-name { background: rgba(74,50,28,.85); color: #f3d86b; }

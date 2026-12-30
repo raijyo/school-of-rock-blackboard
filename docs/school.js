@@ -3793,7 +3793,7 @@
     sl.el.style.width = "";
     sl.el.hidden = false;
     sl.el.classList.toggle("teacher", isT);
-    sl.el.classList.remove("wall");
+    sl.el.classList.remove("wall", "away");
     sl.until = room.clock + sec;
     sl.who = who;
     const half = 110;
@@ -3865,14 +3865,20 @@
     nm.className = "speech-who";
     nm.textContent = `${who.n.ja || who.n.name}: `;
     sl.el.append(nm, document.createTextNode(text));
-    sl.el.classList.add("wall");
+    sl.el.classList.add("wall", "away");
     sl.el.style.width = ""; sl.el.style.left = `${Math.round(W / 2)}px`; sl.el.style.top = "0px";
     { const w = Math.min(sl.el.offsetWidth, W - 8); sl.el.style.width = `${w}px`; }
     const b0 = speechBox(sl.el), h = b0.b - b0.t;
     const R0 = room.oy * scale, R1 = (room.oy + roomH()) * scale, H = root.clientHeight;
+    // 教室の絵の上と下の空き → それでもなければ、顔・名札・黒板の名前にかからない所（黒板の空いた所など）のうち、話す人に近い所
+    const near = (seatPos(who.r, who.c).y + room.oy) * scale;
     const tops = [];
-    for (let y = R0 - 4 - h; y >= 0; y -= 8) tops.push(y); // 教室の絵の上（下から上へ）
-    for (let y = R1 + 4; y + h <= H; y += 8) tops.push(y); // 教室の絵の下
+    for (let y = R0 - 4 - h; y >= 0; y -= 8) tops.push(y);
+    for (let y = R1 + 4; y + h <= H; y += 8) tops.push(y);
+    const inside = [];
+    for (let y = Math.max(0, R0); y + h <= Math.min(H, R1); y += 8) inside.push(y);
+    inside.sort((p, q) => Math.abs(p + h / 2 - near) - Math.abs(q + h / 2 - near));
+    tops.push(...inside);
     const xs = [0];
     for (let d = 12; d < W; d += 12) xs.push(d, -d);
     const freeAt = (dx, dy) => { const q0 = { l: b0.l + dx, t: b0.t + dy, r: b0.r + dx, b: b0.b + dy }; return q0.l >= 2 && q0.r <= W - 2 && q0.t >= 0 && q0.b <= H && !all.some((q) => q0.l < q.r && q.l < q0.r && q0.t < q.b && q.t < q0.b); };
@@ -3880,7 +3886,7 @@
       const dy = ty - b0.t, dx = xs.find((x) => freeAt(x, dy));
       if (dx !== undefined) { sl.el.style.left = `${Math.round(W / 2 + dx)}px`; sl.el.style.top = `${Math.round(dy)}px`; markRoomTalking(); return true; }
     }
-    sl.el.classList.remove("wall");
+    sl.el.classList.remove("wall", "away");
     return false;
   }
   // 教室の絵の外に出した吹き出しの、話している人の名札を光らせる
