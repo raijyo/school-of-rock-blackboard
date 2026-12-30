@@ -173,7 +173,7 @@ test("065 最後の謎: 遠回りの道でもつながる。行き止まりに�
   await expect(panel(page).locator(".mys-chain .mys-link")).toHaveCount(2);
   // 遠回り: いちばん短い道より長い道（左の端の次を、いちばん短い道にいない人にする）
   let detour = null;
-  for (const y of outs) { const d = dist(y, B.right); if (d >= 0 && d + 1 > best) { detour = [B.left, ...shortest(y, B.right)]; break; } }
+  for (const y of outs) { const d = dist(y, B.right); if (d >= 0 && d > best) { detour = [B.left, ...shortest(y, B.right)]; break; } }
   if (!detour) { // 左の端の次では作れないときは、2人目で回り道する
     for (const y of outs) for (const z of OUT.get(y) || []) { const d = dist(z, B.right); if (!detour && d >= 0 && d + 1 > best && dist(y, B.right) >= 0) detour = [B.left, y, ...shortest(z, B.right)]; }
   }
