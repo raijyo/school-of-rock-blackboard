@@ -26,7 +26,7 @@ function realRule(done, where) {
 
 test.beforeEach(async ({ page }, testInfo) => {
   testInfo.jsErrors = [];
-  page.on("pageerror", (e) => testInfo.jsErrors.push(String(e)));
+  page.on("pageerror", (e) => testInfo.jsErrors.push(String(e) + (e.stack || "")));
 });
 test.afterEach(async ({}, testInfo) => {
   expect(testInfo.jsErrors, "JavaScript のエラー").toEqual([]);
@@ -196,6 +196,7 @@ test("押せるもの（023）: 廊下の押せるものを全部押すと、0.1
       console.log(`NPCAT ${testInfo.project.name} ${all.map((q) => `${q.id}:${q.at}`).join(" ")}`);
       t = all.find((q) => q.at.startsWith("CANVAS"));
     }
+    if (!t) throw new Error(`${t0.id} が一覧から消えた。直前に押したもの: ${done.slice(-3).map((d) => `${d.name}=${d.result}`).join(" / ")}、画面: ${JSON.stringify(await page.evaluate(() => [location.hash, window.School._debug().scene]))}、${testInfo.jsErrors.join(" ")}`);
     const r = await pressOne(page, testInfo, t);
     done.push(r);
     await page.evaluate(() => { window.School._stopWalk(); window.School._resetTouch(); });
