@@ -449,8 +449,11 @@
       Object.assign(m.style, { position: "absolute", visibility: "hidden", width: `${w}px`, left: "-9999px", top: "0" });
       m.textContent = longest;
       ui.talk.append(m);
-      const extra = ui.talk.offsetHeight - ui.text.offsetHeight; // 名札・余白の分
-      const need = Math.ceil(m.offsetHeight + extra + 4);
+      // 名札の行・余白・枠の分を足す
+      const cs = getComputedStyle(ui.talk), px = (v) => parseFloat(v) || 0;
+      const chrome = px(cs.paddingTop) + px(cs.paddingBottom) + px(cs.borderTopWidth) + px(cs.borderBottomWidth);
+      const top = ui.talk.querySelector(".ofc-talk-top");
+      const need = Math.ceil(chrome + (top ? top.offsetHeight : 0) + px(getComputedStyle(ui.text).marginTop) + m.offsetHeight + 4);
       m.remove();
       ui.root.style.setProperty("--talk-h", `${need}px`);
     }
@@ -466,10 +469,10 @@
   const LAYOUT = {
     wide: { w: 320, h: 180, floor: 136, shelf: { x: 6, y: 52, w: 48, h: 84 }, player: { x: 58, y: 112 }, organ: { x: 90, y: 100 }, leslie: { x: 133, y: 98 }, window: { x: 150, y: 14, w: 64, h: 62 },
       guitar: { x: 222, y: 70 }, amp: { x: 232, y: 112 }, epiano: { x: 258, y: 112 }, chair: { x: 150, y: 150 },
-      at: { window: 182, guitar: 216, epiano: 276, organ: 110, shelf: 40 } },
+      at: { window: 182, guitar: 204, epiano: 276, organ: 110, shelf: 40 } },
     tall: { w: 180, h: 200, floor: 150, shelf: { x: 3, y: 62, w: 34, h: 88 }, player: { x: 38, y: 128 }, organ: { x: 58, y: 116 }, leslie: { x: 98, y: 114 }, window: { x: 62, y: 10, w: 56, h: 50 },
       guitar: { x: 118, y: 86 }, amp: { x: 126, y: 128 }, epiano: { x: 142, y: 128 }, chair: { x: 78, y: 170 },
-      at: { window: 90, guitar: 114, epiano: 158, organ: 76, shelf: 22 } },
+      at: { window: 90, guitar: 108, epiano: 158, organ: 76, shelf: 22 } },
   };
   const me = { x: 182, tx: 182, step: 0, sit: false };
   function setPlace(p) {

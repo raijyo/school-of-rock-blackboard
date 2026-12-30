@@ -88,6 +88,7 @@ test("前の版の記録: 第1章を解いた人は、校長室に入れて、1�
   await page.evaluate(() => { location.hash = "#/"; });
   await expect.poll(() => page.evaluate(() => !!(window.School._debug() && window.School._debug().scene === "corridor")), { timeout: 20_000 }).toBe(true);
   await page.evaluate(() => window.dispatchEvent(new CustomEvent("school:me")));
+  await page.waitForTimeout(600); // 開いてすぐの押し間違いを受け付けない間
   await page.locator("#handbook .hb-office > summary").click();
   await expect(page.locator("#handbook .prn-songwall")).toHaveCount(1);
   await expect(page.locator("#handbook .prn-heard-v")).toContainText("前の版で書いた紙");

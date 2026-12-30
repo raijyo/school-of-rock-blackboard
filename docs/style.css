@@ -1896,8 +1896,8 @@ body.mini-on .school-skip { bottom: calc(max(10px, env(safe-area-inset-bottom)) 
 .ofc-room { display: block; image-rendering: pixelated; border: 4px solid #3a2414; border-radius: 4px; box-sizing: border-box; background: #3a2e48;
   width: min(calc(100vw - 360px), calc((100vh - var(--talk-h, 180px) - 96px) * 1.7778)); height: auto; }
 @supports (height: 100dvh) { .ofc-room { width: min(calc(100vw - 360px), calc((100dvh - var(--talk-h, 180px) - 96px) * 1.7778)); } }
-#office.tall .ofc-room { width: min(calc(100vw - 16px), calc((100vh - var(--talk-h, 180px) - 174px - 104px) * .9)); }
-@supports (height: 100dvh) { #office.tall .ofc-room { width: min(calc(100vw - 16px), calc((100dvh - var(--talk-h, 180px) - 174px - 104px) * .9)); } }
+#office.tall .ofc-room { width: min(calc(100vw - 16px), calc((100vh - var(--talk-h, 180px) - 166px - 84px) * .9)); }
+@supports (height: 100dvh) { #office.tall .ofc-room { width: min(calc(100vw - 16px), calc((100dvh - var(--talk-h, 180px) - 166px - 84px) * .9)); } }
 .ofc-shelf-hit { position: absolute; padding: 0; border: 2px dashed transparent; background: transparent; border-radius: 4px; cursor: pointer; }
 .ofc-shelf-hit:hover, .ofc-shelf-hit:focus-visible { border-color: rgba(244, 241, 230, .7); }
 /* 押せることが分かるように、棚には小さな札 */
@@ -1907,7 +1907,7 @@ body.mini-on .school-skip { bottom: calc(max(10px, env(safe-area-inset-bottom)) 
 .ofc-card { flex: none; width: 300px; box-sizing: border-box; padding: 10px; border-radius: 8px; background: rgba(20, 16, 30, .94); border: 2px solid rgba(244, 241, 230, .35);
   display: flex; flex-wrap: wrap; gap: 10px; align-content: flex-start; }
 .ofc-card.empty { background: transparent; border: 2px dashed rgba(244, 241, 230, .1); }
-#office.tall .ofc-card { width: min(calc(100vw - 16px), 420px); height: 174px; padding: 8px; gap: 6px; overflow: hidden; }
+#office.tall .ofc-card { width: min(calc(100vw - 16px), 420px); height: 166px; padding: 6px; gap: 4px; overflow: hidden; }
 #office.tall .ofc-card.quote { overflow-y: auto; }
 #office:not(.tall) .ofc-card { min-height: 200px; }
 .ofc-jacket { position: relative; flex: none; width: 72px; height: 72px; }
@@ -1932,7 +1932,8 @@ body.mini-on .school-skip { bottom: calc(max(10px, env(safe-area-inset-bottom)) 
 .ofc-acts { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
 .ofc-acts a, .ofc-acts button { font: inherit; font-size: 15px; padding: 4px 10px; min-height: 44px; box-sizing: border-box; border-radius: 22px; border: 2px solid var(--chalk);
   background: rgba(244, 241, 230, .12); color: var(--chalk); text-decoration: none; cursor: pointer; display: inline-flex; align-items: center; }
-#office.tall .ofc-acts { flex-wrap: nowrap; margin-top: 4px; }
+#office.tall .ofc-acts { flex-wrap: nowrap; margin-top: 2px; }
+#office.tall .ofc-text { font-size: 16px; line-height: 1.6; }
 #office.tall .ofc-acts a, #office.tall .ofc-acts button { padding: 4px 8px; white-space: nowrap; }
 .ofc-acts .ofc-keep.on { border-color: #e2b84a; color: #f3d86b; }
 .ofc-card.quote { flex-direction: column; flex-wrap: nowrap; }

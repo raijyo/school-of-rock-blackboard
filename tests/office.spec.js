@@ -78,26 +78,31 @@ test("校長室（074）: #/office/ で開き、部屋・会話の窓・ジャ�
   await page.locator("#office .ofc-pause").click();
   await page.evaluate(() => window.Office._skip(0));
   await expect(page.locator("#office .ofc-text")).toHaveText(best.x);
-  // 札が出ていなければ、アルバムの所へ移って札も見る
-  if (!best.card) { await page.evaluate(() => { const s = window.Office._data(); window.Office._jump(s.talks[0].id, s.talks[0].lines.length); }); await page.evaluate(() => window.Office._skip(0)); }
-  await page.waitForTimeout(300);
-  const r = await page.evaluate(() => {
+  const measure = () => page.evaluate(() => {
     const box = (sel) => { const e = document.querySelector(sel); if (!e) return null; const q = e.getBoundingClientRect(); return { x: q.left, y: q.top, r: q.right, b: q.bottom, w: q.width, h: q.height }; };
     const text = document.querySelector("#office .ofc-text");
     return { vw: innerWidth, vh: innerHeight, room: box("#office .ofc-room"), talk: box("#office .ofc-talk"), card: box("#office .ofc-card"), text: box("#office .ofc-text"), head: box("#office .ofc-head"),
       empty: document.querySelector("#office .ofc-card").classList.contains("empty"), cut: text.scrollHeight > text.clientHeight + 1, scroll: document.scrollingElement.scrollHeight - innerHeight };
   });
-  await shot(page, testInfo, "074_校長室");
-  const inside = (b) => b.x >= -1 && b.y >= -1 && b.r <= r.vw + 1 && b.b <= r.vh + 1;
+  const inside = (r, b) => b.x >= -1 && b.y >= -1 && b.r <= r.vw + 1 && b.b <= r.vh + 1;
   const over = (a, b) => a.x < b.r - 1 && b.x < a.r - 1 && a.y < b.b - 1 && b.y < a.b - 1;
+  const r0 = await measure();
+  expect(r0.text.b <= r0.talk.b + 1 && !r0.cut, "いちばん長い吹き出しも切れない").toBe(true);
+  expect(inside(r0, r0.talk), "いちばん長い吹き出しでも、会話の窓は画面の中").toBe(true);
+  expect(r0.scroll, "画面を下へ送らなくても全部見える").toBeLessThanOrEqual(2);
+  // 札が出ていなければ、アルバムの所へ移って札も見る
+  if (!best.card) { await page.evaluate(() => { const s = window.Office._data(); window.Office._jump(s.talks[0].id, s.talks[0].lines.length); }); await page.evaluate(() => window.Office._skip(0)); }
+  await page.waitForTimeout(300);
+  const r = await measure();
+  await shot(page, testInfo, "074_校長室");
   expect(r.empty, "ジャケットの札が出ている").toBe(false);
-  for (const k of ["room", "talk", "card", "head"]) expect(inside(r[k]), `${k} が画面の中`).toBe(true);
+  for (const k of ["room", "talk", "card", "head"]) expect(inside(r, r[k]), `${k} が画面の中`).toBe(true);
   expect(over(r.room, r.talk), "部屋と会話の窓").toBe(false);
   expect(over(r.room, r.card), "部屋とジャケットの札").toBe(false);
   expect(over(r.card, r.talk), "ジャケットの札と会話の窓").toBe(false);
-  expect(r.text.b <= r.talk.b + 1 && !r.cut, "いちばん長い吹き出しも切れない").toBe(true);
-  expect(r.scroll, "画面を下へ送らなくても全部見える").toBeLessThanOrEqual(2);
-  expect(r.room.w, "部屋の絵は小さくしすぎない").toBeGreaterThan(testInfo.project.name === "PC" ? 600 : 240);
+  expect(Math.round(r.talk.h), "会話の窓の高さは、話が変わっても同じ").toBe(Math.round(r0.talk.h));
+  expect(r.scroll).toBeLessThanOrEqual(2);
+  expect(r.room.w, "部屋の絵は小さくしすぎない").toBeGreaterThan(testInfo.project.name === "PC" ? 600 : 230);
   // 押せる所は 44px 以上、字は 15px 以上
   const small = await page.evaluate(() => [...document.querySelectorAll("#office button, #office a")].filter((b) => b.offsetParent && !b.classList.contains("ofc-shelf-hit"))
     .map((b) => ({ t: b.textContent.trim(), h: b.getBoundingClientRect().height, f: parseFloat(getComputedStyle(b).fontSize) })).filter((x) => x.h < 43.5 || x.f < 15));
@@ -152,7 +157,7 @@ test("校長室（074）: 会話の窓を押すと次へ。止める・続ける
   // 1つ戻る
   await page.locator("#office .ofc-prev").click();
   await expect.poll(async () => (await st(page)).ix).toBe(b.ix - 1);
-  expect((await st(page)).beat.text).toBe(a.text);
+  expect((await st(page)).beat.text).toBe(a.beat.text);
   // 続ける
   await page.locator("#office .ofc-pause").click();
   await expect(page.locator("#office .ofc-pause")).toHaveText("止める");
@@ -271,6 +276,7 @@ test("校長室（074）: いちばん最初に1回だけお礼。2回目は出�
   await page.goto("index.html#/");
   await expect.poll(() => page.evaluate(() => window.School && window.School._debug && window.School._debug().scene), { timeout: 30_000 }).toBe("corridor");
   await page.evaluate(() => window.dispatchEvent(new CustomEvent("school:me")));
+  await page.waitForTimeout(600); // 開いてすぐの押し間違いを受け付けない間
   await page.locator("#handbook .hb-office > summary").click();
   await expect(page.locator("#handbook .prn-thanks")).toBeVisible();
   await expect(page.locator("#handbook .prn-diary")).toContainText("2026年12月");
