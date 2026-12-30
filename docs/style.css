@@ -1880,3 +1880,100 @@ body.mini-on .school-skip { bottom: calc(max(10px, env(safe-area-inset-bottom)) 
   background: rgba(0,0,0,.5); color: #f4f1e6; font: 15px/1.3 var(--font, sans-serif); pointer-events: none; }
 .travel-skip[hidden] { display: none; }
 @media (prefers-reduced-motion: reduce) { .travel-sign { transition: none; } }
+
+/* ---------- 校長室（指示書 074）: 座って、校長の話を聞く部屋 ---------- */
+/* 部屋の絵・ジャケットの札・会話の窓は重ねない。会話の窓はいちばん長い吹き出しが入る高さ（--talk-h、office.js が測る） */
+#office { position: relative; min-height: 100vh; min-height: 100dvh; box-sizing: border-box; display: flex; flex-direction: column; gap: 8px;
+  padding: max(8px, env(safe-area-inset-top)) max(8px, env(safe-area-inset-right)) max(8px, env(safe-area-inset-bottom)) max(8px, env(safe-area-inset-left));
+  background: linear-gradient(180deg, #1c1626, #120e18); color: var(--chalk); overflow-x: hidden; overflow-x: clip; }
+#office[hidden] { display: none; }
+.ofc-head { display: flex; align-items: center; gap: 10px; min-height: 40px; }
+.ofc-head .ofc-back, #office .chip { flex: none; min-height: 44px; }
+.ofc-title { margin: 0; font-size: 22px; font-weight: normal; letter-spacing: .12em; }
+.ofc-stage { display: flex; gap: 12px; align-items: flex-start; justify-content: center; }
+#office.tall .ofc-stage { flex-direction: column-reverse; align-items: center; gap: 8px; }
+.ofc-roombox { position: relative; flex: none; line-height: 0; }
+.ofc-room { display: block; image-rendering: pixelated; border: 4px solid #3a2414; border-radius: 4px; box-sizing: border-box; background: #3a2e48;
+  width: min(calc(100vw - 360px), calc((100vh - var(--talk-h, 180px) - 96px) * 1.7778)); height: auto; }
+@supports (height: 100dvh) { .ofc-room { width: min(calc(100vw - 360px), calc((100dvh - var(--talk-h, 180px) - 96px) * 1.7778)); } }
+#office.tall .ofc-room { width: min(calc(100vw - 16px), calc((100vh - var(--talk-h, 180px) - 166px - 84px) * .9)); }
+@supports (height: 100dvh) { #office.tall .ofc-room { width: min(calc(100vw - 16px), calc((100dvh - var(--talk-h, 180px) - 166px - 84px) * .9)); } }
+.ofc-shelf-hit { position: absolute; padding: 0; border: 2px dashed transparent; background: transparent; border-radius: 4px; cursor: pointer; }
+.ofc-shelf-hit:hover, .ofc-shelf-hit:focus-visible { border-color: rgba(244, 241, 230, .7); }
+/* 押せることが分かるように、棚には小さな札 */
+.ofc-shelf-hit::after { content: "棚"; position: absolute; left: 50%; top: 4px; transform: translateX(-50%); font-size: 12px; line-height: 1; padding: 3px 6px;
+  border-radius: 8px; background: rgba(23, 48, 31, .92); color: var(--chalk); border: 1px solid var(--chalk); white-space: nowrap; }
+/* ジャケットの札（スマホは部屋の絵の上、PC は横） */
+.ofc-card { flex: none; width: 300px; box-sizing: border-box; padding: 10px; border-radius: 8px; background: rgba(20, 16, 30, .94); border: 2px solid rgba(244, 241, 230, .35);
+  display: flex; flex-wrap: wrap; gap: 10px; align-content: flex-start; }
+.ofc-card.empty { background: transparent; border: 2px dashed rgba(244, 241, 230, .1); }
+#office.tall .ofc-card { width: min(calc(100vw - 16px), 420px); height: 166px; padding: 6px; gap: 4px; overflow: hidden; }
+#office.tall .ofc-card.quote { overflow-y: auto; }
+#office:not(.tall) .ofc-card { min-height: 200px; }
+.ofc-jacket { position: relative; flex: none; width: 72px; height: 72px; }
+.ofc-jacket.player { width: 100%; height: 152px; }
+#office.tall .ofc-jacket { width: 100%; height: 64px; }
+#office.tall .ofc-info { flex-basis: 100%; }
+#office.tall .ofc-jacket.player { width: 100%; height: 80px; }
+.ofc-sleeve { position: absolute; inset: 0; box-sizing: border-box; padding: 6px; border-radius: 3px; overflow: hidden; display: flex; flex-direction: column; justify-content: space-between;
+  background: hsl(var(--hue, 30), 38%, 34%); border: 2px solid hsl(var(--hue, 30), 30%, 22%); box-shadow: inset 0 0 0 3px rgba(255, 255, 255, .08); font-size: 10px; line-height: 1.2; }
+.ofc-sleeve::before { content: ""; position: absolute; right: -16px; top: 50%; width: 44px; height: 44px; margin-top: -22px; border-radius: 50%; background: radial-gradient(circle, #e2b84a 0 4px, #111 5px 100%); opacity: .8; }
+.ofc-sleeve b, .ofc-sleeve span { position: relative; overflow: hidden; text-overflow: ellipsis; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; }
+.ofc-jacket.player .ofc-sleeve { display: none; }
+.ofc-player { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; border-radius: 12px; }
+.ofc-info { flex: 1; min-width: 150px; display: flex; flex-direction: column; gap: 2px; }
+.ofc-a-line { display: flex; flex-direction: column; gap: 2px; }
+.ofc-a-title { font-size: 17px; line-height: 1.3; }
+.ofc-a-artist { font-size: 15px; color: var(--chalk-dim); }
+.ofc-a-year { font-size: 14px; color: var(--chalk-dim); }
+#office.tall .ofc-a-line { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 15px; line-height: 22px; }
+#office.tall .ofc-a-title { font-size: 15px; }
+#office.tall .ofc-a-artist, #office.tall .ofc-a-year { font-size: 14px; margin-left: 6px; }
+.ofc-acts { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+.ofc-acts a, .ofc-acts button { font: inherit; font-size: 15px; padding: 4px 10px; min-height: 44px; box-sizing: border-box; border-radius: 22px; border: 2px solid var(--chalk);
+  background: rgba(244, 241, 230, .12); color: var(--chalk); text-decoration: none; cursor: pointer; display: inline-flex; align-items: center; }
+#office.tall .ofc-acts { flex-wrap: nowrap; margin-top: 2px; }
+#office.tall .ofc-text { font-size: 16px; line-height: 1.6; }
+#office.tall .ofc-acts a, #office.tall .ofc-acts button { padding: 4px 8px; white-space: nowrap; }
+.ofc-acts .ofc-keep.on { border-color: #e2b84a; color: #f3d86b; }
+.ofc-card.quote { flex-direction: column; flex-wrap: nowrap; }
+.ofc-q-who { display: flex; align-items: center; gap: 8px; }
+.ofc-q-who .mini-face { border-radius: 50%; }
+.ofc-q-ja { margin: 0; font-size: 15px; line-height: 1.6; }
+.ofc-q-en { margin: 0; font-size: 15px; line-height: 1.5; color: var(--chalk-dim); }
+.ofc-q-src { font-size: 15px; color: var(--chalk-dim); }
+/* 会話の窓（校長の言葉はここだけに出す。押すとすぐ次へ） */
+.ofc-talk { position: relative; margin-top: auto; min-height: var(--talk-h, 150px); box-sizing: border-box; padding: 8px 12px 10px; border-radius: 10px; cursor: pointer;
+  background: #141a2e; border: 3px solid #f4f1e6; box-shadow: 0 0 0 3px #141a2e; width: min(100%, 980px); align-self: center; }
+.ofc-talk-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.ofc-tag { display: inline-block; font-size: 15px; padding: 1px 10px; border-radius: 10px; background: #f4f1e6; color: #141a2e; }
+.ofc-text { margin: 6px 0 0; font-size: 17px; line-height: 1.65; white-space: pre-wrap; }
+.ofc-live { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; margin: -1px; }
+.ofc-ctl { display: flex; gap: 6px; }
+.ofc-ctl button { font: inherit; font-size: 15px; padding: 4px 12px; min-height: 44px; border-radius: 22px; border: 2px solid var(--chalk); background: rgba(244, 241, 230, .12); color: var(--chalk); cursor: pointer; }
+.ofc-ctl button:disabled { opacity: .4; cursor: default; }
+.ofc-moods { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.ofc-mood { font: inherit; font-size: 15px; padding: 4px 12px; min-height: 44px; border-radius: 22px; border: 2px solid #f3d86b; background: rgba(243, 216, 107, .12); color: var(--chalk); cursor: pointer; }
+.ofc-askbar { height: 3px; margin-top: 8px; background: rgba(244, 241, 230, .15); border-radius: 2px; overflow: hidden; }
+.ofc-askbar i { display: block; height: 100%; width: 100%; background: #f3d86b; }
+.ofc-talk.asking { cursor: default; }
+/* おすすめの棚 */
+.ofc-shelf { position: fixed; z-index: 40; left: 50%; top: 50%; transform: translate(-50%, -50%); width: min(92vw, 560px); max-height: 82vh; max-height: 82dvh; overflow: auto; box-sizing: border-box;
+  padding: 12px 14px 16px; border-radius: 10px; background: #1c2a22; border: 3px solid var(--wood); box-shadow: 0 10px 40px rgba(0, 0, 0, .6); }
+.ofc-shelf[hidden] { display: none; }
+.ofc-shelf-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.ofc-shelf-head h2 { margin: 0; font-size: 20px; font-weight: normal; }
+.ofc-shelf-filter { margin: 8px 0; }
+.ofc-shelf-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+.ofc-shelf-item { display: flex; flex-direction: column; gap: 2px; padding: 8px 10px; border-radius: 8px; background: rgba(0, 0, 0, .25); }
+.ofc-shelf-item span { font-size: 15px; color: var(--chalk-dim); }
+.ofc-shelf-none { color: var(--chalk-dim); }
+/* ノートの中の、校長室から移したもの（指示書 074） */
+.mys-fold { margin: 10px 0; border-radius: 6px; background: rgba(0, 0, 0, .12); padding: 6px 10px; }
+.mys-fold > summary { cursor: pointer; font-size: 16px; padding: 4px 0; }
+.prn-portrait { padding: 8px 0; border-top: 1px dashed rgba(0, 0, 0, .2); }
+.prn-portrait .prn-q-who { display: flex; align-items: center; gap: 8px; }
+.prn-portrait .prn-q-ja { margin: 6px 0 2px; }
+.hb-office { margin: 12px 0; }
+.hb-office > summary { cursor: pointer; font-size: 16px; padding: 6px 0; }
+.prn-thanks > summary { cursor: pointer; }

@@ -215,6 +215,6 @@ test("小窓の名前（047）: 「・」なし・空白入り・全角・英語
     const p = page.locator(".mys-panel:not([hidden])");
     await p.locator(".mys-name-in").fill(v);
     await p.locator(".mys-answer").click();
-    await expect(page.locator(".mys-panel.office"), `入れ方 ${variants.indexOf(v) + 1}`).toBeVisible({ timeout: 5000 });
+    await expect(page.locator("#office"), `入れ方 ${variants.indexOf(v) + 1}`).toBeVisible({ timeout: 5000 }); // 校長室は画面（指示書 074）
   }
 });

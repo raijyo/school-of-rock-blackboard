@@ -133,6 +133,13 @@ jobs:
         timeout-minutes: 10
         run: python scripts/lessons.py --jackets
 
+      # 校長室のおすすめアルバムのジャケット（指示書 074）: 上と同じ探し方で、1日に20枚まで。確かめたものは取り直さない
+      - name: 校長室のジャケットを探す
+        if: ${{ !cancelled() && github.event_name != 'pull_request' }}
+        continue-on-error: true
+        timeout-minutes: 10
+        run: python scripts/lessons.py --principal-jackets
+
       - name: 特別授業を組み上げる
         if: ${{ !cancelled() && github.event_name != 'pull_request' }}
         continue-on-error: true

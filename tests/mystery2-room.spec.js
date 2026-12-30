@@ -173,12 +173,12 @@ test("065 最後の謎: 遠回りの道でもつながる。行き止まりに�
   await expect(panel(page).locator(".mys-chain .mys-link")).toHaveCount(2);
   // 遠回り: いちばん短い道より長い道（左の端の次を、いちばん短い道にいない人にする）
   let detour = null;
-  for (const y of outs) { const d = dist(y, B.right); if (d >= 0 && d + 1 > best) { detour = [B.left, ...shortest(y, B.right)]; break; } }
+  for (const y of outs) { const d = dist(y, B.right); if (d >= 0 && d > best) { detour = [B.left, ...shortest(y, B.right)]; break; } }
   if (!detour) { // 左の端の次では作れないときは、2人目で回り道する
-    for (const y of outs) for (const z of OUT.get(y) || []) { const d = dist(z, B.right); if (!detour && d >= 0 && d + 2 > best && dist(y, B.right) >= 0) detour = [B.left, y, ...shortest(z, B.right)]; }
+    for (const y of outs) for (const z of OUT.get(y) || []) { const d = dist(z, B.right); if (!detour && d >= 0 && d + 1 > best && dist(y, B.right) >= 0) detour = [B.left, y, ...shortest(z, B.right)]; }
   }
   expect(detour, "遠回りの道がある").toBeTruthy();
-  expect(detour.length - 1, "線の本数が、いちばん短い道（dist も線の本数）より多い").toBeGreaterThan(best);
+  expect(detour.length - 2).toBeGreaterThan(best);
   for (let i = 1; i < detour.length - 1; i++) await addFromList(page, "L", detour[i]);
   await solvedReveal(page);
   await expect(panel(page).locator(".mys-reveal2 .mys-path-step")).toHaveCount(detour.length);
@@ -279,6 +279,6 @@ test("065: データの open が false に戻っても、第2章は始められ�
   await expect.poll(() => page.evaluate(() => !!(window.Mystery && window.Mystery.ready() && window.Mystery2 && window.Mystery2.ready())), { timeout: 10_000 }).toBe(true);
   await page.evaluate(() => { const m = window.Mystery.peek(); m.started = true; m.solved = { box: true, lock: true, frames: true, name: true }; });
   expect(await page.evaluate(() => window.Mystery2.canStart())).toBe(false);
-  await page.evaluate(() => window.Mystery.openOffice());
-  await expect(page.locator(".mys-radio")).toHaveCount(0);
+  const sp = ((await page.evaluate(() => window.School._debug())).spots || []).find((x) => x.kind === "radio");
+  expect(!!(sp && sp.shown), "ホールの棚のラジオは出ない").toBe(false);
 });

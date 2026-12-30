@@ -145,7 +145,6 @@
     view = v;
     ensurePanel();
     panel.hidden = false;
-    panel.classList.toggle("office", v.kind === "office");
     render();
   }
   function close() {
@@ -212,7 +211,7 @@
   function render() {
     if (!panel || !view || !D) return;
     panel.replaceChildren();
-    const f = { door: renderDoor, box: renderBox, lock: renderLock, frames: renderFrames, examine: renderExamine, doc: renderDoc, office: renderOffice, note: renderNote }[view.kind];
+    const f = { door: renderDoor, box: renderBox, lock: renderLock, frames: renderFrames, examine: renderExamine, doc: renderDoc, note: renderNote }[view.kind];
     if (f) f(panel);
     else extCall("render", view, panel);
   }
@@ -288,7 +287,7 @@
       mem.answerName = ok.id;
       if (!mem.doneAt) mem.doneAt = new Date().toISOString().slice(0, 10);
       save();
-      openOffice(true);
+      openOffice();
       return;
     }
     const n = hits[0];
@@ -479,50 +478,25 @@
     p.append(body);
   }
 
-  // ---------------------------------------------------------------- 校長室
-  function renderOffice(p) {
-    p.setAttribute("aria-label", "校長室");
-    p.append(head("校長室"));
-    const body = el("div", "mys-body office");
-    p.append(body);
-    const cv = el("canvas", "mys-room");
-    cv.width = 480; cv.height = 200;
-    cv.setAttribute("aria-hidden", "true");
-    const stage = el("div", "mys-stage");
-    const pr = D.principal || {};
-    const pn = pr.id && nodeById(pr.id);
-    body.append(stage);
-    if (view.first) body.append(el("p", "mys-say ok", "扉が開いた。校長室に入った"));
-    if (pn) { // 黒板の人が校長（id の形）
-      drawOffice(cv);
-      stage.append(cv);
-      const seat = el("div", "mys-principal");
-      if (ctx.face) { const im = ctx.face(pn, 56); if (im) seat.append(im); }
-      seat.append(el("b", "mys-pname", `${ctx.name(pn)}校長`));
-      if (ctx.board) seat.append(btnEl("この人の黒板へ", "mys-board", () => { close(); ctx.board(pn.id); }));
-      stage.append(seat);
-    } else if (pr.name && window.Principal) { // このサイトを作った人が校長（指示書 063）。お礼と問いかけは種明かしより先に出す
-      const talk = el("div", "prn-box");
-      body.append(talk);
-      window.Principal.mount(stage, talk, ctx, pr.look);
-    } else {
-      drawOffice(cv);
-      stage.append(cv);
-      if (pr.away) stage.append(el("p", "mys-away", pr.away));
-    }
-    // 続きの章の入口（第2章は棚のラジオ。指示書 065）。続きが出ていないときは何も足さない
-    const more = extCall("office");
-    if (more) body.append(more);
+  // ---------------------------------------------------------------- 校長室から移したもの（指示書 074）
+  // 校長室は画面（docs/office.js、#/office/）になり、第1章の種明かし・集めたもの・肖像画と言葉は、扉が開いた人のノートの中へ
+  function officeNote(body) {
+    const fold = (title, cls) => { const d = el("details", `mys-fold ${cls}`); d.append(el("summary", "", title)); body.append(d); return d; };
+    const d1 = fold("第1章の種明かし", "reveal");
     const rv = el("section", "mys-reveal");
     rv.append(el("h3", "", D.reveal.title), el("p", "", D.reveal.text));
     for (const k of [].concat(D.reveal.src)) { const s = srcLink(k); if (s) rv.append(s); }
-    body.append(rv);
+    d1.append(rv);
     const ex = el("section", "mys-explains");
     ex.append(el("h3", "", "4つの謎の種明かし"));
     for (const k of ["box", "lock", "frames", "name"]) { const b = explain(k); b.querySelector("b").textContent = D.puzzles[k].name; ex.append(b); }
-    body.append(ex);
+    d1.append(ex);
+    if (mem.doneAt) {
+      const [y, m, d] = mem.doneAt.split("-").map(Number);
+      d1.append(el("p", "mys-date", `謎を解いた日: ${y}年${m}月${d}日`));
+    }
+    const d2 = fold(`集めたもの: ゴールデンレコードの音楽（${D.golden.length}曲）`, "golden");
     const gl = el("section", "mys-golden");
-    gl.append(el("h3", "", "壁の額: ゴールデンレコードの音楽（27曲）"));
     const s = srcLink("nasa");
     if (s) gl.append(s);
     const ol = el("ol", "mys-tracks");
@@ -542,33 +516,13 @@
       ol.append(li);
     }
     gl.append(ol);
-    body.append(gl);
-    if (mem.doneAt) {
-      const [y, m, d] = mem.doneAt.split("-").map(Number);
-      body.append(el("p", "mys-date", `謎を解いた日: ${y}年${m}月${d}日`));
+    d2.append(gl);
+    if (window.Principal && window.Principal.portraits) {
+      const d3 = fold("肖像画と言葉（考えの違う人たち）", "portraits");
+      const box = el("div", "prn-portraits");
+      d3.append(box);
+      if (!window.Principal.portraits(box, ctx)) d3.remove();
     }
-  }
-  function drawOffice(cv) {
-    const g = cv.getContext("2d");
-    if (!g) return;
-    const R = (x, y, w, h, c) => { g.fillStyle = c; g.fillRect(x, y, w, h); };
-    R(0, 0, 480, 130, "#4a3a5a"); R(0, 126, 480, 4, "#2a1f34");
-    for (let x = 0; x < 480; x += 40) R(x, 0, 2, 126, "#54446a");
-    R(0, 130, 480, 70, "#7a4a2a"); for (let y = 140; y < 200; y += 12) R(0, y, 480, 2, "#6a3e22");
-    // 額（ゴールデンレコード）
-    R(196, 14, 88, 70, "#c9a24a"); R(202, 20, 76, 58, "#1a1a1a");
-    g.fillStyle = "#e2b84a"; g.beginPath(); g.arc(240, 49, 24, 0, Math.PI * 2); g.fill();
-    g.fillStyle = "#1a1a1a"; g.beginPath(); g.arc(240, 49, 4, 0, Math.PI * 2); g.fill();
-    // 左右の額
-    for (const x of [40, 384]) { R(x, 22, 56, 44, "#8a5a2a"); R(x + 4, 26, 48, 36, "#d8cfb4"); }
-    // 棚
-    R(20, 74, 110, 52, "#5a3418"); for (const y of [88, 104, 120]) R(20, y, 110, 3, "#3a2010");
-    for (let k = 0; k < 9; k++) R(26 + k * 11, 78, 8, 10, ["#c0392b", "#2d6a9a", "#e2b84a", "#3a9a4a"][k % 4]);
-    for (let k = 0; k < 7; k++) R(28 + k * 14, 93, 10, 11, ["#1a1a1a", "#7a1a1a", "#1a1a3a"][k % 3]);
-    // 大きな机といす
-    R(300, 96, 150, 18, "#6a3a1a"); R(300, 92, 150, 6, "#8a5028"); R(306, 114, 12, 46, "#4a2410"); R(432, 114, 12, 46, "#4a2410");
-    R(352, 60, 46, 36, "#3a1a10"); R(356, 64, 38, 30, "#7a1f2a"); R(356, 96, 38, 8, "#3a1a10");
-    R(318, 84, 30, 8, "#f4f1e6"); // 机の上の紙
   }
 
   // ---------------------------------------------------------------- 絵（ドット絵。12×12）
@@ -683,6 +637,7 @@
     prog.append(ul);
     if (opened()) prog.append(btnEl("校長室に入る", "mys-go", () => openOffice()));
     body.append(prog);
+    if (opened()) officeNote(body);
     // 見つけた順の手掛かり
     const ol = el("ol", "mys-notes");
     for (const n of mem.notes) {
@@ -838,7 +793,15 @@
   }
   // 謎解きの文書や部品が見つかる場所（指示書 049。目印と札を付けない場所。見つけたあとも）
   const finds = () => ["corridor:diary", "classroom:jazz:0", ...Object.keys(PICK), ...(extCall("finds") || [])];
-  function openOffice(first) { if (!opened()) { show({ kind: "door" }); return; } show({ kind: "office", first: !!first }); }
+  // 校長室へ（指示書 074: 画面の #/office/。扉がまだ開いていなければ扉を調べる）
+  function openOffice() {
+    if (!opened()) { show({ kind: "door" }); return; }
+    if (panel) panel.hidden = true;
+    view = null;
+    changed();
+    const to = `${/^#\/jp(\/|$)/.test(location.hash) ? "#/jp" : "#"}/office/`;
+    if (location.hash !== to) location.hash = to;
+  }
 
   let listeners = [];
   function changed() { for (const f of listeners) try { f(); } catch (_) { /* ignore */ } placeNoteBtn(); }

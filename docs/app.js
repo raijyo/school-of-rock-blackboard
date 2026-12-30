@@ -572,7 +572,7 @@
         h("p", { class: "about-note" }, `データは自動で集めたものと、手で調べたものです。間違いがあるかもしれません。${Object.keys(src).length ? `更新: ${Object.entries(src).map(([k, v]) => `${k} ${v}`).join("、")}` : ""}`)),
       sec("この端末に残るもの",
         h("p", {}, "ハート、持ち物、謎解きの記録、読んだ解説の記録、リクエストの一覧は、この端末のブラウザの中だけに残ります。ほかの人には見えません。ブラウザのデータを消すと消えます。"),
-        h("p", { class: "about-principal" }, "校長室で書いた「君の1曲」の紙も、この端末の中だけに残ります。謎解きを最初からにしても消えません（校長室の壁で1枚ずつ消せます）。")),
+        h("p", { class: "about-principal" }, "校長室の記録（気分の日記と、前に校長に教えた曲）も、この端末の中だけに残ります。謎解きを最初からにしても消えません（生徒手帳の「校長室の記録」で1枚ずつ消せます）。")),
       sec("リクエスト係",
         h("p", {}, "係の端末では、黒板にいない人をリクエストの候補に入れ、まとめて送れます。"),
         h("button", { class: "chip about-requester", type: "button", onclick: () => {
@@ -1530,6 +1530,17 @@
     }
     return schoolLoading;
   }
+  function showOffice() {
+    const M = window.Mystery;
+    if (!M || !window.Office) return showHallway();
+    if (!M.ready()) { M.whenReady(() => { if (/^#(\/jp)?\/office\/?$/.test(location.hash)) route(); }); return; }
+    if (!M.opened()) { state.lastRoom = "office"; location.replace(`${location.pathname}${location.search}${H("/")}`); return; }
+    $("#hallway").hidden = true;
+    $("#classroom").hidden = true;
+    $("#news").hidden = true;
+    $("#lesson").hidden = true;
+    window.Office.show();
+  }
   window.__ensureSchool = () => ensureSchool(); // 確認用・ほかのファイル用: 学校のファイルを読んでおく（指示書 073）
   function route() {
     // 学校の画面へ行くときは、先に学校のファイルを読む（黒板を直接開いたときだけ。指示書 073）
@@ -1564,6 +1575,7 @@
       state.deepFromApp = false;
       hideDeep();
     }
+    if (window.Office && !/^#(\/jp)?\/office\/?$/.test(location.hash)) window.Office.hide(); // 校長室（指示書 074）から出た
     const ed = editionOf(location.hash);
     if (ed !== state.edition) { applyEdition(ed); $("#classroom").hidden = true; }
     let hash = ed === "jp" ? "#" + (location.hash.slice(4) || "/") : location.hash;
@@ -1619,6 +1631,8 @@
       return window.Career ? window.Career.show(cm[1] ? canonId(decodeURIComponent(cm[1])) : null) : showHallway();
     }
     { const c = $("#career"); if (c) c.hidden = true; }
+    // 校長室（指示書 074）: #/office/。扉がまだ開いていないときは、廊下の校長室の扉の前へ
+    if (/^#\/office\/?$/.test(hash)) return showOffice();
     // 職員室と特別授業（指示書 014）
     if (/^#\/staff\/?$/.test(hash)) return showStaff();
     const lm = hash.match(/^#\/lesson\/([^/]+)\/?(\d*)$/);
@@ -3600,7 +3614,17 @@
         h("button", { class: "btn danger", type: "button", onclick: () => { readMem = { people: {}, lessons: {} }; saveRead(); store.del(GRADE_KEY); state.hbConfirm = false; renderHandbook(); } }, "消す"),
         h("button", { class: "btn", type: "button", onclick: () => { state.hbConfirm = false; renderHandbook(); } }, "やめる"))
       : h("div", { class: "hb-reset" }, h("button", { class: "btn hb-clear", type: "button", onclick: () => { state.hbConfirm = true; renderHandbook(); } }, "読んだ記録を消す"));
-    p.replaceChildren(head, stats, h("h3", {}, "教室ごとに読んだ人（押すと絞る）"), bars, go,
+    // 校長室の記録（指示書 074）: 気分の日記と、前の版で校長に教えた曲。お礼も読み返せる
+    let office = null;
+    if (window.Principal && window.Principal.hasRecords && window.Principal.hasRecords()) {
+      office = h("details", { class: "hb-office" }, h("summary", {}, "校長室の記録（気分の日記・教えた曲）"));
+      const box = h("div", { class: "hb-office-box" });
+      office.append(box);
+      office.open = !!state.hbOffice;
+      office.addEventListener("toggle", () => { state.hbOffice = office.open; });
+      window.Principal.records(box, { nodes: () => state.full.nodes || [], face: (n, size) => miniFace(n, size), name: (n) => dispName(n) });
+    }
+    p.replaceChildren(head, stats, h("h3", {}, "教室ごとに読んだ人（押すと絞る）"), bars, go, office,
       posterAll.length ? h("h3", {}, `ポスター帳 ${posterGot.length} / ${posterAll.length}（教室のポスターを押すと集まる）`) : null, posterAll.length ? posterBook : null,
       h("h3", {}, state.hbRoom ? `${roomName(state.hbRoom)}で読んだ人` : "読んだ解説（新しい順）"), ul, none, more, reset);
     if (window.Touch && window.Touch.closeX) window.Touch.closeX(p, closeHandbook);
@@ -4038,6 +4062,9 @@
       if (n && n.rooms && n.rooms.length) location.hash = state.edition === "jp" && state.byId.has(n.id) ? roomHash(n) : homeOf(n);
     };
     if (window.Items) window.Items.setBoard(boardOf);
+    // 校長室（指示書 074）: 「黒板で見る」と「← 戻る」（廊下の校長室の扉の前）
+    if (window.Office) window.Office.init({ nodes: () => state.full.nodes || [], name: (n) => dispName(n), face: (n, size) => miniFace(n, size), board: boardOf,
+      back: () => { state.lastRoom = "office"; location.hash = H("/"); } });
     // 謎解き（指示書 042）: 黒板の人と影響の線、顔写真、名前の出し方を渡す
     if (window.Mystery) window.Mystery.init({ board: boardOf, nodes: () => state.full.nodes || [], edges: () => state.full.edges || [], face: (n, size) => miniFace(n, size), name: (n) => dispName(n), room: (id) => genreName(id) });
   }
