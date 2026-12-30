@@ -101,12 +101,15 @@ for (const [school, hash] of [["世界", "#/"], ["日本", "#/jp/"]]) {
       if (when === "前" && !["昼", "夜"].includes(time)) continue;
       test(`廊下の絵（084）の画像: ${school}・${time}・${when}`, async ({ page }, testInfo) => {
         try { await open(page, hash, iso, base); } catch (e) { test.skip(true, `開けなかった: ${e}`); }
+        await page.addStyleTag({ content: ".tap-banner { display: none !important; }" }); // 初めの案内の文は、絵が見えるように隠して撮る
         if (isPhone(testInfo)) await swipe(page, 2);
         await page.waitForTimeout(700);
         if (!process.env.CI) return;
-        const b64 = (await page.screenshot({ scale: "css" })).toString("base64"), size = 6000, n = Math.ceil(b64.length / size);
+        const out = (name, buf) => { const b64 = buf.toString("base64"), size = 6000, n = Math.ceil(b64.length / size); for (let i = 0; i < n; i++) console.log(`SHOT ${name} ${i + 1}/${n} ${b64.slice(i * size, (i + 1) * size)}`); };
         const name = `${testInfo.project.name}_084_${school}_${time}_${when}`;
-        for (let i = 0; i < n; i++) console.log(`SHOT ${name} ${i + 1}/${n} ${b64.slice(i * size, (i + 1) * size)}`);
+        out(name, await page.screenshot({ scale: "css" }));
+        // スマホは、窓と貼り紙とドアのあたりを画面の細かさのまま
+        if (isPhone(testInfo)) out(`${name}_近く`, await page.screenshot({ clip: { x: 0, y: 60, width: 360, height: 340 } }));
       });
     }
   }

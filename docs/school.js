@@ -3664,11 +3664,12 @@
         for (let d = 12; d < W; d += 12) xs.push(x0 + d, x0 - d);
         // 黒板の下の左右 → それでもなければ、少し上（黒板の下の端の上）へ
         let ok = false;
-        for (const dy of [0, -12, -24, -36]) {
+        for (let dy = 0; dy >= -96 && !ok; dy -= 12) {
           sl.el.style.top = `${Math.round(y0 + dy)}px`;
-          if (xs.some((x) => { sl.el.style.left = `${Math.round(x)}px`; return free(); })) { ok = true; break; }
+          if (xs.some((x) => { sl.el.style.left = `${Math.round(x)}px`; return free(); })) ok = true;
         }
-        if (!ok) { sl.el.style.left = `${Math.round(x0)}px`; sl.el.style.top = `${Math.round(y0)}px`; }
+        // どこに出しても顔や名札にかかるときは、今は話さない（少しあとで別の言葉を話す）
+        if (!ok) { sl.el.hidden = true; sl.who = null; sl.el.classList.remove("teacher"); return false; }
       }
     }
     room.said.set(text, seen(text) + 1);
@@ -6062,7 +6063,7 @@
     // 確認用: 職員室の様子
     _corrPerf() { return { ...CORR_PERF }; },
     _corrArt() { return { notices: NOTICE_SHOWN.slice(), silhouettes: data.rooms.filter((r) => r.count >= 12).map((r) => SIL_KIND[r.id] || "人"), moon: moonPhase() }; },
-    _corrPerfReset() { Object.assign(CORR_PERF, { n: 0, sum: 0, max: 0, build: 0, builds: 0 }); },
+    _corrPerfReset() { Object.assign(CORR_PERF, { n: 0, sum: 0, max: 0 }); }, // 動かない絵の時間（build）は、開いたときの分を残す
     _staffPerf() { return { ...STAFF_PERF }; },
     _staffPerfReset() { STAFF_PERF.n = 0; STAFF_PERF.sum = 0; STAFF_PERF.last = 0; },
     _staff() {
