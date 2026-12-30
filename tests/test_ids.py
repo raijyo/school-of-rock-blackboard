@@ -249,6 +249,26 @@ class Players(TempRepo):
         self.assertEqual(sorted((ids_[r[0]], ids_[r[1]], r[2]) for r in school_edges),
                          sorted((base_ids[r[0]], base_ids[r[1]], r[2]) for r in base["edges"]), "学校のつながりは変わらない")
 
+    def test_auto_guitarists(self):
+        """Wikidata から自動で足したギタリスト: 学校の人には楽器だけ付き、新しい人は音楽室だけに出る"""
+        arts = self.wd["artists"]
+        arts["Q11"].update(player=True, auto_inst=["guitar"])
+        arts["Q50"] = {**arts["Q30"], "qid": "Q50", "mb": mb(0x50), "en": "Auto Guitarist", "auto_inst": ["guitar"]}
+        arts["Q40"]["auto_inst"] = ["guitar"]
+        nodes = {n.get("qid") or n["id"]: n for n in self.run_build()["nodes"]}
+        self.assertEqual((nodes["Q11"]["inst"], nodes["Q11"].get("inst_auto"), nodes["Q11"].get("music_only")), (["guitar"], 1, None))
+        self.assertEqual((nodes["Q50"]["inst"], nodes["Q50"].get("inst_auto"), nodes["Q50"].get("music_only")), (["guitar"], 1, 1))
+        member = nodes[mb(0x40)]
+        self.assertEqual((member["inst"], member.get("inst_auto")), (["guitar", "drums"], None), "一覧にいる人には自動の印を付けない")
+
+    def test_pick_guitarists(self):
+        c = lambda n: {"mbid": "x", "sitelinks": n}
+        cands = {"Q1": c(90), "Q2": c(80), "Q3": c(70), "Q4": c(60), "Q5": c(50), "Q6": c(40)}
+        descs = {"Q1": {"en": "American singer-songwriter"}, "Q2": {"en": "English rock guitarist"}, "Q3": {"en": "American bass guitarist"},
+                 "Q4": {"ja": "日本のギタリスト"}, "Q5": {"en": "Guitarist"}, "Q6": {"en": "jazz guitar player"}}
+        self.assertEqual(list(collect.pick_guitarists(cands, descs, set(), 2)), ["Q2", "Q4"])
+        self.assertEqual(list(collect.pick_guitarists(cands, descs, {"Q6", "Q1"}, 2)), ["Q2", "Q4", "Q6"], "前の回の人は残す")
+
     def test_member_player_gets_music_year(self):
         g = self.run_build()
         m = next(n for n in g["nodes"] if n["id"] == mb(0x40))
