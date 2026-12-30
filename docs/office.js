@@ -487,25 +487,8 @@
     if (reduce()) me.x = me.tx; // 動きを減らす設定のときは、歩かずに切り替える
   }
   const LOOK = { suit: "#2e3444", suitHi: "#424b60", suitLo: "#1f2430", shirt: "#ece8dc", hair: "#2a2420", gray: "#8a8478", skin: "#d8a880", skinLo: "#b88860", shoe: "#141414", shoeHi: "#4a4a4a" };
-  // 小さな道具: 四角・多角形・だ円。点の絵なので、位置は整数にそろえる
-  function pen(g) {
-    const R = (x, y, w, h, c) => { g.fillStyle = c; g.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h)); };
-    const P = (pts, c) => { g.fillStyle = c; g.beginPath(); pts.forEach(([x, y], i) => (i ? g.lineTo(Math.round(x), Math.round(y)) : g.moveTo(Math.round(x), Math.round(y)))); g.closePath(); g.fill(); };
-    const O = (cx, cy, rx, ry, c) => { g.fillStyle = c; g.beginPath(); g.ellipse(Math.round(cx), Math.round(cy), Math.max(0.5, rx), Math.max(0.5, ry), 0, 0, Math.PI * 2); g.fill(); };
-    const Ln = (x1, y1, x2, y2, c, w = 1) => { g.strokeStyle = c; g.lineWidth = w; g.beginPath(); g.moveTo(Math.round(x1) + 0.5, Math.round(y1) + 0.5); g.lineTo(Math.round(x2) + 0.5, Math.round(y2) + 0.5); g.stroke(); };
-    // 床に落ちる影（明かりは右の床のスタンド。影は左へ少し伸びる）
-    const Sh = (x0, x1, len = 12, a = 0.32) => { g.globalAlpha = a; P([[x0, F0], [x1, F0], [x1 - len, F0 + 5], [x0 - len, F0 + 5]], "#000"); g.globalAlpha = 1; };
-    let F0 = 0;
-    return { R, P, O, Ln, Sh, floorAt: (f) => { F0 = f; } };
-  }
-  // 決まった並びの「ばらつき」（毎回同じ絵になるように、乱数は使わない）
-  const hash = (n) => { let x = Math.imul(n ^ 0x9e3779b9, 0x85ebca6b); x ^= x >>> 13; x = Math.imul(x, 0xc2b2ae35); x ^= x >>> 16; return (x >>> 0) / 4294967296; };
-  const KEYS_BLACK = [1, 1, 0, 1, 1, 1, 0]; // 白鍵のあとに黒鍵があるか（ド・レのあとに2つ、ファ・ソ・ラのあとに3つ）
-  function keyboard(R, x, y, n, kw, h, white, black, blackH) {
-    R(x, y, n * kw, h, white);
-    for (let k = 1; k < n; k++) R(x + k * kw, y, 1, h, "#9a968c");
-    for (let k = 0; k < n - 1; k++) if (KEYS_BLACK[k % 7]) R(x + k * kw + kw - 1, y, 2, blackH, black);
-  }
+  // 点の絵の道具（四角・多角形・だ円・線・床の影）、決まった並びのばらつき、鍵盤は、音楽室・職員室と同じ部品（docs/pixel.js。指示書 081）
+  const { pen, hash, keyboard } = window.Pixel;
 
   // ---- 動かない絵（壁・床・家具・楽器・明かり）。back は校長より奥、front は手前（君のいす）
   let layers = null;
@@ -513,7 +496,7 @@
     const mk = () => { const c = doc.createElement("canvas"); c.width = L.w; c.height = L.h; return c; };
     const back = mk(), front = mk();
     const g = back.getContext("2d");
-    const { R, P, O, Ln, Sh, floorAt } = pen(g);
+    const pn = pen(g), { R, P, O, Ln, Sh, floorAt } = pn;
     const W = L.w, H = L.h, F = L.floor;
     floorAt(F);
     // 壁: 細い縞の壁紙と、下の腰板
@@ -603,22 +586,7 @@
     for (let yy = 0; yy < gh; yy++) for (let xx = (yy % 2); xx < aw - 6; xx += 2) R(ax + 3 + xx, gy0 + yy, 1, 1, "#4a4840");
     R(ax + 3, gy0, aw - 6, 1, "#c9c4b0"); R(ax + 3, gy0 + gh - 1, aw - 6, 1, "#c9c4b0");
     R(ax + 3, F - 2, 4, 2, "#0a0a0a"); R(ax + aw - 7, F - 2, 4, 2, "#0a0a0a");
-    const gt = L.guitar, gx = gt.x, gy = gt.y;
-    Sh(gx - 12, gx + 12, 10, 0.25);
-    Ln(gx, gy + 74, gx - 10, F - 1, "#6a6a6a"); Ln(gx, gy + 74, gx + 10, F - 1, "#6a6a6a"); Ln(gx, gy + 74, gx, F - 6, "#555"); // スタンドの脚
-    R(gx - 3, gy + 16, 6, 2, "#6a6a6a"); Ln(gx, gy + 18, gx, gy + 58, "#555");
-    // 胴: 2つのふくらみとくびれ
-    O(gx, gy + 66, 13, 11, "#8a2a24"); O(gx - 1, gy + 51, 10, 9, "#8a2a24"); O(gx + 2, gy + 58, 9, 6, "#8a2a24");
-    O(gx, gy + 66, 11, 9, "#c0392b"); O(gx - 1, gy + 51, 8, 7, "#c0392b"); O(gx + 2, gy + 58, 7, 5, "#c0392b");
-    O(gx - 3, gy + 63, 5, 4, "#d65040");
-    P([[gx - 6, gy + 47], [gx + 4, gy + 46], [gx + 7, gy + 58], [gx + 4, gy + 70], [gx - 3, gy + 72], [gx - 6, gy + 62]], "#ece8dc"); // ピックガード
-    R(gx - 3, gy + 50, 6, 2, "#2a2a2a"); R(gx - 3, gy + 57, 6, 2, "#2a2a2a"); R(gx - 3, gy + 67, 7, 2, "#8a8a8a"); // ピックアップと駒
-    for (let k = 0; k < 3; k++) O(gx + 7 - k, gy + 63 + k * 3, 1.3, 1.3, "#e2b84a"); // つまみ
-    R(gx - 1, gy + 2, 3, 46, "#7a4a22"); R(gx - 1, gy + 2, 1, 46, "#9a6232");
-    for (let k = 0; k < 8; k++) R(gx - 1, gy + 6 + k * 5, 3, 1, "#c9c4b0"); // フレット
-    P([[gx - 3, gy + 2], [gx + 3, gy + 2], [gx + 5, gy - 9], [gx - 2, gy - 11]], "#2a1a10"); // ヘッド
-    for (let k = 0; k < 3; k++) { R(gx - 4, gy - 8 + k * 3, 2, 1, "#c9c4b0"); R(gx + 4, gy - 7 + k * 3, 2, 1, "#c9c4b0"); }
-    for (let k = 0; k < 3; k++) Ln(gx - 1 + k, gy + 1, gx - 1 + k, gy + 67, "rgba(220,220,210,.55)"); // 弦
+    Pixel.guitar(pn, L.guitar.x, L.guitar.y, F); // スタンドのエレキギター（音楽室と同じ部品。docs/pixel.js）
     // エレクトリック・ピアノ（黒鍵は2つと3つの並び・足・ペダル）
     const e = L.epiano, ew = e.w;
     Sh(e.x - 2, e.x + ew + 2, 14);
