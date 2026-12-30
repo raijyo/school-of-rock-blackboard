@@ -1055,6 +1055,10 @@ body.hall-searching .search-sheet { top: calc(max(6px, env(safe-area-inset-top))
 #classroom.music .node.door .ring { stroke-dasharray: 4 4; }
 #classroom.music .node.selected .ring, #classroom.music .node.lit .ring { stroke: var(--yellow); stroke-dasharray: none; }
 .panel .music-info p { margin: 0 0 8px; font-size: 15px; line-height: 1.6; }
+.panel .gear h4 { margin: 12px 0 6px; }
+.panel .music-info .gear-src { font-size: 13px; opacity: .8; }
+.panel .gear .gear-src a { color: inherit; }
+.panel .gear .gear-more { margin: 4px 0 12px; }
 
 /* 音楽室の部屋 */
 #music { min-height: 100vh; min-height: 100dvh; box-sizing: border-box; padding: max(12px, env(safe-area-inset-top)) 14px 40px; overflow-x: hidden; overflow-x: clip;

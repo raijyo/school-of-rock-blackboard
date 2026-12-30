@@ -3280,6 +3280,29 @@
     info: () => ({ edition: state.edition, nodes: state.data.nodes.length, edges: state.data.edges.length,
       rooms: state.data.rooms.map((r) => [r.id, r.count]), via: state.data.edges.filter((e) => e.type === "via").length }),
     roomsOf: (name) => { const n = state.data.nodes.find((x) => x.name === name); return n ? n.rooms : null; } };
+  // ギタリストの「記事に出てくる機材」（scripts/gear.py が Wikipedia から拾う。raijyo さん 2026-12-30）。音楽室で初めて開くときに読む
+  function loadGear() {
+    return state.gearP || (state.gearP = fetch("data/gear.json", { cache: "no-cache" }).then((r) => (r.ok ? r.json() : {})).catch(() => ({})));
+  }
+  const GEAR_KINDS = [["guitar", "ギター"], ["amp", "アンプ"], ["effect", "エフェクター・小物"]];
+  function gearBlock(n) {
+    if (!(n.rooms || []).includes("guitar")) return null;
+    const box = h("div", { class: "gear" });
+    loadGear().then((all) => {
+      const d = all[n.id];
+      if (!d) return;
+      if (d.g) box.append(h("h4", {}, "記事に出てくる機材"),
+        ...GEAR_KINDS.map(([k, label]) => {
+          const xs = d.g.filter((x) => x[1] === k).map((x) => x[0]);
+          return xs.length ? h("p", {}, `${label}: ${xs.join("、")}`) : null;
+        }).filter(Boolean),
+        h("p", { class: "gear-src" }, "出典: ", ...(d.u || []).flatMap((u, i) => [i ? "・" : "",
+          h("a", { href: u, target: "_blank", rel: "noopener" }, /\/\/ja\./.test(u) ? "Wikipedia（日本語）" : "Wikipedia（英語）")]),
+          "（文章から自動で拾っています）"));
+      if (d.e) box.append(h("a", { class: "btn wide gear-more", href: `https://equipboard.com/pros/${encodeURIComponent(d.e)}`, target: "_blank", rel: "noopener" }, "もっと詳しい機材を Equipboard で見る（英語）"));
+    });
+    return box;
+  }
   // 音楽室の解説: 楽器・ジャンル（教室）・在籍したバンド（指示書 010）
   function musicInfo(n) {
     const bands = [];
@@ -3295,7 +3318,8 @@
     return h("div", { class: "music-info" },
       h("p", {}, `楽器: ${n.rooms.map(instName).join("・")}　ジャンル: ${genreName(n.groom)}`),
       h("p", {}, bands.length ? `在籍したバンド: ${bands.slice(0, 6).join("、")}${bands.length > 6 ? ` ほか${bands.length - 6}` : ""}` : "在籍したバンド: 記録なし（ソロ・個人の名義）"),
-      infl ? null : h("p", { class: "music-no-link" }, "影響のつながりは、まだ見つかっていません"));
+      infl ? null : h("p", { class: "music-no-link" }, "影響のつながりは、まだ見つかっていません"),
+      gearBlock(n));
   }
   function select(id) {
     markSelected(id);
