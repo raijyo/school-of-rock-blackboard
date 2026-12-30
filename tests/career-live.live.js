@@ -110,7 +110,7 @@ test("進路相談室（075）: 黒板にいない20人を本物の返事で相�
           await ((await fitBtn.count()) ? fitBtn.first() : page.locator(".career-pickroom").first()).click();
         }
         for (let i = 0; i < 14; i++) {
-          const b = page.locator(".career-answers .career-any").first();
+          const b = page.locator("#career-ask .career-any").first();
           if (!(await b.isVisible().catch(() => false))) break;
           await b.click();
           await page.waitForTimeout(250);
