@@ -166,7 +166,9 @@
     // 先生の ID が前の ID（別名 alt）でも、今の ID の人にする（指示書 037）
     if (tch) for (const ed of ["world", "jp"]) if (tch[ed]) for (const k of Object.keys(tch[ed])) tch[ed][k] = canonId(tch[ed][k]);
     state.full.teachers = tch;
-    state.full.lessons = (les && les.ids) || [];
+    // 前の ID（別名）で書いた授業も、今の ID の先生の授業にする（指示書 080。同じ人が両方の学校の先生でも、授業は1つ）
+    state.full.lessons = [...new Set(((les && les.ids) || []).map(canonId))];
+    state.full.lessonCounts = Object.fromEntries(Object.entries((les && les.counts) || {}).map(([k, v]) => [canonId(k), v]));
     applyEdition(editionOf(location.hash));
     // 写真はなくても動くように
     try {
@@ -1296,6 +1298,11 @@
       for (const t of ["特別授業", `${L.ja}先生`]) { const sp = document.createElement("span"); sp.className = "nb"; sp.textContent = t; h.append(sp, " "); }
     }
     $("#lesson-scope").textContent = L.words ? `${L.scope}を、古い順に。` : `${L.scope}を、発売順に1枚ずつ。`;
+    // まだ全部そろっていない授業は、今ある枚数を出す（指示書 080）
+    { let pg = $("#lesson-progress");
+      if (!pg) { pg = h("p", { id: "lesson-progress", class: "lesson-progress" }); $("#lesson-scope").after(pg); }
+      pg.textContent = L.partial ? `いま${L.albums.length}枚。続きは届きしだい` : ""; pg.hidden = !L.partial; }
+    lessonSeen(id, L.albums.length);
     $("#lesson-note").textContent = L.note;
     const tl = $("#lesson-time");
     tl.replaceChildren();
@@ -1306,12 +1313,22 @@
       tl.append(h("div", { class: "lesson-decades", role: "group", "aria-label": "年代で飛ぶ" },
         decades.map((x) => h("button", { type: "button", class: "chip lesson-decade", onclick: () => lessonGo(x.i) }, `${x.d}0年代`))));
     }
-    L.albums.forEach((a, i) => tl.append(h("button", { class: "lesson-chip", "data-i": i, onclick: () => lessonGo(i) }, h("small", {}, a.release.slice(0, 4)), a.title_ja.replace(/（.*）$/, ""))));
+    L.albums.forEach((a, i) => { const t = (a.title_ja || a.title || "").replace(/（.*）$/, ""); tl.append(h("button", { class: "lesson-chip", "data-i": i, title: t, onclick: () => lessonGo(i) }, h("small", {}, a.release.slice(0, 4)), h("span", { class: "lesson-chip-t" }, t))); });
     tl.append(h("button", { class: "lesson-chip summary", "data-i": L.albums.length, onclick: () => lessonGo(L.albums.length) }, h("small", {}, "まとめ"), "全体のまとめ"));
     $("#lesson-prev").onclick = () => lessonGo(state.lesson.i - 1);
     $("#lesson-next").onclick = () => lessonGo(state.lesson.i + 1);
     setupLessonSwipe();
     renderLesson();
+  }
+  // 見た授業の枚数（職員室の「新しい授業」の印。指示書 080）。{ base: 初めて職員室に来たときの枚数, seen: 開いたときの枚数 }
+  const LESSON_SEEN = "lessons.seen.v1";
+  function lessonSeen(id, n) {
+    try {
+      const m = JSON.parse(localStorage.getItem(LESSON_SEEN) || "null") || { base: { ...(state.full.lessonCounts || {}) }, seen: {} };
+      m.seen = m.seen || {};
+      m.seen[id] = Math.max(n, m.seen[id] || 0);
+      localStorage.setItem(LESSON_SEEN, JSON.stringify(m));
+    } catch (_) { /* 覚えられなくても、授業は見られる */ }
   }
   function lessonGo(i) {
     const s = state.lesson;
@@ -1320,7 +1337,7 @@
     if (ni === s.i) return;
     s.i = ni;
     // ページの番号はアドレスに書くが、履歴は増やさない（端末の戻るボタンで、授業の前の画面へ戻れるように）
-    history.replaceState(null, "", `#/lesson/${encodeURIComponent(s.L.id)}/${ni}`);
+    history.replaceState(null, "", H(`/lesson/${encodeURIComponent(s.L.id)}/${ni}`));
     state.curHash = location.hash;
     renderLesson();
     window.scrollTo({ top: 0 });
@@ -1697,8 +1714,8 @@
     if (/^#\/staff\/?$/.test(hash)) return showStaff();
     const lm = hash.match(/^#\/lesson\/([^/]+)\/?(\d*)$/);
     if (lm) {
-      if (prev && !/#\/lesson\//.test(prev)) state.lessonBack = prev;
-      return showLesson(decodeURIComponent(lm[1]), lm[2] ? +lm[2] : 0);
+      if (prev && !/^#(\/jp)?\/lesson\//.test(prev)) state.lessonBack = prev;
+      return showLesson(canonId(decodeURIComponent(lm[1])), lm[2] ? +lm[2] : 0);
     }
     $("#lesson").hidden = true;
     const m = hash.match(/^#\/room\/([^/]+)\/?(.*)$/);
@@ -3811,7 +3828,7 @@
     // URL で直接開いたとき: 下にその特別授業のその1枚を開いておく（閉じると、そこに戻れるように）
     if (!prev && $("#lesson").hidden) {
       const target = location.hash;
-      history.replaceState(null, "", `#/lesson/${encodeURIComponent(LK.lid)}/${LK.i}`);
+      history.replaceState(null, "", H(`/lesson/${encodeURIComponent(LK.lid)}/${LK.i}`));
       route();
       history.pushState(null, "", target);
       state.curHash = target;
@@ -3953,7 +3970,7 @@
     const back = state.deepFor, LK = state.deepLesson;
     if (state.deepFromApp) { state.reopen = back; state.deepFromApp = false; hideDeep(); history.back(); return; }
     hideDeep();
-    if (LK) { location.hash = `#/lesson/${encodeURIComponent(LK.lid)}/${LK.i}`; return; }
+    if (LK) { location.hash = H(`/lesson/${encodeURIComponent(LK.lid)}/${LK.i}`); return; }
     const n = back && (state.allById || new Map()).get(back);
     if (n) { state.reopen = n.id; location.hash = homeOf(n); } else location.hash = "#/";
   }
@@ -4111,7 +4128,7 @@
       special: (id) => { if (id === "music") location.hash = "#/music/"; else if (id) location.hash = H(`/${id}/`); else { state.lastRoom = "staff"; location.hash = H("/"); } },
       classroom: (room) => { state.lastRoom = room; state.enterRoom = room; location.hash = H("/"); },
       board: (room, id) => go(room, id),
-      lesson: (id) => { location.hash = `#/lesson/${encodeURIComponent(id)}`; },
+      lesson: (id) => { location.hash = H(`/lesson/${encodeURIComponent(id)}`); }, // 日本の学校の職員室からは、日本の学校のまま（指示書 080）
       career: (id) => { location.hash = H(`/career/${encodeURIComponent(id)}`); },
     });
     const careerIx = () => (state.edition === "world" ? wide() : state);

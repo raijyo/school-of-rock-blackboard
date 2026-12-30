@@ -4340,6 +4340,26 @@
     placeStaffLabels();
     start();
   }
+  // 「新しい授業」の印を出す先生（指示書 080）。授業の枚数（lessons/index.json の counts）が、前に開いたとき（なければ、初めて職員室に来たとき）より多い先生。
+  // 初めて来た人には出さない（そのときの枚数を覚えるだけ）。開いたときの枚数は app.js の lessonSeen が覚える
+  const LESSON_SEEN = "lessons.seen.v1";
+  function newLessons() {
+    const counts = data.lessonCounts || {}, ids = data.lessons || [];
+    let m = null;
+    try { m = JSON.parse(localStorage.getItem(LESSON_SEEN) || "null"); } catch (_) { m = null; }
+    if (!m || typeof m !== "object") {
+      try { localStorage.setItem(LESSON_SEEN, JSON.stringify({ base: { ...counts }, seen: {} })); } catch (_) { /* 覚えられなくてもよい */ }
+      return new Set();
+    }
+    const out = new Set();
+    for (const id of ids) {
+      const n = counts[id];
+      if (!n) continue;
+      const seen = (m.seen || {})[id], base = (m.base || {})[id];
+      if (n > (seen != null ? seen : base != null ? base : 0)) out.add(id);
+    }
+    return out;
+  }
   function buildStaffLabels() {
     overlay.replaceChildren();
     const title = document.createElement("div");
@@ -4351,7 +4371,10 @@
     back.textContent = "← 廊下";
     back.addEventListener("click", (e) => { e.stopPropagation(); if (handlers.special) handlers.special(null); });
     overlay.append(back);
+    const fresh = newLessons();
     staff.list.forEach((q, k) => {
+      // 前に見たときより授業の枚数が増えた先生に、小さな印（指示書 080）
+      if (fresh.has(q.n.id)) { const nb = document.createElement("i"); nb.className = "staff-new"; nb.dataset.k = k; nb.textContent = "新しい授業"; overlay.append(nb); }
       const el = document.createElement("div");
       el.className = "seat-name staff-name";
       el.dataset.k = k;
@@ -4393,6 +4416,12 @@
   function placeStaffLabels() {
     if (!overlay || scene !== "staff") return;
     const cols = faces ? faces.cols : 16;
+    for (const el of overlay.querySelectorAll(".staff-new")) {
+      const sp = staffSeat(+el.dataset.k);
+      el.style.left = `${sp.x * scale}px`;
+      el.style.top = `${(sp.y + staff.oy - 22) * scale}px`;
+      el.style.fontSize = `${Math.round(Math.min(12, Math.max(9, scale * 2.4)))}px`;
+    }
     for (const el of overlay.querySelectorAll(".staff-name")) {
       const sp = staffSeat(+el.dataset.k);
       el.style.left = `${sp.x * scale}px`;
@@ -4447,7 +4476,7 @@
     const mk = (label, cls, fn) => { const x = document.createElement("button"); x.type = "button"; x.className = cls; x.textContent = label; x.addEventListener("click", (e) => { e.stopPropagation(); fn(); }); menu.append(x); };
     mk("教室へ行く", "to-room", () => handlers.classroom && handlers.classroom(q.room.id));
     mk("黒板で見る", "to-board", () => handlers.board && handlers.board(q.room.id, q.n.id));
-    if (data.lessons && data.lessons.includes(q.n.id)) mk("特別授業", "to-lesson", () => handlers.lesson && handlers.lesson(q.n.id));
+    if (data.lessons && data.lessons.includes(q.n.id)) mk(newLessons().has(q.n.id) ? "特別授業（新しい授業）" : "特別授業", "to-lesson", () => handlers.lesson && handlers.lesson(q.n.id));
     mk("この人で進路相談", "to-career", () => handlers.career && handlers.career(q.n.id)); // 指示書 024
     TC().closeX(menu, () => { menu.hidden = true; staff.picked = null; }).classList.add("close"); // 下の「閉じる」は、右上の同じ形の「×」にそろえた（指示書 054）
     menu.hidden = false;
@@ -5540,7 +5569,7 @@
     _staff() {
       if (scene !== "staff") return { scene };
       return { scene, edition: data.edition, teachers: staff.list.map((q) => ({ room: q.room.id, id: q.n.id })), log: staff.log.slice(),
-        lessons: data.lessons || [], screen: staff.list.map((q, k) => { const r = canvas.getBoundingClientRect(), sp = staffSeat(k); return { x: r.left + sp.x * scale, y: r.top + (sp.y - 8 + staff.oy) * scale }; }) };
+        lessons: data.lessons || [], fresh: [...overlay.querySelectorAll(".staff-new")].map((e) => staff.list[+e.dataset.k].n.id), screen: staff.list.map((q, k) => { const r = canvas.getBoundingClientRect(), sp = staffSeat(k); return { x: r.left + sp.x * scale, y: r.top + (sp.y - 8 + staff.oy) * scale }; }) };
     },
     // 確認用: 教室の先生の ID（教室に入らずに、職員室と見比べる）
     _teacherOf(roomId) { const n = data && teacherFor(roomId); return n ? n.id : null; },

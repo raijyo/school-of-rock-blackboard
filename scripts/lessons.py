@@ -420,8 +420,21 @@ def assemble(nodes, parts=PARTS, out=LESSONS, jackets=None):
     for m in made:
         if m not in data["ids"]:
             data["ids"].append(m)
+    data["counts"] = lesson_counts(out, data["ids"])
     idx.write_text(json.dumps(data, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
     return made
+
+
+def lesson_counts(out, ids):
+    """先生ごとの、今ある1枚の数（職員室の「新しい授業」の印に使う。指示書 080）"""
+    counts = {}
+    for i in ids:
+        f = out / f"{i}.json"
+        try:
+            counts[i] = len(json.loads(f.read_text(encoding="utf-8")).get("albums") or [])
+        except (OSError, ValueError):
+            pass
+    return counts
 
 
 # ---- ジャケット（指示書 059）: spotify が空の1枚の番号を、公開のデータからプログラムで探す
@@ -751,6 +764,10 @@ def main():
     listed = set(json.loads(idx.read_text(encoding="utf-8")).get("ids", [])) if idx.exists() else set()
     if listed != have:
         errs.append(f"index.json の ids と lessons/*.json が合わない（足りない: {sorted(have - listed)}、余分: {sorted(listed - have)}）")
+    if idx.exists():
+        cnt = json.loads(idx.read_text(encoding="utf-8")).get("counts")
+        if cnt is not None and cnt != lesson_counts(LESSONS, sorted(listed)):
+            errs.append("index.json の counts（先生ごとの1枚の数）が lessons/*.json と合わない（python scripts/lessons.py --assemble で作り直す）")
     for f in files:
         errs += check_lesson(f, nodes)
     for w in warns:
