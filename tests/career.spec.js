@@ -174,7 +174,8 @@ test("進路相談室（024）: 通信が切れても、会話と結果が最後
 
 // 30人: 有名な人、あまり知られていない人、線が2本以下の人、日本の人、クラシックの人
 function thirty() {
-  const has = (n) => (n.albums || []).some((a) => a.t) && n.rooms && n.rooms.length;
+  // 音楽室だけの名手（music_only）は進路相談に出ないので選ばない
+  const has = (n) => !n.music_only && (n.albums || []).some((a) => a.t) && n.rooms && n.rooms.length;
   const deg = new Map();
   for (const e of graph.edges) for (const id of [e.s, e.t]) deg.set(id, (deg.get(id) || 0) + 1);
   const pop = (n) => n.pop || 0;
@@ -185,7 +186,7 @@ function thirty() {
   take(by((n) => has(n) && pop(n) > 0 && pop(n) < 15 && (deg.get(n.id) || 0) >= 4 && !n.jp), 6, "あまり知られていない");
   take(by((n) => has(n) && (deg.get(n.id) || 0) <= 2), 5, "線が2本以下");
   take(by((n) => has(n) && n.jp), 6, "日本");
-  take(by((n) => n.rooms && n.rooms[0] === "classical"), 5, "クラシック");
+  take(by((n) => !n.music_only && n.rooms && n.rooms[0] === "classical"), 5, "クラシック");
   return out;
 }
 

@@ -133,3 +133,14 @@ def by_id_with_alt(nodes) -> dict:
         for a in n.get("alt") or []:
             out.setdefault(a, n)
     return out
+
+
+MB_ID = re.compile(r"[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}")
+
+
+def restore_mbid(g: dict) -> dict:
+    """graph.json は、人の id と同じ mbid を書かない（スマホで読む量を減らすため）。読んだあと、ここで元に戻す"""
+    for n in g.get("nodes", []):
+        if not n.get("mbid") and MB_ID.fullmatch(n["id"]):
+            n["mbid"] = n["id"]
+    return g

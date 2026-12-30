@@ -1113,6 +1113,15 @@ def load_player_rows():
     return out
 
 
+def guitar_skip() -> set:
+    """自動で足すギタリストから外す人の QID（data/guitar_skip.csv。ベース奏者や歌手が本業の人）。学校にはそのまま残る"""
+    p = ROOT / "data" / "guitar_skip.csv"
+    if not p.exists():
+        return set()
+    with p.open(encoding="utf-8") as f:
+        return {(r.get("qid") or "").strip() for r in csv.DictReader(f)} - {""}
+
+
 def player_only_ids() -> set:
     """音楽室のためだけに増えた人の node id（collect.py が music_only の印を付ける）"""
     arts = load("wikidata.json", {}).get("artists", {})
@@ -1178,8 +1187,10 @@ def mark_players(nodes):
     inst = load("instruments.json", {}).get("instruments", {})
     arts = load("wikidata.json", {}).get("artists", {})
     # 一覧の人とは別に、Wikidata から自動で足した名手（collect.py の auto_inst）。一覧にいない人には inst_auto の印を付ける
-    auto = 0
+    auto, skip = 0, guitar_skip()
     for n in nodes:
+        if node_qid(n) in skip:
+            continue
         more = set((arts.get(node_qid(n) or "") or {}).get("auto_inst") or []) - set(n.get("inst") or [])
         if more:
             if not n.get("inst"):
@@ -1210,7 +1221,7 @@ def mark_players(nodes):
         else:
             no_year.append(f"- {r['name']}: 生年・活動開始年・結成年・最初のリリースの年が、どれも分からない")
     lines.append(f"- 音楽室の年表に出る名手: {shown} / {len(people)}人")
-    lines.append(f"- Wikidata から自動で足した名手（説明がギタリストの人）: {auto}人。data/exclude.txt に書いた人は出ない（世界と日本の学校からも外れる）")
+    lines.append(f"- Wikidata から自動で足した名手（説明がギタリストの人）: {auto}人。外したい人は data/guitar_skip.csv に書く（学校には残る）")
     lines.append("- 楽器ごとの人数: " + "、".join(f"{i} {c}" for i, c in counts.items()))
     lines += ["", f"## 音楽室に出ない人（{len(missing)}人）", "", *(sorted(missing) or ["- （いない）"])]
     lines += ["", f"## 音楽室にいるが、年が分からず年表に置けない人（{len(no_year)}人）", "", *(sorted(no_year) or ["- （いない）"])]
@@ -1339,7 +1350,8 @@ def main():
         "generated": time.strftime("%Y-%m-%d"),
         "sources": {k: v for k, v in raw_dates.items() if v},
         "rooms": rooms,
-        "nodes": nodes,
+        # mbid は id と同じなら書かない（読む側は ids.restore_mbid と docs/app.js の expandGraph で戻す）
+        "nodes": [{k: v for k, v in n.items() if k != "mbid" or v != n["id"]} for n in nodes],
         **compact_edges(nodes, edges),
     }
     OUT.parent.mkdir(parents=True, exist_ok=True)

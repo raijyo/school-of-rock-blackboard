@@ -651,7 +651,7 @@ def main():
     nodes = {}
     if GRAPH.exists():
         # 前の ID（別名 alt）で書いた先生・人も、その人とみなす（指示書 037）
-        nodes = ids.by_id_with_alt(json.loads(GRAPH.read_text(encoding="utf-8")).get("nodes", []))
+        nodes = ids.by_id_with_alt(ids.restore_mbid(json.loads(GRAPH.read_text(encoding="utf-8"))).get("nodes", []))
     if a.imp:
         wrote, errs = import_issue(Path(a.imp).read_text(encoding="utf-8"))
         for w in wrote:

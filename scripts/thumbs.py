@@ -116,7 +116,8 @@ def sheet_order(faces, graph):
     黒板を開いたときに見える人が、少ない枚数のシートに集まる"""
     by = {n["id"]: n for n in graph["nodes"]}
     order = {r["id"]: i for i, r in enumerate(graph.get("rooms", []))}
-    room = lambda nid: ((by.get(nid) or {}).get("rooms") or ["~"])[0]
+    # 音楽室だけの人（music_only）は教室の黒板に出ないので、教室の人のシートに混ぜず、最後にまとめる
+    room = lambda nid: "~" if (by.get(nid) or {}).get("music_only") else ((by.get(nid) or {}).get("rooms") or ["~"])[0]
     pop = lambda nid: -((by.get(nid) or {}).get("pop") or 0)
     pos = {f[0]: i for i, f in enumerate(faces)}
     since = lambda nid: (by.get(nid) or {}).get("since") or 9999
@@ -126,7 +127,7 @@ def sheet_order(faces, graph):
     head, seen = [], {}
     for f in sorted(ranked, key=lambda f: (pop(f[0]), pos[f[0]])):
         r = room(f[0])
-        if seen.get(r, 0) < HEAD:
+        if r != "~" and seen.get(r, 0) < HEAD:
             seen[r] = seen.get(r, 0) + 1
             head.append(f)
     hs = {f[0] for f in head}

@@ -41,7 +41,8 @@ def previous_graph() -> dict | None:
 
 
 def main():
-    g = json.loads(GRAPH.read_text(encoding="utf-8"))
+    from ids import restore_mbid
+    g = restore_mbid(json.loads(GRAPH.read_text(encoding="utf-8")))
     nodes = g["nodes"]
     by_mb = {n["mbid"]: n for n in nodes if n.get("mbid")}
     by_name: dict[str, list] = {}

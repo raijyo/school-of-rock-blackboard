@@ -194,7 +194,8 @@ def news_people(root: Path = ROOT) -> tuple[set, set]:
     1900年より前に生まれた人は除く（クラシックの盤は作曲家が名義の最初に来るので、ベートーヴェンの新しい録音が
     「ベートーヴェンの新譜」になってしまう）"""
     g = root / "docs" / "data" / "graph.json"
-    nodes = json.loads(g.read_text(encoding="utf-8")).get("nodes", []) if g.exists() else []
+    from ids import restore_mbid
+    nodes = restore_mbid(json.loads(g.read_text(encoding="utf-8"))).get("nodes", []) if g.exists() else []
     wd = json.loads((root / "data" / "raw" / "wikidata.json").read_text(encoding="utf-8")).get("artists", {})
     old = {d["mb"] for d in wd.values() if d.get("mb") and d.get("birth") and d["birth"] < 1900}
     people = {n["mbid"] for n in nodes if n.get("mbid") and n["mbid"] not in old}

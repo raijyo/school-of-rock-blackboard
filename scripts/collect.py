@@ -538,6 +538,8 @@ def pick_guitarists(cands: dict, descs: dict, before: set, limit: int) -> dict:
 
 def wikidata_guitarists(limit: int, jp_limit: int) -> dict:
     """職業がギタリスト（下位の職業も）で MusicBrainz の ID がある人。世界の知名度順だと日本の人が埋もれるので、日本は別枠"""
+    from build import guitar_skip
+    skip = guitar_skip()
     before = {q for q, d in load("wikidata.json", {}).get("artists", {}).items() if d.get("auto_inst")}
     found = {}
     for where, low, lim in (("", 8, limit), (f"?a wdt:P27 wd:{JAPAN} .", 2, jp_limit)):
@@ -554,6 +556,8 @@ ORDER BY DESC(?links)
 LIMIT {lim * 5}
 """):
             a = qid(r["a"]["value"])
+            if a in skip:
+                continue
             cands[a] = {"mbid": pick_mb(a, r["mb"]["value"]), "sitelinks": int(r["links"]["value"])}
             if where:
                 cands[a]["japan"] = True
