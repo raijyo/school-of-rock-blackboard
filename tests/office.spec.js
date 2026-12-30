@@ -328,3 +328,21 @@ test("校長室（074）: 扉がまだ開いていないときに住所を開く
   expect(Math.abs(d.me.x - (door.x + door.w / 2)), "扉の前に立つ").toBeLessThan(30);
   expect(await page.evaluate(() => document.querySelectorAll("audio[autoplay], video[autoplay]").length)).toBe(0);
 });
+
+test("第2章（074）: 前の版で第2章を途中まで進めた端末でも、そのまま続けられる（始まりの物は第2章の途中と分かる）", async ({ page }) => {
+  test.setTimeout(90_000);
+  const mid = { started: true, have: [], used: [], docs: ["memo1"], solved: {}, plugged: [], hints: {}, marks: [], notes: [{ k: "doc:memo1" }], noteSeen: 1, doneAt: null, wireTaken: false, chain: { L: [], R: [] }, paths: [] };
+  await seed(page, { principal: { thanked: true }, extra: { "mystery2.v1": JSON.stringify(mid) } });
+  await page.goto("index.html#/");
+  await expect.poll(() => page.evaluate(() => window.School && window.School._debug && window.School._debug().scene), { timeout: 30_000 }).toBe("corridor");
+  await expect.poll(() => page.evaluate(() => !!(window.Mystery2 && window.Mystery2.ready())), { timeout: 15_000 }).toBe(true);
+  expect(await page.evaluate(() => window.Mystery2.started()), "第2章の途中のまま").toBe(true);
+  const d = await page.evaluate(() => window.School._debug());
+  for (const k of ["radio", "broadcast", "panel"]) expect(d.spots.find((s) => s.kind === k).shown, `${k} が出ている`).toBe(true);
+  const r = await page.evaluate(() => window.School._fire("spot-radio"));
+  expect(r.text).toContain("第2章の途中");
+  await page.evaluate(() => window.Mystery.openNote());
+  await expect(page.locator(".mys-panel:not([hidden]) .mys-chapter")).toHaveCount(2);
+  const m2 = await page.evaluate(() => JSON.parse(localStorage.getItem("mystery2.v1")));
+  expect(m2.docs, "途中の記録は消えない").toEqual(["memo1"]);
+});
