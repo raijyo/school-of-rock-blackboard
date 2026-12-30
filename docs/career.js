@@ -20,6 +20,7 @@
     fallback: -3, // 直接のつながりがなく、同じ教室・同じ年代から補った人
     fame: 0.35, // 重要度（0〜1 にならしたもの）にかける
     sameRoom: 0.4, // 好きな人と同じ教室の人
+    outRoom: 0.5, // 黒板にいない人の相談では、決めた教室の人をさらに足す（記事が似ているだけの、ほかの教室の人が並ばないように。指示書 075）
     adventure: { hop2: 1.2, otherRoom: 0.8, hidden: 0.8 }, // 「もっと冒険したい」
     near: { hop1: 1.2, sameRoom: 0.8 }, // 「もっと近いのがいい」
   };
@@ -268,8 +269,8 @@
   // ---------------------------------------------------------------- 結果
   function rank(G, pool, mode) {
     const sc = (x) => {
-      const seedRoom = (G.byId.get(x.seed).rooms || [])[0];
-      let v = x.str * 2 + x.fame * SCORE.fame + (x.late ? SCORE.late : 0) + (x.close ? SCORE.close.base + x.sim * SCORE.close.sim + (x.sameAge ? SCORE.close.year : 0) : x.fallback ? SCORE.fallback : 0) + (x.n.rooms[0] === seedRoom ? SCORE.sameRoom : 0);
+      const seed = G.byId.get(x.seed), seedRoom = (seed.rooms || [])[0];
+      let v = (seed.out && x.n.rooms[0] === seedRoom ? SCORE.outRoom : 0) + x.str * 2 + x.fame * SCORE.fame + (x.late ? SCORE.late : 0) + (x.close ? SCORE.close.base + x.sim * SCORE.close.sim + (x.sameAge ? SCORE.close.year : 0) : x.fallback ? SCORE.fallback : 0) + (x.n.rooms[0] === seedRoom ? SCORE.sameRoom : 0);
       if (mode === "adventure") v += (x.hop === 2 ? SCORE.adventure.hop2 : 0) + (x.n.rooms[0] !== seedRoom ? SCORE.adventure.otherRoom : 0) + (1 - x.fame) * SCORE.adventure.hidden - x.str;
       if (mode === "near") v += (x.hop === 1 ? SCORE.near.hop1 : 0) + (x.n.rooms[0] === seedRoom ? SCORE.near.sameRoom : 0);
       return v;
@@ -724,9 +725,14 @@
     for (const [r, v] of votes) add(r, vmax ? 1.5 * v / vmax : 0);
     const room = pick || ([...score].sort((a, b) => b[1] - a[1])[0] || [])[0] || null;
     node.roomScore = [...score].map(([r, v]) => [r, Math.round(v * 100) / 100]); // 確かめる用（Career._live）
-    // 記事から見つけた人（名前が出てくる・内容が近い）のうち、決めた教室の人を少し重くする（教室とちがう人ばかりが並ばないように）
+    // 記事から見つけた人（名前が出てくる・内容が近い）は、決めた教室の人を重くし、教室もジャンルもちがう人はぐっと軽くする。
+    // Wikipedia の「内容が近い記事」は、国や経歴の言葉が似ているだけの人（同じ国のポップの人など）も多く返すため（指示書 075 の続き）
     if (room) {
-      for (const l of links) if (l.e.type !== "influence" && l.e.type !== "member" && (ctx.byId().get(l.to).rooms || []).includes(room)) l.e.w *= 1.4;
+      for (const l of links) {
+        if (l.e.type === "influence" || l.e.type === "member") continue;
+        const n = ctx.byId().get(l.to);
+        l.e.w *= (n.rooms || []).includes(room) ? 1.4 : sim(node, n).v >= 0.2 ? 1 : 0.3;
+      }
       links.sort((a, b) => b.e.w - a.e.w || ctx.imp(b.to) - ctx.imp(a.to));
     }
     node.desc = it.desc || "";

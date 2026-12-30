@@ -189,6 +189,17 @@ test("相談室: 黒板にいない人は、記事のつながり・ジャンル
   }
 });
 
+test("相談室（075）: 記事の内容が近い人が、ほかの教室のポップの人ばかりでも、3枚のうち2枚以上は決まった教室（ジャズ）の人になる", async ({ page }) => {
+  await mockDB(page);
+  await openCareer(page);
+  await ask(page, "Testo Fusion Ensemble");
+  await expect(page.locator("#career-talk")).toContainText("Testo Fusion Ensembleは、", { timeout: 15_000 });
+  await answerAll(page);
+  const live = await page.evaluate(() => window.Career._live());
+  expect(live.outs[0].room).toBe("jazz");
+  expect(live.results.filter((x) => x.room === "jazz").length, JSON.stringify(live.results.map((x) => x.name))).toBeGreaterThanOrEqual(2);
+});
+
 test("相談室（075）: つながりの問い合わせだけ遅いときも、ジャンルから15秒以内に質問が始まる", async ({ page }) => {
   await mockDB(page, { linksSlow: 20_000 });
   await openCareer(page);

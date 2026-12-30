@@ -4,7 +4,8 @@ const { test, expect } = require("@playwright/test");
 const fs = require("fs");
 const path = require("path");
 
-const GRAPH = JSON.parse(fs.readFileSync(path.join(__dirname, "..", "docs", "data", "graph.json"), "utf8"));
+// 分けたデータ（graph_more.json。指示書 077）も足した形で読む（ジャンル・アルバムを使うため）
+const GRAPH = require("./graph-data").loadGraph();
 // graph.json にいないことを、この確認の初めにも確かめる（いたら表に書いて飛ばす）
 const PEOPLE = [
   // 日本の人（data/jp_rooms_check.md の、見つからなかった人から5人）
@@ -22,6 +23,9 @@ const FIT = {
   Khruangbin: ["rock", "soul"], Tinariwen: ["blues", "rock", "folk"], "Nubya Garcia": ["jazz"], "Snarky Puppy": ["jazz", "soul"], "Rhiannon Giddens": ["folk", "blues"],
   "Kae Tempest": ["hiphop"], "Arooj Aftab": ["jazz", "folk", "classical"], "Anoushka Shankar": ["classical", "folk", "jazz"], "Mdou Moctar": ["rock", "blues"], Tems: ["soul", "hiphop", "pop"],
 };
+// ジャンルの言葉の重なり（"jazz fusion" と "jazz" は重なる。music・and などは数えない）
+const words = (gs) => new Set(gs.flatMap((g) => g.toLowerCase().split(/[^a-z&]+/)).filter((w) => w.length >= 3 && !["music", "and", "the"].includes(w)));
+const overlap = (a, b) => { const A = words(a), B = words(b); return [...A].some((w) => B.has(w)); };
 const names = new Set(GRAPH.nodes.flatMap((n) => [n.name, n.ja].filter(Boolean).map((x) => x.toLowerCase())));
 const byId = new Map(GRAPH.nodes.map((n) => [n.id, n]));
 // 黒板の線（影響・似ている・メンバー）。結果の人が、つながった人から1本先にいるかを見る
@@ -70,6 +74,7 @@ test("進路相談室（075）: 黒板にいない20人を本物の返事で相�
       for (let i = 0; i < 14; i++) {
         const b = page.locator(".career-answers button").first();
         if (!(await b.isVisible().catch(() => false))) break;
+        row.answers = (row.answers || []).concat([((await b.textContent().catch(() => "")) || "").trim().slice(0, 24)]);
         await b.click();
         await page.waitForTimeout(250);
       }
@@ -107,7 +112,9 @@ test("進路相談室（075）: 黒板にいない20人を本物の返事で相�
         if (linked.has(x.id) || (ADJ.get(x.id) || []).some((y) => top12.has(y))) why.push("つながり");
         if ((n.rooms || []).some((r) => (FIT[who] || []).includes(r))) why.push("ジャンル");
         if (row.since && x.year && Math.abs(x.year - row.since) <= 10) why.push("年");
-        return { name: x.name, album: x.album, year: x.year, room: x.room, ok: why };
+        // 近い（指示書 075 の続き）: 決まった教室の人か、ジャンルの言葉が重なる人
+        const near = (row.room && (n.rooms || []).includes(row.room)) || overlap(o ? o.genres : [], n.genres || []);
+        return { name: x.name, album: x.album, year: x.year, room: x.room, ok: why, near };
       });
     } catch (e) {
       row.err = String(e).split("\n")[0].slice(0, 160);
@@ -117,17 +124,19 @@ test("進路相談室（075）: 黒板にいない20人を本物の返事で相�
     await page.waitForTimeout(4000); // 問い合わせの間を空ける
   }
   // 表
-  const md = ["| 人 | 質問か教室まで | 教室（合う?） | ちがう教室で探す | つながり（Wikidata・記事に名前・内容が近い） | 出た3枚（理由） |", "|---|---|---|---|---|---|"];
+  const md = ["| 人 | 質問か教室まで | 教室（合う?） | ちがう教室で探す | つながり（Wikidata・記事に名前・内容が近い） | 近い | 出た3枚（理由） |", "|---|---|---|---|---|---|---|"];
   for (const r of rows) {
-    if (r.skip) { md.push(`| ${r.who} | （${r.skip}） | | | | |`); continue; }
-    if (r.err) { md.push(`| ${r.who} | 止まった: ${r.err} | | | | |`); continue; }
-    const res = (r.results || []).map((x) => `${x.name}『${x.album}』（${x.ok.join("・") || "理由なし"}）`).join("<br>");
-    md.push(`| ${r.who} | ${r.ask.toFixed(1)}秒${r.cands ? "（候補から選んだ）" : ""}${r.pickedRoom ? `（教室を選ぶ形→${r.afterPick}）` : ""} | ${r.room || "-"}（${r.roomFits ? "合う" : "合わない"}） | ${r.repick ? `${r.repick}→${r.afterRepick}` : r.afterRepick || "-"} | ${r.wd}・${r.mention}・${r.like} | ${res} |`);
+    if (r.skip) { md.push(`| ${r.who} | （${r.skip}） | | | | | |`); continue; }
+    if (r.err) { md.push(`| ${r.who} | 止まった: ${r.err} | | | | | |`); continue; }
+    const res = (r.results || []).map((x) => `${x.near ? "" : "△"}${x.name}『${x.album}』（${x.ok.join("・") || "理由なし"}）`).join("<br>");
+    md.push(`| ${r.who} | ${r.ask.toFixed(1)}秒${r.cands ? "（候補から選んだ）" : ""}${r.pickedRoom ? `（教室を選ぶ形→${r.afterPick}）` : ""} | ${r.room || "-"}（${r.roomFits ? "合う" : "合わない"}） | ${r.repick ? `${r.repick}→${r.afterRepick}` : r.afterRepick || "-"} | ${r.wd}・${r.mention}・${r.like} | ${(r.results || []).filter((x) => x.near).length}/3 | ${res} |`);
   }
   const ok2 = rows.filter((r) => r.results && r.results.filter((x) => x.ok.length).length >= 2).length;
   const fast = rows.filter((r) => r.ask != null && r.ask <= 15).length;
   const fits = rows.filter((r) => r.roomFits).length;
-  md.push("", `15秒以内に質問か教室: ${fast} / ${rows.filter((r) => !r.skip).length} 人。3枚のうち2枚以上に理由: ${ok2} 人。合う教室になった: ${fits} 人`);
+  const near2 = rows.filter((r) => r.results && r.results.filter((x) => x.near).length >= 2).length;
+  const nearAll = rows.reduce((s, r) => s + ((r.results || []).filter((x) => x.near).length), 0);
+  md.push("", `15秒以内に質問か教室: ${fast} / ${rows.filter((r) => !r.skip).length} 人。3枚のうち2枚以上に理由: ${ok2} 人。合う教室になった: ${fits} 人。3枚のうち2枚以上が近い（決まった教室かジャンルが重なる）: ${near2} 人（近い1枚の合計 ${nearAll} / 60）`);
   const out = path.join(__dirname, "live-out");
   fs.mkdirSync(out, { recursive: true });
   fs.writeFileSync(path.join(out, "career.md"), md.join("\n") + "\n");
