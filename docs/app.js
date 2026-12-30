@@ -3287,11 +3287,11 @@
   }
   function gearLink(n) {
     if (!n.rooms.some((r) => r !== "vocal")) return null;
-    const a = h("a", { class: "btn wide gear-link", href: `https://www.google.com/search?q=${encodeURIComponent(`site:equipboard.com ${n.name}`)}`, target: "_blank", rel: "noopener" }, "使っている機材を Equipboard で探す（英語）");
+    const a = h("a", { class: "btn wide gear-link", href: `https://www.google.com/search?q=${encodeURIComponent(`site:equipboard.com ${n.name}`)}`, target: "_blank", rel: "noopener" }, "機材を探す（Equipboard・英語）");
     loadGear().then((all) => {
       if (!all[n.id]) return;
       a.href = `https://equipboard.com/pros/${encodeURIComponent(all[n.id])}`;
-      a.textContent = "使っている機材を Equipboard で見る（英語）";
+      a.textContent = "機材を見る（Equipboard・英語）";
     });
     return a;
   }
