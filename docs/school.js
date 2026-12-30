@@ -1682,9 +1682,9 @@
   // 窓の空の太陽と月（朝は低く、昼は高く、夕方は山の近くで大きく赤く。夜は月）
   function skyBody(g, wx, wy0, ww, part, sky, i) {
     if (part === "night") {
-      const f = moonPhase(), r = 6, cx = wx + 14 + (i % 3) * 10, cy = wy0 + 11, k = Math.cos(f * Math.PI * 2);
+      const f = moonPhase(), r = 6, cx = i % 2 ? wx + ww - 13 : wx + 13, cy = wy0 + 12, k = Math.cos(f * Math.PI * 2); // 窓の桟にかからない所
       g.globalAlpha = 0.18; disc(g, cx, cy, r + 4, "#c8d4ff"); g.globalAlpha = 1; // 月のまわりのうすい光
-      disc(g, cx, cy, r, "#2a3760"); // 欠けている所（空より少しだけ明るい）
+      g.globalAlpha = 0.35; disc(g, cx, cy, r, "#3a4a80"); g.globalAlpha = 1; // 欠けている所（空より少しだけ明るい）
       g.fillStyle = sky.sun;
       for (let y = -r; y <= r; y++) {
         const w = Math.sqrt(Math.max(0, r * r - y * y));
@@ -1694,7 +1694,8 @@
       if (Math.abs(f - 0.5) < 0.18) { R(g, cx - 2, cy - 2, 2, 2, "#d8d2b0"); R(g, cx + 2, cy + 1, 2, 1, "#d8d2b0"); R(g, cx - 1, cy + 3, 1, 1, "#d8d2b0"); } // 満月に近い日は、うさぎの模様
       return;
     }
-    const cx = wx + ww - 16 - (i % 3) * 6, cy = wy0 + (part === "evening" ? 34 : part === "morning" ? 28 : 10), r = part === "evening" ? 6 : 5;
+    // 朝は右の窓の低い所、昼は右の窓の高い所、夕方は左の窓で山に沈みかける（窓の桟にかからない所）
+    const cx = part === "evening" ? wx + 12 + (i % 2) * 3 : wx + ww - 13 - (i % 2) * 3, cy = wy0 + (part === "evening" ? 33 : part === "morning" ? 17 : 10), r = part === "evening" ? 6 : 5;
     g.globalAlpha = part === "day" ? 0.25 : 0.3; disc(g, cx, cy, r + 4, part === "evening" ? "#ffb070" : "#fff4c8"); g.globalAlpha = 1;
     disc(g, cx, cy, r, part === "evening" ? "#ffb35a" : sky.sun);
     R(g, cx - 2, cy - r + 1, 3, 1, "#ffffff90");
@@ -1882,7 +1883,15 @@
       // 太陽・月、遠い山・丘・町（指示書 084）
       skyBody(g, wx, wy0, ww, part, sky, i);
       windowView(g, wx, wy0, ww, wh, part, sky, i);
-      if (jp) { R(g, wx + 2, wy0 + 44, 16, 10, "#f4b6c8"); R(g, wx + 6, wy0 + 40, 10, 6, "#f7c9d6"); R(g, wx + 38, wy0 + 46, 14, 10, "#f4b6c8"); }
+      if (jp) {
+        // 桜の木（丸い花の固まりと幹。夜は暗く）
+        const dim = part === "night" ? 0.45 : part === "evening" ? 0.8 : 1;
+        for (const [tx, ty, tr] of [[wx + 9, wy0 + 44, 6], [wx + 46, wy0 + 46, 5]]) {
+          R(g, tx - 1, ty + 2, 2, wy0 + wh - ty - 2, "#5a3a2a");
+          g.globalAlpha = dim; disc(g, tx, ty, tr, "#f4b6c8"); disc(g, tx - 3, ty + 1, tr - 2, "#f7c9d6"); disc(g, tx + 3, ty - 1, tr - 3, "#e8a0b8");
+          R(g, tx - 2, ty - 3, 2, 1, "#fff0f4"); R(g, tx + 2, ty + 2, 1, 1, "#fff0f4"); g.globalAlpha = 1;
+        }
+      }
       // 窓枠（左から光が入るので、枠の右と下に影。ガラスの照り）
       R(g, mx - 1, wy0, 3, wh, "#f4f1e6"); R(g, mx + 1, wy0, 1, wh, "#c9c2ac"); R(g, wx, wy0 + 26, ww, 3, "#f4f1e6"); R(g, wx, wy0 + 28, ww, 1, "#c9c2ac");
       R(g, wx, wy0, ww, 1, "#ffffff80");
@@ -2536,7 +2545,9 @@
       case "blues": { // いすに座ってギター。帽子
         R(g, x - 5, b - 12, 10, 8, c); R(g, x - 6, b - 11, 12, 3, c); R(g, x - 3, b - 20, 7, 7, c); R(g, x - 5, b - 21, 11, 2, c); R(g, x - 3, b - 24, 7, 3, c); // 胴・頭・帽子
         R(g, x - 7, b - 4, 14, 2, c); R(g, x - 6, b - 2, 2, 2, c); R(g, x + 5, b - 2, 2, 2, c); // ひざといす
-        R(g, x - 10, b - 9, 9, 5, c); R(g, x - 11, b - 8, 2, 3, c); for (let k = 0; k < 9; k++) R(g, x - 1 + k, b - 8, 1, 2, c); // 横にしたギター
+        R(g, x + 1, b - 10, 9, 6, c); R(g, x + 2, b - 12, 6, 2, c); // ひざの上のギターの胴（右）
+        for (let k = 0; k < 10; k++) R(g, x - 1 - k, b - 10 - Math.round(k * 0.7), 2, 1, c); // 首は左上へ
+        R(g, x - 12, b - 19, 3, 3, c); // ヘッド
         break;
       }
       case "jazz": { // トランペットを上へ吹く
