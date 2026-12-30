@@ -3743,7 +3743,8 @@
     if (room.pending && now >= room.pending.at) {
       const p = room.pending;
       room.pending = null;
-      say(p.who, p.text, 2.6, true);
+      // 返事のふきだしが顔や名札にかかって出せないときは、少し待ってもう一度（2回まで。指示書 086）
+      if (!say(p.who, p.text, 2.6, true) && (p.retry || 0) < 2) room.pending = { ...p, at: now + 0.4, retry: (p.retry || 0) + 1 };
     }
     room.talkT -= dt;
     if (room.talkT > 0 || room.pending) return;
@@ -3762,8 +3763,8 @@
         const cand = pairLines(A, B).filter(([x, y]) => fresh(x, y));
         if (!cand.length) continue;
         const [x, y, ty] = choose(cand, (c) => !seen(c[0]) && !seen(c[1]), (c) => c[2]);
+        if (!say(A, x, 3.0)) continue; // 顔や名札にかかって出せない人のときは、別の2人にする（指示書 086）
         room.types.set(ty, (room.types.get(ty) || 0) + 1);
-        say(A, x, 3.0);
         room.pending = { who: B, text: y, at: now + 1.3 };
         room.talkT = 3.6 + Math.random() * 1.2;
         return;
@@ -3772,12 +3773,12 @@
       const cand = studentLine(A).filter(([t]) => fresh(t));
       if (!cand.length) continue;
       const [t, ty] = choose(cand, (c) => !seen(c[0]), (c) => c[1]);
+      if (!say(A, t, 2.6)) continue;
       room.types.set(ty, (room.types.get(ty) || 0) + 1);
-      say(A, t, 2.6);
       room.talkT = 2.4 + Math.random();
       return;
     }
-    room.talkT = 1;
+    room.talkT = 0.4;
   }
   function say(who, text, sec, reply = false) {
     if (!room.slots) return false;
