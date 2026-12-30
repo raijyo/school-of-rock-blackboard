@@ -62,7 +62,9 @@
       for (const [x, y] of c) {
         const r = { x, y, w: MARK, h: MARK };
         if (x < 0 || y < 0 || x + MARK > W || y + MARK > H) continue;
-        if (avoid.some((a) => hit(r, a)) || used.some((a) => hit(r, grow(a, GAP)))) continue;
+        // 近くの目印は上へ 4px はずむ（tap-bob）ので、よける所との間はその分も見る（指示書 083）
+        const up = { x, y: y - 4, w: MARK, h: MARK + 4 };
+        if (avoid.some((a) => hit(up, a)) || used.some((a) => hit(r, grow(a, GAP)))) continue;
         if (strict && others.some((a) => hit(r, a))) continue;
         return r;
       }

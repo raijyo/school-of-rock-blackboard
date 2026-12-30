@@ -2687,7 +2687,7 @@
       if (!s) continue;
       const sp = seatPos(s.r, s.c);
       el.style.left = `${sp.x * scale}px`;
-      el.style.top = `${(sp.y + room.oy + 5) * scale}px`;
+      el.style.top = `${(sp.y + room.oy + (DESK_DY < 30 ? 4 : 5)) * scale}px`; // 横長（PC）は後ろの段の顔にかからない高さ（指示書 083）
       el.style.maxWidth = `${(DESK_DX - 2) * scale}px`;
       el.style.fontSize = `${Math.round(Math.min(14, Math.max(10, scale * 2.9)))}px`;
     }
@@ -3367,13 +3367,18 @@
       const rb = root.getBoundingClientRect(), W = root.clientWidth;
       const blocks = [...overlay.querySelectorAll(".seat-name, .seat-face:not([hidden]), .board-name, .board-title, .name-tag:not([hidden]), .speech:not([hidden])")].filter((e) => e !== sl.el)
         .map((e) => e.getBoundingClientRect()).filter((r) => r.width).map((r) => ({ l: r.left - rb.left - 2, t: r.top - rb.top - 2, r: r.right - rb.left + 2, b: r.bottom - rb.top + 2 }));
-      const free = () => { const r = sl.el.getBoundingClientRect(), q0 = { l: r.left - rb.left, t: r.top - rb.top, r: r.right - rb.left, b: r.bottom - rb.top }; return !blocks.some((q) => q0.l < q.r && q.l < q0.r && q0.t < q.b && q.t < q0.b); };
+      const free = () => { const q0 = speechBox(sl.el); return q0.l >= 2 && q0.r <= W - 2 && q0.t >= 0 && !blocks.some((q) => q0.l < q.r && q.l < q0.r && q0.t < q.b && q.t < q0.b); };
       if (!free()) {
-        const w = sl.el.getBoundingClientRect().width, x0 = parseFloat(sl.el.style.left), half2 = w / 2 + 4;
-        const xs = [];
+        const x0 = parseFloat(sl.el.style.left), y0 = parseFloat(sl.el.style.top);
+        const xs = [x0];
         for (let d = 12; d < W; d += 12) xs.push(x0 + d, x0 - d);
-        const ok = xs.filter((x) => x - half2 >= 2 && x + half2 <= W - 2).find((x) => { sl.el.style.left = `${Math.round(x)}px`; return free(); });
-        if (ok == null) sl.el.style.left = `${Math.round(x0)}px`;
+        // 黒板の下の左右 → それでもなければ、少し上（黒板の下の端の上）へ
+        let ok = false;
+        for (const dy of [0, -12, -24, -36]) {
+          sl.el.style.top = `${Math.round(y0 + dy)}px`;
+          if (xs.some((x) => { sl.el.style.left = `${Math.round(x)}px`; return free(); })) { ok = true; break; }
+        }
+        if (!ok) { sl.el.style.left = `${Math.round(x0)}px`; sl.el.style.top = `${Math.round(y0)}px`; }
       }
     }
     room.said.set(text, seen(text) + 1);
@@ -4269,7 +4274,7 @@
       if (moving) { T.stepT = (T.stepT || 0) + 1; if (T.stepT > 6) { T.stepT = 0; T.step = (T.step || 0) + 1; } }
       if (T.nameEl) {
         T.nameEl.style.left = `${T.x * scale}px`;
-        T.nameEl.style.top = `${(TEACHER_Y + 8 + room.oy) * scale}px`;
+        T.nameEl.style.top = `${(TEACHER_Y + (DESK_DY < 30 ? 6 : 8) + room.oy) * scale}px`; // 横長（PC）は前の段の顔にかからない高さ（指示書 083）
         T.nameEl.style.fontSize = `${Math.round(Math.min(14, Math.max(10, scale * 2.9)))}px`;
       }
       if (!T.look) T.look = { ...lookOf(T.n.id), outfit: "teacher", coat: COATS[room.id] || C.coat, hair: "#3a3a3a" };
@@ -4520,6 +4525,13 @@
   // 吹き出しを置く（指示書 083）: 先生の顔・名札・印・画面のボタン・もう1つの吹き出しにかからない所。
   // まず話す先生の頭の上。かかるときは、上の壁の側（先生の顔の段より上）に出し、話している先生の名札を光らせる
   const staffPhone = () => staff.cols <= 2;
+  // 吹き出しの、出る動き（speech-in）が終わったあとの四角（root の中の画素）。動きの途中の四角で空きを判断しないため
+  function speechBox(el) {
+    const rb = root.getBoundingClientRect(), op = el.offsetParent ? el.offsetParent.getBoundingClientRect() : rb;
+    const w = el.offsetWidth, h = el.offsetHeight, down = el.classList.contains("wall") || el.classList.contains("teacher");
+    const l = op.left - rb.left + el.offsetLeft - w / 2, t = op.top - rb.top + el.offsetTop - (down ? 0 : h);
+    return { l, t, r: l + w, b: t + h };
+  }
   function staffBlockers(sl, k) {
     const rb = root.getBoundingClientRect(), out = [];
     const add = (e) => { const r = e.getBoundingClientRect(); if (r.width && r.height) out.push({ l: r.left - rb.left - 2, t: r.top - rb.top - 2, r: r.right - rb.left + 2, b: r.bottom - rb.top + 2 }); };
@@ -4532,8 +4544,7 @@
     const el = sl.el, sp = staffSeat(k), W = root.clientWidth, half = Math.min(110, W / 2 - 6);
     const cx = Math.max(half, Math.min(W - half, sp.x * scale));
     const blocks = staffBlockers(sl, k);
-    const rb = root.getBoundingClientRect();
-    const free = () => { const r = el.getBoundingClientRect(), a = { l: r.left - rb.left, t: r.top - rb.top, r: r.right - rb.left, b: r.bottom - rb.top };
+    const free = () => { const a = speechBox(el);
       return a.t >= 0 && !blocks.some((q) => a.l < q.r && q.l < a.r && a.t < q.b && q.t < a.b); };
     const at = (x, y, wall) => { el.classList.toggle("wall", wall); el.style.left = `${Math.round(x)}px`; el.style.top = `${Math.round(y)}px`; return free(); };
     // 1. 頭の上（スマホは上の段の先生にかかるので使わない）
