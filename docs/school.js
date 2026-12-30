@@ -1114,15 +1114,29 @@
     R(g, x0 + 2, y0 + 2, DW - 4, 2, light);
     R(g, x0, y0, 2, DH, dark);
     R(g, x0 + DW - 3, y0, 3, DH, dark);
+    // 下の板は、上と左が明るく、下と右が暗い面取り（明かりは上から。指示書 084）
     R(g, x0 + 8, y0 + 54, DW - 16, 36, dark);
     R(g, x0 + 10, y0 + 56, DW - 20, 32, c);
-    R(g, x0 + 10, y0 + 56, DW - 20, 1, light);
+    R(g, x0 + 10, y0 + 56, DW - 20, 1, light); R(g, x0 + 10, y0 + 56, 1, 32, light);
+    R(g, x0 + 10, y0 + 87, DW - 20, 1, dark); R(g, x0 + DW - 11, y0 + 56, 1, 32, dark);
+  }
+  // どのドアにも: ちょうつがい、下の蹴り板とすり傷、戸の右の影（指示書 084）
+  function doorFinish(g, x0, y0, double) {
+    for (const hy of [y0 + 10, y0 + DH - 18]) { R(g, x0 - 1, hy, 3, 6, "#8a8a80"); R(g, x0 - 1, hy, 1, 6, "#c8c8be"); }
+    R(g, x0 + 2, y0 + DH - 8, DW - 5, 6, "#00000030"); R(g, x0 + 2, y0 + DH - 8, DW - 5, 1, "#ffffff22");
+    for (let k = 0; k < 4; k++) { g.globalAlpha = 0.35; scuff(g, x0 + 4 + Math.floor(Pixel.hash(x0 + k) * (DW - 16)), y0 + DH - 7 + (k % 3), 4 + (k % 3) * 2, (k % 2 ? 0.2 : -0.15), "#000", null); g.globalAlpha = 1; }
+    if (double) R(g, x0 + DW / 2 - 1, y0 + DH - 8, 2, 6, "#00000030");
+    g.globalAlpha = 0.18; R(g, x0 + DW, y0, 2, DH, "#000"); g.globalAlpha = 1;
   }
   function knob(g, x, y, c = "#e2b84a") { R(g, x, y, 5, 4, "#5a4020"); R(g, x, y, 4, 3, c); R(g, x + 1, y, 1, 1, "#fff3c0"); }
   function amp(g, x, y, w, h) {
-    R(g, x, y, w, h, "#1b1b1f"); R(g, x + 2, y + 2, w - 4, h - 4, "#2c2c33");
-    for (let yy = y + 4; yy < y + h - 4; yy += 2) R(g, x + 3, yy, w - 6, 1, "#3d3d46");
-    R(g, x + 2, y + 2, w - 4, 1, "#55555f"); R(g, x + w - 6, y + h - 5, 3, 2, "#c9c9c9");
+    R(g, x, y, w, h, "#1b1b1f"); R(g, x + 2, y + 4, w - 4, h - 6, "#2c2c33");
+    // 前の網（布の織り目）と、上のつまみの板、角の金具、左の照り、すり切れた角（指示書 084）
+    for (let yy = y + 6; yy < y + h - 3; yy += 2) for (let xx = x + 3 + ((yy >> 1) % 2); xx < x + w - 3; xx += 2) R(g, xx, yy, 1, 1, "#3d3d46");
+    R(g, x + 1, y + 1, w - 2, 3, "#2a2a30"); for (let k = 0; k < Math.floor((w - 6) / 4); k++) R(g, x + 3 + k * 4, y + 2, 2, 1, "#c9c9c9");
+    for (const [a, b] of [[0, 0], [w - 2, 0], [0, h - 2], [w - 2, h - 2]]) R(g, x + a, y + b, 2, 2, "#8a8a92");
+    R(g, x, y + 2, 1, h - 4, "#45454e"); R(g, x + w - 1, y + 2, 1, h - 4, "#0e0e12");
+    R(g, x + 3, y + h - 3, 4, 1, "#55555f"); R(g, x + w - 6, y + h - 5, 3, 2, "#c9c9c9");
   }
   const DOORS = {
     rock: {
@@ -1140,6 +1154,7 @@
       },
       props(g, x0, y0) {
         const fx = x0 - 30, base = y0 + DH;
+        footShadow(g, fx + 14, base, 16);
         amp(g, fx, base - 26, 24, 26); amp(g, fx + 1, base - 46, 22, 20); amp(g, fx + 3, base - 60, 18, 14);
         R(g, fx + 6, base - 58, 10, 2, "#e8443a");
         // ケーブル
@@ -1163,16 +1178,24 @@
         R(g, bx - 2, 98, 5, 3, "#444");
         // 木の箱といす
         const base = y0 + DH;
+        footShadow(g, x0 - 16, base, 12); footShadow(g, x0 + DW + 13, base, 8);
         R(g, x0 - 26, base - 16, 18, 16, "#8a6a3a"); R(g, x0 - 26, base - 16, 18, 2, "#a8844c");
-        R(g, x0 - 26, base - 9, 18, 1, "#5a4020"); R(g, x0 - 20, base - 13, 6, 2, "#c0c0c0"); // ハーモニカ
-        R(g, x0 + DW + 6, base - 14, 12, 3, "#5a3a20"); R(g, x0 + DW + 7, base - 11, 2, 11, "#5a3a20"); R(g, x0 + DW + 15, base - 11, 2, 11, "#5a3a20");
+        R(g, x0 - 26, base - 9, 18, 1, "#5a4020");
+        g.globalAlpha = 0.5; grain(g, x0 - 25, base - 15, 16, 6, "#6a4a22", 21, 2); grain(g, x0 - 25, base - 8, 16, 6, "#6a4a22", 23, 2); g.globalAlpha = 1; // 板の木目
+        for (const [a, b] of [[1, 2], [15, 2], [1, 10], [15, 10]]) R(g, x0 - 26 + a, base - 16 + b, 1, 1, "#3a2a14"); // 釘
+        R(g, x0 - 9, base - 16, 1, 16, "#5a4020"); R(g, x0 - 26, base - 1, 18, 1, "#4a3018");
+        R(g, x0 - 20, base - 13, 6, 2, "#c0c0c0"); R(g, x0 - 20, base - 13, 6, 1, "#f0f0f0"); for (let k = 0; k < 3; k++) R(g, x0 - 19 + k * 2, base - 12, 1, 1, "#555"); // ハーモニカ
+        R(g, x0 + DW + 6, base - 14, 12, 3, "#5a3a20"); R(g, x0 + DW + 6, base - 14, 12, 1, "#7a5a3a"); R(g, x0 + DW + 7, base - 11, 2, 11, "#5a3a20"); R(g, x0 + DW + 15, base - 11, 2, 11, "#4a2e18"); R(g, x0 + DW + 8, base - 5, 8, 1, "#4a2e18");
       },
     },
     jazz: {
       glow: "#ffb34a",
       art(g, x0, y0) {
         panelDoor(g, x0, y0, "#5a1a1e", "#3a0c10", "#7a2a2e");
-        R(g, x0 + 4, y0 + DH - 12, DW - 8, 10, "#c9a24a"); R(g, x0 + 4, y0 + DH - 12, DW - 8, 1, "#f0d48a");
+        // 下の板のひし形の飾りと、真鍮の蹴り板（指示書 084）
+        for (let k = 0; k < 5; k++) { const cx = x0 + DW / 2, cy = y0 + 72; R(g, cx - k, cy - 5 + k, k * 2 + 1, 1, "#7a2a2e"); R(g, cx - k, cy + 5 - k, k * 2 + 1, 1, "#7a2a2e"); }
+        R(g, x0 + 4, y0 + DH - 12, DW - 8, 10, "#c9a24a"); R(g, x0 + 4, y0 + DH - 12, DW - 8, 1, "#f0d48a"); R(g, x0 + 4, y0 + DH - 3, DW - 8, 1, "#8a6a2a");
+        for (let k = 0; k < 3; k++) R(g, x0 + 10 + k * 16, y0 + DH - 8, 6, 1, "#a8843a");
       },
       props(g, x0, y0) {
         // 壁に映るトランペットの影
@@ -1192,6 +1215,9 @@
       art(g, x0, y0) {
         panelDoor(g, x0, y0, "#4a2266", "#2e1244", "#6a3a8a");
         R(g, x0 + 2, y0 + 2, DW - 4, 1, "#e6c35a"); R(g, x0 + 2, y0 + DH - 3, DW - 4, 1, "#e6c35a");
+        // 下の板に、金色のレコードの飾り（指示書 084）
+        disc(g, x0 + DW / 2, y0 + 72, 9, "#c9a24a"); disc(g, x0 + DW / 2, y0 + 72, 8, "#1e0e2a"); disc(g, x0 + DW / 2, y0 + 72, 3, "#e6c35a"); R(g, x0 + DW / 2, y0 + 72, 1, 1, "#1e0e2a");
+        for (let k = 0; k < 2; k++) R(g, x0 + DW / 2 - 6 + k * 2, y0 + 66 + k, 3, 1, "#ffffff28");
       },
       props(g, x0, y0) {
         // ミラーボール（光の粒は動く絵で）
@@ -1207,7 +1233,11 @@
       art(g, x0, y0) {
         R(g, x0, y0, DW, DH, "#7d838a");
         for (let y = y0 + 2; y < y0 + DH; y += 5) { R(g, x0, y, DW, 1, "#5a5f66"); R(g, x0, y + 1, DW, 1, "#a2a8ae"); }
-        R(g, x0 + DW / 2 - 6, y0 + DH - 8, 12, 4, "#3a3d42");
+        // シャッターのさびと、はったステッカー、取っ手（指示書 084）
+        for (let k = 0; k < 6; k++) { g.globalAlpha = 0.35; R(g, x0 + 4 + Math.floor(Pixel.hash(k + 40) * (DW - 10)), y0 + 50 + Math.floor(Pixel.hash(k + 50) * 44), 2 + (k % 3), 1, "#8a5a3a"); g.globalAlpha = 1; }
+        R(g, x0 + 8, y0 + 58, 12, 8, "#f3d86b"); R(g, x0 + 9, y0 + 60, 10, 1, "#1a1a1a"); R(g, x0 + 9, y0 + 63, 6, 1, "#1a1a1a");
+        R(g, x0 + DW - 18, y0 + 76, 10, 10, "#f05a8a"); R(g, x0 + DW - 16, y0 + 78, 6, 6, "#ffffff"); R(g, x0 + DW - 15, y0 + 79, 4, 4, "#f05a8a");
+        R(g, x0 + DW / 2 - 6, y0 + DH - 8, 12, 4, "#3a3d42"); R(g, x0 + DW / 2 - 6, y0 + DH - 8, 12, 1, "#5a5f66");
       },
       props(g, x0, y0) {
         // 壁の自作グラフィティ（文字ではない、ふくらんだ形と矢印）
@@ -1218,15 +1248,18 @@
         for (let k = 0; k < 6; k++) R(g, gx + 4 + k * 4, gy - 6 - (k % 2) * 2, 1, 1, "#f05a8a");
         // ターンテーブル
         const base = y0 + DH, tx = x0 + DW + 4;
+        footShadow(g, tx + 10, base, 12);
         R(g, tx, base - 22, 20, 22, "#2a2a2e"); R(g, tx + 2, base - 20, 2, 18, "#3a3a40"); R(g, tx + 16, base - 20, 2, 18, "#3a3a40");
         R(g, tx - 2, base - 28, 24, 6, "#3a3a40"); R(g, tx + 2, base - 27, 12, 4, "#111"); R(g, tx + 7, base - 26, 2, 2, "#e8443a");
-        R(g, tx + 17, base - 28, 1, 4, "#c0c0c0");
+        R(g, tx + 17, base - 28, 1, 4, "#c0c0c0"); R(g, tx + 3, base - 27, 3, 1, "#ffffff30"); R(g, tx - 2, base - 28, 24, 1, "#55555c"); // レコードの照りと台のふち
       },
     },
     pop: {
       glow: "#ff7ac0",
       art(g, x0, y0) {
         panelDoor(g, x0, y0, "#f07aaa", "#c4507e", "#ffb0d0");
+        // 星のシール（指示書 084）
+        for (const [a, b, c] of [[8, 50, "#ffe66a"], [DW - 14, 54, "#7ad8ff"], [12, 82, "#b48aff"]]) { R(g, x0 + a + 2, y0 + b, 1, 5, c); R(g, x0 + a, y0 + b + 2, 5, 1, c); R(g, x0 + a + 1, y0 + b + 1, 3, 3, c); }
         R(g, x0 + 22, y0 + 64, 6, 5, "#fff0f6"); R(g, x0 + 32, y0 + 64, 6, 5, "#fff0f6"); R(g, x0 + 23, y0 + 69, 14, 4, "#fff0f6"); R(g, x0 + 26, y0 + 73, 8, 3, "#fff0f6");
       },
       props() {},
@@ -1244,7 +1277,8 @@
         const base = y0 + DH;
         // 壁をはうケーブルと、つまみの付いた箱
         for (let x = x0 + DW + 2; x < x0 + DW + 24; x++) R(g, x, base - 30 + Math.round(Math.sin(x / 3) * 2), 1, 1, "#111");
-        R(g, x0 + DW + 4, base - 18, 22, 18, "#1e2430"); R(g, x0 + DW + 4, base - 18, 22, 2, "#3a4458");
+        footShadow(g, x0 + DW + 15, base, 13); footShadow(g, x0 - 13, base, 10);
+        R(g, x0 + DW + 4, base - 18, 22, 18, "#1e2430"); R(g, x0 + DW + 4, base - 18, 22, 2, "#3a4458"); R(g, x0 + DW + 25, base - 16, 1, 16, "#0c0f14");
         for (let k = 0; k < 4; k++) R(g, x0 + DW + 7 + k * 5, base - 12, 3, 3, "#0c0f14");
         R(g, x0 - 22, base - 6, 18, 6, "#1e2430"); R(g, x0 - 22, base - 6, 18, 1, "#3a4458");
         for (const [cx, h] of [[x0 - 20, 22], [x0 - 15, 28], [x0 - 9, 18]]) { R(g, cx, base - 6 - h, 2, h, "#111"); R(g, cx - 1, base - 8 - h, 4, 3, "#2a3a5e"); }
@@ -1262,6 +1296,7 @@
       props(g, x0, y0) {
         const base = y0 + DH;
         // 干し草
+        footShadow(g, x0 - 17, base, 15); footShadow(g, x0 + DW + 13, base, 8);
         R(g, x0 - 30, base - 18, 26, 18, "#d9b24a"); R(g, x0 - 30, base - 18, 26, 2, "#f0cf6a");
         const r = rng(37);
         for (let k = 0; k < 26; k++) R(g, x0 - 30 + Math.floor(r() * 26), base - 18 + Math.floor(r() * 18), 1, 2 + Math.floor(r() * 3), "#a8862e");
@@ -1282,14 +1317,16 @@
       props(g, x0, y0) {
         const base = y0 + DH;
         // 積み上げたスピーカー
+        footShadow(g, x0 - 17, base, 15); footShadow(g, x0 + DW + 15, base, 9);
         for (let k = 0; k < 3; k++) {
           const sy = base - 20 * (k + 1), sx = x0 - 30;
           R(g, sx, sy, 24, 20, "#1c1c1c"); R(g, sx + 2, sy + 2, 20, 16, "#2a2a2a");
-          R(g, sx + 6, sy + 4, 12, 12, "#111"); R(g, sx + 9, sy + 7, 6, 6, "#3a3a3a"); R(g, sx + 11, sy + 9, 2, 2, "#666");
+          disc(g, sx + 12, sy + 10, 6, "#111"); disc(g, sx + 12, sy + 10, 3, "#3a3a3a"); R(g, sx + 11, sy + 9, 2, 2, "#666"); R(g, sx + 8, sy + 6, 2, 1, "#ffffff30"); // 丸いスピーカーと照り
+          R(g, sx, sy, 1, 20, "#3a3a3a"); R(g, sx + 23, sy, 1, 20, "#080808");
         }
         // ヤシの鉢
         const px0 = x0 + DW + 6;
-        R(g, px0 + 2, base - 12, 14, 12, "#b8643a"); R(g, px0 + 2, base - 12, 14, 2, "#d8845a");
+        R(g, px0 + 2, base - 12, 14, 12, "#b8643a"); R(g, px0 + 2, base - 12, 14, 2, "#d8845a"); R(g, px0 + 12, base - 10, 4, 10, "#8a4a2a"); R(g, px0 + 3, base - 10, 1, 9, "#d8845a");
         R(g, px0 + 8, base - 34, 3, 22, "#8a6a3a");
         for (let k = -3; k <= 3; k++) { R(g, px0 + 9 + k * 4, base - 38 + Math.abs(k) * 2, 5, 2, "#3a9a4a"); R(g, px0 + 9 + k * 4, base - 36 + Math.abs(k) * 2 + 1, 4, 1, "#2a7a38"); }
       },
@@ -1313,7 +1350,8 @@
         R(g, x0 + DW / 2 - 4, y0 - 22, 8, 4, "#c9a24a");
         // 譜面台
         const base = y0 + DH, sx = x0 - 26;
-        R(g, sx + 9, base - 34, 2, 34, "#2a2a2a"); R(g, sx + 3, base - 2, 14, 2, "#2a2a2a");
+        footShadow(g, sx + 10, base, 8);
+        R(g, sx + 9, base - 34, 2, 34, "#2a2a2a"); R(g, sx + 9, base - 34, 1, 34, "#4a4a4a"); R(g, sx + 3, base - 2, 14, 2, "#2a2a2a");
         R(g, sx, base - 46, 20, 13, "#2a2a2a"); R(g, sx + 2, base - 44, 16, 9, "#f4f1e6");
         for (let k = 0; k < 4; k++) R(g, sx + 3, base - 43 + k * 2, 14, 1, "#9a9a9a");
       },
@@ -1628,7 +1666,146 @@
       R(g, A, TOP, 3, WB - TOP, "#00000030");
     }
   }
+  // ---- 廊下の絵の部品（指示書 084）。どれも動かない絵の板に一度だけ描く
+  // 月の満ち欠け（0 = 新月、0.5 = 満月）。日本時間の今日の月齢から決める。新月の前後でも細い三日月は見せる
+  function moonPhase() {
+    const days = (Date.now() - Date.UTC(2000, 0, 6, 18, 14)) / 86400e3;
+    let f = ((days / 29.530589) % 1 + 1) % 1;
+    if (f < 0.1) f = 0.1; else if (f > 0.9) f = 0.9;
+    return f;
+  }
+  // 丸いもの（太陽・月）。半ドットの横線で描くので、角ばらない
+  function disc(g, cx, cy, r, c) {
+    g.fillStyle = c;
+    for (let y = -r; y <= r; y++) { const w = Math.round(Math.sqrt(Math.max(0, r * r - y * y))); g.fillRect(Math.round(cx - w), Math.round(cy + y), w * 2 + 1, 1); }
+  }
+  // 窓の空の太陽と月（朝は低く、昼は高く、夕方は山の近くで大きく赤く。夜は月）
+  function skyBody(g, wx, wy0, ww, part, sky, i) {
+    if (part === "night") {
+      const f = moonPhase(), r = 6, cx = wx + 14 + (i % 3) * 10, cy = wy0 + 11, k = Math.cos(f * Math.PI * 2);
+      g.globalAlpha = 0.18; disc(g, cx, cy, r + 4, "#c8d4ff"); g.globalAlpha = 1; // 月のまわりのうすい光
+      disc(g, cx, cy, r, "#2a3760"); // 欠けている所（空より少しだけ明るい）
+      g.fillStyle = sky.sun;
+      for (let y = -r; y <= r; y++) {
+        const w = Math.sqrt(Math.max(0, r * r - y * y));
+        const a = f < 0.5 ? k * w : -w, b = f < 0.5 ? w : -k * w; // 満ちていく月は右が、欠けていく月は左が光る
+        if (b - a >= 0.5) g.fillRect(Math.round(cx + a), Math.round(cy + y), Math.max(1, Math.round(b - a) + 1), 1);
+      }
+      if (Math.abs(f - 0.5) < 0.18) { R(g, cx - 2, cy - 2, 2, 2, "#d8d2b0"); R(g, cx + 2, cy + 1, 2, 1, "#d8d2b0"); R(g, cx - 1, cy + 3, 1, 1, "#d8d2b0"); } // 満月に近い日は、うさぎの模様
+      return;
+    }
+    const cx = wx + ww - 16 - (i % 3) * 6, cy = wy0 + (part === "evening" ? 34 : part === "morning" ? 28 : 10), r = part === "evening" ? 6 : 5;
+    g.globalAlpha = part === "day" ? 0.25 : 0.3; disc(g, cx, cy, r + 4, part === "evening" ? "#ffb070" : "#fff4c8"); g.globalAlpha = 1;
+    disc(g, cx, cy, r, part === "evening" ? "#ffb35a" : sky.sun);
+    R(g, cx - 2, cy - r + 1, 3, 1, "#ffffff90");
+  }
+  // 窓の外の景色: 遠い山・近い丘・町（屋根と窓。夕方と夜は窓に明かり）。桜（日本）は今のまま
+  const TOWN = {
+    morning: { roof: ["#a8786a", "#8a8a9a", "#9a6a5a"], wall: "#d8cbb8", win: "#8aa0b0", tree: "#6a8a6a" },
+    day: { roof: ["#a85a4a", "#5a6a8a", "#8a5a3a"], wall: "#e8dcc8", win: "#6a8aa8", tree: "#4a7a4a" },
+    evening: { roof: ["#5a3a4a", "#4a3a5a", "#6a3a3a"], wall: "#8a6a6a", win: "#ffd27a", tree: "#3a2a3a" },
+    night: { roof: ["#141a2c", "#1a2034", "#10162a"], wall: "#1c2236", win: "#ffd98a", tree: "#0a0e1a" },
+  };
+  function windowView(g, wx, wy0, ww, wh, part, sky, i) {
+    const T = TOWN[part], H = Pixel.hash;
+    // 遠い山（2つの峰が重なる。遠いほど空の色）
+    for (let x = 0; x < ww; x++) {
+      const h = 10 + Math.round(4 * Math.sin((x + i * 17) / 8) + 2 * Math.sin((x + i * 5) / 3.3));
+      R(g, wx + x, wy0 + wh - 14 - h, 1, h + 14, sky.far);
+    }
+    // 近い丘と木
+    for (let x = 0; x < ww; x++) {
+      const h = 4 + Math.round(3 * Math.abs(Math.sin((x + i * 13) / 7)));
+      R(g, wx + x, wy0 + wh - 10 - h, 1, h + 10, sky.hill);
+    }
+    for (let k = 0; k < 4; k++) { const tx = wx + 3 + Math.floor(H(i * 7 + k) * (ww - 6)), ty = wy0 + wh - 15 - Math.floor(H(i * 3 + k) * 3); R(g, tx - 1, ty, 3, 3, T.tree); R(g, tx, ty - 1, 1, 1, T.tree); R(g, tx, ty + 3, 1, 2, T.tree); }
+    // 町: 家の屋根と壁、窓。夜と夕方は、ところどころの窓に明かり
+    let x = wx - Math.floor(H(i) * 4);
+    for (let k = 0; x < wx + ww; k++) {
+      const bw = 5 + Math.floor(H(i * 31 + k) * 5), bh = 4 + Math.floor(H(i * 17 + k) * 5), by = wy0 + wh - bh;
+      const roof = T.roof[k % 3];
+      R(g, x, by, bw, bh, part === "night" ? T.wall : T.wall);
+      R(g, x, by - 1, bw, 2, roof); R(g, x + 1, by - 2, bw - 2, 1, roof);
+      for (let wy = by + 2; wy < wy0 + wh - 1; wy += 2) for (let wx2 = x + 1; wx2 < x + bw - 1; wx2 += 2) {
+        const lit = part === "night" || part === "evening" ? H(k * 101 + wy * 7 + wx2) < (part === "night" ? 0.45 : 0.25) : true;
+        if (lit) R(g, wx2, wy, 1, 1, part === "night" || part === "evening" ? T.win : T.win);
+      }
+      x += bw + (H(i * 11 + k) < 0.3 ? 1 : 0);
+    }
+  }
+  // 掲示の紙（教室ごとに違う絵。字は読めなくてよい線）。世界の学校は横長に押しピン、日本の学校は縦長にセロハンテープ
+  const NOTICE = {
+    rock: { paper: "#f4f1e6", head: "#c0392b", icon: "guitar", tabs: true }, // 部員募集（下に切り取りの札）
+    blues: { paper: "#dfe8f2", head: "#2e5a9a", icon: "harmonica" },
+    jazz: { paper: "#1e2438", head: "#c9a24a", icon: "trumpet", light: true }, // 音楽会のお知らせ
+    soul: { paper: "#f6dce8", head: "#7a2a6a", icon: "record" },
+    hiphop: { paper: "#e8e4dc", head: "#2a2a2a", icon: "mic", drip: true },
+    pop: { paper: "#fff3a8", head: "#e8508a", icon: "star" },
+    electronic: { paper: "#14203a", head: "#3ae8ff", icon: "wave", light: true },
+    folk: { paper: "#d8bc8a", head: "#6a4a2a", icon: "mountain" },
+    reggae: { paper: "#f4f1e6", head: "#2e8a3e", icon: "sun", stripes: true },
+    classical: { paper: "#f6f0dc", head: "#6a4a2a", icon: "score", border: true },
+  };
+  function noticeIcon(g, kind, x, y, c) {
+    switch (kind) {
+      case "guitar": R(g, x + 6, y, 2, 7, "#6b4a2b"); R(g, x + 5, y - 1, 4, 2, "#2a1a10"); disc(g, x + 6, y + 9, 3, c); disc(g, x + 7, y + 6, 2, c); R(g, x + 6, y + 8, 2, 1, "#2a1a10"); break;
+      case "harmonica": R(g, x + 1, y + 3, 12, 5, "#b8bcc4"); R(g, x + 1, y + 3, 12, 1, "#e8ecf0"); for (let k = 0; k < 5; k++) R(g, x + 2 + k * 2, y + 5, 1, 2, "#3a3e48"); break;
+      case "trumpet": R(g, x, y + 5, 9, 2, c); R(g, x + 9, y + 3, 2, 6, c); R(g, x + 11, y + 2, 2, 8, c); for (let k = 0; k < 3; k++) R(g, x + 2 + k * 2, y + 3, 1, 2, c); break;
+      case "record": disc(g, x + 6, y + 6, 5, "#1a1a1a"); disc(g, x + 6, y + 6, 2, c); R(g, x + 6, y + 6, 1, 1, "#f4f1e6"); R(g, x + 3, y + 3, 2, 1, "#ffffff40"); break;
+      case "mic": disc(g, x + 6, y + 3, 3, "#7a7a7a"); R(g, x + 5, y + 6, 3, 6, "#2a2a2a"); R(g, x + 4, y + 2, 1, 1, "#d0d0d0"); break;
+      case "star": for (let k = 0; k < 5; k++) { R(g, x + 6 - k, y + 2 + k, k * 2 + 1, 1, c); } R(g, x + 1, y + 4, 11, 2, c); R(g, x + 3, y + 7, 2, 3, c); R(g, x + 8, y + 7, 2, 3, c); break;
+      case "wave": for (let k = 0; k < 7; k++) { const h = 2 + Math.round(Math.abs(Math.sin(k * 1.3)) * 7); R(g, x + k * 2, y + 10 - h, 1, h, c); } break;
+      case "mountain": for (let k = 0; k < 6; k++) R(g, x + 6 - k, y + 3 + k, k * 2 + 1, 1, "#4a6a4a"); R(g, x + 6, y + 3, 1, 1, "#f4f1e6"); R(g, x + 9, y + 6, 4, 3, "#a8743e"); break;
+      case "sun": disc(g, x + 6, y + 6, 3, "#e8c83a"); for (const [a, b] of [[0, -5], [0, 5], [-5, 0], [5, 0], [-4, -4], [4, 4], [4, -4], [-4, 4]]) R(g, x + 6 + a, y + 6 + b, 1, 1, "#e8c83a"); break;
+      case "score": for (let k = 0; k < 5; k++) R(g, x, y + 2 + k * 2, 13, 1, "#7a6a5a"); R(g, x + 3, y + 5, 2, 2, "#2a2219"); R(g, x + 5, y + 1, 1, 5, "#2a2219"); R(g, x + 8, y + 7, 2, 2, "#2a2219"); R(g, x + 10, y + 3, 1, 5, "#2a2219"); break;
+      default: break;
+    }
+  }
+  function drawNotice(g, mx, py, id, jp, i) {
+    const N = NOTICE[id] || NOTICE.rock, H = Pixel.hash, line = N.light ? "#c8c8d0" : "#8a8478";
+    const w = jp ? 24 : 36, h = jp ? 34 : 26, x0 = mx - w / 2;
+    R(g, x0 + 1, py + 1, w, h, "#00000030"); // 紙の影（右下）
+    R(g, x0, py, w, h, N.paper); R(g, x0, py, w, 1, "#ffffff50");
+    if (N.border) { R(g, x0 + 1, py + 1, w - 2, 1, N.head); R(g, x0 + 1, py + h - 2, w - 2, 1, N.head); R(g, x0 + 1, py + 1, 1, h - 2, N.head); R(g, x0 + w - 2, py + 1, 1, h - 2, N.head); }
+    if (N.stripes) for (const [c, k] of [["#2e8a3e", 0], ["#e8c83a", 1], ["#c8382e", 2]]) R(g, x0, py + (jp ? h - 6 : h - 6) + k * 2, w, 2, c);
+    if (jp) {
+      // 縦書き: 上に絵、右から左へ縦の線（題は太く）
+      noticeIcon(g, N.icon, x0 + 5, py + 3, N.head);
+      R(g, x0 + w - 5, py + 3, 2, 16, N.head);
+      for (let k = 0; k < 4; k++) R(g, x0 + w - 9 - k * 3, py + 16 + (k % 2), 1, 8 + Math.floor(H(i * 9 + k) * 6), line);
+      R(g, x0 + 3, py + h - 9, 5, 5, "#c0392b"); R(g, x0 + 4, py + h - 8, 3, 3, N.paper); // はんこ
+      // セロハンテープ（上の両角）
+      g.globalAlpha = 0.45; R(g, x0 - 2, py - 2, 7, 4, "#f4f0d8"); R(g, x0 + w - 5, py - 2, 7, 4, "#f4f0d8"); g.globalAlpha = 1;
+    } else {
+      R(g, x0 + 3, py + 3, w - 6, 5, N.head); // 題の帯
+      for (let k = 0; k < 4; k++) R(g, x0 + 5 + k * 6, py + 5, 4, 1, N.light ? "#14203a" : N.paper); // 題の字（線）
+      noticeIcon(g, N.icon, x0 + 3, py + 10, N.head);
+      for (let k = 0; k < 3; k++) R(g, x0 + 18, py + 11 + k * 3, 9 + Math.floor(H(i * 5 + k) * 7), 1, line);
+      if (N.tabs) for (let k = 0; k < 6; k++) { R(g, x0 + 2 + k * 6, py + h, 4, 5, N.paper); R(g, x0 + 3 + k * 6, py + h + 1, 1, 3, line); } // 切り取りの札
+      if (N.drip) for (const [a, l] of [[6, 3], [14, 5], [25, 2]]) R(g, x0 + a, py + 8, 1, l, N.head);
+      R(g, x0 + w / 2 - 1, py - 1, 3, 3, "#8a1a14"); R(g, x0 + w / 2 - 1, py - 1, 2, 2, "#e8443a"); // 押しピン
+      R(g, x0 + w - 4, py + h - 3, 4, 3, "#00000018"); // 角のめくれ
+    }
+  }
+  // 木目（波打つ細い線）と、こすれた跡（短い斜めの線。四角に見えないように1画素ずつ）
+  function grain(g, x0, y0, w, h, c, seed, n = 3) {
+    for (let k = 0; k < n; k++) {
+      const yy = y0 + Math.round(((k + 0.5) * h) / n), ph = Pixel.hash(seed + k) * 9;
+      for (let x = 0; x < w; x++) if ((x + seed) % 7 !== 0) R(g, x0 + x, yy + Math.round(Math.sin(x / 6 + ph) * 1.4), 1, 1, c);
+    }
+  }
+  function scuff(g, x, y, len, slope, dark, light) {
+    for (let k = 0; k < len; k++) { const yy = y + Math.round(k * slope); R(g, x + k, yy, 1, 1, dark); if (light && k % 2) R(g, x + k, yy - 1, 1, 1, light); }
+  }
+  // 床に落ちる影（物の足もとの、だ円の影）
+  function footShadow(g, cx, base, rx, a = 0.22) { g.globalAlpha = a; ellipse(g, cx, base + 1, rx, 2, "#000"); g.globalAlpha = 1; }
+
   function buildStatic(key, part, month) {
+    const b0 = performance.now();
+    buildStatic0(key, part, month);
+    CORR_PERF.build += performance.now() - b0; CORR_PERF.builds++;
+  }
+  function buildStatic0(key, part, month) {
     const jp = data.edition === "jp";
     const W = (worldW() + 8) * U;
     const cv = document.createElement("canvas");
@@ -1653,9 +1830,16 @@
     // 腰壁（木目）
     const wy = WB - 44;
     R(g, 0, wy, W, 44, P.wain);
-    for (let x = 0; x < W; x += 48) { R(g, x, wy + 4, 1, 36, P.wainD); R(g, x + 1, wy + 4, 1, 36, P.wainL); }
-    for (let k = 0; k < W / 5; k++) { const gx = Math.floor(r() * W), gy = wy + 6 + Math.floor(r() * 32); R(g, gx, gy, 4 + Math.floor(r() * 10), 1, P.wainD); }
-    for (let k = 0; k < W / 60; k++) R(g, Math.floor(r() * W), wy + 30 + Math.floor(r() * 10), 3 + Math.floor(r() * 4), 1, "#00000030"); // すり傷
+    for (let x = 0; x < W; x += 48) {
+      // 板ごとに少しずつ色が違い、木目は波打つ細い線（指示書 084）
+      const v = Pixel.hash(x * 3 + 1);
+      if (v < 0.3) { g.globalAlpha = 0.12; R(g, x + 2, wy + 4, 46, 36, "#000"); g.globalAlpha = 1; } else if (v > 0.75) { g.globalAlpha = 0.1; R(g, x + 2, wy + 4, 46, 36, "#fff"); g.globalAlpha = 1; }
+      R(g, x, wy + 4, 1, 36, P.wainD); R(g, x + 1, wy + 4, 1, 36, P.wainL);
+      g.globalAlpha = 0.55; grain(g, x + 3, wy + 6, 44, 30, P.wainD, x, 3); g.globalAlpha = 1;
+      if (Pixel.hash(x + 7) < 0.25) { const kx = x + 10 + Math.floor(Pixel.hash(x + 9) * 26), ky = wy + 12 + Math.floor(Pixel.hash(x + 11) * 18); ellipse(g, kx, ky, 2, 1, P.wainD); } // 節
+    }
+    // 腰の板の下のほうの、靴やかばんでこすれた跡（短い斜めの線）
+    for (let k = 0; k < W / 40; k++) { const sx = Math.floor(r() * W), sy = wy + 26 + Math.floor(r() * 12); g.globalAlpha = 0.35; scuff(g, sx, sy, 4 + Math.floor(r() * 7), (r() - 0.5) * 0.5, "#000", null); g.globalAlpha = 1; }
     R(g, 0, wy - 3, W, 4, P.wainD); R(g, 0, wy - 3, W, 1, P.wainL);
     R(g, 0, WB - 4, W, 4, P.wainD);
     // 床（板張り。奥ほど板が細い）
@@ -1668,7 +1852,10 @@
       for (let x = off; x < W; x += 60 + (row % 3) * 8) R(g, x, y - Math.round(gapY) + 1, 1, Math.round(gapY) - 1, P.floorD);
       gapY += 1.6;
     }
-    for (let k = 0; k < W / 30; k++) R(g, Math.floor(r() * W), WB + 10 + Math.floor(r() * (H2 - WB - 10)), 2 + Math.floor(r() * 6), 1, "#00000022"); // 床の傷
+    // 床の傷: 細い斜めの線と、明るいすり跡（四角を置いたように見せない）。歩く所はすり減って少し明るい
+    for (let k = 0; k < W / 26; k++) { const fx = Math.floor(r() * W), fy = WB + 10 + Math.floor(r() * (H2 - WB - 14)); g.globalAlpha = 0.16; scuff(g, fx, fy, 3 + Math.floor(r() * 9), (r() - 0.5) * 0.6, "#000", null); g.globalAlpha = 0.1; scuff(g, fx + 1, fy - 1, 2 + Math.floor(r() * 4), 0, "#fff", null); g.globalAlpha = 1; }
+    for (let k = 0; k < W / 90; k++) { const fx = Math.floor(r() * W), fy = WB + 14 + Math.floor(r() * (H2 - WB - 20)); g.globalAlpha = 0.14; R(g, fx, fy, 1, 1, "#000"); R(g, fx + 30, fy, 1, 1, "#000"); g.globalAlpha = 1; } // 釘の頭
+    { const y0 = WB + Math.round((H2 - WB) * 0.38), hh = Math.round((H2 - WB) * 0.34); for (let y = 0; y < hh; y += 2) { g.globalAlpha = 0.05 * Math.sin((y / hh) * Math.PI); R(g, 0, y0 + y, W, 2, "#fff"); } g.globalAlpha = 1; }
     R(g, 0, WB, W, 3, P.wainD);
     // 夜と夕方は、全体を少し暗くする（あとで電灯の下だけ明るくする）
     if (sky.dark) { g.fillStyle = `rgba(12,16,40,${sky.dark})`; g.fillRect(0, TOP, W, H2 - TOP); }
@@ -1685,38 +1872,32 @@
     // 場所ごとの壁と床（069 の2回目）: 渡り廊下は大きな窓、ホールは天井の高い石の壁とタイルの床、職員棟は落ち着いた色
     paintZones(g, W, sky, part, jp);
     // 窓（教室棟のドアの間）
+    NOTICE_SHOWN.length = 0;
     const nGap = slotCount() - 1;
     for (let i = 0; i < nGap && i < data.rooms.length - 1; i++) {
       const mx = Math.round((doorX(i) + doorX(i + 1)) / 2) * U;
       const wx = mx - 28, wy0 = 40, ww = 56, wh = 56;
       R(g, wx - 3, wy0 - 3, ww + 6, wh + 6, "#f4f1e6"); R(g, wx - 3, wy0 + wh + 1, ww + 6, 3, "#cfc6ae");
       sky.bands.forEach((c, k) => R(g, wx, wy0 + (k * wh) / 4, ww, wh / 4 + 1, c));
-      // 遠くの山と木
-      R(g, wx, wy0 + 38, ww, 18, sky.far);
-      for (let x = 0; x < ww; x += 2) { const hh = 4 + Math.round(4 * Math.abs(Math.sin((x + i * 13) / 7))); R(g, wx + x, wy0 + 46 - hh, 2, hh + 10, sky.hill); }
-      // 太陽・月
-      if (part !== "night") R(g, wx + 38 - (i % 3) * 6, wy0 + (part === "evening" ? 30 : part === "morning" ? 24 : 8), 8, 8, sky.sun);
-      else { R(g, wx + 10 + (i % 3) * 8, wy0 + 8, 8, 8, sky.sun); R(g, wx + 13 + (i % 3) * 8, wy0 + 8, 5, 5, sky.bands[0]); }
+      // 太陽・月、遠い山・丘・町（指示書 084）
+      skyBody(g, wx, wy0, ww, part, sky, i);
+      windowView(g, wx, wy0, ww, wh, part, sky, i);
       if (jp) { R(g, wx + 2, wy0 + 44, 16, 10, "#f4b6c8"); R(g, wx + 6, wy0 + 40, 10, 6, "#f7c9d6"); R(g, wx + 38, wy0 + 46, 14, 10, "#f4b6c8"); }
-      // 窓枠
-      R(g, mx - 1, wy0, 3, wh, "#f4f1e6"); R(g, wx, wy0 + 26, ww, 3, "#f4f1e6");
+      // 窓枠（左から光が入るので、枠の右と下に影。ガラスの照り）
+      R(g, mx - 1, wy0, 3, wh, "#f4f1e6"); R(g, mx + 1, wy0, 1, wh, "#c9c2ac"); R(g, wx, wy0 + 26, ww, 3, "#f4f1e6"); R(g, wx, wy0 + 28, ww, 1, "#c9c2ac");
       R(g, wx, wy0, ww, 1, "#ffffff80");
+      g.globalAlpha = part === "night" ? 0.08 : 0.18;
+      for (const [ox, oy] of [[4, 2], [ww / 2 + 4, 2]]) for (let k = 0; k < 10; k++) R(g, wx + ox + k, wy0 + oy + 12 - k, 2, 1, "#ffffff");
+      g.globalAlpha = 1;
+      R(g, wx - 4, wy0 + wh + 1, ww + 8, 2, "#e8e2cc"); R(g, wx - 4, wy0 + wh + 3, ww + 8, 1, "#a89c80"); // 窓の下の台
       // 床に落ちる窓の光
       g.fillStyle = sky.pool;
       g.beginPath(); g.moveTo(mx - 24, WB + 4); g.lineTo(mx + 24, WB + 4); g.lineTo(mx + 64, H2); g.lineTo(mx - 8, H2); g.closePath(); g.fill();
       // 窓の下の貼り紙（自販機の前は貼らない。額の壁が出ている所も貼らない。指示書 064）
       if (!(i === PANEL_GAP && spotOn("panel"))) {
         const py = 104;
-        if (jp) {
-          R(g, mx - 12, py, 24, 34, "#f4f1e6"); R(g, mx - 12, py, 24, 1, "#d8d2c0");
-          if (i % 2) { for (const lx of [4, -2, -8]) R(g, mx + lx, py + 4, 2, 22 - Math.abs(lx), "#222"); R(g, mx - 8, py + 28, 4, 2, "#c0392b"); }
-          else { R(g, mx - 6, py + 8, 12, 12, "#c0392b"); R(g, mx - 4, py + 6, 8, 16, "#c0392b"); R(g, mx - 8, py + 28, 16, 1, "#7f8c8d"); }
-        } else {
-          const pc = ["#c0392b", "#2e86c1", "#27ae60", "#8e44ad"][i % 4];
-          R(g, mx - 18, py, 36, 26, "#f4f1e6"); R(g, mx - 18, py, 36, 1, "#d8d2c0");
-          R(g, mx - 14, py + 4, 28, 8, pc); R(g, mx - 14, py + 15, 20, 2, "#7f8c8d"); R(g, mx - 14, py + 19, 24, 2, "#7f8c8d");
-          R(g, mx - 1, py - 1, 2, 2, "#e8443a");
-        }
+        drawNotice(g, mx, py, data.rooms[i].id, jp, i); // 教室ごとに違う貼り紙（指示書 084）
+        NOTICE_SHOWN.push(data.rooms[i].id);
       }
     }
     // 季節の飾り（月ごと）
@@ -1749,6 +1930,7 @@
       const win = doorWindow(rm, x0, y0, jp);
       for (const w of win) R(g, w[0] - 2, w[1] - 2, w[2] + 4, w[3] + 4, "#2a1a0e");
       if (!th.double) knob(g, x0 + DW - 10, y0 + 58);
+      doorFinish(g, x0, y0, th.double || jp);
       if (rm.count < 12) { g.fillStyle = "rgba(60,60,60,.45)"; g.fillRect(x0, y0, DW, DH); }
       // 名札の板
       R(g, dx - 40, y0 - 30, 80, 20, "#f4f1e6"); R(g, dx - 40, y0 - 12, 80, 2, "#cfc6ae"); R(g, dx - 40, y0 - 30, 80, 1, "#ffffff");
@@ -1861,6 +2043,38 @@
     }
   }
 
+  // 触れる物の、動かないときの絵は一度だけ描いておく（指示書 084）
+  const SPR = new Map();
+  function sprite(key, w, h, fn) { let c = SPR.get(key); if (!c) { c = Pixel.layer(w, h); fn(c.getContext("2d")); SPR.set(key, c); } return c; }
+  // ロッカー（世界）と下駄箱（日本）。原点はロッカーの左上から (-2, -2)
+  function lockerArt(g, jp) {
+    const x0 = 2, y0 = 2;
+    if (jp) {
+      R(g, x0 - 2, y0 - 2, 48, 86, "#5a3a20"); R(g, x0, y0, 44, 82, "#8a6440"); R(g, x0, y0, 1, 82, "#a8805a"); R(g, x0 + 43, y0, 1, 82, "#5a3a20");
+      const toe = ["#3a6ad0", "#d8402e", "#3aa05a"];
+      for (let k = 0; k < 6; k++) {
+        R(g, x0, y0 + 12 + k * 12, 44, 2, "#5a3a20"); R(g, x0, y0 + 14 + k * 12, 44, 1, "#a8805a");
+        R(g, x0 + 1, y0 + 2 + k * 12, 42, 3, "#6a4a2a"); // 棚の奥の暗がり
+        for (let m = 0; m < 4; m++) {
+          const sx = x0 + 3 + m * 10, sy = y0 + 6 + k * 12, c = m % 2 ? "#f4f1e6" : "#e8e4d0";
+          R(g, sx, sy, 8, 5, c); R(g, sx, sy + 4, 8, 1, "#b8b4a0"); R(g, sx + 5, sy + 1, 3, 3, toe[(k + m) % 3]); R(g, sx + 1, sy, 3, 1, "#ffffff"); // 上履き（つま先の色は学年）
+        }
+      }
+    } else {
+      for (let k = 0; k < 3; k++) {
+        const lx = x0 + k * 15;
+        R(g, lx, y0, 14, 82, "#5e6f82"); R(g, lx + 1, y0 + 1, 12, 80, "#7d8fa3");
+        R(g, lx + 1, y0 + 1, 1, 80, "#9aaabb"); R(g, lx + 12, y0 + 1, 1, 80, "#62748a"); // 左の照り、右の影
+        for (let v = 0; v < 4; v++) { R(g, lx + 3, y0 + 6 + v * 3, 8, 1, "#4e5f72"); R(g, lx + 3, y0 + 7 + v * 3, 8, 1, "#a8b8c8"); } // 通気口
+        R(g, lx + 4, y0 + 22, 6, 3, "#f4f1e6"); R(g, lx + 4, y0 + 22, 6, 1, "#c8c4b0"); // 名札
+        R(g, lx + 10, y0 + 40, 2, 5, "#c9d2dc"); R(g, lx + 10, y0 + 40, 1, 2, "#ffffff"); // 取っ手
+        R(g, lx + 1, y0 + 74, 12, 7, "#6a7a8e"); // 下の蹴られる所
+        g.globalAlpha = 0.4; scuff(g, lx + 3, y0 + 76 + (k % 2), 5 + k, 0.2, "#3a4450", null); scuff(g, lx + 5, y0 + 52 + k * 5, 3, -0.3, "#4e5f72", "#b8c8d8"); g.globalAlpha = 1; // すり傷とへこみ
+      }
+      R(g, x0, y0 - 1, 44, 1, "#9aaabb");
+    }
+  }
+
   // ---- 動く絵
   function drawSpots(g, cam, t, still) {
     const WB = WALL_BASE * U;
@@ -1872,18 +2086,11 @@
       switch (s.kind) {
         case "locker": {
           const x0 = 20 - cam, y0 = WB - 84, jp = data.edition === "jp";
-          if (jp) {
-            // 下駄箱（扉のない棚に上履き）
-            R(g, x0 - 2, y0 - 2, 48, 86, "#5a3a20"); R(g, x0, y0, 44, 82, "#8a6440");
-            for (let k = 0; k < 6; k++) { R(g, x0, y0 + 12 + k * 12, 44, 2, "#5a3a20"); if (!(age >= 0 && age < 3 && k === 2)) for (let m = 0; m < 4; m++) R(g, x0 + 3 + m * 10, y0 + 6 + k * 12, 8, 5, m % 2 ? "#f4f1e6" : "#e8e4d0"); }
-          } else {
-            for (let k = 0; k < 3; k++) {
-              const lx = x0 + k * 15;
-              R(g, lx, y0, 14, 82, "#5e6f82"); R(g, lx + 1, y0 + 1, 12, 80, "#7d8fa3");
-              for (let v = 0; v < 4; v++) R(g, lx + 3, y0 + 6 + v * 3, 8, 1, "#5e6f82");
-              R(g, lx + 10, y0 + 40, 2, 5, "#c9d2dc");
-              if (k === 1 && age >= 0 && age < 3) { R(g, lx + 1, y0 + 1, 12, 80, "#2a3440"); R(g, lx - 10, y0, 10, 82, "#9aaabb"); R(g, lx + 2, y0 + 20, 10, 2, "#555"); }
-            }
+          footShadow(g, x0 + 22, WB - 2, 26, 0.25);
+          g.drawImage(sprite(`locker|${jp ? "jp" : "w"}`, 48, 88, (q) => lockerArt(q, jp)), x0 - 2, y0 - 2);
+          if (age >= 0 && age < 3) {
+            if (jp) R(g, x0 + 1, y0 + 26, 42, 10, "#6a4a2a"); // 上履きを出した段
+            else { const lx = x0 + 15; R(g, lx + 1, y0 + 1, 12, 80, "#2a3440"); R(g, lx - 10, y0, 10, 82, "#9aaabb"); R(g, lx - 10, y0, 1, 82, "#c8d4e0"); R(g, lx + 2, y0 + 20, 10, 2, "#555"); }
           }
           if (s.papers && age >= 0 && age < 3.5) {
             for (const p of s.papers) {
@@ -1997,6 +2204,7 @@
           // カウベル（台形）
           for (let k = 0; k < 10; k++) R(g, x0 + 5 - Math.floor(k / 3), y0 + 5 + k, 6 + Math.floor(k / 3) * 2, 1, k < 2 ? "#e8d080" : "#b8a050");
           R(g, x0 + 7, y0 + 3, 2, 2, "#6a5a2a");
+          R(g, x0 + 4, y0 + 15, 8, 1, "#fff3c0"); R(g, x0 + 1, y0 + 20, 14, 1, "#a82a20"); for (const [a, b] of [[0, 0], [14, 0], [0, 20], [14, 20]]) R(g, x0 + a, y0 + b, 2, 2, "#f06a50"); // 照りと、四すみのねじ
           if (!still && age >= 0 && age < 1.2) {
             for (const [a, b] of [[-8, -6], [20, -6], [-10, 8], [22, 8]]) R(g, x0 + a, y0 + b, 4, 2, "#f3d86b");
             R(g, x0 + 6, y0 - 12 - Math.round(age * 10), 2, 6, "#f3d86b");
@@ -2005,7 +2213,7 @@
         }
         case "clock": {
           const cx = sx, cy = 40;
-          R(g, cx - 13, cy - 13, 26, 26, "#3a2716"); R(g, cx - 11, cy - 11, 22, 22, "#f8f6ee");
+          disc(g, cx + 1, cy + 1, 13, "#00000030"); disc(g, cx, cy, 13, "#3a2716"); disc(g, cx, cy, 11, "#f8f6ee"); R(g, cx - 8, cy - 10, 6, 1, "#ffffff"); R(g, cx - 9, cy - 12, 5, 1, "#6a4a2e"); // 丸い枠と照り（指示書 084）
           for (let k = 0; k < 12; k++) R(g, cx + Math.round(Math.sin((k * Math.PI) / 6) * 9) - 1, cy - Math.round(Math.cos((k * Math.PI) / 6) * 9) - 1, k % 3 ? 1 : 2, k % 3 ? 1 : 2, "#555");
           const { hour } = jst(); const mins = new Date().getUTCMinutes();
           const spin = !still && age >= 0 && age < 1 ? age * Math.PI * 4 : 0;
@@ -2027,6 +2235,8 @@
             const k = Math.floor(t / 150) % 5; const [a, b] = cups[k]; R(g, x0 + a + 3, y0 + b - 2, 2, 2, "#ffffff");
           }
           R(g, x0 + 2, y0 + 2, 2, 82, "#ffffff70");
+          for (let k = 0; k < 18; k++) R(g, x0 + 6 + Math.round(k * 0.9), y0 + 4 + k * 4, 1, 3, "#ffffff28"); // ガラスの斜めの照り（指示書 084）
+          R(g, x0 + 26, y0 - 2, 2, 90, "#3a2410"); footShadow(g, sx + 2, WB - 1, 16);
           break;
         }
         case "pick": {
@@ -2041,9 +2251,16 @@
         case "plant": {
           const x0 = sx, base = WB;
           const sway = !still && age >= 0 && age < 1.5 ? Math.round(Math.sin(age * 20) * 3 * (1.5 - age)) : 0;
-          R(g, x0 - 9, base - 18, 18, 18, "#b8643a"); R(g, x0 - 9, base - 18, 18, 2, "#d8845a"); R(g, x0 - 7, base - 4, 14, 2, "#8a4a2a");
-          R(g, x0 - 1, base - 40, 2, 22, "#4a8a3a");
-          for (let k = 0; k < 7; k++) { const ly = base - 60 + k * 6, lx = x0 + (k % 2 ? 2 : -12) + sway; R(g, lx, ly, 10, 5, k % 3 ? "#3a9a4a" : "#5ab85a"); R(g, lx + 2, ly + 1, 6, 1, "#8ad87a"); }
+          footShadow(g, x0 + 2, base - 1, 11);
+          R(g, x0 - 9, base - 18, 18, 18, "#b8643a"); R(g, x0 - 10, base - 18, 20, 3, "#d8845a"); R(g, x0 - 10, base - 18, 20, 1, "#f0a07a"); R(g, x0 - 7, base - 4, 14, 2, "#8a4a2a");
+          R(g, x0 + 4, base - 15, 5, 13, "#9a4e2c"); R(g, x0 - 8, base - 15, 1, 12, "#d8845a"); R(g, x0 - 8, base - 17, 16, 1, "#4a3020"); // 鉢の右の影、照り、土
+          R(g, x0 - 1, base - 40, 2, 22, "#4a8a3a"); R(g, x0, base - 40, 1, 22, "#6aaa5a");
+          for (let k = 0; k < 7; k++) {
+            const ly = base - 60 + k * 6, lx = x0 + (k % 2 ? 2 : -12) + sway, c = k % 3 ? "#3a9a4a" : "#5ab85a";
+            R(g, lx + 1, ly, 8, 5, c); R(g, lx, ly + 1, 10, 3, c); R(g, lx + (k % 2 ? 0 : 9), ly + 2, 1, 1, "#4a8a3a"); // 角を丸めた葉
+            R(g, lx + 2, ly + 2, 6, 1, "#8ad87a"); R(g, lx + 1, ly + 4, 8, 1, "#2a7a38"); // 葉の筋と下の影
+            if (k === 2 || k === 5) R(g, lx + 6, ly + 1, 2, 1, "#8a7a3a"); // 少し枯れた先
+          }
           break;
         }
         case "vending": {
@@ -2286,6 +2503,8 @@
     g.globalAlpha = 1;
   }
 
+  // ドアの窓の人影（指示書 084）: 教室ごとの楽器と姿勢が分かる形。動き方は今までどおり
+  const SIL_KIND = { rock: "エレキギター", blues: "座ってギター", jazz: "トランペット", soul: "スタンドのマイク", hiphop: "ターンテーブル", pop: "マイクを持ってはねる", electronic: "シンセサイザー", folk: "アコースティックギターと帽子", reggae: "ベースと長い髪", classical: "指揮棒" };
   function drawSilhouette(g, id, cx, bottom, ts, i) {
     const c = "#1a0f0a";
     const ph = ts * 2 + i;
@@ -2304,12 +2523,83 @@
       default: break;
     }
     const x = Math.round(cx + dx), b = bottom;
-    R(g, x - 5, b - 14 - dy, 10, 14 + dy, c); // 体
-    R(g, x - 3, b - 22 - dy, 7, 7, c); // 頭
-    if (id === "rock" || id === "folk") R(g, x - 9, b - 9, 12, 4, c); // ギター
-    if (id === "jazz") R(g, x + 3, b - 18 - arm * 4, 9, 2, c);
-    if (id === "electronic" || id === "hiphop") { R(g, x - 8, b - 20 - arm * 2, 2, 8, c); R(g, x + 6, b - 20 - arm * 2, 2, 8, c); }
-    if (id === "classical") { R(g, x + 4, b - 16 - arm * 2, 2, 6, c); R(g, x + 5, b - 22 - arm * 2, 1, 6, "#f4f1e6"); }
+    const body = (h, top) => { R(g, x - 5, b - h, 10, h, c); R(g, x - 6, b - h + 2, 12, 4, c); R(g, x - 3, top, 7, 7, c); R(g, x - 1, top + 7, 3, 2, c); }; // 胴・肩・頭・首
+    switch (id) {
+      case "rock": { // エレキギターを低く構えて頭を振る
+        body(14 + dy, b - 23 - dy);
+        R(g, x - 3, b - 26 - dy, 7, 3, c); // 振り乱した髪
+        R(g, x - 9, b - 8, 9, 6, c); R(g, x - 10, b - 7, 2, 4, c); R(g, x - 1, b - 9, 3, 3, c); // ギターの胴（2つのふくらみ）
+        for (let k = 0; k < 10; k++) R(g, x + 1 + k, b - 10 - Math.round(k * 0.6), 2, 1, c); // 首（右上へ）
+        R(g, x + 10, b - 18, 3, 2, c); // ヘッド
+        break;
+      }
+      case "blues": { // いすに座ってギター。帽子
+        R(g, x - 5, b - 12, 10, 8, c); R(g, x - 6, b - 11, 12, 3, c); R(g, x - 3, b - 20, 7, 7, c); R(g, x - 5, b - 21, 11, 2, c); R(g, x - 3, b - 24, 7, 3, c); // 胴・頭・帽子
+        R(g, x - 7, b - 4, 14, 2, c); R(g, x - 6, b - 2, 2, 2, c); R(g, x + 5, b - 2, 2, 2, c); // ひざといす
+        R(g, x - 10, b - 9, 9, 5, c); R(g, x - 11, b - 8, 2, 3, c); for (let k = 0; k < 9; k++) R(g, x - 1 + k, b - 8, 1, 2, c); // 横にしたギター
+        break;
+      }
+      case "jazz": { // トランペットを上へ吹く
+        body(14, b - 22);
+        const a = arm * 3;
+        for (let k = 0; k < 9; k++) R(g, x + 3 + k, b - 18 - Math.round((k * a) / 9), 1, 2, c); // 管
+        R(g, x + 11, b - 21 - a, 2, 6, c); R(g, x + 13, b - 22 - a, 1, 8, c); // 開いた先（ベル）
+        R(g, x + 5, b - 20 - Math.round(a / 3), 1, 2, c); R(g, x + 7, b - 20 - Math.round(a / 2), 1, 2, c); // 押す所
+        R(g, x + 3, b - 14, 5, 2, c); // ささえる腕
+        break;
+      }
+      case "soul": { // スタンドのマイクの前で歌う
+        body(14, b - 22);
+        R(g, x + 9 - dx, b - 18, 1, 18, c); R(g, x + 6 - dx, b - 1, 7, 1, c); R(g, x + 7 - dx, b - 19, 3, 3, c); // スタンドとマイク
+        R(g, x + 4, b - 16, 5, 2, c); // マイクに添えた手
+        break;
+      }
+      case "hiphop": { // ヘッドホンでターンテーブル
+        body(12 + dy, b - 22 - dy);
+        R(g, x - 5, b - 21 - dy, 2, 4, c); R(g, x + 4, b - 21 - dy, 2, 4, c); R(g, x - 4, b - 23 - dy, 9, 1, c); // ヘッドホン
+        R(g, x - 13, b - 6, 26, 6, c); // 台
+        R(g, x - 11, b - 8, 10, 2, c); R(g, x + 2, b - 8, 10, 2, c); // 2枚のレコード
+        R(g, x + 4 + arm, b - 12 - arm, 4, 2, c); R(g, x - 8, b - 10, 4, 2, c); // こする手と、つまみの手
+        break;
+      }
+      case "pop": { // マイクを持ってはねる。ポニーテール
+        body(14 + dy, b - 22 - dy);
+        R(g, x + 4, b - 22 - dy, 3, 2, c); R(g, x + 6, b - 21 - dy, 2, 5, c); // ポニーテール
+        const up = dy > 2;
+        R(g, x - 8, b - (up ? 22 : 14) - dy, 3, up ? 8 : 4, c); // 上げた手
+        R(g, x - 9, b - (up ? 24 : 16) - dy, 2, 3, c); // マイク
+        if (up) R(g, x + 5, b - 20 - dy, 3, 6, c);
+        break;
+      }
+      case "electronic": { // 前に置いたシンセサイザーを弾く
+        body(12, b - 22);
+        R(g, x - 12, b - 7, 24, 3, c); R(g, x - 10, b - 4, 1, 4, c); R(g, x + 9, b - 4, 1, 4, c); // 鍵盤の台とスタンド
+        R(g, x - 8, b - 10 - arm * 2, 3, 4, c); R(g, x + 5, b - 10 - (3 - arm) * 2, 3, 4, c); // 左右の手
+        break;
+      }
+      case "folk": { // つばの広い帽子と、丸い胴のアコースティックギター
+        body(14, b - 22);
+        R(g, x - 6, b - 23, 13, 2, c); R(g, x - 3, b - 26, 7, 3, c); // 帽子
+        R(g, x - 8, b - 10, 9, 8, c); R(g, x - 9, b - 8, 11, 5, c); R(g, x - 7, b - 12, 6, 2, c); // 丸い胴
+        for (let k = 0; k < 8; k++) R(g, x + 1 + k, b - 11 - Math.round(k * 0.5), 2, 1, c);
+        break;
+      }
+      case "reggae": { // 長い髪を揺らしてベース
+        body(14, b - 22 - dy);
+        for (const ox of [-4, -2, 3, 5]) R(g, x + ox, b - 18 - dy, 1, 6 + (ox % 3 ? 1 : 0), c); // 長い髪
+        R(g, x - 10, b - 9, 10, 6, c); // ベースの胴
+        for (let k = 0; k < 13; k++) R(g, x + k, b - 11 - Math.round(k * 0.55), 2, 1, c); // 長い首
+        break;
+      }
+      case "classical": { // 指揮棒を振る。燕尾服のすそ
+        body(14, b - 22);
+        R(g, x - 6, b - 4, 3, 4, c); R(g, x + 4, b - 4, 3, 4, c); // すそ
+        R(g, x + 4, b - 16 - arm * 2, 2, 6, c); R(g, x + 5, b - 22 - arm * 2, 1, 6, "#f4f1e6"); // 指揮棒
+        R(g, x - 7, b - 18 + arm, 2, 5, c); // 左の手
+        break;
+      }
+      default: body(14, b - 22);
+    }
   }
 
   function drawSkyLive(g, cam, t, still) {
@@ -4871,6 +5161,8 @@
     return staff.layers;
   }
   const STAFF_PERF = { n: 0, sum: 0, last: 0 }; // 1コマを描く時間（確認用。指示書 082）
+  const NOTICE_SHOWN = []; // 貼った紙の種類（確認用。指示書 084）
+  const CORR_PERF = { n: 0, sum: 0, max: 0, build: 0, builds: 0 }; // 廊下の1コマ（動かす・描く）の時間と、動かない絵を描いた時間（確認用。指示書 084）
   function drawStaff(now) {
     const t0 = performance.now();
     const Ls = buildStaffLayers();
@@ -5630,7 +5922,7 @@
   function frame(now) {
     const dt = Math.min(0.05, (now - last) / 1000 || 0) * timeScale;
     last = now;
-    if (scene === "corridor") { updateCorridor(dt); drawCorridor(now); }
+    if (scene === "corridor") { const c0 = performance.now(); updateCorridor(dt); drawCorridor(now); const ms = performance.now() - c0; CORR_PERF.n++; CORR_PERF.sum += ms; CORR_PERF.max = Math.max(CORR_PERF.max, ms); }
     else if (scene === "classroom") { updateClassroom(dt); drawClassroom(now); }
     else if (scene === "staff") { updateStaff(dt); drawStaff(now); }
     // 押せるものの光と札を、景色と一緒に動かす（置き場所の計算は syncTouch が0.12秒ごと）
@@ -5768,6 +6060,9 @@
     },
     _dutyReady() { return dutyExtra !== null; },
     // 確認用: 職員室の様子
+    _corrPerf() { return { ...CORR_PERF }; },
+    _corrArt() { return { notices: NOTICE_SHOWN.slice(), silhouettes: data.rooms.filter((r) => r.count >= 12).map((r) => SIL_KIND[r.id] || "人"), moon: moonPhase() }; },
+    _corrPerfReset() { Object.assign(CORR_PERF, { n: 0, sum: 0, max: 0, build: 0, builds: 0 }); },
     _staffPerf() { return { ...STAFF_PERF }; },
     _staffPerfReset() { STAFF_PERF.n = 0; STAFF_PERF.sum = 0; STAFF_PERF.last = 0; },
     _staff() {
