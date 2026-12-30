@@ -138,6 +138,22 @@ test("全体マップ（069）: 小さな地図は、自分・持ち物・ノー
   }
 });
 
+test("全体マップ（069）: 見つけたときに「ノート」に数の札が付いて幅が増えても、小さな地図に重ならない（左へのびる）", async ({ page }) => {
+  await corridor(page);
+  await page.evaluate(() => window.School._fire("spot-principal"));
+  await expect(page.locator(".mys-note-open")).toBeVisible({ timeout: 10_000 });
+  await page.waitForTimeout(3500); // 始めたときの見せ場が終わるまで
+  await page.evaluate(() => { const b = document.querySelector(".mys-note-open"); delete b.dataset.n; });
+  await page.waitForTimeout(500); // 札のない幅で置き直される
+  const before = await rectOf(page, ".mys-note-open");
+  // 見つけたときと同じく数の札を付け、置き直す前（すぐ）の場所を見る
+  const after = await page.evaluate(() => { const b = document.querySelector(".mys-note-open"); b.dataset.n = "12"; const r = b.getBoundingClientRect(); return { l: r.left, t: r.top, r: r.right, b: r.bottom, w: r.width, h: r.height }; });
+  const mm = await rectOf(page, "#mini-map");
+  expect(after.w, "数の札で幅が増える").toBeGreaterThan(before.w);
+  expect(Math.abs(after.r - before.r), "右の端は動かない").toBeLessThanOrEqual(1);
+  expect(overlap(mm, after), `小さな地図と重ならない ${JSON.stringify({ mm, after })}`).toBeFalsy();
+});
+
 test("全体マップ（069）: 教室の中から、廊下に戻らずに次の部屋の前へ（2秒以内）。音楽室からも", async ({ page }) => {
   test.setTimeout(90_000);
   await corridor(page);

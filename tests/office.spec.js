@@ -51,14 +51,14 @@ async function enter(page) {
   await expect(page.locator("#office")).toBeVisible({ timeout: 30_000 });
   await expect.poll(async () => ((await st(page)) || {}).beat, { timeout: 15_000 }).toBeTruthy();
 }
-// 早送りで流し、吹き出しを順に集める（押さない）
+// 早送りで流し、出た吹き出しを順に集める（押さない）。画面が出した順の記録（Office._history）を読むので、
+// 早送りで1つの吹き出しが確認の見る間より短くても、落とさない
 async function collect(page, until, ms = 60_000) {
-  const seen = [];
   const t0 = Date.now();
-  let last = -1;
+  let seen = [];
   while (Date.now() - t0 < ms) {
-    const s = await st(page);
-    if (s && s.beat && s.ix !== last) { last = s.ix; seen.push(s.beat); if (until(seen)) break; }
+    seen = (await page.evaluate(() => (window.Office && window.Office._history ? window.Office._history() : []))) || [];
+    for (let n = 1; n <= seen.length; n++) if (until(seen.slice(0, n))) return seen.slice(0, n);
     await page.waitForTimeout(40);
   }
   return seen;
