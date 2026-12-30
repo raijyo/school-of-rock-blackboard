@@ -3849,6 +3849,7 @@
         if (!ok) { sl.el.hidden = true; sl.who = null; sl.el.classList.remove("teacher"); sl.el.style.width = ""; return false; }
       }
     }
+    touch.syncAt = 0; // 押せる印を、すぐ吹き出しをよけた所へ置き直す
     room.said.set(text, seen(text) + 1);
     room.log.push({ t: +room.clock.toFixed(2), who: isT ? "teacher" : who.n.id, text, reply });
     return true;
@@ -6162,6 +6163,8 @@
     const b = root.getBoundingClientRect(), out = [];
     const sel = ".seat-face:not([hidden]), .seat-name, .staff-name, .board-name, .board-title, .plate-label, .notice-board, .news-obj, .duty, .row-era, .school-back, .school-skip, .school-sign, .school-hint, .school-map, .tap-help, .speech:not([hidden]), .name-tag:not([hidden]), .staff-menu:not([hidden]), .duty-info, .duty-edit";
     for (const el of overlay.querySelectorAll(sel)) {
+      // 吹き出しは、出てくる動きの途中でも、止まったときの場所でよける（指示書 086）
+      if (el.classList.contains("speech")) { const q = speechBox(el); if (q.r > q.l) out.push({ x: q.l - 2, y: q.t - 2, w: q.r - q.l + 4, h: q.b - q.t + 4 }); continue; }
       const a = el.getBoundingClientRect();
       if (a.width && a.height) out.push({ x: a.left - b.left - 2, y: a.top - b.top - 2, w: a.width + 4, h: a.height + 4 });
     }
