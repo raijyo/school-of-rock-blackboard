@@ -46,9 +46,9 @@
       frames: [[6, 4], [50, 4], [94, 4], [138, 4], [182, 4], [226, 4]],
       board: { x: 8, y: 46, w: 104, h: 40 },
       piano: { x: 4, w: 78 }, drums: { cx: 117, s: 0.72 }, mic: { x: 171, h: 76 }, guitar: { x: 209 }, bass: { x: 249 },
-      wind: { x: 122, y: 44, w: 70, rows: 2, floor: false },
+      wind: { x: 122, y: 44, w: 70, rows: 2, floor: false, h: 44 }, // 棚の下に名札の場所を空ける（指示書 083）
       spots: { keys: [2, 108, 80, 80], drums: [82, 112, 70, 86], vocal: [152, 112, 38, 86], guitar: [190, 74, 39, 124], bass: [229, 42, 39, 156], wind: [122, 44, 66, 60] },
-      plates: { keys: [22, 208], drums: [117, 212], vocal: [171, 120], guitar: [209, 92], bass: [249, 72], wind: [146, 96] },
+      plates: { keys: [22, 208], drums: [117, 212], vocal: [171, 120], guitar: [209, 92], bass: [249, 72], wind: [155, 96] },
       box: [44, 198, 38, 40], locker: [190, 201, 78, 38],
       beam: [[0, 44], [0, 104], [120, 240], [200, 240]],
     },
@@ -194,7 +194,7 @@
   }
   function windShelf(pn, W, F, glint) {
     const { R } = pn;
-    const x = W.x, y = W.y, w = W.w, bottom = W.floor ? F : y + (W.rows === 2 ? 60 : 90), rh = Math.floor((bottom - y) / W.rows);
+    const x = W.x, y = W.y, w = W.w, bottom = W.floor ? F : y + (W.h || (W.rows === 2 ? 60 : 90)), rh = Math.floor((bottom - y) / W.rows);
     R(x, y, w, bottom - y, "#6b4a2b"); R(x + 2, y + 2, w - 4, bottom - y - 2, "#3e2816"); R(x, y, w, 2, "#8a6038");
     if (!W.floor) { R(x + 6, bottom, 3, 4, "#4a3018"); R(x + w - 9, bottom, 3, 4, "#4a3018"); } // 壁の棚受け
     for (let r = 0; r < W.rows; r++) { const by = y + (r + 1) * rh; R(x, by - 2, w, 3, "#8a6038"); R(x, by - 2, w, 1, "#a87a4a"); }
@@ -205,7 +205,7 @@
       sax(pn, x + 10, row(2), 1); clarinet(pn, x + 44, row(2), 34); trumpet(pn, x + 52, row(2));
     } else {
       trombone(pn, x + 4, row(0), w - 8); flute(pn, x + 6, row(0) - 12, w - 14);
-      sax(pn, x + 8, row(1), 0.78); trumpet(pn, x + 26, row(1)); clarinet(pn, x + 60, row(1), 22);
+      sax(pn, x + 8, row(1), 0.6); trumpet(pn, x + 26, row(1)); clarinet(pn, x + 60, row(1), 15);
     }
     return { sax: [x + (W.rows === 3 ? 10 : 8), row(W.rows - 1)] };
   }
@@ -265,7 +265,7 @@
     pn.Sh(L.drums.cx - 60 * ds, L.drums.cx + 54 * ds, -16, 0.24);
     pn.Sh(L.mic.x - 9, L.mic.x + 9, -10, 0.22); pn.Sh(L.guitar.x - 12, L.guitar.x + 12, -12, 0.22); pn.Sh(L.bass.x - 13, L.bass.x + 13, -12, 0.22);
     if (L.wind.floor) pn.Sh(L.wind.x, L.wind.x + L.wind.w, -14, 0.24);
-    else { g.globalAlpha = 0.16; R(L.wind.x + 4, L.wind.y + 4, L.wind.w, 62, "#000"); g.globalAlpha = 1; }
+    else { g.globalAlpha = 0.16; R(L.wind.x + 4, L.wind.y + 4, L.wind.w, (L.wind.h || 60) + 2, "#000"); g.globalAlpha = 1; }
     // 楽器（1つずつ別の紙）
     const inst = {};
     const paint = (id, fn) => { const c = layer(W, H), p2 = pen(c.getContext("2d")); p2.floorAt(F); fn(p2, c.getContext("2d")); inst[id] = c; };
@@ -311,7 +311,7 @@
     // 管楽器の照り（サックスの胴を、光が上から下へ通る）
     if (art.sax && tt != null) {
       const cyc = (tt % 5200) / 5200;
-      if (cyc < 0.4) { const [sx, sy] = art.sax, H = L.wind.rows === 3 ? 30 : 23; pn.R(sx + 3, sy - H + Math.round(cyc / 0.4 * (H - 8)), 1, 3, "#fff6c8"); }
+      if (cyc < 0.4) { const [sx, sy] = art.sax, H = L.wind.rows === 3 ? 30 : 18; pn.R(sx + 3, sy - H + Math.round(cyc / 0.4 * (H - 8)), 1, 3, "#fff6c8"); }
     }
     // 光らせる楽器（マウスをのせたとき・押したとき）
     if (lit && art.inst[lit]) {
