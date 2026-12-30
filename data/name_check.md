@@ -8,10 +8,11 @@ Wikidata の英語名を、英語版ウィキペディアの記事名・MusicBra
 
 - （いない）
 
-## 迷って置き換えなかった名前（8人）
+## 迷って置き換えなかった名前（9人）
 
 - 30 Seconds to Mars（Q40585）: Wikidata「30 Seconds to Mars」、英語版ウィキペディアの記事名「Thirty Seconds to Mars」、MusicBrainz「Thirty Seconds to Mars」 → Wikidata の名前に壊れた形がない（改名や別の書き方かもしれない）
 - Andrea Koevska（Q106602773）: Wikidata「Andrea Koevska」、英語版ウィキペディアの記事名「Andrea」、MusicBrainz「Andrea」 → Wikidata の名前に壊れた形がない（改名や別の書き方かもしれない）
+- Brian Welch（Q331733）: Wikidata「Brian Welch」、前の回「Head」、MusicBrainz「Head」 → 英語版ウィキペディアの記事名 が Wikidata と同じ（改名かもしれない）
 - Daniel Wayne Sermón（Q17403213）: Wikidata「Daniel Wayne Sermón」、英語版ウィキペディアの記事名「Wayne Sermon」、MusicBrainz「Wayne Sermon」 → Wikidata の名前に壊れた形がない（改名や別の書き方かもしれない）
 - Machine Gun Kelly（Q1354843）: Wikidata「Machine Gun Kelly」、英語版ウィキペディアの記事名「MGK」、MusicBrainz「mgk」 → Wikidata の名前に壊れた形がない（改名や別の書き方かもしれない）
 - Matsumura Yoshitaka（Q4676209）: Wikidata「Matsumura Yoshitaka」、英語版ウィキペディアの記事名「Karyu」、MusicBrainz「Karyu」 → Wikidata の名前に壊れた形がない（改名や別の書き方かもしれない）

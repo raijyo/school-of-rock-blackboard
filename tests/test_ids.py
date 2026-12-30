@@ -260,6 +260,9 @@ class Players(TempRepo):
         self.assertEqual((nodes["Q50"]["inst"], nodes["Q50"].get("inst_auto"), nodes["Q50"].get("music_only")), (["guitar"], 1, 1))
         member = nodes[mb(0x40)]
         self.assertEqual((member["inst"], member.get("inst_auto")), (["guitar", "drums"], None), "一覧にいる人には自動の印を付けない")
+        self.write("data/guitar_skip.csv", "qid,name,reason\nQ11,Other Band,試し\n")
+        nodes = {n.get("qid") or n["id"]: n for n in self.run_build()["nodes"]}
+        self.assertNotIn("inst", nodes["Q11"], "外した人は学校に残り、ギタリストにはならない")
 
     def test_pick_guitarists(self):
         c = lambda n: {"mbid": "x", "sitelinks": n}

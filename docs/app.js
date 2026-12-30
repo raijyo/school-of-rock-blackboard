@@ -79,6 +79,8 @@
   // graph.json の形 2（指示書 004。scripts/build.py の compact_edges）を、元の形のつながりに戻す。元の形はそのまま
   function expandGraph(g) {
     if (!g || g.format !== 2) return g;
+    // id と同じ mbid は、読む量を減らすため graph.json に書いていない（scripts/build.py）。ここで戻す
+    for (const n of g.nodes) if (!n.mbid && /^[0-9a-f]{8}-/.test(n.id)) n.mbid = n.id;
     const ids = g.nodes.map((n) => n.id);
     const srcs = g.srcs.map(([label, url]) => ({ label, url }));
     const edges = new Array(g.edges.length);
