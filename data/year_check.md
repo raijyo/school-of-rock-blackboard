@@ -9,11 +9,11 @@
 
 | 年の種類 | 人数 |
 |---|---:|
-| 最初のリリース（`release`） | 3248 |
-| 活動開始（`active`） | 491 |
+| 最初のリリース（`release`） | 3273 |
+| 活動開始（`active`） | 492 |
 | 結成（`formed`） | 9 |
-| 生年+20 の目安（`guess`） | 224 |
-| 年なし | 1435 |
+| 生年+20 の目安（`guess`） | 228 |
+| 年なし | 1437 |
 
 ## 正解データと違う人（17 組）
 
@@ -45,5 +45,5 @@ The Fall、The B-52's
 
 | 名前 | 前 | 後 | 年の種類 |
 |---|---:|---:|---|
-| Ray Brown | 1956 | 1957 | release |
-| Toots and the Maytals | 1964 | 1963 | release |
+| Jeff Tweedy | — | 1989 | release |
+| Joachim Kühn | 1967 | 1969 | release |

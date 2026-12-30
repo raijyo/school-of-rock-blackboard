@@ -17,6 +17,7 @@
 - 松田聖子（Seiko Matsuda） — 影響の線 1 本
 - B'z — 影響の線 0 本
 - SMAP — 影響の線 0 本
+- 冨田勲（Isao Tomita） — 影響の線 2 本
 - 小室哲哉（Tetsuya Komuro） — 影響の線 1 本
 - BORIS（Boris） — 影響の線 0 本
 - 中森明菜（Akina Nakamori） — 影響の線 0 本
@@ -45,7 +46,6 @@
 - BOØWY（Boøwy） — 影響の線 1 本
 - ゆらゆら帝国（Yura Yura Teikoku） — 影響の線 0 本
 - 電気グルーヴ（Denki Groove） — 影響の線 0 本
-- くるり（Quruli） — 影響の線 0 本
 
 ## blues: ブルース（依頼文 2）
 
@@ -59,9 +59,9 @@
 - Ali Farka Touré — 影響の線 0 本
 - Johnny Winter — 影響の線 1 本
 - Pino Daniele — 影響の線 0 本
-- Louis Jordan — 影響の線 1 本
+- Louis Jordan — 影響の線 2 本
 - Larry Coryell — 影響の線 0 本
-- Pinetop Perkins — 影響の線 0 本
+- Pinetop Perkins — 影響の線 1 本
 - Sonny Terry — 影響の線 1 本
 - Elizabeth Cotten — 影響の線 0 本
 - Arthur Crudup — 影響の線 0 本
@@ -80,13 +80,13 @@
 - Otis Spann — 影響の線 0 本
 - Josh White — 影響の線 0 本
 - Professor Longhair — 影響の線 0 本
+- Blind Boy Fuller — 影響の線 0 本
 - Mose Allison — 影響の線 2 本
+- Reverend Gary Davis — 影響の線 0 本
 - Jimmy Rogers — 影響の線 1 本
 - Robin Trower — 影響の線 1 本
-- Big Joe Williams — 影響の線 0 本
-- Tampa Red — 影響の線 2 本
+- Big Joe Williams — 影響の線 1 本
 - Willie Brown — 影響の線 0 本
-- Sleepy John Estes — 影響の線 0 本
 - Guitar Slim — 影響の線 1 本
 - Robert Lockwood Jr. — 影響の線 0 本
 
