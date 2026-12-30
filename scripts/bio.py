@@ -27,6 +27,9 @@ from pathlib import Path
 from about import USER_AGENT, extract_url, fetch_body, log
 from build import expand_edges
 from ids import restore_mbid
+import sys
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from ids import read_graph  # noqa: E402  graph_more.json も足して読む（指示書 077）
 
 ROOT = Path(__file__).resolve().parent.parent
 GRAPH = ROOT / "docs" / "data" / "graph.json"
@@ -280,7 +283,7 @@ def group_page(n: dict, u: str, text: str, adj: list, page_of: dict, pages: dict
 
 
 def main():
-    graph = restore_mbid(json.loads(GRAPH.read_text(encoding="utf-8")))
+    graph = read_graph(GRAPH)
     cache = json.loads(CACHE.read_text(encoding="utf-8")) if CACHE.exists() else {}
     pages, where = cache.setdefault("pages", {}), cache.setdefault("where", {})
     hand = {}

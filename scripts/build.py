@@ -18,6 +18,9 @@ import unicodedata
 import urllib.parse
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from ids import split_more as ids_split_more  # noqa: E402  最初の表示に使わない項目を分ける（指示書 077）
+
 ROOT = Path(__file__).resolve().parent.parent
 RAW = ROOT / "data" / "raw"
 EXTERNAL = ROOT / "data" / "external"
@@ -1355,7 +1358,11 @@ def main():
         **compact_edges(nodes, edges),
     }
     OUT.parent.mkdir(parents=True, exist_ok=True)
+    # 黒板の最初の表示に使わない項目は graph_more.json へ（指示書 077。読む側は ids.read_graph と docs/app.js の loadMore で足す）
+    more, more_path = ids_split_more(out), OUT.with_name("graph_more.json")
+    more_path.write_text(json.dumps(more, ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8")
     OUT.write_text(json.dumps(out, ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8")
+    log(f"=> {more_path.name}: {more_path.stat().st_size // 1024} KB")
     log(f"=> {OUT.relative_to(ROOT)}: {len(nodes)} artists, {len(edges)} edges "
         f"({OUT.stat().st_size // 1024} KB)")
 

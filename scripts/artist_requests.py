@@ -27,6 +27,8 @@ import urllib.parse
 import urllib.request
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from ids import read_graph  # noqa: E402  graph_more.json も足して読む（指示書 077）
 
 ROOT = Path(__file__).resolve().parent.parent
 CSV_PATH = ROOT / "data" / "requests.csv"
@@ -237,7 +239,7 @@ def main():
         if not GRAPH.exists():
             log("graph.json がないので何もしない")
             return
-        rows = update_status(rows, json.loads(GRAPH.read_text(encoding="utf-8")))
+        rows = update_status(rows, read_graph(GRAPH))
         write_csv(rows)
         n = sum(1 for r in rows if r["status"] == ON_BOARD)
         log(f"リクエスト: 黒板にいる {n} 人 / 情報が足りない {sum(1 for r in rows if r['status'] == NOT_ENOUGH)} 人")

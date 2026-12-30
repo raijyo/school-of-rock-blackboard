@@ -20,6 +20,8 @@ import json
 import re
 import sys
 from pathlib import Path
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from ids import read_graph  # noqa: E402  graph_more.json も足して読む（指示書 077）
 
 ROOT = Path(__file__).resolve().parent.parent
 MYSTERY = ROOT / "docs" / "data" / "mystery.json"
@@ -459,7 +461,7 @@ def main(argv=None):
         ap.print_help()
         return 0
     d = json.loads(MYSTERY.read_text(encoding="utf-8"))
-    g = json.loads(GRAPH.read_text(encoding="utf-8"))
+    g = read_graph(GRAPH)
     errs = check(d, g)
     if PRINCIPAL.exists():
         errs += check_principal(json.loads(PRINCIPAL.read_text(encoding="utf-8")), g)

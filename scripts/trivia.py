@@ -17,6 +17,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import ids  # noqa: E402  前の ID を別名（alt）として扱う（指示書 037）
+from ids import read_graph  # noqa: E402  graph_more.json も足して読む（指示書 077）
 
 ROOT = Path(__file__).resolve().parent.parent
 TRIVIA = ROOT / "docs" / "data" / "trivia.json"
@@ -113,7 +114,7 @@ def main(argv=None):
         ap.print_help()
         return 0
     d = json.loads(Path(a.file).read_text(encoding="utf-8"))
-    nodes = json.loads(GRAPH.read_text(encoding="utf-8"))["nodes"]
+    nodes = read_graph(GRAPH)["nodes"]
     errs = check(d, nodes, SCHOOL.read_text(encoding="utf-8"))
     for e in errs:
         print(f"✗ {e}")

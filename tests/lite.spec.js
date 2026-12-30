@@ -2,7 +2,7 @@
 const { test, expect } = require("@playwright/test");
 require("./tour-off")(test);
 const { enterByMap } = require("./school-helpers");
-const { compact, expand, raw } = require("./graph-data");
+const { compact, expand, raw, splitMore } = require("./graph-data");
 
 test.beforeEach(async ({ page }, testInfo) => {
   testInfo.jsErrors = [];
@@ -193,4 +193,84 @@ test("軽くする（073）: 変える前と後の、5秒に読む量と最初�
   const prev = await run(true);
   for (const [k, r] of [["前", prev], ["後", after]]) console.log(r.err ? `LITE073 ${k} 測れない ${r.err}` : `LITE073 ${k} 圧縮前=${mb(r.raw)}MB 圧縮後=${mb(r.gz)}MB 最初の写真=${r.first}ms シート=${r.sheets}枚 学校のファイル=${r.school ? "読んだ" : "読まない"}`);
   expect(after.raw, "後は6MB以下").toBeLessThanOrEqual(6 * 1024 * 1024);
+});
+
+// 指示書 077: graph.json から最初の表示に使わない項目（アルバムの2枚目から・wiki・ジャンル）を graph_more.json に分けた。
+// 「前」は分ける前の graph.json（1つのファイル）、「後」は分けた2つ。#/room/rock/ を開いて5秒に読む量を比べる（スマホ 360×740）
+test("データを分ける（077）: 分ける前と後の、5秒に読む量。分けた分は5秒のあとに届き、解説に代表アルバムとジャンルが出る", async ({ browser }, testInfo) => {
+  test.skip(testInfo.project.name !== "スマホ", "スマホの幅で測る");
+  test.setTimeout(150_000);
+  const full = compact(raw());
+  const [slim, more] = splitMore(full);
+  const use = testInfo.project.use;
+  const open = async (split) => {
+    const ctx = await browser.newContext({ viewport: use.viewport, hasTouch: use.hasTouch, isMobile: use.isMobile, deviceScaleFactor: use.deviceScaleFactor, baseURL: use.baseURL || "http://127.0.0.1:8000/" });
+    await ctx.addInitScript(() => { try { for (const k of ["corridor", "classroom", "staff", "board", "music"]) localStorage.setItem(`touch.tour.${k}`, "1"); } catch (_) { /* よい */ } });
+    const page = await ctx.newPage();
+    const errs = [];
+    page.on("pageerror", (e) => errs.push(String(e)));
+    await page.route("**/data/graph.json*", (r) => r.fulfill({ contentType: "application/json", body: JSON.stringify(split ? slim : full) }));
+    await page.route("**/data/graph_more.json*", (r) => r.fulfill({ contentType: "application/json", body: JSON.stringify(more) }));
+    const got = new Map(), at = new Map();
+    let t0 = 0;
+    page.on("response", async (r) => {
+      try {
+        const name = new URL(r.url()).pathname.split("/").pop();
+        const b = await r.body();
+        const gz = /\.(jpg|png|woff2?)$/.test(name) ? b.length : zlib.gzipSync(b).length;
+        const x = got.get(name) || { raw: 0, gz: 0 };
+        got.set(name, { raw: x.raw + b.length, gz: x.gz + gz });
+        if (!at.has(name)) at.set(name, Date.now() - t0);
+      } catch (_) { /* 中身のない応答 */ }
+    });
+    t0 = Date.now();
+    await page.goto("index.html#/room/rock/");
+    await page.waitForTimeout(5000);
+    const sum = (k) => [...got.values()].reduce((a, b) => a + b[k], 0);
+    return { ctx, page, errs, got, at, raw: sum("raw"), gz: sum("gz") };
+  };
+  const mb = (n) => (n / 1024 / 1024).toFixed(2);
+  const prev = await open(false);
+  await prev.ctx.close();
+  const after = await open(true);
+  const g = (r) => (r.got.get("graph.json") || { raw: 0 }).raw;
+  console.log(`LITE077 | | 5秒に読む量（圧縮前） | 圧縮後 | graph.json |`);
+  console.log(`LITE077 | 前 | ${mb(prev.raw)}MB | ${mb(prev.gz)}MB | ${mb(g(prev))}MB |`);
+  console.log(`LITE077 | 後 | ${mb(after.raw)}MB | ${mb(after.gz)}MB | ${mb(g(after))}MB |`);
+  expect(prev.raw - after.raw, "最初の5秒に読む量が 0.6MB 以上減る").toBeGreaterThanOrEqual(0.6 * 1024 * 1024);
+  expect(after.got.has("graph_more.json"), "分けた分は、最初の5秒には読まない").toBe(false);
+  const page = after.page;
+  // 5秒のあと（8秒）に届く
+  await expect.poll(() => after.got.has("graph_more.json"), { timeout: 20_000 }).toBe(true);
+  console.log(`LITE077 分けた分が届いた: ${(after.at.get("graph_more.json") / 1000).toFixed(1)}秒（${mb(after.got.get("graph_more.json").raw)}MB）`);
+  // 解説に代表アルバム・ジャンル・Wikipedia が出る（届いたあと）
+  const id = await page.evaluate(() => {
+    const g = window.__board.graph();
+    const ok = (n) => (n.rooms || [])[0] === "rock" && (n.albums || []).filter((a) => a.t).length >= 3 && (n.genres || []).length && n.wiki;
+    const n = g.nodes.filter(ok).sort((a, b) => (b.pop || 0) - (a.pop || 0))[0];
+    return n ? n.id : null;
+  });
+  expect(id, "ロックの教室に、アルバムが3枚以上あり、ジャンルと Wikipedia のある人がいる").toBeTruthy();
+  await page.evaluate((i) => window.__board.select(i), id);
+  await expect(page.locator("#panel")).toBeVisible({ timeout: 15_000 });
+  await expect(page.locator("#panel")).toContainText("代表アルバム", { timeout: 15_000 });
+  await expect(page.locator("#panel a", { hasText: "Wikipedia" }).first()).toBeVisible();
+  expect(after.errs, "JavaScript のエラー").toEqual([]);
+  await after.ctx.close();
+});
+
+// 分けた分が届かないときも、黒板・解説・廊下は動く（指示書 077）
+test("データを分ける（077）: 分けた分が読めないときも、黒板と解説と廊下と進路相談室が動く", async ({ page }, testInfo) => {
+  const [slim] = splitMore(compact(raw()));
+  await page.route("**/data/graph.json*", (r) => r.fulfill({ contentType: "application/json", body: JSON.stringify(slim) }));
+  await page.route("**/data/graph_more.json*", (r) => r.fulfill({ status: 404, body: "" }));
+  await page.goto("index.html#/room/rock/");
+  const node = page.locator("#nodes g.node:not(.hidden)").first();
+  await expect(node).toBeVisible({ timeout: 30_000 });
+  await node.click();
+  await expect(page.locator("#panel")).toBeVisible({ timeout: 15_000 });
+  await page.goto("index.html#/career/");
+  await expect(page.locator("#career-input")).toBeVisible({ timeout: 30_000 });
+  await page.goto("index.html#/");
+  await expect.poll(() => page.evaluate(() => window.School && window.School._room().scene), { timeout: 30_000 }).toBe("corridor");
 });

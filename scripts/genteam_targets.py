@@ -20,6 +20,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "scripts"))
 from build import norm  # noqa: E402
+from ids import read_graph  # noqa: E402  graph_more.json も足して読む（指示書 077）
 
 PER_THEME = 40
 
@@ -38,7 +39,7 @@ def researched() -> set[str]:
 
 
 def main():
-    g = json.loads((ROOT / "docs" / "data" / "graph.json").read_text(encoding="utf-8"))
+    g = read_graph((ROOT / "docs" / "data" / "graph.json"))
     nodes = g["nodes"]
     types = g.get("edge_types") or ["influence", "similar", "member", "other"]
     infl = types.index("influence")
