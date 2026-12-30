@@ -108,11 +108,11 @@ jobs:
         if: ${{ !cancelled() && github.event_name != 'pull_request' }}
         run: python scripts/about.py
 
-      # 音楽室のギタリストの機材: Wikipedia の本文から機種名を拾う。1人90日に1回。取れなくても更新は止めない
-      - name: ギタリストの機材を拾う（Wikipedia の本文）
+      # 音楽室の名手の機材: Equipboard の公開のサイトマップで、その人のページがあるかだけを確かめる（中身は写さない）
+      - name: 機材のページへのリンクを作る（Equipboard）
         if: ${{ !cancelled() && github.event_name != 'pull_request' }}
         continue-on-error: true
-        timeout-minutes: 15
+        timeout-minutes: 5
         run: python scripts/gear.py
 
       # 解説の土台（どんな人・あゆみ・音楽の特徴）。初めの回は全員分で30分ほど、そのあとは新しい人の分だけ

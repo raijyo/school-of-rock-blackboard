@@ -3280,28 +3280,20 @@
     info: () => ({ edition: state.edition, nodes: state.data.nodes.length, edges: state.data.edges.length,
       rooms: state.data.rooms.map((r) => [r.id, r.count]), via: state.data.edges.filter((e) => e.type === "via").length }),
     roomsOf: (name) => { const n = state.data.nodes.find((x) => x.name === name); return n ? n.rooms : null; } };
-  // ギタリストの「記事に出てくる機材」（scripts/gear.py が Wikipedia から拾う。raijyo さん 2026-12-30）。音楽室で初めて開くときに読む
+  // 機材は Equipboard（だれがどの機材を使っているかのサイト）へのリンクだけ（raijyo さん 2026-12-30）。
+  // その人のページがあると分かっていれば（scripts/gear.py）そのページへ、なければ Equipboard の中を探す検索へ。歌だけの人には出さない
   function loadGear() {
     return state.gearP || (state.gearP = fetch("data/gear.json", { cache: "no-cache" }).then((r) => (r.ok ? r.json() : {})).catch(() => ({})));
   }
-  const GEAR_KINDS = [["guitar", "ギター"], ["amp", "アンプ"], ["effect", "エフェクター・小物"]];
-  function gearBlock(n) {
-    if (!(n.rooms || []).includes("guitar")) return null;
-    const box = h("div", { class: "gear" });
+  function gearLink(n) {
+    if (!n.rooms.some((r) => r !== "vocal")) return null;
+    const a = h("a", { class: "btn wide gear-link", href: `https://www.google.com/search?q=${encodeURIComponent(`site:equipboard.com ${n.name}`)}`, target: "_blank", rel: "noopener" }, "使っている機材を Equipboard で探す（英語）");
     loadGear().then((all) => {
-      const d = all[n.id];
-      if (!d) return;
-      if (d.g) box.append(h("h4", {}, "記事に出てくる機材"),
-        ...GEAR_KINDS.map(([k, label]) => {
-          const xs = d.g.filter((x) => x[1] === k).map((x) => x[0]);
-          return xs.length ? h("p", {}, `${label}: ${xs.join("、")}`) : null;
-        }).filter(Boolean),
-        h("p", { class: "gear-src" }, "出典: ", ...(d.u || []).flatMap((u, i) => [i ? "・" : "",
-          h("a", { href: u, target: "_blank", rel: "noopener" }, /\/\/ja\./.test(u) ? "Wikipedia（日本語）" : "Wikipedia（英語）")]),
-          "（文章から自動で拾っています）"));
-      if (d.e) box.append(h("a", { class: "btn wide gear-more", href: `https://equipboard.com/pros/${encodeURIComponent(d.e)}`, target: "_blank", rel: "noopener" }, "もっと詳しい機材を Equipboard で見る（英語）"));
+      if (!all[n.id]) return;
+      a.href = `https://equipboard.com/pros/${encodeURIComponent(all[n.id])}`;
+      a.textContent = "使っている機材を Equipboard で見る（英語）";
     });
-    return box;
+    return a;
   }
   // 音楽室の解説: 楽器・ジャンル（教室）・在籍したバンド（指示書 010）
   function musicInfo(n) {
@@ -3319,7 +3311,7 @@
       h("p", {}, `楽器: ${n.rooms.map(instName).join("・")}　ジャンル: ${genreName(n.groom)}`),
       h("p", {}, bands.length ? `在籍したバンド: ${bands.slice(0, 6).join("、")}${bands.length > 6 ? ` ほか${bands.length - 6}` : ""}` : "在籍したバンド: 記録なし（ソロ・個人の名義）"),
       infl ? null : h("p", { class: "music-no-link" }, "影響のつながりは、まだ見つかっていません"),
-      gearBlock(n));
+      gearLink(n));
   }
   function select(id) {
     markSelected(id);
