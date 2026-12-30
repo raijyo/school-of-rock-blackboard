@@ -170,10 +170,14 @@ async function solveDoor(page, testInfo) {
   await expect(panel(page).locator(".mys-say"), "違う人の返事").toBeVisible();
   await inp.fill(BYID.get(M.puzzles.name.answer).name);
   await panel(page).locator(".mys-answer").click();
-  await expect(page.locator(".mys-panel.office")).toBeVisible();
-  await expect(page.locator(".mys-panel.office .mys-reveal")).toContainText("ゴールデンレコード");
-  await expect(page.locator(".mys-track")).toHaveCount(27);
+  // 校長室は画面（指示書 074）。種明かしと集めたものは、ノートの中へ移した
+  await expect(page.locator("#office")).toBeVisible();
+  await expect(page).toHaveURL(/#\/office\/$/);
   if (testInfo) await shot(page, testInfo, "042_校長室");
+  await page.evaluate(() => window.Mystery.openNote());
+  await expect(panel(page).locator(".mys-reveal")).toContainText("ゴールデンレコード");
+  await expect(panel(page).locator(".mys-track")).toHaveCount(27);
+  await page.evaluate(() => window.Mystery.close());
   return r;
 }
 
@@ -252,10 +256,12 @@ test("謎解き（042）: 何もない状態から、画面の操作だけで校
   await shot(page, testInfo, "042_持ち物の謎解き");
   await page.locator(".items-close").click();
   await solveDoor(page, testInfo);
-  await expect(page.locator(".mys-panel.office .prn-name"), "校長は raijyo（指示書 063）").toContainText("校長 raijyo");
+  await expect(page.locator("#office .ofc-tag"), "校長は raijyo（指示書 063）").toContainText("校長 raijyo");
   await expect(page.locator(".mys-away"), "「外出中」の紙はもうない").toHaveCount(0);
-  // 開いたあとはいつでも入れる
-  await closePanel(page);
+  // 開いたあとはいつでも入れる。「← 戻る」で廊下の校長室の扉の前へ（指示書 074）
+  await page.locator("#office .ofc-back").click();
+  await expect.poll(async () => ((await dbg(page)) || {}).scene, { timeout: 10_000 }).toBe("corridor");
+  await page.waitForTimeout(300);
   const again = await press(page, "spot-principal");
   expect(again.buttons).toContain("校長室に入る");
   // デバッグで全部そろえた記録は、ここまで画面で解いた人の記録と同じ形（指示書 070）
@@ -319,24 +325,17 @@ test("謎解き（042）: 3つの謎は、6通りの順番のどれで解いて�
   }
 });
 
-test("謎解き（042）: 校長を id の形で書くと、黒板の人が校長になる（063 で name の形も足した）", async ({ page }) => {
+test("謎解き（042・074）: 解き終えた人のノートに、種明かしと解いた日がある。校長室は画面で開く", async ({ page }) => {
   test.setTimeout(120_000);
-  const pid = M.puzzles.lock.person;
-  await page.route("**/data/mystery.json*", async (route) => {
-    const res = await route.fetch();
-    const j = await res.json();
-    j.principal.id = pid;
-    await route.fulfill({ response: res, body: JSON.stringify(j) });
-  });
   await fresh(page);
   await corridor(page);
-  // 解き終えた状態を作ってから、扉を開ける
   await page.evaluate(() => { const m = window.Mystery.peek(); m.started = true; m.solved = { box: true, lock: true, frames: true, name: true }; m.doneAt = "2026-12-25"; });
   await press(page, "spot-principal");
   await sayBtn(page, "校長室に入る");
-  await expect(page.locator(".mys-panel.office .mys-pname")).toContainText(BYID.get(pid).name);
-  await expect(page.locator(".mys-panel.office .mys-principal .mys-board")).toBeVisible();
-  await expect(page.locator(".mys-date")).toContainText("2026年12月25日");
+  await expect(page.locator("#office")).toBeVisible();
+  await page.evaluate(() => window.Mystery.openNote());
+  await expect(panel(page).locator(".mys-date")).toContainText("2026年12月25日");
+  await expect(panel(page).locator(".mys-explains .mys-explain")).toHaveCount(4);
 });
 
 test("謎解き（042）: localStorage が使えなくてもエラーにならず、その場では始められる", async ({ page }) => {
