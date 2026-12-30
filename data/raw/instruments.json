@@ -1,12 +1,24 @@
 {
- "fetched": "2026-12-29",
+ "fetched": "2026-12-30",
  "instruments": {
+  "Q1000366": [
+   "banjo",
+   "guitar",
+   "seven-string guitar"
+  ],
   "Q1028601": [
    "bass guitar"
   ],
   "Q103767": [
    "alto saxophone",
    "saxophone"
+  ],
+  "Q1041744": [
+   "drum kit",
+   "guitar",
+   "harmonica",
+   "ukulele",
+   "voice"
   ],
   "Q1041749": [
    "guitar",
@@ -29,6 +41,10 @@
   "Q104358": [
    "voice"
   ],
+  "Q1052494": [
+   "guitar",
+   "voice"
+  ],
   "Q1053076": [
    "steel-string acoustic guitar"
   ],
@@ -36,6 +52,15 @@
    "percussion instrument",
    "piano",
    "voice"
+  ],
+  "Q1055198": [
+   "guitar"
+  ],
+  "Q1056320": [
+   "guitar"
+  ],
+  "Q1058363": [
+   "guitar"
   ],
   "Q105875": [
    "ARP Chroma",
@@ -46,6 +71,9 @@
    "musical keyboard",
    "piano",
    "synthesizer"
+  ],
+  "Q1059281": [
+   "guitar"
   ],
   "Q106193": [
    "drum kit"
@@ -65,6 +93,22 @@
    "piano",
    "trombone"
   ],
+  "Q1076623": [
+   "guitar"
+  ],
+  "Q1078217": [
+   "guitar",
+   "voice"
+  ],
+  "Q108109314": [
+   "electric guitar"
+  ],
+  "Q10855013": [
+   "drum kit",
+   "guitar",
+   "ukulele",
+   "voice"
+  ],
   "Q108912": [
    "Hammond organ",
    "keyboard bass",
@@ -82,6 +126,9 @@
   "Q109612": [
    "piano"
   ],
+  "Q1102269": [
+   "guitar"
+  ],
   "Q110477": [
    "alto saxophone",
    "saxophone"
@@ -94,28 +141,114 @@
   "Q1110560": [
    "voice"
   ],
+  "Q11189138": [
+   "guitar",
+   "voice"
+  ],
+  "Q11260399": [
+   "guitar",
+   "voice"
+  ],
   "Q11286968": [
    "saxophone"
+  ],
+  "Q11321501": [
+   "electric guitar"
+  ],
+  "Q11366626": [
+   "guitar"
+  ],
+  "Q11372932": [
+   "guitar"
+  ],
+  "Q11412996": [
+   "guitar"
+  ],
+  "Q11423282": [
+   "guitar"
+  ],
+  "Q11429172": [
+   "guitar"
+  ],
+  "Q11429216": [
+   "guitar"
+  ],
+  "Q11438688": [
+   "classical guitar"
+  ],
+  "Q11458924": [
+   "string instrument"
+  ],
+  "Q11476030": [
+   "guitar"
+  ],
+  "Q11477025": [
+   "guitar"
   ],
   "Q11477946": [
    "drum kit"
   ],
+  "Q11500373": [
+   "guitar"
+  ],
+  "Q11518794": [
+   "guitar"
+  ],
   "Q11522868": [
    "drum kit"
+  ],
+  "Q11530768": [
+   "guitar"
+  ],
+  "Q11559671": [
+   "guitar"
+  ],
+  "Q11565993": [
+   "guitar"
+  ],
+  "Q11587281": [
+   "guitar",
+   "sitarla"
+  ],
+  "Q11623885": [
+   "guitar"
+  ],
+  "Q11642662": [
+   "guitar"
+  ],
+  "Q11649225": [
+   "guitar"
   ],
   "Q11668651": [
    "bass guitar",
    "guitar"
   ],
+  "Q117249": [
+   "autoharp",
+   "guitar",
+   "melodica",
+   "voice"
+  ],
   "Q118116": [
    "saxophone",
    "tenor saxophone"
+  ],
+  "Q11892778": [
+   "voice"
+  ],
+  "Q1195390": [
+   "guitar",
+   "piano",
+   "voice"
   ],
   "Q1197175": [
    "guitar"
   ],
   "Q122232": [
    "drum kit"
+  ],
+  "Q1225141": [
+   "guitar"
   ],
   "Q124890": [
    "piano"
@@ -137,12 +270,19 @@
   "Q1268": [
    "piano"
   ],
+  "Q127548": [
+   "guitar",
+   "voice"
+  ],
   "Q1276598": [
    "guitar",
    "voice"
   ],
   "Q128297": [
    "voice"
+  ],
+  "Q13132": [
+   "guitar"
   ],
   "Q131725": [
    "guitar",
@@ -153,6 +293,10 @@
   ],
   "Q132232": [
    "piano"
+  ],
+  "Q1344554": [
+   "guitar",
+   "voice"
   ],
   "Q1345099": [
    "saxophone",
@@ -165,8 +309,26 @@
   "Q1345802": [
    "drum kit"
   ],
+  "Q1345949": [
+   "guitar"
+  ],
+  "Q1347072": [
+   "guitar",
+   "harmonica",
+   "mandolin",
+   "voice"
+  ],
   "Q1349079": [
    "piano"
+  ],
+  "Q1351751": [
+   "banjo",
+   "guitar",
+   "violin"
+  ],
+  "Q1361450": [
+   "guitar",
+   "voice"
   ],
   "Q1371393": [
    "drum kit",
@@ -189,8 +351,20 @@
   "Q1399605": [
    "piano"
   ],
+  "Q144746": [
+   "guitar",
+   "piano",
+   "voice"
+  ],
   "Q147811": [
    "voice"
+  ],
+  "Q1493339": [
+   "guitar",
+   "voice"
+  ],
+  "Q1507654": [
+   "guitar"
   ],
   "Q15285290": [
    "bass guitar",
@@ -200,11 +374,22 @@
   "Q153300": [
    "guitar"
   ],
+  "Q156139": [
+   "guitar"
+  ],
   "Q156810": [
    "piano"
   ],
   "Q1570092": [
    "drum kit"
+  ],
+  "Q15746737": [
+   "guitar",
+   "piano",
+   "voice"
+  ],
+  "Q157707": [
+   "guitar"
   ],
   "Q15869": [
    "Hammond organ",
@@ -223,12 +408,30 @@
   "Q160371": [
    "Western concert flute"
   ],
+  "Q160778": [
+   "guitar",
+   "voice"
+  ],
+  "Q1622098": [
+   "bass guitar",
+   "drum kit",
+   "guitar",
+   "keyboard instrument",
+   "piano"
+  ],
   "Q16231562": [
    "guitar"
   ],
   "Q163211": [
    "guitar",
    "voice"
+  ],
+  "Q16390683": [
+   "guitar",
+   "voice"
+  ],
+  "Q1647258": [
+   "guitar"
   ],
   "Q164757": [
    "guitar",
@@ -243,11 +446,33 @@
    "guitar",
    "mandolin"
   ],
+  "Q165634": [
+   "guitar"
+  ],
+  "Q165644": [
+   "guitar"
+  ],
   "Q1689413": [
    "guitar"
   ],
   "Q1710284": [
    "saxophone"
+  ],
+  "Q17129382": [
+   "guitar",
+   "piano"
+  ],
+  "Q17254154": [
+   "acoustic guitar"
+  ],
+  "Q17403213": [
+   "guitar",
+   "voice"
+  ],
+  "Q17403398": [
+   "guitar",
+   "piano",
+   "voice"
   ],
   "Q174957": [
    "piano",
@@ -271,17 +496,28 @@
    "trumpet",
    "voice"
   ],
+  "Q1784139": [
+   "guitar"
+  ],
   "Q178517": [
    "bass guitar",
    "drum kit",
    "guitar",
    "saxophone"
   ],
+  "Q180224": [
+   "guitar",
+   "voice"
+  ],
   "Q180453": [
    "autoharp",
    "banjo",
    "guitar",
    "voice"
+  ],
+  "Q181689": [
+   "guitar",
+   "harmonica"
   ],
   "Q1824699": [
    "acoustic guitar",
@@ -297,8 +533,19 @@
   "Q183182": [
    "piano"
   ],
+  "Q185147": [
+   "Fender Stratocaster",
+   "Gibson Flying V",
+   "Gibson Les Paul",
+   "Jackson Soloist",
+   "guitar",
+   "voice"
+  ],
   "Q186359": [
    "flute"
+  ],
+  "Q186924": [
+   "guitar"
   ],
   "Q188969": [
    "Lucille",
@@ -335,6 +582,9 @@
    "trombone",
    "voice"
   ],
+  "Q19199": [
+   "guitar"
+  ],
   "Q192094": [
    "bass guitar",
    "keyboard instrument"
@@ -359,6 +609,11 @@
   "Q192260": [
    "guitar"
   ],
+  "Q192359": [
+   "bass instrument",
+   "guitar",
+   "voice"
+  ],
   "Q192465": [
    "drum kit",
    "musical keyboard",
@@ -375,8 +630,16 @@
   "Q192529": [
    "classical guitar"
   ],
+  "Q1929135": [
+   "guitar",
+   "voice"
+  ],
   "Q193397": [
    "guitar"
+  ],
+  "Q193459": [
+   "guitar",
+   "voice"
   ],
   "Q194287": [
    "acoustic guitar",
@@ -387,6 +650,24 @@
    "harmonica",
    "voice"
   ],
+  "Q19666438": [
+   "guitar"
+  ],
+  "Q1969558": [
+   "guitar"
+  ],
+  "Q200131": [
+   "guitar",
+   "piano",
+   "voice"
+  ],
+  "Q2010571": [
+   "guitar",
+   "voice"
+  ],
+  "Q20203929": [
+   "guitar"
+  ],
   "Q202733": [
    "guitar"
   ],
@@ -394,11 +675,48 @@
    "bass guitar",
    "voice"
   ],
+  "Q202937": [
+   "guitar",
+   "voice"
+  ],
   "Q203185": [
    "guitar"
   ],
   "Q2036170": [
    "piano"
+  ],
+  "Q204943": [
+   "Appalachian dulcimer",
+   "acoustic guitar",
+   "autoharp",
+   "bass guitar",
+   "carillon",
+   "clarinet",
+   "dulcimers",
+   "flute",
+   "guitar",
+   "harmonica",
+   "harp",
+   "kazoo",
+   "keyboard instrument",
+   "koto",
+   "marimba",
+   "mellotron",
+   "oboe",
+   "piano",
+   "recorder",
+   "saxophone",
+   "sitar",
+   "slide guitar",
+   "tanbur",
+   "tanpura",
+   "theremin",
+   "trombone",
+   "trumpet",
+   "voice"
+  ],
+  "Q205640": [
+   "guitar"
   ],
   "Q205721": [
    "Appalachian dulcimer",
@@ -418,6 +736,9 @@
    "piano",
    "saxophone"
   ],
+  "Q2071854": [
+   "guitar"
+  ],
   "Q208205": [
    "piano"
   ],
@@ -428,11 +749,32 @@
    "trumpet",
    "violin"
   ],
+  "Q208881": [
+   "guitar",
+   "voice"
+  ],
+  "Q210159": [
+   "guitar"
+  ],
+  "Q211094": [
+   "bass guitar"
+  ],
   "Q211136": [
    "bass guitar"
   ],
   "Q211696": [
    "drum kit",
+   "voice"
+  ],
+  "Q211976": [
+   "guitar",
+   "voice"
+  ],
+  "Q212070": [
+   "guitar"
+  ],
+  "Q2123902": [
+   "guitar",
    "voice"
   ],
   "Q213887": [
@@ -443,6 +785,13 @@
    "guitar",
    "guitar synthesizer",
    "synthesizer"
+  ],
+  "Q213952": [
+   "banjo",
+   "bass instrument",
+   "guitar",
+   "musical keyboard",
+   "voice"
   ],
   "Q215835": [
    "bass guitar",
@@ -494,15 +843,40 @@
    "piano",
    "voice"
   ],
+  "Q220889": [
+   "guitar"
+  ],
   "Q221468": [
    "drum kit"
+  ],
+  "Q221479": [
+   "guitar",
+   "percussion instrument",
+   "voice"
+  ],
+  "Q221535": [
+   "guitar",
+   "ukulele",
+   "voice"
   ],
   "Q2274": [
    "flugelhorn",
    "trumpet",
    "voice"
   ],
+  "Q230601": [
+   "Western concert flute",
+   "guitar",
+   "piano",
+   "voice"
+  ],
   "Q231106": [
+   "guitar",
+   "voice"
+  ],
+  "Q231286": [
+   "Gibson Country Western",
+   "Gibson J-200",
    "guitar",
    "voice"
   ],
@@ -517,12 +891,22 @@
    "Hammond organ",
    "piano"
   ],
+  "Q2339715": [
+   "guitar"
+  ],
   "Q234598": [
    "guitar",
    "piano",
    "voice"
   ],
   "Q234693": [
+   "guitar",
+   "voice"
+  ],
+  "Q234727": [
+   "guitar"
+  ],
+  "Q235223": [
    "guitar",
    "voice"
   ],
@@ -563,11 +947,22 @@
    "guitar",
    "voice"
   ],
+  "Q242535": [
+   "guitar",
+   "voice"
+  ],
   "Q246594": [
    "flugelhorn",
    "saxophone",
    "trumpet",
    "voice"
+  ],
+  "Q248981": [
+   "guitar",
+   "voice"
+  ],
+  "Q2507186": [
+   "guitar"
   ],
   "Q250905": [
    "percussion instrument",
@@ -578,10 +973,37 @@
    "flute",
    "soprano saxophone"
   ],
+  "Q252200": [
+   "guitar"
+  ],
+  "Q252248": [
+   "guitar",
+   "voice"
+  ],
   "Q2527502": [
    "guitar"
   ],
+  "Q254110": [
+   "classical guitar",
+   "piano",
+   "violin"
+  ],
   "Q255355": [
+   "guitar"
+  ],
+  "Q255553": [
+   "guitar"
+  ],
+  "Q256065": [
+   "guitar",
+   "voice"
+  ],
+  "Q257267": [
+   "guitar",
+   "voice"
+  ],
+  "Q25770": [
+   "bass guitar",
    "guitar"
   ],
   "Q258718": [
@@ -604,6 +1026,15 @@
    "ukulele",
    "violin"
   ],
+  "Q262314": [
+   "guitar",
+   "piano",
+   "voice"
+  ],
+  "Q262399": [
+   "guitar",
+   "violin"
+  ],
   "Q263024": [
    "drum kit"
   ],
@@ -619,9 +1050,30 @@
    "basset horn",
    "clarinet"
   ],
+  "Q263772": [
+   "guitar",
+   "voice"
+  ],
   "Q264404": [
    "cornet",
    "trumpet"
+  ],
+  "Q265252": [
+   "The peak instrument, Bass.",
+   "banjo",
+   "guitar",
+   "mandolin",
+   "piano",
+   "synthesizer",
+   "ukulele"
+  ],
+  "Q266080": [
+   "guitar",
+   "voice"
+  ],
+  "Q266911": [
+   "guitar",
+   "voice"
   ],
   "Q26933": [
    "ARP 2500",
@@ -634,10 +1086,21 @@
    "piano",
    "voice"
   ],
+  "Q269624": [
+   "guitar",
+   "voice"
+  ],
   "Q269848": [
    "piano"
   ],
   "Q2705919": [
+   "guitar"
+  ],
+  "Q270935": [
+   "guitar",
+   "voice"
+  ],
+  "Q271656": [
    "guitar"
   ],
   "Q272012": [
@@ -658,6 +1121,9 @@
   "Q274146": [
    "trombone"
   ],
+  "Q280657": [
+   "rhythm guitar"
+  ],
   "Q280734": [
    "Chapman Stick",
    "bass guitar",
@@ -667,6 +1133,9 @@
    "guitar",
    "piano",
    "voice"
+  ],
+  "Q28256": [
+   "guitar"
   ],
   "Q2831": [
    "drum kit",
@@ -684,6 +1153,24 @@
    "pipe organ",
    "voice"
   ],
+  "Q285254": [
+   "SynthAxe",
+   "guitar"
+  ],
+  "Q285312": [
+   "guitar",
+   "piano",
+   "voice"
+  ],
+  "Q285444": [
+   "guitar",
+   "ukulele",
+   "voice"
+  ],
+  "Q28573952": [
+   "guitar",
+   "voice"
+  ],
   "Q286410": [
    "Ondes Martenot",
    "banjo",
@@ -694,6 +1181,25 @@
    "upright piano",
    "violin"
   ],
+  "Q287514": [
+   "guitar",
+   "voice"
+  ],
+  "Q288560": [
+   "guitar",
+   "harmonica",
+   "voice"
+  ],
+  "Q289003": [
+   "bass guitar",
+   "guitar",
+   "piano",
+   "trumpet",
+   "voice"
+  ],
+  "Q291115": [
+   "guitar"
+  ],
   "Q292261": [
    "MIDI guitar",
    "guitar",
@@ -703,9 +1209,19 @@
    "guitar",
    "voice"
   ],
+  "Q295542": [
+   "guitar",
+   "voice"
+  ],
   "Q295919": [
    "upright piano",
    "voice"
+  ],
+  "Q297210": [
+   "guitar"
+  ],
+  "Q297462": [
+   "guitar"
   ],
   "Q297552": [
    "guitar",
@@ -717,6 +1233,9 @@
   "Q299073": [
    "Indian harmonium",
    "voice"
+  ],
+  "Q299122": [
+   "guitar"
   ],
   "Q299208": [
    "soprano saxophone",
@@ -731,6 +1250,9 @@
   "Q3030305": [
    "guitar"
   ],
+  "Q304631": [
+   "guitar"
+  ],
   "Q304885": [
    "bass guitar"
   ],
@@ -743,8 +1265,34 @@
    "guitar",
    "voice"
   ],
+  "Q307391": [
+   "guitar",
+   "voice"
+  ],
   "Q309926": [
    "bass guitar",
+   "voice"
+  ],
+  "Q309983": [
+   "guitar",
+   "voice"
+  ],
+  "Q310298": [
+   "banjo",
+   "guitar",
+   "mandolin"
+  ],
+  "Q310300": [
+   "guitar",
+   "harmonica",
+   "musical keyboard",
+   "organ",
+   "set of free reeds",
+   "voice"
+  ],
+  "Q310339": [
+   "electric guitar",
+   "guitar",
    "voice"
   ],
   "Q310752": [
@@ -753,6 +1301,10 @@
   ],
   "Q311050": [
    "guitar"
+  ],
+  "Q311181": [
+   "guitar",
+   "voice"
   ],
   "Q311193": [
    "ARP 2500",
@@ -769,8 +1321,18 @@
    "piano",
    "synthesizer"
   ],
+  "Q311580": [
+   "electric guitar",
+   "guitar"
+  ],
   "Q311715": [
    "drum kit"
+  ],
+  "Q311900": [
+   "bass guitar",
+   "guitar",
+   "harmonica",
+   "keyboard instrument"
   ],
   "Q312053": [
    "Hammond organ",
@@ -787,18 +1349,48 @@
   "Q312336": [
    "drum kit"
   ],
+  "Q312691": [
+   "guitar"
+  ],
   "Q312692": [
    "piano"
   ],
+  "Q312696": [
+   "bass guitar",
+   "guitar",
+   "keyboard instrument",
+   "percussion instrument",
+   "slide guitar"
+  ],
   "Q312797": [
    "drum kit"
+  ],
+  "Q312870": [
+   "banjo",
+   "guitar",
+   "pedal steel guitar",
+   "voice"
+  ],
+  "Q313029": [
+   "guitar"
+  ],
+  "Q313372": [
+   "classical guitar",
+   "guitar"
   ],
   "Q313519": [
    "clarinet",
    "saxophone"
   ],
+  "Q313559": [
+   "guitar",
+   "voice"
+  ],
   "Q313668": [
    "drum kit"
+  ],
+  "Q313670": [
+   "guitar"
   ],
   "Q313683": [
    "bass guitar",
@@ -811,12 +1403,52 @@
   "Q313699": [
    "drum kit"
   ],
+  "Q313813": [
+   "bass guitar",
+   "drum kit",
+   "guitar",
+   "keyboard instrument"
+  ],
+  "Q313820": [
+   "guitar"
+  ],
+  "Q313849": [
+   "guitar"
+  ],
   "Q314208": [
    "guitar",
    "voice"
   ],
+  "Q314245": [
+   "guitar"
+  ],
+  "Q314343": [
+   "guitar"
+  ],
+  "Q315092": [
+   "guitar"
+  ],
+  "Q315199": [
+   "electric guitar"
+  ],
   "Q315225": [
    "drum kit"
+  ],
+  "Q315408": [
+   "guitar",
+   "harmonica",
+   "voice"
+  ],
+  "Q315758": [
+   "guitar"
+  ],
+  "Q315784": [
+   "guitar",
+   "voice"
+  ],
+  "Q315811": [
+   "guitar",
+   "voice"
   ],
   "Q317122": [
    "timbales",
@@ -833,12 +1465,24 @@
   "Q317262": [
    "guitar"
   ],
+  "Q317469": [
+   "guitar"
+  ],
   "Q317742": [
    "guitar",
    "voice"
   ],
   "Q318339": [
    "drum kit"
+  ],
+  "Q318374": [
+   "guitar",
+   "mandolin",
+   "voice"
+  ],
+  "Q318483": [
+   "guitar",
+   "voice"
   ],
   "Q318619": [
    "piano"
@@ -849,10 +1493,30 @@
    "organ",
    "voice"
   ],
+  "Q3192561": [
+   "guitar"
+  ],
+  "Q319277": [
+   "guitar",
+   "voice"
+  ],
   "Q319283": [
    "acoustic bass guitar",
    "bass instrument",
    "double bass"
+  ],
+  "Q319374": [
+   "guitar",
+   "musical keyboard",
+   "piano",
+   "violin",
+   "voice"
+  ],
+  "Q31959": [
+   "guitar"
+  ],
+  "Q319610": [
+   "guitar"
   ],
   "Q319751": [
    "Hammond organ",
@@ -869,6 +1533,17 @@
   "Q319980": [
    "drum kit"
   ],
+  "Q320621": [
+   "guitar",
+   "voice"
+  ],
+  "Q320639": [
+   "bass guitar",
+   "guitar"
+  ],
+  "Q320726": [
+   "guitar"
+  ],
   "Q320883": [
    "guitar"
   ],
@@ -878,6 +1553,10 @@
    "keyboard instrument",
    "piano",
    "voice"
+  ],
+  "Q321092": [
+   "bass guitar",
+   "guitar"
   ],
   "Q321332": [
    "keyboard instrument"
@@ -898,6 +1577,22 @@
    "soprano saxophone",
    "voice"
   ],
+  "Q324764": [
+   "guitar"
+  ],
+  "Q324981": [
+   "guitar",
+   "harmonica",
+   "piano",
+   "voice"
+  ],
+  "Q3266629": [
+   "drum kit",
+   "guitar"
+  ],
+  "Q326937": [
+   "guitar"
+  ],
   "Q329588": [
    "alto saxophone",
    "clarinet",
@@ -906,14 +1601,71 @@
    "sopranino saxophone",
    "soprano saxophone"
   ],
+  "Q331733": [
+   "guitar",
+   "voice"
+  ],
+  "Q331922": [
+   "accordion",
+   "guitar",
+   "mandolin",
+   "saxophone",
+   "voice"
+  ],
+  "Q332635": [
+   "guitar",
+   "harmonica",
+   "mandolin",
+   "voice"
+  ],
+  "Q334670": [
+   "guitar",
+   "voice"
+  ],
   "Q334947": [
    "guitar",
    "voice"
   ],
+  "Q335629": [
+   "guitar",
+   "voice"
+  ],
+  "Q335807": [
+   "guitar"
+  ],
+  "Q336222": [
+   "guitar",
+   "voice"
+  ],
+  "Q337601": [
+   "guitar"
+  ],
   "Q34166": [
    "guitar"
   ],
+  "Q342526": [
+   "guitar"
+  ],
+  "Q343075": [
+   "Appalachian dulcimer",
+   "The peak instrument, Bass.",
+   "acoustic bass guitar",
+   "acoustic guitar",
+   "double bass",
+   "electric double bass",
+   "electric guitar",
+   "harmonica",
+   "voice"
+  ],
+  "Q343304": [
+   "guitar",
+   "voice"
+  ],
   "Q34389": [
+   "voice"
+  ],
+  "Q345348": [
+   "guitar",
    "voice"
   ],
   "Q345494": [
@@ -932,6 +1684,21 @@
    "flute",
    "trumpet"
   ],
+  "Q346785": [
+   "guitar",
+   "trumpet"
+  ],
+  "Q346801": [
+   "Appalachian dulcimer",
+   "Fender Jag-Stang",
+   "Gibson Les Paul",
+   "Rickenbacker 360",
+   "bass guitar",
+   "bass instrument",
+   "guitar",
+   "mandolin",
+   "musical keyboard"
+  ],
   "Q347023": [
    "EWI",
    "alto saxophone",
@@ -940,6 +1707,12 @@
    "piano",
    "saxophone",
    "tenor saxophone"
+  ],
+  "Q347180": [
+   "guitar"
+  ],
+  "Q347986": [
+   "guitar"
   ],
   "Q348177": [
    "backing vocalist",
@@ -953,6 +1726,7 @@
    "hammered dulcimer",
    "marimba",
    "mark tree",
+   "quena",
    "rototom",
    "tam-tam",
    "tambourine",
@@ -964,11 +1738,51 @@
    "guitar",
    "voice"
   ],
+  "Q349101": [
+   "guitar"
+  ],
   "Q349146": [
    "drum kit",
    "melodica",
    "percussion instrument",
    "piano"
+  ],
+  "Q349799": [
+   "guitar",
+   "voice"
+  ],
+  "Q349892": [
+   "guitar"
+  ],
+  "Q350481": [
+   "guitar"
+  ],
+  "Q3514381": [
+   "guitar"
+  ],
+  "Q352452": [
+   "guitar",
+   "voice"
+  ],
+  "Q352473": [
+   "guitar"
+  ],
+  "Q352999": [
+   "guitar",
+   "voice"
+  ],
+  "Q3544087": [
+   "flat mandolin",
+   "guitar",
+   "voice"
+  ],
+  "Q3544122": [
+   "guitar",
+   "voice"
+  ],
+  "Q3544877": [
+   "guitar",
+   "voice"
   ],
   "Q354490": [
    "guitar",
@@ -979,6 +1793,14 @@
    "cello",
    "double bass",
    "trumpet"
+  ],
+  "Q355382": [
+   "guitar",
+   "piano",
+   "voice"
+  ],
+  "Q355397": [
+   "guitar"
   ],
   "Q355512": [
    "bass guitar",
@@ -997,8 +1819,20 @@
    "bass instrument",
    "guitar"
   ],
+  "Q357176": [
+   "guitar"
+  ],
   "Q357179": [
    "drum kit"
+  ],
+  "Q357310": [
+   "bass",
+   "drum kit",
+   "guitar",
+   "harmonica",
+   "keyboard instrument",
+   "musical keyboard",
+   "voice"
   ],
   "Q358538": [
    "drum kit",
@@ -1008,14 +1842,100 @@
    "piano",
    "voice"
   ],
+  "Q358732": [
+   "guitar"
+  ],
+  "Q358842": [
+   "fretless guitar",
+   "guitar"
+  ],
+  "Q360485": [
+   "guitar"
+  ],
+  "Q361677": [
+   "cello",
+   "flute",
+   "guitar",
+   "piano",
+   "violin"
+  ],
+  "Q362333": [
+   "guitar"
+  ],
   "Q362564": [
    "trumpet"
+  ],
+  "Q363320": [
+   "guitar"
+  ],
+  "Q365478": [
+   "banjo",
+   "guitar",
+   "piano"
+  ],
+  "Q365567": [
+   "chromatic harmonica",
+   "guitar",
+   "violin"
+  ],
+  "Q366758": [
+   "guitar"
+  ],
+  "Q366777": [
+   "guitar"
+  ],
+  "Q366807": [
+   "guitar",
+   "voice"
   ],
   "Q367508": [
    "alto saxophone",
    "bass clarinet",
    "clarinet",
    "flute"
+  ],
+  "Q367617": [
+   "guitar"
+  ],
+  "Q369898": [
+   "guitar",
+   "voice"
+  ],
+  "Q370293": [
+   "classical guitar"
+  ],
+  "Q370560": [
+   "12-string guitar",
+   "guitar",
+   "piano",
+   "tambourine",
+   "violin",
+   "voice"
+  ],
+  "Q370726": [
+   "Dobro",
+   "guitar",
+   "slide guitar",
+   "voice"
+  ],
+  "Q371289": [
+   "guitar"
+  ],
+  "Q372278": [
+   "guitar"
+  ],
+  "Q372797": [
+   "guitar"
+  ],
+  "Q373669": [
+   "guitar"
+  ],
+  "Q374962": [
+   "guitar"
+  ],
+  "Q375040": [
+   "guitar",
+   "voice"
   ],
   "Q37615": [
    "voice"
@@ -1025,14 +1945,42 @@
    "bass instrument",
    "guitar"
   ],
+  "Q379560": [
+   "cello",
+   "guitar"
+  ],
+  "Q380125": [
+   "guitar"
+  ],
   "Q380261": [
    "guitar",
    "harmonica",
    "voice"
   ],
+  "Q380289": [
+   "guitar",
+   "piano",
+   "voice"
+  ],
+  "Q380304": [
+   "guitar"
+  ],
+  "Q381450": [
+   "guitar"
+  ],
+  "Q381797": [
+   "guitar"
+  ],
   "Q382962": [
    "guitar",
    "voice"
+  ],
+  "Q383926": [
+   "guitar",
+   "voice"
+  ],
+  "Q389242": [
+   "guitar"
   ],
   "Q392": [
    "Richter-tuned harmonica",
@@ -1077,17 +2025,45 @@
   "Q418729": [
    "drum kit"
   ],
+  "Q4257031": [
+   "guitar"
+  ],
+  "Q4298254": [
+   "guitar"
+  ],
+  "Q430932": [
+   "guitar"
+  ],
+  "Q431060": [
+   "guitar"
+  ],
   "Q431244": [
    "bass guitar",
    "electronic drum",
    "keyboard instrument",
    "voice"
   ],
+  "Q431401": [
+   "guitar",
+   "trumpet",
+   "voice"
+  ],
   "Q433054": [
+   "guitar"
+  ],
+  "Q433073": [
    "guitar"
   ],
   "Q433273": [
    "bass guitar",
+   "guitar"
+  ],
+  "Q433661": [
+   "guitar",
+   "prepared guitar",
+   "violin"
+  ],
+  "Q433726": [
    "guitar"
   ],
   "Q434593": [
@@ -1096,18 +2072,52 @@
    "double bass",
    "guitar"
   ],
+  "Q434968": [
+   "electric guitar",
+   "guitar"
+  ],
+  "Q435306": [
+   "guitar",
+   "voice"
+  ],
   "Q435552": [
    "guitar",
    "voice"
+  ],
+  "Q435965": [
+   "guitar",
+   "harmonica",
+   "voice"
+  ],
+  "Q436169": [
+   "guitar",
+   "lute"
   ],
   "Q436209": [
    "guitar",
    "voice"
   ],
+  "Q436648": [
+   "guitar"
+  ],
+  "Q437551": [
+   "electronic keyboard",
+   "guitar",
+   "piano",
+   "voice"
+  ],
+  "Q438092": [
+   "electric guitar",
+   "guitar"
+  ],
   "Q438106": [
    "electric guitar",
    "guitar",
    "voice"
+  ],
+  "Q438542": [
+   "guitar",
+   "organ"
   ],
   "Q438635": [
    "The peak instrument, Bass.",
@@ -1118,6 +2128,9 @@
    "Gibson SG"
   ],
   "Q439426": [
+   "guitar"
+  ],
+  "Q440048": [
    "guitar"
   ],
   "Q44122": [
@@ -1131,9 +2144,25 @@
    "guitar",
    "voice"
   ],
+  "Q443007": [
+   "guitar",
+   "voice"
+  ],
   "Q44315": [
    "guitar",
    "voice"
+  ],
+  "Q443327": [
+   "guitar"
+  ],
+  "Q443818": [
+   "guitar"
+  ],
+  "Q445136": [
+   "guitar"
+  ],
+  "Q445448": [
+   "guitar"
   ],
   "Q445648": [
    "acoustic guitar",
@@ -1143,6 +2172,12 @@
    "lap steel guitar",
    "piano",
    "ukulele",
+   "voice"
+  ],
+  "Q44570": [
+   "bass instrument",
+   "drum kit",
+   "guitar",
    "voice"
   ],
   "Q445829": [
@@ -1155,6 +2190,12 @@
    "tenor saxophone",
    "vibraphone",
    "voice"
+  ],
+  "Q446286": [
+   "guitar"
+  ],
+  "Q44653": [
+   "guitar"
   ],
   "Q44767": [
    "ARP Chroma",
@@ -1172,11 +2213,32 @@
   "Q448235": [
    "drum kit"
   ],
+  "Q449239": [
+   "guitar",
+   "voice"
+  ],
   "Q449535": [
+   "guitar"
+  ],
+  "Q449658": [
+   "guitar"
+  ],
+  "Q45001": [
+   "guitar",
+   "voice"
+  ],
+  "Q450815": [
+   "guitar"
+  ],
+  "Q45116": [
    "guitar"
   ],
   "Q451849": [
    "trumpet"
+  ],
+  "Q452227": [
+   "guitar",
+   "voice"
   ],
   "Q452411": [
    "bass instrument",
@@ -1199,22 +2261,53 @@
   "Q453604": [
    "drum kit"
   ],
+  "Q453949": [
+   "guitar",
+   "voice"
+  ],
   "Q454031": [
    "drum kit"
+  ],
+  "Q454309": [
+   "Western concert flute",
+   "acoustic guitar",
+   "electric guitar",
+   "recorder"
   ],
   "Q454320": [
    "banjo",
    "guitar",
    "voice"
   ],
+  "Q454372": [
+   "guitar"
+  ],
   "Q454692": [
    "harmonica",
    "voice"
+  ],
+  "Q454933": [
+   "guitar"
   ],
   "Q455018": [
    "flute",
    "piano",
    "saxophone",
+   "voice"
+  ],
+  "Q455723": [
+   "guitar",
+   "voice"
+  ],
+  "Q455818": [
+   "guitar"
+  ],
+  "Q456005": [
+   "guitar",
+   "voice"
+  ],
+  "Q457060": [
+   "guitar",
    "voice"
   ],
   "Q458229": [
@@ -1225,8 +2318,23 @@
    "synthesizer",
    "voice"
   ],
+  "Q460114": [
+   "guitar"
+  ],
+  "Q460445": [
+   "guitar"
+  ],
+  "Q46132": [
+   "guitar"
+  ],
+  "Q463185": [
+   "guitar"
+  ],
   "Q4636": [
    "voice"
+  ],
+  "Q464619": [
+   "guitar"
   ],
   "Q464728": [
    "guitar",
@@ -1245,6 +2353,10 @@
    "harmonica",
    "voice"
   ],
+  "Q465808": [
+   "guitar",
+   "keyboard instrument"
+  ],
   "Q466966": [
    "drum kit",
    "percussion guitare",
@@ -1253,8 +2365,20 @@
   "Q46755": [
    "clarinet"
   ],
+  "Q4676209": [
+   "guitar"
+  ],
   "Q467690": [
    "voice"
+  ],
+  "Q468054": [
+   "guitar"
+  ],
+  "Q469262": [
+   "guitar"
+  ],
+  "Q46976": [
+   "guitar"
   ],
   "Q471032": [
    "bass instrument",
@@ -1264,11 +2388,17 @@
   "Q471811": [
    "guitar"
   ],
+  "Q472404": [
+   "guitar"
+  ],
   "Q472644": [
    "conga"
   ],
   "Q474045": [
    "voice"
+  ],
+  "Q47522656": [
+   "guitar"
   ],
   "Q48187": [
    "guitar",
@@ -1277,6 +2407,11 @@
   ],
   "Q484030": [
    "guitar"
+  ],
+  "Q484302": [
+   "drum kit",
+   "guitar",
+   "voice"
   ],
   "Q485490": [
    "drum kit"
@@ -1290,6 +2425,29 @@
    "guitar",
    "voice"
   ],
+  "Q498045": [
+   "guitar",
+   "keyboard instrument",
+   "piano"
+  ],
+  "Q498715": [
+   "guitar",
+   "piano"
+  ],
+  "Q498745": [
+   "guitar"
+  ],
+  "Q499662": [
+   "guitar"
+  ],
+  "Q502896": [
+   "guitar",
+   "voice"
+  ],
+  "Q503770": [
+   "guitar",
+   "voice"
+  ],
   "Q504671": [
    "acoustic bass guitar",
    "bass instrument",
@@ -1299,10 +2457,34 @@
    "drum kit",
    "trombone"
   ],
+  "Q504996": [
+   "guitar"
+  ],
+  "Q505072": [
+   "guitar",
+   "voice"
+  ],
+  "Q505285": [
+   "guitar",
+   "voice"
+  ],
   "Q505677": [
    "bass instrument",
    "guitar",
    "voice"
+  ],
+  "Q506950": [
+   "guitar"
+  ],
+  "Q510361": [
+   "drum",
+   "flute",
+   "guitar",
+   "piano",
+   "voice"
+  ],
+  "Q511488": [
+   "guitar"
   ],
   "Q5137024": [
    "drum",
@@ -1322,6 +2504,9 @@
   "Q518063": [
    "guitar"
   ],
+  "Q527834": [
+   "guitar"
+  ],
   "Q527853": [
    "alto saxophone",
    "clarinet",
@@ -1329,8 +2514,16 @@
    "saxophone",
    "soprano saxophone"
   ],
+  "Q529643": [
+   "guitar"
+  ],
   "Q530377": [
    "drum kit"
+  ],
+  "Q533284": [
+   "guitar",
+   "sampler",
+   "voice"
   ],
   "Q533935": [
    "trumpet"
@@ -1347,6 +2540,22 @@
    "piano",
    "saxophone",
    "voice"
+  ],
+  "Q538543": [
+   "guitar",
+   "voice"
+  ],
+  "Q539116": [
+   "guitar",
+   "voice"
+  ],
+  "Q539955": [
+   "Appalachian dulcimer",
+   "guitar",
+   "mandolin"
+  ],
+  "Q540533": [
+   "guitar"
   ],
   "Q544387": [
    "piano",
@@ -1371,8 +2580,42 @@
    "guitar",
    "voice"
   ],
+  "Q557207": [
+   "guitar"
+  ],
   "Q557299": [
    "bass guitar",
+   "voice"
+  ],
+  "Q560354": [
+   "guitar",
+   "voice"
+  ],
+  "Q561053": [
+   "guitar"
+  ],
+  "Q56733980": [
+   "drum kit",
+   "guitar",
+   "keyboard instrument",
+   "synthesizer",
+   "voice"
+  ],
+  "Q57642": [
+   "guitar"
+  ],
+  "Q576535": [
+   "guitar"
+  ],
+  "Q5770882": [
+   "guitar",
+   "voice"
+  ],
+  "Q580371": [
+   "Baroque guitar",
+   "lute",
+   "theorbo",
+   "viol family",
    "voice"
   ],
   "Q585984": [
@@ -1386,13 +2629,64 @@
    "guitar",
    "voice"
   ],
+  "Q592483": [
+   "guitar"
+  ],
   "Q5928": [
    "glockenspiel",
    "guitar",
    "kazoo",
    "voice"
   ],
+  "Q5969": [
+   "guitar",
+   "voice"
+  ],
   "Q601427": [
+   "guitar"
+  ],
+  "Q601977": [
+   "guitar"
+  ],
+  "Q609325": [
+   "electronic keyboard"
+  ],
+  "Q61334": [
+   "guitar"
+  ],
+  "Q6141038": [
+   "guitar",
+   "mandolin",
+   "voice"
+  ],
+  "Q615123": [
+   "guitar"
+  ],
+  "Q61730": [
+   "guitar",
+   "voice"
+  ],
+  "Q629761": [
+   "guitar",
+   "voice"
+  ],
+  "Q6381482": [
+   "guitar"
+  ],
+  "Q655450": [
+   "guitar"
+  ],
+  "Q657604": [
+   "guitar"
+  ],
+  "Q6782364": [
+   "guitar"
+  ],
+  "Q6782784": [
+   "bass guitar",
+   "guitar"
+  ],
+  "Q6837921": [
    "guitar"
   ],
   "Q68543": [
@@ -1417,8 +2711,18 @@
    "electronic keyboard",
    "guitar"
   ],
+  "Q705784": [
+   "guitar"
+  ],
+  "Q707293": [
+   "guitar"
+  ],
   "Q707857": [
    "double bass"
+  ],
+  "Q709044": [
+   "guitar",
+   "voice"
   ],
   "Q709698": [
    "bass guitar",
@@ -1429,6 +2733,19 @@
   "Q710357": [
    "drum kit"
   ],
+  "Q711197": [
+   "guitar",
+   "voice"
+  ],
+  "Q713183": [
+   "guitar",
+   "voice"
+  ],
+  "Q713829": [
+   "guitar",
+   "musical keyboard",
+   "voice"
+  ],
   "Q714": [
    "Marcodi",
    "harmonica",
@@ -1437,13 +2754,30 @@
    "piano",
    "voice"
   ],
+  "Q714602": [
+   "guitar",
+   "mandolin",
+   "voice"
+  ],
   "Q714845": [
+   "guitar",
+   "voice"
+  ],
+  "Q719681": [
    "guitar",
    "voice"
   ],
   "Q72096": [
    "guitar",
    "violin"
+  ],
+  "Q722003": [
+   "guitar"
+  ],
+  "Q723430": [
+   "bass guitar",
+   "guitar",
+   "voice"
   ],
   "Q72720": [
    "bass guitar",
@@ -1455,10 +2789,16 @@
   "Q729933": [
    "guitar"
   ],
+  "Q730082": [
+   "guitar"
+  ],
   "Q731254": [
    "drum kit",
    "harmonica",
    "voice"
+  ],
+  "Q732049": [
+   "guitar"
   ],
   "Q732319": [
    "bass instrument",
@@ -1472,6 +2812,10 @@
    "soprano saxophone",
    "tenor saxophone"
   ],
+  "Q736851": [
+   "guitar",
+   "voice"
+  ],
   "Q739681": [
    "guitar",
    "voice"
@@ -1479,6 +2823,17 @@
   "Q741119": [
    "guitar",
    "voice"
+  ],
+  "Q7497095": [
+   "guitar"
+  ],
+  "Q7505117": [
+   "bass guitar",
+   "guitar",
+   "keyboard instrument"
+  ],
+  "Q753668": [
+   "guitar"
   ],
   "Q7542": [
    "Linn LM-1",
@@ -1492,11 +2847,55 @@
    "piano",
    "voice"
   ],
+  "Q764843": [
+   "bass guitar",
+   "bass instrument",
+   "double bass",
+   "guitar",
+   "voice"
+  ],
   "Q765416": [
    "drum kit"
   ],
+  "Q7678153": [
+   "guitar",
+   "mandolin"
+  ],
+  "Q769328": [
+   "guitar",
+   "voice"
+  ],
+  "Q779389": [
+   "guitar"
+  ],
+  "Q7827686": [
+   "guitar"
+  ],
+  "Q8055977": [
+   "guitar"
+  ],
+  "Q8055980": [
+   "guitar"
+  ],
+  "Q8060497": [
+   "guitar"
+  ],
+  "Q816502": [
+   "guitar",
+   "voice"
+  ],
   "Q818041": [
    "drum kit"
+  ],
+  "Q819016": [
+   "guitar",
+   "percussion instrument",
+   "voice"
+  ],
+  "Q822029": [
+   "audio effects unit",
+   "guitar",
+   "voice"
   ],
   "Q826598": [
    "electronic keyboard",
@@ -1504,14 +2903,48 @@
    "synthesizer",
    "voice"
   ],
+  "Q838994": [
+   "guitar"
+  ],
+  "Q841247": [
+   "guitar",
+   "voice"
+  ],
   "Q84148": [
    "piano"
+  ],
+  "Q842850": [
+   "guitar",
+   "voice"
   ],
   "Q8446": [
    "guitar",
    "voice"
   ],
+  "Q855207": [
+   "guitar",
+   "voice"
+  ],
+  "Q861227": [
+   "bass guitar",
+   "guitar"
+  ],
+  "Q888316": [
+   "guitar",
+   "voice"
+  ],
+  "Q9017419": [
+   "guitar"
+  ],
+  "Q9125175": [
+   "guitar"
+  ],
   "Q918447": [
+   "piano",
+   "voice"
+  ],
+  "Q919156": [
+   "guitar",
    "piano",
    "voice"
   ],
@@ -1527,14 +2960,42 @@
   "Q93349": [
    "voice"
   ],
+  "Q935983": [
+   "guitar",
+   "voice"
+  ],
   "Q939947": [
    "double bass"
+  ],
+  "Q943804": [
+   "bass guitar",
+   "guitar",
+   "lute",
+   "piano",
+   "piano accordion"
   ],
   "Q948561": [
    "guitar"
   ],
+  "Q955635": [
+   "guitar"
+  ],
+  "Q9641151": [
+   "guitar"
+  ],
+  "Q968498": [
+   "guitar"
+  ],
   "Q971465": [
    "bass guitar"
+  ],
+  "Q980220": [
+   "guitar"
+  ],
+  "Q983338": [
+   "guitar",
+   "harmonica",
+   "voice"
   ]
  }
 }
