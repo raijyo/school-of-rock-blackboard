@@ -1,0 +1,101 @@
+// 指示書 075: 進路相談室を、本物の Wikidata・Wikipedia の返事で確かめる。黒板にいない20人を1人ずつ入れて、最後まで相談する。
+// 問い合わせは1人ずつ、間を空ける。結果は表にして、ログ（LIVE で始まる行）と tests/live-out/career.md に書く
+const { test, expect } = require("@playwright/test");
+const fs = require("fs");
+const path = require("path");
+
+const GRAPH = JSON.parse(fs.readFileSync(path.join(__dirname, "..", "docs", "data", "graph.json"), "utf8"));
+// graph.json にいないことを、この確認の初めにも確かめる（いたら表に書いて飛ばす）
+const PEOPLE = [
+  // 日本の人（data/jp_rooms_check.md の、見つからなかった人から5人）
+  "吾妻光良", "陳信輝", "思い出野郎Aチーム", "田我流", "KEMURI",
+  "toe", "七尾旅人", "中村佳穂", "Ovall", "民謡クルセイダーズ",
+  // 海外の人
+  "Khruangbin", "Tinariwen", "Nubya Garcia", "Snarky Puppy", "Rhiannon Giddens",
+  "Kae Tempest", "Arooj Aftab", "Anoushka Shankar", "Mdou Moctar", "Tems",
+];
+const names = new Set(GRAPH.nodes.flatMap((n) => [n.name, n.ja].filter(Boolean).map((x) => x.toLowerCase())));
+const byId = new Map(GRAPH.nodes.map((n) => [n.id, n]));
+
+test("進路相談室（075）: 黒板にいない20人を本物の返事で相談する", async ({ page }) => {
+  const rows = [];
+  await page.addInitScript(() => {
+    try {
+      if (!sessionStorage.getItem("live075")) { localStorage.clear(); sessionStorage.setItem("live075", "1"); }
+      for (const k of ["corridor", "classroom", "staff", "board", "music"]) localStorage.setItem(`touch.tour.${k}`, "1");
+      localStorage.setItem("tour.v1", JSON.stringify({ intro: 1, board: 1 }));
+    } catch (_) { /* よい */ }
+  });
+  for (const who of PEOPLE) {
+    if (names.has(who.toLowerCase())) { rows.push({ who, skip: "黒板にいる" }); continue; }
+    const row = { who };
+    try {
+      await page.goto("about:blank");
+      await page.goto("index.html#/career/");
+      await expect(page.locator("#career-input")).toBeVisible({ timeout: 60_000 });
+      const t0 = Date.now();
+      await page.locator("#career-input").fill(who);
+      await page.locator("#career-input").press("Enter");
+      const first = page.locator(".career-answers button, .career-pickroom, .career-cand");
+      await first.first().waitFor({ state: "visible", timeout: 40_000 });
+      row.first = (Date.now() - t0) / 1000;
+      if (await page.locator(".career-cand").count()) {
+        row.cands = await page.locator(".career-cand b").allTextContents();
+        await page.locator(".career-cand").first().click();
+        await page.locator(".career-answers button, .career-pickroom").first().waitFor({ state: "visible", timeout: 40_000 });
+      }
+      row.ask = (Date.now() - t0) / 1000;
+      row.say = (await page.locator("#career-talk p").last().textContent().catch(() => "")) || "";
+      // 教室を選ぶ形になったら、いちばん上の教室を選ぶ。選ぶと質問が始まるか
+      if (await page.locator(".career-pickroom").count() && !(await page.locator(".career-answers button").count())) {
+        row.pickedRoom = await page.locator(".career-pickroom").first().getAttribute("data-room");
+        await page.locator(".career-pickroom").first().click();
+        row.afterPick = await page.locator(".career-answers button").first().waitFor({ state: "visible", timeout: 10_000 }).then(() => "質問が出た", () => "何も起きない");
+      }
+      // 最後まで答える（いちばん上の答え）
+      for (let i = 0; i < 14; i++) {
+        const b = page.locator(".career-answers button").first();
+        if (!(await b.isVisible().catch(() => false))) break;
+        await b.click();
+        await page.waitForTimeout(250);
+      }
+      const live = await page.evaluate(() => window.Career._live());
+      const o = live.outs[0] || null;
+      row.room = o ? o.room : row.pickedRoom || null;
+      row.since = o ? o.since : null;
+      row.wd = o ? o.links.filter((l) => l.type === "influence" || l.type === "member").length : 0;
+      row.mention = o ? o.links.filter((l) => l.type === "mention").length : 0;
+      row.like = o ? o.links.filter((l) => l.type === "like").length : 0;
+      row.top = o ? o.links.slice(0, 5).map((l) => { const n = byId.get(l.to); return n ? n.ja || n.name : l.to; }) : [];
+      const linked = new Set(o ? o.links.map((l) => l.to) : []);
+      row.results = live.results.map((x) => {
+        const n = byId.get(x.id) || {};
+        const why = [];
+        if (linked.has(x.id)) why.push("つながり");
+        if (row.room && (n.rooms || []).includes(row.room)) why.push("ジャンル");
+        if (row.since && x.year && Math.abs(x.year - row.since) <= 10) why.push("年");
+        return { name: x.name, album: x.album, year: x.year, room: x.room, ok: why };
+      });
+    } catch (e) {
+      row.err = String(e).split("\n")[0].slice(0, 160);
+    }
+    rows.push(row);
+    console.log(`LIVE ${JSON.stringify(row)}`);
+    await page.waitForTimeout(4000); // 問い合わせの間を空ける
+  }
+  // 表
+  const md = ["| 人 | 質問か教室まで | 教室 | つながり（Wikidata・記事に名前・内容が近い） | 出た3枚（理由） |", "|---|---|---|---|---|"];
+  for (const r of rows) {
+    if (r.skip) { md.push(`| ${r.who} | （${r.skip}） | | | |`); continue; }
+    if (r.err) { md.push(`| ${r.who} | 止まった: ${r.err} | | | |`); continue; }
+    const res = (r.results || []).map((x) => `${x.name}『${x.album}』（${x.ok.join("・") || "理由なし"}）`).join("<br>");
+    md.push(`| ${r.who} | ${r.ask.toFixed(1)}秒${r.cands ? "（候補から選んだ）" : ""}${r.pickedRoom ? `（教室を選ぶ形→${r.afterPick}）` : ""} | ${r.room || "-"} | ${r.wd}・${r.mention}・${r.like} | ${res} |`);
+  }
+  const ok2 = rows.filter((r) => r.results && r.results.filter((x) => x.ok.length).length >= 2).length;
+  const fast = rows.filter((r) => r.ask != null && r.ask <= 15).length;
+  md.push("", `15秒以内に質問か教室: ${fast} / ${rows.filter((r) => !r.skip).length} 人。3枚のうち2枚以上に理由: ${ok2} 人`);
+  const out = path.join(__dirname, "live-out");
+  fs.mkdirSync(out, { recursive: true });
+  fs.writeFileSync(path.join(out, "career.md"), md.join("\n") + "\n");
+  for (const l of md) console.log(`LIVETABLE ${l}`);
+});
