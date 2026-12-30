@@ -1590,6 +1590,13 @@
   // 外の木。世界の学校は背の高い木、日本の学校は丸い桜やもみじ。冬は葉のない枝
   function outTree(g, x, base, h, season, jp, k) {
     const trunk = "#5a4232";
+    if (k % 3 === 1) {
+      // 冬でも緑の木: 世界の学校は先のとがった木、日本の学校は横に広がる松
+      R(g, x - 1, base - h * 0.3, 2, h * 0.3, trunk);
+      if (jp) for (let q = 0; q < 3; q++) { const yy = base - h * (0.4 + q * 0.17), ww = Math.round(h * (0.36 - q * 0.08)); ellipse(g, x + (q % 2 ? 3 : -3), yy, ww, 3, "#2e5a34"); ellipse(g, x + (q % 2 ? 3 : -3), yy - 1, ww - 2, 1, "#4a7a4a"); }
+      else for (let q = 0; q < Math.round(h * 0.8); q++) R(g, x - Math.floor(q / 4), base - h + q, Math.floor(q / 4) * 2 + 1, 1, q % 6 < 2 ? "#3a6a40" : "#2a5030");
+      return;
+    }
     R(g, x - 1, base - h * 0.45, 3, h * 0.45, trunk); R(g, x - 1, base - h * 0.45, 1, h * 0.45, "#7a5e48");
     if (season === "winter") {
       for (let b = 0; b < 5; b++) { const dir = b % 2 ? 1 : -1, y = base - h * (0.45 + b * 0.1); for (let q = 0; q < 6 - b; q++) R(g, x + dir * q, y - q, 1, 1, trunk); }
@@ -1635,6 +1642,7 @@
         for (const [ry, rx] of [[0.55, 0.42], [0.8, 0.5]]) { const cy = gy + (y1 - gy) * ry, cx = A + w / 2; for (let x = -rx * w; x < rx * w; x++) { const yy = cy - Math.sqrt(Math.max(0, 1 - (x / (rx * w)) ** 2)) * (y1 - gy) * 0.35; R(g, cx + x, yy, 1, 1, "#f8f6ee"); } }
         g.globalAlpha = 1;
         for (let x = A + 8; x < B - 6; x += 6) R(g, x, gy - 7, 1, 8, "#7a7a72"); R(g, A + 6, gy - 7, w - 12, 1, "#8a8a82"); R(g, A + 6, gy - 4, w - 12, 1, "#8a8a8280"); // フェンス
+        for (let x = A + 10, k = 0; x < B - 10; x += 14, k++) { ellipse(g, x, gy - 2, 8, 4, k % 2 ? "#3a6a3a" : "#2e5a30"); R(g, x - 4, gy - 5, 3, 1, "#5a8a50"); } // フェンスの前の植え込み
         // 外の木（季節の色）と街灯
         for (let x = A + 16, k = 0; x < B - 10; x += 38, k++) outTree(g, x + Math.round(Pixel.hash(k + A) * 8), gy + 2 + (k % 2) * 6, 46 + (k % 3) * 8, season, jp, k);
         for (const lx of [A + Math.round(w * 0.3), A + Math.round(w * 0.78)]) { R(g, lx, gy - 30, 1, 32, "#4a4a4a"); R(g, lx - 2, gy - 32, 5, 2, "#4a4a4a"); if (night || part === "evening") { g.globalAlpha = 0.35; disc(g, lx, gy - 29, 6, "#ffe8a0"); g.globalAlpha = 1; R(g, lx - 1, gy - 30, 3, 2, "#fff4c8"); } }
@@ -1653,7 +1661,7 @@
         R(g, A, WB, w, H - WB, "#a9a393");
         for (let y = WB + 8, k = 0; y < H; y += 10 + k * 2, k++) {
           R(g, A, y, w, 1, "#958f80");
-          for (let x = A + ((k * 16) % 32); x < B; x += 32) { const v = Pixel.hash(x * 7 + y); if (v < 0.25 || v > 0.8) { g.globalAlpha = 0.08; R(g, x + 1, y + 1, 31, 9 + k * 2, v < 0.25 ? "#000" : "#fff"); g.globalAlpha = 1; } }
+          for (let x = A + ((k * 16) % 32); x < B - 1; x += 32) { const v = Pixel.hash(x * 7 + y); if (v < 0.25 || v > 0.8) { g.globalAlpha = 0.08; R(g, x + 1, y + 1, Math.min(31, B - x - 1), Math.min(9 + k * 2, H - y - 1), v < 0.25 ? "#000" : "#fff"); g.globalAlpha = 1; } }
         }
         for (let x = A; x < B; x += 32) R(g, x, WB, 1, H - WB, "#958f80");
         if (!night) {
