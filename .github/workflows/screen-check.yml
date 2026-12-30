@@ -45,6 +45,9 @@ jobs:
         run: |
           npm ci
           npx playwright install --with-deps chromium
+      - name: データを分けた形にする（指示書 077。分ける前の日のデータでも、分けた形で確かめる。分けてあれば何もしない）
+        working-directory: .
+        run: python3 scripts/ids.py --split docs/data/graph.json
       - name: 画面を確かめる（${{ matrix.project }} ${{ matrix.shard }}）
         env:
           CI: "1"

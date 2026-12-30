@@ -145,7 +145,8 @@ test("廊下: 掲示板の内容が graph.json と一致し、押すとその人
   const id = await nb.getAttribute("data-id");
   const text = await nb.innerText();
   const check = await page.evaluate(async ([id, text]) => {
-    const g = await (await fetch("data/graph.json")).json();
+    // 黒板が読んで元の形に戻したもの（分けた graph_more.json も足したもの。指示書 077）
+    const g = window.__board.graph();
     const n = g.nodes.find((x) => x.id === id);
     if (!n) return "人が見つからない";
     const age = +(text.match(/今年で(\d+)年/) || [])[1];

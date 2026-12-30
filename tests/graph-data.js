@@ -43,7 +43,44 @@ function compact(g) {
   return out;
 }
 
-const raw = () => JSON.parse(fs.readFileSync(FILE, "utf8"));
+// 指示書 077: 最初の表示に使わない項目は graph_more.json に分けてある。確かめる側は、足して分ける前と同じ形にする（scripts/ids.py の merge_more と同じ）
+function mergeMore(g, more) {
+  if (!g.more || !more || more.v !== g.more.v || (more.rows || []).length !== g.nodes.length) return g;
+  g.nodes.forEach((n, i) => {
+    const row = more.rows[i];
+    if (!row) return;
+    const [rest, wiki, genres] = row;
+    if (rest) n.albums = (n.albums || []).concat(rest);
+    if (wiki) n.wiki = wiki;
+    if (genres !== 0) n.genres = genres;
+  });
+  delete g.more;
+  return g;
+}
+// 分ける（scripts/ids.py の split_more と同じ）。返すのは [最初に読む形, graph_more.json の中身]
+function splitMore(g0) {
+  const g = JSON.parse(JSON.stringify(g0));
+  const rows = g.nodes.map((n) => {
+    const al = n.albums || [];
+    const k = Math.max(0, al.findIndex((a) => a.t));
+    const rest = al.slice(k + 1);
+    if (rest.length) n.albums = al.slice(0, k + 1);
+    const wiki = n.wiki || 0;
+    delete n.wiki;
+    const genres = "genres" in n ? n.genres : 0;
+    delete n.genres;
+    return !rest.length && !wiki && genres === 0 ? 0 : [rest.length ? rest : 0, wiki, genres];
+  });
+  const v = require("crypto").createHash("sha1").update(JSON.stringify(rows)).digest("hex").slice(0, 12);
+  g.more = { file: "graph_more.json", v };
+  return [g, { v, fields: ["albums", "wiki", "genres"], rows }];
+}
+const MORE = path.join(path.dirname(FILE), "graph_more.json");
+const raw = () => {
+  const g = JSON.parse(fs.readFileSync(FILE, "utf8"));
+  if (!g.more) return g;
+  try { return mergeMore(g, JSON.parse(fs.readFileSync(MORE, "utf8"))); } catch (_) { return g; }
+};
 const loadGraph = () => expand(raw());
 
-module.exports = { expand, compact, raw, loadGraph };
+module.exports = { expand, compact, raw, loadGraph, mergeMore, splitMore };

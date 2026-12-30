@@ -16,6 +16,8 @@ import re
 import sys
 from datetime import date
 from pathlib import Path
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from ids import read_graph  # noqa: E402  graph_more.json も足して読む（指示書 077）
 
 ROOT = Path(__file__).resolve().parent.parent
 GRAPH = ROOT / "docs" / "data" / "graph.json"
@@ -86,7 +88,7 @@ def run(graph, lists=None, today=None):
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.parse_args(argv)
-    graph = json.loads(GRAPH.read_text(encoding="utf-8"))
+    graph = read_graph(GRAPH)
     data = run(graph)
     OUT.write_text(json.dumps(data, ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8")
     print(f"代表曲: 教室のプレイリストから、曲のある人 {len(data['songs'])} 人")

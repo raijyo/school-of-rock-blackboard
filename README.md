@@ -28,6 +28,7 @@
 GitHub Actions（毎週月曜 3:00）
   scripts/collect.py  … Wikidata・ListenBrainz・MusicBrainz から集めて data/raw/ に保存
   scripts/build.py    … data/raw/ と data/external/*.csv をまとめて docs/data/graph.json を作る
+                        （アルバムの2枚目から・wiki・ジャンルは docs/data/graph_more.json に分ける。読むときは scripts/ids.py の read_graph）
 GitHub Pages
   docs/               … 黒板の画面（HTML・CSS・JS だけ。サーバー不要）
 ```

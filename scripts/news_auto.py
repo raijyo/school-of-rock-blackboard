@@ -38,6 +38,8 @@ import time
 import urllib.parse
 import urllib.request
 from pathlib import Path
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from ids import read_graph  # noqa: E402  graph_more.json も足して読む（指示書 077）
 
 ROOT = Path(__file__).resolve().parent.parent
 GRAPH = ROOT / "docs" / "data" / "graph.json"
@@ -73,7 +75,7 @@ def log(*a):
 
 def board():
     from ids import restore_mbid
-    g = restore_mbid(json.loads(GRAPH.read_text(encoding="utf-8")))
+    g = read_graph(GRAPH)
     return g.get("nodes", [])
 
 

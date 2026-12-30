@@ -20,6 +20,8 @@ import urllib.parse
 import urllib.request
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from ids import read_graph  # noqa: E402  graph_more.json も足して読む（指示書 077）
 
 ROOT = Path(__file__).resolve().parent.parent
 GRAPH = ROOT / "docs" / "data" / "graph.json"
@@ -123,7 +125,7 @@ def shorten(text: str, limit: int = MAX_CHARS) -> str:
 
 
 def main():
-    graph = json.loads(GRAPH.read_text(encoding="utf-8"))
+    graph = read_graph(GRAPH)
     cache = json.loads(CACHE.read_text(encoding="utf-8")) if CACHE.exists() else {}
     now = int(time.time())
     todo = []
