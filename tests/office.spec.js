@@ -203,6 +203,12 @@ test("今日の気分（074）: 答えると決まった言葉のあと、その
   await page.evaluate(() => { window.__officeSpeed = 1; });
   await expect.poll(async () => (await st(page)).beat.ask).toBe(true);
   const mood = P.moods[0];
+  // 気分の札は8つとも、札の場所の中に全部見える
+  const out = await page.evaluate(() => {
+    const c = document.querySelector("#office .ofc-card").getBoundingClientRect();
+    return [...document.querySelectorAll("#office .ofc-mood")].filter((b) => { const r = b.getBoundingClientRect(); return r.top < c.top || r.bottom > c.bottom || r.left < c.left || r.right > c.right || r.bottom > window.innerHeight; }).map((b) => b.textContent);
+  });
+  expect(out, "はみ出す気分の札").toEqual([]);
   await page.locator("#office .ofc-mood", { hasText: mood }).click();
   await expect.poll(async () => (await st(page)).beat.text).toBe(S.hello.mood_say[mood]);
   await page.locator("#office .ofc-text").click();
@@ -261,7 +267,7 @@ test("校長室（074）: いちばん最初に1回だけお礼。2回目は出�
   const seen = await collect(page, (s) => s.some((b) => b.talk), 30_000);
   const T = lines(P.thanks);
   expect(seen.slice(0, T.length).map((b) => b.text), "お礼が先").toEqual(T);
-  expect(seen[T.length].text).toBe(lines(S.hello.first)[0]);
+  expect(seen[T.length].text, "お礼のあとは、同じあいさつをくり返さない").toBe(lines(S.hello.first).slice(-1)[0]);
   const pr = await page.evaluate(() => JSON.parse(localStorage.getItem("principal.v1")));
   expect(pr.thanked).toBe(true);
   expect(pr.songs.length, "教えた曲は残る").toBe(1);

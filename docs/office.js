@@ -108,7 +108,7 @@
       const c = left[0];
       mem.chats = mem.chats.concat(c.id);
       save();
-      return lines(c.lines).map((l) => ({ text: l, place, extra: `chat:${c.id}` }));
+      return lines(c.lines).map((l) => ({ text: l, place: PLACES.includes(c.place) ? c.place : place, extra: `chat:${c.id}` }));
     }
     if (comments.length) {
       let left = comments.filter((c) => !mem.quotes.includes(c.text));
@@ -132,7 +132,8 @@
       // いちばん最初に1回だけ、今までのお礼（principal.json の thanks）
       if (window.Principal && !window.Principal.thanked()) for (const l of lines(P().thanks)) out.push({ text: l, place: "window", thanks: true });
       if (out.length) out[out.length - 1].thanksEnd = true;
-      if (!mem.visits) for (const l of lines(H.first)) out.push({ text: l, place: "window" });
+      // お礼を言ったあとは、同じあいさつ（よく来たね・ありがとう）をくり返さず、最後の1つだけ
+      if (!mem.visits) for (const l of lines(H.first).slice(out.length ? -1 : 0)) out.push({ text: l, place: "window" });
       else { const l = pick1(lines(H.again)); if (l) out.push({ text: l, place: "window" }); }
       mem.visits += 1;
       save();
@@ -275,7 +276,6 @@
     talk.setAttribute("aria-label", "校長の話（押すと次へ）");
     const tag = el("b", "ofc-tag", "校長 raijyo");
     const text = el("p", "ofc-text");
-    const extra = el("div", "ofc-extra");
     const live = el("p", "ofc-live");
     live.setAttribute("aria-live", "polite");
     const ctl = el("div", "ofc-ctl");
@@ -285,7 +285,7 @@
     ctl.append(prev, pause);
     const top = el("div", "ofc-talk-top");
     top.append(tag, ctl);
-    talk.append(top, text, extra, live);
+    talk.append(top, text, live);
     talk.addEventListener("click", () => next());
     const shelf = el("div", "ofc-shelf has-x");
     shelf.hidden = true;
@@ -293,7 +293,7 @@
     shelf.setAttribute("aria-label", "おすすめの棚");
     shelf.addEventListener("keydown", (e) => { if (e.key === "Escape") closeShelf(); });
     root.append(head, stage, talk, shelf);
-    ui = { root, stage, cv, card, talk, text, extra, live, pause, prev, shelf, shelfBtn, backBtn, onlyKept: false };
+    ui = { root, stage, cv, card, talk, text, live, pause, prev, shelf, shelfBtn, backBtn, onlyKept: false };
     window.addEventListener("resize", layout);
     layout();
   }
@@ -301,7 +301,6 @@
   function renderBeat(b) {
     ui.text.textContent = b.text.slice(0, E.typed);
     ui.live.textContent = b.text; // 読み上げは、1つの吹き出しにつき1回
-    ui.extra.replaceChildren();
     ui.askBar = null;
     ui.talk.classList.toggle("asking", !!b.ask);
     if (b.ask && b.answered === undefined) {
@@ -310,11 +309,13 @@
       const bar = el("div", "ofc-askbar");
       const fill = el("i");
       bar.append(fill);
-      ui.extra.append(chips, bar);
+      // 気分の札は、ジャケットの札と同じ場所に出す（会話の窓に足すと、スマホで窓が画面の下へはみ出す）
+      ui.card.dataset.key = "ask";
+      ui.card.className = "ofc-card ask";
+      ui.card.replaceChildren(chips, bar);
       ui.askBar = fill;
-    }
+    } else renderCard(b.card || null);
     ui.prev.disabled = E.ix <= 0;
-    renderCard(b.card || null);
   }
   // ジャケットの札（アルバム）か、名言の札
   function renderCard(c) {
@@ -467,12 +468,12 @@
     return out;
   }
   const LAYOUT = {
-    wide: { w: 320, h: 180, floor: 136, shelf: { x: 6, y: 52, w: 48, h: 84 }, player: { x: 58, y: 112 }, organ: { x: 90, y: 100 }, leslie: { x: 133, y: 98 }, window: { x: 150, y: 14, w: 64, h: 62 },
+    wide: { w: 320, h: 180, floor: 136, shelf: { x: 6, y: 52, w: 48, h: 84 }, player: { x: 58, y: 112 }, organ: { x: 106, y: 100 }, leslie: { x: 137, y: 98 }, window: { x: 152, y: 14, w: 64, h: 62 },
       guitar: { x: 222, y: 70 }, amp: { x: 232, y: 112 }, epiano: { x: 258, y: 112 }, chair: { x: 150, y: 150 },
-      at: { window: 182, guitar: 204, epiano: 276, organ: 110, shelf: 40 } },
-    tall: { w: 180, h: 200, floor: 150, shelf: { x: 3, y: 62, w: 34, h: 88 }, player: { x: 38, y: 128 }, organ: { x: 58, y: 116 }, leslie: { x: 98, y: 114 }, window: { x: 62, y: 10, w: 56, h: 50 },
+      at: { window: 184, guitar: 204, epiano: 274, organ: 107, shelf: 40 } },
+    tall: { w: 180, h: 200, floor: 150, shelf: { x: 3, y: 62, w: 34, h: 88 }, player: { x: 7, y: 55, top: true }, organ: { x: 58, y: 116 }, leslie: { x: 98, y: 114 }, window: { x: 62, y: 10, w: 56, h: 50 },
       guitar: { x: 118, y: 86 }, amp: { x: 126, y: 128 }, epiano: { x: 142, y: 128 }, chair: { x: 78, y: 170 },
-      at: { window: 90, guitar: 108, epiano: 158, organ: 76, shelf: 22 } },
+      at: { window: 90, guitar: 108, epiano: 158, organ: 59, shelf: 26 } },
   };
   const me = { x: 182, tx: 182, step: 0, sit: false };
   function setPlace(p) {
@@ -515,7 +516,7 @@
     }
     // プレーヤー（アルバムの紹介のあいだ、盤が回り、針が下りる）
     const p = L.player;
-    R(p.x - 2, p.y + 6, 30, F - p.y - 6, "#4a2a14"); R(p.x - 2, p.y + 4, 30, 3, "#6a3e22");
+    if (!p.top) { R(p.x - 2, p.y + 6, 30, F - p.y - 6, "#4a2a14"); R(p.x - 2, p.y + 4, 30, 3, "#6a3e22"); } // スマホの縦は幅がないので、棚の上に置く
     R(p.x, p.y - 4, 26, 9, "#2a2a2a"); R(p.x + 1, p.y - 3, 24, 7, "#3a3a3a");
     g.fillStyle = "#111"; g.beginPath(); g.ellipse(p.x + 11, p.y, 9, 3, 0, 0, Math.PI * 2); g.fill();
     if (album) { const k = still ? 0 : Math.floor(t / 120) % 4; R(p.x + 5 + k * 2, p.y - 1, 2, 1, "#c0392b"); R(p.x + 10, p.y, 3, 1, "#e2b84a"); }
