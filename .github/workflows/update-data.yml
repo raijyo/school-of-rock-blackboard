@@ -79,6 +79,10 @@ jobs:
         if: ${{ !cancelled() }}
         run: python scripts/build.py
 
+      - name: GenTeam が次に調べる人の一覧を作る
+        if: ${{ !cancelled() }}
+        run: python scripts/genteam_targets.py
+
       # 校長室の「今日の気分は?」のカードに出す代表曲（指示書 071）。教室のプレイリストから。ネットにはつながない
       # （ListenBrainz の人気の曲は鍵を求めて断られるので、取りに行くのをやめた。曲のない人は画面で代表アルバムを出す）
       - name: 代表曲をまとめる（教室のプレイリストから）

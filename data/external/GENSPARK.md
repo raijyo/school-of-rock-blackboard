@@ -1,5 +1,10 @@
 # Genspark への調査依頼文
 
+> **GenTeam の毎日の仕事（2026-12-30〜）**: 毎日 21:00 に、依頼文 1〜3 のうち行数がいちばん少ないテーマを1つ選び、
+> [TARGETS.md](TARGETS.md) のそのテーマの一覧を上から順に調べて、CSV 1本（60行程度）を genspark/<日付> ブランチの PR にする。
+> TARGETS.md はデータを作り直すたびに自動で更新され、調べ終わった人は消えるので、毎回同じ手順で続けられる。
+> 取り込みは Claude が月曜朝にまとめて行う（GenTeam がマージする必要はない）。
+
 黒板アプリで線（つながり）が足りないところを、Genspark に調べてもらうための依頼文です。
 下の「依頼文」の枠の中を、上から下まで丸ごとコピーして Genspark に貼り付けてください。
 1回に1つずつ頼むと、取りこぼしが少なくなります。
@@ -96,6 +101,8 @@ Genspark には「スケジュール（定期実行）」と「GitHub コネク�
 ```
 あなたは音楽評論のリサーチャーです。日本のロック・ポップのアーティスト同士の「誰が誰から影響を受けたか」を、根拠のURL付きで集めてCSVにしてください。
 
+■ 今回調べる人: まず data/external/TARGETS.md の「japan」の一覧を上から順に（すでに調べた人は自動で外してある）。一覧が尽きたら下の対象から
+
 ■ 対象（この人たちを中心に。ここにない日本のアーティストが相手でもOK）
 はっぴいえんど, 大滝詠一, 細野晴臣, 松本隆, 鈴木茂, ティン・パン・アレー, イエロー・マジック・オーケストラ, 坂本龍一, 山下達郎, 竹内まりや, 松任谷由実, 中島みゆき, キャロル, 矢沢永吉, RCサクセション, 忌野清志郎, 憂歌団, ARB, ザ・スターリン, フラワー・トラベリン・バンド, サザンオールスターズ, BOØWY, 布袋寅泰, THE BLUE HEARTS, ザ・ハイロウズ, ユニコーン, 奥田民生, X JAPAN, LUNA SEA, L'Arc〜en〜Ciel, GLAY, B'z, THE YELLOW MONKEY, スピッツ, Mr.Children, BLANKEY JET CITY, THEE MICHELLE GUN ELEPHANT, フィッシュマンズ, ゆらゆら帝国, NUMBER GIRL, 向井秀徳, くるり, SUPERCAR, Hi-STANDARD, ELLEGARDEN, the pillows, BUMP OF CHICKEN, ASIAN KUNG-FU GENERATION, 椎名林檎, 東京事変, 銀杏BOYZ, サンボマスター, RADWIMPS, サカナクション, ONE OK ROCK, 米津玄師, King Gnu, Official髭男dism, Vaundy, 羊文学, Kroi
 
@@ -126,6 +133,8 @@ artist,target,relation,source_url,strength,note,artist_genre,target_genre,artist
 ```
 あなたは音楽史のリサーチャーです。ブルースのミュージシャン同士、またブルースからロックへの「誰が誰から影響を受けたか」を、根拠のURL付きで集めてCSVにしてください。
 
+■ 今回調べる人: まず data/external/TARGETS.md の「blues」の一覧を上から順に（すでに調べた人は自動で外してある）。一覧が尽きたら下の対象から
+
 ■ 対象（この人たちを中心に。相手は誰でもOK）
 Charley Patton, Son House, Robert Johnson, Blind Lemon Jefferson, Blind Willie Johnson, Lead Belly, Ma Rainey, Bessie Smith, Memphis Minnie, Mississippi John Hurt, Skip James, Big Bill Broonzy, T-Bone Walker, Lightnin' Hopkins, Muddy Waters, Howlin' Wolf, Willie Dixon, Little Walter, Sonny Boy Williamson II, Elmore James, Jimmy Reed, John Lee Hooker, B.B. King, Albert King, Freddie King, Otis Rush, Buddy Guy, Junior Wells, Koko Taylor, Big Mama Thornton, R. L. Burnside, Taj Mahal, Stevie Ray Vaughan, Robert Cray, Gary Clark Jr., 憂歌団
 
@@ -155,6 +164,8 @@ artist,target,relation,source_url,strength,note,artist_genre,target_genre,artist
 
 ```
 あなたは音楽ライターのリサーチャーです。2010年代〜2020年代に出てきたアーティストが「誰から影響を受けたか」「誰と似ていると言われるか」を、根拠のURL付きで集めてCSVにしてください。
+
+■ 今回調べる人: まず data/external/TARGETS.md の「recent」の一覧を上から順に（すでに調べた人は自動で外してある）。一覧が尽きたら下の対象から
 
 ■ 対象（この人たちを中心に）
 海外: Måneskin, Greta Van Fleet, Twenty One Pilots, Ghost, Mitski, Yungblud, The Warning, Beabadoobee, Glass Animals, Foster the People, The Neighbourhood, Lewis Capaldi, Benson Boone, Dominic Fike, Molchat Doma, The Hu, Wet Leg, Fontaines D.C., Black Country, New Road, Idles, Boygenius, Phoebe Bridgers, Billie Eilish, Olivia Rodrigo, Tame Impala, Arctic Monkeys
