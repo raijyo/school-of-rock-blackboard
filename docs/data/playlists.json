@@ -513,6 +513,17 @@
       "checked": "2026-12-29"
     },
     {
+      "artist_id": "169c0d1b-fcb8-4a43-9097-829aa7b39205",
+      "artist": "Ornette Coleman",
+      "title": "Lonely Woman",
+      "year": "1959",
+      "why": "",
+      "video_id": "YMasmoE-_vY",
+      "video_title": "Lonely Woman (Mono)",
+      "video_channel": "Ornette Coleman - Topic",
+      "checked": "2026-12-30"
+    },
+    {
       "artist_id": "b625448e-bf4a-41c3-a421-72ad46cdb831",
       "artist": "John Coltrane",
       "title": "Giant Steps",
@@ -555,6 +566,39 @@
       "video_title": "I Left My Heart in San Francisco",
       "video_channel": "Tony Bennett - Topic",
       "checked": "2026-12-29"
+    },
+    {
+      "artist_id": "27613b78-1b9d-4ec3-9db5-fa0743465fdd",
+      "artist": "Herbie Hancock",
+      "title": "Cantaloupe Island",
+      "year": "1964",
+      "why": "",
+      "video_id": "otFVFLtRF_s",
+      "video_title": "Cantaloupe Island (Remastered 1999/Rudy Van Gelder Edition)",
+      "video_channel": "Herbie Hancock - Topic",
+      "checked": "2026-12-30"
+    },
+    {
+      "artist_id": "8446fcca-109e-4c6d-a2ff-5a269b32b4c2",
+      "artist": "Chick Corea",
+      "title": "Spain",
+      "year": "1972",
+      "why": "",
+      "video_id": "sEhQTjgoTdU",
+      "video_title": "Spain",
+      "video_channel": "Chick Corea - Topic",
+      "checked": "2026-12-30"
+    },
+    {
+      "artist_id": "0f9997bd-e079-429e-8ccd-9378c9b0c746",
+      "artist": "Weather Report",
+      "title": "Birdland",
+      "year": "1977",
+      "why": "",
+      "video_id": "JI1QCXIXlp8",
+      "video_title": "Birdland (Album Version)",
+      "video_channel": "Weather Report - Topic",
+      "checked": "2026-12-30"
     }
   ],
   "pop": [],
