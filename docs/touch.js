@@ -62,7 +62,9 @@
       for (const [x, y] of c) {
         const r = { x, y, w: MARK, h: MARK };
         if (x < 0 || y < 0 || x + MARK > W || y + MARK > H) continue;
-        if (avoid.some((a) => hit(r, a)) || used.some((a) => hit(r, grow(a, GAP)))) continue;
+        // 近くの目印は上へ 4px はずむ（tap-bob）ので、よける所との間はその分も見る（指示書 083）
+        const up = { x, y: y - 4, w: MARK, h: MARK + 4 };
+        if (avoid.some((a) => hit(up, a)) || used.some((a) => hit(r, grow(a, GAP)))) continue;
         if (strict && others.some((a) => hit(r, a))) continue;
         return r;
       }
@@ -95,7 +97,8 @@
     const W = host.clientWidth, H = host.clientHeight;
     // 初めの案内の文（tap-banner）の上には、目印も札も置かない（指示書 018 の 023 の直し）
     const hb = host.getBoundingClientRect();
-    avoid = [...avoid, ...[...L.querySelectorAll(".tap-banner")].map((b) => {
+    // 「？」のボタン（押せるものを光らせる）の上にも置かない（指示書 083）
+    avoid = [...avoid, ...[...L.querySelectorAll(".tap-banner"), ...host.querySelectorAll(":scope > .tap-help")].map((b) => {
       const a = b.getBoundingClientRect();
       return { x: a.left - hb.left - 4, y: a.top - hb.top - 4, w: a.width + 8, h: a.height + 8 };
     })];
