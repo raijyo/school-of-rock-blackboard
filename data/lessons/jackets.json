@@ -42,6 +42,34 @@
    "found": "Wikidata",
    "checked_title": "Thriller",
    "checked_at": "2026-12-27"
+  },
+  "07": {
+   "title": "Bad",
+   "spotify": "4GE64Gcm59UQC6mtgjn4IK",
+   "found": "Wikidata",
+   "checked_title": "Bad",
+   "checked_at": "2026-12-30"
+  },
+  "08": {
+   "title": "Dangerous",
+   "spotify": "17rMrtfUIKzVNOHdyiJpzR",
+   "found": "Wikidata",
+   "checked_title": "Dangerous",
+   "checked_at": "2026-12-30"
+  },
+  "09": {
+   "title": "HIStory: Past, Present and Future, Book I",
+   "spotify": "3OBhnTLrvkoEEETjFA3Qfk",
+   "found": "MusicBrainz",
+   "checked_title": "HIStory - PAST, PRESENT AND FUTURE - BOOK I",
+   "checked_at": "2026-12-30"
+  },
+  "10": {
+   "title": "Invincible",
+   "spotify": "1dApQomnuUyeG8H5DTjIkV",
+   "found": "Wikidata",
+   "checked_title": "Invincible",
+   "checked_at": "2026-12-30"
   }
  }
 }
