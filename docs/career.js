@@ -13,7 +13,7 @@
 
   // ---------------------------------------------------------------- 点の付け方（ここ1か所で決める）
   const SCORE = {
-    type: { influence: 1.0, member: 0.9, similar: 0.75, mention: 0.8, like: 0.7, other: 0.5 }, // 線の種類ごとの重み
+    type: { influence: 1.0, member: 0.9, similar: 0.75, mention: 0.6, like: 0.8, other: 0.5 }, // 線の種類ごとの重み
     hop2: 0.5, // 線を2本たどった人は、1本の人の半分
     late: -0.8, // 最初の活動から35年より後のアルバム（亡くなったあとの編集盤など）しかない人
     close: { base: -0.3, sim: 1.4, year: 0.3 }, // 黒板にいない人の相談で、ジャンル・年の近さから足した人（ジャンルの重なり 0〜1 にかける・年が12年以内）
@@ -653,16 +653,24 @@
   const AREA_OF = { Q17: "as", Q30: "na", Q16: "na", Q145: "uk", Q21: "uk", Q22: "uk", Q25: "uk", Q142: "eu", Q183: "eu", Q38: "eu", Q29: "eu", Q34: "eu", Q20: "eu", Q33: "eu", Q35: "eu", Q55: "eu", Q31: "eu", Q27: "eu", Q189: "eu",
     Q884: "as", Q148: "as", Q408: "as", Q664: "as", Q865: "as", Q155: "la", Q414: "la", Q96: "la", Q241: "la", Q766: "la" };
   // Wikidata の説明（「日本のロックバンド」など）から教室を決める
-  const DESC_ROOM = [["hiphop", /ヒップホップ|ラッパー/], ["classical", /クラシック|指揮者|オペラ/], ["jazz", /ジャズ/], ["blues", /ブルース(?!・?ロック)/], ["reggae", /レゲエ|スカ(?:バンド|・|パンク)/],
-    ["electronic", /エレクトロ|テクノ|ハウス|DJ/], ["soul", /ソウル|ファンク|R&B|ゴスペル/], ["folk", /フォーク|カントリー/], ["rock", /ロック|パンク|メタル/], ["pop", /ポップ|アイドル|歌謡/]];
+  // 英語の説明（"American rapper" など）でも決める（指示書 075）
+  const DESC_ROOM = [["hiphop", /ヒップホップ|ラッパー|hip[- ]?hop|rapper/i], ["classical", /クラシック|指揮者|オペラ|classical|conductor|opera|sitar/i], ["jazz", /ジャズ|jazz/i], ["blues", /ブルース(?!・?ロック)|\bblues\b(?! rock)/i], ["reggae", /レゲエ|スカ(?:バンド|・|パンク)|reggae|\bska\b/i],
+    ["electronic", /エレクトロ|テクノ|ハウス|DJ|electronic|techno|house music/i], ["soul", /ソウル|ファンク|R&B|ゴスペル|\bsoul\b|\bfunk|gospel/i], ["folk", /フォーク|カントリー|民謡|folk|country|bluegrass/i], ["rock", /ロック|パンク|メタル|\brock\b|punk|metal/i], ["pop", /ポップ|アイドル|歌謡|\bpop\b/i]];
   const roomOfDesc = (d) => { const x = DESC_ROOM.find(([id, re]) => re.test(d || "") && (ctx.data().rooms || []).some((r) => r.id === id)); return x ? x[0] : roomOfGenres([d || ""]); };
   async function outsider(it) {
     const R = window.Requests, box = $("#career-ask"), name = it.ja || it.name;
     say(`${name}ですね。まだ黒板にいない人なので、近い人を調べます。少し待っていてください。`);
     box.replaceChildren(h("p", { class: "career-sub career-wait" }, "つながりを調べています…"));
-    const limited = async (f, bad) => { const tm = R.withTimeout(R.TIMEOUT); try { return await f(tm.signal); } catch (_) { return bad; } finally { tm.done(); } };
-    const rel = await limited((sig) => R.relations(it.qid, sig), { ok: false });
-    const near = rel.ok && rel.articles && Object.keys(rel.articles).length ? await limited((sig) => R.around(rel.articles, sig), new Map()) : new Map();
+    // 指示書 075: 名前を入れてから15秒以内に質問か教室が出るように、問い合わせを分けて並べる。
+    // まず軽い問い合わせ（ジャンル・国・記事の題）。そのあと、重い問い合わせ（つながり）と記事の近い人を同時に。時間切れでも、届いた分は使う
+    const limited = async (ms, f, bad) => { const tm = R.withTimeout(ms); try { return await f(tm.signal); } catch (_) { return bad; } finally { tm.done(); } };
+    const basics = R.relBasics ? await limited(4000, (sig) => R.relBasics(it.qid, sig), { ok: false }) : await limited(R.TIMEOUT, (sig) => R.relations(it.qid, sig), { ok: false });
+    const arts = basics.ok && basics.articles && Object.keys(basics.articles).length ? basics.articles : null;
+    const [lk, near] = await Promise.all([
+      R.relLinks ? limited(6500, (sig) => R.relLinks(it.qid, sig), { ok: false }) : Promise.resolve({ ok: false }),
+      arts ? limited(6500, (sig) => R.around(arts, sig), new Map()) : Promise.resolve(new Map()),
+    ]);
+    const rel = basics.ok || lk.ok ? { ok: true, links: [...(basics.links || []), ...(lk.links || [])], genres: basics.genres || [], countries: basics.countries || [], articles: basics.articles || {} } : { ok: false };
     if ($("#career").hidden || !box.querySelector(".career-wait")) return; // 待っているあいだに部屋を出た・入れ直した
     begin(it, rel, near, null);
   }
@@ -672,7 +680,7 @@
     const node = { id: `out:${it.qid || name}`, out: true, name, ja: it.ja || null, qid: it.qid, genres: rel.genres || [], albums: [], rooms: [] };
     if (it.start) node.since = it.start; else if (it.birth) node.guess = it.birth + 22; // 年が分からない人は、生まれた年から見当を付ける（画面には書かない）
     const cs = (rel.countries || []).slice();
-    if (!cs.length) { const m = /^(日本|アメリカ|イギリス)/.exec(it.desc || ""); if (m) cs.push({ 日本: "Q17", アメリカ: "Q30", イギリス: "Q145" }[m[1]]); } // 国の欄がない人は、説明の書き出しで見る
+    if (!cs.length) { const m = /^(日本|アメリカ|イギリス|Japanese|American|British|English|Scottish)/.exec(it.desc || ""); if (m) cs.push({ 日本: "Q17", アメリカ: "Q30", イギリス: "Q145", Japanese: "Q17", American: "Q30", British: "Q145", English: "Q145", Scottish: "Q145" }[m[1]]); } // 国の欄がない人は、説明の書き出しで見る
     if (cs.length) { node.jp = cs.includes("Q17") ? 1 : 0; const a = cs.map((c) => AREA_OF[c]).find(Boolean); if (a) node.area = a; }
     const byQ = new Map(base.nodes.filter((n) => n.qid).map((n) => [n.qid, n])), byMb = new Map(base.nodes.filter((n) => n.mbid).map((n) => [n.mbid, n]));
     const links = [], have = new Set();
@@ -687,18 +695,34 @@
     const lang = ["ja", "en"].find((l) => rel.articles && rel.articles[l]);
     const wp = lang ? [{ label: "Wikipedia", url: `https://${lang}.wikipedia.org/wiki/${encodeURIComponent(rel.articles[lang].replace(/ /g, "_"))}` }] : [];
     const sim = E.genreSim({ nodes: base.nodes });
-    for (const [qid, o] of near) {
+    // 記事に名前が出てくるだけの人（記事の下の一覧: 同じレーベル、賞の受賞者など）は、内容が近い記事やジャンルの近さより軽く見る（指示書 075）。
+    // 名前だけの人が多い記事ほど、1人あたりを軽くする
+    const onBoard = [...near].filter(([qid]) => byQ.has(qid));
+    const mentionOnly = onBoard.filter(([, o]) => o.links && !o.like).length;
+    const crowd = mentionOnly > 20 ? 20 / mentionOnly : 1;
+    for (const [qid, o] of onBoard) {
       const n = byQ.get(qid);
-      if (!n || have.has(n.id)) continue;
+      if (have.has(n.id)) continue;
+      const g = sim(node, n).v, like = o.like ? 1 - o.like / 41 : 0;
+      let w = 0.45 * like + 0.35 * g + (o.links ? 0.12 * Math.min(2, o.links) * (o.like ? 1 : crowd) : 0);
+      if (o.links && !o.like && g < 0.2) w *= 0.5; // 名前が出てくるだけで、ジャンルも遠い
+      if (w < 0.05) continue;
       have.add(n.id);
-      const w = (o.links ? 0.35 : 0.25) + 0.35 * sim(node, n).v + (o.links > 1 ? 0.15 : 0) + (o.like ? 0.2 * (1 - o.like / 60) : 0);
-      links.push({ to: n.id, e: { s: node.id, t: n.id, type: o.links ? "mention" : "like", w, src: wp } });
+      links.push({ to: n.id, e: { s: node.id, t: n.id, type: o.like ? "like" : "mention", w, src: wp } });
     }
     links.sort((a, b) => b.e.w - a.e.w || ctx.imp(b.to) - ctx.imp(a.to));
     // 教室: 選んだ教室 → ジャンル → 説明 → つながった人でいちばん多い教室
+    // つながった人の教室は、つながりの強さで数える（記事に名前が出てくるだけの人は軽く）
     const votes = new Map();
-    for (const l of links.slice(0, 12)) { const r = (ctx.byId().get(l.to).rooms || [])[0]; if (r) votes.set(r, (votes.get(r) || 0) + 1); }
-    const room = pick || roomOfGenres(node.genres) || roomOfDesc(it.desc) || ([...votes].sort((a, b) => b[1] - a[1])[0] || [])[0];
+    for (const l of links.slice(0, 12)) { const r = (ctx.byId().get(l.to).rooms || [])[0]; if (r) votes.set(r, (votes.get(r) || 0) + l.e.w); }
+    // 指示書 075: ジャンルの1つ目だけで決めず、ジャンル全部・説明・つながった人の教室を足して、いちばん多い教室にする
+    const score = new Map(), add = (r, v) => { if (r) score.set(r, (score.get(r) || 0) + v); };
+    const rooms = new Set((base.rooms || []).map((r) => r.id));
+    node.genres.forEach((g, i) => add(roomOfGenre(g, rooms), i === 0 ? 1.5 : 1));
+    add(DESC_ROOM.some(([id, re]) => re.test(it.desc || "") && rooms.has(id)) ? roomOfDesc(it.desc) : null, 1.5);
+    const vmax = Math.max(0, ...votes.values());
+    for (const [r, v] of votes) add(r, vmax ? 1.5 * v / vmax : 0);
+    const room = pick || ([...score].sort((a, b) => b[1] - a[1])[0] || [])[0] || null;
     entry = { it, rel, near, id: node.id, asked: entry && entry.it === it ? entry.asked : false };
     if (!room) return roomChoice(`${name}のことは、調べても分かりませんでした。どんな音楽に近いですか？ 教室を選ぶと、そこから質問を始めます。`);
     node.rooms = [room];

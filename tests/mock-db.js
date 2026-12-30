@@ -47,13 +47,16 @@ async function mockDB(page, opt = {}) {
     calls.sparql++;
     const query = new URL(route.request().url()).searchParams.get("query") || "";
     const ids = [...query.matchAll(/wd:(Q\d+)/g)].map((m) => m[1]);
-    if (/P737/.test(query)) { // つながりの問い合わせ
+    // つながりの問い合わせ。重いほう（P737: 影響・メンバー）と軽いほう（P136: ジャンル・国・記事の題）に分かれている（指示書 075）
+    const heavy = /P737/.test(query), light = /P136/.test(query);
+    if (heavy || light) {
       if (opt.relOffline) return route.abort("internetdisconnected");
+      if (heavy && opt.linksSlow) await new Promise((r) => setTimeout(r, opt.linksSlow)); // 本物でよくある: 重いほうだけ時間がかかる
       const r = REL[ids[0]] || { links: [], genres: [] };
-      const bindings = [...r.links.map(([q, rel]) => ({ rel: { value: rel }, other: { value: `http://www.wikidata.org/entity/${q}` }, ...(DB[q] && DB[q].mb ? { mb: { value: DB[q].mb } } : {}) })),
-        ...r.genres.map((g) => ({ rel: { value: "genre" }, gl: { value: g } })),
-        ...(r.countries || []).map((q) => ({ rel: { value: "country" }, other: { value: `http://www.wikidata.org/entity/${q}` } })),
-        ...Object.entries(r.articles || {}).map(([lang, t]) => ({ rel: { value: lang }, gl: { value: t } }))];
+      const bindings = [...(heavy ? r.links : []).map(([q, rel]) => ({ rel: { value: rel }, other: { value: `http://www.wikidata.org/entity/${q}` }, ...(DB[q] && DB[q].mb ? { mb: { value: DB[q].mb } } : {}) })),
+        ...(light ? r.genres : []).map((g) => ({ rel: { value: "genre" }, gl: { value: g } })),
+        ...(light ? r.countries || [] : []).map((q) => ({ rel: { value: "country" }, other: { value: `http://www.wikidata.org/entity/${q}` } })),
+        ...Object.entries(light ? r.articles || {} : {}).map(([lang, t]) => ({ rel: { value: lang }, gl: { value: t } }))];
       return json(route, { results: { bindings } });
     }
     const bindings = ids.filter((id) => DB[id] && DB[id].mb).map((id) => {
