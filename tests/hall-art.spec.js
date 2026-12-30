@@ -65,3 +65,19 @@ for (const [school, hash] of [["世界", "#/"], ["日本", "#/jp/"]]) {
     }
   }
 }
+
+// 季節の木（12-31 の点検）: 春・夏・秋・冬の昼の渡り廊下（世界と日本）
+for (const [school, hash] of [["世界", "#/"], ["日本", "#/jp/"]]) {
+  test(`渡り廊下の季節の木（085）の画像: ${school}`, async ({ page }, testInfo) => {
+    for (const [season, iso] of [["春", "2026-04-10T03:00:00Z"], ["夏", "2026-07-20T03:00:00Z"], ["秋", "2026-10-25T03:00:00Z"], ["冬", "2026-12-14T03:00:00Z"]]) {
+      await page.clock.setFixedTime(new Date(iso));
+      await open(page, hash);
+      await look(page, (await spots(page))[0][1]);
+      await page.waitForTimeout(500);
+      if (!process.env.CI) continue;
+      const b64 = (await page.screenshot({ scale: "css" })).toString("base64"), size = 6000, n = Math.ceil(b64.length / size);
+      const name = `${testInfo.project.name}_085_季節_${school}_${season}`;
+      for (let i = 0; i < n; i++) console.log(`SHOT ${name} ${i + 1}/${n} ${b64.slice(i * size, (i + 1) * size)}`);
+    }
+  });
+}
