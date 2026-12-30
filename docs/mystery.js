@@ -836,7 +836,9 @@
     if (x < 8 || hits(x, y)) { x = r.right - w; y = r.top - hgt - 8; }
     if (map && !map.hidden) { const m = map.getBoundingClientRect(); if (m.width && y + hgt > m.top - 8) x = Math.min(x, m.left - w - 20); } // 弾む動き（072）でも地図に重ならない間
     if (hits(x, y) && map) { const m = map.getBoundingClientRect(); x = m.right - w; y = m.top - hgt - 8; }
-    noteBtn.style.left = `${Math.round(Math.max(8, x))}px`;
+    // 右の端で止める（見つけたときに数の札が付いて幅が増えても、右の地図の側へはのびず、左へのびる）
+    noteBtn.style.left = "";
+    noteBtn.style.right = `${Math.round(doc.documentElement.clientWidth - (Math.max(8, x) + w))}px`;
     noteBtn.style.top = `${Math.round(Math.max(8, y))}px`;
   }
   setInterval(placeNoteBtn, 400);
