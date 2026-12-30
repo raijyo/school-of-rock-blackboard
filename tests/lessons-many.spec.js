@@ -155,6 +155,7 @@ test("特別授業（080）: 枚数が増えたときだけ「新しい授業」
   n = 5;
   await page.unrouteAll({ behavior: "ignoreErrors" });
   await serve(page, { [JP]: () => fake(JP, n) });
+  await page.goto("about:blank"); // 次の日に開き直した形（同じ URL への goto は読み直さない）
   await openStaff(page, "#/jp/staff/");
   await expect.poll(async () => (await staff(page)).fresh).toEqual([JP]);
   await expect(page.locator(".staff-new")).toHaveCount(1);
