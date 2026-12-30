@@ -33,6 +33,16 @@ class PlaylistTests(unittest.TestCase):
         self.assertTrue(p.has_song_title('Artist - ALIVE (Remastered)', 'Alive'))
         self.assertFalse(p.has_song_title('Artist - Another Song', 'Alive'))
 
+    def test_other_versions_are_rejected_or_ranked_lower(self):
+        def score(title, song):
+            return p.candidate_score({'snippet': {'title': title, 'channelTitle': 'Artist - Topic'}}, 'Artist', song)
+        for title in ('Song, Pt. ll', 'Song Part 2', 'Song (Behind The Scenes)', 'Song (Acoustic)', 'Song (Tiny Desk Version)'):
+            self.assertLessEqual(score(title, 'Song'), 0, title)
+        for title in ('Song No. 2', 'Song (Remix)', 'Song (2025 Version)'):
+            self.assertTrue(0 < score(title, 'Song') < score('Song', 'Song'), title)
+        self.assertEqual(score('Song (Pts.1 & 2 / Single Version)', 'Song'), 100)
+        self.assertEqual(score('Song (Pt. 2)', 'Song, Part 2'), 100)
+
     def test_part_variants_parentheses_and_decorations(self):
         for video_title in ('Another Brick in the Wall (Part 2)', 'Another Brick in the Wall (Pt. 2)', 'Another Brick in the Wall (Pt 2)'):
             self.assertTrue(p.has_song_title(video_title, 'Another Brick in the Wall, Part 2'))

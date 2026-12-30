@@ -126,8 +126,14 @@ def candidate_score(item, artist, song=""):
     elif channel_name in (name, name + ' official'): score += 90
     elif 'vevo' in channel_name and name.replace(' ', '') in channel_name.replace(' ', ''): score += 80
     song_words = set(re.findall(r'[a-z]+', song.casefold()))
-    banned = ('cover', 'live', 'lyrics', 'reaction', 'カバー', 'ライブ', '歌詞')
+    banned = ('cover', 'live', 'lyrics', 'reaction', 'karaoke', 'acoustic', 'behind the scenes', 'making of', 'tiny desk', 'カバー', 'ライブ', '歌詞')
     if any(word not in song_words and (word.isascii() or word not in song.casefold()) and re.search(r'(?<![a-z])' + re.escape(word) + r'(?![a-z])', title) for word in banned): score -= 100
+    # 「Pt. II」のような続編は別の曲。題名が続編を指していないときは外す（ll は II の打ち間違い）
+    sequel = r'\b(?:pt|part)\.?\s*(?:[2-9]|ii+|ll+|iv)\b'
+    if re.search(sequel, title) and not re.search(r'\b(?:pt|part)\b', song.casefold()): score -= 100
+    # 録り直しやリミックスは、元の録音がほかにないときだけ使う
+    remake = r'\bno\.\s*[2-9]\b|\bremix|\bnevins\b|\bre-?recorded\b|\b20\d\d version\b'
+    if re.search(remake, title) and not re.search(remake, song.casefold()): score -= 30
     return score
 
 
