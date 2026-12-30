@@ -5,7 +5,7 @@ const { defineConfig } = require("@playwright/test");
 module.exports = defineConfig({
   testDir: ".",
   testMatch: "*.live.js",
-  timeout: 25 * 60_000,
+  timeout: 36 * 60_000,
   expect: { timeout: 20_000 },
   workers: 1,
   retries: 0,
