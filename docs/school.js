@@ -1000,6 +1000,8 @@
     }
     updateNPCs(dt);
     for (const s of hotspots()) if (s.t >= 0) s.t += dt;
+    // 入りかけたところで行き先がなくなったら、入るのをやめて廊下に戻る（行き先なしで入ろうとして画面が止まることがあった）
+    if (corridor.entering && corridor.target == null) { corridor.entering = 0; corridor.openDoor = -1; me.a = 1; me.y = me.ty = Math.max(FLOOR_FAR, me.y); }
     if (corridor.entering) {
       corridor.entering += dt / 0.9;
       me.y -= dt * 18;
@@ -5477,6 +5479,7 @@
         edition: data.edition || "world",
         floorFar: FLOOR_FAR, wallBase: WALL_BASE,
         pending: corridor.pending ? corridor.pending.id : null, // 近くへ歩いている途中の物（指示書 048・062）
+        entering: corridor.entering,
         atDoor: corridor.atDoor == null ? null : doorTouchId(corridor.atDoor), stopAt: corridor.stopAt == null ? null : doorTouchId(corridor.stopAt), // 案内図のボタンで止まったドア（指示書 038）
       };
     },

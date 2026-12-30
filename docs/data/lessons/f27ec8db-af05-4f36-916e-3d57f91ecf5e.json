@@ -5,13 +5,93 @@
  "room": "soul",
  "scope": "アメリカで出たソロのスタジオ・アルバム10枚（『HIStory』は新しく録った2枚目のみ全曲紹介）",
  "note": "出典をもとに書いた解説です。本人の言葉ではありません。",
- "checked_at": "2026-12-26",
+ "checked_at": "2026-12-30",
  "summary": {
   "title": "",
   "text": "",
   "sources": []
  },
  "others": [
+  {
+   "title": "Diana Ross Presents The Jackson 5",
+   "year": 1969,
+   "kind": "グループ作（The Jackson 5）"
+  },
+  {
+   "title": "ABC",
+   "year": 1970,
+   "kind": "グループ作（The Jackson 5）"
+  },
+  {
+   "title": "Third Album",
+   "year": 1970,
+   "kind": "グループ作（The Jackson 5）"
+  },
+  {
+   "title": "Jackson 5 Christmas Album",
+   "year": 1970,
+   "kind": "グループ作（The Jackson 5）"
+  },
+  {
+   "title": "Maybe Tomorrow",
+   "year": 1971,
+   "kind": "グループ作（The Jackson 5）"
+  },
+  {
+   "title": "Lookin' Through the Windows",
+   "year": 1972,
+   "kind": "グループ作（The Jackson 5）"
+  },
+  {
+   "title": "Skywriter",
+   "year": 1973,
+   "kind": "グループ作（The Jackson 5）"
+  },
+  {
+   "title": "G.I.T.: Get It Together",
+   "year": 1973,
+   "kind": "グループ作（The Jackson 5）"
+  },
+  {
+   "title": "Dancing Machine",
+   "year": 1974,
+   "kind": "グループ作（The Jackson 5）"
+  },
+  {
+   "title": "Moving Violation",
+   "year": 1975,
+   "kind": "グループ作（The Jackson 5）"
+  },
+  {
+   "title": "The Jacksons",
+   "year": 1976,
+   "kind": "グループ作（The Jacksons）"
+  },
+  {
+   "title": "Goin' Places",
+   "year": 1977,
+   "kind": "グループ作（The Jacksons）"
+  },
+  {
+   "title": "Destiny",
+   "year": 1978,
+   "kind": "グループ作（The Jacksons）"
+  },
+  {
+   "title": "Triumph",
+   "year": 1980,
+   "kind": "グループ作（The Jacksons）"
+  },
+  {
+   "title": "Victory",
+   "year": 1984,
+   "kind": "グループ作（The Jacksons）"
+  },
+  {
+   "title": "2300 Jackson Street",
+   "year": 1989,
+   "kind": "グループ作（The Jacksons）"
+  },
   {
    "title": "Blood on the Dance Floor: HIStory in the Mix",
    "year": 1997,
@@ -39,7 +119,8 @@
   }
  ],
  "others_sources": [
-  "https://en.wikipedia.org/wiki/Michael_Jackson_albums_discography"
+  "https://en.wikipedia.org/wiki/Michael_Jackson_albums_discography",
+  "https://en.wikipedia.org/wiki/The_Jackson_5_discography"
  ],
  "albums": [
   {
@@ -1361,6 +1442,1077 @@
      "sources": [
       "https://simple.wikipedia.org/wiki/Thriller_(album)",
       "https://ja.wikipedia.org/wiki/%E3%82%B9%E3%83%AA%E3%83%A9%E3%83%BC_(%E3%82%A2%E3%83%AB%E3%83%90%E3%83%A0)"
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Bad",
+   "title_ja": "バッド",
+   "release": "1987-08-31",
+   "label": "Epic",
+   "chalk": "gold",
+   "period": "前作『Thriller』（1982年）の世界的な成功からおよそ5年、マイケル・ジャクソンはクインシー・ジョーンズとの3作目にして最後の共同制作に取り組んだ。1985年から1986年にかけてロサンゼルスの自宅スタジオでビル・ボトレル、マット・フォージャー、ジョン・バーンズ、クリストファー・カレルらとデモを作り込み、1986年8月から1987年7月にかけてウエストレイク・スタジオでクインシー・ジョーンズおよびブルース・スウェディーンと仕上げた。マイケルは約60曲を書いて33曲を録音し、3枚組も考えたが、クインシーの助言で11曲（LPは10曲）に絞り込んだ。",
+   "change": "前作までのディスコや軽いポップの手触りから離れ、より重く引き締まったリズムと鋭い歌唱へ舵を切ったのが最大の変化だ。FM音源シンセサイザーやFairlight CMI、Synclavierといった当時のデジタル機器を重ね、生ドラム、ギター、オルガン、パーカッション、管楽器、デジタル・ギターと組み合わせた。さらに収録11曲中9曲をマイケル自身が作詞作曲し、全曲で共同プロデューサーを務めたことで、音楽面の主導権がいっそう強まった。ハード・ロックからゴスペル、シャッフルのR&B、エキゾチックなバラードまで幅が広がっている。",
+   "about": "1987年8月31日にEpic Recordsから発売されると、Billboard Top Pop Albumsで初登場1位を獲得して6週連続で首位を守り、日本やイギリスを含む24か国以上でも1位となった。LP版は10曲構成（43分28秒）、CD版は「Leave Me Alone」を加えた11曲構成（48分08秒）である。アルバムからは5曲がBillboard Hot 100で1位となり、同一アルバムからの5曲全米1位という史上初の記録を作った。グラミー賞では最優秀録音賞（非クラシック）と、「Leave Me Alone」の最優秀短編ミュージック・ビデオ賞を受賞している。全世界の売上は3,500万枚以上とされ、ソロ初のワールド・ツアー「Bad World Tour」とともに1980年代後半のポップ音楽を象徴する1枚となった。",
+   "comment": "『Thriller』の後という重圧の中で、マイケル自身が曲作りと音作りの中心に立ちきった意欲作だ。デジタル楽器の鋭い質感と生演奏の厚み、そして多彩な歌唱法が1枚の中に同居しており、90年代のセルフ・プロデュース路線へつながる橋渡しの役割もはっきり見える。",
+   "picks": [
+    {
+     "title": "Bad",
+     "note": "重厚なリズムとオルガンがうねる自作曲の表題ナンバー"
+    },
+    {
+     "title": "Man in the Mirror",
+     "note": "ゴスペル合唱団との掛け合いで高まる自己省察のバラード"
+    },
+    {
+     "title": "Smooth Criminal",
+     "note": "心音と鋭いビートで緊張感を組み立てたシンセ・ファンク"
+    }
+   ],
+   "influenced_by": [
+    {
+     "name": "Quincy Jones",
+     "id": "5803c81e-739a-4057-9a5c-cf84e55db630"
+    },
+    {
+     "name": "Stevie Wonder",
+     "id": "1ee18fb3-18a6-4c7f-8ba0-bc41cdd0462e"
+    }
+   ],
+   "influenced": [
+    {
+     "name": "Janet Jackson",
+     "id": "6be2828f-6c0d-4059-99d4-fa18acf1a296"
+    }
+   ],
+   "sources": [
+    "https://en.wikipedia.org/wiki/Bad_(album)",
+    "https://en.wikipedia.org/wiki/Smooth_Criminal",
+    "https://albumism.com/features/tribute-celebrating-30-years-of-michael-jackson-bad"
+   ],
+   "spotify": "4GE64Gcm59UQC6mtgjn4IK",
+   "tracks": [
+    {
+     "side": "A",
+     "no": 1,
+     "title": "Bad",
+     "title_ja": "バッド",
+     "length": "4:07",
+     "writers": "Michael Jackson",
+     "vocal": "マイケル・ジャクソン",
+     "recorded": "1986年11月",
+     "players": "ジョン・ロビンソン（ドラムス）、クインシー・ジョーンズ（制作）、マイケル・ジャクソン（共同制作）",
+     "note": "『Off the Wall』以来の参加となるジョン・ロビンソンの重みのある生ドラムに、デジタル・シンセサイザーの鋭い響きを重ねた表題曲。力強い低域のビートと叫びを交えた張りのあるボーカルが、それまでの柔らかなイメージから一転したタフな音像を打ち出す。当初はプリンスとのデュエット案もあったが、マイケル単独の歌唱で仕上げられた。",
+     "pick": true,
+     "sources": [
+      "https://en.wikipedia.org/wiki/Bad_(album)",
+      "https://albumism.com/features/tribute-celebrating-30-years-of-michael-jackson-bad"
+     ]
+    },
+    {
+     "side": "A",
+     "no": 2,
+     "title": "The Way You Make Me Feel",
+     "title_ja": "ザ・ウェイ・ユー・メイク・ミー・フィール",
+     "length": "4:58",
+     "writers": "Michael Jackson",
+     "vocal": "マイケル・ジャクソン",
+     "recorded": "1986年後半〜1987年前半",
+     "players": "ジェリー・ヘイ（ホーン編曲）、グレッグ・フィリンゲインズ（キーボード）、クインシー・ジョーンズ（制作）、マイケル・ジャクソン（共同制作）",
+     "note": "母キャサリンの「シャッフルのリズムで」という要望から生まれた、弾むようなグルーヴのR&Bナンバー。ブルースの和声と往年のモータウンを思わせるジャズ寄りの明るい質感に、ジェリー・ヘイ率いるホーン隊の編曲と、オフビートで跳ねるグレッグ・フィリンゲインズのベース・ラインや鍵盤が重なる。軽快なコーラスと指パッチンが一体となった1曲。",
+     "sources": [
+      "https://en.wikipedia.org/wiki/Bad_(album)",
+      "https://albumism.com/features/tribute-celebrating-30-years-of-michael-jackson-bad"
+     ]
+    },
+    {
+     "side": "A",
+     "no": 3,
+     "title": "Speed Demon",
+     "title_ja": "スピード・デーモン",
+     "length": "4:02",
+     "writers": "Michael Jackson",
+     "vocal": "マイケル・ジャクソン",
+     "recorded": "1987年前半",
+     "players": "クリストファー・カレル（Synclavier／効果音）、グレッグ・フィリンゲインズ（シンセサイザー）、パウリーニョ・ダ・コスタ（パーカッション）",
+     "note": "交通違反の切符を切られた体験から書かれたファンク・ロック。クリストファー・カレルの提案によるレーシングカーのエンジン音で幕を開け、きびきびとしたベース・ラインとパウリーニョ・ダ・コスタのパーカッションが疾走感を生む。グレッグ・フィリンゲインズのシンセサイザーと硬質なボーカルがかみ合い、機械音と生々しいリズムが交錯する編曲になっている。",
+     "sources": [
+      "https://en.wikipedia.org/wiki/Bad_(album)",
+      "https://albumism.com/features/tribute-celebrating-30-years-of-michael-jackson-bad"
+     ]
+    },
+    {
+     "side": "A",
+     "no": 4,
+     "title": "Liberian Girl",
+     "title_ja": "リベリアン・ガール",
+     "length": "3:52",
+     "writers": "Michael Jackson",
+     "vocal": "マイケル・ジャクソン、レッタ・ンブル（スワヒリ語の語り）",
+     "recorded": "1986年後半",
+     "players": "マイケル・ボディッカー（シンセサイザー）、デヴィッド・ペイチ（シンセサイザー）、スティーヴ・ポーカロ（プログラミング）、パウリーニョ・ダ・コスタ（パーカッション）",
+     "note": "もともと『Victory』（1984年）用に書かれ、再録音で収録されたエキゾチックなバラード。マイケル・ボディッカーやTOTOのデヴィッド・ペイチとスティーヴ・ポーカロによる幾重ものシンセサイザー、波のように広がるパーカッション、シタールのような響きが幻想的な空間を描く。レッタ・ンブルのスワヒリ語の語りを受け、マイケルは柔らかな主旋律と厚いハーモニーを重ねて歌う。",
+     "sources": [
+      "https://en.wikipedia.org/wiki/Bad_(album)",
+      "https://albumism.com/features/tribute-celebrating-30-years-of-michael-jackson-bad"
+     ]
+    },
+    {
+     "side": "A",
+     "no": 5,
+     "title": "Just Good Friends",
+     "title_ja": "ジャスト・グッド・フレンズ",
+     "length": "4:07",
+     "writers": "Terry Britten, Graham Lyle",
+     "vocal": "マイケル・ジャクソン、スティーヴィー・ワンダー",
+     "recorded": "1987年6月",
+     "players": "スティーヴィー・ワンダー（シンセサイザー・ソロ）、クインシー・ジョーンズ（制作）、マイケル・ジャクソン（共同制作）",
+     "note": "アルバムで2曲しかない外部作家によるナンバーのひとつで、スティーヴィー・ワンダーとのデュエット曲。弾けるようなシンセサイザーと明るいモータウン風のポップ感覚が軸になっており、中盤ではスティーヴィー自身がシンセサイザー・ソロを演奏する。ふたりの軽快な声の掛け合いが楽しめるが、後年クインシー・ジョーンズは選曲面で迷いを振り返っている。",
+     "sources": [
+      "https://en.wikipedia.org/wiki/Bad_(album)",
+      "https://albumism.com/features/tribute-celebrating-30-years-of-michael-jackson-bad"
+     ]
+    },
+    {
+     "side": "B",
+     "no": 1,
+     "title": "Another Part of Me",
+     "title_ja": "アナザー・パート・オブ・ミー",
+     "length": "3:54",
+     "writers": "Michael Jackson",
+     "vocal": "マイケル・ジャクソン",
+     "recorded": "1986年9月〜1987年中盤",
+     "players": "ジョン・バーンズ（制作協力）、クインシー・ジョーンズ（制作）、マイケル・ジャクソン（共同制作）",
+     "note": "3D短編映画『Captain EO』（1986年）の終盤で使われた楽曲を、アルバム向けに発展させたシンセ・ファンク。きらめくキーボードとジャズ寄りのブラス・セクションが絡み合い、弾力のあるグルーヴで一体感を高める。未発表曲「Streetwalker」との入れ替え案もあったが、クインシーの判断でB面の幕開けに残された。",
+     "sources": [
+      "https://en.wikipedia.org/wiki/Bad_(album)",
+      "https://albumism.com/features/tribute-celebrating-30-years-of-michael-jackson-bad"
+     ]
+    },
+    {
+     "side": "B",
+     "no": 2,
+     "title": "Man in the Mirror",
+     "title_ja": "マン・イン・ザ・ミラー",
+     "length": "5:18",
+     "writers": "Siedah Garrett, Glen Ballard",
+     "vocal": "マイケル・ジャクソン、アンドレ・クラウチ合唱団",
+     "recorded": "1987年5月〜6月",
+     "players": "アンドレ・クラウチ合唱団（ゴスペル合唱）、クインシー・ジョーンズ（制作）、マイケル・ジャクソン（共同制作）",
+     "note": "サイーダ・ギャレットとグレン・バラードが共作した、ゴスペルとポップを結びつけたバラード。マイケルの要望でミドルエイトを長く広げる構成へと手直しされ、クインシーが招いたアンドレ・クラウチ合唱団の厚いハーモニーが後半で一気に視界を開く。抑制の効いた歌い出しから、合唱団と叫ぶように応じ合うクライマックスまで、起伏の大きい歌唱設計が際立つ。",
+     "pick": true,
+     "sources": [
+      "https://en.wikipedia.org/wiki/Bad_(album)",
+      "https://albumism.com/features/tribute-celebrating-30-years-of-michael-jackson-bad"
+     ]
+    },
+    {
+     "side": "B",
+     "no": 3,
+     "title": "I Just Can't Stop Loving You",
+     "title_ja": "キャント・ストップ・ラヴィング・ユー",
+     "length": "4:13",
+     "writers": "Michael Jackson",
+     "vocal": "マイケル・ジャクソン、サイーダ・ギャレット",
+     "recorded": "1987年4月",
+     "players": "クインシー・ジョーンズ（制作）、マイケル・ジャクソン（共同制作）",
+     "note": "「Man in the Mirror」の共作者でもあるサイーダ・ギャレットを相手に迎えたデュエット・バラード。伴奏は指パッチンやティンパニなどを基調にした余白の多い作りで、ふたりの声の調和が前面に出る。マイケルのソロ作で女性シンガーとのデュエットは『Off the Wall』以来であり、穏やかな掛け合いが後半に向けて温かく膨らんでいく。",
+     "sources": [
+      "https://en.wikipedia.org/wiki/Bad_(album)",
+      "https://albumism.com/features/tribute-celebrating-30-years-of-michael-jackson-bad"
+     ]
+    },
+    {
+     "side": "B",
+     "no": 4,
+     "title": "Dirty Diana",
+     "title_ja": "ダーティ・ダイアナ",
+     "length": "4:40",
+     "writers": "Michael Jackson",
+     "vocal": "マイケル・ジャクソン",
+     "recorded": "1987年1月",
+     "players": "スティーヴ・スティーヴンス（ギター）、クインシー・ジョーンズ（制作）、マイケル・ジャクソン（共同制作）",
+     "note": "3つのヴァースと3つのブリッジを持つ構成で緊張を積み上げるハード・ロック調のナンバー。ビリー・アイドルのギタリストとして知られるスティーヴ・スティーヴンスが鋭いギター・ソロを弾き込み、ダークなうねりを生む。終盤ではマイケルのしゃがれた叫びとアドリブがギターの歪みとせめぎ合い、そのままフェードアウトしていく。",
+     "sources": [
+      "https://en.wikipedia.org/wiki/Bad_(album)",
+      "https://albumism.com/features/tribute-celebrating-30-years-of-michael-jackson-bad"
+     ]
+    },
+    {
+     "side": "B",
+     "no": 5,
+     "title": "Smooth Criminal",
+     "title_ja": "スムーズ・クリミナル",
+     "length": "4:17",
+     "writers": "Michael Jackson",
+     "vocal": "マイケル・ジャクソン",
+     "recorded": "1986年11月〜1987年4月",
+     "players": "ブルース・スウェディーン（エンジニア）、クインシー・ジョーンズ（制作）、マイケル・ジャクソン（共同制作）",
+     "note": "未発表曲「Al Capone」から発展した、緊張感あふれるシンセ・ファンク。冒頭でマイケルの速い心音と荒い呼吸音をHolophonics技術で左右に移動させ、物語の不安を一気に立ち上げる。鋭く刻まれるリズム隊とAマイナーの緊迫した和声の上で、息づかいまで計算されたボーカルが物語を駆動し、後のダンス映像とともに代表的な表現となった。",
+     "pick": true,
+     "sources": [
+      "https://en.wikipedia.org/wiki/Smooth_Criminal",
+      "https://en.wikipedia.org/wiki/Bad_(album)"
+     ]
+    },
+    {
+     "side": "B",
+     "no": 6,
+     "title": "Leave Me Alone",
+     "title_ja": "リーヴ・ミー・アローン",
+     "length": "4:40",
+     "writers": "Michael Jackson",
+     "vocal": "マイケル・ジャクソン",
+     "recorded": "1987年6月",
+     "players": "クインシー・ジョーンズ（制作）、マイケル・ジャクソン（共同制作）",
+     "note": "CD版にボーナス・トラックとして加えられた、アルバム最後の録音・ミックス曲。跳ねるようなリズムと皮肉の効いたメロディに、多重録音されたマイケル自身の厚いコーラスが絡み合う。恋の別れ歌の形式を借りながら、過熱するメディアへの距離感と苛立ちを軽快なポップ構造に包み込んだ1曲で、LP版とは異なる後味でアルバムを締めくくる。",
+     "sources": [
+      "https://en.wikipedia.org/wiki/Bad_(album)",
+      "https://albumism.com/features/tribute-celebrating-30-years-of-michael-jackson-bad"
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Dangerous",
+   "title_ja": "デンジャラス",
+   "release": "1991-11-21",
+   "release_note": "アメリカ発売日は1991年11月26日、日本盤は11月25日",
+   "label": "Epic",
+   "chalk": "sky",
+   "period": "前作『Bad』（1987年）と大規模なワールド・ツアーを終えたマイケル・ジャクソンは、1979年から続いていたクインシー・ジョーンズとの共同制作を離れ、自らの主導で新作に挑んだ。当初はベスト盤に新曲を足す企画『Decade』も検討されたが、1989年6月から1991年10月にかけてRecord OneやLarrabeeなどのスタジオで60〜70曲を録音する中でフル・アルバムへと発展した。制作にはビル・ボトレル、ブルース・スウェディーン、ブラッド・バクサー、そしてニュージャックスウィングを牽引したテディ・ライリーが参加した。",
+   "change": "クインシー不在のもとで初めて全体を総括し、1990年代初頭のヒップホップやニュージャックスウィングを正面から取り込んだのが大きな転換点だ。サンプラーやドラムマシンを軸に、自動車のクラクション、金属音、ガラスの割れる音、鎖の音といった異質な音響を打楽器のように織り込んだ。マイケル自身もラップやビートボックス、スキャットを多用し、より粒立ちの粗いアーバンな音像を作っている。前半にライリー色の濃いダンス曲を並べ、後半はロック、ゴスペル、オーケストラを交えた多彩な構成をとった。",
+   "about": "1991年11月21日にイギリスなどで、同26日にアメリカでEpic Recordsから発売された。Billboard 200で初登場1位を獲得して4週連続で首位を守り、世界14か国以上でも1位となった。全14曲・約77分の長尺盤で、「Black or White」が全米1位に、「Remember the Time」「In the Closet」「Will You Be There」がトップ10に入った。1993年のグラミー賞では最優秀録音賞（非クラシック）を受賞し、全世界での売上は3,200万枚以上（アメリカで8×プラチナ認定）とされる。マーク・ライデンが描いた細密なジャケット画や、大作短編映像群も話題を呼んだ。",
+   "comment": "1980年代の洗練されたポップスから一歩踏み出し、ストリートのリズムと重厚なゴスペル、ハード・ロックまでを1枚に詰め込んだ意欲作だ。打楽器や生活音まで楽器として扱う実験精神と、マイケル自身の幅広い声の表現がぶつかり合い、ソロ作の中でもひときわ立体的な質感を持っている。",
+   "picks": [
+    {
+     "title": "Jam",
+     "note": "スクラッチとホーンが炸裂するニュージャックスウィングの幕開け"
+    },
+    {
+     "title": "Remember the Time",
+     "note": "モータウンの温もりと跳ねるリズムが融合したダンス・ナンバー"
+    },
+    {
+     "title": "Black or White",
+     "note": "軽快なロック・ギターとラップを交えた代表シングル"
+    }
+   ],
+   "influenced_by": [
+    {
+     "name": "Janet Jackson",
+     "id": "6be2828f-6c0d-4059-99d4-fa18acf1a296"
+    },
+    {
+     "name": "James Brown",
+     "id": "20ff3303-4fe2-4a47-a1b6-291e26aa3438"
+    },
+    {
+     "name": "Stevie Wonder",
+     "id": "1ee18fb3-18a6-4c7f-8ba0-bc41cdd0462e"
+    }
+   ],
+   "influenced": [],
+   "sources": [
+    "https://en.wikipedia.org/wiki/Dangerous_(Michael_Jackson_album)",
+    "https://simple.wikipedia.org/wiki/Dangerous_(Michael_Jackson_album)",
+    "https://albumism.com/features/tribute-celebrating-25-years-of-michael-jackson-dangerous"
+   ],
+   "spotify": "17rMrtfUIKzVNOHdyiJpzR",
+   "tracks": [
+    {
+     "no": 1,
+     "title": "Jam",
+     "title_ja": "ジャム",
+     "length": "5:39",
+     "writers": "Michael Jackson, René Moore, Bruce Swedien, Teddy Riley",
+     "vocal": "マイケル・ジャクソン、ヘヴィ・D（ラップ）",
+     "recorded": "1990年6月〜1991年10月",
+     "players": "テディ・ライリー（共同制作）、ブルース・スウェディーン（共同制作）、ヘヴィ・D（ラップ）",
+     "note": "ガラスの割れるような効果音とともに幕を開けるニュージャックスウィングのオープニング曲。鋭く跳ねるスネア、ターンテーブルのスクラッチ、引き締まったホーン・サンプルが渦を巻く密度の高い伴奏が特徴だ。マイケルの切れ味のある歌唱と、テディ・ライリーの推薦で招かれたヘヴィ・Dのラップが重なり、アルバム全体の激しい方向性を一曲目で印象づける。",
+     "pick": true,
+     "sources": [
+      "https://en.wikipedia.org/wiki/Dangerous_(Michael_Jackson_album)",
+      "https://albumism.com/features/tribute-celebrating-25-years-of-michael-jackson-dangerous"
+     ]
+    },
+    {
+     "no": 2,
+     "title": "Why You Wanna Trip on Me",
+     "title_ja": "ホワイ・ユー・ワナ・トリップ・オン・ミー",
+     "length": "5:25",
+     "writers": "Teddy Riley, Bernard Belle",
+     "vocal": "マイケル・ジャクソン",
+     "recorded": "1991年",
+     "players": "テディ・ライリー（共同制作／ギター）",
+     "note": "うねるファンク・ロックのビートに乗せて、世界の社会問題と過熱するメディア報道との対比を歌うナンバー。テディ・ライリーがOvationのアコースティック・ギターを弾いており、当初は別の演奏者に差し替えるつもりだったが、マイケルがその質感を気に入ってそのまま採用された。硬質なドラムと緊張感のある歌いまわしが組み合わさった編曲。",
+     "sources": [
+      "https://en.wikipedia.org/wiki/Dangerous_(Michael_Jackson_album)",
+      "https://albumism.com/features/tribute-celebrating-25-years-of-michael-jackson-dangerous"
+     ]
+    },
+    {
+     "no": 3,
+     "title": "In the Closet",
+     "title_ja": "イン・ザ・クローゼット",
+     "length": "6:32",
+     "writers": "Michael Jackson, Teddy Riley",
+     "vocal": "マイケル・ジャクソン、ミステリー・ガール（モナコ公女ステファニー）",
+     "recorded": "1991年3月〜5月",
+     "players": "テディ・ライリー（共同制作）",
+     "note": "当初マドンナとのデュエットが構想されたものの、最終的には「ミステリー・ガール」名義でモナコ公女ステファニーのささやき声を迎えたダンス・トラック。打ち鳴らされる硬いパーカッションと余白を生かした低音がじわじわと熱を帯びる。マイケルは抑えた息づかいから鋭い高音までを使い分け、静と動のコントラストで緊張感を持続させている。",
+     "sources": [
+      "https://en.wikipedia.org/wiki/Dangerous_(Michael_Jackson_album)",
+      "https://albumism.com/features/tribute-celebrating-25-years-of-michael-jackson-dangerous"
+     ]
+    },
+    {
+     "no": 4,
+     "title": "She Drives Me Wild",
+     "title_ja": "シー・ドライヴズ・ミー・ワイルド",
+     "length": "3:41",
+     "writers": "Michael Jackson, Teddy Riley（ラップ詞：Aqil Davidson）",
+     "vocal": "マイケル・ジャクソン、レックス・ン・エフェクト（ラップ）",
+     "recorded": "1990年",
+     "players": "テディ・ライリー（共同制作）、レックス・ン・エフェクト（ラップ）",
+     "note": "テディ・ライリーがドラムの代わりに自動車のクラクションなどのサンプル音CDをリズムとして組み込んだ実験的な1曲。雑踏のざわめきを思わせる打撃音に、スティーヴィー・ワンダー風のシンセサイザーが重なり、独特の弾むグルーヴを作る。レックス・ン・エフェクトのラップがストリート感を強め、アルバムの中でも異色の音響設計になっている。",
+     "sources": [
+      "https://en.wikipedia.org/wiki/Dangerous_(Michael_Jackson_album)",
+      "https://albumism.com/features/tribute-celebrating-25-years-of-michael-jackson-dangerous"
+     ]
+    },
+    {
+     "no": 5,
+     "title": "Remember the Time",
+     "title_ja": "リメンバー・ザ・タイム",
+     "length": "4:00",
+     "writers": "Teddy Riley, Michael Jackson, Bernard Belle",
+     "vocal": "マイケル・ジャクソン",
+     "recorded": "1991年3月",
+     "players": "テディ・ライリー（共同制作）",
+     "note": "テディ・ライリーのニュージャックスウィングに、往年のモータウンを思わせる温かく親しみやすい旋律を掛け合わせた1曲。弾むリズムと滑らかな鍵盤の音色の上で、マイケルは軽やかな主旋律から終盤の伸びやかなフェイクやスキャットへと自在に展開する。重厚な楽曲が多い前半の中で、もっとも明るく開放的な響きを放っている。",
+     "pick": true,
+     "sources": [
+      "https://en.wikipedia.org/wiki/Dangerous_(Michael_Jackson_album)",
+      "https://albumism.com/features/tribute-celebrating-25-years-of-michael-jackson-dangerous"
+     ]
+    },
+    {
+     "no": 6,
+     "title": "Can't Let Her Get Away",
+     "title_ja": "キャント・レット・ハー・ゲット・アウェイ",
+     "length": "5:00",
+     "writers": "Michael Jackson, Teddy Riley",
+     "vocal": "マイケル・ジャクソン",
+     "recorded": "1990年〜1991年",
+     "players": "テディ・ライリー（共同制作）",
+     "note": "ジェームス・ブラウンへの敬意を思わせるファンクの推進力を持った、前半ラストのダンス曲。連射するようなパーカッション、鋭く鳴るホーン、そしてマイケル自身のビートボックスが複雑に噛み合い、止まらない勢いを生み出す。音数を詰め込んだリズムの上でも歌の切れ味とグルーヴが緩まず、身体を揺らす純粋な快感に徹した作りだ。",
+     "sources": [
+      "https://en.wikipedia.org/wiki/Dangerous_(Michael_Jackson_album)",
+      "https://albumism.com/features/tribute-celebrating-25-years-of-michael-jackson-dangerous"
+     ]
+    },
+    {
+     "no": 7,
+     "title": "Heal the World",
+     "title_ja": "ヒール・ザ・ワールド",
+     "length": "6:25",
+     "writers": "Michael Jackson",
+     "vocal": "マイケル・ジャクソン",
+     "recorded": "1989年12月〜1991年10月",
+     "players": "ブラッド・バクサー（共同制作／編曲）、ブルース・スウェディーン（共同制作）",
+     "note": "前半6曲の激しいニュージャックスウィングから空気を一変させる、穏やかで広がりのあるバラード。ビル・ボトレルの紹介で参加したキーボーディストのブラッド・バクサーと息を合わせて作られ、温かい和声と優しい合唱が重なる。声を張り上げすぎず、語りかけるように歌う前半から、少しずつ厚みを増す後半へと自然に展開していく。",
+     "sources": [
+      "https://en.wikipedia.org/wiki/Dangerous_(Michael_Jackson_album)",
+      "https://albumism.com/features/tribute-celebrating-25-years-of-michael-jackson-dangerous"
+     ]
+    },
+    {
+     "no": 8,
+     "title": "Black or White",
+     "title_ja": "ブラック・オア・ホワイト",
+     "length": "4:16",
+     "writers": "Michael Jackson（ラップ詞：Bill Bottrell）",
+     "vocal": "マイケル・ジャクソン、L.T.B.（ビル・ボトレル）",
+     "recorded": "1989年8月〜1991年10月",
+     "players": "ビル・ボトレル（共同制作／ラップ）、スラッシュ（冒頭寸劇部のギター）",
+     "note": "ポップな旋律と軽快なロック・ギターのリフを融合させた先行シングル。ビル・ボトレルがドラムマシンとサンプラー（Akai S1000）を駆使してリズムを組み、自身もL.T.B.名義でラップを披露する。アルバム版では冒頭の寸劇パートにスラッシュのギターが加わり、本編の爽やかなバンド・サウンドと鮮やかな対比を描いている。",
+     "pick": true,
+     "sources": [
+      "https://en.wikipedia.org/wiki/Dangerous_(Michael_Jackson_album)",
+      "https://albumism.com/features/tribute-celebrating-25-years-of-michael-jackson-dangerous"
+     ]
+    },
+    {
+     "no": 9,
+     "title": "Who Is It",
+     "title_ja": "フー・イズ・イット",
+     "length": "6:34",
+     "writers": "Michael Jackson",
+     "vocal": "マイケル・ジャクソン",
+     "recorded": "1989年〜1990年",
+     "players": "ビル・ボトレル（共同制作）",
+     "note": "不穏な響きを持つ、失意と疑念を描いたミッドテンポのR&Bナンバー。幾重にも重なったマイケル自身の声とビートボックス、引き締まったベース・ラインが冷たく緻密なうねりを作り出す。切迫感のある主旋律と、空間に浮かぶようなコーラスの対比が印象的で、1993年のテレビ番組で即興のビートボックスを披露した際にも注目された。",
+     "sources": [
+      "https://en.wikipedia.org/wiki/Dangerous_(Michael_Jackson_album)",
+      "https://albumism.com/features/tribute-celebrating-25-years-of-michael-jackson-dangerous"
+     ]
+    },
+    {
+     "no": 10,
+     "title": "Give In to Me",
+     "title_ja": "ギヴ・イン・トゥ・ミー",
+     "length": "5:29",
+     "writers": "Michael Jackson, Bill Bottrell",
+     "vocal": "マイケル・ジャクソン",
+     "recorded": "1990年5月〜1991年10月",
+     "players": "スラッシュ（ギター）、ビル・ボトレル（共同制作）",
+     "note": "ガンズ・アンド・ローゼズのギタリストであるスラッシュを迎えた、重くうねるロック・ナンバー。スラッシュはアフリカからの帰国直後にスタジオへ入って即興的にLes Paulを弾き込んだという。静かな冒頭からじわじわと熱を上げ、歪んだギター・リフとマイケルのしゃがれた叫びがぶつかり合う激しい展開が持ち味だ。",
+     "sources": [
+      "https://en.wikipedia.org/wiki/Dangerous_(Michael_Jackson_album)",
+      "https://albumism.com/features/tribute-celebrating-25-years-of-michael-jackson-dangerous"
+     ]
+    },
+    {
+     "no": 11,
+     "title": "Will You Be There",
+     "title_ja": "ウィル・ユー・ビー・ゼア",
+     "length": "7:39",
+     "writers": "Michael Jackson",
+     "vocal": "マイケル・ジャクソン、アンドレ・クラウチ合唱団",
+     "recorded": "1990年〜1991年",
+     "players": "クリーヴランド管弦楽団（オーケストラ）、アンドレ・クラウチ合唱団（ゴスペル合唱）",
+     "note": "クリーヴランド管弦楽団の重厚なクラシック序奏から始まり、アンドレ・クラウチ合唱団の力強いゴスペル合唱へと連なる7分半超の大作。オーケストラの荘厳な響きと、抑制から叫びへと高まるマイケルの歌唱、そして終盤の静かな語りがひとつの組曲のように構成されている。映画『フリー・ウィリー』の主題歌としても広く親しまれた。",
+     "sources": [
+      "https://en.wikipedia.org/wiki/Dangerous_(Michael_Jackson_album)",
+      "https://simple.wikipedia.org/wiki/Dangerous_(Michael_Jackson_album)",
+      "https://albumism.com/features/tribute-celebrating-25-years-of-michael-jackson-dangerous"
+     ]
+    },
+    {
+     "no": 12,
+     "title": "Keep the Faith",
+     "title_ja": "キープ・ザ・フェイス",
+     "length": "5:57",
+     "writers": "Glen Ballard, Siedah Garrett, Michael Jackson",
+     "vocal": "マイケル・ジャクソン、アンドレ・クラウチ合唱団",
+     "recorded": "1990年",
+     "players": "ブルース・スウェディーン（制作）、アンドレ・クラウチ合唱団（ゴスペル合唱）",
+     "note": "「Man in the Mirror」と同じサイーダ・ギャレットとグレン・バラードにマイケルが加わって書いたゴスペル・ポップ。キーの不調に泣き崩れたマイケルをブルース・スウェディーンが励まし、明け方までかけて歌いきった逸話が残る。アンドレ・クラウチ合唱団との熱い掛け合いが後半に向けて幾度も転調しながら高まり、説教さながらの迫力を持つ。",
+     "sources": [
+      "https://en.wikipedia.org/wiki/Dangerous_(Michael_Jackson_album)",
+      "https://albumism.com/features/tribute-celebrating-25-years-of-michael-jackson-dangerous"
+     ]
+    },
+    {
+     "no": 13,
+     "title": "Gone Too Soon",
+     "title_ja": "ゴーン・トゥー・スーン",
+     "length": "3:24",
+     "writers": "Larry Grossman, Buz Kohan",
+     "vocal": "マイケル・ジャクソン",
+     "recorded": "1990年〜1991年",
+     "players": "マイケル・ジャクソン（共同制作）",
+     "note": "AIDSにより若くして亡くなったライアン・ホワイトに捧げられた静かなバラード。エレクトリック・ピアノの温かい和音と上品なストリングスだけを背にした余白の多い編曲が、繊細な旋律を引き立てている。高音だけでなく中音域も含めた自然な声の揺らぎで、アルバム終盤に静かな哀悼の時間を置いている。",
+     "sources": [
+      "https://en.wikipedia.org/wiki/Dangerous_(Michael_Jackson_album)",
+      "https://albumism.com/features/tribute-celebrating-25-years-of-michael-jackson-dangerous"
+     ]
+    },
+    {
+     "no": 14,
+     "title": "Dangerous",
+     "title_ja": "デンジャラス",
+     "length": "7:00",
+     "writers": "Michael Jackson, Bill Bottrell, Teddy Riley",
+     "vocal": "マイケル・ジャクソン",
+     "recorded": "1990年9月〜1991年2月",
+     "players": "テディ・ライリー（共同制作）、ビル・ボトレル（原案制作）",
+     "note": "『Bad』期の未発表曲「Streetwalker」を起点に、ビル・ボトレルの粗い質感とテディ・ライリーの機械的なニュージャックスウィング・ビートを融合させた表題曲。硬質な打楽器と低いうねりの上で、ささやきに近い語りと鋭い歌唱が交錯する。長尺アルバムの最後を、危うさと冷たさを帯びた緊張感で引き締める。",
+     "sources": [
+      "https://en.wikipedia.org/wiki/Dangerous_(Michael_Jackson_album)",
+      "https://albumism.com/features/tribute-celebrating-25-years-of-michael-jackson-dangerous"
+     ]
+    }
+   ]
+  },
+  {
+   "title": "HIStory: Past, Present and Future, Book I",
+   "title_ja": "ヒストリー パスト、プレズント・アンド・フューチャー ブック1",
+   "release": "1995-06-16",
+   "release_note": "イギリス発売日は1995年6月16日、アメリカ発売日は6月20日。Disc 1（ベスト盤）とDisc 2（新作15曲）の2枚組で、全曲紹介はDisc 2のみ掲載",
+   "label": "MJJ / Epic",
+   "chalk": "silver",
+   "period": "前作『Dangerous』（1991年）から4年ぶりとなる9作目のスタジオ・アルバムで、マイケル自身のレーベルMJJ Productionsから出た最初の作品でもある。1994年1月から1995年3月にかけて、ニューヨークのThe Hit FactoryやSony Music Studios、ロサンゼルスのRecord One、ミネアポリスのFlyte Tymeなどで制作された。過去のヒット曲15曲を収めたDisc 1『HIStory Begins』と、新曲・カバー15曲を収めたDisc 2『HIStory Continues』の2枚組構成となっている（全曲紹介はDisc 2のみ）。",
+   "change": "制作陣にジャネット・ジャクソンの作品で知られるジミー・ジャム＆テリー・ルイスをはじめ、ダラス・オースティン、R・ケリー、デヴィッド・フォスター、ビル・ボトレル、ブルース・スウェディーンらを広く迎えた。前作までのポップやR&Bに加え、歪んだ質感のインダストリアル・ファンク、重厚なヒップホップ、ハード・ロック、オーケストラを交えたバラード、クラシック作品の引用まで表現の幅が大きく広がっている。歌詞の面でも、過熱するメディア報道や孤立、環境問題、不公正などへの率直な視点が強く打ち出された。",
+   "about": "1995年6月16日にイギリスなどで、同20日にアメリカで発売された。Disc 1『HIStory Begins』は『Off the Wall』から『Dangerous』までの代表15曲を収録したベスト盤で、2001年に単体でも再発された。アルバム全体はBillboard 200で初登場1位を獲得し、ほか19か国でも首位に立った。全世界で2,000万枚以上を売り上げた複数枚組の代表的なヒット作であり、アメリカではRIAAにより8×プラチナ（2枚組のため1枚ごとに計上）に認定された。グラミー賞では最優秀アルバム賞を含む5部門にノミネートされ、「Scream」で最優秀短編ミュージック・ビデオ賞を受賞した。",
+   "comment": "「Scream」の激しい叫びで幕を開け、チャップリンの「Smile」の静かな希望で閉じるDisc 2は、怒りと孤独と祈りが同じ器に注ぎ込まれた異色の長尺作だ。多彩な外部プロデューサーと組みながらも、声の緊張感とリズムへの執着が全体を貫いている。",
+   "picks": [
+    {
+     "title": "Scream",
+     "note": "妹ジャネットとの掛け合いで突き進むインダストリアル・ファンク"
+    },
+    {
+     "title": "Stranger in Moscow",
+     "note": "雨音と繊細なビートで孤独を描く静かなバラード"
+    },
+    {
+     "title": "Earth Song",
+     "note": "静かな導入から壮大な合唱へと高まる環境テーマの大作"
+    }
+   ],
+   "influenced_by": [
+    {
+     "name": "Janet Jackson",
+     "id": "6be2828f-6c0d-4059-99d4-fa18acf1a296"
+    },
+    {
+     "name": "The Beatles",
+     "id": "b10bbbfc-cf9e-42e0-be17-e2c3e1d2600d"
+    },
+    {
+     "name": "Run-DMC",
+     "id": "5ecc3f72-20a6-47a0-8dc5-fb0b3dadeea0"
+    }
+   ],
+   "influenced": [],
+   "sources": [
+    "https://en.wikipedia.org/wiki/HIStory:_Past,_Present_and_Future,_Book_I",
+    "https://simple.wikipedia.org/wiki/HIStory:_Past,_Present_and_Future,_Book_I",
+    "https://albumism.com/features/michael-jackson-history-past-present-and-future-book-1-album-anniversary"
+   ],
+   "spotify": "3OBhnTLrvkoEEETjFA3Qfk",
+   "tracks": [
+    {
+     "no": 1,
+     "title": "Scream",
+     "title_ja": "スクリーム",
+     "length": "4:38",
+     "writers": "James Harris III, Terry Lewis, Michael Jackson, Janet Jackson",
+     "vocal": "マイケル・ジャクソン、ジャネット・ジャクソン",
+     "recorded": "1994年〜1995年",
+     "players": "ジミー・ジャム＆テリー・ルイス（共同制作）、ジャネット・ジャクソン（共同制作）",
+     "note": "Disc 2の幕開けを飾る、妹ジャネット・ジャクソンとのデュエット曲。ジミー・ジャム＆テリー・ルイスが築いた歪んだインダストリアル・ファンクの重いビートの上で、ふたりの張り詰めた声が交互にぶつかり合う。どちらの声か聞き分けにくいほど似た音色の掛け合いと、不公正や重圧への苛立ちを吐き出す鋭い歌いまわしが強い衝撃を生む。",
+     "pick": true,
+     "sources": [
+      "https://en.wikipedia.org/wiki/HIStory:_Past,_Present_and_Future,_Book_I",
+      "https://albumism.com/features/michael-jackson-history-past-present-and-future-book-1-album-anniversary"
+     ]
+    },
+    {
+     "no": 2,
+     "title": "They Don't Care About Us",
+     "title_ja": "ゼイ・ドント・ケア・アバウト・アス",
+     "length": "4:44",
+     "writers": "Michael Jackson",
+     "vocal": "マイケル・ジャクソン",
+     "recorded": "1994年〜1995年",
+     "players": "マイケル・ジャクソン（制作）",
+     "note": "行進曲のように突き進む反復的なパーカッションが牽引するプロテスト・ナンバー。人権侵害や差別、社会の無関心へ向けた強い言葉を、噛みつくような歌唱と叫びに近いコーラスで畳みかける。ブラジルの打楽器集団オロドゥンを迎えたスパイク・リー監督の映像でも広く知られ、リズムの推進力そのものが抗議の声になっている。",
+     "sources": [
+      "https://en.wikipedia.org/wiki/HIStory:_Past,_Present_and_Future,_Book_I",
+      "https://albumism.com/features/michael-jackson-history-past-present-and-future-book-1-album-anniversary"
+     ]
+    },
+    {
+     "no": 3,
+     "title": "Stranger in Moscow",
+     "title_ja": "ストレンジャー・イン・モスクワ",
+     "length": "5:44",
+     "writers": "Michael Jackson",
+     "vocal": "マイケル・ジャクソン",
+     "recorded": "1994年〜1995年",
+     "players": "マイケル・ジャクソン（制作）、ブルース・スウェディーン（共同制作）",
+     "note": "雨音と柔らかなシンセサイザーの響きが全体に漂う、孤立と疎外感を描いたバラード。張り詰めた前半2曲から空気を一気に静め、抑制されたビートボックス風のリズムと繊細な声の重ね方で深い余韻を作る。激しい感情を叫ぶのではなく、落ち着いた陰影のある旋律と綿密な音響配置で孤独を表現した1曲。",
+     "pick": true,
+     "sources": [
+      "https://en.wikipedia.org/wiki/HIStory:_Past,_Present_and_Future,_Book_I",
+      "https://albumism.com/features/michael-jackson-history-past-present-and-future-book-1-album-anniversary"
+     ]
+    },
+    {
+     "no": 4,
+     "title": "This Time Around",
+     "title_ja": "ディス・タイム・アラウンド",
+     "length": "4:21",
+     "writers": "Michael Jackson, Dallas Austin, Bruce Swedien, René Moore, Christopher Wallace",
+     "vocal": "マイケル・ジャクソン、ノトーリアス・B.I.G.（ラップ）",
+     "recorded": "1994年〜1995年",
+     "players": "ダラス・オースティン（共同制作）、ブルース・スウェディーン（共同制作）、ルネ・ムーア（共同制作）、ノトーリアス・B.I.G.（ラップ）",
+     "note": "ダラス・オースティンやブルース・スウェディーンらが参加した、重心の低いR&B／ヒップホップ・ナンバー。厚いベースと硬質なビートの上で、マイケルは周囲の不信や裏切りへの怒りを引き締まった声で歌う。中盤にはノトーリアス・B.I.G.の重量感あるラップが加わり、都会的で陰りのあるグルーヴをいっそう引き立てている。",
+     "sources": [
+      "https://en.wikipedia.org/wiki/HIStory:_Past,_Present_and_Future,_Book_I",
+      "https://albumism.com/features/michael-jackson-history-past-present-and-future-book-1-album-anniversary"
+     ]
+    },
+    {
+     "no": 5,
+     "title": "Earth Song",
+     "title_ja": "アース・ソング",
+     "length": "6:48",
+     "writers": "Michael Jackson",
+     "vocal": "マイケル・ジャクソン",
+     "recorded": "1994年〜1995年",
+     "players": "デヴィッド・フォスター（共同制作）、ビル・ボトレル（共同制作）",
+     "note": "地球環境の破壊への危機感を、スローなブルースとオペラ的な構成で描き出した約7分の大作。子守歌のように穏やかで広がりのある導入から、徐々にドラムやオーケストラ、厚い合唱が積み上がり、終盤は張り詰めた高音の叫びとコーラスのうねりへと到達する。イギリスで6週連続1位となるなど海外で大きな反響を呼んだ。",
+     "pick": true,
+     "sources": [
+      "https://en.wikipedia.org/wiki/HIStory:_Past,_Present_and_Future,_Book_I",
+      "https://albumism.com/features/michael-jackson-history-past-present-and-future-book-1-album-anniversary"
+     ]
+    },
+    {
+     "no": 6,
+     "title": "D.S.",
+     "title_ja": "D.S.",
+     "length": "4:49",
+     "writers": "Michael Jackson",
+     "vocal": "マイケル・ジャクソン",
+     "recorded": "1994年〜1995年",
+     "players": "スラッシュ（ギター）、マイケル・ジャクソン（制作）",
+     "note": "シンプルなリフと重いドラムを押し出したハード・ロック調のナンバー。歪んだギターがうなる骨太なバンド・サウンドの上で、冷たい人物像へ向けた激しい言葉をぶつける。他の打ち込み主体の曲とは異なる、粗削りで直情的な音像が特徴であり、マイケルがロックの攻撃性を怒りの表現として使った1曲。",
+     "sources": [
+      "https://en.wikipedia.org/wiki/HIStory:_Past,_Present_and_Future,_Book_I",
+      "https://albumism.com/features/michael-jackson-history-past-present-and-future-book-1-album-anniversary"
+     ]
+    },
+    {
+     "no": 7,
+     "title": "Money",
+     "title_ja": "マネー",
+     "length": "4:42",
+     "writers": "Michael Jackson",
+     "vocal": "マイケル・ジャクソン",
+     "recorded": "1994年〜1995年",
+     "players": "マイケル・ジャクソン（制作）",
+     "note": "冷たい金属的なリズムと低く唸るベースが印象的な、金銭欲や不誠実さを皮肉るミッドテンポ曲。メロディを朗々と歌い上げるのではなく、ささやきに近い語りと抑揚を抑えた歌いまわしを多用し、不穏な空気を持続させる。サビで重なるコーラスと静かな問いかけの対比が、冷めた視点と緊張感を際立たせている。",
+     "sources": [
+      "https://en.wikipedia.org/wiki/HIStory:_Past,_Present_and_Future,_Book_I",
+      "https://albumism.com/features/michael-jackson-history-past-present-and-future-book-1-album-anniversary"
+     ]
+    },
+    {
+     "no": 8,
+     "title": "Come Together",
+     "title_ja": "カム・トゥゲザー",
+     "length": "4:03",
+     "writers": "John Lennon, Paul McCartney",
+     "vocal": "マイケル・ジャクソン",
+     "recorded": "1986年",
+     "players": "ビル・ボトレル（共同制作）、マイケル・ジャクソン（制作）",
+     "note": "ビートルズの楽曲をハードなファンク・ロック調に編み直したカバー。もともとは1986年に録音され映画『Moonwalker』の終盤で使われた音源で、本作収録にあたってわずかに手が加えられた。うねるベースと重厚なギター・リフに、マイケルのしゃがれた叫びと鋭いリズム感がかみ合い、原曲とは違う荒々しい迫力を帯びている。",
+     "original": {
+      "name": "The Beatles",
+      "id": "b10bbbfc-cf9e-42e0-be17-e2c3e1d2600d"
+     },
+     "sources": [
+      "https://en.wikipedia.org/wiki/HIStory:_Past,_Present_and_Future,_Book_I",
+      "https://albumism.com/features/michael-jackson-history-past-present-and-future-book-1-album-anniversary"
+     ]
+    },
+    {
+     "no": 9,
+     "title": "You Are Not Alone",
+     "title_ja": "ユー・アー・ノット・アローン",
+     "length": "5:45",
+     "writers": "R. Kelly",
+     "vocal": "マイケル・ジャクソン",
+     "recorded": "1994年〜1995年",
+     "players": "R・ケリー（共同制作）、マイケル・ジャクソン（共同制作）",
+     "note": "R・ケリーが作詞作曲・共同制作した、1990年代中盤らしい滑らかなR&Bバラード。温かなシンセサイザーのパッドと穏やかなリズムの上で、マイケルは柔らかな中音域から終盤の伸びやかな高音と合唱の広がりへと丁寧に声を積み上げる。Billboard Hot 100で史上初の初登場1位を記録した、アルバム中でもっとも親しみやすい1曲。",
+     "sources": [
+      "https://en.wikipedia.org/wiki/HIStory:_Past,_Present_and_Future,_Book_I",
+      "https://albumism.com/features/michael-jackson-history-past-present-and-future-book-1-album-anniversary"
+     ]
+    },
+    {
+     "no": 10,
+     "title": "Childhood",
+     "title_ja": "チャイルドフッド",
+     "length": "4:28",
+     "writers": "Michael Jackson",
+     "vocal": "マイケル・ジャクソン",
+     "recorded": "1994年〜1995年",
+     "players": "デヴィッド・フォスター（共同制作）",
+     "note": "映画『フリー・ウィリー2』の主題歌としても発表された、ミュージカル風のオーケストラ・バラード。デヴィッド・フォスターとの共同制作による豊かな弦楽と木管の響きが、少年期を懐かしむような静かな旋律を包み込む。激しい打ち込み曲に囲まれた中盤で、素朴で無防備な歌声をまっすぐ届ける役割を果たしている。",
+     "sources": [
+      "https://en.wikipedia.org/wiki/HIStory:_Past,_Present_and_Future,_Book_I",
+      "https://albumism.com/features/michael-jackson-history-past-present-and-future-book-1-album-anniversary"
+     ]
+    },
+    {
+     "no": 11,
+     "title": "Tabloid Junkie",
+     "title_ja": "タブロイド・ジャンキー",
+     "length": "4:33",
+     "writers": "Michael Jackson, James Harris III, Terry Lewis",
+     "vocal": "マイケル・ジャクソン",
+     "recorded": "1994年〜1995年",
+     "players": "ジミー・ジャム＆テリー・ルイス（共同制作）",
+     "note": "ジミー・ジャム＆テリー・ルイスとの共作による、密度の高いハード・ファンク。報道音声の断片をコラージュした導入から、うねる打楽器と切り刻むようなリズムが展開される。Aメロでは早口で抑制された声を使い、サビでは視界が開けるような力強いコーラスと明快なフックへ切り替える緩急が、メディア批判の言葉に強い推進力を与える。",
+     "sources": [
+      "https://en.wikipedia.org/wiki/HIStory:_Past,_Present_and_Future,_Book_I",
+      "https://albumism.com/features/michael-jackson-history-past-present-and-future-book-1-album-anniversary"
+     ]
+    },
+    {
+     "no": 12,
+     "title": "2 Bad",
+     "title_ja": "2 バッド",
+     "length": "4:50",
+     "writers": "Michael Jackson, Bruce Swedien, René Moore, Dallas Austin",
+     "vocal": "マイケル・ジャクソン、シャキール・オニール（ラップ）",
+     "recorded": "1994年〜1995年",
+     "players": "ブルース・スウェディーン（共同制作）、ダラス・オースティン（共同制作）、シャキール・オニール（ラップ）",
+     "note": "『Bad』（1987年）の精神的な続編とも評される、ヒップホップ色の強いファンク・ナンバー。Run-DMCの「King of Rock」のサンプリングを織り込んだ硬いビートの上で、マイケルが鋭いスタッカートと力強い叫びを交えて歌う。後半にはNBA選手シャキール・オニールのゲスト・ラップが登場し、荒々しい勢いをさらに加速させる。",
+     "sources": [
+      "https://en.wikipedia.org/wiki/HIStory:_Past,_Present_and_Future,_Book_I",
+      "https://albumism.com/features/michael-jackson-history-past-present-and-future-book-1-album-anniversary"
+     ]
+    },
+    {
+     "no": 13,
+     "title": "HIStory",
+     "title_ja": "ヒストリー",
+     "length": "6:38",
+     "writers": "Michael Jackson, James Harris III, Terry Lewis",
+     "vocal": "マイケル・ジャクソン",
+     "recorded": "1994年〜1995年",
+     "players": "ジミー・ジャム＆テリー・ルイス（共同制作）",
+     "note": "マーティン・ルーサー・キング・ジュニアの演説など、歴史的な音源のサンプルを幾重にも織り込んだ表題曲。抑制されたビートと語りかけるような箇所から、堂々たる合唱と荘厳なサウンドが広がるサビへと大きくうねる構成だ。ジミー・ジャム＆テリー・ルイスによる立体的な音響設計が、アルバム全体の総括にふさわしい規模感を生んでいる。",
+     "sources": [
+      "https://en.wikipedia.org/wiki/HIStory:_Past,_Present_and_Future,_Book_I",
+      "https://albumism.com/features/michael-jackson-history-past-present-and-future-book-1-album-anniversary"
+     ]
+    },
+    {
+     "no": 14,
+     "title": "Little Susie / Pie Jesu",
+     "title_ja": "リトル・スージー",
+     "length": "6:15",
+     "writers": "Michael Jackson",
+     "vocal": "マイケル・ジャクソン",
+     "recorded": "1994年〜1995年",
+     "players": "マイケル・ジャクソン（制作）",
+     "note": "モーリス・デュリュフレのレクイエムから「Pie Jesu」を独自に編曲した荘厳な序奏を持つ、物語性の強いバラード。オルゴールを思わせる静かな響きと弦楽の伴奏の上で、マイケルは控えめながらも陰影の深い歌声で切ない情景を紡ぐ。それまでの激しいビートや電子音から大きく離れた、クラシカルで静謐な編曲が終盤に異色の余韻を残す。",
+     "sources": [
+      "https://en.wikipedia.org/wiki/HIStory:_Past,_Present_and_Future,_Book_I",
+      "https://albumism.com/features/michael-jackson-history-past-present-and-future-book-1-album-anniversary"
+     ]
+    },
+    {
+     "no": 15,
+     "title": "Smile",
+     "title_ja": "スマイル",
+     "length": "4:56",
+     "writers": "John Turner, Geoffrey Parsons, Charlie Chaplin",
+     "vocal": "マイケル・ジャクソン",
+     "recorded": "1994年〜1995年",
+     "players": "デヴィッド・フォスター（共同制作）",
+     "note": "チャーリー・チャップリンが作曲したスタンダード・ナンバーのカバーで、2枚組の最後を静かに締めくくる1曲。豊かなオーケストラの調べに寄り添うように、マイケルは飾り気のない誠実な歌声で穏やかな旋律を歌い上げる。「Scream」の怒りから始まった長い道のりを、静かな希望と余韻で包み直すエンディングになっている。",
+     "original": {
+      "name": "Charlie Chaplin",
+      "id": ""
+     },
+     "sources": [
+      "https://en.wikipedia.org/wiki/HIStory:_Past,_Present_and_Future,_Book_I",
+      "https://albumism.com/features/michael-jackson-history-past-present-and-future-book-1-album-anniversary"
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Invincible",
+   "title_ja": "インヴィンシブル",
+   "release": "2001-10-30",
+   "label": "Epic / MJJ",
+   "chalk": "silver",
+   "period": "前作『HIStory』（1995年）から6年ぶり、生前最後となった10作目のスタジオ・アルバムだ。1997年10月から2001年9月にかけて、ニューヨークのThe Hit FactoryやマイアミのCriteria Studiosなど10か所以上のスタジオで制作された。総制作費は約3,000万ドルと伝えられ、10人のプロデューサーと100人以上の演奏者が参加した大がかりな工程だった。2001年10月30日にEpic Recordsから発売された。",
+   "change": "制作の中核に若手プロデューサーのロドニー・ジャーキンスを迎え、マイケルは往年の作風に寄せた初期案ではなく、より「未来的」で硬質なサウンドを求めた。その結果、廃材置き場で金属を叩いて採取したような鋭い打撃音や、ダブステップを先取りしたとも評される断片的な電子ビートが導入された。一方で『Dangerous』以来のテディ・ライリーをはじめ、ベイビーフェイス、ドクター・フリーズ、アンドレ・ハリス、R・ケリーらとも組み、ネオ・ソウルからアフロ・ラテン、アカペラを交えたバラードまで多彩な表現を並べている。",
+   "about": "全16曲・77分01秒で、14曲にマイケルが作詞作曲で関わっている。Billboard 200で初登場1位を獲得（初週36万3,000枚）したほか、イギリス、フランス、ドイツ、オーストラリアなど13か国でも首位に立った。先行シングル「You Rock My World」は全米10位に入り、2002年のグラミー賞最優秀男性ポップ・ボーカル部門にノミネートされた。アメリカではRIAAにより2×プラチナ認定され、全世界の売上は800万〜1,000万枚（出典によっては1,300万枚）とされる。発売後はレーベルとの対立やプロモーション縮小もあり、ツアーは行われなかった。",
+   "comment": "長い制作期間と多層的な音作りゆえに発売当初の評価は割れたが、一曲ごとに聴き直すと声の柔軟さと音響への実験精神がはっきりと浮かび上がる。鋭い電子ビートの前半から、「Butterflies」や「Whatever Happens」の洗練された質感へ移ろう1枚として、後年の再評価につながっている。",
+   "picks": [
+    {
+     "title": "You Rock My World",
+     "note": "軽快なグルーヴと伸びやかな歌唱が重なる先行シングル"
+    },
+    {
+     "title": "Butterflies",
+     "note": "余白を生かしたネオ・ソウル調の滑らかな1曲"
+    },
+    {
+     "title": "Whatever Happens",
+     "note": "カルロス・サンタナのギターが情熱的に絡む異色ナンバー"
+    }
+   ],
+   "influenced_by": [
+    {
+     "name": "Teddy Riley",
+     "id": "04e3a60e-5f8c-42f6-b4b8-4885adbf7b7d"
+    },
+    {
+     "name": "Babyface",
+     "id": "7fa62c0b-2c74-491e-a2a1-17c3b043f326"
+    },
+    {
+     "name": "Carlos Santana",
+     "id": "f7fda030-0ba1-42e9-a385-3deebc939bc9"
+    },
+    {
+     "name": "The Notorious B.I.G.",
+     "id": "d5d97b2b-b83b-4976-814a-056d9076c8c3"
+    }
+   ],
+   "influenced": [],
+   "sources": [
+    "https://en.wikipedia.org/wiki/Invincible_(Michael_Jackson_album)",
+    "https://simple.wikipedia.org/wiki/Invincible_(Michael_Jackson_album)",
+    "https://albumism.com/features/michael-jackson-final-studio-album-invincible-album-anniversary"
+   ],
+   "spotify": "1dApQomnuUyeG8H5DTjIkV",
+   "tracks": [
+    {
+     "no": 1,
+     "title": "Unbreakable",
+     "title_ja": "アンブレイカブル",
+     "length": "6:25",
+     "writers": "Michael Jackson, Christopher Wallace, Rodney Jerkins, Fred Jerkins III, LaShawn Daniels, Nora Payne, Robert Smith",
+     "vocal": "マイケル・ジャクソン、ノトーリアス・B.I.G.（ラップ）",
+     "recorded": "1999年〜2001年",
+     "players": "ロドニー・ジャーキンス（共同制作）、ノトーリアス・B.I.G.（没後収録ラップ）",
+     "note": "重く弾むビートと硬質な打撃音で幕を開けるオープニング曲。プレ・コーラスで宙に浮くように広がるマイケルの歌唱と、ロドニー・ジャーキンスの鋭いリズム設計が対照的な立体感を作る。後半にはシャキール・オニールの楽曲から引用したノトーリアス・B.I.G.のラップが織り込まれ、強靭なグルーヴでアルバムの姿勢を打ち出している。",
+     "sources": [
+      "https://en.wikipedia.org/wiki/Invincible_(Michael_Jackson_album)",
+      "https://albumism.com/features/michael-jackson-final-studio-album-invincible-album-anniversary"
+     ]
+    },
+    {
+     "no": 2,
+     "title": "Heartbreaker",
+     "title_ja": "ハートブレイカー",
+     "length": "5:10",
+     "writers": "Michael Jackson, Rodney Jerkins, Fred Jerkins III, LaShawn Daniels, Mischke, Norman Gregg",
+     "vocal": "マイケル・ジャクソン、ファッツ（ラップ）",
+     "recorded": "1999年〜2001年",
+     "players": "ロドニー・ジャーキンス（共同制作）、ファッツ（ラップ）",
+     "note": "細かく切り刻まれたグリッチ風の電子音と重厚な低音が特徴の、後年ダブステップの初期的な試みとも評されたダンス・ファンク。張り詰めた不規則なビートの上で、マイケルは滑らかで穏やかなハーモニーを対置させ、緊張と緩和を同時に鳴らす。無名だった若手ラッパーのファッツを起用し、エッジの効いた質感を強めた1曲。",
+     "sources": [
+      "https://en.wikipedia.org/wiki/Invincible_(Michael_Jackson_album)",
+      "https://albumism.com/features/michael-jackson-final-studio-album-invincible-album-anniversary"
+     ]
+    },
+    {
+     "no": 3,
+     "title": "Invincible",
+     "title_ja": "インヴィンシブル",
+     "length": "4:45",
+     "writers": "Michael Jackson, Rodney Jerkins, Fred Jerkins III, LaShawn Daniels, Mischke, Norman Gregg",
+     "vocal": "マイケル・ジャクソン、ファッツ（ラップ）",
+     "recorded": "1999年〜2001年",
+     "players": "ロドニー・ジャーキンス（共同制作）、ファッツ（ラップ）",
+     "note": "ヒップホップ寄りの引き締まったグルーヴに、マイケルならではの滑らかな旋律が重なる表題曲。前曲に続いてラッパーのファッツが参加し、ロドニー・ジャーキンスによる硬質な打楽器と広がりのあるコード進行が共存している。報われない想いを語る抑揚の効いたボーカルと、リズムの切れ味を活かした中盤までの流れが聴きどころ。",
+     "sources": [
+      "https://en.wikipedia.org/wiki/Invincible_(Michael_Jackson_album)",
+      "https://albumism.com/features/michael-jackson-final-studio-album-invincible-album-anniversary"
+     ]
+    },
+    {
+     "no": 4,
+     "title": "Break of Dawn",
+     "title_ja": "ブレイク・オブ・ドーン",
+     "length": "5:32",
+     "writers": "Michael Jackson, Elliot Straite",
+     "vocal": "マイケル・ジャクソン",
+     "recorded": "1997年〜2001年",
+     "players": "ドクター・フリーズ（共同制作）",
+     "note": "冒頭3曲の激しい電子ビートから空気を柔らげる、艶やかで落ち着いたR&Bスロー・ナンバー。ドクター・フリーズとの共同制作による温かく厚みのあるキーボードと緩やかなリズムの上で、マイケルは息遣いを含んだ親密な声質で滑らかに歌い上げる。余韻を生かしたアレンジが、アルバム前半の表情に陰影を添えている。",
+     "sources": [
+      "https://en.wikipedia.org/wiki/Invincible_(Michael_Jackson_album)",
+      "https://albumism.com/features/michael-jackson-final-studio-album-invincible-album-anniversary"
+     ]
+    },
+    {
+     "no": 5,
+     "title": "Heaven Can Wait",
+     "title_ja": "ヘヴン・キャン・ウェイト",
+     "length": "4:49",
+     "writers": "Michael Jackson, Teddy Riley, Andreao Heard, Nate Smith, Teron Beal, Eritza Laues, Kenny Quiller",
+     "vocal": "マイケル・ジャクソン",
+     "recorded": "1999年〜2001年",
+     "players": "テディ・ライリー（共同制作）、アンドレアオ・“ファナティック”・ハード（共同制作）、ネイト・スミス（共同制作）",
+     "note": "テディ・ライリーの温かみのある制作のもとで歌われる、ソウル色の強いミッド・バラード。柔らかな伴奏に乗せて、大切な人のそばにもう少しだけいたいという切実な感情を、伸びやかで情熱的なボーカルで押し出す。公式シングルにはならなかったものの、ラジオ放送だけでアメリカのR&Bチャート入りを果たした1曲。",
+     "sources": [
+      "https://en.wikipedia.org/wiki/Invincible_(Michael_Jackson_album)",
+      "https://albumism.com/features/michael-jackson-final-studio-album-invincible-album-anniversary"
+     ]
+    },
+    {
+     "no": 6,
+     "title": "You Rock My World",
+     "title_ja": "ユー・ロック・マイ・ワールド",
+     "length": "5:39",
+     "writers": "Michael Jackson, Rodney Jerkins, Fred Jerkins III, LaShawn Daniels, Nora Payne",
+     "vocal": "マイケル・ジャクソン",
+     "recorded": "1999年",
+     "players": "ロドニー・ジャーキンス（共同制作）",
+     "note": "『Off the Wall』（1979年）期の軽やかなグルーヴを2000年代初頭のR&Bへ接続した先行シングル。マイアミのCriteria Studiosでロドニー・ジャーキンスと録音され、弾力のあるベースとシンセ・ストリングスが軽快な推進力を生む。クリス・タッカーとの寸劇に続く本編では、マイケルの自在で張りのあるボーカルが冴えわたる。",
+     "pick": true,
+     "sources": [
+      "https://en.wikipedia.org/wiki/Invincible_(Michael_Jackson_album)",
+      "https://albumism.com/features/michael-jackson-final-studio-album-invincible-album-anniversary"
+     ]
+    },
+    {
+     "no": 7,
+     "title": "Butterflies",
+     "title_ja": "バタフライズ",
+     "length": "4:40",
+     "writers": "Andre Harris, Marsha Ambrosius",
+     "vocal": "マイケル・ジャクソン",
+     "recorded": "2000年〜2001年",
+     "players": "アンドレ・ハリス（共同制作）、マーシャ・アンブロージアス（コーラス／スキャット）",
+     "note": "アンドレ・ハリスとマーシャ・アンブロージアスが書いた、洗練されたネオ・ソウル調のナンバー。過剰な装飾を抑えた滑らかな伴奏の中で、マイケルの軽やかな高音とアンブロージアスとのスキャットの掛け合いが美しく溶け合う。アルバムの中でも抑制と品位が際立つ1曲で、アメリカではラジオオンエアを中心にR&Bチャート2位を記録した。",
+     "pick": true,
+     "sources": [
+      "https://en.wikipedia.org/wiki/Invincible_(Michael_Jackson_album)",
+      "https://albumism.com/features/michael-jackson-final-studio-album-invincible-album-anniversary"
+     ]
+    },
+    {
+     "no": 8,
+     "title": "Speechless",
+     "title_ja": "スピーチレス",
+     "length": "3:18",
+     "writers": "Michael Jackson",
+     "vocal": "マイケル・ジャクソン",
+     "recorded": "1999年〜2001年",
+     "players": "マイケル・ジャクソン（制作）",
+     "note": "マイケルが単独で作詞作曲・制作したバラード。子どもたちとの水風船遊びから得た喜びを着想源としており、冒頭と終盤に置かれた無伴奏のアカペラが声の透明感と繊細な震えをまっすぐ伝える。中盤で分厚いオーケストラや合唱が加わって大きく膨らむが、その華やかさを囲む静かな素声の対比が印象的な1曲。",
+     "sources": [
+      "https://en.wikipedia.org/wiki/Invincible_(Michael_Jackson_album)",
+      "https://albumism.com/features/michael-jackson-final-studio-album-invincible-album-anniversary"
+     ]
+    },
+    {
+     "no": 9,
+     "title": "2000 Watts",
+     "title_ja": "2000ワッツ",
+     "length": "4:24",
+     "writers": "Michael Jackson, Teddy Riley, Tyrese Gibson, JaRon Henson",
+     "vocal": "マイケル・ジャクソン",
+     "recorded": "2000年〜2001年",
+     "players": "テディ・ライリー（共同制作）",
+     "note": "テディ・ライリーとの共同制作による、重低音と機械的なリズムを前面に出した実験的ダンス・トラック。最大の特徴はマイケルの声質にあり、いつもの軽やかな高音域を封印して、低く太いバリトン気味のトーンで歌い進める。タイリース・ギブソンも制作に関わった、重くうねるクラブ向けのサウンド設計がアルバムに異彩を放つ。",
+     "sources": [
+      "https://en.wikipedia.org/wiki/Invincible_(Michael_Jackson_album)",
+      "https://albumism.com/features/michael-jackson-final-studio-album-invincible-album-anniversary"
+     ]
+    },
+    {
+     "no": 10,
+     "title": "You Are My Life",
+     "title_ja": "ユー・アー・マイ・ライフ",
+     "length": "4:33",
+     "writers": "Michael Jackson, Kenneth Edmonds, Carole Bayer Sager, John McClain",
+     "vocal": "マイケル・ジャクソン",
+     "recorded": "2001年9月",
+     "players": "ベイビーフェイス（共同制作）",
+     "note": "発売のおよそ8週間前に完成した、ベイビーフェイスとの共同制作による温かいバラード。我が子へ向けた愛情を、控えめなピアノと柔らかな弦楽、そして語りかけるような穏やかな歌声で丁寧に紡いでいる。音数を絞った端正なアレンジが、アルバム後半に向けての落ち着いた空気を作っている。",
+     "sources": [
+      "https://en.wikipedia.org/wiki/Invincible_(Michael_Jackson_album)",
+      "https://albumism.com/features/michael-jackson-final-studio-album-invincible-album-anniversary"
+     ]
+    },
+    {
+     "no": 11,
+     "title": "Privacy",
+     "title_ja": "プライバシー",
+     "length": "5:05",
+     "writers": "Michael Jackson, Rodney Jerkins, Fred Jerkins III, LaShawn Daniels, Bernard Belle",
+     "vocal": "マイケル・ジャクソン",
+     "recorded": "1999年〜2001年",
+     "players": "ロドニー・ジャーキンス（共同制作）、スラッシュ（ギター）、デヴィッド・キャンベル（弦楽編曲）",
+     "note": "「Leave Me Alone」や「Tabloid Junkie」に連なる、過熱する報道への怒りをぶつけたハードな楽曲。重厚なビートとデヴィッド・キャンベルの弦楽編曲に、スラッシュの鋭いギターが切り込む重層的な作りだ。カメラのシャッター音などの効果音を織り交ぜながら、しゃがれた叫び声で緊張感を保った1曲。",
+     "sources": [
+      "https://en.wikipedia.org/wiki/Invincible_(Michael_Jackson_album)",
+      "https://albumism.com/features/michael-jackson-final-studio-album-invincible-album-anniversary"
+     ]
+    },
+    {
+     "no": 12,
+     "title": "Don't Walk Away",
+     "title_ja": "ドント・ウォーク・アウェイ",
+     "length": "4:25",
+     "writers": "Michael Jackson, Teddy Riley, Richard Stites, Reed Vertelney",
+     "vocal": "マイケル・ジャクソン",
+     "recorded": "1999年〜2001年",
+     "players": "テディ・ライリー（共同制作）、リチャード・スタイツ（共同制作）",
+     "note": "アコースティック・ギターの柔らかな響きを軸に据えた、切ない別れのバラード。打ち込みや電子音の多い本作の中では比較的素朴な編成で、マイケルは声を張り上げすぎず、繊細な揺らぎと抑えた息づかいで喪失感を表現する。終盤にかけて控えめに厚みを増すハーモニーが、静かな余韻を残していく。",
+     "sources": [
+      "https://en.wikipedia.org/wiki/Invincible_(Michael_Jackson_album)",
+      "https://albumism.com/features/michael-jackson-final-studio-album-invincible-album-anniversary"
+     ]
+    },
+    {
+     "no": 13,
+     "title": "Cry",
+     "title_ja": "クライ",
+     "length": "5:01",
+     "writers": "R. Kelly",
+     "vocal": "マイケル・ジャクソン",
+     "recorded": "1999年〜2001年",
+     "players": "R・ケリー（制作）",
+     "note": "「You Are Not Alone」に続いてR・ケリーが提供した、ゴスペル色の強いアンセム風バラード。穏やかな導入から後半に向けて転調と合唱を重ね、マイケルもアドリブを交えて力強く歌い上げる。個人的な悲しみを越えて連帯を呼びかける作風は「Man in the Mirror」などの系譜にあり、ヨーロッパを中心にシングルとして発売された。",
+     "sources": [
+      "https://en.wikipedia.org/wiki/Invincible_(Michael_Jackson_album)",
+      "https://albumism.com/features/michael-jackson-final-studio-album-invincible-album-anniversary"
+     ]
+    },
+    {
+     "no": 14,
+     "title": "The Lost Children",
+     "title_ja": "ザ・ロスト・チルドレン",
+     "length": "4:00",
+     "writers": "Michael Jackson",
+     "vocal": "マイケル・ジャクソン",
+     "recorded": "1999年〜2001年",
+     "players": "マイケル・ジャクソン（制作）、ブラッド・バクサー（共同制作）",
+     "note": "マイケルが作詞作曲・制作した、穏やかで童話的な響きを持つバラード。ブラッド・バクサーとともに組み上げられた優しい伴奏の中に、テレビ番組『トワイライト・ゾーン』の一挿話「Kick the Can」の音声断片がさりげなく重ねられている。柔らかな歌声と子どもたちのコーラスが、大人の中にある無垢な心への呼びかけを響かせる。",
+     "sources": [
+      "https://en.wikipedia.org/wiki/Invincible_(Michael_Jackson_album)",
+      "https://albumism.com/features/michael-jackson-final-studio-album-invincible-album-anniversary"
+     ]
+    },
+    {
+     "no": 15,
+     "title": "Whatever Happens",
+     "title_ja": "ホワットエヴァー・ハプンズ",
+     "length": "4:56",
+     "writers": "Michael Jackson, Teddy Riley, Gil Cang, Jasmine Quay, Geoffrey Williams",
+     "vocal": "マイケル・ジャクソン",
+     "recorded": "1999年〜2001年",
+     "players": "テディ・ライリー（共同制作）、カルロス・サンタナ（ギター）",
+     "note": "アフロ・ラテンのリズムにカルロス・サンタナの情熱的なギターとシンフォニックな広がりを重ねた異色ナンバー。テディ・ライリーの緻密なリズムの上で、マイケルは三人称の物語を鋭い張り詰めた声で語り、口笛やアドリブを交えて緊張と哀愁を引き出す。発売当時から後年の再評価まで、本作の中でも特に評価の高い1曲。",
+     "pick": true,
+     "sources": [
+      "https://en.wikipedia.org/wiki/Invincible_(Michael_Jackson_album)",
+      "https://albumism.com/features/michael-jackson-final-studio-album-invincible-album-anniversary"
+     ]
+    },
+    {
+     "no": 16,
+     "title": "Threatened",
+     "title_ja": "スレットンド",
+     "length": "4:19",
+     "writers": "Michael Jackson, Rodney Jerkins, Fred Jerkins III, LaShawn Daniels",
+     "vocal": "マイケル・ジャクソン、ロッド・サーリング（音声サンプリング）",
+     "recorded": "1999年〜2001年",
+     "players": "ロドニー・ジャーキンス（共同制作）",
+     "note": "『トワイライト・ゾーン』の案内人ロッド・サーリングの音声を細かく編集し、ラップのように織り込んだホラー風味のクロージング曲。不穏にうねるファンク・ビートと金属的な効果音の上で、マイケルの鋭い歌唱が緊張感を保ったまま疾走する。「Thriller」の系譜を引く劇場的な演出で、全16曲の長尺盤を鮮烈に締めくくる。",
+     "sources": [
+      "https://en.wikipedia.org/wiki/Invincible_(Michael_Jackson_album)",
+      "https://albumism.com/features/michael-jackson-final-studio-album-invincible-album-anniversary"
      ]
     }
    ]
