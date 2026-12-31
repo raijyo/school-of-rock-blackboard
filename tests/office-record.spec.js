@@ -298,9 +298,9 @@ test("レコード（094）: 校長室では、別のページやアプリへ移
   expect(page.url(), "ページは変わらない").toBe(url);
   expect(popups, "別の窓は開かない").toBe(0);
   expect(await page.evaluate(() => window.__opened), "window.open は呼ばない").toEqual([]);
-  // 部屋を出ると曲は止まる
+  // 部屋を出ると曲は止まる（30倍の速さでは、60秒の曲が2秒で終わるので、出る前に鳴り終わっていることもある。鳴りつづけていなければよい）
   await page.locator("#office .ofc-back").click();
-  await expect.poll(() => page.evaluate(() => window.__fakeYTPlayer.state()), { timeout: 10_000 }).toBe("paused");
+  await expect.poll(() => page.evaluate(() => window.__fakeYTPlayer.state()), { timeout: 10_000 }).toMatch(/^(paused|ended)$/);
 });
 
 test("レコード（094）: 校長室に Spotify の札は出さない。曲は youtube-nocookie で読む（本物を読むときの決まり）", async ({ page }) => {
