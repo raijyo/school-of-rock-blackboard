@@ -4464,5 +4464,10 @@
     setTimeout(() => t.remove(), 2200);
   }
 
+  // ネットがないとき（指示書 103。置いてある画面で歩ける）: 顔写真と曲は出ないので、短く知らせる
+  const offlineNote = () => toast("今はつながっていません。顔写真と曲は、つながると出ます");
+  if (navigator.onLine === false) setTimeout(offlineNote, 1500);
+  window.addEventListener("offline", offlineNote);
+
   main();
 })();

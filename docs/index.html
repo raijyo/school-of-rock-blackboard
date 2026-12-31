@@ -227,6 +227,15 @@
       }
     }
   })();
+  // 2回目から速く開くための置き場（指示書 103。sw.js）。初めて開く速さに響かないよう、開いてから5秒たってから用意する。
+  // 用意ができると、置き場（sw.js）が、このページが読んだファイルの一覧をたずねてくるので答える（その一覧で、最初の組を作る）
+  if ("serviceWorker" in navigator && window.isSecureContext) {
+    navigator.serviceWorker.addEventListener("message", (e) => {
+      if (e.data && e.data.type === "bb-list?" && e.source) e.source.postMessage({ type: "bb-list", index: true, urls: [location.href].concat(performance.getEntriesByType("resource").map((r) => r.name)) });
+    });
+    if (navigator.serviceWorker.startMessages) navigator.serviceWorker.startMessages();
+    setTimeout(() => navigator.serviceWorker.register("sw.js").catch(() => {}), 5000);
+  }
 </script>
 </body>
 </html>

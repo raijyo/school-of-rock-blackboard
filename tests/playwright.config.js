@@ -18,6 +18,9 @@ module.exports = defineConfig({
     baseURL: "http://127.0.0.1:8000/",
     trace: "retain-on-failure",
     screenshot: "only-on-failure",
+    // 2回目から速く開くための置き場（指示書 103。docs/sw.js）は、ふだんの確認では使わない（置いたものが次の確認に残らないように。
+    // また、置き場を通ると page.route で差しかえた答えが届かなくなるため）。置き場の確認（fast-return.spec.js）だけが使う
+    serviceWorkers: "block",
   },
   // 描画の速さ（CPU を4倍遅くして測るもの）は、ほかの確認がすべて終わってから、ひとりで流す。
   // 3つ並べて流している間に測ると、ほかの確認に CPU を取られて、遅く出てしまうため（指示書 040）
