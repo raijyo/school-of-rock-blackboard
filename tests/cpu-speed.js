@@ -54,10 +54,29 @@ function work() {
 }
 
 // その機械の速さ（決まった仕事の時間、ミリ秒）と、使う倍率
-async function machineSpeed(page) {
-  const ms = await page.evaluate(work);
+function measure(ms) {
   const rate = Math.max(MIN_RATE, Math.min(MAX_RATE, (BASE_RATE * REF_MS) / ms));
   return { ms, rate: Math.round(rate * 100) / 100 };
+}
+// 速さの確認（スマホ（速さ））では、最初に1回だけ測り、その倍率を全部の速さの確認で使う（103 の回答）。
+// 確認ごとに測ると、混み具合で倍率が 2.3〜6.4 倍とばらつき、同じ画面でも厳しさが変わったため。
+// 速さの確認は1つずつ流す（playwright.config.js の workers: 1）ので、最初の1回は、ほかの確認が動いていないときに測る。
+// 測った数は、この回の確認の記録の置き場（test-results。流すたびに空になる）に置き、ほかの速さの確認はそれを読む
+const fs = require("fs");
+const path = require("path");
+const onceFile = () => {
+  try { const p = require("@playwright/test").test.info().project; return /速さ/.test(p.name) ? path.join(p.outputDir, "cpu-speed-once.json") : null; } catch (_) { return null; }
+};
+async function machineSpeed(page) {
+  const ONCE = onceFile();
+  if (ONCE) { try { return JSON.parse(fs.readFileSync(ONCE, "utf8")); } catch (_) { /* まだ測っていない */ } }
+  const s = measure(await page.evaluate(work));
+  if (ONCE) {
+    fs.mkdirSync(path.dirname(ONCE), { recursive: true });
+    fs.writeFileSync(ONCE, JSON.stringify(s));
+    console.log(`CPU091 速さの確認の最初に1回だけ測った: 機械の速さ=${s.ms.toFixed(1)}ms（基準 ${REF_MS}ms） 倍率=${s.rate.toFixed(2)}（このあとの速さの確認は全部この倍率）`);
+  }
+  return s;
 }
 
 // CPU を遅くする。label は記録に出す名前。戻り値の set(1) で元に戻す。fixed を渡すと、その倍率（比べるため）
