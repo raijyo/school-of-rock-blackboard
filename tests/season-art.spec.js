@@ -47,3 +47,22 @@ test("季節の飾り（089）: 1コマを描く時間（スマホ）", async ({
     expect(p.sum / Math.max(1, p.n), "1コマの平均（ミリ秒）").toBeLessThanOrEqual(8);
   }
 });
+
+// 1月1日の日本の学校（089 の回答）: 廊下の入り口と、廊下・教室の窓の外の木（1月は桜を咲かせない）
+test("季節の飾り（089）: 1月1日の日本の学校の廊下と教室の窓", async ({ page }, testInfo) => {
+  test.setTimeout(120_000);
+  await page.clock.setFixedTime(new Date("2027-01-01T03:00:00Z"));
+  await page.goto("index.html#/jp/", { timeout: 30_000 });
+  await expect.poll(() => page.evaluate(() => window.School && window.School._debug && window.School._debug().scene), { timeout: 30_000 }).toBe("corridor");
+  await page.addStyleTag({ content: ".tap-banner { display: none !important; }" });
+  expect(await page.evaluate(() => window.School._debug().month)).toBe(1);
+  for (const x of [45, 140]) {
+    await page.evaluate((x) => window.School._look(x), x);
+    await page.waitForTimeout(400);
+    if (process.env.CI) out(`${testInfo.project.name}_089_1月1日_日本_廊下_${x}`, await page.screenshot({ scale: "css" }));
+  }
+  await page.evaluate(() => window.School.enterClassroom("rock"));
+  await expect.poll(async () => (await page.evaluate(() => window.School._room())).id, { timeout: 15_000 }).toBe("rock");
+  await page.waitForTimeout(1200);
+  if (process.env.CI) out(`${testInfo.project.name}_089_1月1日_日本_教室`, await page.screenshot({ scale: "css" }));
+});
