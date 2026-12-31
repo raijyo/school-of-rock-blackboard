@@ -90,6 +90,10 @@
 .lib-card .lib-lead { margin: 0; font-size: 15px; line-height: 1.7; color: #4a3a2a; }
 .lib-card .lib-read { align-self: flex-start; min-height: 44px; padding: 6px 18px; font: inherit; font-size: 16px; border-radius: 22px; border: 2px solid #2b2219; background: #2b2219; color: #f4efe0; cursor: pointer; }
 .lib-card .lib-done { font-size: 14px; color: #8a6a20; }
+.lib-acts { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: flex-start; }
+.lib-listen { display: flex; flex-direction: column; gap: 2px; }
+.lib-card .lib-listen-go { min-height: 44px; padding: 6px 18px; font: inherit; font-size: 16px; border-radius: 22px; border: 2px solid #2b2219; background: #f4efe0; color: #2b2219; cursor: pointer; }
+.lib-song { font-size: 14px; color: #5a4a3a; }
 .lib-empty { text-align: center; color: var(--chalk-dim); }
 `;
   function addStyle() {
@@ -294,10 +298,14 @@
     if (b.n) { const f = ctx.face(b.n, 56); if (f) who.append(f); }
     who.append(h("b", {}, b.name));
     const go = h("button", { class: "lib-read", type: "button", onclick: () => { closeCover(true); ctx.open(b.k); } }, `読む（およそ${Math.max(1, Math.round((b.x.chars || 0) / 500))}分）`);
+    // 曲のある本だけ「聴きながら読む」（指示書 099）。押すと深い解説の題の下にプレーヤーが出て、曲が始まる
+    const sd = SONGS[b.k];
+    const listen = sd ? h("div", { class: "lib-listen" }, h("button", { class: "lib-listen-go", type: "button", onclick: () => { closeCover(true); ctx.open(b.k, { listen: true }); } }, "♪ 聴きながら読む"),
+      h("small", { class: "lib-song" }, `曲: 「${sd.song}」`)) : null;
     const card = h("div", { class: "lib-card" },
       h("button", { class: "lib-x", type: "button", "aria-label": "閉じる", onclick: () => closeCover() }, "×"),
       who, h("p", { class: "lib-ctitle" }, b.x.title || ""), b.x.lead ? h("p", { class: "lib-lead" }, b.x.lead) : null,
-      read ? h("small", { class: "lib-done" }, "読んだ本です") : null, go);
+      read ? h("small", { class: "lib-done" }, "読んだ本です") : null, h("div", { class: "lib-acts" }, go, listen));
     ui.cover.replaceChildren(card);
     ui.cover.hidden = false;
     go.focus({ preventScroll: true });
