@@ -92,6 +92,7 @@
   // focus: 近さを測る点。avoid: 重ねてはいけない四角。tagIds: 札を出す人（近いもの・マウスを乗せたもの）
   // hot: 目立たせる目印（案内図のボタンで前まで来たドア。指示書 038）
   // ready: 合うアイテムを持っている使い先（少し目立たせる。指示書 041）
+  const lastItems = new Map(); // 置き場所 → 押せる印を付けた物（確認用）
   function sync(host, items, { focus, avoid = [], tagIds = [], glow = false, seq = false, hot = [], ready = [] } = {}) {
     const L = layer(host);
     const W = host.clientWidth, H = host.clientHeight;
@@ -106,6 +107,7 @@
     const tags = new Map([...L.querySelectorAll(".tap-tag")].map((e) => [e.dataset.id, e]));
     const dist = (it) => (focus ? Math.hypot(it.box.x + it.box.w / 2 - focus.x, it.box.y + it.box.h / 2 - focus.y) : 0);
     const shown = items.filter((it) => it.box && it.box.x + it.box.w > 0 && it.box.x < W && it.box.y + it.box.h > 0 && it.box.y < H);
+    lastItems.set(host, shown); // 確認用（指示書 095）: 押せる印を付けた物の一覧
     const near = new Set([...shown].sort((a, b) => dist(a) - dist(b)).slice(0, 3).map((it) => it.id));
     const used = [];
     const keep = new Set();
@@ -479,6 +481,16 @@
   // 画面のどこかを押すと、すぐ終わる（押したものは止めない）
   doc.addEventListener("pointerdown", () => { if (celEl) endCelebrate(); }, { capture: true, passive: true });
 
-  window.Touch = { celebrate, _release: releaseSays, hold, held: () => held, closeX, tipOf, sync, follow, press, pulse, note, say, going, clearGoing, helpButton, tourDone, markTour, banner, wire, loading, showTip, hideTip, layer };
+  // 確認用（指示書 095）: いま見えている部屋の、押せる印を付けた物（画面の座標）
+  function items() {
+    const out = [];
+    for (const [host, list] of lastItems) {
+      if (!host.isConnected || host.closest("[hidden]") || !host.getClientRects().length) continue;
+      const b = host.getBoundingClientRect();
+      for (const it of list) out.push({ id: it.id, kind: it.kind, name: it.name || "", x: b.left + it.box.x + it.box.w / 2, y: b.top + it.box.y + it.box.h / 2, w: it.box.w, h: it.box.h });
+    }
+    return out;
+  }
+  window.Touch = { _items: items, celebrate, _release: releaseSays, hold, held: () => held, closeX, tipOf, sync, follow, press, pulse, note, say, going, clearGoing, helpButton, tourDone, markTour, banner, wire, loading, showTip, hideTip, layer };
   if (doc.readyState === "loading") doc.addEventListener("DOMContentLoaded", wire); else wire();
 })();

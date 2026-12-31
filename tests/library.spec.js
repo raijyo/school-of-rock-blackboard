@@ -285,7 +285,9 @@ test("図書室（099）: スマホで、好きな1人の本まで3回の操作�
   expect(w.shelves.every((s) => s.keys.length > 0)).toBe(true);
   await shot(page, testInfo, "099_図書室_名前");
   await openLib(page, "#/jp/library/");
-  await page.locator("#library .lib-sort button", { hasText: "名前" }).tap();
+  // 並べ方は学校を変えても続く。もう「名前」なら押さない（今の並べ方は押せない印になっている。指示書 095）
+  const byName = page.locator("#library .lib-sort button", { hasText: "名前" });
+  if ((await byName.getAttribute("aria-pressed")) !== "true") await byName.tap();
   const j = await lib(page);
   const order = "あかさたなはまやらわ";
   const jh = j.shelves.map((s) => s.name);

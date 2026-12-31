@@ -632,7 +632,7 @@
   }
   function chips(list) { return h("div", { class: "career-chips career-near" }, list); }
   async function find(q) {
-    if (!q.trim()) return;
+    if (!q.trim()) { say("好きなアーティストの名前を入れてから、「決める」を押してください。"); return; } // 空のまま押したときも、何をすればよいかを出す（指示書 095）
     const R = window.Requests;
     if (!R) return;
     const res = R.localSearch(q, ctx.data(), ctx.full ? ctx.full() : null, ctx.imp);
