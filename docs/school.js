@@ -2776,7 +2776,7 @@
     const { hour, month } = jst();
     const part = partOfDay(hour);
     corridor.part = part; corridor.month = month;
-    const key = `${data.edition}|${data.rooms.map((r) => r.id + r.count).join(",")}|${H2}|${part}|${month}|${framesOn() ? "f" : ""}${spotOn("panel") ? "p" : ""}|${LEFT_PAD()}`;
+    const key = `${data.edition}|${data.rooms.map((r) => r.id + (r.count >= 12 ? "o" : "c")).join(",")}|${H2}|${part}|${month}|${framesOn() ? "f" : ""}${spotOn("panel") ? "p" : ""}|${LEFT_PAD()}`;
     if (!stat || stat.key !== key) buildStatic(key, part, month);
     const fw = Math.ceil(canvas.width / K), fh = Math.ceil(canvas.height / K);
     if (!fb || fb.width !== fw || fb.height !== fh) { fb = document.createElement("canvas"); fb.width = fw; fb.height = fh; fctx = fb.getContext("2d"); }
