@@ -351,9 +351,28 @@
     loadCampus().then((C) => { if (C && mapOpen()) { wrap.classList.add("model"); C.open(wrap, ctx); } });
   }
   // 右下の小さな地図: 同じ模型を小さく（回さない）。今いる建物を明るく
+  // 小さな地図の模型は、建物の絵を一度描いて取っておき、毎回は光る点だけを描き足す（教室などで毎回描くと重いため）
+  let miniCache = null;
   function drawMiniModel(g, w, h) {
-    const G = campusGeo(), yaw = 0.5, E3 = 0.95, se = Math.sin(E3), ce = Math.cos(E3), c = Math.cos(yaw), sn = Math.sin(yaw);
     const here = hereSpot();
+    const key = `${w}x${h}|${here ? here.bld : ""}|${data && data.edition}`;
+    if (!miniCache || miniCache.key !== key) {
+      const cv = document.createElement("canvas");
+      cv.width = w; cv.height = h;
+      miniCache = { key, cv, P: paintMiniModel(cv.getContext("2d"), w, h, here) };
+    }
+    g.clearRect(0, 0, w, h);
+    g.drawImage(miniCache.cv, 0, 0);
+    if (here) {
+      const G = campusGeo(), b = G.blds.find((q) => q.id === here.bld), p = miniCache.P(b.x + b.w / 2, b.h + 4, b.z + b.d / 2), t = performance.now() / 1000;
+      const r = 4 * (reduceMotion() ? 1 : 1 + 0.25 * Math.sin(t * 5));
+      g.fillStyle = "rgba(255,217,90,.35)"; g.beginPath(); g.arc(p[0], p[1], r * 2, 0, Math.PI * 2); g.fill();
+      g.fillStyle = "#ffd95a"; g.beginPath(); g.arc(p[0], p[1], r, 0, Math.PI * 2); g.fill();
+      g.strokeStyle = "#2b2219"; g.lineWidth = 2; g.stroke();
+    }
+  }
+  function paintMiniModel(g, w, h, here) {
+    const G = campusGeo(), yaw = 0.5, E3 = 0.95, se = Math.sin(E3), ce = Math.cos(E3), c = Math.cos(yaw), sn = Math.sin(yaw);
     const pts = [];
     for (const b of G.blds) for (const [x, z] of [[b.x, b.z], [b.x + b.w, b.z + b.d], [b.x + b.w, b.z], [b.x, b.z + b.d]]) pts.push([x, 0, z], [x, b.h + (b.rh || 0), z]);
     const pr = (x, y, z) => { const dx = x - G.mid[0], dz = z - G.mid[1]; return [dx * c - dz * sn, (dx * sn + dz * c) * se - y * ce]; };
@@ -373,13 +392,7 @@
       poly(C.map(([x, z]) => P(x, b.h, z)), tint(b.roofC, 1));
       if (b.rh) { const zm = b.z + b.d / 2; g.strokeStyle = tint(b.roofC, 0.6); g.lineWidth = 1; g.beginPath(); const a = P(b.x, b.h, zm), q = P(b.x + b.w, b.h, zm); g.moveTo(a[0], a[1]); g.lineTo(q[0], q[1]); g.stroke(); }
     }
-    if (here) {
-      const b = G.blds.find((q) => q.id === here.bld), p = P(b.x + b.w / 2, b.h + 4, b.z + b.d / 2), t = performance.now() / 1000;
-      const r = 4 * (reduceMotion() ? 1 : 1 + 0.25 * Math.sin(t * 5));
-      g.fillStyle = "rgba(255,217,90,.35)"; g.beginPath(); g.arc(p[0], p[1], r * 2, 0, Math.PI * 2); g.fill();
-      g.fillStyle = "#ffd95a"; g.beginPath(); g.arc(p[0], p[1], r, 0, Math.PI * 2); g.fill();
-      g.strokeStyle = "#2b2219"; g.lineWidth = 2; g.stroke();
-    }
+    return P;
   }
 
   // ---------------------------------------------------------------- 全体マップ（指示書 069）
