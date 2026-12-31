@@ -19,7 +19,9 @@ concurrency:
 jobs:
   years:
     runs-on: ubuntu-latest
-    timeout-minutes: 120
+    # 2026-12-31: 1本の線で落としながら取り出すと、ジャケットの表（指示書 090）を足して一式の終わりまで読むようになり、120分で打ち切られた。
+    # 落とすのを3本の線に分けて速くし、念のため180分まで待つ（配布元に同時につなぐ数の決まりは見つからなかったので、少なめの3本）
+    timeout-minutes: 180
     steps:
       - uses: actions/checkout@v4
       - name: 最新の main にそろえる
@@ -29,13 +31,19 @@ jobs:
           python-version: "3.12"
       - name: 配布データを落としながら、要る表だけを取り出す（公式の配布場所から1回）
         run: |
-          sudo apt-get -qq install -y lbzip2 >/dev/null
+          sudo apt-get -qq install -y lbzip2 aria2 >/dev/null
           base=https://data.metabrainz.org/pub/musicbrainz/data/fullexport
           latest=$(curl -fsS "$base/LATEST" | tr -d '[:space:]')
           echo "配布: $latest"
           sudo mkdir -p /mnt/mb && sudo chown "$USER" /mnt/mb && cd /mnt/mb
           start=$(date +%s)
-          curl -fsS --retry 3 "$base/$latest/mbdump.tar.bz2" | lbzip2 -dc -n "$(nproc)" | \
+          # 一式を3本の線に分けて落とす（1本だと遅い。無料で配っている相手に負担をかけすぎないよう、少なめに）。分けて落とせないときは1本で
+          aria2c -q -x 3 -s 3 -k 64M --file-allocation=none --max-tries=5 --retry-wait=15 -d /mnt/mb -o mbdump.tar.bz2 "$base/$latest/mbdump.tar.bz2" \
+            || curl -fsS --retry 3 -o mbdump.tar.bz2 "$base/$latest/mbdump.tar.bz2"
+          got=$(date +%s)
+          echo "落とすのにかかった秒: $(( got - start ))"
+          ls -l mbdump.tar.bz2
+          lbzip2 -dc -n "$(nproc)" mbdump.tar.bz2 | \
             tar -xf - --occurrence=1 \
               mbdump/artist mbdump/artist_gid_redirect mbdump/artist_credit_name \
               mbdump/release mbdump/release_country mbdump/release_unknown_country \
@@ -43,7 +51,8 @@ jobs:
               mbdump/release_status mbdump/release_group_primary_type mbdump/release_group_secondary_type \
               mbdump/l_release_url mbdump/url \
               SCHEMA_SEQUENCE TIMESTAMP || true
-          echo "落として取り出すのにかかった秒: $(( $(date +%s) - start ))"
+          echo "取り出すのにかかった秒: $(( $(date +%s) - got ))（合わせて $(( $(date +%s) - start ))）"
+          rm -f mbdump.tar.bz2
           du -sh /mnt/mb
           ls -l mbdump/l_release_url mbdump/url || true  # ジャケットの番号（指示書 090）の表の大きさ
       - name: 年を計算する

@@ -709,7 +709,7 @@ body.panel-dragging, body.panel-dragging * { cursor: ew-resize !important; -webk
 /* 長い題（日本語の30字より長い題など）は、札の幅を決めて5行まで。はみ出す分は「…」（指示書 080） */
 .lesson-chip-t { display: -webkit-box; -webkit-line-clamp: 5; -webkit-box-orient: vertical; overflow: hidden; white-space: normal; text-align: center; overflow-wrap: anywhere; }
 .lesson-album { overflow-wrap: anywhere; }
-.lesson-chip.on { background: #f4f1e6; color: #1d3527; border-color: #f4f1e6; }
+.lesson-chip.on { background: #f4f1e6; color: #1d3527; border-color: #f4f1e6; cursor: default; }
 .lesson-chip.on small { color: #8a3a1a; }
 .lesson-nav { display: flex; align-items: center; justify-content: center; gap: 14px; max-width: 860px; margin: 0 auto 10px; }
 .lesson-nav .chip:disabled { opacity: .35; cursor: default; }

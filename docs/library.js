@@ -52,7 +52,7 @@
 .lib-q::placeholder { color: var(--chalk-dim); }
 .lib-sort { display: flex; flex: none; border: 2px solid rgba(244,241,230,.55); border-radius: 22px; overflow: hidden; }
 .lib-sort button { min-height: 40px; min-width: 52px; padding: 0 10px; border: 0; background: transparent; color: var(--chalk); font: inherit; font-size: 15px; cursor: pointer; }
-.lib-sort button[aria-pressed="true"] { background: var(--chalk); color: #241a12; }
+.lib-sort button[aria-pressed="true"] { background: var(--chalk); color: #241a12;  cursor: default; }
 .lib-jumps { display: flex; gap: 6px; overflow-x: auto; overscroll-behavior-x: contain; padding-bottom: 2px; scrollbar-width: thin; }
 .lib-jumps button { flex: none; min-height: 44px; min-width: 44px; padding: 0 12px; border-radius: 22px; border: 1px solid rgba(244,241,230,.5); background: rgba(58,38,22,.9);
   color: var(--chalk); font: inherit; font-size: 15px; cursor: pointer; white-space: nowrap; }
@@ -185,8 +185,8 @@
     const q = h("input", { class: "lib-q", type: "search", placeholder: "名前で探す", "aria-label": "名前で探す", enterkeyhint: "search", autocomplete: "off" });
     q.addEventListener("input", () => { query = q.value; draw(); });
     q.addEventListener("keydown", (e) => { if (e.key === "Enter") q.blur(); });
-    const byRoom = h("button", { type: "button", "aria-pressed": "true", onclick: () => setSort("room") }, "教室");
-    const byName = h("button", { type: "button", "aria-pressed": "false", onclick: () => setSort("name") }, "名前");
+    const byRoom = h("button", { type: "button", "aria-pressed": String(sortBy === "room"), "aria-disabled": String(sortBy === "room"), onclick: () => setSort("room") }, "教室");
+    const byName = h("button", { type: "button", "aria-pressed": String(sortBy === "name"), "aria-disabled": String(sortBy === "name"), onclick: () => setSort("name") }, "名前");
     const sort = h("div", { class: "lib-sort", role: "group", "aria-label": "並べ方" }, byRoom, byName);
     const jumps = h("nav", { class: "lib-jumps", "aria-label": "見出しへ飛ぶ" });
     const index = h("div", { class: "lib-index" }, h("div", { class: "lib-find" }, q, sort), jumps);
@@ -323,6 +323,9 @@
     sortBy = m;
     ui.byRoom.setAttribute("aria-pressed", m === "room" ? "true" : "false");
     ui.byName.setAttribute("aria-pressed", m === "name" ? "true" : "false");
+    // 今の並べ方は、押しても変わらないことを示す（指示書 095）
+    ui.byRoom.setAttribute("aria-disabled", m === "room" ? "true" : "false");
+    ui.byName.setAttribute("aria-disabled", m === "name" ? "true" : "false");
     draw();
     window.scrollTo(0, Math.max(0, ui.index.offsetTop - 4));
   }
