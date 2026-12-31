@@ -25,11 +25,60 @@
   "reason": "Wikidata の番号の題が「Talking Book (Reissue)」で、原題と合わない",
   "checked_at": "2026-12-30"
  },
+ "2f9ecbed-27be-40e6-abca-6de49d50299e::I Never Loved a Man the Way I Love You": {
+  "title": "I Never Loved a Man the Way I Love You",
+  "spotify": "5WndWfzGwCkHzAbQXVkg2V",
+  "found": "Wikidata",
+  "checked_title": "I Never Loved a Man the Way I Love You",
+  "checked_at": "2026-12-31"
+ },
+ "377015fb-c02f-4b05-960b-e0df6a7ea99e::Green Onions": {
+  "title": "Green Onions",
+  "spotify": "2aGFVLz0oQPa3uxCfq9lcU",
+  "found": "MusicBrainz",
+  "checked_title": "Green Onions",
+  "checked_at": "2026-12-31"
+ },
+ "4f8a0d9b-5777-40da-b29a-e9753d5ae693::Back at the Chicken Shack": {
+  "title": "Back at the Chicken Shack",
+  "spotify": "6YhvR14clg0yibdTKB5aBv",
+  "found": "MusicBrainz",
+  "checked_title": "Back At The Chicken Shack",
+  "checked_at": "2026-12-31"
+ },
  "6fbd2cfb-5f9c-497c-8e06-3c6668367681::Blues After Hours": {
   "title": "Blues After Hours",
   "spotify": "",
   "reason": "Wikidata に Spotify アルバム ID がない、MusicBrainz に合う作品がない",
   "checked_at": "2026-12-30"
+ },
+ "72359492-22be-4ed9-aaa0-efa434fb2b01::Eat a Peach": {
+  "title": "Eat a Peach",
+  "spotify": "3MJH2Hkxy7I1CHoElVxDZL",
+  "found": "MusicBrainz",
+  "checked_title": "Eat A Peach",
+  "checked_at": "2026-12-31"
+ },
+ "72c536dc-7137-4477-a521-567eeb840fa8::Highway 61 Revisited": {
+  "title": "Highway 61 Revisited",
+  "spotify": "6YabPKtZAjxwyWbuO9p4ZD",
+  "found": "Wikidata",
+  "checked_title": "Highway 61 Revisited",
+  "checked_at": "2026-12-31"
+ },
+ "79491354-3d83-40e3-9d8e-7592d58d790a::Machine Head": {
+  "title": "Machine Head",
+  "spotify": "1EK3a0Yctg4d3nGQzE4Uty",
+  "found": "Wikidata",
+  "checked_title": "Machine Head",
+  "checked_at": "2026-12-31"
+ },
+ "82b1f5fd-cd31-41a9-b5d4-7e33f0eb9751::Otis Blue/Otis Redding Sings Soul": {
+  "title": "Otis Blue/Otis Redding Sings Soul",
+  "spotify": "68BCjMsHX4Gf11BJSkjwGz",
+  "found": "Wikidata",
+  "checked_title": "Otis Blue: Otis Redding Sings Soul (Collector's Edition)",
+  "checked_at": "2026-12-31"
  },
  "8446fcca-109e-4c6d-a2ff-5a269b32b4c2::Return to Forever": {
   "title": "Return to Forever",
@@ -37,6 +86,19 @@
   "found": "Wikidata",
   "checked_title": "Return To Forever",
   "checked_at": "2026-12-30"
+ },
+ "8a8bbba6-72f7-4900-a306-c40b94f2631b::King of the Delta Blues Singers": {
+  "title": "King of the Delta Blues Singers",
+  "spotify": "",
+  "reason": "Wikidata に Spotify アルバム ID がない、MusicBrainz に合う作品がない",
+  "checked_at": "2026-12-31"
+ },
+ "8c90ad8c-9150-4c51-a1eb-342232e99d06::Music from Big Pink": {
+  "title": "Music from Big Pink",
+  "spotify": "0ky5kdvfPxSmSpj03hpSAE",
+  "found": "Wikidata",
+  "checked_title": "Music From Big Pink (Remastered)",
+  "checked_at": "2026-12-31"
  },
  "D'Angelo::Voodoo": {
   "title": "Voodoo",
@@ -81,6 +143,20 @@
   "checked_title": "Tres Hombres (Expanded 2006 Remaster)",
   "checked_at": "2026-12-30"
  },
+ "afdb7919-059d-43c1-b668-ba1d265e7e42::What's Going On": {
+  "title": "What's Going On",
+  "spotify": "6qX4eoPWGteMdJMqGOwPTs",
+  "found": "Wikidata",
+  "checked_title": "What's Going On",
+  "checked_at": "2026-12-31"
+ },
+ "b071f9fa-14b0-4217-8e97-eb41da73f598::Sticky Fingers": {
+  "title": "Sticky Fingers",
+  "spotify": "192SXTtkShFKcmAIZGkSBY",
+  "found": "Wikidata",
+  "checked_title": "Sticky Fingers",
+  "checked_at": "2026-12-31"
+ },
  "ba550d0e-adac-4864-b88b-407cab5e76af::McCartney": {
   "title": "McCartney",
   "spotify": "24lX0YfUlQfqb2T2GioLji",
@@ -101,6 +177,19 @@
   "checked_title": "Howlin' Wolf",
   "checked_at": "2026-12-30"
  },
+ "dcb03ce3-67a5-4eb3-b2d1-2a12d93a38f3::Live at the Regal": {
+  "title": "Live at the Regal",
+  "spotify": "",
+  "reason": "Wikidata に Spotify アルバム ID がない、MusicBrainz に合う作品がない",
+  "checked_at": "2026-12-31"
+ },
+ "e33e1ccf-a3b9-4449-a66a-0091e8f55a60::Revelator": {
+  "title": "Revelator",
+  "spotify": "3nvebrk47Qs9bTipgUgup7",
+  "found": "MusicBrainz",
+  "checked_title": "Revelator",
+  "checked_at": "2026-12-31"
+ },
  "f5426431-f490-4678-ad44-a75c71097bb4::Texas Flood": {
   "title": "Texas Flood",
   "spotify": "1kaq17szaWKBGSKWYuZ06y",
@@ -113,5 +202,19 @@
   "spotify": "",
   "reason": "Wikidata の番号の題が「The Folk Singer」で、原題と合わない",
   "checked_at": "2026-12-30"
+ },
+ "fb7272ba-f130-4f0a-934d-6eeea4c18c9a::I'm Still in Love with You": {
+  "title": "I'm Still in Love with You",
+  "spotify": "4vgR7JWeNlnT290kj12UB0",
+  "found": "Wikidata",
+  "checked_title": "I'm Still In Love With You",
+  "checked_at": "2026-12-31"
+ },
+ "fc6214b3-6d82-4803-be74-01ece1723e42::Hey Jude": {
+  "title": "Hey Jude",
+  "spotify": "3i8EJ0Ypi3qptjM2Q3DLIL",
+  "found": "Wikidata",
+  "checked_title": "Hey Jude",
+  "checked_at": "2026-12-31"
  }
 }
