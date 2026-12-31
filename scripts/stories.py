@@ -17,6 +17,7 @@ import argparse
 import csv
 import json
 import re
+import subprocess
 import sys
 from collections import Counter
 from pathlib import Path
@@ -451,21 +452,63 @@ def first(by):
 
 
 # ---------------------------------------------------------------- 一覧と数
+def added_dates():
+    """それぞれの解説がリポジトリに最初に入った日（git の記録。指示書 096）。記録が読めなければ空"""
+    try:
+        out = subprocess.run(["git", "log", "--diff-filter=A", "--format=%x00%ad", "--date=short", "--name-only", "--", "docs/data/stories/"],
+                             cwd=ROOT, capture_output=True, text=True, check=True, timeout=60).stdout
+    except (OSError, subprocess.SubprocessError):
+        return {}
+    got, day = {}, None
+    for line in out.split("\n"):
+        if line.startswith("\x00"):
+            day = line[1:].strip()
+        elif line.strip().endswith(".md") and day:
+            got[Path(line.strip()).stem] = day  # 新しい順に出るので、最後に書いた日が最初に入った日
+    return got
+
+
+def today_jst():
+    import datetime as dt
+    return (dt.datetime.now(dt.timezone.utc) + dt.timedelta(hours=9)).date().isoformat()
+
+
 def index():
     g = load_graph()
     by = {n["id"]: n for n in g["nodes"]}
+    # 入った日: 前の index.json にあればそのまま、なければ git の記録、まだ記録にない（今取り込んでいる）ものは今日。git が読めないときは checked_at（指示書 096）
+    old = json.loads(INDEX.read_text(encoding="utf-8")).get("people", {}) if INDEX.exists() else {}
+    git = added_dates()
     people = {}
     for p in story_files():
         s = parse_story(p.read_text(encoding="utf-8"))
         if s["_errors"]:
             continue
         n = by.get(p.stem, {})
+        added = (old.get(p.stem) or {}).get("added") or git.get(p.stem) or (today_jst() if git else s.get("checked_at", ""))
         people[p.stem] = {"name": s.get("name") or n.get("name", ""), "qid": n.get("qid", ""), "title": s.get("title", ""),
-                          "lead": lead(s.get("body", "")), "chars": len(body_text(s.get("body", "")))}
+                          "lead": lead(s.get("body", "")), "chars": len(body_text(s.get("body", ""))), "added": added}
     data = {"_": "深い解説がある人（指示書 044。scripts/stories.py --index で作る）。id で見つからなければ qid か名前で探す", "people": people}
     INDEX.write_text(json.dumps(data, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
     print(f"index.json: {len(people)} 人")
+    write_newest(people, by)
     write_wording()  # 解説が増えたら、言い回しの注意の表も作り直す（指示書 097）
+
+
+def write_newest(people, by):
+    """廊下の図書室のドアの横に「新しく入った本」を出すための、学校ごとのいちばん新しい日（指示書 096）。
+    廊下は index.json を読まないので、廊下がもう読んでいる teachers.json に書く（数十字だけ増える）"""
+    newest = {"world": "", "jp": ""}
+    for k, x in people.items():
+        n = by.get(k, {})
+        ed = "jp" if n.get("jp") and not n.get("abroad") else "world"
+        newest[ed] = max(newest[ed], x.get("added") or "")
+    d = json.loads(TEACHERS.read_text(encoding="utf-8"))
+    if d.get("stories_new") == newest:
+        return
+    d["stories_new"] = newest
+    TEACHERS.write_text(json.dumps(d, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+    print(f"teachers.json: 新しく入った本の日 {newest}")
 
 
 def written_and_skipped():
