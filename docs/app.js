@@ -4317,12 +4317,13 @@
   function earlyCorridor() {
     if (!window.School || window.__schoolLater || !/^(#?|#\/|#\/jp\/?)$/.test(location.hash)) return false;
     const ed = /^#\/jp/.test(location.hash) ? "jp" : "world";
+    // 「読み込み中」は廊下を出す前に隠す（廊下を出したあとで隠すと、画面の組み立てがもう一度要る）
+    const ld = $("#loading");
+    if (ld) ld.hidden = true;
     try {
       window.School.showCorridor({ edition: ed, lite: true, rooms: LITE_ROOMS.map(([id, name]) => ({ id, name, count: 12 })), nodes: [], edges: [], lessons: [] }, null, null, null);
-      const ld = $("#loading");
-      if (ld) ld.hidden = true;
       return true;
-    } catch (e) { console.error(e); return false; }
+    } catch (e) { console.error(e); if (ld) ld.hidden = false; return false; }
   }
   // 黒板のデータの読み込みが失敗したとき（電波が切れた瞬間、置き場が入れかわる瞬間など）は、間をあけて読み直す。
   // 読み直すのは3回まで（1秒・3秒・6秒あけて。配る所へ続けて取りに行かない）。ネットがないときは、つながるまで待ってから読み直す
