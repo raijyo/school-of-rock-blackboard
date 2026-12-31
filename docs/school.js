@@ -3987,18 +3987,11 @@
     tops.push(...inside);
     const xs = [0];
     for (let d = 12; d < W; d += 12) xs.push(d, -d);
-    // 出てくる動き（上から高さの1割だけ下りてくる）の分も、上をあけて探す。あけると置けないときは、動きなしで出す
-    sl.el.style.animation = "";
-    const lift = Math.ceil(h * 0.1) + 1;
-    for (const gap of [lift, 0]) for (const ty of tops) {
+    for (const ty of tops) {
       // その高さに重なる物だけを先に選んでから、左右を調べる（軽くするため）
-      const row = all.filter((q) => ty - gap < q.b && q.t < ty + h);
+      const row = all.filter((q) => ty < q.b && q.t < ty + h);
       const dy = ty - b0.t, dx = xs.find((x) => { const l = b0.l + x, r = b0.r + x; return l >= 2 && r <= W - 2 && !row.some((q) => l < q.r && q.l < r); });
-      if (dx !== undefined) {
-        sl.el.style.left = `${Math.round(W / 2 + dx)}px`; sl.el.style.top = `${Math.round(dy)}px`;
-        if (!gap) sl.el.style.animation = "none";
-        markRoomTalking(); return true;
-      }
+      if (dx !== undefined) { sl.el.style.left = `${Math.round(W / 2 + dx)}px`; sl.el.style.top = `${Math.round(dy)}px`; markRoomTalking(); return true; }
     }
     sl.el.classList.remove("wall", "away");
     return false;
