@@ -374,7 +374,7 @@
     else if (!sg.played && !E.paused) {
       // 端末が自動の再生を止めたとき: レコードのそばに「レコードをかける」を1つだけ出す
       sg.wall += dt;
-      if (sg.wall > 2500 && st !== "buffering") ui.recordBtn.hidden = false;
+      if (sg.wall > 1200 && st !== "buffering") ui.recordBtn.hidden = false; // 針が下りたところで（指示書 098。盤が飛ぶ分、待ちを短く）
     }
     if (stop || st !== "playing") return; // 一時停止・読みこみ・広告のあいだは、話も止める
     const half = sg.dur > 0 ? sg.dur / 2 : 0;

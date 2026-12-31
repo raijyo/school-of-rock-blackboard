@@ -1950,7 +1950,7 @@ body.mini-on .school-skip { bottom: calc(max(10px, env(safe-area-inset-bottom)) 
 .ofc-s-keep { flex: none; min-width: 44px; padding: 0; }
 .ofc-ff { touch-action: none; user-select: none; -webkit-user-select: none; }
 /* 楽器を押せる所（指示書 098）。PC は指を重ねると枠が出る */
-.ofc-inst { position: absolute; padding: 0; border: 2px dashed transparent; background: transparent; border-radius: 4px; cursor: pointer; }
+.ofc-inst { position: absolute; padding: 0; font: inherit; font-size: 15px; border: 2px dashed transparent; background: transparent; border-radius: 4px; cursor: pointer; }
 .ofc-inst:hover, .ofc-inst:focus-visible { border-color: rgba(244, 241, 230, .55); }
 .ofc-inst-name { position: absolute; z-index: 3; font-size: 13px; line-height: 1.2; padding: 3px 8px; border-radius: 8px; background: rgba(20, 16, 30, .94); color: var(--chalk);
   border: 1px solid rgba(244, 241, 230, .7); white-space: nowrap; pointer-events: none; }
