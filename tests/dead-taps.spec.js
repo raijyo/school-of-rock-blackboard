@@ -253,6 +253,22 @@ async function tapAt(page, project, x, y) {
   else await page.mouse.click(x, y);
 }
 
+// 1回押して、1秒のあいだに何か変わったかを見る
+async function pressOnce(page, project, c, pt) {
+  const s0 = await page.evaluate(sig);
+  await page.evaluate(() => { Object.assign(window.__dt, { on: true, n: 0, list: [], audio: 0, opened: 0 }); });
+  if (c.tag === "select") {
+    // 選ぶ欄は、押すと端末の選ぶ画面が出る。ここでは別の項目を選んで、画面が変わるかを見る
+    const h = await page.evaluateHandle(({ x, y }) => document.elementFromPoint(x, y), pt);
+    await h.evaluate((e) => { const s = e.closest("select") || e; const i = (s.selectedIndex + 1) % Math.max(1, s.options.length); s.selectedIndex = i; s.dispatchEvent(new Event("input", { bubbles: true })); s.dispatchEvent(new Event("change", { bubbles: true })); });
+  } else await tapAt(page, project, pt.x, pt.y);
+  await page.waitForTimeout(1000);
+  const r = await page.evaluate(() => { window.__dt.on = false; return { n: window.__dt.n, list: window.__dt.list, audio: window.__dt.audio, opened: window.__dt.opened }; });
+  const s1 = await page.evaluate(sig).catch(() => "（ページが変わった）");
+  const moved = s0 !== s1;
+  return { ok: moved || r.n > 0 || r.audio > 0 || r.opened > 0, moved, r };
+}
+
 async function scan(page, S, ed, testInfo) {
   const project = testInfo.project.name;
   const open = async () => { await S.open(page, ed, project); await page.evaluate(() => { window.__dt.learning = true; }); await page.waitForTimeout(800); await page.evaluate(() => { window.__dt.learning = false; }); };
@@ -281,21 +297,18 @@ async function scan(page, S, ed, testInfo) {
     }
     if (!fresh) await open();
     if (c.look != null) { await page.evaluate((x) => window.School._look(x), c.look); await page.waitForTimeout(350); }
-    const pt = await find(page, c, S.scope || null);
-    if (!pt) { rows.push({ key: c.key, ok: true, why: "（開き直したら見えなかったので押していない）", skipped: true }); fresh = true; continue; }
-    const s0 = await page.evaluate(sig);
-    await page.evaluate(() => { Object.assign(window.__dt, { on: true, n: 0, list: [], audio: 0, opened: 0 }); });
-    if (c.tag === "select") {
-      // 選ぶ欄は、押すと端末の選ぶ画面が出る。ここでは別の項目を選んで、画面が変わるかを見る
-      const h = await page.evaluateHandle(({ x, y }) => document.elementFromPoint(x, y), pt);
-      await h.evaluate((e) => { const s = e.closest("select") || e; const i = (s.selectedIndex + 1) % Math.max(1, s.options.length); s.selectedIndex = i; s.dispatchEvent(new Event("input", { bubbles: true })); s.dispatchEvent(new Event("change", { bubbles: true })); });
-    } else await tapAt(page, project, pt.x, pt.y);
-    await page.waitForTimeout(1000);
-    const r = await page.evaluate(() => { window.__dt.on = false; return { n: window.__dt.n, list: window.__dt.list, audio: window.__dt.audio, opened: window.__dt.opened }; });
-    const s1 = await page.evaluate(sig).catch(() => "（ページが変わった）");
-    const moved = s0 !== s1;
-    const ok = moved || r.n > 0 || r.audio > 0 || r.opened > 0;
-    rows.push({ key: c.key, ok, why: ok ? (moved ? "住所・場面・歩く先が変わった" : r.audio ? "音が出た" : r.opened ? "外のページを開いた" : `画面が変わった（${r.list[0] || ""}）`) : "何も起きない" });
+    // 押して1秒見る。何も起きなかったときは、開き直してもう1回だけ押す（開いた直後の案内などで、たまたま押せなかったのを外す）
+    let res = null;
+    for (let tr = 0; tr < 2; tr++) {
+      if (tr === 1) { await open(); if (c.look != null) { await page.evaluate((x) => window.School._look(x), c.look); await page.waitForTimeout(350); } await page.waitForTimeout(1200); }
+      const pt = await find(page, c, S.scope || null);
+      if (!pt) { res = { skipped: true }; break; }
+      res = await pressOnce(page, project, c, pt);
+      if (res.ok) break;
+    }
+    if (res.skipped) { rows.push({ key: c.key, ok: true, why: "（開き直したら見えなかったので押していない）", skipped: true }); fresh = true; continue; }
+    const { ok, moved, r } = res;
+    rows.push({ key: c.key, ok, why: ok ? (moved ? "住所・場面・歩く先が変わった" : r.audio ? "音が出た" : r.opened ? "外のページを開いた" : `画面が変わった（${r.list[0] || ""}）`) : "何も起きない（2回押した）" });
     if (!ok) dead.push(`${c.key}: 押して1秒待っても何も起きない`);
     fresh = !ok;
     // 押して開いた窓に、戻る方法があるか
