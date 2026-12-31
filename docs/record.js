@@ -105,7 +105,7 @@
     if (v.v !== VER) return { ok: false, why: "この記録のファイルは、今の学校では読めない形です。" };
     const keys = {};
     for (const [k, raw] of Object.entries(v.keys)) { const kind = kindOf(k); if (kind && valid(kind, raw)) keys[k] = scrub(k, raw); } // 一覧にない名前と、形の違う値は捨てる
-    const at = typeof v.at === "string" && !isNaN(Date.parse(v.at)) ? v.at : "";
+    const at = typeof v.at === "string" && /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(:\d{2}(\.\d{1,3})?)?(Z|[+-]\d{2}:\d{2})$/.test(v.at) && !isNaN(Date.parse(v.at)) ? v.at : ""; // 日時の形だけ（ブラウザはほかの字も日付に読んでしまう）
     return { ok: true, rec: { at, keys } };
   }
   // 中身の見出し（いつ・読んだ本・ハート・謎解きの章）。答えや場所は出さない
