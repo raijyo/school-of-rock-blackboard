@@ -701,6 +701,7 @@
   // 窓からのぞく人・掲示板・名言などは、そのときに出る。データが届く前にドアの前に着いたら、届くまで待って入る
   let liteDone = null, liteEnter = null; // liteEnter: データが届く前に頼まれた教室（enterClassroom）
   function showCorridor(d, f, fromRoom, enter) {
+    PM("showCorridor");
     const upgrade = !!(d && !d.lite && data && data.lite && scene === "corridor" && root && !root.hidden && !fromRoom);
     const keep = upgrade ? { me: corridor.me, camX: corridor.camX, target: corridor.target, freeCam: corridor.freeCam, stopAt: corridor.stopAt, atDoor: corridor.atDoor } : null;
     if (!d.lite) loadQuotes(); // 名言は、データが届いてから（最初の読み込みの通り道をあける）
@@ -737,6 +738,7 @@
     corridor.camX = clampCam(corridor.me.x - VW / 2);
     if (keep) { Object.assign(corridor, keep); if (liteDone) { liteDone(); liteDone = null; } }
     buildCorridorLabels();
+    PM("showCorridor/labels");
     start();
     if (keep && liteEnter) { const id = liteEnter; liteEnter = null; if (data.rooms.some((r) => r.id === id && r.count >= 12)) { showClassroom(id); return; } }
     // 部屋の中の地図で選んだ行き先（指示書 069）: 廊下に出たら、すぐその前へ
@@ -1269,7 +1271,8 @@
   const U = 2; // 1ドット = 2半ドット
   let K = 1; // 半ドット1つが画面の何画素か（整数）
   let H2 = VH * U; // 画面の高さ（半ドット）
-  let stat = null; // { cv, key } 動かない絵
+  let stat = null; // { cv, key, clip } 動かない絵（clip: まだ一部だけ描いたとき、描いた幅）
+  let statPainted = false; // このページで、動かない絵を描いたことがあるか
   let fb = null, fctx = null; // 画面1枚分の下書き（半ドット）
   let mid = null, mctx = null; // 触れるものと人の板（夕方と夜に暗くするため）
   const reduceMotion = () => !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
@@ -1281,11 +1284,15 @@
   }
   const R = (g, x, y, w, h, c) => { g.fillStyle = c; g.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h)); };
 
+  // 開くまでの時間の内わけ（確認用。window.__pm があるときだけ、[名前, 時刻] を足す）
+  const PM = (k) => { if (window.__pm) window.__pm.push([k, Math.round(performance.now())]); };
   // 日本時間の時と月（Date を偽の時刻にした確認でも同じように動く）
+  let jstFmt = null; // 日時の書き方は、1回だけ作って使い回す（毎回作ると、開いてすぐの廊下で時間がかかる）
   function jst() {
     const d = new Date();
     try {
-      const p = new Intl.DateTimeFormat("en-US", { timeZone: "Asia/Tokyo", hour: "numeric", month: "numeric", hourCycle: "h23" }).formatToParts(d);
+      if (!jstFmt) jstFmt = new Intl.DateTimeFormat("en-US", { timeZone: "Asia/Tokyo", hour: "numeric", month: "numeric", hourCycle: "h23" });
+      const p = jstFmt.formatToParts(d);
       const v = (k) => +p.find((x) => x.type === k).value;
       return { hour: v("hour") % 24, month: v("month") };
     } catch (e) {
@@ -2134,18 +2141,22 @@
   // 床に落ちる影（物の足もとの、だ円の影）
   function footShadow(g, cx, base, rx, a = 0.22) { g.globalAlpha = a; ellipse(g, cx, base + 1, rx, 2, "#000"); g.globalAlpha = 1; }
 
-  function buildStatic(key, part, month) {
+  function buildStatic(key, part, month, clip) {
     const b0 = performance.now();
-    buildStatic0(key, part, month);
+    PM("buildStatic");
+    buildStatic0(key, part, month, clip);
+    PM("buildStatic/done");
     CORR_PERF.build += performance.now() - b0; CORR_PERF.builds++;
   }
-  function buildStatic0(key, part, month) {
+  // clip（半ドットの x0〜x1）があるときは、その幅の中だけに色を置く（描く手順は全部同じなので、置いた所の見た目は全体を描いたときと同じ）
+  function buildStatic0(key, part, month, clip) {
     const jp = data.edition === "jp";
     const W = (worldW() + 8) * U;
     const cv = document.createElement("canvas");
     cv.width = W;
     cv.height = H2;
     const g = cv.getContext("2d");
+    if (clip) { g.save(); g.beginPath(); g.rect(clip.x0, 0, clip.x1 - clip.x0, H2); g.clip(); }
     const sky = SKY[part];
     const P = jp
       ? { wall: "#eef0e2", wallD: "#dfe3cf", wain: "#7f9a78", wainD: "#5d7757", wainL: "#9ab492", floor: "#c39a63", floorD: "#a87f4b", floorL: "#d6af78" }
@@ -2360,7 +2371,8 @@
     }
     // 廊下の端の壁（奥へ続く暗がり）
     R(g, 0, TOP, 4, WB - TOP, "#00000022"); R(g, W - 4, TOP, 4, WB - TOP, "#00000022");
-    stat = { cv, key };
+    if (clip) g.restore();
+    stat = { cv, key, clip: clip || null };
   }
 
   // だ円（半ドットの横線を重ねる）
@@ -3312,7 +3324,18 @@
     const part = partOfDay(hour);
     corridor.part = part; corridor.month = month;
     const key = `${data.edition}|${data.rooms.map((r) => r.id + (r.count >= 12 ? "o" : "c")).join(",")}|${H2}|${part}|${month}|${framesOn() ? "f" : ""}${spotOn("panel") ? "p" : ""}|${LEFT_PAD()}|${libNew() ? "n" : ""}`;
-    if (!stat || stat.key !== key) buildStatic(key, part, month);
+    // 開いて最初の1枚は、見えている所と左右1画面分だけを描き、全体は手が空いたときに描き直す（開いてすぐ歩けるように）。
+    // 描き直す前に、描いていない所が見えそうになったら（歩いた・なぞった）、その場で全体を描く
+    const camU = Math.round(corridor.camX * U), fw0 = Math.ceil(canvas.width / K);
+    if (!stat || stat.key !== key) {
+      const firstPaint = !statPainted;
+      statPainted = true;
+      buildStatic(key, part, month, firstPaint ? { x0: camU - fw0, x1: camU + 2 * fw0 } : null);
+      if (firstPaint) {
+        const full = () => { if (stat && stat.key === key && stat.clip) buildStatic(key, part, month, null); };
+        if (window.__noIdleRebuild) { /* 確認用: 手が空いたときの描き直しをしない（描いていない所が見えそうになったときの描き直しを確かめる） */ } else if (window.requestIdleCallback) requestIdleCallback(full, { timeout: 400 }); else setTimeout(full, 100);
+      }
+    } else if (stat.clip && (camU < stat.clip.x0 || camU + fw0 > stat.clip.x1)) buildStatic(key, part, month, null);
     const fw = Math.ceil(canvas.width / K), fh = Math.ceil(canvas.height / K);
     if (!fb || fb.width !== fw || fb.height !== fh) { fb = document.createElement("canvas"); fb.width = fw; fb.height = fh; fctx = fb.getContext("2d"); }
     const g = fctx;
@@ -6814,12 +6837,13 @@
   function frame(now) {
     const dt = Math.min(0.05, (now - last) / 1000 || 0) * timeScale;
     last = now;
-    if (scene === "corridor") { const c0 = performance.now(); updateCorridor(dt); drawCorridor(now); const ms = performance.now() - c0; CORR_PERF.n++; CORR_PERF.sum += ms; CORR_PERF.max = Math.max(CORR_PERF.max, ms); }
+    if (scene === "corridor") { const first = !CORR_PERF.n; if (first) PM("frame1"); const c0 = performance.now(); updateCorridor(dt); drawCorridor(now); const ms = performance.now() - c0; CORR_PERF.n++; CORR_PERF.sum += ms; CORR_PERF.max = Math.max(CORR_PERF.max, ms); if (first) PM("frame1/drawn"); }
     else if (scene === "classroom") { const c0 = performance.now(); updateClassroom(dt); roomPart("update", c0); const b0 = ROOM_PERF.build; drawClassroom(now); const ms = performance.now() - c0 - (ROOM_PERF.build - b0); ROOM_PERF.n++; ROOM_PERF.sum += ms; ROOM_PERF.max = Math.max(ROOM_PERF.max, ms); }
     else if (scene === "staff") { updateStaff(dt); drawStaff(now); }
     // 押せるものの光と札を、景色と一緒に動かす（置き場所の計算は syncTouch が0.12秒ごと）
     if (window.Touch && overlay && scene) TC().follow(overlay, scene === "corridor" ? corridor.camX * scale : 0);
-    syncTouch(now);
+    // 開いて最初の廊下の1コマでは、押せるものの光と札の計算を次のコマに回す（最初の絵を早く出し、その間に押されても受けられるように）
+    if (!(scene === "corridor" && CORR_PERF.n === 1 && !frame.touchedOnce)) { syncTouch(now); if (scene === "corridor" && !frame.touchedOnce) { frame.touchedOnce = true; PM("frame1/touch"); } }
     raf = requestAnimationFrame(frame);
   }
 
@@ -6957,6 +6981,17 @@
     _dutyReady() { return dutyExtra !== null; },
     // 確認用: 職員室の様子
     _corrPerf() { return { ...CORR_PERF }; },
+    // 確認用: 動かない絵のうち、まだ描いていない幅（全部描いてあれば null）と、x0〜x1（半ドット）の色の指紋
+    _statClip() { return stat ? stat.clip : undefined; },
+    _statPrint(x0, x1) {
+      if (!stat) return null;
+      const w = Math.max(1, Math.min(stat.cv.width, x1) - Math.max(0, x0));
+      const d = stat.cv.getContext("2d").getImageData(Math.max(0, x0), 0, w, stat.cv.height).data;
+      let h = 2166136261;
+      for (let i = 0; i < d.length; i += 4) { h ^= d[i] | (d[i + 1] << 8) | (d[i + 2] << 16) | (d[i + 3] << 24); h = Math.imul(h, 16777619); }
+      return (h >>> 0).toString(16);
+    },
+    _camU() { return Math.round(corridor.camX * U); },
     _roomPerf() { return { ...ROOM_PERF }; },
     _roomPerfReset() { Object.assign(ROOM_PERF, { n: 0, sum: 0, max: 0, parts: {} }); },
     _corrArt() { return { notices: NOTICE_SHOWN.slice(), silhouettes: data.rooms.filter((r) => r.count >= 12).map((r) => SIL_KIND[r.id] || "人"), moon: moonPhase() }; },
