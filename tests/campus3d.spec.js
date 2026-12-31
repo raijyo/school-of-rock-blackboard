@@ -90,9 +90,20 @@ test("校内マップ（100）: 模型の建物 → 部屋と押して、世界�
   const W = targets.filter((x) => x.b === "world"), J = targets.filter((x) => x.b === "jp"), S2 = targets.filter((x) => x.b === "staff");
   for (let i = 0; i < Math.max(W.length, J.length); i++) { if (W[i]) order.push(W[i]); if (J[i]) order.push(J[i]); }
   order.push(...S2);
-  const log = [];
+  const log = [], tagLog = [];
+  // 立つ場所を変えるたびに、全体の模型で、建物の名札と「いまここ」が重ならないかを数える（指示書 102）
+  const checkTags = async (where) => {
+    await page.waitForTimeout(250);
+    const R = await page.evaluate(() => [...document.querySelectorAll("#school-bigmap .c3-tag:not([hidden]) button, #school-bigmap .c3-here:not([hidden])")].map((e) => { const r = e.getBoundingClientRect(); return { key: e.textContent, x: r.left, y: r.top, w: r.width, h: r.height }; }));
+    let n = 0;
+    for (let i = 0; i < R.length; i++) for (let j = i + 1; j < R.length; j++) if (over(R[i], R[j])) { n++; tagLog.push(`${where}: ${R[i].key} と ${R[j].key}`); }
+    return { n, here: R.some((r) => r.key === "いまここ") };
+  };
+  let hereShown = 0, checked = 0;
   for (const t of order) {
     await openModel(page);
+    const ck = await checkTags(`${(await dbg(page)).edition}:${(await dbg(page)).atDoor || "廊下"}`);
+    checked++; if (ck.here) hereShown++;
     await openBuilding(page, t.b);
     const ed0 = (await dbg(page)).edition;
     await page.locator(`#school-bigmap .c3-room[data-key="${t.key}"]`).click();
@@ -102,7 +113,11 @@ test("校内マップ（100）: 模型の建物 → 部屋と押して、世界�
     await expect.poll(async () => { const d = await dbg(page); return d && d.scene === "corridor" && d.edition === wantEd && d.atDoor; }, { timeout: 15_000, message: `${t.b} の ${id}` }).toBe(`door-${id}`);
     log.push(`${t.b}:${id}${ed0 !== wantEd ? "（棟をまたぐ）" : ""}`);
   }
+  await openModel(page);
+  { const ck = await checkTags("最後の部屋"); checked++; if (ck.here) hereShown++; }
   console.log(`C3MAP ${testInfo.project.name} 着いた所 ${log.length}: ${log.join(" ")}`);
+  console.log(`C3HERE ${testInfo.project.name} 立った所 ${checked}・「いまここ」の字が出た ${hereShown}・名札の重なり ${tagLog.length}${tagLog.length ? `\n  ${tagLog.join("\n  ")}` : ""}`);
+  expect(tagLog, "建物の名札と「いまここ」が重ならない").toEqual([]);
   await ctx.close();
 });
 
@@ -144,6 +159,9 @@ test("校内マップ（100）: 開いた建物の部屋の名札は14px以上�
       const extra = await page.evaluate(() => [...document.querySelectorAll("#school-bigmap .c3-tag:not([hidden]) button, #school-bigmap .c3-reset, #school-bigmap .c3-here:not([hidden])")].map((e) => { const r = e.getBoundingClientRect(); return { key: e.className, x: r.left, y: r.top, w: r.width, h: r.height, font: parseFloat(getComputedStyle(e).fontSize) }; }));
       console.log(`C3LABEL ${testInfo.project.name} ${hash} ${b}: ${R.length}枚 いちばん小さい字=${Math.min(...R.map((r) => r.font))}px 幅=${Math.min(...R.map((r) => r.w)).toFixed(0)} 高さ=${Math.min(...R.map((r) => r.h)).toFixed(0)}`);
       expect(R.length, `${b} の部屋`).toBeGreaterThan(0);
+      // 名札の字が、言葉の途中で折れない（指示書 102）
+      const broken = await page.evaluate(() => [...document.querySelectorAll("#school-bigmap .c3-room:not([hidden]) .c3-w")].filter((w) => w.getClientRects().length > 1).map((w) => w.textContent));
+      expect(broken, `${b} の名札で、言葉の途中で折れたもの`).toEqual([]);
       for (const r of R) {
         expect(r.font, `${r.text} の字`).toBeGreaterThanOrEqual(14);
         expect(r.w >= 44 && r.h >= 44, `${r.text} の押せる範囲 ${r.w}×${r.h}`).toBe(true);

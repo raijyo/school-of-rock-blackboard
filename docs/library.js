@@ -176,7 +176,7 @@
     let root = doc.getElementById("library");
     if (!root) { root = h("section", { id: "library", class: "view", "aria-label": "図書室" }); (doc.getElementById("app") || doc.body).append(root); }
     root.replaceChildren();
-    const back = h("button", { class: "chip lib-back", type: "button", onclick: () => ctx.back() }, "← 戻る");
+    const back = h("button", { class: "chip lib-back", type: "button", onclick: () => (cameFrom && cameFrom.ed !== ed ? history.back() : ctx.back()) }, "← 戻る"); // もう片方の棟から来たときは、元の図書室へ
     const pick = h("button", { class: "chip lib-pick", type: "button", onclick: () => pickOne() }, "おまかせで1冊");
     const head = h("header", { class: "lib-head" }, back, h("h1", { class: "lib-title" }, "図書室"), pick);
     const cv = h("canvas", { class: "lib-room", "aria-hidden": "true" });
@@ -222,9 +222,11 @@
     const c = sortName(b).normalize("NFKD").replace(/[^A-Za-z0-9]/g, "")[0] || "";
     return /[A-Za-z]/.test(c) ? c.toUpperCase() : "#";
   }
+  let others = []; // もう片方の棟の本（探したときに「○○の棟の図書室にあります」と出す。指示書 102）
   function render(all) {
     const jp = ed === "jp";
     books = all.filter((b) => (jp ? b.jp : !b.jp));
+    others = all.filter((b) => (jp ? !b.jp : b.jp));
     draw();
   }
   // 並べ方と探す言葉に合わせて、段（見出しと本）を作り直す
@@ -265,8 +267,39 @@
       ui.list.append(sec);
       ui.jumps.append(h("button", { type: "button", "data-jump": s.id, onclick: () => jumpTo(sec) }, s.jump));
     });
+    if (t) elsewhere(t, hit, mine.length);
     marks();
     measure();
+  }
+  // 探した名前の本が、もう片方の棟にあるとき・まだ本のない人のとき（指示書 102）
+  function elsewhere(t, hit, found) {
+    const far = others.filter(hit).slice(0, 12);
+    const other = ed === "jp" ? "世界の棟" : "日本の棟";
+    if (far.length) {
+      const grid = h("div", { class: "lib-grid", role: "list" });
+      for (const b of far) {
+        const bk = bookEl(b);
+        bk.removeAttribute("data-k");
+        bk.dataset.far = b.k;
+        bk.onclick = () => goOther(b);
+        grid.append(bk);
+      }
+      ui.list.append(h("section", { class: "lib-shelf lib-far", "data-room": "_far" }, h("h2", {}, `${other}の図書室にあります`, h("small", {}, `${far.length}冊`)), grid));
+      return;
+    }
+    if (found) return;
+    // 本はまだないが、黒板にいる人
+    const n = ctx.findPerson ? ctx.findPerson(query.trim()) : null;
+    if (!n) return;
+    ui.list.append(h("section", { class: "lib-nobook" }, h("p", {}, `${ctx.name(n, ctx.isJp(n))}の本は、まだありません。`),
+      h("button", { class: "chip lib-board", type: "button", onclick: () => ctx.board(n) }, "黒板でこの人を開く")));
+  }
+  // もう片方の棟の図書室へ移って、その本の表紙を開く。端末の「戻る」と「← 戻る」で元の図書室の、探した所へ戻る
+  let pendingCover = null, cameFrom = null;
+  function goOther(b) {
+    pendingCover = b.k;
+    cameFrom = { ed, query };
+    location.hash = b.jp ? "#/jp/library/" : "#/library/";
   }
   // 入った日が新しい順に、多くて10冊（同じ日の中は名前の順）
   const NEW_MAX = 10;
@@ -384,10 +417,17 @@
       const json = (u, k) => fetch(u).then((r) => (r.ok ? r.json() : {})).then((j) => (j && j[k]) || {}, () => ({}));
       [data, SONGS, YOMI] = await Promise.all([ctx.stories(), json("data/story_songs.json", "songs"), json("data/yomi.json", "yomi")]);
     }
-    if (!sameEd) { query = ""; ui.q.value = ""; }
+    const back = cameFrom && cameFrom.ed === e && !pendingCover ? cameFrom : null; // もう片方の棟から戻ってきた
+    if (!sameEd) { query = back ? back.query : ""; ui.q.value = query; }
+    if (back) cameFrom = null;
     render(arrange(data));
     seen();
     window.scrollTo(0, 0);
+    if (pendingCover) {
+      const k = pendingCover, b = books.find((x) => x.k === k);
+      pendingCover = null;
+      if (b) { draw(); openCover(b, ui.list.querySelector(`.lib-book[data-k="${CSS_ESC(k)}"]`)); return; }
+    }
     if (opened) backToBook();
   }
   // 来た日の印（指示書 096）: この学校の本のいちばん新しい入った日を残す。廊下は、これより新しい本が入ると返却台に本を積む
@@ -396,7 +436,7 @@
     if (!d) return;
     try { localStorage.setItem(`library.seen.${ed}`, d); } catch (_) { /* 残せなくても読める */ }
   }
-  function hide() { const r = doc.getElementById("library"); if (r) r.hidden = true; if (ui) ui.cover.hidden = true; }
+  function hide() { const r = doc.getElementById("library"); if (r) r.hidden = true; if (ui) ui.cover.hidden = true; cameFrom = null; pendingCover = null; }
   let lastWide = null;
   window.addEventListener("resize", () => {
     const r = doc.getElementById("library");

@@ -36,6 +36,8 @@
 .c3-room small { font-size: 14px; color: #6a5a4a; }
 .c3-room.here { background: #ffd95a; }
 .c3-room .c3-room-here { color: #2b2219; white-space: nowrap; }
+.c3-room { min-width: min-content; }
+.c3-room .c3-w { white-space: nowrap; }
 .c3-room.closed { background: rgba(220, 214, 200, .94); cursor: default; }
 .c3-here { position: absolute; left: 0; top: 0; font-size: 14px; line-height: 1.2; padding: 2px 6px; border-radius: 8px; background: #ffd95a; color: #2b2219; pointer-events: none; white-space: nowrap; }
 .c3-here[hidden] { display: none; }
@@ -105,12 +107,15 @@
   // 今いる建物が手前に見える向き（4つの向きから選ぶ）
   function bestYaw(id) {
     const g = S.geo, b = g.blds.find((q) => q.id === id) || g.blds[0], [bx, bz] = center(b), [mx, mz] = g.mid;
-    let best = 0.35, bv = -Infinity;
+    // 4つの向きのうち、いまいる建物が手前の半分に来る向き。その中で模型がいちばん大きく見える向き（縦長のスマホでは縦に長く置く。指示書 102）
+    const cand = [];
     for (let k = 0; k < 4; k++) {
       const y = 0.35 + (k * Math.PI) / 2, zr = (bx - mx) * Math.sin(y) + (bz - mz) * Math.cos(y);
-      if (zr > bv) { bv = zr; best = y; }
+      cand.push({ y, zr, s: S.W ? fitFor(allPts(), y, 0.94, 0.9).s : 0 });
     }
-    return best;
+    const front = cand.filter((q) => q.zr > 0);
+    const pool = front.length ? front : [cand.reduce((a, q) => (q.zr > a.zr ? q : a))];
+    return pool.reduce((a, q) => (q.s > a.s * 1.02 || (q.s >= a.s / 1.02 && q.zr > a.zr) ? q : a)).y;
   }
   // 全体が入る大きさ
   function fitFor(pts, yaw, padW, padH) {
@@ -426,7 +431,10 @@
           bt.type = "button";
           bt.dataset.key = r.key;
           bt.dataset.i = String(i);
-          bt.append(el("span", "", r.name));
+          // 名前は言葉の切れ目（・）でだけ折る（「レゲ／エ・ス／カ」のように字の途中で折らない。指示書 102）
+          const nm = el("span", "c3-nm");
+          r.name.split(/(?<=・)/).forEach((w, k) => { if (k) nm.append(document.createElement("wbr")); nm.append(el("span", "c3-w", w)); });
+          bt.append(nm);
           if (r.closed) { bt.append(el("small", "", "準備中")); bt.disabled = true; }
           if (r.here) bt.append(el("small", "c3-room-here", "いまここ")); // 開いた建物では、いまいる部屋の名札の中に出す（外の札は名札に重なるため）
           bt.setAttribute("aria-label", r.closed ? `${r.name}（準備中）` : `${r.name}へ行く`);
@@ -453,8 +461,9 @@
       const p = proj(b.x + (c + 0.5) * cw, L + 1, b.z + (w + 0.5) * cd);
       const a = proj(b.x + c * cw, L, b.z), q = proj(b.x + (c + 1) * cw, L, b.z);
       const wpx = Math.max(r.bt.classList.contains("here") ? 68 : 44, Math.min(160, Math.abs(q[0] - a[0]) - 6)); // 「いまここ」の4字が1行に入る幅
-      r.bt.style.width = `${Math.round(wpx)}px`; // 幅を決めてから高さを測る（狭い名札は2〜3行になる）
-      rp.push({ r, b: b.id, w, x: p[0], y: p[1], wpx, h: r.bt.offsetHeight || 44 });
+      r.bt.style.width = `${Math.round(wpx)}px`; // 幅を決めてから高さを測る（狭い名札は言葉の切れ目で2行になる）
+      // いちばん長い言葉が入らないときは、名札のほうが広がる（min-content）。広がった幅で重なりを見る
+      rp.push({ r, b: b.id, w, x: p[0], y: p[1], wpx: r.bt.offsetWidth || wpx, h: r.bt.offsetHeight || 44 });
     }
     // 狭い画面では部屋の列が近くなるので、名札が重ならないよう、列の間を名札の高さ＋4px まで広げる（真ん中はそのまま）
     const byB = {};
@@ -515,7 +524,7 @@
       const over = (x, y) => all.reduce((s, q) => s + Math.max(0, Math.min(x + tw, q.x + q.w) - Math.max(x, q.x)) * Math.max(0, Math.min(y + th, q.y + q.h) - Math.max(y, q.y)), 0);
       const fit = (x, y) => [Math.max(2, Math.min(S.W - tw - 2, x)), Math.max(2, Math.min(S.H - th - 2, y))];
       let best = null;
-      for (const [dx, dy] of [[10, -th - 6], [-tw - 10, -th - 6], [10, 6], [-tw - 10, 6], [-tw / 2, -th - 10], [-tw / 2, 10]]) {
+      for (const [dx, dy] of [[10, -th - 6], [-tw - 10, -th - 6], [10, 6], [-tw - 10, 6], [-tw / 2, -th - 10], [-tw / 2, 10], [14, -th / 2], [-tw - 14, -th / 2], [-tw / 2, -th - 30], [-tw / 2, 30], [24, -th - 24], [-tw - 24, -th - 24], [24, 24], [-tw - 24, 24]]) {
         const [x, y] = fit(p[0] + dx, p[1] + dy), o = over(x, y);
         if (!best || o < best.o) best = { x, y, o };
         if (!o) break;
