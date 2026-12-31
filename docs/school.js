@@ -1621,6 +1621,24 @@
     if (jp) { const r = Math.round(h * 0.32); disc(g, x, base - h * 0.62, r, C[0]); disc(g, x - r * 0.4, base - h * 0.58, r * 0.6, C[1]); disc(g, x + r * 0.45, base - h * 0.7, r * 0.5, C[2]); R(g, x - r * 0.5, base - h * 0.82, 2, 1, "#ffffff80"); }
     else { for (let q = 0; q < 5; q++) { const rr = Math.round(h * (0.12 + q * 0.035)); disc(g, x, base - h * (0.95 - q * 0.12), rr, C[q % 2]); } R(g, x - 2, base - h * 0.8, 2, 1, "#ffffff60"); R(g, x + 2, base - h * 0.55, 3, 2, C[2]); }
   }
+  // 日本の学校の窓の外の木（指示書 089 の回答）: 桜は3月の終わり〜4月だけ。5〜8月は緑、9月は黄みどり、10〜11月はもみじ、
+  // 12〜2月は葉のない枝（1・2月は枝に雪）。3月はつぼみ（茶色の枝に小さな桃色）
+  function jpWindowTree(g, tx, ty, tr, month, dim, ground) {
+    R(g, tx - 1, ty + 2, 2, ground - ty - 2, "#5a3a2a");
+    g.globalAlpha = dim;
+    if (month === 12 || month <= 2) {
+      for (let b = 0; b < 4; b++) { const d = b % 2 ? 1 : -1, y = ty + 2 - b * 2; for (let q = 0; q < tr - b; q++) R(g, tx + d * q, y - q, 1, 1, "#5a3a2a"); }
+      R(g, tx, ty - tr, 1, tr + 2, "#5a3a2a");
+      if (month <= 2) for (const [a, b] of [[-3, -2], [2, -4], [-1, -6], [4, 0]]) R(g, tx + a, ty + b, 2, 1, "#ffffff");
+    } else {
+      const C = { 3: ["#8a6a5a", "#f7c9d6", "#a07a68"], 4: ["#f4b6c8", "#f7c9d6", "#e8a0b8"], 5: ["#7ac06a", "#9ad08a", "#5aa050"], 6: ["#5aa85a", "#7ac06a", "#3f8a46"],
+        7: ["#3f8a46", "#5aa85a", "#2e6a38"], 8: ["#3f8a46", "#5aa85a", "#2e6a38"], 9: ["#8ab04a", "#b0c060", "#6a9040"], 10: ["#e8683a", "#f08a3a", "#c0392b"], 11: ["#d8402e", "#e8683a", "#b83020"] }[month];
+      disc(g, tx, ty, tr, C[0]); disc(g, tx - 3, ty + 1, Math.max(1, tr - 2), C[1]); disc(g, tx + 3, ty - 1, Math.max(1, tr - 3), C[2]);
+      if (month === 3) for (const [a, b] of [[-3, -2], [2, -3], [0, 1], [3, 2], [-2, 3]]) R(g, tx + a, ty + b, 1, 1, "#f4a0b8"); // つぼみ
+      if (month === 4) { R(g, tx - 2, ty - 3, 2, 1, "#fff0f4"); R(g, tx + 2, ty + 2, 1, 1, "#fff0f4"); }
+    }
+    g.globalAlpha = 1;
+  }
   function paintZones(g, W, sky, part, jp, month = 12) {
     const WB = WALL_BASE * U, TOP = 20, H = g.canvas.height;
     const zs = zones();
@@ -1992,13 +2010,9 @@
       skyBody(g, wx, wy0, ww, part, sky, i);
       windowView(g, wx, wy0, ww, wh, part, sky, i);
       if (jp) {
-        // 桜の木（丸い花の固まりと幹。夜は暗く）
+        // 外の木（桜は3月の終わり〜4月だけ。夜は暗く）
         const dim = part === "night" ? 0.45 : part === "evening" ? 0.8 : 1;
-        for (const [tx, ty, tr] of [[wx + 9, wy0 + 44, 6], [wx + 46, wy0 + 46, 5]]) {
-          R(g, tx - 1, ty + 2, 2, wy0 + wh - ty - 2, "#5a3a2a");
-          g.globalAlpha = dim; disc(g, tx, ty, tr, "#f4b6c8"); disc(g, tx - 3, ty + 1, tr - 2, "#f7c9d6"); disc(g, tx + 3, ty - 1, tr - 3, "#e8a0b8");
-          R(g, tx - 2, ty - 3, 2, 1, "#fff0f4"); R(g, tx + 2, ty + 2, 1, 1, "#fff0f4"); g.globalAlpha = 1;
-        }
+        for (const [tx, ty, tr] of [[wx + 9, wy0 + 44, 6], [wx + 46, wy0 + 46, 5]]) jpWindowTree(g, tx, ty, tr, month, dim, wy0 + wh);
       }
       // 窓枠（左から光が入るので、枠の右と下に影。ガラスの照り）
       R(g, mx - 1, wy0, 3, wh, "#f4f1e6"); R(g, mx + 1, wy0, 1, wh, "#c9c2ac"); R(g, wx, wy0 + 26, ww, 3, "#f4f1e6"); R(g, wx, wy0 + 28, ww, 1, "#c9c2ac");
@@ -2155,21 +2169,21 @@
     }
     // 大きな飾り: 床の物は下駄箱・ロッカーと、最初のドアの前の置き物のあいだ（半ドットで 68〜86）。
     // 小物は下駄箱・ロッカーの上（上の面は base - 86）と、その右の壁
-    const x = 77, top0 = base - 86;
+    const x = 74, top0 = base - 86; // 床の飾りは、下駄箱・ロッカー（〜68）と、最初のドアの前の置き物（80〜）のあいだに収める
     if (jp) {
       // 門松: わらを巻いた台、斜めに切った竹3本、松の枝、梅
-      footShadow(g, x + 1, base - 1, 10, 0.28);
-      for (const [dx, h] of [[-5, 36], [0, 46], [5, 30]]) {
+      footShadow(g, x + 1, base - 1, 7, 0.28);
+      for (const [dx, h] of [[-3, 34], [0, 44], [3, 28]]) {
         const top = base - 11 - h;
-        R(g, x + dx - 2, top, 4, h, "#5a9a4a"); R(g, x + dx - 2, top, 1, h, "#8ac07a"); R(g, x + dx + 1, top, 1, h, "#3a7a3a");
-        for (let k = 1; k < h / 12; k++) R(g, x + dx - 2, top + k * 12, 4, 1, "#3a7a3a"); // 節
-        for (let k = 0; k < 4; k++) R(g, x + dx - 2 + k, top + 3 - k, 1, k + 1, k < 2 ? "#e8e0b0" : "#d8d0a0"); // 斜めに切った口
+        R(g, x + dx - 1, top, 3, h, "#5a9a4a"); R(g, x + dx - 1, top, 1, h, "#8ac07a"); R(g, x + dx + 1, top, 1, h, "#3a7a3a");
+        for (let k = 1; k < h / 12; k++) R(g, x + dx - 1, top + k * 12, 3, 1, "#3a7a3a"); // 節
+        for (let k = 0; k < 3; k++) R(g, x + dx - 1 + k, top + 2 - k, 1, k + 1, k < 2 ? "#e8e0b0" : "#d8d0a0"); // 斜めに切った口
       }
-      for (const [dx, dy] of [[-8, -15], [-6, -21], [7, -17], [8, -13], [-2, -13], [3, -14]]) { disc(g, x + dx, base + dy, 3, "#2e6a3a"); R(g, x + dx - 2, base + dy - 2, 2, 1, "#4a8a4a"); } // 松
-      for (const [dx, dy] of [[-8, -23], [8, -20]]) { R(g, x + dx, base + dy, 2, 2, "#e85a7a"); R(g, x + dx, base + dy, 1, 1, "#ffc0d0"); } // 梅
-      R(g, x - 8, base - 11, 17, 11, "#c8a05a"); R(g, x - 8, base - 11, 2, 11, "#e0c080"); R(g, x + 7, base - 11, 2, 11, "#9a7a3a"); // わらの台
-      for (const yy of [base - 9, base - 4]) R(g, x - 8, yy, 17, 1, "#8a6a3a"); // 縄
-      for (let k = 0; k < 4; k++) R(g, x - 6 + k * 4, base - 8, 1, 7, "#b8904a");
+      for (const [dx, dy] of [[-4, -15], [-3, -20], [4, -17], [4, -13], [-1, -13], [2, -14]]) { disc(g, x + dx, base + dy, 2, "#2e6a3a"); R(g, x + dx - 1, base + dy - 2, 2, 1, "#4a8a4a"); } // 松
+      for (const [dx, dy] of [[-5, -23], [4, -21]]) { R(g, x + dx, base + dy, 2, 2, "#e85a7a"); R(g, x + dx, base + dy, 1, 1, "#ffc0d0"); } // 梅
+      R(g, x - 5, base - 11, 11, 11, "#c8a05a"); R(g, x - 5, base - 11, 2, 11, "#e0c080"); R(g, x + 4, base - 11, 2, 11, "#9a7a3a"); // わらの台
+      for (const yy of [base - 9, base - 4]) R(g, x - 5, yy, 11, 1, "#8a6a3a"); // 縄
+      for (let k = 0; k < 3; k++) R(g, x - 3 + k * 3, base - 8, 1, 7, "#b8904a");
       // 鏡餅（下駄箱の上）: 白い台（三方）の上に、2段の餅と橙
       const kx = 43; base = top0;
       footShadow(g, kx + 1, base - 1, 7, 0.25);
@@ -2178,7 +2192,7 @@
       ellipse(g, kx, base - 11, 6, 3, "#f8f6ee"); R(g, kx - 4, base - 13, 3, 1, "#ffffff"); ellipse(g, kx, base - 15, 4, 2, "#f8f6ee");
       disc(g, kx, base - 19, 2, "#f08a2a"); R(g, kx - 1, base - 20, 1, 1, "#ffc06a"); R(g, kx, base - 22, 2, 1, "#4a8a3a");
       // しめ飾り（壁の上のほう）: 縄の輪、扇の形の白い紙、橙、葉
-      const sx = 88, sy = 70;
+      const sx = 60, sy = 64;
       for (let a = 0; a < 24; a++) { const t = (a / 24) * Math.PI * 2; R(g, Math.round(sx + Math.cos(t) * 9), Math.round(sy + Math.sin(t) * 7), 2, 2, a % 3 ? "#c8a05a" : "#9a7a3a"); }
       for (let k = 0; k < 5; k++) R(g, sx - 4 + k * 2, sy + 7, 1, 8 + (k % 2) * 2, "#d8b870"); // わらの房
       P2(g, [[sx - 7, sy - 2], [sx, sy - 9], [sx + 7, sy - 2], [sx, sy + 1]], "#ffffff"); R(g, sx - 1, sy - 8, 2, 8, "#e8e4d8");
@@ -2187,7 +2201,7 @@
       R(g, sx - 4, sy + 5, 8, 1, "#d8402e"); // 水引の赤
     } else {
       // 新年の時計: 金の枠、針は12時の少し前、まわりに光
-      const cx = 88, cy = 62;
+      const cx = 60, cy = 62;
       disc(g, cx + 1, cy + 1, 12, "#00000033");
       disc(g, cx, cy, 12, "#b8963a"); disc(g, cx, cy, 11, "#e2b84a"); disc(g, cx, cy, 9, "#fbf6e6"); R(g, cx - 8, cy - 9, 5, 1, "#fff6c0");
       for (let k = 0; k < 12; k++) { const t = (k / 12) * Math.PI * 2; R(g, Math.round(cx + Math.sin(t) * 7), Math.round(cy - Math.cos(t) * 7), 1, 1, k % 3 ? "#8a8a80" : "#2a2a2a"); }
@@ -2198,8 +2212,8 @@
       // 床の風船（糸は床のおもりへ。ロッカーと、ドアの前の置き物のあいだ）
       footShadow(g, 76, base - 1, 5, 0.25);
       R(g, 74, base - 4, 5, 4, "#5a5a6a"); R(g, 74, base - 4, 5, 1, "#8a8a9a");
-      for (const [bx, by, c] of [[71, base - 44, "#e2b84a"], [77, base - 52, "#4a7cff"], [82, base - 38, "#c9ccd1"]]) {
-        for (let y = by + 6; y < base - 4; y += 2) R(g, Math.round(76 + ((bx - 76) * (base - 4 - y)) / (base - 4 - by - 6)), y, 1, 1, "#888");
+      for (const [bx, by, c] of [[70, base - 44, "#e2b84a"], [74, base - 52, "#4a7cff"], [78, base - 38, "#c9ccd1"]]) {
+        for (let y = by + 6; y < base - 4; y += 2) R(g, Math.round(74 + ((bx - 74) * (base - 4 - y)) / (base - 4 - by - 6)), y, 1, 1, "#888");
         ellipse(g, bx, by, 4, 5, c); R(g, bx - 2, by - 3, 1, 2, "#ffffff"); R(g, bx + 2, by + 1, 1, 2, shade(c, -0.3)); R(g, bx, by + 5, 1, 1, shade(c, -0.3));
       }
       // とんがり帽子と、ふくと伸びる笛（ロッカーの上に置いてある）
@@ -4501,7 +4515,7 @@
     }
   }
 
-  // 窓（半ドット）。空は日本時間の時間帯、日本の学校は桜
+  // 窓（半ドット）。空は日本時間の時間帯、日本の学校は月ごとの外の木
   function roomWindow(g, x, y, w, h, P, jp, part) {
     const sky = SKY[part];
     R(g, x - 3, y - 3, w + 6, h + 6, "#f4f1e6"); R(g, x - 3, y + h + 1, w + 6, 3, "#cfc6ae");
@@ -4510,7 +4524,7 @@
     g.save(); g.beginPath(); g.rect(x, y, w, h); g.clip();
     skyBody(g, x - 2, y - 2, w + 4, part, sky, 0);
     windowView(g, x, y + 2, w, h - 2, part, sky, 3);
-    if (jp) for (const [tx, ty, tr] of [[x + 6, y + h - 12, 5], [x + w - 6, y + h - 9, 4]]) { R(g, tx - 1, ty + 2, 2, y + h - ty - 2, "#5a3a2a"); const dim = part === "night" ? 0.45 : 1; g.globalAlpha = dim; disc(g, tx, ty, tr, "#f4b6c8"); disc(g, tx - 2, ty + 1, tr - 2, "#f7c9d6"); g.globalAlpha = 1; } // 桜
+    if (jp) for (const [tx, ty, tr] of [[x + 6, y + h - 12, 5], [x + w - 6, y + h - 9, 4]]) jpWindowTree(g, tx, ty, tr, jst().month, part === "night" ? 0.45 : 1, y + h); // 外の木（月ごと）
     g.globalAlpha = part === "night" ? 0.07 : 0.16; for (let k = 0; k < 10; k++) R(g, x + 3 + k, y + 18 - k, 2, 1, "#ffffff"); g.globalAlpha = 1; // ガラスの照り
     g.restore();
     R(g, x + Math.floor(w / 2) - 1, y, 3, h, "#f4f1e6"); R(g, x + Math.floor(w / 2) + 1, y, 1, h, "#c9c2ac"); R(g, x, y + Math.floor(h / 2) - 1, w, 3, "#f4f1e6"); R(g, x, y + Math.floor(h / 2) + 1, w, 1, "#c9c2ac");
