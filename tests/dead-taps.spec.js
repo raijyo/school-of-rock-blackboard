@@ -113,7 +113,12 @@ function watcher() {
       if (!t || (t.closest && t.closest(QUIET))) continue;
       if (m.type === "attributes") {
         if (m.attributeName === "style") continue;
-        if (t.closest(".touch-layer")) continue; // 目印・札の動き
+        if (t.closest(".touch-layer")) {
+          // 目印・札の動きは数えない。ただし「押せるものを光らせる」（glow）は、押した結果として数える
+          const a = (m.oldValue || "").split(/\s+/), b = (t.getAttribute("class") || "").split(/\s+/);
+          if (m.attributeName === "class" && b.includes("glow") && !a.includes("glow")) count(t, "光らせた");
+          continue;
+        }
         if (m.attributeName === "class") {
           // 押した瞬間の手ごたえ（docs/touch.js の tap-pressed）だけが付いたり外れたりしたのは、何か起きたことにしない
           const a = new Set((m.oldValue || "").split(/\s+/).filter(Boolean)), b = new Set((t.getAttribute("class") || "").split(/\s+/).filter(Boolean));
@@ -136,6 +141,8 @@ function watcher() {
     }
   }).observe(document, { subtree: true, childList: true, attributes: true, attributeOldValue: true, characterData: true });
   if (document.documentElement) start(); else document.addEventListener("DOMContentLoaded", start);
+  // 送り（スクロール）も、画面の中身が変わったこととして数える（目次のボタンなど）
+  document.addEventListener("scroll", (ev) => { if (D.on && !D.learning) { D.n++; if (D.list.length < 4) D.list.push(`送った ${ev.target === document ? "ページ" : keyOf(ev.target)}`); } }, true);
   const play = HTMLMediaElement.prototype.play;
   HTMLMediaElement.prototype.play = function (...a) { if (D.on) D.audio++; return play.apply(this, a); };
   for (const C of [window.AudioBufferSourceNode, window.OscillatorNode]) {

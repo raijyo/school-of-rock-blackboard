@@ -1385,7 +1385,8 @@
     $("#lesson-prev").disabled = i === 0;
     $("#lesson-next").disabled = i === N;
     const chips = [...$("#lesson-time").querySelectorAll(".lesson-chip")];
-    for (const b of chips) b.classList.toggle("on", +b.dataset.i === i);
+    // いま開いている1枚は、押しても何も変わらないので「いまここ」として押せない形にする（指示書 095）
+    for (const b of chips) { const on = +b.dataset.i === i; b.classList.toggle("on", on); if (on) { b.setAttribute("aria-current", "true"); b.setAttribute("aria-disabled", "true"); } else { b.removeAttribute("aria-current"); b.removeAttribute("aria-disabled"); } }
     const cur = chips[i];
     if (cur && cur.scrollIntoView) cur.scrollIntoView({ block: "nearest", inline: "center" });
     const card = $("#lesson-card");
