@@ -167,3 +167,27 @@ test("105: 特別授業で読み進めると、画面の上に読んだ所まで
   expect(w).toBeGreaterThan(0.3);
   expect(w).toBeLessThan(0.7);
 });
+
+// 特別授業の右下の「文字」は、「持ち物」のボタンが右下に出ているときも重ならない（進路相談室から開いた直後など）
+test("105: 特別授業の「文字」は、右下の「持ち物」に重ならない", async ({ page }) => {
+  test.setTimeout(90_000);
+  await page.goto(`index.html#/lesson/${BEATLES}`);
+  await expect(page.locator("#lesson > .read-btn")).toBeVisible({ timeout: 30_000 });
+  // 「持ち物」を右下に出す（進路相談室から来た直後と同じ置き方。持ち物の側は0.4秒ごとに置き直すので、その間に見る）
+  const over = async () => page.evaluate(async () => {
+    const ib = document.getElementById("items-open");
+    ib.hidden = false; ib.style.left = ib.style.top = ""; ib.style.right = "10px"; ib.style.bottom = "10px";
+    await new Promise((ok) => requestAnimationFrame(() => requestAnimationFrame(ok)));
+    const a = document.querySelector("#lesson > .read-btn").getBoundingClientRect(), b = ib.getBoundingClientRect();
+    return { hit: !(a.right <= b.left || b.right <= a.left || a.bottom <= b.top || b.bottom <= a.top), shown: !ib.hidden, a: a.toJSON(), b: b.toJSON() };
+  });
+  let r = null;
+  for (let k = 0; k < 5; k++) { r = await over(); if (r.shown) break; }
+  console.log(`DODGE ${JSON.stringify(r)}`);
+  expect(r.shown, "持ち物のボタンが出ている間に見た").toBe(true);
+  expect(r.hit, "「文字」と「持ち物」が重ならない").toBe(false);
+  expect(r.a.bottom, "「文字」は画面の中").toBeLessThanOrEqual(page.viewportSize().height);
+  // 「持ち物」が消えたら、もとの右下に戻る
+  await expect.poll(() => page.evaluate(() => document.getElementById("items-open").hidden), { timeout: 5000 }).toBe(true);
+  await expect.poll(() => page.evaluate(() => document.querySelector("#lesson > .read-btn").style.bottom), { timeout: 5000 }).toBe("");
+});

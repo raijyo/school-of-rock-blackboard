@@ -142,6 +142,28 @@
     tick();
   }
 
+  // 右下に「持ち物」のボタンが出ているときは、その上に置く（重ねると「持ち物」が押せない）
+  function dodgeItems(b) {
+    const fit = () => {
+      b.style.bottom = "";
+      const ib = document.getElementById("items-open");
+      if (!ib || ib.hidden || !ib.getClientRects().length || b.closest("[hidden]")) return;
+      const r = b.getBoundingClientRect(), q = ib.getBoundingClientRect();
+      if (r.right <= q.left || q.right <= r.left || r.bottom <= q.top || q.bottom <= r.top) return;
+      b.style.bottom = `${Math.round(window.innerHeight - q.top + 8)}px`;
+    };
+    let on = false;
+    const later = () => { if (on) return; on = true; requestAnimationFrame(() => { on = false; fit(); }); };
+    window.addEventListener("resize", later);
+    window.addEventListener("hashchange", later);
+    // 「持ち物」のボタンは、あとから出たり、場所が変わったりする
+    const watch = () => { const ib = document.getElementById("items-open"); if (ib && !ib._readWatch) { ib._readWatch = true; new MutationObserver(later).observe(ib, { attributes: true, attributeFilter: ["hidden", "style", "class"] }); } };
+    new MutationObserver(() => { watch(); later(); }).observe(document.body, { childList: true });
+    new MutationObserver(later).observe(document.getElementById("lesson"), { attributes: true, attributeFilter: ["hidden"] });
+    watch();
+    later();
+  }
+
   window.Reading = {
     attach(kind) {
       if (kind === "deep") {
@@ -151,7 +173,7 @@
       if (kind === "lesson") {
         // 長い1枚を読んでいる途中でも押せるよう、画面の右下に置く
         const l = document.getElementById("lesson");
-        if (l && !l.querySelector(":scope > .read-btn")) l.append(button());
+        if (l && !l.querySelector(":scope > .read-btn")) { l.append(button()); dodgeItems(l.querySelector(":scope > .read-btn")); }
         lessonProgress();
       }
     },
