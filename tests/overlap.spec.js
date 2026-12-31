@@ -20,6 +20,7 @@ const KINDS = [
 const ALLOW = [
   ["mark", "label:tap-tag"], // 札は目印の上に重ねて出す（札のほうが手前。指示書 023）
   ["label:mini-map-label", "button:mini-map"], // 地図の題は地図の中
+  ["button:ofc-record", "button:ofc-inst"], // 「レコードをかける」は、楽器を押せる所の上に一時だけ出す（手前。指示書 098）
 ];
 const allowed = (a, b) => ALLOW.some(([x, y]) => (hit(a, x) && hit(b, y)) || (hit(a, y) && hit(b, x)));
 const hit = (e, rule) => { const [k, c] = rule.split(":"); return e.kind === k && (!c || e.cls.split(/\s+/).includes(c) || e.id === c); };
