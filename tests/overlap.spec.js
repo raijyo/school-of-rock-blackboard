@@ -14,7 +14,7 @@ const solvedM1 = { started: true, have: [], used: [], docs: [], solved: Object.f
 const KINDS = [
   ["label", ".plate-label, .frames-plate, .seat-name, .seat-face, .staff-new, .music-plate, .tap-tag, .speech, .tap-say, .mini-map-label, .school-hint"],
   ["mark", ".tap-mark"],
-  ["button", ".school-back, .school-skip, #items-open, .mys-note-open, #mini-map, .tap-help, .staff-menu, .chip, .music-frame, .music-btn, .music-back, #office button, #career button, #lesson button, .search-open, #search-open, .hall-search, #office .ofc-yt"],
+  ["button", ".school-back, .school-skip, #items-open, .mys-note-open, #mini-map, .tap-help, .staff-menu, .chip, .music-frame, .music-btn, .music-back, #office button, #career button, #lesson button, #library button, .lib-count, .lib-shelf h2, .search-open, #search-open, .hall-search, #office .ofc-yt"],
 ];
 // わざと重ねてよい組（[a の種類と目印, b の種類と目印]。目印は class の一部）
 const ALLOW = [
@@ -135,7 +135,7 @@ test("重なり（083）: 職員室（世界と日本。先生どうしの話の
   expect(all).toEqual([]);
 });
 
-test("重なり（083）: 音楽室・校長室・進路相談室・特別授業", async ({ page }, testInfo) => {
+test("重なり（083・092）: 音楽室・校長室・進路相談室・特別授業・図書室", async ({ page }, testInfo) => {
   test.setTimeout(120_000);
   const all = [];
   await page.goto("index.html#/music/");
@@ -161,6 +161,13 @@ test("重なり（083）: 音楽室・校長室・進路相談室・特別授業
   await page.goto(`index.html#/lesson/${BEATLES}`);
   await expect(page.locator("#lesson .lesson-album")).toBeVisible({ timeout: 30_000 });
   all.push(...(await check(page, testInfo, "特別授業")));
+  // 図書室（指示書 092）: 世界と日本の棚（本の表紙は tests/library.spec.js で、画面の中に収まるかを見る）
+  for (const h of ["#/library/", "#/jp/library/"]) {
+    await page.goto(`index.html${h}`);
+    await expect(page.locator("#library .lib-book").first()).toBeVisible({ timeout: 30_000 });
+    await page.waitForTimeout(400);
+    all.push(...(await check(page, testInfo, `図書室 ${h}`)));
+  }
   expect(all).toEqual([]);
 });
 
