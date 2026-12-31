@@ -266,7 +266,10 @@ async function pressOnce(page, project, c, pt) {
   const r = await page.evaluate(() => { window.__dt.on = false; return { n: window.__dt.n, list: window.__dt.list, audio: window.__dt.audio, opened: window.__dt.opened }; });
   const s1 = await page.evaluate(sig).catch(() => "（ページが変わった）");
   const moved = s0 !== s1;
-  return { ok: moved || r.n > 0 || r.audio > 0 || r.opened > 0, moved, r };
+  const ok = moved || r.n > 0 || r.audio > 0 || r.opened > 0;
+  // 何も起きなかったときは、押した所のいちばん手前の物を記録に残す（ほかの物の下に隠れていないか）
+  const top = ok ? "" : await page.evaluate(({ x, y }) => { const e = document.elementFromPoint(x, y); return e ? `${e.tagName}${e.id ? `#${e.id}` : ""}.${String(e.className || "").split(" ")[0]}` : ""; }, pt).catch(() => "");
+  return { ok, moved, r, top };
 }
 
 async function scan(page, S, ed, testInfo) {
@@ -308,7 +311,7 @@ async function scan(page, S, ed, testInfo) {
     }
     if (res.skipped) { rows.push({ key: c.key, ok: true, why: "（開き直したら見えなかったので押していない）", skipped: true }); fresh = true; continue; }
     const { ok, moved, r } = res;
-    rows.push({ key: c.key, ok, why: ok ? (moved ? "住所・場面・歩く先が変わった" : r.audio ? "音が出た" : r.opened ? "外のページを開いた" : `画面が変わった（${r.list[0] || ""}）`) : "何も起きない（2回押した）" });
+    rows.push({ key: c.key, ok, why: ok ? (moved ? "住所・場面・歩く先が変わった" : r.audio ? "音が出た" : r.opened ? "外のページを開いた" : `画面が変わった（${r.list[0] || ""}）`) : `何も起きない（2回押した。押した所の手前: ${res.top || "なし"}、${Math.round(c.x)},${Math.round(c.y)}）` });
     if (!ok) dead.push(`${c.key}: 押して1秒待っても何も起きない`);
     fresh = !ok;
     // 押して開いた窓に、戻る方法があるか
