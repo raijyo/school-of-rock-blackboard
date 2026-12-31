@@ -5,7 +5,7 @@ name: 特別授業の確認
 on:
   pull_request:
     branches: [main]
-    paths: ["data/lessons/parts/**", "scripts/lessons.py", "tests/test_lessons_parts.py", "tests/test_lessons_jackets.py", ".github/workflows/lessons-check.yml"]
+    paths: ["data/lessons/parts/**", "scripts/lessons.py", "scripts/wording.py", "tests/test_lessons_parts.py", "tests/test_lessons_jackets.py", ".github/workflows/lessons-check.yml"]
 
 permissions:
   contents: read
