@@ -7,7 +7,7 @@
 // 基準の時間（REF_MS）は、GitHub の機械で何回も測った時間の真ん中にする。真ん中の速さの機械では、今までどおり4倍になる
 // （今までの回と同じくらいの厳しさ）。合格の線（30コマ/秒など）は変えない。
 
-const REF_MS = Number(process.env.CPU_REF_MS || 0) || 29; // 基準の時間（ミリ秒）。指示書 091 の報告に、決めた数字の元を書いた
+const REF_MS = Number(process.env.CPU_REF_MS || 0) || 34; // 基準の時間（ミリ秒）。指示書 091 の報告に、決めた数字の元を書いた
 const BASE_RATE = 4; // 今までの倍率
 const MIN_RATE = 2;
 const MAX_RATE = 8;
@@ -61,7 +61,7 @@ async function machineSpeed(page) {
 }
 
 // 基準の時間を決めるあいだだけ、今までの4倍でも同じ機械で測って記録に出す（指示書 091 の報告の表のため）
-const COMPARE = true;
+const COMPARE = false;
 
 // CPU を遅くする。label は記録に出す名前。戻り値の set(1) で元に戻す。fixed を渡すと、その倍率（比べるため）
 async function slowCPU(page, label, cdp, fixed) {
