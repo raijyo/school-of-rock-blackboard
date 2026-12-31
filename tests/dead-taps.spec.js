@@ -48,7 +48,13 @@ const SCREENS = [
   { key: "board", name: "黒板", files: ["app.js"], eds: ["world", "jp"], scope: null,
     open: async (page, ed) => { await go(page, P(ed, "/room/rock/")); await shownSel("#nodes .node, #nodes g")(page); } },
   { key: "panel", name: "解説", files: ["app.js"], eds: ["world"], scope: "#panel",
-    open: async (page) => { await go(page, `#/room/rock/${JIMI}`); await shownSel("#panel:not([hidden]) #panel-body")(page); } },
+    open: async (page, ed, project) => {
+      await go(page, `#/room/rock/${JIMI}`);
+      await expect(page.locator(`#nodes .node[data-id="${JIMI}"]`)).toBeVisible({ timeout: 30_000 });
+      await page.evaluate((x) => window.__board.select(x), JIMI);
+      if (project && project.startsWith("スマホ")) await page.locator("#panel-more").click();
+      await shownSel("#panel .deep-open, #panel #panel-body h2, #panel #panel-body h3")(page);
+    } },
   { key: "deep", name: "深い解説", files: ["app.js", "ytplayer.js"], eds: ["world"], scope: "#deep",
     open: async (page) => { await go(page, `#/deep/${JIMI}`); await shownSel("#deep .deep-article h2")(page); } },
   { key: "music", name: "音楽室", files: ["music.js", "playlist.js"], eds: ["world"],
@@ -140,31 +146,36 @@ function collect(scope) {
   const root = scope ? document.querySelector(scope) : document;
   if (!root) return [];
   const W = innerWidth, H = innerHeight;
+  // 見えている物（画面の外にあっても、送れば見える物は入れる。押すときに送って出す）
   const vis = (e) => {
     if (e.closest("[hidden], .touch-layer, .tap-tip, [aria-hidden='true']") || e.disabled || e.getAttribute("aria-disabled") === "true") return null;
     const r = e.getBoundingClientRect();
     if (r.width < 2 || r.height < 2) return null;
-    const x = Math.min(Math.max(r.left + r.width / 2, 1), W - 1), y = Math.min(Math.max(r.top + r.height / 2, 1), H - 1);
-    if (r.right < 1 || r.left > W - 1 || r.bottom < 1 || r.top > H - 1) return null;
     const cs = getComputedStyle(e);
     if (cs.visibility === "hidden" || +cs.opacity === 0 || cs.pointerEvents === "none") return null;
-    const top = document.elementFromPoint(x, y);
-    if (!top || !(top === e || e.contains(top))) return null; // ほかの物の下に隠れている
+    const x = r.left + r.width / 2, y = r.top + r.height / 2;
+    if (x > 0 && x < W && y > 0 && y < H) {
+      const top = document.elementFromPoint(x, y);
+      if (!top || !(top === e || e.contains(top))) return null; // ほかの物の下に隠れている
+    }
     return { x, y };
   };
   const label = (e) => (e.getAttribute("aria-label") || e.textContent || e.getAttribute("title") || "").replace(/\s+/g, " ").trim().slice(0, 24);
-  const out = [], seen = new Set();
+  const out = [], seen = new Set(), per = new Map();
   const els = [...root.querySelectorAll("button, a[href], [role='button'], summary, select, input[type='checkbox'], input[type='radio'], input[type='range']")];
   els.forEach((e) => {
     const p = vis(e);
     if (!p) return;
     const cls = typeof e.className === "string" ? e.className.split(" ").filter(Boolean).slice(0, 2).join(".") : "";
     const key = `${e.tagName.toLowerCase()}${e.id ? `#${e.id}` : ""}${cls ? `.${cls}` : ""}「${label(e)}」`;
-    if (seen.has(key)) return; // 同じ形・同じ名前のボタンは1つだけ（本の表紙など、何十もあるもの）
+    if (seen.has(key)) return; // 同じ形・同じ名前のボタンは1つだけ
+    const kind = `${e.tagName}.${cls}`;
+    if ((per.get(kind) || 0) >= 3) return; // 同じ形のボタン（本の表紙・人の名前など、何十もあるもの）は3つまで
+    per.set(kind, (per.get(kind) || 0) + 1);
     seen.add(key);
     const href = e.tagName === "A" ? e.getAttribute("href") : null;
     const ext = !!href && (/^(https?:)?\/\//.test(href) || e.target === "_blank");
-    out.push({ key, how: "dom", x: p.x, y: p.y, ext, href: ext ? e.href : null, tag: e.tagName.toLowerCase() });
+    out.push({ key, how: "dom", x: p.x, y: p.y, ext, href: ext ? e.href : null, tag: e.tagName.toLowerCase(), opts: e.tagName === "SELECT" ? e.options.length : 0 });
   });
   if (!scope && window.Touch && window.Touch._items) {
     for (const it of window.Touch._items()) {
@@ -188,6 +199,8 @@ function sig() {
 }
 // 戻る方法（×・戻る・閉じる・廊下へ）が見えているか
 function hasBack(scope) {
+  // 開いている切り替えボタン（メニューの「▴」など。もう一度押すと閉じる）
+  if ([...document.querySelectorAll("[aria-expanded='true']")].some((e) => !e.closest("[hidden]") && e.getClientRects().length)) return true;
   const root = (scope && document.querySelector(scope)) || document;
   return [...root.querySelectorAll("button, a[href], [role='button']")].some((e) => {
     if (e.closest("[hidden]") || !e.getClientRects().length) return false;
@@ -201,8 +214,25 @@ async function find(page, c, scope) {
     const it = await page.evaluate((id) => (window.Touch && window.Touch._items ? window.Touch._items().find((q) => q.id === id) : null), c.id);
     return it ? { x: Math.min(Math.max(it.x, 1), page.viewportSize().width - 1), y: Math.min(Math.max(it.y, 1), page.viewportSize().height - 1) } : null;
   }
-  const all = await page.evaluate(collect, scope);
-  return all.find((q) => q.key === c.key) || null;
+  // ボタンは、画面の外なら送って出してから、もう一度場所を読む
+  for (let k = 0; k < 2; k++) {
+    const all = await page.evaluate(collect, scope);
+    const q = all.find((z) => z.key === c.key);
+    if (!q) return null;
+    const vp = page.viewportSize();
+    if (q.x > 0 && q.x < vp.width && q.y > 0 && q.y < vp.height) return q;
+    await page.evaluate(({ key, scope }) => {
+      const root = scope ? document.querySelector(scope) : document;
+      const e = [...root.querySelectorAll("button, a[href], [role='button'], summary, select, input")].find((x) => {
+        const cls = typeof x.className === "string" ? x.className.split(" ").filter(Boolean).slice(0, 2).join(".") : "";
+        const label = (x.getAttribute("aria-label") || x.textContent || x.getAttribute("title") || "").replace(/\s+/g, " ").trim().slice(0, 24);
+        return `${x.tagName.toLowerCase()}${x.id ? `#${x.id}` : ""}${cls ? `.${cls}` : ""}「${label}」` === key;
+      });
+      if (e) e.scrollIntoView({ block: "center", inline: "center" });
+    }, { key: c.key, scope });
+    await page.waitForTimeout(300);
+  }
+  return null;
 }
 
 async function tapAt(page, project, x, y) {
@@ -212,7 +242,7 @@ async function tapAt(page, project, x, y) {
 
 async function scan(page, S, ed, testInfo) {
   const project = testInfo.project.name;
-  const open = async () => { await S.open(page, ed); await page.evaluate(() => { window.__dt.learning = true; }); await page.waitForTimeout(800); await page.evaluate(() => { window.__dt.learning = false; }); };
+  const open = async () => { await S.open(page, ed, project); await page.evaluate(() => { window.__dt.learning = true; }); await page.waitForTimeout(800); await page.evaluate(() => { window.__dt.learning = false; }); };
   await open();
   const rows = [], dead = [];
   if (S.scope && !(await page.evaluate(hasBack, S.scope))) dead.push(`（行き止まり）${S.name}に戻る方法がない`);
@@ -242,7 +272,11 @@ async function scan(page, S, ed, testInfo) {
     if (!pt) { rows.push({ key: c.key, ok: true, why: "（開き直したら見えなかったので押していない）", skipped: true }); fresh = true; continue; }
     const s0 = await page.evaluate(sig);
     await page.evaluate(() => { Object.assign(window.__dt, { on: true, n: 0, list: [], audio: 0, opened: 0 }); });
-    await tapAt(page, project, pt.x, pt.y);
+    if (c.tag === "select") {
+      // 選ぶ欄は、押すと端末の選ぶ画面が出る。ここでは別の項目を選んで、画面が変わるかを見る
+      const h = await page.evaluateHandle(({ x, y }) => document.elementFromPoint(x, y), pt);
+      await h.evaluate((e) => { const s = e.closest("select") || e; const i = (s.selectedIndex + 1) % Math.max(1, s.options.length); s.selectedIndex = i; s.dispatchEvent(new Event("input", { bubbles: true })); s.dispatchEvent(new Event("change", { bubbles: true })); });
+    } else await tapAt(page, project, pt.x, pt.y);
     await page.waitForTimeout(1000);
     const r = await page.evaluate(() => { window.__dt.on = false; return { n: window.__dt.n, list: window.__dt.list, audio: window.__dt.audio, opened: window.__dt.opened }; });
     const s1 = await page.evaluate(sig).catch(() => "（ページが変わった）");
@@ -262,6 +296,7 @@ async function scan(page, S, ed, testInfo) {
   }
   const pushed = rows.filter((r) => !r.skipped).length;
   console.log(`DEADTAP ${project} ${S.name} ${ed === "jp" ? "日本" : "世界"}: 押した ${pushed}・何も起きない ${dead.length}${dead.length ? `\n  ${dead.join("\n  ")}` : ""}`);
+  console.log(`DEADTAP押した物 ${project} ${S.name} ${ed}: ${rows.map((r) => `\n  ${r.ok ? "○" : "×"}${r.key}${r.skipped ? "（押さず）" : ""} — ${r.why}`).join("")}`);
   const dir = path.join(__dirname, "screens", project);
   fs.mkdirSync(dir, { recursive: true });
   fs.writeFileSync(path.join(dir, `deadtap_${S.key}_${ed}.json`), JSON.stringify({ screen: S.name, ed, pushed, dead, rows }, null, 1));
