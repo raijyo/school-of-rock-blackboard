@@ -1953,7 +1953,7 @@ body.mini-on .school-skip { bottom: calc(max(10px, env(safe-area-inset-bottom)) 
 #office.tall .ofc-card.song .ofc-song { flex-direction: row; gap: 8px; }
 #office.tall .ofc-yt { width: 200px; height: 200px; }
 #office.tall .ofc-s-btns { flex-direction: column; margin-top: auto; }
-#office.tall .ofc-s-title { font-size: 15px; }
+#office.tall .ofc-s-title { font-size: 14px; line-height: 1.3; }
 .ofc-jacket { position: relative; flex: none; width: 72px; height: 72px; }
 .ofc-jacket.player { width: 100%; height: 152px; }
 #office.tall .ofc-jacket { width: 100%; height: 58px; }

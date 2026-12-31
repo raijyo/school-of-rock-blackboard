@@ -263,7 +263,7 @@
   }
   function ytPlayer(box) {
     const MAP = { "-1": "unstarted", 0: "ended", 1: "playing", 2: "paused", 3: "buffering", 5: "cued" };
-    let p = null, st = "unstarted", want = null, ready = false;
+    let p = null, st = "unstarted", want = null, ready = false, err = null;
     const holder = doc.createElement("div");
     box.append(holder);
     // 読みこめないまま15秒たったら、再生できなかったことにする（止まったままにしない）
@@ -276,7 +276,7 @@
           events: {
             onReady: () => { ready = true; if (want) p.loadVideoById(want); },
             onStateChange: (e) => { st = MAP[e.data] || st; },
-            onError: () => { st = "error"; },
+            onError: (e) => { st = "error"; err = e && e.data; },
           },
         });
       } catch (_) { st = "error"; }
@@ -293,6 +293,7 @@
       play() { call("playVideo"); }, pause() { call("pauseVideo"); }, stop() { call("stopVideo"); },
       seek(sec) { call("seekTo", sec, true); }, time() { return +call("getCurrentTime") || 0; }, duration() { return +call("getDuration") || 0; },
       state() { return st; },
+      info() { return { st, ready, err, api: !!(window.YT && window.YT.Player), raw: call("getPlayerState"), frame: !!box.querySelector("iframe") }; },
     };
   }
   // 曲を聴きながら話すもの: そのアルバムの say → 残っている話の文 → 今までの話を1つ
@@ -1076,7 +1077,7 @@
     _mem: () => JSON.parse(JSON.stringify(mem)), _reload: () => load(), _next: () => next(), _skip: (ms) => { const t = (E.tl[E.ix] || {}).text || ""; E.wait += ms; E.typed = t.length; if (ui) ui.text.textContent = t; tick(); },
     _data: () => S, _key: albumKey, _skipChats: () => [...SKIP_CHATS],
     _song: () => (E.song ? { album: albumKey(E.song.a), talk: E.song.t ? E.song.t.id : null, i: E.song.i, phase: E.song.phase, at: E.song.tm, dur: E.song.dur, left: E.song.queue.length, log: E.song.log.slice(), silent: !!E.silent } : null),
-    _songs: () => SONGS, _done: () => JSON.parse(JSON.stringify(DONE)),
+    _songs: () => SONGS, _done: () => JSON.parse(JSON.stringify(DONE)), _player: () => (PL && PL.info ? PL.info() : null),
     _play(k) { const a = albumByKey(k); if (!a || !songOf(a)) return false; playNow(a); return true; },
     _beat(text, k) { const a = k ? albumByKey(k) : null; E.tl.splice(E.ix + 1, 0, { text, place: "window", card: a ? { kind: "album", a } : null }); go(E.ix + 1); return true; },
     _perf: () => ({ n: PERF.n, avg: PERF.n ? PERF.sum / PERF.n : 0, last: PERF.last }), _perfReset: () => { PERF.n = 0; PERF.sum = 0; },
