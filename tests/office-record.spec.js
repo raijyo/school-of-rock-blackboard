@@ -305,9 +305,11 @@ test("レコード（094）: 校長室では、別のページやアプリへ移
 
 test("レコード（094）: 校長室に Spotify の札は出さない。曲は youtube-nocookie で読む（本物を読むときの決まり）", async ({ page }) => {
   test.setTimeout(60_000);
+  // プレーヤーを作る所は図書室と共通の docs/ytplayer.js（指示書 099）
   const src = fs.readFileSync(path.join(__dirname, "..", "docs", "office.js"), "utf8");
-  expect(src).toContain("https://www.youtube-nocookie.com");
-  expect(src).not.toMatch(/open\.spotify\.com|principal_jackets/);
+  const yt = fs.readFileSync(path.join(__dirname, "..", "docs", "ytplayer.js"), "utf8");
+  expect(yt).toContain("https://www.youtube-nocookie.com");
+  expect(src + yt).not.toMatch(/open\.spotify\.com|principal_jackets/);
   await seed(page, { speed: 30, fake: { dur: 60 } });
   await enter(page);
   await expect.poll(async () => new Set((await hist(page)).map((b) => b.album).filter(Boolean)).size, { timeout: 60_000 }).toBeGreaterThanOrEqual(2);
