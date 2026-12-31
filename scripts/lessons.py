@@ -449,24 +449,51 @@ MB = "https://musicbrainz.org/ws/2"
 OEMBED = "https://open.spotify.com/oembed?url="
 NOT_STUDIO = {"Q222910", "Q209939", "Q2031291", "Q1092563"}  # ベスト盤（編集盤）、ライブ盤、リミックス盤、DJミックス
 MB_NOT_STUDIO = {"Compilation", "Live", "Remix", "DJ-mix", "Mixtape/Street", "Interview", "Spokenword", "Audiobook", "Demo"}
-EDITION = re.compile(r"\s*(?:[\(\[][^\)\]]*(?:remaster|edition|deluxe|expanded|anniversary|version|mono|stereo|bonus)[^\)\]]*[\)\]]"
-                     r"|\s[-–—:]\s.*(?:remaster|edition|deluxe|expanded|anniversary|version).*$)", re.I)
-MISS_RETRY_DAYS = 7  # 見つからなかった1枚は、7日たってから探し直す（毎日は聞かない）
+# 盤の説明のかっこ書き・後ろの説明（指示書 090）。これだけのときは、同じ作品の別の盤とみなす
+EDITION_WORDS = r"remaster|reissue|re-issue|edition|deluxe|expanded|anniversary|version|mono|stereo|bonus|legacy|collector|special|super|original|180|digital|vinyl|lp"
+# 別の作品にするかっこ書き（ライブ、カラオケ、トリビュート、演奏だけ）。これが入っていれば、盤の説明があっても外さない
+OTHER_WORK = re.compile(r"\blive\b|karaoke|tribute|instrumental|cover|remix|demos?\b|sessions?\b|acoustic|unplugged", re.I)
+EDITION = re.compile(r"\s*(?:[\(\[][^\)\]]*(?:" + EDITION_WORDS + r")[^\)\]]*[\)\]]"
+                     r"|\s[-–—:]\s.*(?:" + EDITION_WORDS + r").*$)", re.I)
+MISS_RETRY_DAYS = 30  # 見つからなかった1枚は、30日たってから探し直す（指示書 090。毎日は聞かない）
+METHOD = 2  # 探し方の版。前の探し方で見つからなかった1枚は、版が上がったら日数を待たずに探し直す
 
 
 def title_key(s):
-    """題の比べ方: 大文字と小文字、全角と半角、記号、空白、& と and の違いを見ない"""
-    s = unicodedata.normalize("NFKC", str(s or "")).casefold().replace("&", "and")
-    return "".join(ch for ch in s if ch.isalnum())
+    """題の比べ方: 大文字と小文字、全角と半角、アクセント記号、かっこ・引用符などの記号、空白、& と and、
+    頭の The / A / An の違いを見ない（指示書 090）"""
+    s = unicodedata.normalize("NFKD", str(s or ""))
+    s = "".join(ch for ch in s if not unicodedata.combining(ch))
+    s = unicodedata.normalize("NFKC", s).casefold().replace("&", " and ")
+    words = re.findall(r"\w+", s.replace("'", "").replace("\u2019", ""))
+    if len(words) > 1 and words[0] in ("the", "a", "an"):
+        words = words[1:]
+    return "".join(words).replace("_", "")
+
+
+def edition_base(s):
+    """盤の説明（Reissue、Remaster、Deluxe など）のかっこ書き・後ろの説明を外した題。ライブ・カラオケ・トリビュート・
+    演奏だけの印があるかっこ書きは外さない（別の作品のまま）"""
+    s = str(s or "")
+    while True:
+        m = EDITION.search(s)
+        if not m or OTHER_WORK.search(m.group(0)):
+            return s.strip()
+        s = (s[:m.start()] + s[m.end():]).strip()
 
 
 def same_work(cand, title):
-    """候補の題が、届いた1枚の原題と同じ作品か。版違い（リマスター、記念盤など）の飾りは外して比べる。
+    """候補の題が、届いた1枚の原題と同じ作品か。版違い（リマスター、記念盤、再発など）の飾りは外して比べる。
     返す値: 0 = 違う、2 = 同じ題（通常の盤）、1 = 版違い"""
     if title_key(cand) == title_key(title):
         return 2
-    base = EDITION.sub("", str(cand or "")).strip()
-    return 1 if base and title_key(base) == title_key(title) else 0
+    base = edition_base(cand)
+    if base and base != str(cand or "").strip() and title_key(base) == title_key(edition_base(title)):
+        return 1
+    tb = edition_base(title)
+    if tb != str(title or "").strip() and title_key(tb) == title_key(cand):
+        return 1  # 届いた題のほうに盤の説明がある
+    return 0
 
 
 def http_json(url, data=None, tries=3, wait=1.1):
@@ -545,11 +572,25 @@ def oembed_title(sid, get=http_json):
     return (j or {}).get("title") or ""
 
 
-def find_jacket(qid, mbid, album, get=http_json, sleep=time.sleep):
-    """1枚の番号を探す。返す値: {spotify, found, checked_title} か {spotify: "", reason}"""
+DUMP = ROOT / "data" / "raw" / "mb_spotify.json"  # 配布データから作った番号の候補（scripts/mb_dump.py。指示書 090）
+
+
+def read_dump(path=DUMP):
+    if not path.exists():
+        return {}
+    return json.loads(path.read_text(encoding="utf-8")).get("albums", {})
+
+
+def find_jacket(qid, mbid, album, get=http_json, sleep=time.sleep, dump=None):
+    """1枚の番号を探す。返す値: {spotify, found, checked_title} か {spotify: "", reason}。
+    dump: 配布データから作った候補（{spotify: [...], reason}）。あれば先に使い、MusicBrainz には問い合わせない"""
     title, year = album.get("title") or "", int((album.get("release") or "0")[:4] or 0) or None
     tried, why = [], []
-    if qid:
+    if dump is not None:
+        tried += [("MusicBrainz の配布データ", x) for x in dump.get("spotify") or []]
+        if not tried and dump.get("reason"):
+            why.append(dump["reason"])
+    if qid and not tried:
         wd = [x for x in wd_albums(qid, get) if same_work(x["title"], title) and not (x["kinds"] & NOT_STUDIO)
               and not (year and x["year"] and abs(x["year"] - year) > 1)]
         if len({x["item"] for x in wd}) > 1:
@@ -559,7 +600,7 @@ def find_jacket(qid, mbid, album, get=http_json, sleep=time.sleep):
             if not wd:
                 why.append("Wikidata に Spotify アルバム ID がない")
         sleep(1.1)
-    if not tried and mbid:
+    if not tried and mbid and dump is None:
         ids_, r = mb_spotify(mbid, title, year, get, sleep)
         tried += [("MusicBrainz", s) for s in ids_]
         if r:
@@ -586,9 +627,21 @@ def read_jackets(path=JACKETS):
     return {k: v for k, v in d.items() if not k.startswith("_")}
 
 
-def jackets(nodes, parts=PARTS, path=JACKETS, get=http_json, sleep=time.sleep, today=None):
+def retry_now(old, today, dump):
+    """見つからなかった1枚を、今日探し直すか: 探し方の版が上がった、配布データに新しい候補がある、30日たった"""
+    if not old.get("checked_at"):
+        return True
+    if old.get("v") != METHOD:
+        return True
+    if dump and dump.get("spotify") and old.get("dump_ids") != dump["spotify"]:
+        return True
+    return (dt.date.fromisoformat(today) - dt.date.fromisoformat(old["checked_at"])).days >= MISS_RETRY_DAYS
+
+
+def jackets(nodes, parts=PARTS, path=JACKETS, get=http_json, sleep=time.sleep, today=None, dumps=None):
     """parts/<id>/ の spotify が空の1枚について探し、jackets.json に残す。一度確かめたものは取り直さない"""
     today = today or dt.date.today().isoformat()
+    dumps = read_dump() if dumps is None else dumps
     data = read_jackets(path)
     for folder in sorted(p for p in parts.glob("*") if p.is_dir()):
         n = nodes.get(folder.name) or {}
@@ -603,15 +656,16 @@ def jackets(nodes, parts=PARTS, path=JACKETS, get=http_json, sleep=time.sleep, t
             old = mine.get(p.stem) or {}
             if old.get("spotify"):
                 continue  # 確かめ済み
-            if old.get("checked_at") and (dt.date.fromisoformat(today) - dt.date.fromisoformat(old["checked_at"])).days < MISS_RETRY_DAYS:
+            dump = dumps.get(f"{folder.name}/{p.stem}")
+            if not retry_now(old, today, dump):
                 print(f"{folder.name}/{p.name}「{a.get('title')}」: 見つからなかった（{old.get('reason')}）。{old['checked_at']} に探したので、今日は探さない")
                 continue
             try:
-                r = find_jacket(n.get("qid"), n.get("mbid") or folder.name, a, get, sleep)
+                r = find_jacket(n.get("qid"), n.get("mbid") or folder.name, a, get, sleep, dump)
             except Exception as e:  # noqa: BLE001 1枚が止まっても、ほかは続ける
                 print(f"{folder.name}/{p.name}「{a.get('title')}」: 探せなかった（{e}）")
                 continue
-            mine[p.stem] = {"title": a.get("title"), **r, "checked_at": today}
+            mine[p.stem] = {"title": a.get("title"), **r, "checked_at": today, "v": METHOD, **({"dump_ids": dump["spotify"]} if dump and dump.get("spotify") and not r["spotify"] else {})}
             print(f"{folder.name}/{p.name}「{a.get('title')}」: " + (f"{r['found']} で見つけた（Spotify の題「{r['checked_title']}」）" if r["spotify"] else f"見つからない（{r['reason']}）"))
     out = {"_": "特別授業のジャケット（指示書 059）。scripts/lessons.py --jackets が、spotify が空の1枚の番号を公開のデータから探して書く。--assemble が空の欄にだけ入れる"}
     out.update({k: v for k, v in sorted(data.items()) if v})
@@ -629,10 +683,11 @@ def story_key(a):
     return f"{a.get('artist_id') or a.get('artist')}::{a.get('title')}"
 
 
-def principal_jackets(nodes, stories=STORIES, path=PJACKETS, get=http_json, sleep=time.sleep, today=None, limit=PJ_DAILY):
+def principal_jackets(nodes, stories=STORIES, path=PJACKETS, get=http_json, sleep=time.sleep, today=None, limit=PJ_DAILY, dumps=None):
     """校長室のおすすめアルバム（指示書 074）のジャケットの番号を find_jacket で探し、principal_jackets.json に残す。
     一度確かめたものは取り直さない。見つからなかった1枚は MISS_RETRY_DAYS たってから探し直す。1日に探すのは limit 枚まで"""
     today = today or dt.date.today().isoformat()
+    dumps = read_dump() if dumps is None else dumps
     if not stories.exists():
         return {}
     s = json.loads(stories.read_text(encoding="utf-8"))
@@ -645,22 +700,25 @@ def principal_jackets(nodes, stories=STORIES, path=PJACKETS, get=http_json, slee
             mine = data.get(k) or {}
             if mine.get("spotify"):
                 continue  # 確かめ済み
-            if mine.get("checked_at") and (dt.date.fromisoformat(today) - dt.date.fromisoformat(mine["checked_at"])).days < MISS_RETRY_DAYS:
+            dump = dumps.get(k)
+            if not retry_now(mine, today, dump):
                 continue
             aid = a.get("artist_id") or ""
             n = nodes.get(aid) or {}
-            if not aid:
-                data[k] = {"title": a.get("title"), "spotify": "", "reason": "黒板にいない人（番号を探す手がかりがない）", "checked_at": today}
+            if not aid and not (dump and dump.get("spotify")):
+                # 黒板にいない人: 配布データで名前と題から作品が1つに決まったときだけ探す（指示書 090）
+                why = (dump or {}).get("reason") or "黒板にいない人で、配布データでも作品が決まらない"
+                data[k] = {"title": a.get("title"), "spotify": "", "reason": why, "checked_at": today, "v": METHOD}
                 continue
             if asked >= limit:
                 continue
             asked += 1
             try:
-                r = find_jacket(n.get("qid"), n.get("mbid") or aid, {"title": a.get("title"), "release": str(a.get("year") or "")}, get, sleep)
+                r = find_jacket(n.get("qid"), n.get("mbid") or aid, {"title": a.get("title"), "release": str(a.get("year") or "")}, get, sleep, dump)
             except Exception as e:  # noqa: BLE001 1枚が止まっても、ほかは続ける
                 print(f"校長室「{a.get('title')}」: 探せなかった（{e}）")
                 continue
-            data[k] = {"title": a.get("title"), **r, "checked_at": today}
+            data[k] = {"title": a.get("title"), **r, "checked_at": today, "v": METHOD, **({"dump_ids": dump["spotify"]} if dump and dump.get("spotify") and not r["spotify"] else {})}
             print(f"校長室「{a.get('title')}」: " + (f"{r['found']} で見つけた（Spotify の題「{r['checked_title']}」）" if r["spotify"] else f"見つからない（{r['reason']}）"))
     out = {"_": "校長室のおすすめアルバムのジャケット（指示書 074）。scripts/lessons.py --principal-jackets が find_jacket で探して書く。キーは artist_id（ない人は artist）と題"}
     out.update({k: v for k, v in sorted(data.items()) if v})
