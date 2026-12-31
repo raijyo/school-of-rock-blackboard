@@ -1282,10 +1282,12 @@
   const R = (g, x, y, w, h, c) => { g.fillStyle = c; g.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h)); };
 
   // 日本時間の時と月（Date を偽の時刻にした確認でも同じように動く）
+  let jstFmt = null; // 日時の書き方は、1回だけ作って使い回す（毎回作ると、開いてすぐの廊下で時間がかかる。指示書 103）
   function jst() {
     const d = new Date();
     try {
-      const p = new Intl.DateTimeFormat("en-US", { timeZone: "Asia/Tokyo", hour: "numeric", month: "numeric", hourCycle: "h23" }).formatToParts(d);
+      if (!jstFmt) jstFmt = new Intl.DateTimeFormat("en-US", { timeZone: "Asia/Tokyo", hour: "numeric", month: "numeric", hourCycle: "h23" });
+      const p = jstFmt.formatToParts(d);
       const v = (k) => +p.find((x) => x.type === k).value;
       return { hour: v("hour") % 24, month: v("month") };
     } catch (e) {

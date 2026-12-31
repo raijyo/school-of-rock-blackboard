@@ -145,6 +145,7 @@
   }
   async function load() {
     const res = await fetch("data/graph.json", { cache: "no-cache" });
+    if (state.yieldFirst) { await state.yieldFirst; state.yieldFirst = null; }
     const all = expandGraph(await res.json());
     state.moreInfo = all.more && all.more.v ? all.more : null;
     delete all.more;
@@ -4305,16 +4306,26 @@
   const LITE_ROOMS = [["rock", "ロック"], ["blues", "ブルース"], ["jazz", "ジャズ"], ["soul", "ソウル・ファンク"], ["hiphop", "ヒップホップ"],
     ["pop", "ポップ"], ["electronic", "エレクトロニック"], ["folk", "フォーク・カントリー"], ["reggae", "レゲエ・スカ"], ["classical", "クラシック"]];
   function earlyCorridor() {
-    if (!window.School || window.__schoolLater || !/^(#?|#\/|#\/jp\/?)$/.test(location.hash)) return;
+    if (!window.School || window.__schoolLater || !/^(#?|#\/|#\/jp\/?)$/.test(location.hash)) return false;
     const ed = /^#\/jp/.test(location.hash) ? "jp" : "world";
     try {
       window.School.showCorridor({ edition: ed, lite: true, rooms: LITE_ROOMS.map(([id, name]) => ({ id, name, count: 12 })), nodes: [], edges: [], lessons: [] }, null, null, null);
       const ld = $("#loading");
       if (ld) ld.hidden = true;
-    } catch (e) { console.error(e); }
+      return true;
+    } catch (e) { console.error(e); return false; }
   }
   async function main() {
-    earlyCorridor();
+    // 端末の置き場（指示書 103）から開いたときは、黒板のデータがすぐ届く。そのデータを組み立てる間は押しても動かないので、
+    // 廊下を描いたあと、最初に押されるか、0.4秒たつまでは組み立てを始めない（2回目から、開いてすぐ歩けるように）
+    if (earlyCorridor() && window.bbServed) {
+      state.yieldFirst = new Promise((ok) => {
+        const done = () => { clearTimeout(tm); window.removeEventListener("pointerup", onUp, true); ok(); };
+        const onUp = () => setTimeout(done, 0);
+        const tm = setTimeout(done, 400);
+        window.addEventListener("pointerup", onUp, true);
+      });
+    }
     try {
       await load();
     } catch (e) {

@@ -223,6 +223,8 @@ const WATCH_IN = () => {
     const o = { clientX: x, clientY: y, pointerId: 7, pointerType: "touch", isPrimary: true, bubbles: true, cancelable: true };
     cv.dispatchEvent(new PointerEvent("pointerdown", o));
     cv.dispatchEvent(new PointerEvent("pointerup", o));
+    // 押したことを受けて、行き先が決まったら、その時刻で歩けたことにする
+    if (Math.abs(S._debug().me.tx - W.x0) > 1) { W.walk = performance.now(); return; }
     setTimeout(tap, 50);
   };
   setTimeout(tap, 0);
