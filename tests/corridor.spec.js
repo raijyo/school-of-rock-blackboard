@@ -1,5 +1,6 @@
 // 廊下（指示書 013）の確認。スマホ（360×740・タッチ）と PC（1280×800・マウス）で動かす。
 // 005 の操作（床の長押しで歩く、なぞって見渡す、ドアに入る、案内図）も、ここで今も動くことを確かめる。
+const { slowCPU, addHeavy, watch } = require("./cpu-speed");
 const { test, expect } = require("@playwright/test");
 require("./tour-off")(test);
 const { enterByMap } = require("./school-helpers");
@@ -275,15 +276,15 @@ test("日本の学校の廊下も開き、下駄箱がある", async ({ page }) 
   await expect(page.locator(".notice-board")).toHaveCount(1);
 });
 
-// CPU を4倍遅くしたスマホで、歩いている間の描画の速さ
-test("廊下: CPU を4倍遅くしても、歩いている間に平均30fps以上", async ({ page }, testInfo) => {
-  test.skip(!isMobile(testInfo), "スマホの設定で測る");
+// CPU を遅くしたスマホで、歩いている間の描画の速さ。倍率は機械の速さに合わせる（指示書 091。真ん中の速さの機械で4倍）
+async function walkFps(page, testInfo, label, heavy, fixed) {
   await openCorridor(page);
-  const cdp = await page.context().newCDPSession(page);
-  await cdp.send("Emulation.setCPUThrottlingRate", { rate: 4 });
+  if (heavy) await addHeavy(page, heavy);
+  const cpu = await slowCPU(page, label, null, fixed);
   const d = await dbg(page);
   const p = await toScreen(page, d.camX + d.VW - 6, d.floorFar + 30);
   const h = await holdTouch(page, p, 400);
+  const w = await watch(page);
   const fpsP = page.evaluate(() => new Promise((done) => {
     let n = 0; const t0 = performance.now();
     const f = (t) => { n++; if (t - t0 < 3000) requestAnimationFrame(f); else done((n * 1000) / (t - t0)); };
@@ -296,11 +297,27 @@ test("廊下: CPU を4倍遅くしても、歩いている間に平均30fps以�
     await h.cdp.send("Input.dispatchTouchEvent", { type: "touchMove", touchPoints: [{ x: Math.round(p.x), y: Math.round(p.y), id: 0, radiusX: 2, radiusY: 2, force: 1 }] });
   }
   const fps = await fpsP;
+  const seen = await w.stop();
   const moved = (await dbg(page)).me.x - d.me.x;
   await h.end();
-  await cdp.send("Emulation.setCPUThrottlingRate", { rate: 1 });
-  console.log(`FPS ${testInfo.project.name} CPU×4: ${fps.toFixed(1)} fps（歩いた距離 ${moved.toFixed(0)} ドット）`);
+  await cpu.set(1);
+  cpu.line(`${fps.toFixed(1)}コマ/秒 ${seen}`);
+  return { fps, moved, cpu };
+}
+
+test("廊下: CPU を4倍遅くしても、歩いている間に平均30fps以上", async ({ page }, testInfo) => {
+  test.skip(!isMobile(testInfo), "スマホの設定で測る");
+  const { fps, moved, cpu } = await walkFps(page, testInfo, "廊下");
+  console.log(`FPS ${testInfo.project.name} CPU×4: ${fps.toFixed(1)} fps（歩いた距離 ${moved.toFixed(0)} ドット、倍率 ${cpu.rate.toFixed(2)}）`);
   testInfo.annotations.push({ type: "fps", description: fps.toFixed(1) });
   expect(moved, "測っている間、歩いていた").toBeGreaterThan(20);
   expect(fps).toBeGreaterThanOrEqual(30);
+});
+
+// 確認が本当の遅さに気づくか（指示書 091）: 1コマに10ミリ秒（CPU を遅くしていないとき）の重い計算を足すと、上の確認の線に届かない
+test("速さの確認（091）: CPU を4倍遅くしても…の確認は、1コマに10ミリ秒の重い計算を足すと落ちる", async ({ page }, testInfo) => {
+  test.skip(!isMobile(testInfo), "スマホの設定で測る");
+  const { fps } = await walkFps(page, testInfo, "廊下（10ミリ秒の重い計算を足した）", 10);
+  console.log(`FPS091 重い計算を足した廊下: ${fps.toFixed(1)} fps（線は30）`);
+  expect(fps, "重い計算を足すと30コマ/秒に届かない").toBeLessThan(30);
 });

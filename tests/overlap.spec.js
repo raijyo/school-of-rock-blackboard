@@ -14,7 +14,7 @@ const solvedM1 = { started: true, have: [], used: [], docs: [], solved: Object.f
 const KINDS = [
   ["label", ".plate-label, .frames-plate, .seat-name, .seat-face, .staff-new, .music-plate, .tap-tag, .speech, .tap-say, .mini-map-label, .school-hint"],
   ["mark", ".tap-mark"],
-  ["button", ".school-back, .school-skip, #items-open, .mys-note-open, #mini-map, .tap-help, .staff-menu, .chip, .music-frame, .music-btn, .music-back, #office button, #career button, #lesson button, #library button, .lib-count, .lib-shelf h2, .search-open, #search-open, .hall-search"],
+  ["button", ".school-back, .school-skip, #items-open, .mys-note-open, #mini-map, .tap-help, .staff-menu, .chip, .music-frame, .music-btn, .music-back, #office button, #career button, #lesson button, #library button, .lib-count, .lib-shelf h2, .search-open, #search-open, .hall-search, #office .ofc-yt"],
 ];
 // わざと重ねてよい組（[a の種類と目印, b の種類と目印]。目印は class の一部）
 const ALLOW = [
@@ -146,6 +146,14 @@ test("重なり（083・092）: 音楽室・校長室・進路相談室・特別
   await expect(page.locator("#office")).toBeVisible({ timeout: 30_000 });
   await page.waitForTimeout(1500);
   all.push(...(await check(page, testInfo, "校長室")));
+  // 曲を聴いている間（指示書 094）と、端末が自動の再生を止めたときの「レコードをかける」
+  await page.evaluate(() => { window.__fakeYT = { dur: 180, autoplay: false }; const k = Object.keys(window.Office._songs()).find((x) => /^[A-Za-z0-9_-]{11}$/.test(window.Office._songs()[x].video_id || "")); window.Office._play(k); });
+  await expect(page.locator("#office .ofc-record")).toBeVisible({ timeout: 15_000 });
+  all.push(...(await check(page, testInfo, "校長室・レコードをかける")));
+  await page.locator("#office .ofc-record").click();
+  await expect(page.locator("#office .ofc-song")).toBeVisible();
+  await page.waitForTimeout(800);
+  all.push(...(await check(page, testInfo, "校長室・曲を聴いている")));
   await page.goto("index.html#/career/");
   await expect(page.locator("#career")).toBeVisible({ timeout: 30_000 });
   await page.waitForTimeout(1200);
