@@ -513,8 +513,14 @@
     g.setTransform(1, 0, 0, 1, 0, 0);
   }
 
+  // 最初に開いたとき（指示書 087）は、黒板のデータ（graph.json）を待たずに、教室の名前だけの d（d.lite）で廊下を出す。
+  // データが届いたら、同じ廊下のまま（立っている所・見ている所・歩いている先はそのまま）入れ替える。人数の文字と、
+  // 窓からのぞく人・掲示板・名言などは、そのときに出る。データが届く前にドアの前に着いたら、届くまで待って入る
+  let liteDone = null, liteEnter = null; // liteEnter: データが届く前に頼まれた教室（enterClassroom）
   function showCorridor(d, f, fromRoom, enter) {
-    loadQuotes();
+    const upgrade = !!(d && !d.lite && data && data.lite && scene === "corridor" && root && !root.hidden && !fromRoom);
+    const keep = upgrade ? { me: corridor.me, camX: corridor.camX, target: corridor.target, freeCam: corridor.freeCam, stopAt: corridor.stopAt, atDoor: corridor.atDoor } : null;
+    if (!d.lite) loadQuotes(); // 名言は、データが届いてから（最初の読み込みの通り道をあける）
     data = d;
     onEnterRoom = enter;
     setup();
@@ -546,8 +552,10 @@
     corridor.left = LEFT_PAD();
     gesture.id = null;
     corridor.camX = clampCam(corridor.me.x - VW / 2);
+    if (keep) { Object.assign(corridor, keep); if (liteDone) { liteDone(); liteDone = null; } }
     buildCorridorLabels();
     start();
+    if (keep && liteEnter) { const id = liteEnter; liteEnter = null; if (data.rooms.some((r) => r.id === id && r.count >= 12)) { showClassroom(id); return; } }
     // 部屋の中の地図で選んだ行き先（指示書 069）: 廊下に出たら、すぐその前へ
     if (pendingTravel) { const d = pendingTravel; pendingTravel = null; requestAnimationFrame(() => arrive(d)); }
   }
@@ -562,7 +570,7 @@
       el.dataset.i = i;
       el.innerHTML = `<b></b><small></small>`;
       el.querySelector("b").textContent = r.name;
-      el.querySelector("small").textContent = r.count < 12 ? "準備中" : `${r.count}組`;
+      el.querySelector("small").textContent = data.lite ? "…" : r.count < 12 ? "準備中" : `${r.count}組`; // 人数はデータが届いてから（指示書 087）
       // 押した指は #school が受け持つ（なぞりを拾うため）ので、軽く押して離したら gestureUp からも呼ぶ
       el._act = () => fireTouch(touchById(`door-${r.id}`));
       el.addEventListener("click", (ev) => {
@@ -1022,7 +1030,11 @@
     } else {
       const arrived = walk(me, dt);
       if (arrived && corridor.pending && Math.hypot(me.x - corridor.pending.x, me.y - corridor.pending.y) < 1) arriveApproach();
-      else if (arrived && corridor.target != null && Math.abs(me.x - targetX(corridor.target)) < 1) {
+      else if (arrived && corridor.target != null && Math.abs(me.x - targetX(corridor.target)) < 1 && data.lite) {
+        // 黒板のデータがまだ届いていない（指示書 087）: ドアの前で待つ。届いたら、次のコマからそのまま入る
+        me.dir = "up";
+        if (!liteDone) TC().loading(new Promise((ok) => { liteDone = ok; }));
+      } else if (arrived && corridor.target != null && Math.abs(me.x - targetX(corridor.target)) < 1) {
         me.dir = "up";
         corridor.openDoor = typeof corridor.target === "object" ? -1 : corridor.target;
         corridor.entering = 0.001;
@@ -2764,7 +2776,7 @@
     const { hour, month } = jst();
     const part = partOfDay(hour);
     corridor.part = part; corridor.month = month;
-    const key = `${data.edition}|${data.rooms.map((r) => r.id + r.count).join(",")}|${H2}|${part}|${month}|${framesOn() ? "f" : ""}${spotOn("panel") ? "p" : ""}|${LEFT_PAD()}`;
+    const key = `${data.edition}|${data.rooms.map((r) => r.id + (r.count >= 12 ? "o" : "c")).join(",")}|${H2}|${part}|${month}|${framesOn() ? "f" : ""}${spotOn("panel") ? "p" : ""}|${LEFT_PAD()}`;
     if (!stat || stat.key !== key) buildStatic(key, part, month);
     const fw = Math.ceil(canvas.width / K), fh = Math.ceil(canvas.height / K);
     if (!fb || fb.width !== fw || fb.height !== fh) { fb = document.createElement("canvas"); fb.width = fw; fb.height = fh; fctx = fb.getContext("2d"); }
@@ -6219,7 +6231,8 @@
     if (touch.hover && !tagIds.includes(touch.hover)) tagIds.push(touch.hover);
     // 初めての人への案内（1回だけ）と「？」
     let glow = now < touch.glowUntil, seq = false;
-    if (touch.tour && now >= touch.tour.at) {
+    // 黒板のデータが届く前の廊下（指示書 087）では、初めの案内を出さない（届いてから、ツアーの案内と順番に出す）
+    if (touch.tour && now >= touch.tour.at && !(scene === "corridor" && data && data.lite)) {
       // ツアー（指示書 068）が話しかけている間は待たせ、終わってから出す。ツアーを見た画面では、もう出さない
       // （もう出した案内は、あとからツアーが話しかけても、光り終わるまで続ける）
       if (touch.tour.shown) { /* 下で光らせる */ }
@@ -6290,7 +6303,7 @@
     showStaffRoom,
     setHandlers(h) { handlers = h || {}; },
     // 職員室の「教室へ行く」: 廊下を開いてから、その教室にすぐ入る
-    enterClassroom(roomId) { if (scene === "corridor" && data.rooms.some((r) => r.id === roomId && r.count >= 12)) showClassroom(roomId); },
+    enterClassroom(roomId) { if (scene === "corridor" && data.lite) { liteEnter = roomId; return; } if (scene === "corridor" && data.rooms.some((r) => r.id === roomId && r.count >= 12)) showClassroom(roomId); },
     hide() { stop(); if (root) root.hidden = true; },
     // ツアー（指示書 068）が使うもの: 案内係の生徒の絵、近道のボタンと同じ動き、教室のドアの前へ、黒板を見る
     // 自分の姿（学校の行き来の場面でも、廊下と同じ姿で走る）。足元が (x, y)
@@ -6323,8 +6336,9 @@
       const cam = corridor.camX;
       const r = canvas.getBoundingClientRect();
       const toScreen = (x, y) => ({ x: r.left + (x - cam) * scale, y: r.top + y * scale });
+      // 黒板のデータが届く前の廊下（指示書 087）は "corridor-lite"。廊下の確認は、データが届いてから進む
       return {
-        scene, K, scale, VW, camX: cam, worldW: worldW(), part: corridor.part, month: corridor.month, gesture: { id: gesture.id, mode: gesture.mode },
+        scene: data && data.lite ? "corridor-lite" : scene, K, scale, VW, camX: cam, worldW: worldW(), part: corridor.part, month: corridor.month, gesture: { id: gesture.id, mode: gesture.mode },
         me: { x: corridor.me.x, y: corridor.me.y, tx: corridor.me.tx, ty: corridor.me.ty, dir: corridor.me.dir, step: corridor.me.step },
         spots: hotspots().map((s) => ({ kind: s.kind, label: s.label, touched: s.t >= 0, gone: !!s.gone, shown: spotShown(s),
           x: s.hit[0], w: s.hit[2], screen: toScreen(s.hit[0] + s.hit[2] / 2, s.hit[1] + s.hit[3] / 2) })),

@@ -4153,7 +4153,22 @@
     if (window.Mystery) window.Mystery.init({ board: boardOf, nodes: () => state.full.nodes || [], edges: () => state.full.edges || [], face: (n, size) => miniFace(n, size), name: (n) => dispName(n), room: (id) => genreName(id) });
   }
   // ---------------------------------------------------------------- 起動
+  // 最初に廊下を開いたとき（#/ と #/jp/。指示書 087）は、黒板のデータ（graph.json）が届くのを待たずに、
+  // 教室の名前だけで廊下を出して歩けるようにする。人数の文字や、データを使う物は、届いたあとに showHallway で入れ替わる。
+  // 名前は graph.json の rooms と同じ（届いたら graph.json の名前になる）
+  const LITE_ROOMS = [["rock", "ロック"], ["blues", "ブルース"], ["jazz", "ジャズ"], ["soul", "ソウル・ファンク"], ["hiphop", "ヒップホップ"],
+    ["pop", "ポップ"], ["electronic", "エレクトロニック"], ["folk", "フォーク・カントリー"], ["reggae", "レゲエ・スカ"], ["classical", "クラシック"]];
+  function earlyCorridor() {
+    if (!window.School || window.__schoolLater || !/^(#?|#\/|#\/jp\/?)$/.test(location.hash)) return;
+    const ed = /^#\/jp/.test(location.hash) ? "jp" : "world";
+    try {
+      window.School.showCorridor({ edition: ed, lite: true, rooms: LITE_ROOMS.map(([id, name]) => ({ id, name, count: 12 })), nodes: [], edges: [], lessons: [] }, null, null, null);
+      const ld = $("#loading");
+      if (ld) ld.hidden = true;
+    } catch (e) { console.error(e); }
+  }
   async function main() {
+    earlyCorridor();
     try {
       await load();
     } catch (e) {
