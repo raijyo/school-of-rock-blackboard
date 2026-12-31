@@ -135,6 +135,7 @@
     if (!b) return;
     S.opened = id;
     S.vel = 0;
+    if (reduce()) for (const q of g.blds) S.prog[q.id] = q.id === id ? 1 : 0; // 動きを減らす設定では、持ち上がる途中を出さずにすぐ開く
     const k = Math.round((S.yaw - 0.18) / Math.PI), yaw = k * Math.PI + 0.18; // 少しだけ斜めにして、立体に見せる
     const top = b.h * 0.3 + 10;
     const pts = [[b.x, 0, b.z], [b.x + b.w, 0, b.z], [b.x + b.w, 0, b.z + b.d], [b.x, 0, b.z + b.d], [b.x, top, b.z], [b.x + b.w, top, b.z + b.d]];
@@ -418,6 +419,33 @@
   // 名札を絵の位置に合わせる
   function place() {
     const G = S.geo;
+    const rp = [];
+    for (const r of S.rooms) {
+      const b = G.blds.find((q) => q.id === r.b), o = ease(S.prog[b.id] || 0);
+      r.bt.hidden = o < 0.6;
+      if (r.bt.hidden) continue;
+      const c = r.i % b.cols, w = Math.floor(r.i / b.cols), cw = b.w / b.cols, cd = b.d / b.rows, L = lift(b.id);
+      const p = proj(b.x + (c + 0.5) * cw, L + 1, b.z + (w + 0.5) * cd);
+      const a = proj(b.x + c * cw, L, b.z), q = proj(b.x + (c + 1) * cw, L, b.z);
+      const wpx = Math.max(44, Math.min(160, Math.abs(q[0] - a[0]) - 6));
+      rp.push({ r, b: b.id, w, x: p[0], y: p[1], wpx, h: r.bt.offsetHeight || 44 });
+    }
+    // 狭い画面では部屋の列が近くなるので、名札が重ならないよう、列の間を名札の高さ＋4px まで広げる（真ん中はそのまま）
+    const byB = {};
+    for (const e of rp) (byB[e.b] = byB[e.b] || []).push(e);
+    for (const es of Object.values(byB)) {
+      const rows = [...new Set(es.map((e) => e.w))].sort((m, n) => m - n);
+      if (rows.length < 2) continue;
+      const ry = rows.map((w) => { const xs = es.filter((e) => e.w === w); return xs.reduce((s, e) => s + e.y, 0) / xs.length; });
+      const need = Math.max(...es.map((e) => e.h)) + 4;
+      let gap = Infinity;
+      for (let k = 1; k < ry.length; k++) gap = Math.min(gap, ry[k] - ry[k - 1]);
+      if (gap >= need) continue;
+      const mid = (ry[0] + ry[ry.length - 1]) / 2, half = (ry.length - 1) / 2;
+      for (const e of es) { const k = rows.indexOf(e.w); e.y += mid + (k - half) * need - ry[k]; }
+    }
+    const roomTop = {};
+    for (const e of rp) roomTop[e.b] = Math.min(roomTop[e.b] ?? Infinity, e.y - e.h / 2);
     const boxes = [];
     for (const b of G.blds) {
       const tag = S.tags[b.id];
@@ -428,7 +456,7 @@
       let y = p[1] - tag.offsetHeight - 4;
       if (S.opened === b.id) { // 開いた建物の名札は、建物の上の外に
         const ys = [[b.x, b.z], [b.x + b.w, b.z], [b.x + b.w, b.z + b.d], [b.x, b.z + b.d]].map(([x, z]) => proj(x, L, z)[1]);
-        y = Math.min(...ys) - tag.offsetHeight - 6;
+        y = Math.min(...ys, roomTop[b.id] ?? Infinity) - tag.offsetHeight - 6; // 部屋の名札より上に
       }
       let x = p[0] - tag.offsetWidth / 2;
       x = Math.max(2, Math.min(S.W - tag.offsetWidth - 2, x)); y = Math.max(2, Math.min(S.H - tag.offsetHeight - 2, y));
@@ -437,16 +465,9 @@
       boxes.push({ x, y, w: tag.offsetWidth, h: tag.offsetHeight });
       tag.style.transform = `translate(${Math.round(x)}px, ${Math.round(y)}px)`;
     }
-    for (const r of S.rooms) {
-      const b = G.blds.find((q) => q.id === r.b), o = ease(S.prog[b.id] || 0);
-      r.bt.hidden = o < 0.6;
-      if (r.bt.hidden) continue;
-      const c = r.i % b.cols, w = Math.floor(r.i / b.cols), cw = b.w / b.cols, cd = b.d / b.rows, L = lift(b.id);
-      const p = proj(b.x + (c + 0.5) * cw, L + 1, b.z + (w + 0.5) * cd);
-      const a = proj(b.x + c * cw, L, b.z), q = proj(b.x + (c + 1) * cw, L, b.z);
-      const wpx = Math.max(44, Math.min(160, Math.abs(q[0] - a[0]) - 6));
-      r.bt.style.width = `${Math.round(wpx)}px`;
-      r.bt.style.transform = `translate(${Math.round(p[0] - wpx / 2)}px, ${Math.round(p[1] - r.bt.offsetHeight / 2)}px)`;
+    for (const e of rp) {
+      e.r.bt.style.width = `${Math.round(e.wpx)}px`;
+      e.r.bt.style.transform = `translate(${Math.round(e.x - e.wpx / 2)}px, ${Math.round(e.y - e.h / 2)}px)`;
     }
     const hr = herePos();
     if (hr && S.hereTag) { const p = proj(hr[0], hr[1], hr[2]); S.hereTag.hidden = false; S.hereTag.style.transform = `translate(${Math.round(p[0] + 10)}px, ${Math.round(p[1] - 26)}px)`; }

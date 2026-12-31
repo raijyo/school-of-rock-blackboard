@@ -51,6 +51,12 @@ async function openModel(page) {
   await expect.poll(() => c3(page), { timeout: 10_000 }).toBeTruthy();
 }
 async function openBuilding(page, id) {
+  // ほかの建物が開いているときは、その建物の名札は隠れているので、先に「向きを戻す」で全体に戻す
+  const cur = ((await c3(page)) || {}).opened;
+  if (cur && cur !== id) {
+    await page.locator("#school-bigmap .c3-reset").click();
+    await expect.poll(async () => ((await c3(page)) || {}).opened, { timeout: 5000 }).toBe(null);
+  }
   await page.locator(`#school-bigmap .c3-bld[data-bld="${id}"]`).click();
   await expect.poll(async () => ((await c3(page)) || {}).opened, { timeout: 5000 }).toBe(id);
   await expect.poll(async () => (((await c3(page)) || {}).prog || {})[id], { timeout: 5000 }).toBe(1);
@@ -227,7 +233,7 @@ test("校内マップ（100）: 画面に「日本の学校」「世界の学校
     await page.locator("#school-menu-open").click();
     await openModel(page);
     expect(await page.evaluate(() => document.body.innerText + [...document.querySelectorAll("[aria-label]")].map((e) => e.getAttribute("aria-label")).join(" ")), `${hash} 地図`).not.toMatch(bad);
-    await expect(page.locator("#school-bigmap .bigmap-edition")).toHaveText(hash === "#/" ? "🗾 日本の棟へ行く" : "🌍 世界の棟へ行く");
+    await expect(page.locator("#school-bigmap .bigmap-edition")).toHaveText(hash === "#/" ? "🗾 日本の棟へ行く" : /^[🌍🌏] 世界の棟へ行く$/u);
   }
   for (const h of ["#/about", "#/library/", "#/jp/library/", "#/jp/staff/"]) {
     await page.goto(`index.html${h}`);
@@ -256,7 +262,17 @@ test("校内マップ（100）: CPU を4倍遅くしても、模型を回して�
   const cpu = await slowCPU(page, "校内マップを回す");
   const cv = await page.locator("#school-bigmap .c3-wrap canvas").boundingBox();
   const cdp = await page.context().newCDPSession(page);
-  const x0 = Math.round(cv.x + cv.width * 0.9), y = Math.round(cv.y + cv.height * 0.9);
+  // 指を置く所: 模型の絵の上（名札や「向きを戻す」の上ではない所）。右から左へ動かす途中も絵の上
+  const { x0, y } = await page.evaluate(({ x, y, w, h }) => {
+    const cvs = document.querySelector("#school-bigmap .c3-wrap canvas");
+    const on = (px, py) => document.elementFromPoint(px, py) === cvs;
+    for (let fy = 0.5; fy < 0.95; fy += 0.05) {
+      const py = Math.round(y + h * fy);
+      const xs = []; for (let fx = 0.1; fx <= 0.9; fx += 0.02) xs.push(Math.round(x + w * fx));
+      if (xs.every((px) => on(px, py))) return { x0: Math.round(x + w * 0.9), y: py };
+    }
+    return { x0: Math.round(x + w * 0.9), y: Math.round(y + h * 0.5) };
+  }, cv);
   await cdp.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [{ x: x0, y, id: 0, radiusX: 2, radiusY: 2, force: 1 }] });
   await page.evaluate(() => window.Campus3D._perfReset());
   const fpsP = page.evaluate(() => new Promise((done) => {

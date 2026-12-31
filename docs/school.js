@@ -334,7 +334,7 @@
     const b = document.getElementById("school-edition");
     if (b) b.click(); else location.hash = data.edition === "jp" ? "#/" : "#/jp/";
   }
-  let crossAt = 0, c3Loading = null;
+  let crossAt = -Infinity, c3Loading = null; // 模型から隣の棟の部屋を選んだ時刻（まだなら -Infinity。0 だと開いてすぐの10秒が「選んだ直後」になる）
   function loadCampus() {
     if (window.Campus3D) return Promise.resolve(window.Campus3D);
     if (!c3Loading) {
