@@ -87,6 +87,7 @@ const SCREENS = [
 // どの部屋を見るか: 全部（DEADTAP_ALL=1・手元）か、変えたファイルに関わる部屋だけ（tests/changed.txt）
 function wanted() {
   if (process.env.DEADTAP_ALL === "1") return new Set(SCREENS.map((s) => s.key));
+  if (process.env.DEADTAP_OFF === "1") return new Set(); // 画面の確認の半分ずつの機械では流さない（screen-check.yml の速さの機械で流す）
   const f = path.join(__dirname, "changed.txt");
   if (!fs.existsSync(f)) return process.env.CI ? new Set() : new Set(SCREENS.map((s) => s.key));
   const changed = fs.readFileSync(f, "utf8").split(/\s+/).filter(Boolean);

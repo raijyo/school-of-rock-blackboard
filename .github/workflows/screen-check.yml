@@ -60,7 +60,14 @@ jobs:
       - name: 画面を確かめる（${{ matrix.project }} ${{ matrix.shard }}）
         env:
           CI: "1"
+          DEADTAP_OFF: "1" # 押しても何も起きない所の確認は、下の速さの機械で流す（同じ半分にまとまって、そこだけ延びるため）
         run: npx playwright test --no-deps --project "${{ matrix.project }}" --shard "${{ matrix.shard }}"
+      # 押しても何も起きない所（指示書 095）: いちばん早く終わる速さの機械で、速さを測り終えてから、変えた部屋だけ（スマホと PC）
+      - name: 押しても何も起きない所を確かめる（変えた部屋だけ）
+        if: ${{ matrix.id == 'speed' && github.event_name == 'pull_request' }}
+        env:
+          CI: "1"
+        run: npx playwright test --no-deps dead-taps.spec.js --project "スマホ" --project "PC"
       - name: スクリーンショットを残す
         if: ${{ !cancelled() }}
         uses: actions/upload-artifact@v4
