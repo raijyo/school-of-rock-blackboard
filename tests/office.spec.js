@@ -9,10 +9,9 @@ const DATA = path.join(__dirname, "..", "docs", "data");
 const S = JSON.parse(fs.readFileSync(path.join(DATA, "principal_stories.json"), "utf8"));
 const P = JSON.parse(fs.readFileSync(path.join(DATA, "principal.json"), "utf8"));
 const M1 = JSON.parse(fs.readFileSync(path.join(DATA, "mystery.json"), "utf8"));
-const SONGS = JSON.parse(fs.readFileSync(path.join(DATA, "principal_songs.json"), "utf8")).songs;
 const lines = (x) => [].concat(x || []);
 const albumKey = (a) => `${a.artist_id || a.artist}::${a.title}`;
-const hasSong = (a) => /^[A-Za-z0-9_-]{11}$/.test((SONGS[albumKey(a)] || {}).video_id || "");
+const hasSong = () => true; // 確認では、どの盤もかけられる（tests/fake-songs.js）
 const intro = (a) => `${a.ja || a.artist}の「${a.song || a.title}」をかけますね。`;
 
 test.beforeEach(async ({ page }, testInfo) => {
@@ -33,7 +32,8 @@ async function shot(page, testInfo, name) {
 }
 // 始める前の端末の中身。第1章は解き終えた記録（答えは使わない）。principal は校長室の記録（null なら何もない）
 const solvedM1 = { started: true, have: [], used: [], docs: [], solved: Object.fromEntries(Object.keys(M1.puzzles).map((k) => [k, true])), placed: [], frames: null, hints: {}, doneAt: "2026-12-30", lastSay: "", notes: [], noteSeen: 0 };
-function seed(page, { principal = null, office = null, extra = {}, speed = 0 } = {}) {
+async function seed(page, { principal = null, office = null, extra = {}, speed = 0 } = {}) {
+  await require("./fake-songs").routeSongs(page);
   return page.addInitScript(([pr, of, ex, sp, m1]) => {
     try {
       if (sp) window.__officeSpeed = sp;
@@ -230,6 +230,7 @@ test("今日の気分（074）: 答えると決まった言葉のあと、その
   await expect.poll(async () => (await st(page)).beat.text).toBe(S.hello.mood_say[mood]);
   await page.locator("#office .ofc-text").click();
   const s = await st(page);
+  expect(s.beat.text, "その気分の1枚をかける").toMatch(/をかけますね。$/);
   expect(s.beat.card).toBe("album");
   const a = S.talks.flatMap((t) => t.albums).find((x) => albumKey(x) === s.beat.album);
   expect(a.moods, "その気分の1枚").toContain(mood);

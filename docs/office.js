@@ -21,8 +21,9 @@
   // ---------------------------------------------------------------- 記録
   // heard: 聞き終えた話（古い順）、cur: 途中の話 { talk, step }、count: 聞き終えた話の数（2つにつき1回、今までの話か名言をはさむ）
   // extra: はさんだ数（今までの話と名言を交互に）、chats / quotes: はさんだもの（古い順）、places: 直前の話の居場所（同じ所が3回続かない）
+  // bad: かからなかった盤と、その時刻。vol: PC の音量（0〜100）
   // shown: 紹介したアルバム [{ k, at }]（おすすめの棚）、kept: 棚に入れたもの、moodDay: 気分を聞いた日、visits: 入った回数
-  const blank = () => ({ heard: [], cur: null, count: 0, extra: 0, chats: [], quotes: [], places: [], shown: [], kept: [], moodDay: "", visits: 0 });
+  const blank = () => ({ heard: [], cur: null, count: 0, extra: 0, chats: [], quotes: [], places: [], shown: [], kept: [], moodDay: "", visits: 0, bad: {}, vol: 70 });
   let mem = blank();
   function load() {
     mem = blank();
@@ -32,6 +33,8 @@
       for (const k of ["heard", "chats", "quotes", "places", "kept"]) if (Array.isArray(v[k])) mem[k] = v[k].filter((x) => typeof x === "string");
       if (Array.isArray(v.shown)) mem.shown = v.shown.filter((x) => x && typeof x.k === "string").map((x) => ({ k: x.k, at: +x.at || 0 }));
       for (const k of ["count", "extra", "visits"]) if (Number.isFinite(+v[k])) mem[k] = Math.max(0, +v[k] | 0);
+      if (v.bad && typeof v.bad === "object" && !Array.isArray(v.bad)) for (const k of Object.keys(v.bad)) if (Number.isFinite(+v.bad[k])) mem.bad[k] = +v.bad[k];
+      if (Number.isFinite(v.vol)) mem.vol = Math.max(0, Math.min(100, Math.round(v.vol)));
       if (typeof v.moodDay === "string") mem.moodDay = v.moodDay;
       if (v.cur && typeof v.cur.talk === "string" && Number.isFinite(+v.cur.step)) mem.cur = { talk: v.cur.talk, step: Math.max(0, +v.cur.step | 0), ...(Number.isFinite(+v.cur.album) ? { album: Math.max(0, +v.cur.album | 0) } : {}) };
       for (const k of Object.keys(v)) if (!(k in mem)) mem[k] = v[k]; // 知らない項目も消さずに残す
@@ -62,6 +65,14 @@
   const albumByKey = (k) => allAlbums().find((a) => albumKey(a) === k) || null;
   // かける1曲（principal_songs.json。公式の動画の番号があるものだけ）
   const songOf = (a) => { const x = a && SONGS[albumKey(a)]; return x && /^[A-Za-z0-9_-]{11}$/.test(x.video_id || "") ? x : null; };
+  // 校長が選ぶのは、その場でかけられる盤だけ（raijyo さん 2026-12-31）。かからなかった盤（BAD）は3日のあいだ選ばない。
+  // NOPLAY: プレーヤーそのものが読めないとき（通信がないなど）。そのときは盤の話をせず、話だけをする
+  const BAD = new Set();
+  let NOPLAY = false;
+  const canPlay = (a) => !NOPLAY && !!songOf(a) && !BAD.has(albumKey(a)) && !(Date.now() - (mem.bad[albumKey(a)] || 0) < 3 * 86400000);
+  // その話の、i 番目からあとでかけられる最初の盤（なければ -1）
+  const nextDisc = (t, i = 0) => { const A = t.albums || []; for (let j = Math.max(0, i); j < A.length; j++) if (canPlay(A[j])) return j; return -1; };
+  const talkOk = (t) => !(t.albums || []).length || nextDisc(t) >= 0;
   const songIntro = (a) => `${a.ja || a.artist}の「${a.song || a.title}」をかけますね。`;
   const lines = (x) => [].concat(x || []).filter((l) => typeof l === "string" && l);
   const quoteOf = (c) => QUOTES.find((q) => q.text === c.text) || null;
@@ -79,29 +90,22 @@
   // 話の吹き出し（指示書 094）: 話の文の初めの1〜2つ → 1枚目のレコードをかける。残りの文は、曲を聴きながら話す
   function talkBeats(t, from = 0) {
     const L = lines(t.lines), k = L.length >= 4 ? 2 : Math.min(1, L.length);
-    const albums = t.albums || [];
+    const disc = nextDisc(t, from), albums = disc >= 0; // かけられる盤がなければ、話だけ
     const out = [];
-    if (from === 0 || !albums.length) for (const l of (albums.length ? L.slice(0, k) : L)) out.push({ text: l, place: t.place });
-    if (albums.length) out.push(...albumBeats(t, Math.min(from, albums.length - 1), from === 0 ? L.slice(k) : []));
+    if (from === 0 || !albums) for (const l of (albums ? L.slice(0, k) : L)) out.push({ text: l, place: t.place });
+    if (albums) out.push(...albumBeats(t, disc, from === 0 ? L.slice(k) : []));
     out.forEach((b, i) => { b.talk = t.id; b.step = i; });
-    if (!albums.length && out.length) out[out.length - 1].last = true;
+    if (!albums && out.length) out[out.length - 1].last = true;
     return out;
   }
-  // 1枚のアルバム: 曲があれば「○○の「曲名」をかけますね。」（言い終えたらかける）。曲がなければ say を1〜2つ話して次へ（rest: まだ話していない話の文）
+  // 1枚のアルバム: 「○○の「曲名」をかけますね。」と言い終えたらかける（rest: まだ話していない話の文）
   function albumBeats(t, i, rest) {
     const a = { ...t.albums[i], talk: t.id };
-    if (songOf(a)) return [{ text: songIntro(a), place: "shelf", talk: t.id, card: { kind: "album", a }, play: { t, i, a, rest } }];
-    const last = i + 1 >= (t.albums || []).length;
-    const out = lines(a.say).slice(0, 2).map((l) => ({ text: l, place: t.place, talk: t.id, card: { kind: "album", a } }));
-    // 曲のない話では、残りの話の文は時間を気にせず話す（最後のアルバムのあと）
-    if (last) for (const l of rest) out.push({ text: l, place: t.place, talk: t.id });
-    if (!out.length) out.push({ text: songIntro(a).replace("をかけますね。", "です。"), place: t.place, talk: t.id, card: { kind: "album", a } });
-    out[out.length - 1].then = () => albumDone(t, i, last ? [] : rest);
-    return out;
+    return [{ text: songIntro(a), place: "shelf", talk: t.id, card: { kind: "album", a }, play: { t, i, a, rest } }];
   }
   // 次の話: 初めての人は1番目から。そのあとは、まだ聞いていない話から順番を混ぜて、同じ居場所が3回続かないように。全部聞いたら古く聞いたものから
   function nextTalk() {
-    const all = S.talks;
+    const all = S.talks.filter(talkOk).length ? S.talks.filter(talkOk) : S.talks; // かけられる盤がある話だけ
     if (!mem.heard.length && !mem.count) return { t: all[0], end: false };
     const notHeard = all.filter((t) => !mem.heard.includes(t.id));
     const end = !notHeard.length;
@@ -167,7 +171,8 @@
     if (E.phase === "talk") {
       E.phase = "after";
       // 途中の話があれば、その続きから
-      const cur = mem.cur && S.talks.find((t) => t.id === mem.cur.talk);
+      let cur = mem.cur && S.talks.find((t) => t.id === mem.cur.talk);
+      if (cur && (cur.albums || []).length && nextDisc(cur, mem.cur.album || 0) < 0) { mem.cur = null; cur = null; }
       if (cur) return talkBeats(cur, mem.cur.album || 0); // 途中のアルバムから（指示書 094。曲は初めから）
       const { t, end } = nextTalk();
       const b = talkBeats(t);
@@ -194,14 +199,14 @@
     mem.moodDay = today();
     save();
     const shown = new Set(mem.shown.map((x) => x.k));
-    const all = allAlbums();
+    const all = allAlbums().filter(canPlay);
     const fits = mood ? all.filter((a) => (a.moods || []).includes(mood)) : all;
     const fresh = fits.filter((a) => !shown.has(albumKey(a)));
     const a = pick1(fresh.length ? fresh : fits.length ? fits : all);
     const out = [];
     const say = mood ? (H.mood_say || {})[mood] : H.mood_skip;
     if (say) out.push({ text: say, place: E.place, moodReply: true });
-    if (a) for (const l of lines(a.say)) out.push({ text: l, place: E.place, card: { kind: "album", a } });
+    if (a) out.push({ text: songIntro(a), place: "shelf", card: { kind: "album", a }, play: { t: null, i: 0, a, rest: [] } }); // その気分の1枚をかける
     if (mood && a && window.Principal) window.Principal.addDiary({ title: a.title, artist: a.ja || a.artist, artistId: a.artist_id || "", mood, why: "校長のおすすめ", kind: "album" });
     E.tl.splice(E.ix + 1, 0, ...out);
     E.tl[E.ix].answered = mood || "";
@@ -243,9 +248,10 @@
     go(E.ix + 1);
   }
   function back() { if (E.ix > 0 && !E.song) go(E.ix - 1); }
-  // 1枚を聴き終えた（曲がない1枚は話し終えた）: 同じ話の次のアルバムへ。最後なら、聞き終えた印をつけて先へ
+  // 1枚を聴き終えた: 同じ話の次のアルバムへ。最後なら、聞き終えた印をつけて先へ
   function albumDone(t, i, rest) {
-    if (t && i + 1 < (t.albums || []).length) { E.tl.splice(E.ix + 1, 0, ...albumBeats(t, i + 1, rest)); go(E.ix + 1); return; }
+    const j = t ? nextDisc(t, i + 1) : -1;
+    if (j >= 0) { E.tl.splice(E.ix + 1, 0, ...albumBeats(t, j, rest)); go(E.ix + 1); return; }
     if (t && !E.marked.has(t.id)) { E.marked.add(t.id); markHeard(t.id); }
     go(E.ix + 1);
   }
@@ -253,6 +259,8 @@
   // ---------------------------------------------------------------- レコードを聴く（指示書 094）
   // プレーヤーは1つだけ作り、同じものに次の曲を読ませる（スマホで2曲目から押さなくてよいように）。
   // 確認では、決まった返事をする偽物（window.__OfficePlayer）を使う。本物は YouTube の IFrame Player API
+  // PC は、プレーヤーの中の小さな音量の線が押す前に消えて使いにくいので、札に消えないつまみを置く（スマホは本体の音量で変える）
+  const FINE = () => !!(window.matchMedia && window.matchMedia("(hover: hover) and (pointer: fine)").matches);
   let PL = null;
   const DONE = []; // 確認用: 聴き終えた曲の記録（いつ話し始め、いつ黙ったか）
   function player() {
@@ -272,9 +280,9 @@
       try {
         p = new window.YT.Player(holder, {
           host: "https://www.youtube-nocookie.com", width: "100%", height: "100%",
-          playerVars: { playsinline: 1, rel: 0, modestbranding: 1, origin: location.origin },
+          playerVars: { playsinline: 1, rel: 0, controls: FINE() ? 0 : 1, modestbranding: 1, origin: location.origin },
           events: {
-            onReady: () => { ready = true; if (want) p.loadVideoById(want); },
+            onReady: () => { ready = true; if (FINE()) call("setVolume", mem.vol); if (want) p.loadVideoById(want); },
             onStateChange: (e) => { if (st !== "error") st = MAP[e.data] || st; }, // エラーのあとに来る返事で、エラーを消さない（次の曲を読むまで）
             onError: (e) => { st = "error"; err = e && e.data; },
           },
@@ -292,6 +300,7 @@
       load(id) { want = id; st = "unstarted"; err = null; if (ready) call("loadVideoById", id); },
       play() { call("playVideo"); }, pause() { call("pauseVideo"); }, stop() { call("stopVideo"); },
       seek(sec) { call("seekTo", sec, true); }, time() { return +call("getCurrentTime") || 0; }, duration() { return +call("getDuration") || 0; },
+      volume(v) { call("unMute"); call("setVolume", v); },
       state() { return st; },
       info() { return { st, ready, err, api: !!(window.YT && window.YT.Player), raw: call("getPlayerState"), frame: !!box.querySelector("iframe") }; },
     };
@@ -389,14 +398,16 @@
     ui.recordBtn.hidden = true;
     DONE.push({ album: albumKey(sg.a), dur: sg.dur, log: sg.log }); if (DONE.length > 20) DONE.shift();
   }
-  // 再生できなかった: say を1〜2つ話して次へ（止まったままにしない）
+  // 再生できなかった: 一言だけ言って、かけられる別の盤へ。その盤はしばらく選ばない
+  const FAIL_SAY = "このレコードは、今日はうまくかからないようです。別のものにしますね。";
   function songFail(sg) {
+    const info = PL && PL.info ? PL.info() : null, k = albumKey(sg.a);
+    BAD.add(k);
+    if (info && info.err) { mem.bad[k] = Date.now(); save(); } // 動画の側の理由（埋め込めない、消えたなど）
+    else if (info && !info.ready) NOPLAY = true;
     stopSong();
-    const say = lines(sg.a.say).slice(0, 2).map((l) => ({ text: l, place: "window", talk: sg.t ? sg.t.id : null, card: { kind: "album", a: sg.a } }));
     const rest = sg.queue.filter((b) => b.rest).map((b) => b.text);
-    if (!say.length) { afterSongGo(sg, rest); return; }
-    say[say.length - 1].then = () => afterSongGo(sg, rest);
-    E.tl.splice(E.ix + 1, 0, ...say);
+    E.tl.splice(E.ix + 1, 0, { text: FAIL_SAY, place: "window", talk: sg.t ? sg.t.id : null, then: () => afterSongGo(sg, rest) });
     go(E.ix + 1);
   }
   function stopSong() {
@@ -416,7 +427,10 @@
     afterSongGo(sg, rest);
   }
   function afterSongGo(sg, rest) {
-    if (sg.resume) { E.tl.splice(E.ix + 1, 0, ...albumBeats(sg.resume.t, sg.resume.i, sg.resume.rest || [])); go(E.ix + 1); return; }
+    if (sg.resume) {
+      const j = nextDisc(sg.resume.t, sg.resume.i);
+      if (j >= 0) { E.tl.splice(E.ix + 1, 0, ...albumBeats(sg.resume.t, j, sg.resume.rest || [])); go(E.ix + 1); return; }
+    }
     if (sg.t) albumDone(sg.t, sg.i, rest);
     else go(E.ix + 1);
   }
@@ -440,7 +454,7 @@
   }
   // 棚の「ここでかける」: 今の話を一度置いて、その1枚をかける。聴き終えたら、置いた話のアルバムからまた始める
   function playNow(a) {
-    if (!ui || !songOf(a)) return;
+    if (!ui || !canPlay(a)) return;
     closeShelf();
     let resume = null;
     if (E.song) { const sg = E.song; if (sg.t) resume = { t: sg.t, i: sg.i, rest: sg.queue.filter((b) => b.rest).map((b) => b.text) }; else if (sg.resume) resume = sg.resume; stopSong(); }
@@ -543,7 +557,14 @@
     sBtns.append(ff, nx);
     const sHead = el("div", "ofc-s-head");
     sHead.append(sTitle, sKeep);
-    sInfo.append(sHead, sArtist, sTime, sLine, sBtns);
+    const vol = el("label", "ofc-vol");
+    const volIn = el("input");
+    volIn.type = "range"; volIn.min = "0"; volIn.max = "100"; volIn.step = "1"; volIn.value = String(mem.vol);
+    volIn.addEventListener("input", () => { mem.vol = +volIn.value; if (PL && PL.volume) PL.volume(mem.vol); });
+    volIn.addEventListener("change", () => save());
+    vol.append(el("span", "", "音量"), volIn);
+    vol.hidden = !FINE();
+    sInfo.append(sHead, sArtist, sTime, sLine, vol, sBtns);
     song.append(ytBox, sInfo);
     card.append(song);
     const roombox = el("div", "ofc-roombox");
@@ -642,7 +663,7 @@
   function albumActs(a, shelf = true) {
     const acts = el("div", "ofc-acts");
     // 棚の「聴く」は、この部屋でその曲をかける（別のページやアプリへは移らない。指示書 094）
-    if (shelf && songOf(a)) acts.append(btn("▶ ここでかける", "ofc-listen", () => playNow(a)));
+    if (shelf && canPlay(a)) acts.append(btn("▶ ここでかける", "ofc-listen", () => playNow(a)));
     // 「黒板で見る」も置かない（部屋から別の画面へ移るボタンは「← 戻る」だけ。指示書 094）
     const k = albumKey(a);
     const keep = btn(mem.kept.includes(k) ? "♥ 棚に入れた" : "♡ 棚に入れる", `ofc-keep${mem.kept.includes(k) ? " on" : ""}`, () => {
@@ -690,7 +711,8 @@
     const filt = btn(ui.onlyKept ? "全部を見る" : "♥ 棚に入れたものだけ", "chip ofc-shelf-filter", () => { ui.onlyKept = !ui.onlyKept; renderShelf(); });
     filt.setAttribute("aria-pressed", ui.onlyKept ? "true" : "false");
     sh.append(head, filt);
-    const list = mem.shown.slice().sort((a, b) => b.at - a.at).map((x) => albumByKey(x.k)).filter(Boolean).filter((a) => !ui.onlyKept || mem.kept.includes(albumKey(a)));
+    const list = mem.shown.slice().sort((a, b) => b.at - a.at).map((x) => albumByKey(x.k)).filter(Boolean).filter((a) => canPlay(a) || mem.kept.includes(albumKey(a))) // かけられない盤は、棚に入れたものだけ残す
+      .filter((a) => !ui.onlyKept || mem.kept.includes(albumKey(a)));
     if (!list.length) sh.append(el("p", "ofc-shelf-none", ui.onlyKept ? "まだ棚に入れたものはない。紹介の札の「♡ 棚に入れる」で入る" : "まだない。校長の話を聞いていると、ここに並んでいく"));
     const ul = el("ul", "ofc-shelf-list");
     for (const a of list) {
@@ -1048,6 +1070,7 @@
     layout();
     // 入るたびに、あいさつから。途中の話があれば、その続き
     HIST.length = 0;
+    BAD.clear(); NOPLAY = false;
     E.tl = []; E.ix = -1; E.phase = "open"; E.endSaid = false; E.extraAt = new Set(); E.marked = new Set(); E.paused = false; E.last = 0;
     stopSong();
     ui.pause.textContent = "止める"; ui.pause.setAttribute("aria-pressed", "false");
@@ -1080,7 +1103,7 @@
     _data: () => S, _key: albumKey, _skipChats: () => [...SKIP_CHATS],
     _song: () => (E.song ? { album: albumKey(E.song.a), talk: E.song.t ? E.song.t.id : null, i: E.song.i, phase: E.song.phase, at: E.song.tm, dur: E.song.dur, left: E.song.queue.length, log: E.song.log.slice(), silent: !!E.silent } : null),
     _songs: () => SONGS, _done: () => JSON.parse(JSON.stringify(DONE)), _player: () => (PL && PL.info ? PL.info() : null),
-    _play(k) { const a = albumByKey(k); if (!a || !songOf(a)) return false; playNow(a); return true; },
+    _play(k) { const a = albumByKey(k); if (!a || !canPlay(a)) return false; playNow(a); return true; },
     _beat(text, k) { const a = k ? albumByKey(k) : null; E.tl.splice(E.ix + 1, 0, { text, place: "window", card: a ? { kind: "album", a } : null }); go(E.ix + 1); return true; },
     _perf: () => ({ n: PERF.n, avg: PERF.n ? PERF.sum / PERF.n : 0, last: PERF.last }), _perfReset: () => { PERF.n = 0; PERF.sum = 0; },
     _boxes: () => (LAY ? boxes() : null),
