@@ -20,7 +20,7 @@ jobs:
   years:
     runs-on: ubuntu-latest
     # 2026-12-31: 1本の線で落としながら取り出すと、ジャケットの表（指示書 090）を足して一式の終わりまで読むようになり、120分で打ち切られた。
-    # 落とすのを8本の線に分けて速くし、念のため180分まで待つ
+    # 落とすのを3本の線に分けて速くし、念のため180分まで待つ（配布元に同時につなぐ数の決まりは見つからなかったので、少なめの3本）
     timeout-minutes: 180
     steps:
       - uses: actions/checkout@v4
@@ -37,8 +37,8 @@ jobs:
           echo "配布: $latest"
           sudo mkdir -p /mnt/mb && sudo chown "$USER" /mnt/mb && cd /mnt/mb
           start=$(date +%s)
-          # 一式を8本の線に分けて落とす（1本だと遅い）。分けて落とせないときは1本で
-          aria2c -q -x 8 -s 8 -k 64M --file-allocation=none --max-tries=5 --retry-wait=15 -d /mnt/mb -o mbdump.tar.bz2 "$base/$latest/mbdump.tar.bz2" \
+          # 一式を3本の線に分けて落とす（1本だと遅い。無料で配っている相手に負担をかけすぎないよう、少なめに）。分けて落とせないときは1本で
+          aria2c -q -x 3 -s 3 -k 64M --file-allocation=none --max-tries=5 --retry-wait=15 -d /mnt/mb -o mbdump.tar.bz2 "$base/$latest/mbdump.tar.bz2" \
             || curl -fsS --retry 3 -o mbdump.tar.bz2 "$base/$latest/mbdump.tar.bz2"
           got=$(date +%s)
           echo "落とすのにかかった秒: $(( got - start ))"
