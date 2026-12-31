@@ -162,8 +162,11 @@ jobs:
           else
             git commit -m "黒板のデータを更新 ($(date -u +%Y-%m-%d))"
             # 集めている間に main が進んでいたら、その上に載せ直してから送る
+            # 送らない書きかけが残っていると載せ直しが断られるので、先に捨てる。3回とも送れなければ失敗にする（2026-12-31 に、成功の印のまま結果が消えた）
+            git reset -q --hard
             for i in 1 2 3; do
-              git pull --rebase -X theirs origin main && git push && break
+              git pull --rebase -X theirs origin main && git push && exit 0
               sleep 10
             done
+            exit 1
           fi
