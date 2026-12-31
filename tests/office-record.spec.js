@@ -167,6 +167,21 @@ test("レコード（094）: 止める・プレーヤーの一時停止・読み
   await expect.poll(async () => (await song(page)).at, { timeout: 10_000 }).toBeGreaterThan(s.at + 1);
 });
 
+test("レコード（094）: 一度も鳴らないまま読みこみ中が1分つづくと、再生できなかったことにして先へ進む（広告より長い）", async ({ page }) => {
+  test.setTimeout(60_000);
+  await seed(page, { speed: 30, fake: { dur: 180 } });
+  await enter(page);
+  await page.evaluate(() => { window.__fakeYTForce = "buffering"; });
+  await page.evaluate((x) => window.Office._play(x), albumKey(withSong[0]));
+  await expect.poll(async () => ((await song(page)) || {}).phase, { timeout: 15_000 }).toBe("play");
+  // 30倍の早送りで、50秒ぶん（およそ1.7秒）はまだ待つ
+  await page.waitForTimeout(1200);
+  expect(await song(page), "1分より前は待つ").not.toBeNull();
+  await expect.poll(async () => await song(page), { timeout: 10_000 }).toBeNull();
+  expect((await done(page)).length, "曲は聴き終えていない").toBe(0);
+  await page.evaluate(() => { window.__fakeYTForce = ""; });
+});
+
 test("レコード（094）: 端末が自動の再生を止めたときは「レコードをかける」が1つだけ出て、押すと鳴る。2曲目からは押さなくても鳴る", async ({ page }) => {
   test.setTimeout(90_000);
   await seed(page, { speed: 1, fake: { dur: 180, autoplay: false } });

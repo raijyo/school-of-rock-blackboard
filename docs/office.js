@@ -343,6 +343,8 @@
     if (st === "error") { songFail(sg); return; }
     if (st === "ended" || (sg.dur > 0 && sg.tm >= sg.dur - 0.2 && st !== "playing")) { songEnd(sg); return; }
     if (st === "playing") { sg.played = true; ui.recordBtn.hidden = true; }
+    // 一度も鳴らないまま、読みこみ中が1分つづいたら、再生できなかったことにする（広告は1分より短い）
+    if (!sg.played && st === "buffering" && !stop) { sg.buf = (sg.buf || 0) + dt; if (sg.buf > 60000) { songFail(sg); return; } }
     else if (!sg.played && !E.paused) {
       // 端末が自動の再生を止めたとき: レコードのそばに「レコードをかける」を1つだけ出す
       sg.wall += dt;
