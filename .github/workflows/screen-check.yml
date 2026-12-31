@@ -31,6 +31,8 @@ jobs:
           - { id: pc-1, project: "PC", shard: "1/2" }
           - { id: pc-2, project: "PC", shard: "2/2" }
           - { id: speed, project: "スマホ（速さ）", shard: "1/1" }
+          # 押しても何も起きない所（指示書 095）は、別の機械で（速さの確認を1つずつ流すようにしたら、速さの機械が20分に収まらなくなったため。2027-01-01）
+          - { id: deadtaps, project: "", shard: "" }
     defaults:
       run:
         working-directory: tests
@@ -58,13 +60,14 @@ jobs:
           git fetch --depth=1 origin "$BASE"
           git diff --name-only FETCH_HEAD HEAD | tee tests/changed.txt
       - name: 画面を確かめる（${{ matrix.project }} ${{ matrix.shard }}）
+        if: ${{ matrix.id != 'deadtaps' }}
         env:
           CI: "1"
-          DEADTAP_OFF: "1" # 押しても何も起きない所の確認は、下の速さの機械で流す（同じ半分にまとまって、そこだけ延びるため）
+          DEADTAP_OFF: "1" # 押しても何も起きない所の確認は、下の別の機械で流す（同じ半分にまとまって、そこだけ延びるため）
         run: npx playwright test --no-deps --project "${{ matrix.project }}" --shard "${{ matrix.shard }}"
-      # 押しても何も起きない所（指示書 095）: いちばん早く終わる速さの機械で、速さを測り終えてから、変えた部屋だけ（スマホと PC）
+      # 押しても何も起きない所（指示書 095）: 別の機械で、変えた部屋だけ（スマホと PC）
       - name: 押しても何も起きない所を確かめる（変えた部屋だけ）
-        if: ${{ matrix.id == 'speed' && github.event_name == 'pull_request' }}
+        if: ${{ matrix.id == 'deadtaps' && github.event_name == 'pull_request' }}
         env:
           CI: "1"
         run: npx playwright test --no-deps dead-taps.spec.js --project "スマホ" --project "PC"
