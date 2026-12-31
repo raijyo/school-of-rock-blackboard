@@ -51,12 +51,13 @@ for (const [label, hash] of [["世界", "#/"], ["日本", "#/jp/"]]) {
     // スクロールせずに全部見え、押す所は 44px 以上
     const fit = await page.evaluate(() => {
       const b = document.querySelector("#school-bigmap .bigmap-box");
-      const small = [...document.querySelectorAll("#school-bigmap button")].filter((e) => !e.hidden && e.getClientRects().length).map((e) => e.getBoundingClientRect()).filter((r) => r.height < 44 || r.width < 44).length;
+      const small = [...document.querySelectorAll("#school-bigmap button")].filter((e) => !e.hidden && e.getClientRects().length).filter((e) => { const r = e.getBoundingClientRect(); return r.height < 44 || r.width < 44; })
+        .map((e) => { const r = e.getBoundingClientRect(); return `${e.className}「${e.textContent.trim().slice(0, 12)}」${Math.round(r.width)}×${Math.round(r.height)}`; });
       return { over: b.scrollHeight - b.clientHeight, small, bottom: b.getBoundingClientRect().bottom, h: innerHeight };
     });
     expect(fit.over, "スクロールしない").toBeLessThanOrEqual(1);
     expect(fit.bottom).toBeLessThanOrEqual(fit.h);
-    expect(fit.small, "押す所は 44px 以上").toBe(0);
+    expect(fit.small, "押す所は 44px 以上").toEqual([]);
     if (label === "世界") await shot(page, testInfo, "069_全体マップ");
     const keys = await page.evaluate(() => [...document.querySelectorAll("#school-bigmap .map-room:not([disabled])")].map((b) => (b.dataset.special ? `door-${b.dataset.special}` : `i:${b.dataset.i}`)));
     expect(keys.length).toBeGreaterThanOrEqual(10);
