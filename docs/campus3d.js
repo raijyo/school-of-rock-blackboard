@@ -518,10 +518,18 @@
       }
       placed.push(e);
     }
-    // 下へずらして枠の下から出た分は、その建物の名札をまとめて上へ戻す（上の枠は越えない）
-    for (const es of Object.values(byB)) {
+    // 下へずらして枠の下から出た分は、その建物の名札をまとめて上へ戻す。建物の名札にかかるときは、建物の名札も上へ寄せる（上の枠は越えない）
+    for (const [bid, es] of Object.entries(byB)) {
       const bottom = Math.max(...es.map((e) => e.y + e.h / 2)), top = Math.min(...es.map((e) => e.y - e.h / 2));
-      const up = Math.min(Math.max(0, bottom - (S.H - 2)), Math.max(0, top - 2));
+      const need = Math.max(0, bottom - (S.H - 2));
+      if (!need) continue;
+      const tb = boxes.find((q) => q.b === bid && q.x < Math.max(...es.map((e) => e.x + e.wpx / 2)) && Math.min(...es.map((e) => e.x - e.wpx / 2)) < q.x + q.w && q.y < top);
+      let ceil = tb ? tb.y + tb.h + 4 : 2;
+      if (tb && need > top - ceil) {
+        const tu = Math.min(need - (top - ceil), tb.y - 2);
+        if (tu > 0) { tb.y -= tu; ceil -= tu; S.tags[bid].style.transform = `translate(${Math.round(tb.x)}px, ${Math.round(tb.y)}px)`; }
+      }
+      const up = Math.min(need, Math.max(0, top - ceil));
       if (up > 0) for (const e of es) e.y -= up;
     }
     // 右下の「向きを戻す」にかかる名札は、そのボタンの左か上の空いている所へ寄せる
