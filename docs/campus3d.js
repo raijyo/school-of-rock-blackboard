@@ -20,7 +20,29 @@
   };
 
   // ---------------------------------------------------------------- 開く・閉じる
+  // 模型の上の名札の形（地図を開いて、このファイルを読んだときだけ足す。廊下を開くときに読む量を増やさない）
+  function addStyle() {
+    if (document.getElementById("c3-style")) return;
+    const s = document.createElement("style");
+    s.id = "c3-style";
+    s.textContent = `
+.c3-tag { position: absolute; left: 0; top: 0; display: flex; gap: 4px; align-items: center; }
+.c3-tag[hidden] { display: none; }
+.c3-bld { min-height: 44px; padding: 2px 12px; font-size: 15px; border-radius: 22px; border: 2px solid #f4f1e6; background: rgba(43, 34, 25, .92); color: #f4f1e6; cursor: pointer; white-space: nowrap; }
+.c3-go { min-height: 44px; padding: 2px 12px; font-size: 15px; border-radius: 22px; border: 2px solid #2b2219; background: #ffd95a; color: #2b2219; cursor: pointer; white-space: nowrap; }
+.c3-room { position: absolute; left: 0; top: 0; min-height: 44px; box-sizing: border-box; padding: 2px 4px; font-size: 14px; line-height: 1.2; border-radius: 8px; border: 2px solid #2b2219;
+  background: rgba(255, 255, 255, .94); color: #2b2219; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; cursor: pointer; }
+.c3-room[hidden] { display: none; }
+.c3-room small { font-size: 14px; color: #6a5a4a; }
+.c3-room.here { background: #ffd95a; }
+.c3-room.closed { background: rgba(220, 214, 200, .94); cursor: default; }
+.c3-here { position: absolute; left: 0; top: 0; font-size: 14px; line-height: 1.2; padding: 2px 6px; border-radius: 8px; background: #ffd95a; color: #2b2219; pointer-events: none; white-space: nowrap; }
+.c3-here[hidden] { display: none; }
+`;
+    document.head.append(s);
+  }
   function open(wrap, ctx) {
+    addStyle();
     close();
     const cv = wrap.querySelector("canvas"), layer = wrap.querySelector(".c3-layer");
     S = { wrap, cv, layer, ctx, yaw: 0, s: 1, cx: 0, cz: 0, opened: null, prog: {}, vel: 0, ptr: new Map(), drag: null, raf: 0, anim: null, lastT: 0, tags: {}, rooms: [], perf: { n: 0, sum: 0 } };

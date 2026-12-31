@@ -254,8 +254,8 @@
   const zoneAt = (x) => zones().find((z) => x >= z.a && x < z.b) || zones()[4];
 
   // ---------------------------------------------------------------- 立体の校内マップ（指示書 100）
-  // 学校は1つの敷地: 世界の棟（教室）・渡り廊下・日本の棟（瓦の屋根）・ホール・職員棟・校庭・木・門。点の位置ではなく、模型の目盛り（1目 = だいたい1m）
-  // 大きな地図の模型は campus3d.js（地図を開くときに読む）。右下の小さな地図は、ここで同じ形を小さく描く（回さない）
+  // 1つの敷地に世界の棟・日本の棟・ホール・職員棟と渡り廊下。目盛りは模型の大きさ（1目 = 約1m）
+  // 大きな地図の模型は campus3d.js（地図を開くときに読む）。右下の小さな地図はここで描く
   const CAMPUS = {
     blds: [
       { id: "world", name: "世界の棟", x: 0, z: 0, w: 128, d: 72, h: 22, cols: 4, rows: 3, roof: "flat", wall: "#c99a68", roofC: "#5e6470", winC: "#2a3a52" },
@@ -293,7 +293,7 @@
     if (z === "staff") { const k = hereKey(); return { bld: "staff", key: k && typeof k.door === "object" ? `sp:${k.door.id}` : null }; }
     return { bld: x < hallA() ? wing : x < staffA() - BRIDGE_W / 2 ? "hall" : "staff", key: null }; // 渡り廊下は、近いほうの建物
   }
-  // 建物ごとの部屋（見つけていない場所は、一覧のボタンが隠れているときは出さない。今の地図と同じ条件）
+  // 建物ごとの部屋（見つけていない場所は、今の地図と同じ条件で出さない）
   function campusRooms() {
     const here = hereSpot() || {}, wing = wingOf(data.edition), other = wing === "jp" ? "world" : "jp";
     const mk = (key, name, closed) => ({ key, name, closed: !!closed, here: here.key === key });
@@ -334,7 +334,7 @@
     const b = document.getElementById("school-edition");
     if (b) b.click(); else location.hash = data.edition === "jp" ? "#/" : "#/jp/";
   }
-  let crossAt = -Infinity, c3Loading = null; // 模型から隣の棟の部屋を選んだ時刻（まだなら -Infinity。0 だと開いてすぐの10秒が「選んだ直後」になる）
+  let crossAt = -Infinity, c3Loading = null; // 模型から隣の棟の部屋を選んだ時刻
   function loadCampus() {
     if (window.Campus3D) return Promise.resolve(window.Campus3D);
     if (!c3Loading) {
@@ -351,7 +351,7 @@
     loadCampus().then((C) => { if (C && mapOpen()) { wrap.classList.add("model"); C.open(wrap, ctx); } });
   }
   // 右下の小さな地図: 同じ模型を小さく（回さない）。今いる建物を明るく
-  // 小さな地図の模型は、建物の絵を一度描いて取っておき、毎回は光る点だけを描き足す（教室などで毎回描くと重いため）
+  // 小さな地図の模型は一度描いて取っておき、光る点だけを描き足す（軽くするため）
   let miniCache = null;
   function drawMiniModel(g, w, h) {
     const here = hereSpot();
@@ -457,7 +457,7 @@
       sec.append(h, grid);
       nav.append(sec);
     }
-    // もう一方の棟の教室（指示書 100）。押すと、棟を移る動きのあと、その教室の前に着く。キーボードと読み上げでも全部の部屋へ行ける
+    // もう一方の棟の教室（指示書 100）。押すと棟を移り、その教室の前に着く
     const others = handlers.otherRooms && handlers.otherRooms();
     if (others && others.length) {
       const sec = document.createElement("details"); // 一覧が長くならないよう、押すと開く
@@ -6817,7 +6817,7 @@
     // 全体マップ（指示書 069）
     sky: () => { const part = partOfDay(jst().hour); return { ...SKY[part], part, month: jst().month }; }, // 学校の行き来の場面の空（069）
     openMap, closeMap, mapOpen, _meTo(x) { if (scene === "corridor") { const me = corridor.me; me.x = me.tx = Math.max(16, Math.min(worldW() - 16, x)); corridor.camX = clampCam(me.x - VW / 2); corridor.atDoor = corridor.stopAt = null; } },
-    _mapCross: () => performance.now() - crossAt < 10000, // 模型から隣の棟の部屋を選んだ直後（移動の場面の終わりに歩き出さない）
+    _mapCross: () => performance.now() - crossAt < 10000, // 模型から隣の棟の部屋を選んだ直後か
     _campus: () => ({ here: data ? hereSpot() : null, rooms: data ? campusRooms() : [] }),
     _walkTo(x) { if (scene === "corridor") { const me = corridor.me; me.tx = Math.max(16, Math.min(worldW() - 16, x)); me.ty = me.y; corridor.freeCam = false; corridor.target = null; } }, // 確認用: 歩いてそこへ（069）
     _worldW: () => (data ? worldW() : 0), _miniRect: () => (mini && !mini.hidden ? mini.getBoundingClientRect().toJSON() : null),
