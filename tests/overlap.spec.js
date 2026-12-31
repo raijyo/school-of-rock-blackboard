@@ -14,7 +14,7 @@ const solvedM1 = { started: true, have: [], used: [], docs: [], solved: Object.f
 const KINDS = [
   ["label", ".plate-label, .frames-plate, .seat-name, .seat-face, .staff-new, .music-plate, .tap-tag, .speech, .tap-say, .mini-map-label, .school-hint"],
   ["mark", ".tap-mark"],
-  ["button", ".school-back, .school-skip, #items-open, .mys-note-open, #mini-map, .tap-help, .staff-menu, .chip, .music-frame, .music-btn, .music-back, #office button, #career button, #lesson button, #library button, .lib-count, .lib-shelf h2, .search-open, #search-open, .hall-search, #office .ofc-yt"],
+  ["button", ".school-back, .school-skip, #items-open, .mys-note-open, #mini-map, .tap-help, .staff-menu, .chip, .music-frame, .music-btn, .music-back, #office button, #career button, #lesson button, #library button, .lib-count, .lib-shelf h2, .lib-newshelf h2, .search-open, #search-open, .hall-search, #office .ofc-yt"],
 ];
 // わざと重ねてよい組（[a の種類と目印, b の種類と目印]。目印は class の一部）
 const ALLOW = [

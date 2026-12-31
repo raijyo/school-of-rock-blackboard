@@ -2150,6 +2150,11 @@
         R(g, bx, y0 + 44, 28, 4, "#7a5232"); R(g, bx, y0 + 44, 28, 1, "#9a6a42"); R(g, bx + 2, y0 + 48, 3, DH - 48, "#5a3820"); R(g, bx + 23, y0 + 48, 3, DH - 48, "#5a3820");
         for (let i = 0; i < 5; i++) R(g, bx + 2 + i * 4, y0 + 30 + (i % 2) * 3, 3, 14 - (i % 2) * 3, bk[i % bk.length]);
         R(g, bx + 1, y0 + 41, 24, 3, "#2e4a7a"); R(g, bx + 1, y0 + 41, 24, 1, "#5a7aaa");
+        // 前に図書室に来たあとに新しい本が入ったら、返却台に寝かせた本を積む（指示書 096。図書室に入ると消える）
+        if (libNew()) {
+          const pile = ["#d8402e", "#e2b84a", "#3a6a3a", "#2f6fd0", "#8a4ad0", "#f4efe0"];
+          for (let i = 0; i < 6; i++) { const w = 22 - (i % 3) * 2, o = (i % 2) * 2; R(g, bx + 2 + o, y0 + 38 - i * 3, w, 3, pile[i]); R(g, bx + 2 + o, y0 + 38 - i * 3, w, 1, "#ffffff55"); R(g, bx + 2 + o + w - 2, y0 + 39 - i * 3, 2, 2, "#f4efe0"); }
+        }
         R(g, dx - 40, y0 - 30, 80, 20, "#f4f1e6"); R(g, dx - 40, y0 - 12, 80, 2, "#cfc6ae"); R(g, dx - 40, y0 - 30, 80, 1, "#ffffff");
         continue;
       }
@@ -3111,12 +3116,22 @@
   }
 
   // 半ドットの下書きを用意し、画面に整数倍で写す
+  // 前に図書室に来た日より後に入った本があるか（指示書 096）。日付は teachers.json の stories_new、来た日は図書室が残す library.seen.<学校>
+  function libNew() {
+    const sn = data && data.teachers && data.teachers.stories_new;
+    const ed = data && data.edition === "jp" ? "jp" : "world";
+    const d = sn && sn[ed];
+    if (!d) return false;
+    let seen = null;
+    try { seen = localStorage.getItem(`library.seen.${ed}`); } catch (_) { seen = null; }
+    return !!seen && d > seen;
+  }
   function drawCorridor(t) {
     const still = reduceMotion();
     const { hour, month } = jst();
     const part = partOfDay(hour);
     corridor.part = part; corridor.month = month;
-    const key = `${data.edition}|${data.rooms.map((r) => r.id + (r.count >= 12 ? "o" : "c")).join(",")}|${H2}|${part}|${month}|${framesOn() ? "f" : ""}${spotOn("panel") ? "p" : ""}|${LEFT_PAD()}`;
+    const key = `${data.edition}|${data.rooms.map((r) => r.id + (r.count >= 12 ? "o" : "c")).join(",")}|${H2}|${part}|${month}|${framesOn() ? "f" : ""}${spotOn("panel") ? "p" : ""}|${LEFT_PAD()}|${libNew() ? "n" : ""}`;
     if (!stat || stat.key !== key) buildStatic(key, part, month);
     const fw = Math.ceil(canvas.width / K), fh = Math.ceil(canvas.height / K);
     if (!fb || fb.width !== fw || fb.height !== fh) { fb = document.createElement("canvas"); fb.width = fw; fb.height = fh; fctx = fb.getContext("2d"); }
@@ -6698,6 +6713,7 @@
         windows: data.rooms.slice(0, -1).map((_, i) => (doorX(i) + doorX(i + 1)) / 2).concat(zones().filter((z) => z.id === "bridge").map((z) => (z.a + z.b) / 2)),
         zones: zones(), // 場所の区切り（指示書 069）
         edition: data.edition || "world",
+        libNew: libNew(), // 図書室の返却台に新しい本が積んであるか（指示書 096）
         floorFar: FLOOR_FAR, wallBase: WALL_BASE,
         pending: corridor.pending ? corridor.pending.id : null, // 近くへ歩いている途中の物（指示書 048・062）
         entering: corridor.entering,
