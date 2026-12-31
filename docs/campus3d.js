@@ -520,7 +520,9 @@
         if (!best || o < best.o) best = { x, y, o };
         if (!o) break;
       }
-      tg.style.transform = `translate(${Math.round(best.x)}px, ${Math.round(best.y)}px)`;
+      // どの向きでも名札に重なるとき（ほかの建物を開いて、名札が多いとき）は字を出さず、光る印だけにする
+      if (best.o > 0) tg.hidden = true;
+      else tg.style.transform = `translate(${Math.round(best.x)}px, ${Math.round(best.y)}px)`;
     } else if (S.hereTag) S.hereTag.hidden = true;
   }
 
