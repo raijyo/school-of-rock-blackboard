@@ -55,7 +55,10 @@ function work() {
 
 // その機械の速さ（決まった仕事の時間、ミリ秒）と、使う倍率
 async function machineSpeed(page) {
-  const ms = await page.evaluate(work);
+  // サイトのページはまだ読み込みの仕事をしていることがあるので、同じブラウザの空のページで測る
+  const blank = await page.context().newPage();
+  const ms = await blank.evaluate(work);
+  await blank.close();
   const rate = Math.max(MIN_RATE, Math.min(MAX_RATE, (BASE_RATE * REF_MS) / ms));
   return { ms, rate: Math.round(rate * 100) / 100 };
 }
@@ -87,4 +90,26 @@ async function addHeavy(page, ms) {
   }, ms);
 }
 
-module.exports = { slowCPU, machineSpeed, addHeavy, REF_MS, COMPARE };
+// 測っている間に、ページで何が起きていたか（50ミリ秒を超える長い仕事と、届いたファイル）を見張る。
+// stop() で「長い仕事: 開始ms:長さms …／届いたファイル: 名前 …」の1行を返す（落ちた回の原因を記録から追えるように）
+async function watch(page) {
+  await page.evaluate(() => {
+    const W = (window.__watch = { t0: performance.now(), long: [], obs: null });
+    try {
+      W.obs = new PerformanceObserver((l) => { for (const e of l.getEntries()) W.long.push([Math.round(e.startTime - W.t0), Math.round(e.duration)]); });
+      W.obs.observe({ type: "longtask", buffered: false });
+    } catch (_) { /* 見張れなくてもよい */ }
+  });
+  return {
+    stop: () => page.evaluate(() => {
+      const W = window.__watch;
+      if (W.obs) W.obs.disconnect();
+      const t1 = performance.now();
+      const files = performance.getEntriesByType("resource").filter((e) => e.responseEnd > W.t0 && e.responseEnd <= t1)
+        .map((e) => `${e.name.split("/").pop().split("?")[0]}@${Math.round(e.responseEnd - W.t0)}`);
+      return `長い仕事: ${W.long.map((x) => x.join(":")).join(" ") || "なし"}／届いたファイル: ${files.join(" ") || "なし"}`;
+    }),
+  };
+}
+
+module.exports = { watch, slowCPU, machineSpeed, addHeavy, REF_MS, COMPARE };

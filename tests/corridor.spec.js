@@ -1,6 +1,6 @@
 // 廊下（指示書 013）の確認。スマホ（360×740・タッチ）と PC（1280×800・マウス）で動かす。
 // 005 の操作（床の長押しで歩く、なぞって見渡す、ドアに入る、案内図）も、ここで今も動くことを確かめる。
-const { slowCPU, addHeavy, COMPARE } = require("./cpu-speed");
+const { slowCPU, addHeavy, COMPARE, watch } = require("./cpu-speed");
 const { test, expect } = require("@playwright/test");
 require("./tour-off")(test);
 const { enterByMap } = require("./school-helpers");
@@ -284,6 +284,7 @@ async function walkFps(page, testInfo, label, heavy, fixed) {
   const d = await dbg(page);
   const p = await toScreen(page, d.camX + d.VW - 6, d.floorFar + 30);
   const h = await holdTouch(page, p, 400);
+  const w = await watch(page);
   const fpsP = page.evaluate(() => new Promise((done) => {
     let n = 0; const t0 = performance.now();
     const f = (t) => { n++; if (t - t0 < 3000) requestAnimationFrame(f); else done((n * 1000) / (t - t0)); };
@@ -296,10 +297,11 @@ async function walkFps(page, testInfo, label, heavy, fixed) {
     await h.cdp.send("Input.dispatchTouchEvent", { type: "touchMove", touchPoints: [{ x: Math.round(p.x), y: Math.round(p.y), id: 0, radiusX: 2, radiusY: 2, force: 1 }] });
   }
   const fps = await fpsP;
+  const seen = await w.stop();
   const moved = (await dbg(page)).me.x - d.me.x;
   await h.end();
   await cpu.set(1);
-  cpu.line(`${fps.toFixed(1)}コマ/秒`);
+  cpu.line(`${fps.toFixed(1)}コマ/秒 ${seen}`);
   return { fps, moved, cpu };
 }
 
