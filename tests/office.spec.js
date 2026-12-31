@@ -9,8 +9,11 @@ const DATA = path.join(__dirname, "..", "docs", "data");
 const S = JSON.parse(fs.readFileSync(path.join(DATA, "principal_stories.json"), "utf8"));
 const P = JSON.parse(fs.readFileSync(path.join(DATA, "principal.json"), "utf8"));
 const M1 = JSON.parse(fs.readFileSync(path.join(DATA, "mystery.json"), "utf8"));
+const SONGS = JSON.parse(fs.readFileSync(path.join(DATA, "principal_songs.json"), "utf8")).songs;
 const lines = (x) => [].concat(x || []);
 const albumKey = (a) => `${a.artist_id || a.artist}::${a.title}`;
+const hasSong = (a) => /^[A-Za-z0-9_-]{11}$/.test((SONGS[albumKey(a)] || {}).video_id || "");
+const intro = (a) => `${a.ja || a.artist}の「${a.song || a.title}」をかけますね。`;
 
 test.beforeEach(async ({ page }, testInfo) => {
   testInfo.jsErrors = [];
@@ -74,7 +77,8 @@ test("校長室（074）: #/office/ で開き、部屋・会話の窓・ジャ�
     const all = [...lines(t.lines).map((x) => ({ x, card: false })), ...(t.albums || []).flatMap((a) => lines(a.say).map((x) => ({ x, card: true })))];
     all.forEach((b, i) => { if (!best || b.x.length > best.x.length || (b.x.length === best.x.length && b.card && !best.card)) best = { ...b, talk: t.id, step: i }; });
   }
-  await page.evaluate(([t, i]) => { window.Office._jump(t, i); }, [best.talk, best.step]);
+  const bestAlbum = best.card ? S.talks.find((t) => t.id === best.talk).albums.find((a) => lines(a.say).includes(best.x)) : null;
+  await page.evaluate(([x, k]) => { window.Office._beat(x, k); }, [best.x, bestAlbum ? albumKey(bestAlbum) : null]);
   await page.locator("#office .ofc-pause").click();
   await page.evaluate(() => window.Office._skip(0));
   await expect(page.locator("#office .ofc-text")).toHaveText(best.x);
@@ -91,7 +95,7 @@ test("校長室（074）: #/office/ で開き、部屋・会話の窓・ジャ�
   expect(inside(r0, r0.talk), "いちばん長い吹き出しでも、会話の窓は画面の中").toBe(true);
   expect(r0.scroll, "画面を下へ送らなくても全部見える").toBeLessThanOrEqual(2);
   // 札が出ていなければ、アルバムの所へ移って札も見る
-  if (!best.card) { await page.evaluate(() => { const s = window.Office._data(); window.Office._jump(s.talks[0].id, s.talks[0].lines.length); }); await page.evaluate(() => window.Office._skip(0)); }
+  if (!best.card) { const a0 = S.talks[0].albums[0]; await page.evaluate(([x, k]) => window.Office._beat(x, k), [lines(a0.say)[0], albumKey(a0)]); await page.evaluate(() => window.Office._skip(0)); }
   await page.waitForTimeout(300);
   const r = await measure();
   await shot(page, testInfo, "074_校長室");
@@ -112,7 +116,7 @@ test("校長室（074）: #/office/ で開き、部屋・会話の窓・ジャ�
   await expect(page.locator("#office .ofc-room ~ img, #office .ofc-talk img")).toHaveCount(0);
 });
 
-test("校長室（074）: 入ってから何も押さずに、あいさつ → 話 → アルバム → 気分の質問（答えなくても進む）→ 次の話まで進む", async ({ page }) => {
+test("校長室（074・094）: 入ってから何も押さずに、あいさつ → 話 → レコードをかけて聴く → 気分の質問（答えなくても進む）→ 次の話まで進む", async ({ page }) => {
   test.setTimeout(120_000);
   await seed(page, { principal: { thanked: true }, speed: 40 });
   await enter(page);
@@ -124,9 +128,15 @@ test("校長室（074）: 入ってから何も押さずに、あいさつ → �
   expect(talks[0], "初めての人は1番目の話から").toBe(S.talks[0].id);
   expect(talks.length, "次の話へ進む").toBeGreaterThanOrEqual(2);
   expect(albums.length, "アルバムが3枚以上出る").toBeGreaterThanOrEqual(3);
-  // 1番目の話の文とアルバムの言葉が、順に出る
-  const first = seen.filter((b) => b.talk === S.talks[0].id).map((b) => b.text);
-  expect(first).toEqual([...lines(S.talks[0].lines), ...S.talks[0].albums.flatMap((a) => lines(a.say))]);
+  // 1番目の話: 話の文の初め → 「○○の「曲名」をかけますね。」→ 曲を聴きながら、アルバムの言葉と残りの話の文（曲の前半に入るだけ）
+  const T0 = S.talks[0], L0 = lines(T0.lines), k0 = L0.length >= 4 ? 2 : 1, a0 = T0.albums[0];
+  expect(hasSong(a0), "1番目の話の1枚目は曲がある").toBe(true);
+  const first = seen.filter((b) => b.talk === T0.id).map((b) => b.text);
+  expect(first.slice(0, k0 + 1)).toEqual([...L0.slice(0, k0), intro(a0)]);
+  const during = first.slice(k0 + 1);
+  const want = [...lines(a0.say), ...L0.slice(k0)];
+  expect(during.length, "曲を聴きながら、何か話す").toBeGreaterThan(0);
+  expect(during, "アルバムの言葉 → 残りの話の文の順").toEqual(want.slice(0, during.length));
   // 気分の質問は最初の話のあと。答えなくても、決まった言葉を言って先へ
   const ask = seen.findIndex((b) => b.ask);
   expect(ask, "気分の質問が出た").toBeGreaterThan(seen.findIndex((b) => b.talk === S.talks[0].id));
@@ -188,9 +198,16 @@ test("校長室（074）: 動きを減らす設定でも自動で進み、文字
   const moved = seen.find((b) => b.place !== "window");
   expect(moved, "自動で進んで、居場所の違う話まで来た").toBeTruthy();
   const s = await st(page);
-  const at = await page.evaluate(() => window.Office._state().x);
-  await page.waitForTimeout(100);
-  expect(Math.abs(at - (await st(page)).x), "歩かない").toBeLessThan(0.01);
+  // 居場所が同じあいだは、立つ位置も同じ（歩く途中の位置を通らない）
+  let same = null;
+  for (let i = 0; i < 10 && !same; i++) {
+    const p1 = await st(page);
+    await page.waitForTimeout(100);
+    const p2 = await st(page);
+    if (p1.place === p2.place) same = [p1.x, p2.x];
+  }
+  expect(same, "居場所が同じ間を見られた").toBeTruthy();
+  expect(Math.abs(same[0] - same[1]), "歩かない").toBeLessThan(0.01);
   expect(s.ix).toBeGreaterThan(s0.ix);
   await ctx.close();
 });
@@ -251,8 +268,10 @@ test("校長室（074）: 出て入り直すと続きから話す。聞き終え
   expect(lines(S.hello.again)).toContain(again[0].text);
   const t = again.find((b) => b.talk);
   expect(t.talk).toBe(cur.talk);
-  const steps = [...lines(S.talks.find((x) => x.id === cur.talk).lines), ...S.talks.find((x) => x.id === cur.talk).albums.flatMap((a) => lines(a.say))];
-  expect(t.text, "止めた吹き出しから").toBe(steps[cur.step]);
+  // 止めた話の、そのアルバムから（初めのアルバムなら話の初めから。曲は初めから聴き直す）
+  const T = S.talks.find((x) => x.id === cur.talk), al = cur.album || 0, A = T.albums[al];
+  const head = al === 0 ? lines(T.lines)[0] : hasSong(A) ? intro(A) : lines(A.say)[0];
+  expect(t.text, "止めた話のアルバムから").toBe(head);
   // 聞き終えた1番目の話は、すぐには出ない
   const more = await collect(page, (s) => new Set(s.filter((b) => b.talk).map((b) => b.talk)).size >= 3, 60_000);
   expect(more.filter((b) => b.talk === S.talks[0].id)).toEqual([]);
@@ -353,23 +372,34 @@ test("第2章（074）: 前の版で第2章を途中まで進めた端末でも�
   expect(m2.docs, "途中の記録は消えない").toEqual(["memo1"]);
 });
 
-test("校長室: Spotify のプレーヤーが出る札でも、下のボタンまで全部見える", async ({ page }) => {
+test("校長室（094）: 曲の札（プレーヤー・曲名・残り時間・早送り・次の曲へ）が全部見え、部屋と会話の窓に重ならない", async ({ page }, testInfo) => {
   test.setTimeout(60_000);
-  await page.route("**/open.spotify.com/**", (r) => r.fulfill({ contentType: "text/html", body: "<body>player</body>" }));
-  // いちばん長い題の1枚に、確認用の番号を付ける
-  const T = S.talks.filter((t) => (t.albums || []).length).sort((a, b) => b.albums[0].title.length - a.albums[0].title.length)[0], a = T.albums[0];
-  await page.route("**/principal_jackets.json*", (r) => r.fulfill({ json: { [albumKey(a)]: { title: a.title, spotify: "0".repeat(22) } } }));
+  // いちばん長い曲名の1枚
+  const all = S.talks.flatMap((t) => t.albums || []).filter(hasSong).sort((a, b) => `${b.song}${b.ja || b.artist}`.length - `${a.song}${a.ja || a.artist}`.length);
   await seed(page, { principal: { thanked: true } });
   await enter(page);
-  await page.evaluate(([id, n]) => window.Office._jump(id, n), [T.id, lines(T.lines).length]);
-  await expect(page.locator(".ofc-card iframe.ofc-player")).toBeVisible();
-  const bad = await page.evaluate(() => {
-    const c = document.querySelector(".ofc-card"), r = c.getBoundingClientRect(), out = [];
-    for (const e of c.querySelectorAll(".ofc-a-title, .ofc-a-artist, .ofc-acts a, .ofc-acts button")) {
-      const q = e.getBoundingClientRect();
-      if (q.bottom > r.bottom || q.right > r.right || q.width < 30) out.push([e.textContent, q.width, q.right - r.right, q.bottom - r.bottom]);
+  await page.evaluate((k) => window.Office._play(k), albumKey(all[0]));
+  await expect.poll(async () => ((await page.evaluate(() => window.Office._song())) || {}).phase, { timeout: 15_000 }).toBe("play");
+  await expect(page.locator("#office .ofc-song")).toBeVisible();
+  await page.waitForTimeout(500);
+  const r = await page.evaluate(() => {
+    const box = (e) => { const q = e.getBoundingClientRect(); return { x: q.left, y: q.top, r: q.right, b: q.bottom, w: q.width, h: q.height }; };
+    const card = document.querySelector("#office .ofc-card"), c = box(card), out = [];
+    for (const e of card.querySelectorAll(".ofc-yt, .ofc-s-title, .ofc-s-artist, .ofc-s-time, .ofc-s-line, .ofc-ff, .ofc-nextsong, .ofc-s-keep")) {
+      const q = box(e);
+      if (q.b > c.b + 1 || q.r > c.r + 1 || q.x < c.x - 1 || q.y < c.y - 1 || q.w < 4) out.push([e.className, q]);
     }
-    return out;
+    return { out, yt: box(document.querySelector("#office .ofc-yt")), card: c, room: box(document.querySelector("#office .ofc-room")), talk: box(document.querySelector("#office .ofc-talk")), vh: innerHeight, vw: innerWidth, scroll: document.scrollingElement.scrollHeight - innerHeight };
   });
-  expect(bad, "札からはみ出したもの").toEqual([]);
+  await shot(page, testInfo, "094_曲を聴いている");
+  expect(r.out, "札からはみ出したもの").toEqual([]);
+  expect(r.yt.w, "プレーヤーは 200×200 以上").toBeGreaterThanOrEqual(199.5);
+  expect(r.yt.h).toBeGreaterThanOrEqual(199.5);
+  const over = (a, b) => a.x < b.r - 1 && b.x < a.r - 1 && a.y < b.b - 1 && b.y < a.b - 1;
+  expect(over(r.room, r.card), "部屋と曲の札").toBe(false);
+  expect(over(r.card, r.talk), "曲の札と会話の窓").toBe(false);
+  for (const k of ["card", "talk", "room"]) expect(r[k].b <= r.vh + 1 && r[k].r <= r.vw + 1, `${k} が画面の中`).toBe(true);
+  expect(r.scroll).toBeLessThanOrEqual(2);
+  // 曲のあいだは「1つ戻る」を出さない
+  await expect(page.locator("#office .ofc-prev")).toBeHidden();
 });
