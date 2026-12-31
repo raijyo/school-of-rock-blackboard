@@ -6231,7 +6231,8 @@
     if (touch.hover && !tagIds.includes(touch.hover)) tagIds.push(touch.hover);
     // 初めての人への案内（1回だけ）と「？」
     let glow = now < touch.glowUntil, seq = false;
-    if (touch.tour && now >= touch.tour.at) {
+    // 黒板のデータが届く前の廊下（指示書 087）では、初めの案内を出さない（届いてから、ツアーの案内と順番に出す）
+    if (touch.tour && now >= touch.tour.at && !(scene === "corridor" && data && data.lite)) {
       // ツアー（指示書 068）が話しかけている間は待たせ、終わってから出す。ツアーを見た画面では、もう出さない
       // （もう出した案内は、あとからツアーが話しかけても、光り終わるまで続ける）
       if (touch.tour.shown) { /* 下で光らせる */ }
