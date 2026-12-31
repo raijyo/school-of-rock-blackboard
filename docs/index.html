@@ -33,7 +33,13 @@
   // 確かめてから読み込む（変わっていなければ 304 が返るだけで、中身は送られない）。
   // 確かめられなかったときは、ふつうに読み込む
   window.loadFresh = (url) => fetch(url, { cache: "no-cache" }).then((r) => (r.ok ? r.text() : Promise.reject(r.status)));
-  loadFresh("style.css").then(
+  // 置き場（指示書 103。sw.js）が受けもっているときは、置き場が同じ公開の回のファイルだけを渡すので、ふつうに読み込む
+  //（ブラウザが、前に開いたときの JavaScript の下ごしらえを使えて、開くのが速い）
+  window.bbServed = !!(navigator.serviceWorker && navigator.serviceWorker.controller);
+  // 住所に、この index.html の公開の日時（回の印）を付ける。ブラウザが、前に開いた別の回の同じファイルを使い回さないように
+  window.bbRel = encodeURIComponent(document.lastModified);
+  if (window.bbServed) { const l = document.createElement("link"); l.rel = "stylesheet"; l.href = `style.css?bbr=${bbRel}`; document.head.append(l); }
+  else loadFresh("style.css").then(
     (css) => { const s = document.createElement("style"); s.textContent = css; document.head.append(s); },
     () => { const l = document.createElement("link"); l.rel = "stylesheet"; l.href = "style.css"; document.head.append(l); });
 </script>
@@ -214,6 +220,11 @@
     // 黒板を直接開いたとき（指示書 073）は、学校の中だけで使うファイルを最初に読まない。廊下や教室へ行くとき（と、黒板が落ち着いたあと）に app.js が読む
     const SCHOOL_ONLY = ["find.js", "items.js", "mystery.js", "mystery2.js", "principal.js", "office.js", "school.js", "playlist.js", "career.js"];
     if (/^#(\/jp)?\/(room|deep)\//.test(location.hash)) { window.__schoolLater = SCHOOL_ONLY; files = files.filter((f) => !SCHOOL_ONLY.includes(f)); }
+    if (window.bbServed) {
+      // 並べた順に動かす（async = false）。読み込みは同時に始まる
+      await new Promise((ok) => { files.forEach((f, i) => { const s = document.createElement("script"); s.src = `${f}?bbr=${window.bbRel}`; s.async = false; if (i === files.length - 1) s.onload = s.onerror = ok; document.body.append(s); }); });
+      files.length = 0;
+    }
     const texts = files.map((f) => loadFresh(f).catch(() => null));
     for (const [i, src] of files.entries()) {
       const s = document.createElement("script");
@@ -227,6 +238,15 @@
       }
     }
   })();
+  // 2回目から速く開くための置き場（指示書 103。sw.js）。初めて開く速さに響かないよう、開いてから5秒たってから用意する。
+  // 用意ができると、置き場（sw.js）が、このページが読んだファイルの一覧をたずねてくるので答える（その一覧で、最初の組を作る）
+  if ("serviceWorker" in navigator && window.isSecureContext) {
+    navigator.serviceWorker.addEventListener("message", (e) => {
+      if (e.data && e.data.type === "bb-list?" && e.source) e.source.postMessage({ type: "bb-list", index: true, urls: [location.href].concat(performance.getEntriesByType("resource").map((r) => r.name)) });
+    });
+    if (navigator.serviceWorker.startMessages) navigator.serviceWorker.startMessages();
+    setTimeout(() => navigator.serviceWorker.register("sw.js").catch(() => {}), 5000);
+  }
 </script>
 </body>
 </html>

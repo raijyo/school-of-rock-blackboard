@@ -61,8 +61,9 @@ test("送ったときの見え方（093）: 題・説明・絵の住所が index
     expect(`${p.w}x${p.h}`, src).toBe(sizes);
   }
   for (const n of [180, 192, 512]) expect(icons.some(([s, z]) => z === `${n}x${n}` && fs.existsSync(path.join(DOCS, s))), `${n}px`).toBe(true);
-  // Service Worker は入れない
-  expect(html).not.toMatch(/serviceWorker/);
+  // Service Worker: 093 では入れなかった。103（2回目から速く開く）で、古い画面が残らない作りにして入れた。
+  // 入れかわりと、やめる形は fast-return.spec.js で確かめる。ここでは、置き場の住所が sw.js だけであることを見る
+  expect([...html.matchAll(/serviceWorker\.register\("([^"]+)"/g)].map((m) => m[1])).toEqual(["sw.js"]);
 });
 
 test("送ったときの見え方（093）: 最初に開くときに読む量が、10KB より多く増えない", async ({ page }) => {

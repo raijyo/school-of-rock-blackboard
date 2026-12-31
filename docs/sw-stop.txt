@@ -1,0 +1,13 @@
+// 2回目から速く開くための置き場（指示書 103）をやめる形。
+// やめるときは、docs/sw.js の中身を、このファイルの中身（この行から下、全部）に置きかえて公開する。
+// 次に開いたとき、端末に置いたもの（bb- で始まる置き場）を全部消して、Service Worker をはずす。記録（localStorage）には触らない。
+// sw.js を消すだけでは止まらない（ブラウザは、sw.js が見つからないとき、端末に残った古い Service Worker を使いつづける）
+self.addEventListener("install", () => self.skipWaiting());
+self.addEventListener("activate", (e) => e.waitUntil((async () => {
+  const clear = async () => { for (const k of await caches.keys()) if (k.startsWith("bb-")) await caches.delete(k); };
+  await clear();
+  await self.clients.claim();
+  await new Promise((ok) => setTimeout(ok, 3000)); // 前の形が書きかけていた分も消す
+  await clear();
+  await self.registration.unregister();
+})()));
