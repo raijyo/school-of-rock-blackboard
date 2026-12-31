@@ -40,6 +40,8 @@ module.exports = defineConfig({
       grep: SPEED,
       dependencies: ["スマホ", "PC"],
       fullyParallel: false,
+      // 速さの確認どうしも並べず、1つずつ流す（並べると互いに CPU を取り合い、遅く出るため。103 の回答）
+      workers: 1,
       use: { browserName: "chromium", viewport: { width: 360, height: 740 }, hasTouch: true, isMobile: true, deviceScaleFactor: 2 },
     },
   ],
