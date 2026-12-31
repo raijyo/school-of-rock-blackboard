@@ -34,6 +34,7 @@
 .read-row button[aria-pressed="true"] { background: #b9e1f2; color: #0a1422; border-color: #b9e1f2; font-weight: 700; }
 .read-row .goth { font-family: system-ui, -apple-system, "Hiragino Sans", "Yu Gothic UI", Meiryo, sans-serif; }
 .read-row .hand { font-family: var(--font); }
+.read-close { display: block; width: 100%; min-height: 44px; margin-top: 10px; border-radius: 10px; border: 1px solid #6fa8c9; background: transparent; color: #e3eef7; font-size: 15px; cursor: pointer; }
 .read-prog { position: fixed; left: 0; top: 0; height: 3px; width: 0; z-index: 30; background: linear-gradient(90deg, #f3d86b, #fff3b8); pointer-events: none; }
 .read-prog[hidden] { display: none; }
 `;
@@ -103,7 +104,8 @@
       const row = (label, k, list) => [el("p", {}, label), el("div", { class: "read-row", role: "group", "aria-label": label },
         list.map(([v, t]) => el("button", { type: "button", class: v, "data-k": k, "data-v": v, onclick: () => apply({ ...get(), [k]: v }) }, t)))];
       panel = el("div", { class: "read-panel", role: "dialog", "aria-label": "文字の大きさと書体", hidden: "" },
-        row("大きさ", "s", SIZES), row("書体", "f", FONTS));
+        row("大きさ", "s", SIZES), row("書体", "f", FONTS),
+        el("button", { type: "button", class: "read-close", onclick: () => { close(); if (opener) opener.focus(); } }, "閉じる"));
       document.body.append(panel);
       document.addEventListener("pointerdown", (e) => { if (!panel.hidden && !panel.contains(e.target) && !(opener && opener.contains(e.target))) close(); }, true);
       document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !panel.hidden) { e.stopPropagation(); close(); if (opener) opener.focus(); } }, true);
