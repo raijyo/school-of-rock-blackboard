@@ -368,9 +368,10 @@ test("2回目に開く速さ（103）: 遅い4G・CPU を4倍遅くしても、�
   sv.S.rel = release("A");
   const res = {}, res3 = {};
   try {
-    for (const [when, sw] of [["前（置き場なし）", "block"], ["後（置き場あり）", "allow"]]) {
-      const times = [];
-      for (let k = 0; k < 3; k++) {
+    // 前と後を1回ずつ交互に測る（同じ機械の上でほかの確認が動いていて、時間とともに混み具合が変わっても、前と後に同じようにかかるように）
+    const times = {};
+    for (let k = 0; k < 3; k++) {
+      for (const [when, sw] of [["前（置き場なし）", "block"], ["後（置き場あり）", "allow"]]) {
         const ctx = await browser.newContext({ viewport: { width: 360, height: 740 }, hasTouch: true, isMobile: true, deviceScaleFactor: 2, serviceWorkers: sw });
         const p1 = await ctx.newPage();
         await p1.addInitScript(WATCH);
@@ -401,13 +402,15 @@ test("2回目に開く速さ（103）: 遅い4G・CPU を4倍遅くしても、�
         await p3.addInitScript(WATCH);
         const r3 = await walkTime(p3, sv.url);
         await p3.close();
-        times.push(r.walk);
+        (times[when] = times[when] || []).push(r.walk);
         (res3[when] = res3[when] || []).push(r3.walk);
         console.log(`LOAD103 ${when} ${k + 1}回目・2回目に開く 廊下の絵=${sec(r.drawn)} 歩ける=${sec(r.walk)}（087 と同じ測り方では ${sec(r3.walk)}。置き場が受けもった: ${r.sw ? "はい" : "いいえ"}）`);
         if (sw === "allow") expect(r.sw, "置き場が受けもつ").toBe(true);
         await ctx.close();
       }
-      res[when] = mid(times);
+    }
+    for (const when of Object.keys(times)) {
+      res[when] = mid(times[when]);
       console.log(`LOAD103 ${when} 2回目に開いて歩けるまでの真ん中の値 ${sec(res[when])}（087 と同じ測り方では ${sec(mid(res3[when]))}）`);
     }
     expect(res["後（置き場あり）"], "後が前の半分より短い").toBeLessThan(res["前（置き場なし）"] / 2);
@@ -435,9 +438,10 @@ test("新しい回の最初の1回と、同じ回の速さ（104）: 遅い4G・
   ];
   const res = {};
   try {
-    for (const [i, a] of arms.entries()) {
-      const times = [];
-      for (let k = 0; k < 3; k++) {
+    // 4つを1回ずつ順に測ることを3回くり返す（時間とともに機械の混み具合が変わっても、どれにも同じようにかかるように）
+    const times = {};
+    for (let k = 0; k < 3; k++) {
+      for (const [i, a] of arms.entries()) {
         const more = a.old ? { sw: sw103 } : {};
         sv.S.rel = release(`S${i}${k}`, more);
         const ctx = await browser.newContext({ viewport: { width: 360, height: 740 }, hasTouch: true, isMobile: true, deviceScaleFactor: 2, serviceWorkers: a.sw });
@@ -462,11 +466,13 @@ test("新しい回の最初の1回と、同じ回の速さ（104）: 遅い4G・
         console.log(`LOAD104 ${a.name} ${k + 1}回目 廊下の絵=${sec(r.drawn)} 歩ける=${sec(r.walk)} index.html=${r.index}ms（置き場が受けもった: ${r.sw ? "はい" : "いいえ"}。開いた回: ${JSON.stringify(m)}）`);
         if (a.name === "新しい回・104") expect(allOf(m), "1回目から新しい回だけでできている").toEqual([want]);
         if (a.sw === "allow") expect(r.sw, "置き場が受けもつ").toBe(true);
-        times.push(r.walk);
+        (times[a.name] = times[a.name] || []).push(r.walk);
         await p2.close();
         await ctx.close();
       }
-      res[a.name] = mid(times);
+    }
+    for (const a of arms) {
+      res[a.name] = mid(times[a.name]);
       console.log(`LOAD104 ${a.name} 歩けるまでの真ん中の値 ${sec(res[a.name])}`);
     }
     const plus = res["新しい回・104"] - res["新しい回・103 の前（置き場なし）"];
