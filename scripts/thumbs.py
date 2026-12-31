@@ -187,7 +187,8 @@ def room_members(graph, have):
             seat = sorted([n for n in main if n.get("since")], key=lambda n: (0 if n["id"] in have else 1, -score(n)))
             t = (teachers.get(ed) or {}).get(rid)
             t = alias.get(t, t)
-            ids = ([t] if t in by and t in have else []) + [n["id"] for n in seat if n["id"] in have][:ROOM_SEATS]
+            # 先生は席に座らない（同じ人を2回入れない）
+            ids = ([t] if t in by and t in have else []) + [n["id"] for n in seat if n["id"] in have and n["id"] != t][:ROOM_SEATS]
             withf = [n for n in main if n["id"] in have]
             solo = [n for n in withf if n.get("human") is True]
             peek = sorted(solo or withf, key=lambda n: -(n.get("pop") or 0))[:ROOM_PEEK]

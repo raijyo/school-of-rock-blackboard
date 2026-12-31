@@ -41,3 +41,8 @@ for (const [school, hash] of [["世界", "#/"], ["日本", "#/jp/"]]) test(`教�
   }
   expect(small, "教室ごとの小さなまとまりを使っている").toBeGreaterThan(0);
 });
+
+test("教室の顔（088）: 1つのまとまりに、同じ人が2回入っていない", () => {
+  const { rooms } = JSON.parse(require("fs").readFileSync(require("path").join(__dirname, "..", "docs", "data", "faces.json"), "utf8"));
+  for (const [k, ids] of Object.entries(rooms)) expect(new Set(ids).size, k).toBe(ids.length);
+});
