@@ -83,6 +83,17 @@ async function once(page, base, cached) {
   const nav = await page.evaluate(() => { const n = performance.getEntriesByType("navigation")[0]; return { size: n.transferSize, end: Math.round(n.responseEnd) }; });
   // 廊下の絵が出るまでに読み終えた量（送られた大きさ）
   const before = nav.size + files.filter((f) => f.end <= t.drawn).reduce((a, f) => a + f.size, 0);
+  // 歩けるようになってからの8秒の、1秒ごとのコマ数と、廊下の絵を作り直した回数（原因を調べるための記録）
+  if (!cached) {
+    const tl = await page.evaluate(() => new Promise((ok) => {
+      const out = [], long = [];
+      try { new PerformanceObserver((l) => { for (const e of l.getEntries()) long.push(Math.round(e.startTime) + ":" + Math.round(e.duration)); }).observe({ type: "longtask", buffered: false }); } catch (_) { /* なし */ }
+      let n = 0, t0 = performance.now(), b0 = window.School._corrPerf().builds || 0;
+      const f = () => { n++; const t = performance.now(); if (t - t0 >= 1000) { const P = window.School._corrPerf(); out.push(`${n}コマ/作り直し${(P.builds || 0) - b0}/${window.School._debug().scene}`); n = 0; t0 = t; b0 = P.builds || 0; } if (out.length < 8) requestAnimationFrame(f); else ok({ out, long }); };
+      requestAnimationFrame(f);
+    }));
+    console.log(`LOAD087 歩けるようになってから: ${tl.out.join(" ")} 長い仕事: ${tl.long.slice(0, 30).join(" ")}`);
+  }
   // ロックの教室へ入って、生徒と先生の顔の写真がそろうまで
   const t0 = await page.evaluate(() => { window.School.enterClassroom("rock"); return performance.now(); });
   await expect.poll(() => page.evaluate(() => {
