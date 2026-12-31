@@ -831,14 +831,18 @@
     const w = noteBtn.offsetWidth || 96, hgt = noteBtn.offsetHeight || 40;
     const map = doc.getElementById("mini-map"); // 右下の小さな地図（指示書 069）に重ねない
     // 職員室・教室の名札と、「？」のボタンにも重ねない（指示書 083）
-    const blockEls = [map && !map.hidden ? map : null, ...doc.querySelectorAll("#school-overlay .seat-name, #school-overlay .staff-new, .tap-help")].filter(Boolean);
-    const blocks = blockEls.map((e) => e.getBoundingClientRect()).filter((q) => q.width && q.height);
+    const blockEls = [map && !map.hidden ? map : null, ...doc.querySelectorAll("#school-overlay .seat-name, #school-overlay .staff-new, .tap-help, #school-overlay .school-hint.walk")].filter(Boolean);
+    const blocks = [r, ...blockEls.map((e) => e.getBoundingClientRect())].filter((q) => q.width && q.height); // 持ち物のボタンそのものにも重ねない
     const vw = doc.documentElement.clientWidth;
     const hits = (x, y) => x < 8 || x + w > vw - 8 || y < 8 || blocks.some((q) => x < q.right + 4 && x + w > q.left - 4 && y < q.bottom + 4 && y + hgt > q.top - 4);
     const m = map && !map.hidden ? map.getBoundingClientRect() : null;
     // 置く所の候補: 持ち物の左 → 持ち物の右 → 持ち物の上 → 地図の上（弾む動き（072）の分も空ける）
     const cands = [[r.left - w - 8, r.top + (r.height - hgt) / 2], [r.right + 8, r.top + (r.height - hgt) / 2], [r.right - w, r.top - hgt - 8], [r.left, r.top - hgt - 8]];
     if (m && m.width) cands.push([m.right - w, m.top - hgt - 8], [m.left - w - 20, m.top + (m.height - hgt) / 2]);
+    // 廊下の下の案内の文（指示書 086）にも重ねない: それより上
+    const hintEl = doc.querySelector("#school-overlay .school-hint.walk");
+    const hq = hintEl ? hintEl.getBoundingClientRect() : null;
+    if (hq && hq.width) cands.push([r.right - w, hq.top - hgt - 8], [r.left, hq.top - hgt - 8]);
     let [x, y] = cands.find(([cx, cy]) => !hits(cx, cy)) || [r.right - w, r.top - hgt - 8];
     if (m && m.width && y + hgt > m.top - 8 && x + w > m.left - 20 && x < m.right) x = Math.min(x, m.left - w - 20);
     // 右の端で止める（見つけたときに数の札が付いて幅が増えても、右の地図の側へはのびず、左へのびる）
