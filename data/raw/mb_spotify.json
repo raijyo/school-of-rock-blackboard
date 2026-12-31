@@ -1,4 +1,661 @@
 {
- "albums": {},
- "dump": ""
+ "albums": {
+  "056e4f3e-d505-4dad-8ec1-d04f521cbb56::Random Access Memories": {
+   "rg": "aa997ea0-2936-40bd-884d-3af8a0e064dc",
+   "spotify": [
+    "4m2880jivSbbyEGAKfITCa",
+    "2bhYZTFBsnB3IXItHQBmUV",
+    "4mAhdh996uW5SnnFKXUmC0"
+   ],
+   "title": "Random Access Memories"
+  },
+  "06fb1c8b-566e-4cb2-985b-b467c90781d4::Electric Ladyland": {
+   "reason": "配布データに合う作品がない",
+   "spotify": [],
+   "title": "Electric Ladyland"
+  },
+  "070d193a-845c-479f-980e-bef15710653e::Sign o' the Times": {
+   "reason": "配布データに合う作品がない",
+   "spotify": [],
+   "title": "Sign o' the Times"
+  },
+  "078be324-de92-4c72-9371-65bdcf324154::HOSONO HOUSE": {
+   "rg": "1b26af73-11ba-407b-95c2-1a0b3c09b9ea",
+   "spotify": [
+    "4NU1Wi1CUd416Al7wUucJy"
+   ],
+   "title": "HOSONO HOUSE"
+  },
+  "0d27f48b-c8d7-464b-85e5-5a2b823436c9::ひこうき雲": {
+   "rg": "71cbf4ca-dd5e-4e82-9eb8-c0515b13a987",
+   "spotify": [
+    "2Apn7plsxGOwwD7anbcAOS"
+   ],
+   "title": "ひこうき雲"
+  },
+  "0f0da09c-3940-4cb5-879f-4cea28907810::Nick of Time": {
+   "rg": "182a8072-0513-3aa2-b812-9f7a9692731a",
+   "spotify": [
+    "6wxpS5o0ty5CLqyH5fIRln"
+   ],
+   "title": "Nick of Time"
+  },
+  "10f89195-3af1-46f5-aa36-504aa3309f5a::Born Under a Bad Sign": {
+   "reason": "配布データの盤に Spotify のリンクがない",
+   "rg": "022e4221-f872-39e2-bac5-d924c849a52d",
+   "spotify": [],
+   "title": "Born Under a Bad Sign"
+  },
+  "14a4bc78-1c2d-4ca7-8d1b-9b58076a2a17::Blow by Blow": {
+   "reason": "配布データの盤に Spotify のリンクがない",
+   "rg": "08f0ad54-dc95-38a9-bc88-503f0086b4f9",
+   "spotify": [],
+   "title": "Blow by Blow"
+  },
+  "1a88b270-d763-48d5-a62c-2bb9cabb140c::Idle Moments": {
+   "rg": "b65889f6-1a7a-3233-b42c-6382fac570b1",
+   "spotify": [
+    "1lDtUlOPGKp56gQ24MvmNG"
+   ],
+   "title": "Idle Moments"
+  },
+  "1ee18fb3-18a6-4c7f-8ba0-bc41cdd0462e::Talking Book": {
+   "reason": "配布データの盤に Spotify のリンクがない",
+   "rg": "58c6d809-bfa7-3b25-acf3-a99d53402b08",
+   "spotify": [],
+   "title": "Talking Book"
+  },
+  "200f9a9d-8d9d-47de-853a-c89c12d14212::憂歌団": {
+   "reason": "配布データの盤に Spotify のリンクがない",
+   "rg": "613a9f06-1266-47ca-b22d-90f04db1a196",
+   "spotify": [],
+   "title": "憂歌団"
+  },
+  "20ff3303-4fe2-4a47-a1b6-291e26aa3438::Live at the Apollo": {
+   "reason": "配布データに合う作品がない",
+   "spotify": [],
+   "title": "Live at the Apollo"
+  },
+  "27613b78-1b9d-4ec3-9db5-fa0743465fdd::Head Hunters": {
+   "rg": "322f18bb-5491-38e9-9044-c0a468651eec",
+   "spotify": [
+    "5fmIolILp5NAtNYiRPjhzA"
+   ],
+   "title": "Head Hunters"
+  },
+  "2819834e-4e08-47b0-a2c4-b7672318e8f0::Sweetheart of the Rodeo": {
+   "rg": "2a02ea31-7a7f-3a46-8a46-aebfac434a81",
+   "spotify": [
+    "02XyFDfvHfIwtqOC3o0PcK"
+   ],
+   "title": "Sweetheart of the Rodeo"
+  },
+  "2944824d-4c26-476f-a981-be849081942f::Little Girl Blue": {
+   "rg": "19ca48c1-af98-3000-bc9a-97ef5fa3e3be",
+   "spotify": [
+    "58gOQaPc4RCw8eWdTDRes7",
+    "1X0ocljVCjUPv9WedgcZXF"
+   ],
+   "title": "Little Girl Blue"
+  },
+  "2ce02909-598b-44ef-a456-151ba0a3bd70::What'd I Say": {
+   "reason": "配布データに合う作品が 2 つあり、1つに決まらない",
+   "spotify": [],
+   "title": "What'd I Say"
+  },
+  "2f9ecbed-27be-40e6-abca-6de49d50299e::I Never Loved a Man the Way I Love You": {
+   "rg": "7d8f07a7-4c64-3afb-8daf-8f1d4df89a78",
+   "spotify": [
+    "3XbnEhHfRPCWh31s2PazUt",
+    "5WndWfzGwCkHzAbQXVkg2V"
+   ],
+   "title": "I Never Loved a Man the Way I Love You"
+  },
+  "377015fb-c02f-4b05-960b-e0df6a7ea99e::Green Onions": {
+   "rg": "bb95b270-0fc0-3d64-b264-eb9f15343d57",
+   "spotify": [
+    "2aGFVLz0oQPa3uxCfq9lcU",
+    "1LMSiyS5O2gcVTUa2rlu9u"
+   ],
+   "title": "Green Onions"
+  },
+  "3f6ae36d-ffdb-40cf-98e6-8023cb1c41c9::Live": {
+   "rg": "38a6e889-769d-32c9-9488-ce9fe0d3734a",
+   "spotify": [
+    "0csi6eQolki4PIS60tBCW5"
+   ],
+   "title": "Live"
+  },
+  "4756395c-57ed-4a63-afb2-01117f14dff6::Blues Breakers with Eric Clapton": {
+   "rg": "2b031a2e-9d80-3240-b065-9445fb37f00b",
+   "spotify": [
+    "3W45Tazulh4zb48uL1RV8H"
+   ],
+   "title": "Blues Breakers with Eric Clapton"
+  },
+  "4bd19b19-4ef4-42e0-ac5c-a21f709d248b::風街ろまん": {
+   "rg": "14cfc058-73ac-3028-8661-5e87c101c029",
+   "spotify": [
+    "3N3NdhXkyIKauv6xkoUpwE"
+   ],
+   "title": "風街ろまん"
+  },
+  "4dca4bb2-23ba-4103-97e6-5810311db33a::Superfly": {
+   "reason": "配布データの盤に Spotify のリンクがない",
+   "rg": "3f68cf91-b4f0-39ef-8318-93dc064a53ba",
+   "spotify": [],
+   "title": "Superfly"
+  },
+  "4f48167c-29b8-4bde-a749-6803ce0a3922::The Natch'l Blues": {
+   "reason": "配布データの盤に Spotify のリンクがない",
+   "rg": "45c25752-ec3b-3d70-8745-fa27b6921899",
+   "spotify": [],
+   "title": "The Natch'l Blues"
+  },
+  "4f8a0d9b-5777-40da-b29a-e9753d5ae693::Back at the Chicken Shack": {
+   "rg": "10bb15b0-2d55-369a-90c3-a5131406ac9e",
+   "spotify": [
+    "6YhvR14clg0yibdTKB5aBv",
+    "0z9mghfmarXfPkxeUSW8WV"
+   ],
+   "title": "Back at the Chicken Shack"
+  },
+  "5182c1d9-c7d2-4dad-afa0-ccfeada921a8::Paranoid": {
+   "rg": "cc053745-c447-3566-8f27-bed5438c9133",
+   "spotify": [
+    "6r7LZXAVueS5DqdrvXJJK7",
+    "7DBES3oV6jjAmWob7kJg6P",
+    "132qAo1cDiEJdA3fv4xyNK",
+    "4kA2o0L3tz9vFKJetiFUJI"
+   ],
+   "title": "Paranoid"
+  },
+  "561d854a-6a28-4aa7-8c99-323e6ce46c2a::In a Silent Way": {
+   "rg": "7d0a9612-7636-34fe-84d9-445c8df9c0f3",
+   "spotify": [
+    "0Hs3BomCdwIWRhgT57x22T"
+   ],
+   "title": "In a Silent Way"
+  },
+  "561d854a-6a28-4aa7-8c99-323e6ce46c2a::Kind of Blue": {
+   "rg": "8e8a594f-2175-38c7-a871-abb68ec363e7",
+   "spotify": [
+    "1weenld61qoidwYuZ1GESA",
+    "4sb0eMpDn3upAFfyi4q2rw"
+   ],
+   "title": "Kind of Blue"
+  },
+  "5700dcd4-c139-4f31-aa3e-6382b9af9032::Die Mensch-Maschine": {
+   "rg": "d147e89b-90ca-35b6-9f7b-3e34b8edf63f",
+   "spotify": [
+    "7uywQiWxD6krusHiYqujtF",
+    "3eyz60xEK5dGEeZF1JJSi9"
+   ],
+   "title": "Die Mensch-Maschine"
+  },
+  "663f8232-8c46-4851-803f-a91d31593b14::The Incredible Jazz Guitar of Wes Montgomery": {
+   "rg": "ba93a16f-97a6-3167-ba35-ddfccc75ceb7",
+   "spotify": [
+    "0WZHSs8O3aVte1d0MOUZla"
+   ],
+   "title": "The Incredible Jazz Guitar of Wes Montgomery"
+  },
+  "668fd73c-bf54-4310-a139-305517f05311::Red Headed Stranger": {
+   "rg": "b51ba291-2490-3132-a85d-2094de795b63",
+   "spotify": [
+    "5aEtg4dxdBk4pj6SJ3hNsM",
+    "5e2H9yr9M4XSJrilPZ80n7"
+   ],
+   "title": "Red Headed Stranger"
+  },
+  "678d88b2-87b0-403b-b63d-5da7465aecc3::Led Zeppelin IV": {
+   "rg": "2e61da88-39e9-3473-81d2-c964cb394952",
+   "spotify": [
+    "5EyIDBAqhnlkAHqvPRwdbX",
+    "1Ugdi2OTxKopVVqsprp5pb",
+    "44Ig8dzqOkvkGDzaUof9lK"
+   ],
+   "title": "Led Zeppelin IV"
+  },
+  "6cb5d1ca-03ce-4656-92f5-bf35f53d1582::Fire and Water": {
+   "reason": "配布データの盤に Spotify のリンクがない",
+   "rg": "db60560f-daa5-3b56-b03b-ae6f23f57a5e",
+   "spotify": [],
+   "title": "Fire and Water"
+  },
+  "6fbd2cfb-5f9c-497c-8e06-3c6668367681::Blues After Hours": {
+   "reason": "配布データに合う作品がない",
+   "spotify": [],
+   "title": "Blues After Hours"
+  },
+  "7002bf88-1269-4965-a772-4ba1e7a91eaa::Bach: The Goldberg Variations": {
+   "reason": "配布データに合う作品がない",
+   "spotify": [],
+   "title": "Bach: The Goldberg Variations"
+  },
+  "72359492-22be-4ed9-aaa0-efa434fb2b01::At Fillmore East": {
+   "rg": "d757b87e-4a3b-38ec-9246-548baeff5ceb",
+   "spotify": [
+    "0Y5Wlv2OJKaW0uDJ5HnUfy"
+   ],
+   "title": "At Fillmore East"
+  },
+  "72359492-22be-4ed9-aaa0-efa434fb2b01::Eat a Peach": {
+   "rg": "0b1189ad-0bdf-34bc-89e4-ff05133ec51b",
+   "spotify": [
+    "3MJH2Hkxy7I1CHoElVxDZL"
+   ],
+   "title": "Eat a Peach"
+  },
+  "72c536dc-7137-4477-a521-567eeb840fa8::Highway 61 Revisited": {
+   "reason": "配布データに合う作品が 2 つあり、1つに決まらない",
+   "spotify": [],
+   "title": "Highway 61 Revisited"
+  },
+  "79491354-3d83-40e3-9d8e-7592d58d790a::Machine Head": {
+   "rg": "d00243c5-adcf-3018-9aa7-1957d7a5a774",
+   "spotify": [
+    "32NQ56VZDTXSH3SMv4XSGN",
+    "3vf9XhG5wL3J0kVZhCEumf",
+    "1PYl2uQNd51wwrEVsjEgg1",
+    "4ufVNYBWywTd6RJdYCtzE3"
+   ],
+   "title": "Machine Head"
+  },
+  "82b1f5fd-cd31-41a9-b5d4-7e33f0eb9751::Otis Blue/Otis Redding Sings Soul": {
+   "rg": "2c8fd4f3-1523-3604-97dd-18ba222e2f3b",
+   "spotify": [
+    "2P0TLZSGxpDmYdp16bI4hv"
+   ],
+   "title": "Otis Blue/Otis Redding Sings Soul"
+  },
+  "83d91898-7763-47d7-b03b-b92132375c47::Wish You Were Here": {
+   "rg": "1a272023-10d3-38ee-bab3-317b55fcc21d",
+   "spotify": [
+    "0bCAjiUamIFqKJsekOYuRw",
+    "3jlnaVYWc3QEqwCtdYCDS7"
+   ],
+   "title": "Wish You Were Here"
+  },
+  "8446fcca-109e-4c6d-a2ff-5a269b32b4c2::Return to Forever": {
+   "reason": "配布データの盤に Spotify のリンクがない",
+   "rg": "46fa76ea-8bed-3f13-808b-ac313db502b8",
+   "spotify": [],
+   "title": "Return to Forever"
+  },
+  "851827d6-ae31-4093-a166-1420cac610a4::Rejuvenation": {
+   "reason": "配布データの盤に Spotify のリンクがない",
+   "rg": "ed25b54a-8287-375f-ae31-42c69785cec8",
+   "spotify": [],
+   "title": "Rejuvenation"
+  },
+  "8a8bbba6-72f7-4900-a306-c40b94f2631b::King of the Delta Blues Singers": {
+   "rg": "2609603b-cd7d-3ccf-aa58-94c38defac2c",
+   "spotify": [
+    "2IWaNq5o4tG1w6yxve5BMU"
+   ],
+   "title": "King of the Delta Blues Singers"
+  },
+  "8c90ad8c-9150-4c51-a1eb-342232e99d06::Music from Big Pink": {
+   "rg": "466fddac-8006-3e71-bbe7-7aa0f587aa88",
+   "spotify": [
+    "0ky5kdvfPxSmSpj03hpSAE",
+    "7xMofqABPoeUPkJjRJL5Ws"
+   ],
+   "title": "Music from Big Pink"
+  },
+  "8f2422ab-0ec6-4c92-80c4-afe9622fab32::Getz/Gilberto": {
+   "rg": "b248d212-aace-3c3e-a23d-e13aaac1f87a",
+   "spotify": [
+    "3JvFflPIx7bB6lJ4qId2Er",
+    "2W6Hvrtg2Zpc9dW4aBDbdP"
+   ],
+   "title": "Getz/Gilberto"
+  },
+  "9119e57f-1086-48b2-8a93-57feacb7f6d9::Snowflakes Are Dancing": {
+   "reason": "配布データの盤に Spotify のリンクがない",
+   "rg": "5be66654-a0a5-39bb-90d1-0224532ee319",
+   "spotify": [],
+   "title": "Snowflakes Are Dancing"
+  },
+  "9689aa5a-4471-4fb4-9721-07cecda0fa9f::The Low End Theory": {
+   "rg": "c3733436-fcba-3c08-b082-d548df5c5139",
+   "spotify": [
+    "1p12OAWwudgMqfMzjMvl2a"
+   ],
+   "title": "The Low End Theory"
+  },
+  "985c709c-7771-4de3-9024-7bda29ebe3f9::Come Away with Me": {
+   "rg": "6ccac9d2-22ed-33de-bd5d-f2aadcacf7f8",
+   "spotify": [
+    "1JvoMzqg04nC29gam4Qaiq",
+    "6PguISnE2nz7CuhnIAWhQF",
+    "3ul9GmXlTkmRMh3OciXxFR",
+    "38niOCuDsxhw0jIGL6Q2Ph",
+    "3ArSFkv4OQOosOvYTrZNIl"
+   ],
+   "title": "Come Away with Me"
+  },
+  "9a3bf45c-347d-4630-894d-7cf3e8e0b632::Abraxas": {
+   "rg": "43424c73-fc58-36b0-b9cf-f8b057ac0603",
+   "spotify": [
+    "1CHUXwuge9A7L2KiA3vnR6"
+   ],
+   "title": "Abraxas"
+  },
+  "9fadfba9-ecae-4383-a4d8-47b043cea19a::John Barleycorn Must Die": {
+   "rg": "3770d5ce-e0e1-3389-9acf-cd38f0722baf",
+   "spotify": [
+    "2TjodugH6rA5ZHPsWVErmw",
+    "6wDCNTOXnKI8E4WrsdeJH9"
+   ],
+   "title": "John Barleycorn Must Die"
+  },
+  "D'Angelo::Voodoo": {
+   "rg": "9605c075-c64c-366b-ad7f-ec98523fc162",
+   "spotify": [
+    "2lO9yuuIDgBpSJzxTh3ai8",
+    "69KQt06AA4M3IQOzK608WQ"
+   ],
+   "title": "Voodoo"
+  },
+  "Derek and the Dominos::Layla and Other Assorted Love Songs": {
+   "rg": "ba53dcbd-9328-3cf7-bc72-179b4512867e",
+   "spotify": [
+    "5iIWnMgvSM8uEBwXKsPcXM",
+    "7EC1uzqEoYL2i3ZlFzGnMf"
+   ],
+   "title": "Layla and Other Assorted Love Songs"
+  },
+  "Dr. John::Dr. John's Gumbo": {
+   "reason": "配布データの盤に Spotify のリンクがない",
+   "rg": "d05e634f-6132-3c72-ae1e-0590fc1b99d0",
+   "spotify": [],
+   "title": "Dr. John's Gumbo"
+  },
+  "Little Feat::Dixie Chicken": {
+   "rg": "42099734-1f34-30d4-bec8-413fe7bb34cd",
+   "spotify": [
+    "4xtCtXkGuTbHQwTaVd5FCF",
+    "5Dm3tMk15oDx0eC1Q2SvZx"
+   ],
+   "title": "Dixie Chicken"
+  },
+  "The Black Crowes::Shake Your Money Maker": {
+   "rg": "456a8f06-5f7f-3c30-9be9-111355526469",
+   "spotify": [
+    "2NRRQLuW6j3EsoWpIl2MR3"
+   ],
+   "title": "Shake Your Money Maker"
+  },
+  "Todd Rundgren::Something/Anything?": {
+   "rg": "edbaf38a-ba3c-3d21-981c-879fe4ac6c76",
+   "spotify": [
+    "5pNzs0yJU8BU40iWoSszG1"
+   ],
+   "title": "Something/Anything?"
+  },
+  "a41ac10f-0a56-4672-9161-b83f9b223559::Astral Weeks": {
+   "rg": "7d568f14-d86e-3584-97d0-c1824599de04",
+   "spotify": [
+    "4pG3bKkbmReDt5QTDn3JDz",
+    "5PBbOTrlaXQauwwcq2ZiWO"
+   ],
+   "title": "Astral Weeks"
+  },
+  "a6de8ef9-b1a1-4756-97aa-481bbb8a4069::Hejira": {
+   "rg": "039f2ae4-36dd-3608-9103-67ce7f6c9288",
+   "spotify": [
+    "3Z0qQc09rmk4JYtIaxEx2J"
+   ],
+   "title": "Hejira"
+  },
+  "a81259a0-a2f5-464b-866e-71220f2739f1::Tres Hombres": {
+   "rg": "3aee7fe4-813e-3f04-8280-8d25f066f143",
+   "spotify": [
+    "0DOXzXXIHrYOxUvyCsucfX",
+    "0Em8m9kRctyH9S3MTXAHvY"
+   ],
+   "title": "Tres Hombres"
+  },
+  "a85b66d2-34df-4d5a-8c0d-d585b8a14ce1::Midnight Blue": {
+   "reason": "配布データの盤に Spotify のリンクがない",
+   "rg": "88861537-d884-370c-800d-7b4a7aed782c",
+   "spotify": [],
+   "title": "Midnight Blue"
+  },
+  "afdb7919-059d-43c1-b668-ba1d265e7e42::What's Going On": {
+   "rg": "c1fa4d2c-ec62-37d5-b01d-6df7f8fd2c90",
+   "spotify": [
+    "1tIrtPivfbpXp1Fp9fdhsg",
+    "2v6ANhWhZBUKkg6pJJBs3B",
+    "1rfm091srlg2gIh9a2m92J",
+    "7qD9oSiS3xFJsw2oSV2akp"
+   ],
+   "title": "What's Going On"
+  },
+  "b071f9fa-14b0-4217-8e97-eb41da73f598::Sticky Fingers": {
+   "rg": "4a4213d0-f224-3d51-bcca-476f61162681",
+   "spotify": [
+    "0ucOpNNckY0op5B1yfW6pv",
+    "29m6DinzdaD0OPqWKGyMdz"
+   ],
+   "title": "Sticky Fingers"
+  },
+  "b7ec4c54-1f93-4bf2-957f-7b9921ab84ea::There's a Riot Goin' On": {
+   "rg": "d8b8448a-2634-3e92-ac86-cf55e018f825",
+   "spotify": [
+    "29f2cOueckYE8Nc1pkJjrU"
+   ],
+   "title": "There's a Riot Goin' On"
+  },
+  "ba550d0e-adac-4864-b88b-407cab5e76af::McCartney": {
+   "rg": "d6a52dc7-f4fa-4d10-89d9-5a99d178dae9",
+   "spotify": [
+    "2lOll0xAGw8FPjwmwopAKT",
+    "24lX0YfUlQfqb2T2GioLji"
+   ],
+   "title": "McCartney"
+  },
+  "bd13909f-1c29-4c27-a874-d4aaf27c5b1a::Rumours": {
+   "rg": "416bb5e5-c7d1-3977-8fd7-7c9daf6c2be6",
+   "spotify": [
+    "1bt6q2SruMsBtcerNVtpZB",
+    "3nuRoTy7gi52Z4C0negdw1",
+    "0BwWUstDMUbgq2NYONRqlu"
+   ],
+   "title": "Rumours"
+  },
+  "c296e10c-110a-4103-9e77-47bfebb7fb2e::Catch a Fire": {
+   "reason": "配布データに合う作品がない",
+   "spotify": [],
+   "title": "Catch a Fire"
+  },
+  "c544ed4d-2390-4442-a83e-1ea2883b09c8::(Pronounced 'Lĕh-'nérd 'Skin-'nérd)": {
+   "rg": "33446893-8c9f-30b6-aa73-d719df371430",
+   "spotify": [
+    "6DExt1eX4lflLacVjHHbOs",
+    "3THuBNp86ScbTXwpTmAbdw"
+   ],
+   "title": "(Pronounced 'Lĕh-'nérd 'Skin-'nérd)"
+  },
+  "c544ed4d-2390-4442-a83e-1ea2883b09c8::Second Helping": {
+   "reason": "配布データの盤に Spotify のリンクがない",
+   "rg": "cbff20dc-1ed7-3579-9a60-c705e88bdf19",
+   "spotify": [],
+   "title": "Second Helping"
+  },
+  "ca5b38c2-f39d-45a4-ad3d-daf4448846ef::Howlin' Wolf": {
+   "rg": "8619edca-cb46-355d-a3a0-d27ca32fab2d",
+   "spotify": [
+    "26TtzBrPdUkHMSTPSbctbl"
+   ],
+   "title": "Howlin' Wolf"
+  },
+  "cfbc0924-0035-4d6c-8197-f024653af823::Illmatic": {
+   "rg": "28298e2c-4d70-3eed-a0f5-a3280c662b3d",
+   "spotify": [
+    "3kEtdS2pH6hKcMU9Wioob1",
+    "4Ylo6qvhUY2h7VqEJHfYcy",
+    "6oSHgr3TZJPCFshYUfBDqE"
+   ],
+   "title": "Illmatic"
+  },
+  "d1947987-9614-49ae-bd36-8000e6b6f7d0::Mothership Connection": {
+   "rg": "cb69bfc6-a15c-34cd-b1af-76b6481bf09a",
+   "spotify": [
+    "4q1HNSka8CzuLvC8ydcsD2"
+   ],
+   "title": "Mothership Connection"
+  },
+  "d6ae4b23-965f-485a-b2c2-66c43ffaef20::Getting Ready...": {
+   "rg": "20bf4733-8961-3f49-b112-db44a42a2254",
+   "spotify": [
+    "2bNjljctm6ynfp9Xzdy7RI"
+   ],
+   "title": "Getting Ready..."
+  },
+  "dcb03ce3-67a5-4eb3-b2d1-2a12d93a38f3::Live at the Regal": {
+   "rg": "a4d2a86c-bbd6-352b-b9fa-f9da86df842c",
+   "spotify": [
+    "7njGz7ZeDXL6cH3VnflcQ2"
+   ],
+   "title": "Live at the Regal"
+  },
+  "e01c3376-15fa-40d7-b747-5f219bdefdd7::Aja": {
+   "rg": "8588c5a5-b491-37a4-8d51-2227346a072e",
+   "spotify": [
+    "51XjnQQ9SR8VSEpxPO9vrW"
+   ],
+   "title": "Aja"
+  },
+  "e33e1ccf-a3b9-4449-a66a-0091e8f55a60::Revelator": {
+   "rg": "4416e00f-bb4d-4018-986d-d5e7e7db220d",
+   "spotify": [
+    "3nvebrk47Qs9bTipgUgup7",
+    "5nw59E0AufsmINH30cTzW5"
+   ],
+   "title": "Revelator"
+  },
+  "e4aa4f0c-3d21-4ad2-ad2a-7d34da50373e::A LONG VACATION": {
+   "rg": "72f4f65e-18be-4d99-8dae-72a652deb98c",
+   "spotify": [
+    "3eUV7xEoXqQb43ek7Db04H"
+   ],
+   "title": "A LONG VACATION"
+  },
+  "f27ec8db-af05-4f36-916e-3d57f91ecf5e/01": {
+   "rg": "97e0014d-a267-33a0-a868-bb4e2552918a",
+   "spotify": [
+    "0F4XW0iBOhNFkbn1BuQ8cu",
+    "6pam66S3gqDo0Yy4cjlR9G"
+   ],
+   "title": "Got to Be There"
+  },
+  "f27ec8db-af05-4f36-916e-3d57f91ecf5e/02": {
+   "rg": "51343255-0ad3-3635-9aa2-548ba939b23e",
+   "spotify": [
+    "3xo2soey9XEBI5DlmT4KlQ",
+    "3j7pUFDRub9Q5NztcYKyaR"
+   ],
+   "title": "Ben"
+  },
+  "f27ec8db-af05-4f36-916e-3d57f91ecf5e/03": {
+   "rg": "06b064b9-01e7-32d8-b585-86404584e795",
+   "spotify": [
+    "19vhLDr0Fw8Lja1I8xVV09"
+   ],
+   "title": "Music & Me"
+  },
+  "f27ec8db-af05-4f36-916e-3d57f91ecf5e/04": {
+   "rg": "50b9d7de-9124-33c0-83a3-76722bf346e5",
+   "spotify": [
+    "6leeBdAohG7zhybC3Cmu8W"
+   ],
+   "title": "Forever, Michael"
+  },
+  "f27ec8db-af05-4f36-916e-3d57f91ecf5e/05": {
+   "rg": "ee749c63-5699-38e0-b565-7e84414648d9",
+   "spotify": [
+    "2ZytN2cY4Zjrr9ukb2rqTP"
+   ],
+   "title": "Off the Wall"
+  },
+  "f27ec8db-af05-4f36-916e-3d57f91ecf5e/06": {
+   "rg": "f32fab67-77dd-3937-addc-9062e28e4c37",
+   "spotify": [
+    "2ANVost0y2y52ema1E9xAZ",
+    "1C2h7mLntPSeVYciMRTF4a",
+    "57TzZhbqvYoUBzJSVKFVlG"
+   ],
+   "title": "Thriller"
+  },
+  "f27ec8db-af05-4f36-916e-3d57f91ecf5e/07": {
+   "rg": "a5711a77-42d1-3f4c-830c-e27a96f0800f",
+   "spotify": [
+    "24TAupSNVWSAHL0R7n71vm",
+    "3Us57CjssWnHjTUIXBuIeH"
+   ],
+   "title": "Bad"
+  },
+  "f27ec8db-af05-4f36-916e-3d57f91ecf5e/08": {
+   "rg": "d6b52521-0dfa-390f-970f-790174c22752",
+   "spotify": [
+    "0oX4SealMgNXrvRDhqqOKg"
+   ],
+   "title": "Dangerous"
+  },
+  "f27ec8db-af05-4f36-916e-3d57f91ecf5e/09": {
+   "rg": "2324e560-e8ba-302d-a43d-2ea5ec9c83f7",
+   "spotify": [
+    "3OBhnTLrvkoEEETjFA3Qfk"
+   ],
+   "title": "HIStory: Past, Present and Future, Book I"
+  },
+  "f27ec8db-af05-4f36-916e-3d57f91ecf5e/10": {
+   "rg": "c24c5313-da47-3155-8277-a6a1a4237966",
+   "spotify": [
+    "52E4RP7XDzalpIrOgSTgiQ"
+   ],
+   "title": "Invincible"
+  },
+  "f5426431-f490-4678-ad44-a75c71097bb4::Texas Flood": {
+   "reason": "配布データに合う作品がない",
+   "spotify": [],
+   "title": "Texas Flood"
+  },
+  "f5625c87-5a62-4b3b-a375-fe08a71acddc::Gospel Train": {
+   "reason": "配布データの盤に Spotify のリンクがない",
+   "rg": "7844500a-f161-3fcc-969a-20db5492bba4",
+   "spotify": [],
+   "title": "Gospel Train"
+  },
+  "f86f1f07-d182-45ce-ae93-ef610880ca72::Folk Singer": {
+   "reason": "配布データの盤に Spotify のリンクがない",
+   "rg": "7cd640e8-7009-3217-a085-08384da9e49a",
+   "spotify": [],
+   "title": "Folk Singer"
+  },
+  "fb7272ba-f130-4f0a-934d-6eeea4c18c9a::I'm Still in Love with You": {
+   "rg": "4a40960b-44b3-313c-8540-cde054d41bd9",
+   "spotify": [
+    "7hI0QCwcx9GB8MZK24IfTT"
+   ],
+   "title": "I'm Still in Love with You"
+  },
+  "fc6214b3-6d82-4803-be74-01ece1723e42::Hey Jude": {
+   "reason": "配布データの盤に Spotify のリンクがない",
+   "rg": "50fa28aa-efc1-38a8-a207-a129afd393b2",
+   "spotify": [],
+   "title": "Hey Jude"
+  },
+  "fd1a2d9d-9bb6-44de-83a3-41560658aba9::Live at Carnegie Hall": {
+   "rg": "8f1318d9-8a6f-3c4c-a6de-bcdabc7123e4",
+   "spotify": [
+    "0Stnb66v5cibvR22sFdLYx"
+   ],
+   "title": "Live at Carnegie Hall"
+  }
+ },
+ "dump": "2026-12-30 00:26:20.345146+00"
 }
