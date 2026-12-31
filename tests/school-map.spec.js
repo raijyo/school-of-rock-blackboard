@@ -51,7 +51,7 @@ for (const [label, hash] of [["世界", "#/"], ["日本", "#/jp/"]]) {
     // スクロールせずに全部見え、押す所は 44px 以上
     const fit = await page.evaluate(() => {
       const b = document.querySelector("#school-bigmap .bigmap-box");
-      const small = [...document.querySelectorAll("#school-bigmap button")].filter((e) => !e.hidden && e.getClientRects().length).filter((e) => { const r = e.getBoundingClientRect(); return r.height < 44 || r.width < 44; })
+      const small = [...document.querySelectorAll("#school-bigmap button")].filter((e) => !e.hidden && e.getClientRects().length).filter((e) => e.offsetHeight < 44 || e.offsetWidth < 44) // 押した瞬間の縮み（tap-pressed）は数えない
         .map((e) => { const r = e.getBoundingClientRect(); return `${e.className}「${e.textContent.trim().slice(0, 12)}」${Math.round(r.width)}×${Math.round(r.height)}`; });
       return { over: b.scrollHeight - b.clientHeight, small, bottom: b.getBoundingClientRect().bottom, h: innerHeight };
     });
