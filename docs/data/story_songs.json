@@ -15,6 +15,14 @@
    "video_channel": "Queen Official",
    "checked": "2026-12-29"
   },
+  "056e4f3e-d505-4dad-8ec1-d04f521cbb56": {
+   "song": "Giorgio by Moroder",
+   "video_id": "zhl-Cs1-sG4",
+   "video_title": "Daft Punk - Giorgio by Moroder (Official Audio)",
+   "video_channel": "DaftPunkVEVO",
+   "seconds": 554,
+   "checked": "2026-12-31"
+  },
   "06fb1c8b-566e-4cb2-985b-b467c90781d4": {
    "song": "Purple Haze",
    "video_id": "E8E11gM5Huo",
@@ -29,12 +37,32 @@
    "video_channel": "Prince - Topic",
    "checked": "2026-12-30"
   },
+  "080d552a-7f29-490c-86c1-34108c547a98": {
+   "song": "BARON",
+   "video_id": "",
+   "checked": "2026-12-31"
+  },
   "0febdcf7-4e1f-4661-9493-b40427de2c13": {
    "song": "C.R.E.A.M.",
    "video_id": "ecRs1sWZIL4",
    "video_title": "C.R.E.A.M. (Single Version)",
    "video_channel": "Wu-Tang Clan - Topic",
    "checked": "2026-12-30"
+  },
+  "1008b912-cbb1-4e4c-bd4d-b9adf6937e8e": {
+   "song": "A・RA・SHI",
+   "video_id": "mBbHQDocuGU",
+   "checked": "2026-12-31",
+   "video_title": "A･RA･SHI",
+   "video_channel": "ARASHI - Topic",
+   "seconds": 270
+  },
+  "10adbe5e-a2c0-4bf3-8249-2b4cbf6e6ca8": {
+   "song": "Unfinished Sympathy",
+   "video_id": "JuA-YPatiHU",
+   "video_title": "Unfinished Sympathy (Remastered 2006)",
+   "video_channel": "Massive Attack - Topic",
+   "checked": "2026-12-31"
   },
   "164f0d73-1234-4e2c-8743-d77bf2191051": {
    "song": "Jesus Walks",
@@ -63,6 +91,14 @@
    "video_title": "Cantaloupe Island (Remastered 1999/Rudy Van Gelder Edition)",
    "video_channel": "Herbie Hancock - Topic",
    "checked": "2026-12-30"
+  },
+  "2944824d-4c26-476f-a981-be849081942f": {
+   "song": "Little Girl Blue",
+   "video_id": "5t5IJAIkuUs",
+   "video_title": "Little Girl Blue (2013 - Remaster)",
+   "video_channel": "Nina Simone - Topic",
+   "seconds": 258,
+   "checked": "2026-12-31"
   },
   "2993f855-403f-4c6a-bea9-088cd5d354dc": {
    "song": "Hound Dog",
@@ -134,6 +170,13 @@
    "video_channel": "MilesDavisVEVO",
    "checked": "2026-12-29"
   },
+  "5700dcd4-c139-4f31-aa3e-6382b9af9032": {
+   "song": "Autobahn",
+   "video_id": "vkOZNJYAZ7c",
+   "video_title": "Autobahn (2009 Remaster)",
+   "video_channel": "Kraftwerk - Topic",
+   "checked": "2026-12-31"
+  },
   "57961a97-3796-4bf7-9f02-a985a8979ae9": {
    "song": "Ace of Spades",
    "video_id": "86Iwytfa6ms",
@@ -148,12 +191,28 @@
    "video_channel": "Metallica - Topic",
    "checked": "2026-12-29"
   },
+  "668fd73c-bf54-4310-a139-305517f05311": {
+   "song": "Blue Eyes Crying in the Rain",
+   "video_id": "vvA1iOwnnew",
+   "video_title": "Blue Eyes Crying in the Rain",
+   "video_channel": "Willie Nelson - Topic",
+   "seconds": 139,
+   "checked": "2026-12-31"
+  },
   "6c8fd0be-d961-454c-aee0-4366a6dbc993": {
    "song": "You Send Me",
    "video_id": "dGQtL1l5i0Q",
    "video_title": "You Send Me",
    "video_channel": "Sam Cooke - Topic",
    "checked": "2026-12-30"
+  },
+  "72c536dc-7137-4477-a521-567eeb840fa8": {
+   "song": "Like a Rolling Stone",
+   "video_id": "ZAigkYd0ipE",
+   "video_title": "Like a Rolling Stone",
+   "video_channel": "BOB DYLAN - Topic",
+   "seconds": 369,
+   "checked": "2026-12-31"
   },
   "79239441-bfd5-4981-a70c-55c3f15c1287": {
    "song": "Like a Virgin",
@@ -175,6 +234,13 @@
    "video_title": "Another Brick in the Wall, Pt. 2",
    "video_channel": "Pink Floyd - Topic",
    "checked": "2026-12-29"
+  },
+  "86e2e2ad-6d1b-44fd-9463-b6683718a1cc": {
+   "song": "Oxygène, Pt. 4",
+   "video_id": "jXuuYZpEAFk",
+   "video_title": "Jean-Michel Jarre - Oxygene, Pt. 4",
+   "video_channel": "Jean-Michel Jarre",
+   "checked": "2026-12-31"
   },
   "8a8bbba6-72f7-4900-a306-c40b94f2631b": {
    "song": "Cross Road Blues",
@@ -287,6 +353,14 @@
    "video_title": "Juicy",
    "video_channel": "The Notorious B.I.G. - Topic",
    "checked": "2026-12-30"
+  },
+  "dcb03ce3-67a5-4eb3-b2d1-2a12d93a38f3": {
+   "song": "Every Day I Have the Blues",
+   "video_id": "sl9tGmg4p88",
+   "video_title": "Every Day I Have The Blues (Live At The Regal Theater, Chicago, 1964)",
+   "video_channel": "B.B. King - Topic",
+   "seconds": 190,
+   "checked": "2026-12-31"
   },
   "ddcfbdcf-cf8d-4776-8a69-10f39376b5a2": {
    "song": "Where Did You Sleep Last Night",

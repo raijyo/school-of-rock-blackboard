@@ -40,6 +40,586 @@
    "video_title": "Dust My Blues",
    "video_channel": "Elmore James - Topic",
    "seconds": 192
+  },
+  "Derek and the Dominos::Layla and Other Assorted Love Songs": {
+   "song": "Layla",
+   "video_id": "TngViNw2pOo",
+   "checked": "2026-12-31",
+   "video_title": "Layla",
+   "video_channel": "Derek & The Dominos - Topic",
+   "seconds": 424
+  },
+  "e33e1ccf-a3b9-4449-a66a-0091e8f55a60::Revelator": {
+   "song": "Midnight in Harlem",
+   "video_id": "QC9rQcb5Kyg",
+   "checked": "2026-12-31",
+   "video_title": "Tedeschi Trucks Band - \"Midnight In Harlem\" (Solo)",
+   "video_channel": "Tedeschi Trucks Band",
+   "seconds": 173
+  },
+  "dcb03ce3-67a5-4eb3-b2d1-2a12d93a38f3::Live at the Regal": {
+   "song": "Every Day I Have the Blues",
+   "video_id": "sl9tGmg4p88",
+   "checked": "2026-12-31",
+   "video_title": "Every Day I Have The Blues (Live At The Regal Theater, Chicago, 1964)",
+   "video_channel": "B.B. King - Topic",
+   "seconds": 190
+  },
+  "10f89195-3af1-46f5-aa36-504aa3309f5a::Born Under a Bad Sign": {
+   "song": "Born Under a Bad Sign",
+   "video_id": "F2IqJtBL6yk",
+   "checked": "2026-12-31",
+   "video_title": "Born Under A Bad Sign",
+   "video_channel": "Albert King - Topic",
+   "seconds": 167
+  },
+  "d6ae4b23-965f-485a-b2c2-66c43ffaef20::Getting Ready...": {
+   "song": "Going Down",
+   "video_id": "KjFjaAbYizs",
+   "checked": "2026-12-31",
+   "video_title": "Going Down (Remastered 2000)",
+   "video_channel": "Freddie King - Topic",
+   "seconds": 203
+  },
+  "8a8bbba6-72f7-4900-a306-c40b94f2631b::King of the Delta Blues Singers": {
+   "song": "Cross Road Blues",
+   "video_id": "bJ_7nYEpkBo",
+   "checked": "2026-12-31",
+   "video_title": "Cross Road Blues",
+   "video_channel": "Robert Johnson - Topic",
+   "seconds": 149
+  },
+  "f86f1f07-d182-45ce-ae93-ef610880ca72::Folk Singer": {
+   "song": "My Home Is in the Delta",
+   "video_id": "72qwMuAqAXo",
+   "checked": "2026-12-31",
+   "video_title": "My Home Is In The Delta",
+   "video_channel": "Muddy Waters - Topic",
+   "seconds": 241
+  },
+  "ca5b38c2-f39d-45a4-ad3d-daf4448846ef::Howlin' Wolf": {
+   "song": "Spoonful",
+   "video_id": "4fjviTLYqoc",
+   "checked": "2026-12-31",
+   "video_title": "Spoonful",
+   "video_channel": "Howlin' Wolf - Topic",
+   "seconds": 170
+  },
+  "f5426431-f490-4678-ad44-a75c71097bb4::Texas Flood": {
+   "song": "Lenny",
+   "video_id": "",
+   "checked": "2026-12-31"
+  },
+  "06fb1c8b-566e-4cb2-985b-b467c90781d4::Electric Ladyland": {
+   "song": "All Along the Watchtower",
+   "video_id": "n1eZxT6Khog",
+   "checked": "2026-12-31",
+   "video_title": "All Along The Watchtower (previously unreleased alternate mix)",
+   "video_channel": "Jimi Hendrix - Topic",
+   "seconds": 242
+  },
+  "3f6ae36d-ffdb-40cf-98e6-8023cb1c41c9::Live": {
+   "song": "You've Got a Friend",
+   "video_id": "eKJ_6BplqBM",
+   "checked": "2026-12-31",
+   "video_title": "You've Got a Friend (Live)",
+   "video_channel": "Donny Hathaway - Topic",
+   "seconds": 272
+  },
+  "2ce02909-598b-44ef-a456-151ba0a3bd70::What'd I Say": {
+   "song": "What'd I Say",
+   "video_id": "8U3DT2nypv8",
+   "checked": "2026-12-31",
+   "video_title": "What'd I Say, Pt. 1 & 2 (2005 Stereo Remaster)",
+   "video_channel": "Ray Charles - Topic",
+   "seconds": 388
+  },
+  "8446fcca-109e-4c6d-a2ff-5a269b32b4c2::Return to Forever": {
+   "song": "What Game Shall We Play Today",
+   "video_id": "1uzo5eldn0I",
+   "checked": "2026-12-31",
+   "video_title": "What Game Shall We Play Today",
+   "video_channel": "Chick Corea - Topic",
+   "seconds": 266
+  },
+  "1ee18fb3-18a6-4c7f-8ba0-bc41cdd0462e::Talking Book": {
+   "song": "Superstition",
+   "video_id": "ftdZ363R9kQ",
+   "checked": "2026-12-31",
+   "video_title": "Superstition",
+   "video_channel": "Stevie Wonder - Topic",
+   "seconds": 267
+  },
+  "070d193a-845c-479f-980e-bef15710653e::Sign o' the Times": {
+   "song": "If I Was Your Girlfriend",
+   "video_id": "4n0j2ZAqeVk",
+   "checked": "2026-12-31",
+   "video_title": "If I Was Your Girlfriend",
+   "video_channel": "Prince - Topic",
+   "seconds": 227
+  },
+  "ba550d0e-adac-4864-b88b-407cab5e76af::McCartney": {
+   "song": "Maybe I'm Amazed",
+   "video_id": "yXUNW6lYom8",
+   "checked": "2026-12-31",
+   "video_title": "Maybe I'm Amazed",
+   "video_channel": "Paul McCartney - Topic",
+   "seconds": 232
+  },
+  "Todd Rundgren::Something/Anything?": {
+   "song": "I Saw the Light",
+   "video_id": "law3VnwHNrc",
+   "checked": "2026-12-31",
+   "video_title": "I Saw the Light (2006 Remaster)",
+   "video_channel": "Todd Rundgren - Topic",
+   "seconds": 180
+  },
+  "4f8a0d9b-5777-40da-b29a-e9753d5ae693::Back at the Chicken Shack": {
+   "song": "Back at the Chicken Shack",
+   "video_id": "3Q1GFRbeMMk",
+   "checked": "2026-12-31",
+   "video_title": "Back At The Chicken Shack",
+   "video_channel": "Jimmy Smith - Topic",
+   "seconds": 484
+  },
+  "377015fb-c02f-4b05-960b-e0df6a7ea99e::Green Onions": {
+   "song": "Green Onions",
+   "video_id": "VD6izVzuIkU",
+   "checked": "2026-12-31",
+   "video_title": "Green Onions (2023 Remaster)",
+   "video_channel": "Booker T. & The M.G.'s - Topic",
+   "seconds": 175
+  },
+  "79491354-3d83-40e3-9d8e-7592d58d790a::Machine Head": {
+   "song": "Highway Star",
+   "video_id": "Q4VkYR4Zj5w",
+   "checked": "2026-12-31",
+   "video_title": "Highway Star (2024 Remaster)",
+   "video_channel": "Deep Purple - Topic",
+   "seconds": 368
+  },
+  "72c536dc-7137-4477-a521-567eeb840fa8::Highway 61 Revisited": {
+   "song": "Like a Rolling Stone",
+   "video_id": "ZAigkYd0ipE",
+   "checked": "2026-12-31",
+   "video_title": "Like a Rolling Stone",
+   "video_channel": "BOB DYLAN - Topic",
+   "seconds": 369
+  },
+  "8c90ad8c-9150-4c51-a1eb-342232e99d06::Music from Big Pink": {
+   "song": "The Weight",
+   "video_id": "xLFAQuWFcTo",
+   "checked": "2026-12-31",
+   "video_title": "The Weight (Remastered 2000)",
+   "video_channel": "The Band - Topic",
+   "seconds": 276
+  },
+  "2f9ecbed-27be-40e6-abca-6de49d50299e::I Never Loved a Man the Way I Love You": {
+   "song": "I Never Loved a Man",
+   "video_id": "Ou2vVeRXO_s",
+   "checked": "2026-12-31",
+   "video_title": "I Never Loved a Man (The Way I Love You) [Stereo]",
+   "video_channel": "Aretha Franklin - Topic",
+   "seconds": 167
+  },
+  "fc6214b3-6d82-4803-be74-01ece1723e42::Hey Jude": {
+   "song": "Hey Jude",
+   "video_id": "iyh1CUY9ipQ",
+   "checked": "2026-12-31",
+   "video_title": "Hey Jude (2007 Remaster)",
+   "video_channel": "Wilson Pickett - Topic",
+   "seconds": 246
+  },
+  "b071f9fa-14b0-4217-8e97-eb41da73f598::Sticky Fingers": {
+   "song": "Wild Horses",
+   "video_id": "lJD2OtTaywo",
+   "checked": "2026-12-31",
+   "video_title": "Wild Horses (2009 Mix)",
+   "video_channel": "The Rolling Stones - Topic",
+   "seconds": 342
+  },
+  "82b1f5fd-cd31-41a9-b5d4-7e33f0eb9751::Otis Blue/Otis Redding Sings Soul": {
+   "song": "I've Been Loving You Too Long",
+   "video_id": "",
+   "checked": "2026-12-31"
+  },
+  "afdb7919-059d-43c1-b668-ba1d265e7e42::What's Going On": {
+   "song": "What's Going On",
+   "video_id": "xBvnBzjLJsc",
+   "checked": "2026-12-31",
+   "video_title": "What's Going On",
+   "video_channel": "Marvin Gaye - Topic",
+   "seconds": 233
+  },
+  "fb7272ba-f130-4f0a-934d-6eeea4c18c9a::I'm Still in Love with You": {
+   "song": "I'm Still in Love with You",
+   "video_id": "tS4W_A1X1pM",
+   "checked": "2026-12-31",
+   "video_title": "I'm Still in Love with You",
+   "video_channel": "Al Green - Topic",
+   "seconds": 194
+  },
+  "fd1a2d9d-9bb6-44de-83a3-41560658aba9::Live at Carnegie Hall": {
+   "song": "Grandma's Hands",
+   "video_id": "erARI_f9AvA",
+   "checked": "2026-12-31",
+   "video_title": "Grandma's Hands (Live at Carnegie Hall, New York, NY - October 1972)",
+   "video_channel": "Bill Withers - Topic",
+   "seconds": 294
+  },
+  "Dr. John::Dr. John's Gumbo": {
+   "song": "Iko Iko",
+   "video_id": "sA67NdU67ow",
+   "checked": "2026-12-31",
+   "video_title": "Iko Iko (2017 Remaster)",
+   "video_channel": "Dr. John - Topic",
+   "seconds": 255
+  },
+  "851827d6-ae31-4093-a166-1420cac610a4::Rejuvenation": {
+   "song": "Just Kissed My Baby",
+   "video_id": "bOqYjJTdRg4",
+   "checked": "2026-12-31",
+   "video_title": "Just Kissed My Baby (1997 Remaster)",
+   "video_channel": "The Meters - Topic",
+   "seconds": 285
+  },
+  "Little Feat::Dixie Chicken": {
+   "song": "Dixie Chicken",
+   "video_id": "yaHEfJApEVM",
+   "checked": "2026-12-31",
+   "video_title": "Dixie Chicken",
+   "video_channel": "Little Feat - Topic",
+   "seconds": 237
+  },
+  "20ff3303-4fe2-4a47-a1b6-291e26aa3438::Live at the Apollo": {
+   "song": "I'll Go Crazy",
+   "video_id": "PvCmu186Zws",
+   "checked": "2026-12-31",
+   "video_title": "I'll Go Crazy (Live At The Apollo Theater, 1962)",
+   "video_channel": "James Brown - Topic",
+   "seconds": 126
+  },
+  "b7ec4c54-1f93-4bf2-957f-7b9921ab84ea::There's a Riot Goin' On": {
+   "song": "Family Affair",
+   "video_id": "",
+   "checked": "2026-12-31"
+  },
+  "d1947987-9614-49ae-bd36-8000e6b6f7d0::Mothership Connection": {
+   "song": "Give Up the Funk",
+   "video_id": "xNpNTkSkrU8",
+   "checked": "2026-12-31",
+   "video_title": "Give Up The Funk (Tear The Roof Off The Sucker)",
+   "video_channel": "Parliament - Topic",
+   "seconds": 346
+  },
+  "663f8232-8c46-4851-803f-a91d31593b14::The Incredible Jazz Guitar of Wes Montgomery": {
+   "song": "Four on Six",
+   "video_id": "MBM7R9IgoTg",
+   "checked": "2026-12-31",
+   "video_title": "Wes Montgomery - Four On Six (Official Audio)",
+   "video_channel": "Wes Montgomery",
+   "seconds": 376
+  },
+  "a85b66d2-34df-4d5a-8c0d-d585b8a14ce1::Midnight Blue": {
+   "song": "Chitlins con Carne",
+   "video_id": "ylGjvwXV3HA",
+   "checked": "2026-12-31",
+   "video_title": "Chitlins Con Carne",
+   "video_channel": "Kenny Burrell - Topic",
+   "seconds": 331
+  },
+  "1a88b270-d763-48d5-a62c-2bb9cabb140c::Idle Moments": {
+   "song": "Idle Moments",
+   "video_id": "aq0m0hbCjFQ",
+   "checked": "2026-12-31",
+   "video_title": "Idle Moments (Rudy Van Gelder Edition / Remastered 1999)",
+   "video_channel": "Grant Green - Topic",
+   "seconds": 897
+  },
+  "561d854a-6a28-4aa7-8c99-323e6ce46c2a::Kind of Blue": {
+   "song": "So What",
+   "video_id": "zqNTltOGh5c",
+   "checked": "2026-12-31",
+   "video_title": "Miles Davis - So What (Official Video)",
+   "video_channel": "MilesDavisVEVO",
+   "seconds": 547
+  },
+  "561d854a-6a28-4aa7-8c99-323e6ce46c2a::In a Silent Way": {
+   "song": "In a Silent Way",
+   "video_id": "8bdBONxS-Es",
+   "checked": "2026-12-31",
+   "video_title": "In a Silent Way",
+   "video_channel": "Miles Davis - Topic",
+   "seconds": 1193
+  },
+  "27613b78-1b9d-4ec3-9db5-fa0743465fdd::Head Hunters": {
+   "song": "Chameleon",
+   "video_id": "WYRrIBqKsJ4",
+   "checked": "2026-12-31",
+   "video_title": "Chameleon",
+   "video_channel": "Herbie Hancock - Topic",
+   "seconds": 942
+  },
+  "4756395c-57ed-4a63-afb2-01117f14dff6::Blues Breakers with Eric Clapton": {
+   "song": "All Your Love",
+   "video_id": "",
+   "checked": "2026-12-31"
+  },
+  "6cb5d1ca-03ce-4656-92f5-bf35f53d1582::Fire and Water": {
+   "song": "All Right Now",
+   "video_id": "7cQ4jNDRTOo",
+   "checked": "2026-12-31",
+   "video_title": "All Right Now",
+   "video_channel": "Free - Topic",
+   "seconds": 334
+  },
+  "14a4bc78-1c2d-4ca7-8d1b-9b58076a2a17::Blow by Blow": {
+   "song": "Cause We've Ended as Lovers",
+   "video_id": "xiOPvOBd8IA",
+   "checked": "2026-12-31",
+   "video_title": "Cause We've Ended as Lovers",
+   "video_channel": "Jeff Beck - Topic",
+   "seconds": 342
+  },
+  "9fadfba9-ecae-4383-a4d8-47b043cea19a::John Barleycorn Must Die": {
+   "song": "Glad",
+   "video_id": "NBLBbNbGzBI",
+   "checked": "2026-12-31",
+   "video_title": "Glad (Remastered 2010)",
+   "video_channel": "Traffic - Topic",
+   "seconds": 420
+  },
+  "9a3bf45c-347d-4630-894d-7cf3e8e0b632::Abraxas": {
+   "song": "Black Magic Woman",
+   "video_id": "FF1gbewg6Y4",
+   "checked": "2026-12-31",
+   "video_title": "Black Magic Woman",
+   "video_channel": "Santana - Topic",
+   "seconds": 196
+  },
+  "bd13909f-1c29-4c27-a874-d4aaf27c5b1a::Rumours": {
+   "song": "Dreams",
+   "video_id": "PgagPdVM7bk",
+   "checked": "2026-12-31",
+   "video_title": "Fleetwood Mac - Dreams (Official Audio)",
+   "video_channel": "Fleetwood Mac",
+   "seconds": 258
+  },
+  "668fd73c-bf54-4310-a139-305517f05311::Red Headed Stranger": {
+   "song": "Blue Eyes Crying in the Rain",
+   "video_id": "vvA1iOwnnew",
+   "checked": "2026-12-31",
+   "video_title": "Blue Eyes Crying in the Rain",
+   "video_channel": "Willie Nelson - Topic",
+   "seconds": 139
+  },
+  "2819834e-4e08-47b0-a2c4-b7672318e8f0::Sweetheart of the Rodeo": {
+   "song": "You Ain't Goin' Nowhere",
+   "video_id": "zxzV5XoLpto",
+   "checked": "2026-12-31",
+   "video_title": "The Byrds - You Ain't Goin' Nowhere (Audio)",
+   "video_channel": "TheByrdsVEVO",
+   "seconds": 155
+  },
+  "c296e10c-110a-4103-9e77-47bfebb7fb2e::Catch a Fire": {
+   "song": "Concrete Jungle",
+   "video_id": "",
+   "checked": "2026-12-31"
+  },
+  "4f48167c-29b8-4bde-a749-6803ce0a3922::The Natch'l Blues": {
+   "song": "She Caught the Katy",
+   "video_id": "NYWLDTgmS9s",
+   "checked": "2026-12-31",
+   "video_title": "She Caught The Katy & Left Me A Mule To Ride (Album Version)",
+   "video_channel": "Taj Mahal - Topic",
+   "seconds": 207
+  },
+  "9689aa5a-4471-4fb4-9721-07cecda0fa9f::The Low End Theory": {
+   "song": "Verses from the Abstract",
+   "video_id": "",
+   "checked": "2026-12-31"
+  },
+  "D'Angelo::Voodoo": {
+   "song": "Untitled (How Does It Feel)",
+   "video_id": "a9T5GBbksno",
+   "checked": "2026-12-31",
+   "video_title": "Untitled (How Does It Feel) (Edit)",
+   "video_channel": "D'Angelo - Topic",
+   "seconds": 260
+  },
+  "cfbc0924-0035-4d6c-8197-f024653af823::Illmatic": {
+   "song": "The World Is Yours",
+   "video_id": "U_u6mqary2A",
+   "checked": "2026-12-31",
+   "video_title": "The World Is Yours",
+   "video_channel": "Nas - Topic",
+   "seconds": 291
+  },
+  "5700dcd4-c139-4f31-aa3e-6382b9af9032::Die Mensch-Maschine": {
+   "song": "Neon Lights",
+   "video_id": "7Mz2UuLS6oM",
+   "checked": "2026-12-31",
+   "video_title": "Neon Lights (2009 Remaster)",
+   "video_channel": "Kraftwerk - Topic",
+   "seconds": 533
+  },
+  "056e4f3e-d505-4dad-8ec1-d04f521cbb56::Random Access Memories": {
+   "song": "Giorgio by Moroder",
+   "video_id": "zhl-Cs1-sG4",
+   "checked": "2026-12-31",
+   "video_title": "Daft Punk - Giorgio by Moroder (Official Audio)",
+   "video_channel": "DaftPunkVEVO",
+   "seconds": 554
+  },
+  "9119e57f-1086-48b2-8a93-57feacb7f6d9::Snowflakes Are Dancing": {
+   "song": "Snowflakes Are Dancing",
+   "video_id": "",
+   "checked": "2026-12-31"
+  },
+  "7002bf88-1269-4965-a772-4ba1e7a91eaa::Bach: The Goldberg Variations": {
+   "song": "Goldberg Variations: Aria",
+   "video_id": "5xIrg3qZ3KA",
+   "checked": "2026-12-31",
+   "video_title": "Glenn Gould - Bach: The Goldberg Variations - Aria (1955 versus 1981)",
+   "video_channel": "Glenn Gould",
+   "seconds": 150
+  },
+  "8f2422ab-0ec6-4c92-80c4-afe9622fab32::Getz/Gilberto": {
+   "song": "The Girl from Ipanema",
+   "video_id": "v5DZ5clg-bg",
+   "checked": "2026-12-31",
+   "video_title": "The Girl From Ipanema",
+   "video_channel": "Stan Getz - Topic",
+   "seconds": 175
+  },
+  "4bd19b19-4ef4-42e0-ac5c-a21f709d248b::風街ろまん": {
+   "song": "風をあつめて",
+   "video_id": "",
+   "checked": "2026-12-31"
+  },
+  "078be324-de92-4c72-9371-65bdcf324154::HOSONO HOUSE": {
+   "song": "恋は桃色",
+   "video_id": "",
+   "checked": "2026-12-31"
+  },
+  "0d27f48b-c8d7-464b-85e5-5a2b823436c9::ひこうき雲": {
+   "song": "ひこうき雲",
+   "video_id": "",
+   "checked": "2026-12-31"
+  },
+  "e4aa4f0c-3d21-4ad2-ad2a-7d34da50373e::A LONG VACATION": {
+   "song": "君は天然色",
+   "video_id": "",
+   "checked": "2026-12-31"
+  },
+  "200f9a9d-8d9d-47de-853a-c89c12d14212::憂歌団": {
+   "song": "嫌んなった",
+   "video_id": "",
+   "checked": "2026-12-31"
+  },
+  "e01c3376-15fa-40d7-b747-5f219bdefdd7::Aja": {
+   "song": "Peg",
+   "video_id": "u_pt3khMRFs",
+   "checked": "2026-12-31",
+   "video_title": "Peg",
+   "video_channel": "Steely Dan - Topic",
+   "seconds": 237
+  },
+  "83d91898-7763-47d7-b03b-b92132375c47::Wish You Were Here": {
+   "song": "Wish You Were Here",
+   "video_id": "-0MQXbcw-co",
+   "checked": "2026-12-31",
+   "video_title": "Wish You Were Here",
+   "video_channel": "Pink Floyd - Topic",
+   "seconds": 322
+  },
+  "f5625c87-5a62-4b3b-a375-fe08a71acddc::Gospel Train": {
+   "song": "Up Above My Head",
+   "video_id": "ej3J8OVkqXc",
+   "checked": "2026-12-31",
+   "video_title": "Up Above My Head There's Music In The Air",
+   "video_channel": "Sister Rosetta Tharpe - Topic",
+   "seconds": 146
+  },
+  "0f0da09c-3940-4cb5-879f-4cea28907810::Nick of Time": {
+   "song": "Nick of Time",
+   "video_id": "ztkpEJOJGDI",
+   "checked": "2026-12-31",
+   "video_title": "Bonnie Raitt - Nick Of Time",
+   "video_channel": "BonnieRaittVEVO",
+   "seconds": 228
+  },
+  "a6de8ef9-b1a1-4756-97aa-481bbb8a4069::Hejira": {
+   "song": "Hejira",
+   "video_id": "950W4Rh7z3E",
+   "checked": "2026-12-31",
+   "video_title": "Hejira (2024 Remaster)",
+   "video_channel": "Joni Mitchell - Topic",
+   "seconds": 405
+  },
+  "The Black Crowes::Shake Your Money Maker": {
+   "song": "Hard to Handle",
+   "video_id": "BRcs_OzQb14",
+   "checked": "2026-12-31",
+   "video_title": "The Black Crowes - Hard To Handle",
+   "video_channel": "TheBlackCrowesVEVO",
+   "seconds": 199
+  },
+  "c544ed4d-2390-4442-a83e-1ea2883b09c8::Second Helping": {
+   "song": "Sweet Home Alabama",
+   "video_id": "-p8GXZcdrIk",
+   "checked": "2026-12-31",
+   "video_title": "Lynyrd Skynyrd - Sweet Home Alabama (Lyric Video)",
+   "video_channel": "LynyrdSkynyrdVEVO",
+   "seconds": 286
+  },
+  "5182c1d9-c7d2-4dad-afa0-ccfeada921a8::Paranoid": {
+   "song": "Iron Man",
+   "video_id": "3TJkO9VNxwk",
+   "checked": "2026-12-31",
+   "video_title": "Iron Man",
+   "video_channel": "Black Sabbath - Topic",
+   "seconds": 354
+  },
+  "678d88b2-87b0-403b-b63d-5da7465aecc3::Led Zeppelin IV": {
+   "song": "When the Levee Breaks",
+   "video_id": "JM3fodiK9rY",
+   "checked": "2026-12-31",
+   "video_title": "Led Zeppelin - When The Levee Breaks (Official Audio)",
+   "video_channel": "Led Zeppelin",
+   "seconds": 429
+  },
+  "4dca4bb2-23ba-4103-97e6-5810311db33a::Superfly": {
+   "song": "Superfly",
+   "video_id": "vTWZ2e0sLaQ",
+   "checked": "2026-12-31",
+   "video_title": "Superfly",
+   "video_channel": "Curtis Mayfield - Topic",
+   "seconds": 234
+  },
+  "2944824d-4c26-476f-a981-be849081942f::Little Girl Blue": {
+   "song": "Little Girl Blue",
+   "video_id": "5t5IJAIkuUs",
+   "checked": "2026-12-31",
+   "video_title": "Little Girl Blue (2013 - Remaster)",
+   "video_channel": "Nina Simone - Topic",
+   "seconds": 258
+  },
+  "a41ac10f-0a56-4672-9161-b83f9b223559::Astral Weeks": {
+   "song": "Sweet Thing",
+   "video_id": "JFAp3aRJ2vA",
+   "checked": "2026-12-31",
+   "video_title": "Sweet Thing (2015 Remaster)",
+   "video_channel": "Van Morrison - Topic",
+   "seconds": 263
+  },
+  "985c709c-7771-4de3-9024-7bda29ebe3f9::Come Away with Me": {
+   "song": "Don't Know Why",
+   "video_id": "ZY7F59xiEcY",
+   "checked": "2026-12-31",
+   "video_title": "Don't Know Why (First Sessions Demo)",
+   "video_channel": "Norah Jones - Topic",
+   "seconds": 190
   }
  }
 }

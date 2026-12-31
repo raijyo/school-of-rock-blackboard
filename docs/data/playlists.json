@@ -299,7 +299,96 @@
     }
   ],
   "classical": [],
-  "electronic": [],
+  "electronic": [
+    {
+      "artist_id": "5700dcd4-c139-4f31-aa3e-6382b9af9032",
+      "artist": "Kraftwerk",
+      "title": "Autobahn",
+      "year": "1974",
+      "why": "車の始動音やクラクションを挟み、長尺の電子音楽でドイツの高速道路を走る感覚を描いた。",
+      "video_id": "vkOZNJYAZ7c",
+      "video_title": "Autobahn (2009 Remaster)",
+      "video_channel": "Kraftwerk - Topic",
+      "checked": "2026-12-31"
+    },
+    {
+      "artist_id": "57fca0e2-f9ad-4ae6-af9d-6a6f50cbcd5f",
+      "artist": "Vangelis",
+      "title": "Pulstar",
+      "year": "1976",
+      "why": "『反射率０・３９』の冒頭曲で、速いシーケンサーの上に旋律を重ね、最後に時報が入る。",
+      "video_id": "ZvnJWnml-XI",
+      "video_title": "Pulstar",
+      "video_channel": "Vangelis - Topic",
+      "checked": "2026-12-31"
+    },
+    {
+      "artist_id": "86e2e2ad-6d1b-44fd-9463-b6683718a1cc",
+      "artist": "Jean-Michel Jarre",
+      "title": "Oxygène, Pt. 4",
+      "year": "1977",
+      "why": "白色雑音が波のように寄せる背景から、高いシンセの旋律が電子ドラムの拍に乗って現れる。",
+      "video_id": "jXuuYZpEAFk",
+      "video_title": "Jean-Michel Jarre - Oxygene, Pt. 4",
+      "video_channel": "Jean-Michel Jarre",
+      "checked": "2026-12-31"
+    },
+    {
+      "artist_id": "6d072aa8-c851-49c5-92f9-cbca05f4bed9",
+      "artist": "Orchestral Manoeuvres in the Dark",
+      "title": "Enola Gay",
+      "year": "1980",
+      "why": "広島に原爆を落とした航空機を題材に、明るいシンセの反復で重い内容の歌詞を際立たせた。",
+      "video_id": "HaFnvuYKlZ8",
+      "video_title": "Enola Gay (Remastered 2019)",
+      "video_channel": "Orchestral Manoeuvres In The Dark - Topic",
+      "checked": "2026-12-31"
+    },
+    {
+      "artist_id": "ff95eb47-41c4-4f7f-a104-cdc30f02e872",
+      "artist": "Brian Eno",
+      "title": "An Ending (Ascent)",
+      "year": "1983",
+      "why": "アポロ計画を扱った映像作品のために作られ、拍を刻まないシンセの和音がゆっくり移り変わる。",
+      "video_id": "hvzQQOAjuoU",
+      "video_title": "An Ending (Ascent) (Remastered 2005)",
+      "video_channel": "Brian Eno - Topic",
+      "checked": "2026-12-31"
+    },
+    {
+      "artist_id": "10adbe5e-a2c0-4bf3-8249-2b4cbf6e6ca8",
+      "artist": "Massive Attack",
+      "title": "Unfinished Sympathy",
+      "year": "1991",
+      "why": "シャラ・ネルソンの歌に弦楽隊を配し、映像では彼女がロサンゼルスの通りを一続きのショットで歩く。",
+      "video_id": "JuA-YPatiHU",
+      "video_title": "Unfinished Sympathy (Remastered 2006)",
+      "video_channel": "Massive Attack - Topic",
+      "checked": "2026-12-31"
+    },
+    {
+      "artist_id": "8970d868-0723-483b-a75b-51088913d3d4",
+      "artist": "Moby",
+      "title": "Go",
+      "year": "1991",
+      "why": "ドラマ『ツイン・ピークス』のローラの主題を弾き直した音が、レイヴ向けのビートと交差する。",
+      "video_id": "DiRc0aDAyD4",
+      "video_title": "Go (Woodtick Mix)",
+      "video_channel": "Moby - Topic",
+      "checked": "2026-12-31"
+    },
+    {
+      "artist_id": "2841d983-f8c3-432a-af02-7407a84580a8",
+      "artist": "Merzbow",
+      "title": "Woodpecker No. 1",
+      "year": "1996",
+      "why": "『パルス・デーモン』の冒頭を占め、キツツキのような細かい打音が厚い電子ノイズを突き抜ける。",
+      "video_id": "x4JRiZmGVMo",
+      "video_title": "Woodpecker No. 1",
+      "video_channel": "Merzbow - Topic",
+      "checked": "2026-12-31"
+    }
+  ],
   "folk": [],
   "hiphop": [
     {
