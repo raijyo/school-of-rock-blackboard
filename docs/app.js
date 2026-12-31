@@ -720,7 +720,8 @@
           h("button", { type: "button", class: "chip debug-fill", onclick: debugFillAll }, "全部そろえる"));
         return;
       }
-      const inp = h("input", { type: "password", class: "debug-word", autocomplete: "off", "aria-label": "合言葉" });
+      // 合言葉は日本語。type="password" だと、スマホのキーボードが英数字だけになり日本語を打てない
+      const inp = h("input", { type: "text", class: "debug-word", autocomplete: "off", autocapitalize: "off", spellcheck: "false", lang: "ja", placeholder: "合言葉", "aria-label": "合言葉" });
       const msg = h("p", { class: "about-note debug-msg", role: "status" });
       const go = h("button", { type: "submit", class: "chip debug-go" }, "入れる");
       const form = h("form", { class: "debug-form" }, inp, go);

@@ -183,6 +183,8 @@ test("デバッグ（061・070）: 違う合言葉では何も変わらない。
   await page.evaluate(() => { location.hash = "#/about"; });
   await expect(page.locator("#about")).toBeVisible();
   await page.locator(".about-debug-open").click();
+  // スマホで日本語を打てる欄か（password の欄だと、スマホのキーボードが英数字だけになる）
+  await expect(page.locator(".debug-word")).toHaveAttribute("type", "text");
   await page.locator(".debug-word").fill("まちがい");
   await page.locator(".debug-go").click();
   await expect(page.locator(".debug-msg")).toContainText("ちがいます");
