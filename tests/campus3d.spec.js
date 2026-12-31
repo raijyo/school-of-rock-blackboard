@@ -141,7 +141,7 @@ test("校内マップ（100）: 開いた建物の部屋の名札は14px以上�
       await openBuilding(page, b);
       const R = await roomRects(page);
       const box = await page.locator("#school-bigmap .c3-wrap").boundingBox();
-      const extra = await page.evaluate(() => [...document.querySelectorAll("#school-bigmap .c3-tag:not([hidden]) button, #school-bigmap .c3-reset")].map((e) => { const r = e.getBoundingClientRect(); return { key: e.className, x: r.left, y: r.top, w: r.width, h: r.height, font: parseFloat(getComputedStyle(e).fontSize) }; }));
+      const extra = await page.evaluate(() => [...document.querySelectorAll("#school-bigmap .c3-tag:not([hidden]) button, #school-bigmap .c3-reset, #school-bigmap .c3-here:not([hidden])")].map((e) => { const r = e.getBoundingClientRect(); return { key: e.className, x: r.left, y: r.top, w: r.width, h: r.height, font: parseFloat(getComputedStyle(e).fontSize) }; }));
       console.log(`C3LABEL ${testInfo.project.name} ${hash} ${b}: ${R.length}枚 いちばん小さい字=${Math.min(...R.map((r) => r.font))}px 幅=${Math.min(...R.map((r) => r.w)).toFixed(0)} 高さ=${Math.min(...R.map((r) => r.h)).toFixed(0)}`);
       expect(R.length, `${b} の部屋`).toBeGreaterThan(0);
       for (const r of R) {
@@ -170,6 +170,9 @@ test("校内マップ（100）: 開いた建物の部屋の名札は14px以上�
   await page.mouse.up();
   await page.waitForTimeout(900);
   expect(Math.abs((await c3(page)).yaw - y0), "なぞると回る").toBeGreaterThan(0.5);
+  // 回したあとも、「いまここ」が建物の名札に重ならない
+  const tags = await page.evaluate(() => [...document.querySelectorAll("#school-bigmap .c3-tag:not([hidden]) button, #school-bigmap .c3-here:not([hidden])")].map((e) => { const r = e.getBoundingClientRect(); return { key: e.textContent, x: r.left, y: r.top, w: r.width, h: r.height }; }));
+  for (let i = 0; i < tags.length; i++) for (let j = i + 1; j < tags.length; j++) expect(over(tags[i], tags[j]), `回したあと ${tags[i].key} と ${tags[j].key}`).toBe(false);
   await shot(page, testInfo, "100_回した");
 });
 

@@ -35,6 +35,7 @@
 .c3-room[hidden] { display: none; }
 .c3-room small { font-size: 14px; color: #6a5a4a; }
 .c3-room.here { background: #ffd95a; }
+.c3-room .c3-room-here { color: #2b2219; white-space: nowrap; }
 .c3-room.closed { background: rgba(220, 214, 200, .94); cursor: default; }
 .c3-here { position: absolute; left: 0; top: 0; font-size: 14px; line-height: 1.2; padding: 2px 6px; border-radius: 8px; background: #ffd95a; color: #2b2219; pointer-events: none; white-space: nowrap; }
 .c3-here[hidden] { display: none; }
@@ -427,6 +428,7 @@
           bt.dataset.i = String(i);
           bt.append(el("span", "", r.name));
           if (r.closed) { bt.append(el("small", "", "準備中")); bt.disabled = true; }
+          if (r.here) bt.append(el("small", "c3-room-here", "いまここ")); // 開いた建物では、いまいる部屋の名札の中に出す（外の札は名札に重なるため）
           bt.setAttribute("aria-label", r.closed ? `${r.name}（準備中）` : `${r.name}へ行く`);
           bt.addEventListener("click", (e) => { e.stopPropagation(); S.ctx.go(b.id, r.key); });
           S.layer.append(bt);
@@ -450,7 +452,7 @@
       const c = r.i % b.cols, w = Math.floor(r.i / b.cols), cw = b.w / b.cols, cd = b.d / b.rows, L = lift(b.id);
       const p = proj(b.x + (c + 0.5) * cw, L + 1, b.z + (w + 0.5) * cd);
       const a = proj(b.x + c * cw, L, b.z), q = proj(b.x + (c + 1) * cw, L, b.z);
-      const wpx = Math.max(44, Math.min(160, Math.abs(q[0] - a[0]) - 6));
+      const wpx = Math.max(r.bt.classList.contains("here") ? 68 : 44, Math.min(160, Math.abs(q[0] - a[0]) - 6)); // 「いまここ」の4字が1行に入る幅
       r.bt.style.width = `${Math.round(wpx)}px`; // 幅を決めてから高さを測る（狭い名札は2〜3行になる）
       rp.push({ r, b: b.id, w, x: p[0], y: p[1], wpx, h: r.bt.offsetHeight || 44 });
     }
@@ -503,8 +505,23 @@
       e.r.bt.style.transform = `translate(${Math.round(e.x - e.wpx / 2)}px, ${Math.round(e.y - e.h / 2)}px)`;
     }
     const hr = herePos();
-    if (hr && S.hereTag) { const p = proj(hr[0], hr[1], hr[2]); S.hereTag.hidden = false; S.hereTag.style.transform = `translate(${Math.round(p[0] + 10)}px, ${Math.round(p[1] - 26)}px)`; }
-    else if (S.hereTag) S.hereTag.hidden = true;
+    const inLabel = rp.some((e) => e.r.bt.classList.contains("here"));
+    if (hr && S.hereTag && !inLabel) {
+      // 「いまここ」は、建物と部屋の名札に重ならない向きに置く（印の右上・左上・右下・左下・真上・真下の順に試す）
+      const p = proj(hr[0], hr[1], hr[2]), tg = S.hereTag;
+      tg.hidden = false;
+      const tw = tg.offsetWidth, th = tg.offsetHeight;
+      const all = boxes.concat(rp.map((e) => ({ x: e.x - e.wpx / 2, y: e.y - e.h / 2, w: e.wpx, h: e.h })));
+      const over = (x, y) => all.reduce((s, q) => s + Math.max(0, Math.min(x + tw, q.x + q.w) - Math.max(x, q.x)) * Math.max(0, Math.min(y + th, q.y + q.h) - Math.max(y, q.y)), 0);
+      const fit = (x, y) => [Math.max(2, Math.min(S.W - tw - 2, x)), Math.max(2, Math.min(S.H - th - 2, y))];
+      let best = null;
+      for (const [dx, dy] of [[10, -th - 6], [-tw - 10, -th - 6], [10, 6], [-tw - 10, 6], [-tw / 2, -th - 10], [-tw / 2, 10]]) {
+        const [x, y] = fit(p[0] + dx, p[1] + dy), o = over(x, y);
+        if (!best || o < best.o) best = { x, y, o };
+        if (!o) break;
+      }
+      tg.style.transform = `translate(${Math.round(best.x)}px, ${Math.round(best.y)}px)`;
+    } else if (S.hereTag) S.hereTag.hidden = true;
   }
 
   window.Campus3D = {
