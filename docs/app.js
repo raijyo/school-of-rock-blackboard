@@ -1611,6 +1611,47 @@
     window.Office.show();
   }
   window.__ensureSchool = () => ensureSchool(); // 確認用・ほかのファイル用: 学校のファイルを読んでおく（指示書 073）
+  // 図書室（指示書 092）: library.js と本の索引は、図書室に入るときに読む（廊下を開くときに読む量を増やさない）
+  let libLoading = null;
+  function showLibrary() {
+    $("#hallway").hidden = true;
+    $("#classroom").hidden = true;
+    $("#news").hidden = true;
+    $("#lesson").hidden = true;
+    { const c = $("#career"); if (c) c.hidden = true; }
+    state.reopen = null; // 深い解説から戻ったときに、黒板の人を開き直さない
+    if (!window.Library) {
+      if (!libLoading) {
+        const add = (code) => { const sc = document.createElement("script"); sc.textContent = `${code}\n//# sourceURL=library.js`; document.body.append(sc); };
+        libLoading = window.loadFresh("library.js").then(add, () => new Promise((ok) => { const sc = document.createElement("script"); sc.src = "library.js"; sc.onload = sc.onerror = ok; document.body.append(sc); }))
+          .then(() => initLibrary());
+      }
+      if (window.Touch && window.Touch.loading) window.Touch.loading(libLoading);
+      libLoading.then(() => { if (window.Library && /^#(\/jp)?\/library\/?$/.test(location.hash)) route(); });
+      return;
+    }
+    window.Library.show();
+  }
+  function initLibrary() {
+    if (!window.Library) return;
+    const jpIds = () => schools().jpIds;
+    window.Library.init({
+      edition: () => state.edition,
+      stories: () => loadStories().then(() => state.stories || {}),
+      // 索引の1人 → 黒板の人（id か、前の ID、Wikidata の番号、名前で探す）
+      person: (k, x) => {
+        const all = state.allById || (state.allById = new Map(state.all.nodes.map((n) => [n.id, n])));
+        return all.get(k) || all.get(canonId(k)) || state.all.nodes.find((n) => (n.alt || []).includes(k) || (x && x.qid && n.qid === x.qid) || (x && x.name && n.name === x.name)) || null;
+      },
+      isJp: (n) => jpIds().has(n.id),
+      name: (n, jp) => (jp && n.ja ? n.ja : n.name),
+      rooms: () => (state.data.rooms || []).map((r) => ({ id: r.id, name: roomName(r.id) })),
+      isRead: (k, n) => { const L = readLog().people, x = L[canonId(n ? n.id : k)]; return !!(x && x.deep); },
+      face: (n, size) => miniFace(n, size),
+      open: (k) => { state.deepFromApp = true; location.hash = `#${state.edition === "jp" ? "/jp" : ""}/deep/${encodeURIComponent(k)}`; },
+      back: () => { state.lastRoom = "library"; location.hash = H("/"); }, // 廊下の図書室のドアの前へ
+    });
+  }
   function route() {
     // 学校の中は、分けた項目（指示書 077）も使うので読んでおく（黒板を直接開いたときは、8秒あとか、解説を開いたときに読む）
     if (state.moreInfo && !BOARD_ONLY.test(location.hash)) ensureMore();
@@ -1647,6 +1688,7 @@
       hideDeep();
     }
     if (window.Office && !/^#(\/jp)?\/office\/?$/.test(location.hash)) window.Office.hide(); // 校長室（指示書 074）から出た
+    if (window.Library && !/^#(\/jp)?\/library\/?$/.test(location.hash)) window.Library.hide(); // 図書室（指示書 092）から出た
     const ed = editionOf(location.hash);
     if (ed !== state.edition) { applyEdition(ed); $("#classroom").hidden = true; }
     let hash = ed === "jp" ? "#" + (location.hash.slice(4) || "/") : location.hash;
@@ -1711,6 +1753,8 @@
     { const c = $("#career"); if (c) c.hidden = true; }
     // 校長室（指示書 074）: #/office/。扉がまだ開いていないときは、廊下の校長室の扉の前へ
     if (/^#\/office\/?$/.test(hash)) return showOffice();
+    // 図書室（指示書 092）: #/library/（日本の学校は #/jp/library/）
+    if (/^#\/library\/?$/.test(hash)) return showLibrary();
     // 職員室と特別授業（指示書 014）
     if (/^#\/staff\/?$/.test(hash)) return showStaff();
     const lm = hash.match(/^#\/lesson\/([^/]+)\/?(\d*)$/);
