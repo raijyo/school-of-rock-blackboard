@@ -6335,8 +6335,9 @@
       const cam = corridor.camX;
       const r = canvas.getBoundingClientRect();
       const toScreen = (x, y) => ({ x: r.left + (x - cam) * scale, y: r.top + y * scale });
+      // 黒板のデータが届く前の廊下（指示書 087）は "corridor-lite"。廊下の確認は、データが届いてから進む
       return {
-        scene, K, scale, VW, camX: cam, worldW: worldW(), part: corridor.part, month: corridor.month, gesture: { id: gesture.id, mode: gesture.mode },
+        scene: data && data.lite ? "corridor-lite" : scene, K, scale, VW, camX: cam, worldW: worldW(), part: corridor.part, month: corridor.month, gesture: { id: gesture.id, mode: gesture.mode },
         me: { x: corridor.me.x, y: corridor.me.y, tx: corridor.me.tx, ty: corridor.me.ty, dir: corridor.me.dir, step: corridor.me.step },
         spots: hotspots().map((s) => ({ kind: s.kind, label: s.label, touched: s.t >= 0, gone: !!s.gone, shown: spotShown(s),
           x: s.hit[0], w: s.hit[2], screen: toScreen(s.hit[0] + s.hit[2] / 2, s.hit[1] + s.hit[3] / 2) })),

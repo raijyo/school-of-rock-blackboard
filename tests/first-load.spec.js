@@ -46,7 +46,7 @@ const WATCH = () => {
   const W = (window.__load = { drawn: null, walk: null });
   const tick = () => {
     const S = window.School;
-    if (W.drawn == null && S && S._corrPerf && S._corrPerf().n > 0 && S._debug && S._debug().scene === "corridor") W.drawn = performance.now();
+    if (W.drawn == null && S && S._corrPerf && S._corrPerf().n > 0 && S._debug && /^corridor/.test(S._debug().scene)) W.drawn = performance.now();
     if (W.drawn != null && W.walk == null && W.x0 != null) { const d = S._debug(); if (d.me && Math.abs(d.me.tx - W.x0) > 1) W.walk = performance.now(); }
     if (W.walk == null) setTimeout(tick, 20);
   };
