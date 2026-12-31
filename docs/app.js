@@ -4346,7 +4346,7 @@
     f.addEventListener("submit", (ev) => {
       ev.preventDefault();
       const q = inp.value;
-      if (!q.trim()) return;
+      if (!q.trim()) { inp.focus(); return toast("名前を入れてから「探す」を押してください"); } // 空のまま押したときも、何をすればよいかを出す（指示書 095）
       state.hallSubmitAt = Date.now();
       if (!window.Requests) { const n = findByText(q); if (!n) return toast("見つかりませんでした"); return goNode(n); }
       window.Requests.search(q).then((r) => { if (r && (r.went || r.added)) inp.value = ""; });

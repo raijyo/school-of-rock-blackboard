@@ -135,7 +135,8 @@ function watcher() {
           const el = n.nodeType === 1 ? n : null;
           if (el && el.matches && el.matches(QUIET)) continue;
           if (t.closest(".touch-layer") && !(el && el.matches && el.matches(".tap-say, .tap-going"))) continue;
-          count(t, "中身");
+          // 足された物そのものの形で数える（ページの直下に窓を足す所は、親の BODY で数えると、開いた直後の別の動きと見分けられない）
+          count(el || t, "中身");
         }
       }
     }
