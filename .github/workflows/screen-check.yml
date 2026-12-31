@@ -48,6 +48,15 @@ jobs:
       - name: データを分けた形にする（指示書 077。分ける前の日のデータでも、分けた形で確かめる。分けてあれば何もしない）
         working-directory: .
         run: python3 scripts/ids.py --split docs/data/graph.json
+      # 押しても何も起きない所の確認（指示書 095）は、毎回は変えた部屋だけを見る（全部は dead-taps.yml）
+      - name: 変えたファイル
+        if: ${{ github.event_name == 'pull_request' }}
+        working-directory: .
+        env:
+          BASE: ${{ github.base_ref }}
+        run: |
+          git fetch --depth=1 origin "$BASE"
+          git diff --name-only FETCH_HEAD HEAD | tee tests/changed.txt
       - name: 画面を確かめる（${{ matrix.project }} ${{ matrix.shard }}）
         env:
           CI: "1"

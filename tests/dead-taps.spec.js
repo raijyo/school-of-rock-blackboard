@@ -1,0 +1,296 @@
+// 指示書 095: 押しても何も起きない所をなくす。
+// 部屋と窓を開き、見えているボタンと、押せる印の付いた物（docs/touch.js の Touch.sync に渡した物）を画面から集めて、1つずつ押す。
+// 押して1秒待っても、画面の中身・住所・吹き出し・音のどれも変わらないものを「何も起きない」とする。読みこみ中の表示が出れば合格。
+// 外のサイトへ移るリンクは開かず、住所の形だけを確かめる。開いた窓に戻る方法（×・戻る・閉じる）がないものは「行き止まり」とする。
+//
+// 毎回のプルリクエストの確認（screen-check.yml）では、変えたファイルに関わる部屋だけを見る（tests/changed.txt。指示書の「3分より多く延ばさない」）。
+// 全部の部屋は DEADTAP_ALL=1 のとき（dead-taps.yml。この確認を変えたときと、Actions の画面から手動で）。
+const { test, expect } = require("@playwright/test");
+require("./tour-off")(test);
+const fs = require("fs");
+const path = require("path");
+
+const ROOT = path.join(__dirname, "..");
+const M1 = JSON.parse(fs.readFileSync(path.join(ROOT, "docs", "data", "mystery.json"), "utf8"));
+const JIMI = "06fb1c8b-566e-4cb2-985b-b467c90781d4";
+const BEATLES = "b10bbbfc-cf9e-42e0-be17-e2c3e1d2600d";
+
+// 謎解きを始めた人・第1章を解いた人の持ち物（校長室とノートを開けるように。答えや場所は使わない）
+const solvedM1 = { started: true, have: [], used: [], docs: [], solved: Object.fromEntries(Object.keys(M1.puzzles).map((k) => [k, true])), placed: [], frames: null, hints: {}, doneAt: "2026-12-30", lastSay: "", notes: [], noteSeen: 0 };
+
+// ---------------------------------------------------------------- 部屋と窓
+const dbg = (page) => page.evaluate(() => (window.School && window.School._debug ? window.School._debug() : null));
+async function go(page, hash) {
+  await page.goto("about:blank");
+  await page.goto(`index.html${hash}`);
+}
+async function corridor(page, ed) {
+  await go(page, ed === "jp" ? "#/jp/" : "#/");
+  await expect.poll(async () => ((await dbg(page)) || {}).scene, { timeout: 30_000 }).toBe("corridor");
+  await page.waitForTimeout(600);
+}
+const shownSel = (sel) => async (page) => { await expect(page.locator(sel).first()).toBeVisible({ timeout: 30_000 }); await page.waitForTimeout(500); };
+const P = (ed, h) => (ed === "jp" ? `#/jp${h}` : `#${h}`);
+const SCREENS = [
+  { key: "corridor", name: "廊下・ホール・職員棟", files: ["school.js", "touch.js", "find.js", "items.js", "mystery.js", "mystery2.js", "travel.js", "request.js", "tour.js"], eds: ["world", "jp"],
+    open: corridor, scope: null, looks: true },
+  { key: "classroom", name: "教室", files: ["school.js", "pixel.js"], eds: ["world", "jp"],
+    open: async (page, ed) => {
+      await corridor(page, ed);
+      const room = ((await dbg(page)).doors.find((d) => d.open) || {}).id;
+      await page.evaluate((r) => window.School.enterClassroom(r), room);
+      await expect.poll(async () => (await page.evaluate(() => window.School._room())).scene, { timeout: 15_000 }).toBe("classroom");
+      await page.evaluate(() => window.School._speed(4));
+      await expect.poll(async () => (await page.evaluate(() => window.School._room())).phase, { timeout: 20_000 }).toBe("seated");
+    } },
+  { key: "staff", name: "職員室", files: ["school.js", "pixel.js"], eds: ["world", "jp"],
+    open: async (page, ed) => { await go(page, P(ed, "/staff/")); await expect.poll(() => page.evaluate(() => window.School && window.School._staff && window.School._staff().scene), { timeout: 30_000 }).toBe("staff"); await page.waitForTimeout(600); } },
+  { key: "board", name: "黒板", files: ["app.js"], eds: ["world", "jp"], scope: null,
+    open: async (page, ed) => { await go(page, P(ed, "/room/rock/")); await shownSel("#nodes .node, #nodes g")(page); } },
+  { key: "panel", name: "解説", files: ["app.js"], eds: ["world"], scope: "#panel",
+    open: async (page) => { await go(page, `#/room/rock/${JIMI}`); await shownSel("#panel:not([hidden]) #panel-body")(page); } },
+  { key: "deep", name: "深い解説", files: ["app.js", "ytplayer.js"], eds: ["world"], scope: "#deep",
+    open: async (page) => { await go(page, `#/deep/${JIMI}`); await shownSel("#deep .deep-article h2")(page); } },
+  { key: "music", name: "音楽室", files: ["music.js", "playlist.js"], eds: ["world"],
+    open: async (page) => { await go(page, "#/music/"); await shownSel("#music .music-spot")(page); } },
+  { key: "lesson", name: "特別授業", files: ["app.js"], eds: ["world"],
+    open: async (page) => { await go(page, `#/lesson/${BEATLES}/0`); await shownSel("#lesson-card")(page); } },
+  { key: "library", name: "図書室", files: ["library.js", "ytplayer.js"], eds: ["world", "jp"],
+    open: async (page, ed) => { await go(page, P(ed, "/library/")); await shownSel("#library .lib-book")(page); } },
+  { key: "office", name: "校長室", files: ["office.js", "principal.js", "ytplayer.js", "pixel.js"], eds: ["world"], solved: true,
+    open: async (page) => { await go(page, "#/office/"); await shownSel("#office")(page); await page.waitForTimeout(1500); } },
+  { key: "career", name: "進路相談室", files: ["career.js"], eds: ["world"],
+    open: async (page) => { await go(page, "#/career/"); await shownSel("#career")(page); } },
+  { key: "news", name: "校内News", files: ["app.js"], eds: ["world"],
+    open: async (page) => { await go(page, "#/news/"); await shownSel("#news-list > *")(page); } },
+  // ここからは窓（開いた窓の中だけを押す）
+  { key: "search", name: "検索", files: ["school.js", "app.js"], eds: ["world", "jp"], scope: "#hall-search",
+    open: async (page, ed) => { await corridor(page, ed); await page.locator("#school-search-open").click(); await shownSel("#hall-search")(page); } },
+  { key: "menu", name: "メニュー", files: ["school.js", "app.js"], eds: ["world", "jp"], scope: "#school-menu",
+    open: async (page, ed) => { await corridor(page, ed); await page.locator("#school-menu-open").click(); await shownSel("#school-menu")(page); } },
+  { key: "map", name: "地図", files: ["school.js", "campus3d.js"], eds: ["world", "jp"], scope: "#school-bigmap",
+    open: async (page, ed) => { await corridor(page, ed); await page.evaluate(() => window.School.openMap()); await shownSel("#school-bigmap")(page); await page.waitForTimeout(800); } },
+  { key: "items", name: "持ち物", files: ["items.js"], eds: ["world"], scope: ".items-panel", solved: true,
+    open: async (page, ed) => { await corridor(page, ed); await page.evaluate(() => window.Items.open()); await shownSel(".items-panel")(page); } },
+  { key: "note", name: "ノート", files: ["mystery.js", "mystery2.js"], eds: ["world"], scope: ".mys-panel", solved: true,
+    open: async (page, ed) => { await corridor(page, ed); await page.evaluate(() => window.Mystery.openNote()); await shownSel(".mys-panel")(page); } },
+  { key: "handbook", name: "生徒手帳", files: ["app.js"], eds: ["world"], scope: "#handbook",
+    open: async (page, ed) => { await corridor(page, ed); await page.evaluate(() => window.dispatchEvent(new CustomEvent("school:me"))); await shownSel("#handbook")(page); await page.waitForTimeout(400); } },
+];
+
+// どの部屋を見るか: 全部（DEADTAP_ALL=1・手元）か、変えたファイルに関わる部屋だけ（tests/changed.txt）
+function wanted() {
+  if (process.env.DEADTAP_ALL === "1") return new Set(SCREENS.map((s) => s.key));
+  const f = path.join(__dirname, "changed.txt");
+  if (!fs.existsSync(f)) return process.env.CI ? new Set() : new Set(SCREENS.map((s) => s.key));
+  const changed = fs.readFileSync(f, "utf8").split(/\s+/).filter(Boolean);
+  const js = new Set(changed.filter((c) => /^docs\/[a-z0-9]+\.js$/.test(c)).map((c) => c.slice(5)));
+  return new Set(SCREENS.filter((s) => s.files.some((x) => js.has(x))).map((s) => s.key));
+}
+const WANT = wanted();
+
+// ---------------------------------------------------------------- ページの中の見張り
+function watcher() {
+  const D = (window.__dt = { on: false, learning: false, n: 0, list: [], noisy: new Set(), audio: 0, opened: 0 });
+  const tagOf = (e) => (e ? `${e.tagName}${e.id ? `#${e.id}` : ""}${typeof e.className === "string" && e.className ? `.${e.className.split(" ")[0]}` : ""}` : "");
+  const keyOf = (e) => { const p = []; for (let k = 0; e && k < 4; k++, e = e.parentElement) p.push(tagOf(e)); return p.join("<"); };
+  const QUIET = ".tap-tip, .tap-ripple, .tap-pulse";
+  const count = (e, what) => {
+    if (D.learning) { D.noisy.add(keyOf(e)); return; }
+    if (!D.on || D.noisy.has(keyOf(e))) return;
+    D.n++;
+    if (D.list.length < 4) D.list.push(`${what} ${keyOf(e)}`);
+  };
+  const start = () => new MutationObserver((ms) => {
+    for (const m of ms) {
+      const t = m.target.nodeType === 1 ? m.target : m.target.parentElement;
+      if (!t || (t.closest && t.closest(QUIET))) continue;
+      if (m.type === "attributes") {
+        if (m.attributeName === "style") continue;
+        if (t.closest(".touch-layer")) continue; // 目印・札の動き
+        count(t, `属性 ${m.attributeName}`);
+      } else if (m.type === "characterData") {
+        if (t.closest(".touch-layer") && !t.closest(".tap-say, .tap-going")) continue;
+        count(t, "文字");
+      } else {
+        for (const n of [...m.addedNodes, ...m.removedNodes]) {
+          if (n.nodeType === 3 && !n.textContent.trim()) continue;
+          const el = n.nodeType === 1 ? n : null;
+          if (el && el.matches && el.matches(QUIET)) continue;
+          if (t.closest(".touch-layer") && !(el && el.matches && el.matches(".tap-say, .tap-going"))) continue;
+          count(t, "中身");
+        }
+      }
+    }
+  }).observe(document, { subtree: true, childList: true, attributes: true, characterData: true });
+  if (document.documentElement) start(); else document.addEventListener("DOMContentLoaded", start);
+  const play = HTMLMediaElement.prototype.play;
+  HTMLMediaElement.prototype.play = function (...a) { if (D.on) D.audio++; return play.apply(this, a); };
+  for (const C of [window.AudioBufferSourceNode, window.OscillatorNode]) {
+    if (!C) continue;
+    const s = C.prototype.start;
+    C.prototype.start = function (...a) { if (D.on) D.audio++; return s.apply(this, a); };
+  }
+  // 外のサイトを開く window.open は、開かずに数える
+  window.open = () => { if (D.on) D.opened++; return null; };
+}
+
+// 押せる物を画面から集める（ボタン・リンクと、押せる印の付いた物）
+function collect(scope) {
+  const root = scope ? document.querySelector(scope) : document;
+  if (!root) return [];
+  const W = innerWidth, H = innerHeight;
+  const vis = (e) => {
+    if (e.closest("[hidden], .touch-layer, .tap-tip, [aria-hidden='true']") || e.disabled || e.getAttribute("aria-disabled") === "true") return null;
+    const r = e.getBoundingClientRect();
+    if (r.width < 2 || r.height < 2) return null;
+    const x = Math.min(Math.max(r.left + r.width / 2, 1), W - 1), y = Math.min(Math.max(r.top + r.height / 2, 1), H - 1);
+    if (r.right < 1 || r.left > W - 1 || r.bottom < 1 || r.top > H - 1) return null;
+    const cs = getComputedStyle(e);
+    if (cs.visibility === "hidden" || +cs.opacity === 0 || cs.pointerEvents === "none") return null;
+    const top = document.elementFromPoint(x, y);
+    if (!top || !(top === e || e.contains(top))) return null; // ほかの物の下に隠れている
+    return { x, y };
+  };
+  const label = (e) => (e.getAttribute("aria-label") || e.textContent || e.getAttribute("title") || "").replace(/\s+/g, " ").trim().slice(0, 24);
+  const out = [], seen = new Set();
+  const els = [...root.querySelectorAll("button, a[href], [role='button'], summary, select, input[type='checkbox'], input[type='radio'], input[type='range']")];
+  els.forEach((e) => {
+    const p = vis(e);
+    if (!p) return;
+    const cls = typeof e.className === "string" ? e.className.split(" ").filter(Boolean).slice(0, 2).join(".") : "";
+    const key = `${e.tagName.toLowerCase()}${e.id ? `#${e.id}` : ""}${cls ? `.${cls}` : ""}「${label(e)}」`;
+    if (seen.has(key)) return; // 同じ形・同じ名前のボタンは1つだけ（本の表紙など、何十もあるもの）
+    seen.add(key);
+    const href = e.tagName === "A" ? e.getAttribute("href") : null;
+    const ext = !!href && (/^(https?:)?\/\//.test(href) || e.target === "_blank");
+    out.push({ key, how: "dom", x: p.x, y: p.y, ext, href: ext ? e.href : null, tag: e.tagName.toLowerCase() });
+  });
+  if (!scope && window.Touch && window.Touch._items) {
+    for (const it of window.Touch._items()) {
+      const x = Math.min(Math.max(it.x, 1), W - 1), y = Math.min(Math.max(it.y, 1), H - 1);
+      if (it.x < 0 || it.x > W || it.y < 0 || it.y > H) continue;
+      const top = document.elementFromPoint(x, y);
+      if (!top || (top.closest("button, a[href]") && !top.closest(".touch-layer"))) continue; // ボタンの下（ボタンのほうで押す）
+      const key = `印「${it.name || it.id}」`;
+      if (seen.has(key)) continue;
+      seen.add(key);
+      out.push({ key, how: "mark", id: it.id, x, y });
+    }
+  }
+  return out;
+}
+// 今の様子（住所・場面・歩く先）
+function sig() {
+  const d = window.School && window.School._debug ? window.School._debug() : null;
+  const me = d && d.me;
+  return JSON.stringify({ h: location.href, s: d && d.scene, p: d && d.pending, tx: me ? Math.round(me.tx) : null, ty: me ? Math.round(me.ty) : null, e: d ? d.entering : null });
+}
+// 戻る方法（×・戻る・閉じる・廊下へ）が見えているか
+function hasBack(scope) {
+  const root = (scope && document.querySelector(scope)) || document;
+  return [...root.querySelectorAll("button, a[href], [role='button']")].some((e) => {
+    if (e.closest("[hidden]") || !e.getClientRects().length) return false;
+    const t = `${e.getAttribute("aria-label") || ""} ${e.textContent || ""} ${e.className || ""}`;
+    return /戻る|もどる|閉じる|×|✕|廊下|出る|pop-x|back|close/.test(t);
+  });
+}
+
+async function find(page, c, scope) {
+  if (c.how === "mark") {
+    const it = await page.evaluate((id) => (window.Touch && window.Touch._items ? window.Touch._items().find((q) => q.id === id) : null), c.id);
+    return it ? { x: Math.min(Math.max(it.x, 1), page.viewportSize().width - 1), y: Math.min(Math.max(it.y, 1), page.viewportSize().height - 1) } : null;
+  }
+  const all = await page.evaluate(collect, scope);
+  return all.find((q) => q.key === c.key) || null;
+}
+
+async function tapAt(page, project, x, y) {
+  if (project.startsWith("スマホ")) await page.touchscreen.tap(x, y);
+  else await page.mouse.click(x, y);
+}
+
+async function scan(page, S, ed, testInfo) {
+  const project = testInfo.project.name;
+  const open = async () => { await S.open(page, ed); await page.evaluate(() => { window.__dt.learning = true; }); await page.waitForTimeout(800); await page.evaluate(() => { window.__dt.learning = false; }); };
+  await open();
+  const rows = [], dead = [];
+  if (S.scope && !(await page.evaluate(hasBack, S.scope))) dead.push(`（行き止まり）${S.name}に戻る方法がない`);
+  // 見る場所（廊下は端から端まで見渡す）
+  let looks = [null];
+  if (S.looks) {
+    const d = await dbg(page);
+    looks = [];
+    for (let x = 0; x <= d.worldW; x += d.VW * 0.8) looks.push(x);
+  }
+  const cands = [], seen = new Set();
+  for (const lk of looks) {
+    if (lk != null) { await page.evaluate((x) => window.School._look(x), lk); await page.waitForTimeout(350); }
+    for (const c of await page.evaluate(collect, S.scope || null)) if (!seen.has(c.key)) { seen.add(c.key); cands.push({ ...c, look: lk }); }
+  }
+  let fresh = true;
+  for (const c of cands) {
+    if (c.ext) { // 外のサイトへのリンクは開かず、住所の形だけ
+      const ok = /^https:\/\/[^\s/]+\.[^\s/]+/.test(c.href || "");
+      rows.push({ key: c.key, ok, why: ok ? "外のリンク（形だけ確かめた）" : `外のリンクの住所の形が違う: ${c.href}` });
+      if (!ok) dead.push(`${c.key}: 外のリンクの住所の形が違う`);
+      continue;
+    }
+    if (!fresh) await open();
+    if (c.look != null) { await page.evaluate((x) => window.School._look(x), c.look); await page.waitForTimeout(350); }
+    const pt = await find(page, c, S.scope || null);
+    if (!pt) { rows.push({ key: c.key, ok: true, why: "（開き直したら見えなかったので押していない）", skipped: true }); fresh = true; continue; }
+    const s0 = await page.evaluate(sig);
+    await page.evaluate(() => { Object.assign(window.__dt, { on: true, n: 0, list: [], audio: 0, opened: 0 }); });
+    await tapAt(page, project, pt.x, pt.y);
+    await page.waitForTimeout(1000);
+    const r = await page.evaluate(() => { window.__dt.on = false; return { n: window.__dt.n, list: window.__dt.list, audio: window.__dt.audio, opened: window.__dt.opened }; });
+    const s1 = await page.evaluate(sig).catch(() => "（ページが変わった）");
+    const moved = s0 !== s1;
+    const ok = moved || r.n > 0 || r.audio > 0 || r.opened > 0;
+    rows.push({ key: c.key, ok, why: ok ? (moved ? "住所・場面・歩く先が変わった" : r.audio ? "音が出た" : r.opened ? "外のページを開いた" : `画面が変わった（${r.list[0] || ""}）`) : "何も起きない" });
+    if (!ok) dead.push(`${c.key}: 押して1秒待っても何も起きない`);
+    fresh = !ok;
+    // 押して開いた窓に、戻る方法があるか
+    if (ok && !moved) {
+      const trap = await page.evaluate(() => [...document.querySelectorAll("[role='dialog']")].filter((e) => !e.closest("[hidden]") && e.getClientRects().length).map((e) => {
+        const back = [...e.querySelectorAll("button, a[href], [role='button']")].some((b) => /戻る|もどる|閉じる|×|✕|pop-x|close|back/.test(`${b.getAttribute("aria-label") || ""} ${b.textContent || ""} ${b.className || ""}`));
+        return back ? null : e.getAttribute("aria-label") || e.className;
+      }).filter(Boolean));
+      for (const w of trap) dead.push(`（行き止まり）${c.key} で開いた「${w}」に戻る方法がない`);
+    }
+  }
+  const pushed = rows.filter((r) => !r.skipped).length;
+  console.log(`DEADTAP ${project} ${S.name} ${ed === "jp" ? "日本" : "世界"}: 押した ${pushed}・何も起きない ${dead.length}${dead.length ? `\n  ${dead.join("\n  ")}` : ""}`);
+  const dir = path.join(__dirname, "screens", project);
+  fs.mkdirSync(dir, { recursive: true });
+  fs.writeFileSync(path.join(dir, `deadtap_${S.key}_${ed}.json`), JSON.stringify({ screen: S.name, ed, pushed, dead, rows }, null, 1));
+  return dead;
+}
+
+test.beforeEach(async ({ page }, testInfo) => {
+  testInfo.jsErrors = [];
+  page.on("pageerror", (e) => testInfo.jsErrors.push(String(e)));
+  page.on("popup", (p) => p.close().catch(() => {}));
+  await page.addInitScript(watcher);
+});
+
+for (const S of SCREENS) {
+  for (const ed of S.eds) {
+    test(`押して何も起きない所（095）: ${S.name}（${ed === "jp" ? "日本" : "世界"}）`, async ({ page }, testInfo) => {
+      test.skip(!WANT.has(S.key), "この部屋に関わるファイルは変わっていない");
+      test.setTimeout(15 * 60_000);
+      await page.addInitScript(([solved, m1]) => {
+        try {
+          if (sessionStorage.getItem("dt095")) return;
+          sessionStorage.setItem("dt095", "1");
+          localStorage.clear();
+          for (const k of ["corridor", "classroom", "staff", "board", "music"]) localStorage.setItem(`touch.tour.${k}`, "1");
+          if (solved) { localStorage.setItem("mystery.v1", JSON.stringify(m1)); localStorage.setItem("principal.v1", JSON.stringify({ thanked: true })); }
+        } catch (_) { /* よい */ }
+      }, [!!S.solved, solvedM1]);
+      const dead = await scan(page, S, ed, testInfo);
+      expect(dead, `${S.name}で押しても何も起きない所`).toEqual([]);
+    });
+  }
+}
