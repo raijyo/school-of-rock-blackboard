@@ -257,53 +257,29 @@
   }
 
   // ---------------------------------------------------------------- レコードを聴く（指示書 094）
-  // プレーヤーは1つだけ作り、同じものに次の曲を読ませる（スマホで2曲目から押さなくてよいように）。
+  // プレーヤーは1つだけ作り、同じものに次の曲を読ませる（スマホで2曲目から押さなくてよいように）。作る所は図書室と共通の docs/ytplayer.js（指示書 099）
   // 確認では、決まった返事をする偽物（window.__OfficePlayer）を使う。本物は YouTube の IFrame Player API
   // PC は、プレーヤーの中の小さな音量の線が押す前に消えて使いにくいので、札に消えないつまみを置く（スマホは本体の音量で変える）
-  const FINE = () => !!(window.matchMedia && window.matchMedia("(hover: hover) and (pointer: fine)").matches);
+  const FINE = () => !!(window.YTPlayer ? window.YTPlayer.fine() : window.matchMedia && window.matchMedia("(hover: hover) and (pointer: fine)").matches);
   let PL = null;
   const DONE = []; // 確認用: 聴き終えた曲の記録（いつ話し始め、いつ黙ったか）
   function player() {
     if (PL) return PL;
-    const box = ui.ytBox;
-    PL = (window.__OfficePlayer && window.__OfficePlayer(box)) || ytPlayer(box);
+    if (window.YTPlayer) PL = window.YTPlayer.create(ui.ytBox, { volume: () => mem.vol });
+    else { // 共通のファイルが読めなかったとき: 確認の偽物か、かけられないプレーヤー
+      PL = (window.__OfficePlayer && window.__OfficePlayer(ui.ytBox)) || { load() {}, play() {}, pause() {}, stop() {}, seek() {}, time: () => 0, duration: () => 0, volume() {}, state: () => "error", info: () => ({ st: "error" }) };
+    }
     return PL;
   }
-  function ytPlayer(box) {
-    const MAP = { "-1": "unstarted", 0: "ended", 1: "playing", 2: "paused", 3: "buffering", 5: "cued" };
-    let p = null, st = "unstarted", want = null, ready = false, err = null;
-    const holder = doc.createElement("div");
-    box.append(holder);
-    // 読みこめないまま15秒たったら、再生できなかったことにする（止まったままにしない）
-    setTimeout(() => { if (!ready && st === "unstarted") st = "error"; }, 15000);
-    const make = () => {
-      try {
-        p = new window.YT.Player(holder, {
-          host: "https://www.youtube-nocookie.com", width: "100%", height: "100%",
-          playerVars: { playsinline: 1, rel: 0, controls: FINE() ? 0 : 1, modestbranding: 1, origin: location.origin },
-          events: {
-            onReady: () => { ready = true; if (FINE()) call("setVolume", mem.vol); if (want) p.loadVideoById(want); },
-            onStateChange: (e) => { if (st !== "error") st = MAP[e.data] || st; }, // エラーのあとに来る返事で、エラーを消さない（次の曲を読むまで）
-            onError: (e) => { st = "error"; err = e && e.data; },
-          },
-        });
-      } catch (_) { st = "error"; }
-    };
-    if (window.YT && window.YT.Player) make();
-    else {
-      const prev = window.onYouTubeIframeAPIReady;
-      window.onYouTubeIframeAPIReady = () => { if (prev) prev(); make(); };
-      if (!doc.getElementById("yt-api")) { const sc = doc.createElement("script"); sc.id = "yt-api"; sc.src = "https://www.youtube.com/iframe_api"; sc.onerror = () => { st = "error"; }; doc.head.append(sc); }
-    }
-    const call = (f, ...a) => { try { return p && p[f] ? p[f](...a) : 0; } catch (_) { return 0; } };
-    return {
-      load(id) { want = id; st = "unstarted"; err = null; if (ready) call("loadVideoById", id); },
-      play() { call("playVideo"); }, pause() { call("pauseVideo"); }, stop() { call("stopVideo"); },
-      seek(sec) { call("seekTo", sec, true); }, time() { return +call("getCurrentTime") || 0; }, duration() { return +call("getDuration") || 0; },
-      volume(v) { call("unMute"); call("setVolume", v); },
-      state() { return st; },
-      info() { return { st, ready, err, api: !!(window.YT && window.YT.Player), raw: call("getPlayerState"), frame: !!box.querySelector("iframe") }; },
-    };
+  // プレーヤーを作る共通のファイル（docs/ytplayer.js）は、校長室に入ってから読む（廊下を開くときに読む量を増やさない。指示書 099）
+  function needYT() {
+    if (window.YTPlayer) return Promise.resolve();
+    return window.loadFresh("ytplayer.js").then((code) => {
+      if (window.YTPlayer) return;
+      const sc = doc.createElement("script");
+      sc.textContent = `${code}\n//# sourceURL=ytplayer.js`;
+      doc.body.append(sc);
+    }).catch(() => {});
   }
   // 曲を聴きながら話すもの: そのアルバムの say → 残っている話の文 → 今までの話を1つ
   function listenQueue(a, rest, t) {
@@ -1366,7 +1342,7 @@
     if (!ui || ui.root !== root || !root.children.length) build();
     layout();
     window.scrollTo(0, 0);
-    await loadData();
+    await Promise.all([loadData(), needYT()]);
     if (!S) { ui.text.textContent = "校長は留守のようだ（話を読み込めなかった）"; return; }
     ui.measuredW = 0;
     layout();
@@ -1398,6 +1374,7 @@
 
   window.Office = {
     init(c) { ctx = { ...ctx, ...c }; }, show, hide, shown,
+    volume: () => mem.vol, // PC の音量のつまみの値（図書室のプレーヤーも同じ値を使う。指示書 099）
     // 見つけたときの見せ場（072）は、今の吹き出しの字が出終わるまで待つ（出ている間は、話が止まる）
     talking: () => shown() && !!E.tl[E.ix] && E.typed < E.tl[E.ix].text.length && !blocked(),
     // 確認用（tests/ だけが使う）
