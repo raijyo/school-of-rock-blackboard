@@ -1,5 +1,5 @@
 {
- "fetched": "2026-12-30",
+ "fetched": "2026-12-31",
  "instruments": {
   "Q1000366": [
    "banjo",
@@ -2085,11 +2085,6 @@
    "guitar",
    "voice"
   ],
-  "Q386992": [
-   "bass guitar",
-   "guitar",
-   "voice"
-  ],
   "Q389242": [
    "guitar"
   ],
@@ -2407,6 +2402,9 @@
   "Q456005": [
    "guitar",
    "voice"
+  ],
+  "Q456851": [
+   "guitar"
   ],
   "Q457060": [
    "guitar",
