@@ -72,6 +72,20 @@ const SCREENS = [
     open: async (page) => { await go(page, `#/career/${JIMI}`); await shownSel("#career .career-say")(page); await page.waitForTimeout(1500); } },
   { key: "news", name: "校内News", files: ["app.js"], eds: ["world"],
     open: async (page) => { await go(page, "#/news/"); await shownSel("#news-list > *")(page); } },
+  // 名前が見つからなかったときの「教室を選ぶ」（raijyo さんが前に「教室を選んでも何も起きない」に当たった所）。
+  // 調べる先（Wikidata・Wikipedia）は外のサイトなので、「見つからない」の返事を返す偽物にする
+  { key: "career3", name: "進路相談室（教室を選ぶ）", files: ["career.js", "request.js"], eds: ["world"],
+    open: async (page) => {
+      if (!page.__noWiki) {
+        page.__noWiki = true;
+        await page.route(/https:\/\/[^/]*(wikidata|wikipedia)\.org\//, (r) => r.fulfill({ status: 200, contentType: "application/json", body: /opensearch/.test(r.request().url()) ? JSON.stringify(["", [], [], []]) : JSON.stringify({ search: [], query: { pages: {} }, results: { bindings: [] } }) }));
+      }
+      await go(page, "#/career/");
+      await shownSel("#career-input")(page);
+      await page.locator("#career-input").fill("ぬぬぬぬぬ");
+      await page.locator("#career .career-form button[type=submit]").click();
+      await shownSel("#career .career-pickroom")(page);
+    } },
   // ここからは窓（開いた窓の中だけを押す）
   { key: "search", name: "検索", files: ["school.js", "app.js"], eds: ["world", "jp"], scope: "#hall-search",
     open: async (page, ed) => { await corridor(page, ed); await page.locator("#school-search-open").click(); await shownSel("#hall-search")(page); } },
