@@ -34,6 +34,7 @@ async function routeIndex(page, idx) {
   await page.route(/\/data\/stories\/index\.json(\?.*)?$/, (r) => r.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(idx) }));
 }
 async function openLib(page, hash = "#/library/") {
+  await page.goto("about:blank"); // 同じ住所へは読み込み直さないので、いったん離れる（仮の index.json を読ませるため）
   await page.goto(`index.html${hash}`);
   await expect(page.locator("#library .lib-book").first()).toBeAttached({ timeout: 30_000 });
 }
