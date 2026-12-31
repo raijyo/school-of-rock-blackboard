@@ -4314,7 +4314,9 @@
     } catch (e) { console.error(e); }
   }
   async function main() {
+    if (window.__pm) window.__pm.push(["main", Math.round(performance.now())]); // 開くまでの時間の内わけ（確認用）
     earlyCorridor();
+    if (window.__pm) window.__pm.push(["earlyCorridor/done", Math.round(performance.now())]);
     try {
       await load();
     } catch (e) {
