@@ -289,9 +289,17 @@ test("2回目に開く速さ（103）: 遅い4G・CPU を4倍遅くしても、�
         await slow(p2);
         await p2.addInitScript(WATCH);
         await p2.addInitScript(WATCH_IN);
+        await p2.addInitScript(() => { window.__lt = []; try { new PerformanceObserver((l) => { for (const e of l.getEntries()) window.__lt.push(`${Math.round(e.startTime)}:${Math.round(e.duration)}`); }).observe({ type: "longtask", buffered: true }); } catch (_) { /* なし */ } });
         await p2.goto(`${sv.url}index.html#/`, { waitUntil: "commit" });
         await expect.poll(() => p2.evaluate(() => window.__in && window.__in.walk), { timeout: 90_000, intervals: [100] }).not.toBeNull();
         const r = { ...(await p2.evaluate(() => ({ drawn: window.__load.drawn, walk: window.__in.walk }))), sw: await p2.evaluate(() => !!navigator.serviceWorker.controller) };
+        // どこに時間がかかったか（原因を調べるための記録）: index.html が届いた時刻、最後の JavaScript が届いた時刻、長い仕事
+        const where = await p2.evaluate((walk) => {
+          const n = performance.getEntriesByType("navigation")[0];
+          const js = performance.getEntriesByType("resource").filter((e) => /\.js(\?|$)/.test(e.name) && e.startTime < walk);
+          return { index: Math.round(n.responseEnd), js: Math.round(Math.max(0, ...js.map((e) => e.responseEnd))), long: (window.__lt || []).filter((s) => +s.split(":")[0] < walk).join(" ") };
+        }, r.walk);
+        console.log(`LOAD103 ${when} ${k + 1}回目 中身: index.html=${where.index}ms 最後の JavaScript=${where.js}ms 長い仕事（始まり:長さ）=${where.long}`);
         await p2.close();
         // 087 と同じ測り方（確認の側から押す）
         const p3 = await ctx.newPage();
