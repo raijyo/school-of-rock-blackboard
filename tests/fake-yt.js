@@ -22,6 +22,7 @@ module.exports = function fakeYT() {
       play() { step(); allowed = true; if (st !== "ended" && st !== "error") st = "playing"; window.__fakeYTPlays = (window.__fakeYTPlays || 0) + 1; },
       pause() { step(); if (st === "playing") st = "paused"; },
       stop() { step(); if (st === "playing") st = "paused"; },
+      volume(v) { window.__fakeYTVol = v; },
       seek(s) { step(); t = Math.max(0, Math.min(s, dur())); },
       time() { step(); return t; },
       duration() { return id ? dur() : 0; },

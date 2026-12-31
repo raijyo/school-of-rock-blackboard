@@ -7,11 +7,10 @@ const path = require("path");
 
 const DATA = path.join(__dirname, "..", "docs", "data");
 const S = JSON.parse(fs.readFileSync(path.join(DATA, "principal_stories.json"), "utf8"));
-const SONGS = JSON.parse(fs.readFileSync(path.join(DATA, "principal_songs.json"), "utf8")).songs;
 const M1 = JSON.parse(fs.readFileSync(path.join(DATA, "mystery.json"), "utf8"));
 const albumKey = (a) => `${a.artist_id || a.artist}::${a.title}`;
-const hasSong = (a) => /^[A-Za-z0-9_-]{11}$/.test((SONGS[albumKey(a)] || {}).video_id || "");
-const withSong = S.talks.flatMap((t) => t.albums || []).filter(hasSong);
+const { allSongs, routeSongs } = require("./fake-songs"); // どの盤もかけられることにした、確認用の曲の番号
+const withSong = S.talks.flatMap((t) => t.albums || []);
 
 test.beforeEach(async ({ page }, testInfo) => {
   testInfo.jsErrors = [];
@@ -22,7 +21,8 @@ test.afterEach(async ({}, testInfo) => {
 });
 const solvedM1 = { started: true, have: [], used: [], docs: [], solved: Object.fromEntries(Object.keys(M1.puzzles).map((k) => [k, true])), placed: [], frames: null, hints: {}, doneAt: "2026-12-30", lastSay: "", notes: [], noteSeen: 0 };
 // fake: 偽物のプレーヤーの決めごと（{ dur, autoplay, error }）。speed: 校長室と曲の時間の早送り
-function seed(page, { speed = 0, fake = {} } = {}) {
+async function seed(page, { speed = 0, fake = {}, songs = allSongs() } = {}) {
+  await routeSongs(page, songs);
   return page.addInitScript(([sp, fk, m1]) => {
     try {
       if (sp) window.__officeSpeed = sp;
@@ -208,27 +208,66 @@ test("レコード（094）: 端末が自動の再生を止めたときは「レ
   expect(await page.evaluate(() => (window.__fakeYTLoads || []).length), "同じプレーヤーに2曲を読ませた").toBe(2);
 });
 
-test("レコード（094）: 再生できない曲や、曲のない1枚でも止まらず、話を続けて次へ進む", async ({ page }) => {
+test("校長が選ぶのは、その場でかけられる盤だけ。かけられる盤のない話は出ず、棚にも、かけられない盤は出ない", async ({ page }) => {
   test.setTimeout(120_000);
-  await seed(page, { speed: 30, fake: { error: true } });
+  // 3つの話の1枚ずつだけがかけられる（1番目の話はかけられない）
+  const some = S.talks.filter((t) => (t.albums || []).length >= 2).slice(2, 5).map((t) => t.albums[1]);
+  const keys = some.map(albumKey), all = allSongs();
+  await seed(page, { speed: 40, fake: { dur: 60 }, songs: Object.fromEntries(keys.map((k) => [k, all[k]])) });
+  await page.addInitScript((k) => { if (!localStorage.getItem("office.v1")) localStorage.setItem("office.v1", JSON.stringify({ shown: [{ k, at: 1 }], visits: 1 })); }, albumKey(S.talks[0].albums[0]));
   await enter(page);
-  // 1番目の話（曲が再生できない）を終えて、次の話まで進む
-  await expect.poll(async () => new Set((await hist(page)).filter((b) => b.talk).map((b) => b.talk)).size, { timeout: 60_000 }).toBeGreaterThanOrEqual(2);
+  await expect.poll(async () => new Set((await done(page)).map((d) => d.album)).size, { timeout: 90_000 }).toBe(3);
   const H = await hist(page);
-  const a0 = S.talks[0].albums[0];
-  const i = H.findIndex((b) => b.text.endsWith("をかけますね。"));
-  expect(i, "かけようとした").toBeGreaterThanOrEqual(0);
-  expect([].concat(a0.say).slice(0, 2), "再生できなかったら、その1枚の言葉を話す").toContain(H[i + 1].text);
-  expect((await page.evaluate(() => window.Office._mem())).heard).toContain(S.talks[0].id);
-  // 曲のない1枚がある話でも、全部の1枚を通って先へ（曲がない1枚は、言葉を1〜2つ話して次へ）
-  const T = S.talks.find((t) => (t.albums || []).some((a) => !hasSong(a)));
-  // 曲が鳴っていないときに、その話へ移る
-  await expect.poll(async () => await song(page), { timeout: 20_000 }).toBeNull();
-  const n0 = await page.evaluate((id) => { window.__fakeYT = { dur: 40 }; const n = window.Office._history().length; window.Office._jump(id, 0); return n; }, T.id);
-  const keys = T.albums.map(albumKey);
-  await expect.poll(async () => new Set((await hist(page)).slice(n0).filter((b) => b.talk === T.id && b.album).map((b) => b.album)).size, { timeout: 60_000 }).toBe(keys.length);
-  // 最後の1枚のあとも、止まらずに先へ
-  await expect.poll(async () => { const h = (await hist(page)).slice(n0); const last = h.map((b) => b.album).lastIndexOf(keys[keys.length - 1]); return h.slice(last + 1).some((b) => b.talk !== T.id); }, { timeout: 60_000 }).toBe(true);
+  expect([...new Set(H.map((b) => b.album).filter(Boolean))].sort()).toEqual(keys.slice().sort());
+  expect(H.some((b) => b.talk === S.talks[0].id), "かけられる盤のない話").toBe(false);
+  await page.locator("#office .ofc-shelf-hit").click();
+  const items = page.locator("#office .ofc-shelf-item");
+  await expect(items).toHaveCount(3);
+  await expect(items.locator(".ofc-listen")).toHaveCount(3);
+});
+
+test("レコード（094）: かからなかった盤は、一言だけ言って別の盤へ。その盤はもう選ばない。曲の番号が1つもなくても、話だけで進む", async ({ page }) => {
+  test.setTimeout(120_000);
+  await seed(page, { speed: 40, fake: { dur: 60, error: true } });
+  await enter(page);
+  await expect.poll(async () => (await hist(page)).some((b) => b.text.includes("今日はうまくかからないようです")), { timeout: 60_000 }).toBe(true);
+  await page.evaluate(() => { window.__fakeYT = { dur: 60 }; });
+  await expect.poll(async () => (await done(page)).length, { timeout: 60_000 }).toBeGreaterThanOrEqual(2);
+  const H = await hist(page), i = H.findIndex((b) => b.text.includes("今日はうまくかからないようです"));
+  const bad = H.slice(0, i).map((b) => b.album).filter(Boolean).pop();
+  expect(H.slice(i + 1).some((b) => b.album === bad), "かからなかった盤を、また選ばない").toBe(false);
+});
+
+test("レコード（094）: かけられる盤が1つもないときは、盤の話をせず、話だけで先へ進む", async ({ page }) => {
+  test.setTimeout(90_000);
+  await seed(page, { speed: 40, songs: {} });
+  await enter(page);
+  await expect.poll(async () => new Set((await hist(page)).map((b) => b.talk).filter(Boolean)).size, { timeout: 60_000 }).toBeGreaterThanOrEqual(3);
+  const H = await hist(page);
+  expect(H.filter((b) => b.album || b.text.includes("をかけますね"))).toEqual([]);
+});
+
+test("音量（PC）: 札に消えないつまみがあり、動かすとプレーヤーの音量が変わる。入り直しても残る。スマホには出さない", async ({ page }, testInfo) => {
+  test.setTimeout(60_000);
+  await seed(page, { fake: { dur: 180 } });
+  await enter(page);
+  await page.evaluate((x) => window.Office._play(x), albumKey(withSong[0]));
+  await expect(page.locator("#office .ofc-song")).toBeVisible({ timeout: 15_000 });
+  const vol = page.locator("#office .ofc-vol input");
+  if (testInfo.project.name.startsWith("スマホ")) { await expect(vol).toBeHidden(); return; }
+  await expect(vol).toBeVisible();
+  const b = await vol.boundingBox();
+  expect(b.height, "つまみの押せる高さ").toBeGreaterThanOrEqual(32);
+  await page.mouse.move(b.x + b.width / 2, b.y + b.height / 2);
+  await page.waitForTimeout(4000); // 上にカーソルを置いたままでも消えない
+  await expect(vol).toBeVisible();
+  await vol.click({ position: { x: b.width * 0.25, y: b.height / 2 } });
+  const v = await page.evaluate(() => window.__fakeYTVol);
+  expect(v).toBeGreaterThan(10);
+  expect(v).toBeLessThan(40);
+  await page.reload();
+  await enter(page);
+  expect(await page.evaluate(() => window.Office._mem().vol)).toBe(v);
 });
 
 test("レコード（094）: 校長室では、別のページやアプリへ移るボタンがない（出典のリンクだけ）。棚の「ここでかける」は部屋で鳴る", async ({ page }) => {
