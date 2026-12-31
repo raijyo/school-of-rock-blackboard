@@ -2372,7 +2372,7 @@
     // 廊下の端の壁（奥へ続く暗がり）
     R(g, 0, TOP, 4, WB - TOP, "#00000022"); R(g, W - 4, TOP, 4, WB - TOP, "#00000022");
     if (clip) g.restore();
-    stat = { cv, key, clip: clip || null };
+    stat = { cv, key, clip: clip || null, part, month };
   }
 
   // だ円（半ドットの横線を重ねる）
@@ -6992,6 +6992,17 @@
       return (h >>> 0).toString(16);
     },
     _camU() { return Math.round(corridor.camX * U); },
+    // 確認用: 今の廊下の動かない絵を、見えている所と左右1画面分だけ描いたものと、全体を描いたもので、その幅の色の指紋を比べる
+    _statCheck() {
+      if (!stat) return null;
+      const { key, part, month } = stat, camU = Math.round(corridor.camX * U), fw0 = Math.ceil(canvas.width / K);
+      const clip = { x0: camU - fw0, x1: camU + 2 * fw0 };
+      buildStatic0(key, part, month, clip);
+      const a = this._statPrint(clip.x0, clip.x1);
+      buildStatic0(key, part, month, null);
+      const b = this._statPrint(clip.x0, clip.x1);
+      return { clip, part: a, whole: b };
+    },
     _roomPerf() { return { ...ROOM_PERF }; },
     _roomPerfReset() { Object.assign(ROOM_PERF, { n: 0, sum: 0, max: 0, parts: {} }); },
     _corrArt() { return { notices: NOTICE_SHOWN.slice(), silhouettes: data.rooms.filter((r) => r.count >= 12).map((r) => SIL_KIND[r.id] || "人"), moon: moonPhase() }; },

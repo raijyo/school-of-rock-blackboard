@@ -28,14 +28,19 @@ for (const [school, hash] of [["世界", "#/"], ["日本", "#/jp/"]]) {
     expect(clip, "最初は一部だけ描く").toBeTruthy();
     const cam = await S(page, "_camU");
     expect(clip.x0 <= cam && cam < clip.x1).toBe(true);
-    const part = await S(page, "_statPrint", [clip.x0, clip.x1]);
-    // 全体を描かせる（描いていない所へ目を向ける）
+    // 一部だけ描いたものと全体を描いたものを、同じ廊下の様子（データが届く前・届いたあと）で比べる
     const W = await page.evaluate(() => window.School._debug().worldW);
+    const lite = await S(page, "_statCheck");
+    console.log(`FIRST ${testInfo.project.name} ${school}: 最初に描いた幅 ${clip.x0}〜${clip.x1}（全体 ${W * 2}）、色の指紋 一部=${lite.part} 全体=${lite.whole}`);
+    expect(lite.whole, "一部だけ描いた所は、全体を描いたときと同じ").toBe(lite.part);
+    await expect.poll(() => page.evaluate(() => window.School._debug().scene), { timeout: 30_000 }).toBe("corridor");
+    await page.waitForTimeout(500);
+    const full = await S(page, "_statCheck");
+    console.log(`FIRST ${testInfo.project.name} ${school}: データが届いたあと、色の指紋 一部=${full.part} 全体=${full.whole}`);
+    expect(full.whole, "データが届いたあとも同じ").toBe(full.part);
+    // 描いていない所へ目を向けると、全体を描く
     await S(page, "_look", [W - 10]);
     await expect.poll(() => S(page, "_statClip"), { timeout: 5000 }).toBeNull();
-    const whole = await S(page, "_statPrint", [clip.x0, clip.x1]);
-    console.log(`FIRST ${testInfo.project.name} ${school}: 最初に描いた幅 ${clip.x0}〜${clip.x1}（全体 ${W * 2}）、同じ所の色の指紋 最初=${part} 全体=${whole}`);
-    expect(whole, "最初に描いた所は、全体を描いたときと同じ").toBe(part);
   });
 }
 
