@@ -63,7 +63,7 @@
     cv.addEventListener("wheel", onWheel, { passive: false });
     S.onResize = () => { size(); fitAll(true); need(); };
     window.addEventListener("resize", S.onResize);
-    const reset = wrap.querySelector(".c3-reset");
+    const reset = wrap.querySelector(".c3-reset"); S.reset = reset;
     if (reset) reset.onclick = (e) => { e.stopPropagation(); resetView(); };
     buildTags();
     need();
@@ -170,7 +170,7 @@
     const pts = [[b.x, 0, b.z], [b.x + b.w, 0, b.z], [b.x + b.w, 0, b.z + b.d], [b.x, 0, b.z + b.d], [b.x, top, b.z], [b.x + b.w, top, b.z + b.d]];
     // 縦長の画面（スマホ）では、建物を縦に置いたほうが大きく見えるなら縦に置く（部屋の名札が広くなる。指示書 102）。向きはいつも同じ回し方
     let f = fitFor(pts, yaw, 0.96, 0.8), turn = yaw;
-    if (S.H > S.W * 1.15) { const g = fitFor(pts, yaw + Math.PI / 2, 0.8, 0.64); if (g.s > f.s * 1.15) { f = g; turn = yaw + Math.PI / 2; } } // 縦に置くときは、横に広がる名札のぶん余白を広く
+    if (S.H > S.W * 1.15) { const g = fitFor(pts, yaw + Math.PI / 2, 0.8, 0.72); if (g.s > f.s * 1.15) { f = g; turn = yaw + Math.PI / 2; } } // 縦に置くときは、横に広がる名札のぶん余白を広く
     S.openRot = turn !== yaw;
     goTo({ s: f.s, cx: f.cx, cz: f.cz, yaw: turn }, false);
     buildTags();
@@ -518,13 +518,24 @@
       }
       placed.push(e);
     }
-    // 下へずらして、枠の下（右下の「向きを戻す」の帯）にかかった分は、その建物の名札をまとめて上へ戻す。建物の名札より上へは行かない
-    const floorY = S.H - 54;
-    for (const [bid, es] of Object.entries(byB)) {
-      const tb = boxes.find((q) => q.b === bid), ceil = tb ? tb.y + tb.h + 4 : 2;
+    // 下へずらして枠の下から出た分は、その建物の名札をまとめて上へ戻す（上の枠は越えない）
+    for (const es of Object.values(byB)) {
       const bottom = Math.max(...es.map((e) => e.y + e.h / 2)), top = Math.min(...es.map((e) => e.y - e.h / 2));
-      const up = Math.min(Math.max(0, bottom - floorY), Math.max(0, top - ceil));
+      const up = Math.min(Math.max(0, bottom - (S.H - 2)), Math.max(0, top - 2));
       if (up > 0) for (const e of es) e.y -= up;
+    }
+    // 右下の「向きを戻す」にかかる名札は、そのボタンの左か上の空いている所へ寄せる
+    const rs = S.reset && S.reset.offsetWidth ? { x: S.W - 6 - S.reset.offsetWidth, y: S.H - 6 - S.reset.offsetHeight, w: S.reset.offsetWidth, h: S.reset.offsetHeight } : null;
+    if (rs) {
+      const hitR = (e, x, y) => x - e.wpx / 2 < rs.x + rs.w + 2 && rs.x - 2 < x + e.wpx / 2 && y - e.h / 2 < rs.y + rs.h + 2 && rs.y - 2 < y + e.h / 2;
+      const hitO = (e, x, y) => rp.some((o) => o !== e && Math.abs(o.x - x) < (o.wpx + e.wpx) / 2 + 2 && Math.abs(o.y - y) < (o.h + e.h) / 2 + 2) || boxes.some((q) => x - e.wpx / 2 < q.x + q.w && q.x < x + e.wpx / 2 && y - e.h / 2 < q.y + q.h && q.y < y + e.h / 2);
+      for (const e of rp) {
+        if (!hitR(e, e.x, e.y)) continue;
+        const cands = [[rs.x - e.wpx / 2 - 4, e.y], [e.x, rs.y - e.h / 2 - 4], [rs.x - e.wpx / 2 - 4, rs.y - e.h / 2 - 4]];
+        for (let k = 1; k <= 6; k++) cands.push([e.x, rs.y - e.h / 2 - 4 - k * (e.h + 4)], [rs.x - e.wpx / 2 - 4 - k * 24, e.y]);
+        const c = cands.find(([x, y]) => x - e.wpx / 2 >= 2 && y - e.h / 2 >= 2 && y + e.h / 2 <= S.H - 2 && !hitR(e, x, y) && !hitO(e, x, y));
+        if (c) { e.x = c[0]; e.y = c[1]; }
+      }
     }
     for (const e of rp) {
       e.r.bt.style.transform = `translate(${Math.round(e.x - e.wpx / 2)}px, ${Math.round(e.y - e.h / 2)}px)`;
