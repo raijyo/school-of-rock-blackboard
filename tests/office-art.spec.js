@@ -39,29 +39,33 @@ async function enter(page) {
   await expect.poll(() => page.evaluate(() => !!(window.Office && window.Office._state().beat)), { timeout: 15_000 }).toBe(true);
 }
 const over = (a, b) => a.x < b.x + b.w - 1 && b.x < a.x + a.w - 1 && a.y < b.y + b.h - 1 && b.y < a.y + a.h - 1;
-// その居場所で重なってよい物（その物の前に立つ・座る）
-const OWN = { window: ["window"], guitar: [], epiano: ["epiano"], organ: ["organ"], shelf: ["shelf", "player"] };
-
-test("校長室の絵（079）: 点が細かくなり、5つの居場所のどこでも校長がほかの物と重ならず、部屋の中に収まる", async ({ page }, testInfo) => {
+// 校長は窓の前から動かない（指示書 098）。重なってよいのは窓だけ
+test("校長室の絵（079・098）: 点が細かく、5つの居場所のどれでも校長は窓の前のまま、ほかの物と重ならず、部屋の中に収まる。楽器どうしも重ならない", async ({ page }, testInfo) => {
   await enter(page);
   const size = await page.evaluate(() => { const c = document.querySelector("#office .ofc-room"); return { w: c.width, h: c.height }; });
   expect(size, "点の数").toEqual(testInfo.project.name === "PC" ? { w: 480, h: 270 } : { w: 270, h: 300 });
   await page.evaluate(() => window.Office._place("window"));
   await page.waitForTimeout(400);
   await shot(page, testInfo, "079_校長室");
+  let x0 = null;
   for (const p of ["window", "guitar", "epiano", "organ", "shelf"]) {
     await page.evaluate((q) => window.Office._place(q), p);
     await page.waitForTimeout(300);
     const b = await page.evaluate(() => window.Office._boxes());
     expect(b.me.place).toBe(p);
-    expect(b.me.sit, `${p} で座るか`).toBe(p === "epiano" || p === "organ");
+    expect(b.me.sit, `${p} で座らない`).toBe(false);
+    if (x0 === null) x0 = b.me.x;
+    expect(b.me.x, `${p}: 校長の横の位置が変わらない`).toBe(x0);
     expect(b.me.x >= 0 && b.me.x + b.me.w <= b.w && b.me.y >= 0 && b.me.y + b.me.h <= b.h, `${p}: 部屋の中`).toBe(true);
-    for (const [k, r] of Object.entries(b.items)) if (!OWN[p].includes(k)) expect(over(b.me, r), `${p} に立つ校長が ${k} と重ならない ${JSON.stringify({ me: b.me, r })}`).toBe(false);
-    // 大きさ: 立つと床から部屋の高さの2割前後、座ると楽器の鍵盤の高さに頭が来る
+    for (const [k, r] of Object.entries(b.items)) if (k !== "window") expect(over(b.me, r), `校長が ${k} と重ならない ${JSON.stringify({ me: b.me, r })}`).toBe(false);
     const hgt = b.me.h / b.h;
     expect(hgt > 0.15 && hgt < 0.32, `${p}: 校長の大きさ ${hgt.toFixed(2)}`).toBe(true);
-    if (p === "epiano" || p === "organ") await shot(page, testInfo, `079_校長室_${p}`);
   }
+  // 楽器と家具は、互いに重ならず、部屋の中
+  const b = await page.evaluate(() => window.Office._boxes());
+  const ks = Object.keys(b.items).filter((k) => k !== "window");
+  for (const k of ks) { const r = b.items[k]; expect(r.x >= 0 && r.y >= 0 && r.x + r.w <= b.w && r.y + r.h <= b.h, `${k} が部屋の中`).toBe(true); }
+  for (let i = 0; i < ks.length; i++) for (let j = i + 1; j < ks.length; j++) expect(over(b.items[ks[i]], b.items[ks[j]]), `${ks[i]} と ${ks[j]} が重ならない`).toBe(false);
 });
 
 test("校長室の絵（079）: 1コマを描く時間が平均8ミリ秒以内。部屋を出ると描くのをやめる", async ({ page }, testInfo) => {
@@ -69,7 +73,7 @@ test("校長室の絵（079）: 1コマを描く時間が平均8ミリ秒以内�
   await enter(page);
   await page.waitForTimeout(800);
   await page.evaluate(() => window.Office._perfReset());
-  // 歩く・座る・アルバムの紹介（盤が回る）を含めて測る
+  // 居場所が変わって物が明るくなるところを含めて測る（盤が飛ぶあいだは tests/office-magic.spec.js で測る）
   for (const p of ["guitar", "organ", "shelf", "epiano", "window"]) { await page.evaluate((q) => { const s = window.Office; s._place(q); }, p); await page.waitForTimeout(600); }
   const pf = await page.evaluate(() => window.Office._perf());
   console.log(`ART079 描いたコマ=${pf.n} 平均=${pf.avg.toFixed(2)}ms 最後=${pf.last.toFixed(2)}ms`);

@@ -18,7 +18,7 @@ module.exports = function fakeYT() {
       last = now;
     };
     const P = {
-      load(v) { step(); id = v; t = 0; (window.__fakeYTLoads = window.__fakeYTLoads || []).push(v); st = cfg().error ? "error" : allowed ? "playing" : "unstarted"; },
+      load(v) { step(); id = v; t = 0; (window.__fakeYTLoads = window.__fakeYTLoads || []).push(v); (window.__fakeYTLoadAt = window.__fakeYTLoadAt || []).push(performance.now()); st = cfg().error ? "error" : allowed ? "playing" : "unstarted"; },
       play() { step(); allowed = true; if (st !== "ended" && st !== "error") st = "playing"; window.__fakeYTPlays = (window.__fakeYTPlays || 0) + 1; },
       pause() { step(); if (st === "playing") st = "paused"; },
       stop() { step(); if (st === "playing") st = "paused"; },
