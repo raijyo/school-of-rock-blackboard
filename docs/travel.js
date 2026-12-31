@@ -1,6 +1,6 @@
-// 世界の学校と日本の学校の行き来（指示書 069 の3回目）。廊下から別の学校の廊下へ行くときだけ出す移動の場面。
-// 1. 自分が校舎の出口へ走り、扉が開いて外へ出る → 2. 2つの校舎のあいだの道を、横に流れる景色の中で走る
-// → 3. 向こうの校舎が近づき、名前の札が大きく出て、玄関に入る。2.5〜4秒。読み込みが長引いたら、着くまで道を走り続ける。
+// 世界の棟と日本の棟の行き来（指示書 069 の3回目・100）。廊下から隣の棟の廊下へ行くときだけ出す移動の場面。
+// 1. 自分が棟の出口へ走り、扉が開いて渡り廊下へ出る → 2. 敷地の中の渡り廊下を、柱のあいだに校庭の見える中で走る
+// → 3. 隣の棟の入り口が近づき、名前の札が大きく出て、中へ入る。2.5〜4秒。読み込みが長引いたら、着くまで道を走り続ける。
 // 初めての行き来は最後まで見せる。2回目からは押すと飛ばせる。動きを減らす設定では、名前の札だけを1秒ほど。
 // app.js が廊下を開いたあとで読み込む（黒板だけのときは読まない）
 (() => {
@@ -22,10 +22,10 @@
     root.id = "travel";
     root.setAttribute("role", "dialog");
     root.setAttribute("aria-modal", "true");
-    root.setAttribute("aria-label", to === "jp" ? "日本の学校へ移動中" : "世界の学校へ移動中");
+    root.setAttribute("aria-label", to === "jp" ? "日本の棟へ移動中" : "世界の棟へ移動中");
     const cv = el("canvas", "travel-cv");
     cv.setAttribute("aria-hidden", "true");
-    const sign = el("div", "travel-sign", to === "jp" ? "日本の学校" : "世界の学校");
+    const sign = el("div", "travel-sign", to === "jp" ? "日本の棟" : "世界の棟");
     sign.hidden = true;
     const skip = el("div", "travel-skip", "押すと飛ばす");
     skip.hidden = first || still;
@@ -57,7 +57,7 @@
     if (!aborted) { try { localStorage.setItem(SEEN, String(seenCount() + 1)); } catch (_) { /* よい */ } }
     r.root.classList.add("out");
     setTimeout(() => r.root.remove(), 240);
-    if (!aborted && window.School && window.School._walkTo && window.School._debug) {
+    if (!aborted && window.School && window.School._walkTo && window.School._debug && !(window.School._mapCross && window.School._mapCross())) {
       // 着いた先の廊下で、自分が歩き出す
       const d = window.School._debug();
       if (d && d.me) { window.School._walkTo(d.me.x + (r.to === "jp" ? 40 : -40)); last = { x: d.me.x, to: r.to }; }
@@ -104,33 +104,26 @@
     const roadT = ph === "exit" ? 0 : ph === "road" ? t - T1 : (r.arrivedAt - T1) + ta;
     const scroll = roadT * W * 0.55;
     const fromJp = !jp, month = r.sky.month || 1, night = r.sky.part === "night";
-    // 遠くの山（ゆっくり）
-    R(0, ground - P * 14, W, P * 14, r.sky.far || "#9bb8c8");
-    for (let x = -P * 20; x < W + P * 20; x += P * 2) { const wx = x + ((scroll * 0.2 * dir) % (P * 40)); const hh = P * (6 + Math.round(5 * Math.abs(Math.sin(x / (P * 9))))); R(wx, ground - hh, P * 2, hh, r.sky.hill || "#6f9a6a"); }
-    // 道と歩道
-    R(0, ground, W, H - ground, "#6a6a6a"); R(0, ground, W, P * 2, "#9a9a8a");
-    for (let x = -P * 30; x < W + P * 30; x += P * 16) R(x - ((scroll * dir) % (P * 16)), ground + P * 9, P * 7, P, "#e8e4d0");
-    // 道ぞいの物（手前、速く）: 日本の側は提灯・桜や紅葉・瓦屋根、世界の側はれんが・街灯・旗
-    const leaf = month >= 3 && month <= 5 ? "#f4b6c8" : month >= 9 && month <= 11 ? "#d8602a" : "#4f8a4a";
+    // 敷地の中の渡り廊下（指示書 100）: 柱と屋根のあいだから、校庭と木が見える。床は渡り廊下の板
+    const roofY = H * 0.16;
+    // 遠くの校庭（ゆっくり流れる）: 芝・白線・木
+    R(0, ground - P * 16, W, P * 16, night ? "#1e3424" : month >= 3 && month <= 10 ? "#6aa25a" : "#8a9a6a");
+    for (let x = -P * 40; x < W + P * 40; x += P * 40) { const wx = x - ((scroll * 0.25 * dir) % (P * 40)); R(wx, ground - P * 9, P * 30, P, night ? "#6a7a6a" : "#f4f1e6"); }
+    const leaf = month >= 3 && month <= 5 ? "#f4b6c8" : month >= 9 && month <= 11 ? "#d8602a" : night ? "#1e2a24" : "#4f8a4a";
+    for (let x = -P * 30; x < W + P * 30; x += P * 26) {
+      const wx = x - ((scroll * 0.35 * dir) % (P * 26));
+      R(wx + P * 3, ground - P * 20, P * 2, P * 6, "#4a3a2a"); R(wx, ground - P * 28, P * 8, P * 9, leaf); R(wx + P * 2, ground - P * 31, P * 4, P * 3, leaf);
+    }
+    // 屋根の裏と梁、床、手すり
+    R(0, 0, W, roofY, night ? "#2a2a30" : "#5a5a62"); R(0, roofY - P * 2, W, P * 2, "#3a3a42");
+    for (let x = -P * 20; x < W + P * 20; x += P * 17) R(x - ((scroll * dir) % (P * 17)), roofY - P * 5, P * 2, P * 3, "#44444c");
+    R(0, ground, W, H - ground, "#8a7a62"); R(0, ground, W, P * 2, "#a8987a");
+    for (let x = -P * 20; x < W + P * 20; x += P * 12) R(x - ((scroll * dir) % (P * 12)), ground + P * 2, P, H - ground, "#76684e");
+    R(0, ground - P * 7, W, P, "#c8c0a8"); R(0, ground - P * 4, W, P, "#b0a890");
+    // 柱（手前、速く流れる）
     for (let k = -2; k < 9; k++) {
-      const base = k * P * 34 - ((scroll * dir) % (P * 34)) * 1;
-      const x = dir > 0 ? base : W - base;
-      const side = (k + Math.floor(scroll / (P * 34))) % 2 === 0;
-      // 出たばかりは出てきた学校の側の景色、道の半ばから着く先の景色
-      const useJp = ph === "exit" ? fromJp : ph === "arrive" ? jp : roadT > (T2 - T1) / 2 ? jp : fromJp;
-      if (side) { // 木
-        R(x, ground - P * 14, P * 2, P * 14, "#4a3a2a");
-        R(x - P * 5, ground - P * 22, P * 12, P * 9, useJp ? leaf : night ? "#1e2a24" : "#4f8a4a");
-        R(x - P * 3, ground - P * 25, P * 8, P * 4, useJp ? leaf : night ? "#243228" : "#62a05a");
-      } else if (useJp) { // 提灯の柱と瓦屋根の小さな門
-        R(x, ground - P * 20, P, P * 20, "#3a2a1a");
-        R(x - P * 3, ground - P * 19, P * 7, P * 5, "#d8402e"); R(x - P * 2, ground - P * 18, P * 5, P * 3, night ? "#ffb08a" : "#e8543e");
-        R(x - P * 8, ground - P * 26, P * 17, P * 2, "#3a3a44"); R(x - P * 9, ground - P * 25, P * 19, P, "#5a5a66");
-      } else { // 街灯と旗、れんがの塀
-        R(x, ground - P * 24, P, P * 24, "#2a2a30"); R(x - P * 2, ground - P * 26, P * 5, P * 3, night ? "#fff2a0" : "#d8d2b0");
-        R(x + P, ground - P * 22, P * 6, P * 4, ["#c0392b", "#2e86c1", "#27ae60"][Math.abs(k) % 3]);
-        for (let b = 0; b < 3; b++) for (let c2 = 0; c2 < 4; c2++) R(x - P * 10 + c2 * P * 5 + (b % 2) * P * 2, ground - P * 3 * (b + 1), P * 4, P * 2, "#a0522d");
-      }
+      const x = k * P * 34 - ((scroll * dir) % (P * 34));
+      R(x, roofY, P * 3, ground - roofY, "#d8d2c0"); R(x + P * 3, roofY, P, ground - roofY, "#a8a290");
     }
     // 校舎（出口と、着く先の玄関）
     const runner = { x: W / 2, y: ground };
