@@ -14,6 +14,8 @@ import subprocess
 import sys
 from pathlib import Path
 
+# 2026-12-31 に履歴を作り直す前の、いちばん最初のコミット。これを含むブランチを入れると、消した名前が戻る
+OLD_ROOT = "25ecd7517b006c4da3ae2feb9d1dfb900a7bb5ee"
 ROOT = Path(__file__).resolve().parent.parent
 WHERE = re.compile(r"^(docs/(duet|codex)/.*\.md|docs/[^/]+\.(js|css|html)|tests/.*\.(js|py)|scripts/.*\.py|\.github/.*|data/[^/]+\.(txt|csv|md)|data/[^/]+/README\.md|README\.md)$")
 NAME = re.compile(r"([一-龠々]{2,6})[ 　]?(さん|サン)")
@@ -25,7 +27,16 @@ def find(text):
     return [i for i, line in enumerate(text.splitlines(), 1) for m in NAME.finditer(line) if m[1] not in COMMON]
 
 
+def old_history():
+    """今のブランチに、作り直す前の履歴が入っているか"""
+    r = subprocess.run(["git", "rev-list", "--max-parents=0", "HEAD"], cwd=ROOT, capture_output=True, text=True, check=True)
+    return OLD_ROOT in r.stdout.split()
+
+
 def main(argv):
+    if old_history():
+        print("2026-12-31 に作り直す前の、古い履歴が入っています。新しく clone し、変えたファイルだけを写して出し直してください。")
+        return 1
     bad = []
     names = subprocess.run(["git", "ls-files", "-z"], cwd=ROOT, capture_output=True, text=True, check=True).stdout.split("\0")
     for f in names:

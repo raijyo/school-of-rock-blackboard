@@ -104,6 +104,7 @@ sources:
 
 ## 守ること
 
+- 2026-12-31 にリポジトリの履歴を作り直しました。`git pull` が「divergent branches」「unrelated histories」で止まったら、手元のコピーは古いので消し、新しく `git clone` してから始めてください。
 - 変えてよいのは、`docs/data/stories/` に自分の束の人のファイルを足すことと、`data/stories/skipped/` に自分の束のファイルを足すことだけ。ほかのファイル、ほかの人が書いたファイル、束の CSV は変えない
 - main へ直接 push しない
 - パスワード、APIキー、個人情報を書かない。依頼した人は「raijyo さん」とだけ書く
