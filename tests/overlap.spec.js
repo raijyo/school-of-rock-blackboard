@@ -12,7 +12,7 @@ const solvedM1 = { started: true, have: [], used: [], docs: [], solved: Object.f
 
 // 集める物（種類: 名札 label・印 mark・ボタン button）
 const KINDS = [
-  ["label", ".plate-label, .frames-plate, .seat-name, .seat-face, .staff-new, .music-plate, .tap-tag, .speech, .tap-say, .mini-map-label"],
+  ["label", ".plate-label, .frames-plate, .seat-name, .seat-face, .staff-new, .music-plate, .tap-tag, .speech, .tap-say, .mini-map-label, .school-hint"],
   ["mark", ".tap-mark"],
   ["button", ".school-back, .school-skip, #items-open, .mys-note-open, #mini-map, .tap-help, .staff-menu, .chip, .music-frame, .music-btn, .music-back, #office button, #career button, #lesson button, .search-open, #search-open, .hall-search"],
 ];
@@ -151,5 +151,33 @@ test("重なり（083）: 音楽室・校長室・進路相談室・特別授業
   await page.goto(`index.html#/lesson/${BEATLES}`);
   await expect(page.locator("#lesson .lesson-album")).toBeVisible({ timeout: 30_000 });
   all.push(...(await check(page, testInfo, "特別授業")));
+  expect(all).toEqual([]);
+});
+
+// 教室（指示書 086）: 生徒の吹き出しが出ている間も、顔・名札・下の案内の文・ボタンに重ならない
+test("重なり（086）: 教室で生徒の吹き出しが出ている間と、下の案内の文（世界と日本）", async ({ page }, testInfo) => {
+  test.setTimeout(120_000);
+  const all = [];
+  for (const ed of ["#/", "#/jp/"]) {
+    await page.goto(`index.html${ed}`);
+    await expect.poll(() => scene(page), { timeout: 30_000 }).toBe("corridor");
+    await page.evaluate(() => window.School.enterClassroom("rock"));
+    await expect.poll(async () => (await page.evaluate(() => window.School._room())).scene, { timeout: 15_000 }).toBe("classroom");
+    await page.waitForTimeout(1500);
+    all.push(...(await check(page, testInfo, `${ed} 教室 はじめ`)));
+    await page.evaluate(() => window.School._speed(4)); // 話す間合いを早める（確認用）
+    let seen = 0;
+    for (let k = 0; k < 24 && seen < 6; k++) {
+      await page.waitForTimeout(400);
+      const on = await page.locator("#school-overlay .speech:not([hidden]):not(.teacher)").count();
+      if (!on) continue;
+      seen++;
+      all.push(...(await check(page, testInfo, `${ed} 教室 生徒の吹き出し${seen}`)));
+    }
+    const said = (await page.evaluate(() => window.School._room())).log.filter((x) => x.who !== "teacher").length;
+    await page.evaluate(() => window.School._speed(1));
+    console.log(`OVL086 ${testInfo.project.name} ${ed} 生徒が話した回数=${said} 見た回数=${seen}`);
+    expect(said, "生徒が話した").toBeGreaterThan(0);
+  }
   expect(all).toEqual([]);
 });
