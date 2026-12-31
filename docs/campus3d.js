@@ -170,7 +170,7 @@
     const pts = [[b.x, 0, b.z], [b.x + b.w, 0, b.z], [b.x + b.w, 0, b.z + b.d], [b.x, 0, b.z + b.d], [b.x, top, b.z], [b.x + b.w, top, b.z + b.d]];
     // 縦長の画面（スマホ）では、建物を縦に置いたほうが大きく見えるなら縦に置く（部屋の名札が広くなる。指示書 102）。向きはいつも同じ回し方
     let f = fitFor(pts, yaw, 0.96, 0.8), turn = yaw;
-    if (S.H > S.W * 1.15) { const g = fitFor(pts, yaw + Math.PI / 2, 0.96, 0.8); if (g.s > f.s * 1.15) { f = g; turn = yaw + Math.PI / 2; } }
+    if (S.H > S.W * 1.15) { const g = fitFor(pts, yaw + Math.PI / 2, 0.8, 0.72); if (g.s > f.s * 1.15) { f = g; turn = yaw + Math.PI / 2; } } // 縦に置くときは、横に広がる名札のぶん余白を広く
     S.openRot = turn !== yaw;
     goTo({ s: f.s, cx: f.cx, cz: f.cz, yaw: turn }, false);
     buildTags();
@@ -506,6 +506,8 @@
       boxes.push({ x, y, w: tag.offsetWidth, h: tag.offsetHeight });
       tag.style.transform = `translate(${Math.round(x)}px, ${Math.round(y)}px)`;
     }
+    // 名札が地図の枠から出ないよう、横は枠の中に寄せる（建物を縦に置くと、端の名札が外へ出るため。指示書 102）
+    for (const e of rp) e.x = Math.max(e.wpx / 2 + 2, Math.min(S.W - e.wpx / 2 - 2, e.x));
     // それでも重なる名札は、下へずらす（上から順に）
     const placed = [];
     for (const e of [...rp].sort((m, n) => m.y - n.y)) {
@@ -515,6 +517,12 @@
         e.y = q.y + (q.h + e.h) / 2 + 3;
       }
       placed.push(e);
+    }
+    // 下へずらして枠の下から出た分は、その建物の名札をまとめて上へ戻す（上の枠は越えない）
+    for (const es of Object.values(byB)) {
+      const bottom = Math.max(...es.map((e) => e.y + e.h / 2)), top = Math.min(...es.map((e) => e.y - e.h / 2));
+      const up = Math.min(Math.max(0, bottom - (S.H - 2)), Math.max(0, top - 2));
+      if (up > 0) for (const e of es) e.y -= up;
     }
     for (const e of rp) {
       e.r.bt.style.transform = `translate(${Math.round(e.x - e.wpx / 2)}px, ${Math.round(e.y - e.h / 2)}px)`;
