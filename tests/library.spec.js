@@ -52,10 +52,9 @@ test("図書室（092）: 索引にある人が全員、世界と日本を合わ
   expect(KEYS.filter((k) => !count.has(k)), "棚にいない人").toEqual([]);
   expect([...count].filter(([, n]) => n > 1).map(([k]) => k), "2回出る人").toEqual([]);
   expect(all.filter((k) => !KEYS.includes(k)), "索引にない本").toEqual([]);
-  // 背表紙は指で押せる幅（44px 以上）。名前が縦に書いてある
-  const narrow = await page.evaluate(() => [...document.querySelectorAll("#library .lib-shelf:not([hidden]) .lib-book")].filter((b) => b.getBoundingClientRect().width < 44).length);
-  expect(narrow, "44px より細い背表紙").toBe(0);
-  expect(await page.locator("#library .lib-book").first().evaluate((b) => getComputedStyle(b).writingMode)).toBe("vertical-rl");
+  // 平置きの表紙（指示書 099）: 指で押せる大きさで、顔写真か頭の1文字・名前・題がある
+  const bad = await page.evaluate(() => [...document.querySelectorAll("#library .lib-book")].filter((b) => { const r = b.getBoundingClientRect(); return r.width < 44 || r.height < 44 || !b.querySelector(".lib-face") || !b.querySelector(".lib-bname").textContent || !b.querySelector(".lib-btitle").textContent; }).length);
+  expect(bad, "小さい・中身の足りない表紙").toBe(0);
 });
 
 test("図書室（092）: 廊下のドア・全体マップ・住所の3つから入れて、戻ると図書室のドアの前に立つ", async ({ page }, testInfo) => {
@@ -98,11 +97,9 @@ test("図書室（092）: 本を選んで読み、閉じると同じ棚の同じ
   const s = await lib(page);
   // 本がいちばん多い段の、まん中あたりの1冊
   const i = s.shelves.reduce((b, x, k) => (x.keys.length > s.shelves[b].keys.length ? k : b), 0);
-  if (!(await page.locator("#library .lib-nav").isHidden())) { for (let k = 0; k < i; k++) await page.locator("#library .lib-next").click(); }
   const key = s.shelves[i].keys[Math.floor(s.shelves[i].keys.length / 2)];
   const book = page.locator(`#library .lib-book[data-k="${key}"]`);
   await book.scrollIntoViewIfNeeded();
-  const before = await page.evaluate((k) => { const b = document.querySelector(`#library .lib-book[data-k="${k}"]`); return { left: b.parentElement.scrollLeft, y: window.scrollY }; }, key);
   await book.click();
   await expect(page.locator("#library .lib-cover")).toBeVisible();
   await expect(page.locator("#library .lib-ctitle")).toHaveText(INDEX[key].title);
@@ -130,10 +127,9 @@ test("図書室（092）: 本を選んで読み、閉じると同じ棚の同じ
   await expect.poll(() => page.evaluate(() => location.hash)).toBe("#/library/");
   await expect(page.locator("#library")).toBeVisible();
   await expect(page.locator("#deep")).toBeHidden();
-  const after = await page.evaluate((k) => { const b = document.querySelector(`#library .lib-book[data-k="${k}"]`); const r = b.getBoundingClientRect(), p = b.parentElement.getBoundingClientRect(); return { left: b.parentElement.scrollLeft, inRow: r.left >= p.left - 1 && r.right <= p.right + 1, focus: document.activeElement === b, read: b.classList.contains("read"), cur: window.Library._state().cur }; }, key);
-  expect(after.cur, "同じ段").toBe(i);
-  expect(after.inRow, "選んだ本が見えている").toBe(true);
-  expect(Math.abs(after.left - before.left), "横の位置も同じ").toBeLessThan(60);
+  await page.waitForTimeout(300);
+  const after = await page.evaluate((k) => { const b = document.querySelector(`#library .lib-book[data-k="${k}"]`); const r = b.getBoundingClientRect(), top = document.querySelector("#library .lib-index").getBoundingClientRect().bottom; return { seen: r.top >= top - 1 && r.bottom <= innerHeight + 1, focus: document.activeElement === b, read: b.classList.contains("read") }; }, key);
+  expect(after.seen, "選んだ本が、索引に隠れず見えている").toBe(true);
   expect(after.focus, "選んだ本に戻る").toBe(true);
   expect(after.read, "読んだ印").toBe(true);
   await shot(page, testInfo, "092_読んだ印");
@@ -150,31 +146,25 @@ test("図書室（092）: 本を選んで読み、閉じると同じ棚の同じ
   }
 });
 
-test("図書室（092）: スマホでは1段ずつ見せ、横になぞって本を送る", async ({ page }, testInfo) => {
-  test.skip(testInfo.project.name !== "スマホ", "スマホだけ");
+test("図書室（099）: スマホは1段に3冊、PC は6〜8冊。縦に送ると全部見られ、索引は上に残る。見出しを押すとその所へ飛ぶ", async ({ page }, testInfo) => {
   await openLib(page);
+  const per = await page.evaluate(() => { const g = document.querySelector("#library .lib-grid"); return getComputedStyle(g).gridTemplateColumns.split(" ").length; });
+  console.log(`LIB099 ${testInfo.project.name}: 1段に${per}冊`);
+  if (testInfo.project.name === "PC") { expect(per).toBeGreaterThanOrEqual(6); expect(per).toBeLessThanOrEqual(8); } else expect(per).toBe(3);
+  await expect(page.locator("#library .lib-shelf[hidden]")).toHaveCount(0);
+  // いちばん下まで送っても、索引は上に残る
+  await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+  await page.waitForTimeout(300);
+  const ix = await page.locator("#library .lib-index").boundingBox();
+  expect(Math.abs(ix.y), "索引が画面の上にある").toBeLessThan(2);
+  const last = await page.locator("#library .lib-book").last().boundingBox();
+  expect(last.y + last.height, "最後の本まで見える").toBeLessThanOrEqual(page.viewportSize().height + 1);
+  await shot(page, testInfo, "099_図書室_下まで");
+  // 見出しを押すと、その段が索引のすぐ下に来る
   const s = await lib(page);
-  await expect(page.locator("#library .lib-shelf:not([hidden])")).toHaveCount(1);
-  await expect(page.locator("#library .lib-nav")).toBeVisible();
-  await page.locator("#library .lib-next").click();
-  await expect(page.locator("#library .lib-shelf:not([hidden])")).toHaveAttribute("data-room", s.shelves[1].id);
-  // いちばん本の多い段でなぞる
-  const i = s.shelves.reduce((b, x, k) => (x.keys.length > s.shelves[b].keys.length ? k : b), 0);
-  await page.evaluate((k) => { const want = k; const L = window.Library; while (L._state().cur < want) document.querySelector("#library .lib-next").click(); while (L._state().cur > want) document.querySelector("#library .lib-prev").click(); }, i);
-  const row = page.locator("#library .lib-shelf:not([hidden]) .lib-row");
-  const box = await row.boundingBox();
-  const left0 = await row.evaluate((r) => r.scrollLeft);
-  const cdp = await page.context().newCDPSession(page);
-  // 指で右から左へなぞる（タッチの押す・動かす・離すを順に送る）
-  const x0 = Math.round(box.x + box.width * 0.85), y = Math.round(box.y + box.height / 2);
-  await cdp.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [{ x: x0, y }] });
-  for (let k = 1; k <= 12; k++) { await cdp.send("Input.dispatchTouchEvent", { type: "touchMove", touchPoints: [{ x: x0 - k * 20, y }] }); await page.waitForTimeout(16); }
-  await cdp.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
-  await page.waitForTimeout(600);
-  console.log(`LIB092 なぞった: ${JSON.stringify(await row.evaluate((r) => ({ left: r.scrollLeft, sw: r.scrollWidth, cw: r.clientWidth })))}`);
-  const left1 = await row.evaluate((r) => r.scrollLeft);
-  expect(left1 - left0, "横になぞると本が送られる").toBeGreaterThan(80);
-  expect(await page.evaluate(() => window.scrollX), "ページは横に動かない").toBe(0);
+  const target = s.shelves[Math.floor(s.shelves.length / 2)];
+  await page.locator(`#library .lib-jumps button[data-jump="${target.id}"]`).click();
+  await expect.poll(async () => { const r = await page.locator(`#library .lib-shelf[data-room="${target.id}"]`).boundingBox(), q = await page.locator("#library .lib-index").boundingBox(); return Math.abs(r.y - (q.y + q.height)) < 30; }, { timeout: 5000 }).toBe(true);
 });
 
 test("図書室（092）: 廊下を開くときは、図書室のファイルも本の索引も読まない", async ({ page }) => {
@@ -191,7 +181,7 @@ test("図書室（092）: 廊下を開くときは、図書室のファイルも
   expect(got.some((u) => /stories\/index\.json/.test(u))).toBe(true);
 });
 
-test("図書室（092）: 300冊に増やした仮のデータでも、なぞって動かすのが平均30fps以上", async ({ page }, testInfo) => {
+test("図書室（092・099）: 300冊に増やした仮のデータでも、縦に送る動きが平均30fps以上", async ({ page }, testInfo) => {
   test.setTimeout(90_000);
   // 黒板の人から300人を選び、仮の索引を作る（題と書き出しは仮の文）
   const graph = require("./graph-data").loadGraph();
@@ -202,23 +192,103 @@ test("図書室（092）: 300冊に増やした仮のデータでも、なぞっ
   const s = await lib(page);
   const n = s.shelves.reduce((a, x) => a + x.keys.length, 0);
   expect(n, "仮のデータの本").toBeGreaterThanOrEqual(280);
-  const i = s.shelves.reduce((b, x, k) => (x.keys.length > s.shelves[b].keys.length ? k : b), 0);
-  await page.evaluate((k) => { const L = window.Library; while (L._state().cur < k && !document.querySelector("#library .lib-next").disabled && !document.querySelector("#library .lib-nav").hidden) document.querySelector("#library .lib-next").click(); }, i);
-  const sel = testInfo.project.name === "PC" ? `#library .lib-shelf[data-i="${i}"] .lib-row` : "#library .lib-shelf:not([hidden]) .lib-row";
-  await page.locator(sel).scrollIntoViewIfNeeded();
-  // 2秒のあいだ、毎コマ横へ送り、そのあいだのコマ数を数える
-  const r = await page.evaluate((q) => new Promise((ok) => {
-    const row = document.querySelector(q);
+  // 2秒のあいだ、毎コマ縦へ送り（平置き。指示書 099）、そのあいだのコマ数を数える
+  const r = await page.evaluate(() => new Promise((ok) => {
+    const el = document.scrollingElement;
     let f = 0, dir = 1;
     const t0 = performance.now();
     const step = (t) => {
       f++;
-      row.scrollLeft += dir * 24;
-      if (row.scrollLeft <= 0 || row.scrollLeft >= row.scrollWidth - row.clientWidth - 1) dir = -dir;
-      if (t - t0 < 2000) requestAnimationFrame(step); else ok({ fps: (f * 1000) / (t - t0), books: row.children.length, w: row.scrollWidth });
+      el.scrollTop += dir * 40;
+      if (el.scrollTop <= 0 || el.scrollTop >= el.scrollHeight - innerHeight - 1) dir = -dir;
+      if (t - t0 < 2000) requestAnimationFrame(step); else ok({ fps: (f * 1000) / (t - t0), h: el.scrollHeight });
     };
     requestAnimationFrame(step);
-  }), sel);
-  console.log(`LIB092 ${testInfo.project.name} 仮の${n}冊（この段 ${r.books}冊、幅 ${r.w}px）: ${r.fps.toFixed(1)}fps`);
+  }));
+  console.log(`LIB099 ${testInfo.project.name} 仮の${n}冊（高さ ${r.h}px）: ${r.fps.toFixed(1)}fps`);
   expect(r.fps).toBeGreaterThanOrEqual(30);
+});
+
+// 指示書 099: 探す欄。日本語・英語・カタカナ・ひらがなの名前から見つかる（10人）
+const YOMI = JSON.parse(fs.readFileSync(path.join(__dirname, "..", "docs", "data", "yomi.json"), "utf8")).yomi;
+const kataToHira = (s) => s.replace(/[\u30a1-\u30f6]/g, (c) => String.fromCharCode(c.charCodeAt(0) - 0x60));
+function searchCases() {
+  const graph = require("./graph-data").loadGraph();
+  const byId = new Map(graph.nodes.map((n) => [n.id, n]));
+  const world = KEYS.map((k) => byId.get(k)).filter((n) => n && !n.jp && n.ja && /[\u30a1-\u30f6]/.test(n.ja));
+  const jp = KEYS.map((k) => byId.get(k)).filter((n) => n && n.jp && YOMI[n.id]);
+  const out = [];
+  // 世界の人: 英語の名前の一部（4人）、カタカナ（2人）、ひらがな（1人）
+  world.slice(0, 4).forEach((n) => out.push({ hash: "#/library/", id: n.id, how: "英語", q: n.name.split(" ").pop().slice(0, 6) }));
+  world.slice(4, 6).forEach((n) => out.push({ hash: "#/library/", id: n.id, how: "カタカナ", q: n.ja.split("・").pop() }));
+  world.slice(6, 7).forEach((n) => out.push({ hash: "#/library/", id: n.id, how: "ひらがな", q: kataToHira(n.ja.split("・").pop()) }));
+  // 日本の人: 日本語（漢字など）・ひらがなの読み・英語の名前（3人）
+  const kan = jp.find((n) => /[\u4e00-\u9fff]/.test(n.ja));
+  out.push({ hash: "#/jp/library/", id: kan.id, how: "日本語", q: n2(kan.ja) });
+  const hi = jp.find((n) => n !== kan && /[\u4e00-\u9fff]/.test(n.ja));
+  out.push({ hash: "#/jp/library/", id: hi.id, how: "ひらがな", q: YOMI[hi.id].slice(0, 4) });
+  const en = jp.find((n) => n !== kan && n !== hi);
+  out.push({ hash: "#/jp/library/", id: en.id, how: "英語", q: en.name.toLowerCase() });
+  return out;
+}
+const n2 = (s) => [...s].slice(0, 2).join("");
+
+test("図書室（099）: 探す欄で、日本語・英語・カタカナ・ひらがなの名前から見つかる（10人）。合わない本は出ない", async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== "スマホ", "スマホで確かめる（比べ方は PC と同じ）");
+  test.setTimeout(90_000);
+  const cases = searchCases();
+  expect(cases.length).toBe(10);
+  let ed = "";
+  for (const c of cases) {
+    if (c.hash !== ed) { await openLib(page, c.hash); ed = c.hash; }
+    await page.locator("#library .lib-q").fill(c.q);
+    const book = page.locator(`#library .lib-book[data-k="${c.id}"]`);
+    await expect(book, `${c.how}「${c.q}」で見つかる`).toBeVisible();
+    const n = await page.locator("#library .lib-book").count();
+    console.log(`LIB099 探す: ${c.how}「${c.q}」→ ${n}冊（目当ての本あり）`);
+    expect(n, `${c.how}「${c.q}」で、全部の本は出ない`).toBeLessThan(KEYS.length / 2);
+  }
+  await page.locator("#library .lib-q").fill("zzqqxx");
+  await expect(page.locator("#library .lib-book")).toHaveCount(0);
+  await expect(page.locator("#library .lib-count")).toContainText("見つかりませんでした");
+  await page.locator("#library .lib-q").fill("");
+  await expect(page.locator("#library .lib-book").first()).toBeVisible();
+});
+
+test("図書室（099）: スマホで、好きな1人の本まで3回の操作で着く（3人）。名前の並びは ABC とあいうえお", async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== "スマホ", "スマホだけ");
+  test.setTimeout(90_000);
+  const cases = searchCases();
+  for (const c of [cases[0], cases[4], cases[7]]) {
+    await openLib(page, c.hash);
+    // 1. 探す欄を押す 2. 名前を打つ 3. 本を押す
+    await page.locator("#library .lib-q").tap();
+    await page.keyboard.type(c.q);
+    const book = page.locator(`#library .lib-book[data-k="${c.id}"]`);
+    const r = await book.boundingBox();
+    expect(r && r.y + r.height <= page.viewportSize().height, `「${c.q}」の本が、送らずに見える`).toBe(true);
+    await book.tap();
+    await expect(page.locator("#library .lib-cover")).toBeVisible();
+    expect((await lib(page)).opened).toBe(c.id);
+    console.log(`LIB099 3回の操作: 探す欄を押す → 「${c.q}」と打つ → 本を押す（${c.hash}）`);
+    await page.locator("#library .lib-x").tap();
+  }
+  // 名前の並び: 世界は ABC、日本はあいうえお。見出しは本のある文字だけ
+  await openLib(page, "#/library/");
+  await page.locator("#library .lib-sort button", { hasText: "名前" }).tap();
+  const w = await lib(page);
+  expect(w.by).toBe("name");
+  const heads = w.shelves.map((s) => s.name);
+  expect(heads.every((x) => /^[A-Z#]$/.test(x)), `世界の見出し ${heads.join("")}`).toBe(true);
+  expect([...heads].sort((a, b) => (a === "#") - (b === "#") || a.localeCompare(b))).toEqual(heads);
+  expect(w.shelves.every((s) => s.keys.length > 0)).toBe(true);
+  await shot(page, testInfo, "099_図書室_名前");
+  await openLib(page, "#/jp/library/");
+  await page.locator("#library .lib-sort button", { hasText: "名前" }).tap();
+  const j = await lib(page);
+  const order = "あかさたなはまやらわ";
+  const jh = j.shelves.map((s) => s.name);
+  console.log(`LIB099 名前の見出し: 世界 ${heads.join(" ")} / 日本 ${jh.join(" ")}`);
+  expect(jh.filter((x) => x !== "ほか").every((x, i, a) => order.includes(x) && (i === 0 || order.indexOf(a[i - 1]) < order.indexOf(x)))).toBe(true);
+  await shot(page, testInfo, "099_図書室_日本_名前");
 });
