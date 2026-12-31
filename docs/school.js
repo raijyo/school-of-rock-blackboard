@@ -2196,10 +2196,10 @@
       R(g, cx, cy, 1, 1, "#c0392b");
       for (const [dx, dy] of [[-17, -10], [16, -12], [-15, 10], [17, 8], [0, -17]]) { R(g, cx + dx - 2, cy + dy, 5, 1, "#f3d86b"); R(g, cx + dx, cy + dy - 2, 1, 5, "#f3d86b"); R(g, cx + dx, cy + dy, 1, 1, "#ffffff"); }
       // 床の風船（糸は床のおもりへ。ロッカーと、ドアの前の置き物のあいだ）
-      footShadow(g, 78, base - 1, 5, 0.25);
-      R(g, 76, base - 4, 5, 4, "#5a5a6a"); R(g, 76, base - 4, 5, 1, "#8a8a9a");
-      for (const [bx, by, c] of [[72, base - 44, "#e2b84a"], [80, base - 50, "#4a7cff"], [86, base - 40, "#c9ccd1"]]) {
-        for (let y = by + 6; y < base - 4; y += 2) R(g, Math.round(78 + ((bx - 78) * (base - 4 - y)) / (base - 4 - by - 6)), y, 1, 1, "#888");
+      footShadow(g, 76, base - 1, 5, 0.25);
+      R(g, 74, base - 4, 5, 4, "#5a5a6a"); R(g, 74, base - 4, 5, 1, "#8a8a9a");
+      for (const [bx, by, c] of [[71, base - 44, "#e2b84a"], [77, base - 52, "#4a7cff"], [82, base - 38, "#c9ccd1"]]) {
+        for (let y = by + 6; y < base - 4; y += 2) R(g, Math.round(76 + ((bx - 76) * (base - 4 - y)) / (base - 4 - by - 6)), y, 1, 1, "#888");
         ellipse(g, bx, by, 4, 5, c); R(g, bx - 2, by - 3, 1, 2, "#ffffff"); R(g, bx + 2, by + 1, 1, 2, shade(c, -0.3)); R(g, bx, by + 5, 1, 1, shade(c, -0.3));
       }
       // とんがり帽子と、ふくと伸びる笛（ロッカーの上に置いてある）
