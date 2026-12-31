@@ -508,13 +508,31 @@
     }
     // 名札が地図の枠から出ないよう、横は枠の中に寄せる（建物を縦に置くと、端の名札が外へ出るため。指示書 102）
     for (const e of rp) e.x = Math.max(e.wpx / 2 + 2, Math.min(S.W - e.wpx / 2 - 2, e.x));
-    // それでも重なる名札は、下へずらす（上から順に）
+    // それでも重なる名札は、横か下の空いた所へずらす（上から順に。いちばん近い所。縦に長い枠では、下へだけずらすと枠から出るため）
     const placed = [];
+    const hitP = (e, x, y) => placed.find((o) => o.b === e.b && Math.abs(o.x - x) < (o.wpx + e.wpx) / 2 + 2 && Math.abs(o.y - y) < (o.h + e.h) / 2 + 2);
     for (const e of [...rp].sort((m, n) => m.y - n.y)) {
-      for (let k = 0; k < 8; k++) {
-        const q = placed.find((o) => o.b === e.b && Math.abs(o.x - e.x) < (o.wpx + e.wpx) / 2 + 2 && Math.abs(o.y - e.y) < (o.h + e.h) / 2 + 2);
-        if (!q) break;
-        e.y = q.y + (q.h + e.h) / 2 + 3;
+      if (hitP(e, e.x, e.y)) {
+        const c0 = [[e.x, e.y]], seen = [];
+        let best = null;
+        for (let k = 0; k < 4 && !best; k++) {
+          const next = [];
+          for (const [x, y] of c0) {
+            const q = hitP(e, x, y);
+            if (!q) continue;
+            next.push([q.x + (q.wpx + e.wpx) / 2 + 3, y], [q.x - (q.wpx + e.wpx) / 2 - 3, y], [x, q.y + (q.h + e.h) / 2 + 3]);
+          }
+          for (const [x, y] of next) {
+            if (seen.some(([a, b]) => Math.abs(a - x) < 1 && Math.abs(b - y) < 1)) continue;
+            seen.push([x, y]);
+            const inside = x - e.wpx / 2 >= 2 && x + e.wpx / 2 <= S.W - 2 && y + e.h / 2 <= S.H - 2;
+            const onTag = boxes.some((q) => x - e.wpx / 2 < q.x + q.w + 2 && q.x - 2 < x + e.wpx / 2 && y - e.h / 2 < q.y + q.h + 2 && q.y - 2 < y + e.h / 2);
+            if (inside && !onTag && !hitP(e, x, y)) { const d = Math.hypot(x - e.x, (y - e.y) * 1.5); if (!best || d < best.d) best = { x, y, d }; }
+          }
+          c0.length = 0; c0.push(...next);
+        }
+        if (best) { e.x = best.x; e.y = best.y; }
+        else for (let k = 0; k < 8; k++) { const q = hitP(e, e.x, e.y); if (!q) break; e.y = q.y + (q.h + e.h) / 2 + 3; }
       }
       placed.push(e);
     }
