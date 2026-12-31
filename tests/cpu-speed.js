@@ -7,7 +7,7 @@
 // 基準の時間（REF_MS）は、GitHub の機械で何回も測った時間の真ん中にする。真ん中の速さの機械では、今までどおり4倍になる
 // （今までの回と同じくらいの厳しさ）。合格の線（30コマ/秒など）は変えない。
 
-const REF_MS = Number(process.env.CPU_REF_MS || 0) || 32; // 基準の時間（ミリ秒）。指示書 091 の報告に、決めた数字の元を書いた
+const REF_MS = Number(process.env.CPU_REF_MS || 0) || 29; // 基準の時間（ミリ秒）。指示書 091 の報告に、決めた数字の元を書いた
 const BASE_RATE = 4; // 今までの倍率
 const MIN_RATE = 2;
 const MAX_RATE = 8;
@@ -47,18 +47,15 @@ function work() {
   };
   once();
   once(); // 慣らし
-  const ts = [];
-  for (let k = 0; k < 7; k++) ts.push(once());
-  ts.sort((x, y) => x - y);
-  return ts[3];
+  // ページのほかの仕事（読み込みや描画）が割り込むと長く出るので、11回のうちいちばん短い時間をその機械の速さにする
+  let best = Infinity;
+  for (let k = 0; k < 11; k++) best = Math.min(best, once());
+  return best;
 }
 
 // その機械の速さ（決まった仕事の時間、ミリ秒）と、使う倍率
 async function machineSpeed(page) {
-  // サイトのページはまだ読み込みの仕事をしていることがあるので、同じブラウザの空のページで測る
-  const blank = await page.context().newPage();
-  const ms = await blank.evaluate(work);
-  await blank.close();
+  const ms = await page.evaluate(work);
   const rate = Math.max(MIN_RATE, Math.min(MAX_RATE, (BASE_RATE * REF_MS) / ms));
   return { ms, rate: Math.round(rate * 100) / 100 };
 }
