@@ -19,11 +19,38 @@
   "reason": "Wikidata に Spotify アルバム ID がない、MusicBrainz の盤に Spotify のリンクがない",
   "checked_at": "2026-12-30"
  },
+ "14a4bc78-1c2d-4ca7-8d1b-9b58076a2a17::Blow by Blow": {
+  "title": "Blow by Blow",
+  "spotify": "3PZSoJCzPos29legd35FAu",
+  "found": "Wikidata",
+  "checked_title": "Blow By Blow",
+  "checked_at": "2026-12-31"
+ },
+ "1a88b270-d763-48d5-a62c-2bb9cabb140c::Idle Moments": {
+  "title": "Idle Moments",
+  "spotify": "1lDtUlOPGKp56gQ24MvmNG",
+  "found": "MusicBrainz",
+  "checked_title": "Idle Moments",
+  "checked_at": "2026-12-31"
+ },
  "1ee18fb3-18a6-4c7f-8ba0-bc41cdd0462e::Talking Book": {
   "title": "Talking Book",
   "spotify": "",
   "reason": "Wikidata の番号の題が「Talking Book (Reissue)」で、原題と合わない",
   "checked_at": "2026-12-30"
+ },
+ "20ff3303-4fe2-4a47-a1b6-291e26aa3438::Live at the Apollo": {
+  "title": "Live at the Apollo",
+  "spotify": "",
+  "reason": "Wikidata に Spotify アルバム ID がない、MusicBrainz に合う作品がない",
+  "checked_at": "2026-12-31"
+ },
+ "27613b78-1b9d-4ec3-9db5-fa0743465fdd::Head Hunters": {
+  "title": "Head Hunters",
+  "spotify": "5fmIolILp5NAtNYiRPjhzA",
+  "found": "Wikidata",
+  "checked_title": "Head Hunters",
+  "checked_at": "2026-12-31"
  },
  "2f9ecbed-27be-40e6-abca-6de49d50299e::I Never Loved a Man the Way I Love You": {
   "title": "I Never Loved a Man the Way I Love You",
@@ -39,11 +66,45 @@
   "checked_title": "Green Onions",
   "checked_at": "2026-12-31"
  },
+ "4756395c-57ed-4a63-afb2-01117f14dff6::Blues Breakers with Eric Clapton": {
+  "title": "Blues Breakers with Eric Clapton",
+  "spotify": "",
+  "reason": "Wikidata に Spotify アルバム ID がない、MusicBrainz の番号の題が「Blues Breakers」で、原題と合わない",
+  "checked_at": "2026-12-31"
+ },
  "4f8a0d9b-5777-40da-b29a-e9753d5ae693::Back at the Chicken Shack": {
   "title": "Back at the Chicken Shack",
   "spotify": "6YhvR14clg0yibdTKB5aBv",
   "found": "MusicBrainz",
   "checked_title": "Back At The Chicken Shack",
+  "checked_at": "2026-12-31"
+ },
+ "561d854a-6a28-4aa7-8c99-323e6ce46c2a::In a Silent Way": {
+  "title": "In a Silent Way",
+  "spotify": "0Hs3BomCdwIWRhgT57x22T",
+  "found": "Wikidata",
+  "checked_title": "In A Silent Way",
+  "checked_at": "2026-12-31"
+ },
+ "561d854a-6a28-4aa7-8c99-323e6ce46c2a::Kind of Blue": {
+  "title": "Kind of Blue",
+  "spotify": "4sb0eMpDn3upAFfyi4q2rw",
+  "found": "Wikidata",
+  "checked_title": "Kind Of Blue (Legacy Edition)",
+  "checked_at": "2026-12-31"
+ },
+ "663f8232-8c46-4851-803f-a91d31593b14::The Incredible Jazz Guitar of Wes Montgomery": {
+  "title": "The Incredible Jazz Guitar of Wes Montgomery",
+  "spotify": "5RwRaAJXxc7SULhw1Z1j0y",
+  "found": "Wikidata",
+  "checked_title": "The Incredible Jazz Guitar Of Wes Montgomery",
+  "checked_at": "2026-12-31"
+ },
+ "6cb5d1ca-03ce-4656-92f5-bf35f53d1582::Fire and Water": {
+  "title": "Fire and Water",
+  "spotify": "1hgW1wQNsca8iXUEmTFAUY",
+  "found": "Wikidata",
+  "checked_title": "Fire And Water (Deluxe Edition)",
   "checked_at": "2026-12-31"
  },
  "6fbd2cfb-5f9c-497c-8e06-3c6668367681::Blues After Hours": {
@@ -87,6 +148,13 @@
   "checked_title": "Return To Forever",
   "checked_at": "2026-12-30"
  },
+ "851827d6-ae31-4093-a166-1420cac610a4::Rejuvenation": {
+  "title": "Rejuvenation",
+  "spotify": "3OoFKxuziLv3B3NxhEJwOW",
+  "found": "Wikidata",
+  "checked_title": "Rejuvenation",
+  "checked_at": "2026-12-31"
+ },
  "8a8bbba6-72f7-4900-a306-c40b94f2631b::King of the Delta Blues Singers": {
   "title": "King of the Delta Blues Singers",
   "spotify": "",
@@ -98,6 +166,20 @@
   "spotify": "0ky5kdvfPxSmSpj03hpSAE",
   "found": "Wikidata",
   "checked_title": "Music From Big Pink (Remastered)",
+  "checked_at": "2026-12-31"
+ },
+ "9a3bf45c-347d-4630-894d-7cf3e8e0b632::Abraxas": {
+  "title": "Abraxas",
+  "spotify": "1CHUXwuge9A7L2KiA3vnR6",
+  "found": "Wikidata",
+  "checked_title": "Abraxas",
+  "checked_at": "2026-12-31"
+ },
+ "9fadfba9-ecae-4383-a4d8-47b043cea19a::John Barleycorn Must Die": {
+  "title": "John Barleycorn Must Die",
+  "spotify": "1eu2FaH7pFa5rS41kvNock",
+  "found": "Wikidata",
+  "checked_title": "John Barleycorn Must Die",
   "checked_at": "2026-12-31"
  },
  "D'Angelo::Voodoo": {
@@ -143,6 +225,12 @@
   "checked_title": "Tres Hombres (Expanded 2006 Remaster)",
   "checked_at": "2026-12-30"
  },
+ "a85b66d2-34df-4d5a-8c0d-d585b8a14ce1::Midnight Blue": {
+  "title": "Midnight Blue",
+  "spotify": "",
+  "reason": "Wikidata に Spotify アルバム ID がない、MusicBrainz の盤に Spotify のリンクがない",
+  "checked_at": "2026-12-31"
+ },
  "afdb7919-059d-43c1-b668-ba1d265e7e42::What's Going On": {
   "title": "What's Going On",
   "spotify": "6qX4eoPWGteMdJMqGOwPTs",
@@ -155,6 +243,13 @@
   "spotify": "192SXTtkShFKcmAIZGkSBY",
   "found": "Wikidata",
   "checked_title": "Sticky Fingers",
+  "checked_at": "2026-12-31"
+ },
+ "b7ec4c54-1f93-4bf2-957f-7b9921ab84ea::There's a Riot Goin' On": {
+  "title": "There's a Riot Goin' On",
+  "spotify": "0ihYToxMgYcuHuxOKjGQKO",
+  "found": "Wikidata",
+  "checked_title": "There's A Riot Goin' On (Expanded Edition)",
   "checked_at": "2026-12-31"
  },
  "ba550d0e-adac-4864-b88b-407cab5e76af::McCartney": {
@@ -176,6 +271,13 @@
   "found": "MusicBrainz",
   "checked_title": "Howlin' Wolf",
   "checked_at": "2026-12-30"
+ },
+ "d1947987-9614-49ae-bd36-8000e6b6f7d0::Mothership Connection": {
+  "title": "Mothership Connection",
+  "spotify": "7qqcE5xC5YISPxoC4Q302Z",
+  "found": "Wikidata",
+  "checked_title": "Mothership Connection",
+  "checked_at": "2026-12-31"
  },
  "dcb03ce3-67a5-4eb3-b2d1-2a12d93a38f3::Live at the Regal": {
   "title": "Live at the Regal",
