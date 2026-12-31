@@ -2,9 +2,9 @@ name: 画面の自動確認
 
 # 黒板アプリの画面を Playwright で動かし、壊れていたら main に入る前に分かるようにする（指示書 002）
 on:
-  push:
-    branches: ["duet/**"]
-    paths: ["docs/**", "tests/**", ".github/workflows/screen-check.yml"]
+  # ブランチへの push では動かさない。プルリクエストと同じ確認が2回ずつ走り、順番待ちでサイトの公開まで遅れたため（2026-12-31）。
+  # プルリクエストを出す前に確かめたいときは、下書きのプルリクエストを出すか、Actions の画面から手動で動かす
+  workflow_dispatch:
   pull_request:
     branches: [main]
     paths: ["docs/**", "tests/**", ".github/workflows/screen-check.yml"]
