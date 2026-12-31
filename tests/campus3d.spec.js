@@ -150,7 +150,7 @@ test("校内マップ（100）: 開いた建物の部屋の名札は14px以上�
         expect(r.x >= box.x - 1 && r.y >= box.y - 1 && r.x + r.w <= box.x + box.width + 1 && r.y + r.h <= box.y + box.height + 1, `${r.text} が地図の中`).toBe(true);
       }
       const all = [...R, ...extra];
-      for (let i = 0; i < all.length; i++) for (let j = i + 1; j < all.length; j++) expect(over(all[i], all[j]), `${all[i].text || all[i].key} と ${all[j].text || all[j].key}`).toBe(false);
+      for (let i = 0; i < all.length; i++) for (let j = i + 1; j < all.length; j++) expect(over(all[i], all[j]), `${all[i].text || all[i].key} と ${all[j].text || all[j].key}（${[all[i], all[j]].map((q) => `${Math.round(q.x)},${Math.round(q.y)} ${Math.round(q.w)}×${Math.round(q.h)}`).join(" / ")}）`).toBe(false);
       for (const e of extra) expect(e.font, `${e.key} の字`).toBeGreaterThanOrEqual(14);
       if (hash === "#/" && (b === "world" || b === "staff")) await shot(page, testInfo, `100_開いた_${b}`);
       if (hash === "#/jp/" && b === "jp") await shot(page, testInfo, "100_開いた_日本の棟");

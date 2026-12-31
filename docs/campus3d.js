@@ -428,6 +428,7 @@
       const p = proj(b.x + (c + 0.5) * cw, L + 1, b.z + (w + 0.5) * cd);
       const a = proj(b.x + c * cw, L, b.z), q = proj(b.x + (c + 1) * cw, L, b.z);
       const wpx = Math.max(44, Math.min(160, Math.abs(q[0] - a[0]) - 6));
+      r.bt.style.width = `${Math.round(wpx)}px`; // 幅を決めてから高さを測る（狭い名札は2〜3行になる）
       rp.push({ r, b: b.id, w, x: p[0], y: p[1], wpx, h: r.bt.offsetHeight || 44 });
     }
     // 狭い画面では部屋の列が近くなるので、名札が重ならないよう、列の間を名札の高さ＋4px まで広げる（真ん中はそのまま）
@@ -466,7 +467,6 @@
       tag.style.transform = `translate(${Math.round(x)}px, ${Math.round(y)}px)`;
     }
     for (const e of rp) {
-      e.r.bt.style.width = `${Math.round(e.wpx)}px`;
       e.r.bt.style.transform = `translate(${Math.round(e.x - e.wpx / 2)}px, ${Math.round(e.y - e.h / 2)}px)`;
     }
     const hr = herePos();
