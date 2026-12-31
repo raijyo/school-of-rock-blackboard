@@ -60,6 +60,14 @@ async function swipe(page, testInfo, dx) {
     await page.mouse.up();
   }
   await page.waitForTimeout(150);
+  // 指を離したあとの勢い（慣性）で景色が流れ終わるまで待つ。流れている途中に押す物の場所を読むと、押した瞬間にはもうずれているため
+  let last = null;
+  for (let i = 0; i < 30; i++) {
+    const c = Math.round((await dbg(page)).camX);
+    if (c === last) break;
+    last = c;
+    await page.waitForTimeout(120);
+  }
 }
 async function toEnd(page, testInfo) {
   for (let i = 0; i < 60; i++) {

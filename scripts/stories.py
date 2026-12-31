@@ -3,11 +3,13 @@
 
   python scripts/stories.py --check [--changed ファイル一覧] [--scope]   書いた解説を確かめる
   python scripts/stories.py --batches                                  全員を10人ずつの束に分ける（前の束は変えない）
-  python scripts/stories.py --index                                    docs/data/stories/index.json を作り直す
+  python scripts/stories.py --index                                    docs/data/stories/index.json を作り直す（言い回しの注意の表 data/stories/wording.md も）
   python scripts/stories.py --stats                                    書いた人数・残り・飛ばした数
   python scripts/stories.py --next 30                                  次に書く人（まだ書いていない、飛ばしていない人を束の順に）
   python scripts/stories.py --import Issueの本文.txt                   Issue で届いた解説を1人1ファイルに分けて置く
   python scripts/stories.py --sources --changed ファイル一覧           変わった解説の出典を開いて「見てほしい所」を出す（失敗にはしない。指示書 057）
+  python scripts/stories.py --wording                                  言い回しの注意の数を data/stories/wording.md に書き直す（指示書 097）
+  python scripts/stories.py --wording-words                            人のような動作の主語と動詞を、今ある解説から数えて出す（一覧を見直すとき）
 
 解説の形と書き方は data/stories/README.md。画面は docs/app.js の「深い解説」。
 """
@@ -17,10 +19,12 @@ import json
 import re
 import subprocess
 import sys
+from collections import Counter
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import ids  # noqa: E402  前の ID を別名（alt）として扱う（指示書 037）
+import wording  # noqa: E402  言い回しの「見直してほしい所」（指示書 097）
 from ids import read_graph  # noqa: E402  graph_more.json も足して読む（指示書 077）
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -31,6 +35,7 @@ INDEX = STORIES / "index.json"
 BATCHES = ROOT / "data" / "stories" / "batches"
 FIRST = ROOT / "data" / "stories" / "first.txt"
 SKIPPED = ROOT / "data" / "stories" / "skipped"
+WORDING = ROOT / "data" / "stories" / "wording.md"
 PER_BATCH = 10
 # 見本の5人（Duet が書いた。束には入れない）
 SAMPLES = [
@@ -267,7 +272,80 @@ def check(changed=None, scope=False):
             print(f"✗ {rel(f)}: 1行目は「id,name,理由,調べたURL,日付」にしてください")
             bad += 1
     print(f"確かめた解説 {len(files)} 人、直すところがあるもの {bad}")
+    # 言い回しの注意（指示書 097）: 失敗にはしない。確かめた人の分だけ出す
+    print_wording({p.stem for p in files}, g)
     return 1 if bad else 0
+
+
+# ---------------------------------------------------------------- 言い回しの注意（指示書 097）。失敗にはしない
+def story_titles(s):
+    out = [("題", s.get("title", ""))]
+    out += [("見出し", re.sub(r"^#+\s*", "", l)) for l in s.get("body", "").split("\n") if re.match(r"^#{1,4}\s+\S", l)]
+    return out
+
+
+def wording_notes(g=None):
+    """全員の注意: id → (名前, [(決まり, 文, 理由)], 行の並び)。束の決まり文句は、同じ束の人どうしで数える"""
+    g = g or load_graph()
+    names = {x for n in g["nodes"] for x in (n.get("name"), n.get("ja")) if x and len(x) >= 2}
+    names |= {x.split("・")[-1] for x in list(names) if "・" in x and len(x.split("・")[-1]) >= 3}  # 姓だけ（「バッハ」など）
+    files = story_files()
+    texts, parsed = {}, {}
+    for p in files:
+        s = parse_story(p.read_text(encoding="utf-8"))
+        parsed[p.stem] = s
+        texts[p.stem] = [x for q in paragraphs(s.get("body", "")) for x in wording.split_sentences(q)]
+    grams = {k: wording.ngrams("".join(v)) for k, v in texts.items()}
+    batch_of = {}
+    for f in sorted(BATCHES.glob("*.csv")):
+        with f.open(encoding="utf-8") as fh:
+            for r in csv.DictReader(fh):
+                batch_of[r["id"]] = f.stem
+    counts = {}
+    for k, b in batch_of.items():
+        if k in grams:
+            counts.setdefault(b, Counter()).update(grams[k])
+    out = {}
+    for p in files:
+        k, s = p.stem, parsed[p.stem]
+        ss = texts[k]
+        notes = wording.repeat_notes(ss) + wording.person_notes(ss)
+        if k in batch_of:
+            notes += wording.shared_notes(ss, counts[batch_of[k]], grams[k])
+        notes += wording.title_notes(story_titles(s), names)
+        out[k] = (s.get("name", k), notes, p.read_text(encoding="utf-8").split("\n"))
+    return out
+
+
+def print_wording(want=None, g=None):
+    allw = wording_notes(g)
+    n = 0
+    for k, (_, notes, lines) in allw.items():
+        if want is not None and k not in want:
+            continue
+        for line in wording.report(f"docs/data/stories/{k}.md", notes, lines):
+            print(line)
+            n += 1
+    print(f"見直してほしい所 {n} か所（失敗にはしません。書き方は data/stories/README.md の「きざな言い方をしない」）")
+
+
+def write_wording():
+    allw = wording_notes()
+    rows = []
+    for k, (name, notes, _) in allw.items():
+        c = Counter(r for r, _, _ in notes)
+        rows.append((len(notes), name, k, c))
+    rows.sort(key=lambda r: (-r[0], r[1].lower(), r[2]))
+    total = Counter()
+    for r in rows:
+        total.update(r[3])
+    head = ["# 解説の言い回しの注意（指示書 097）", "",
+            "`python scripts/stories.py --wording` で作り直す（手で書き換えない）。注意は失敗ではなく、書く係が見直すための目印。決まりは scripts/wording.py の頭に書いてある。", "",
+            f"解説 {len(rows)} 人、注意 {sum(r[0] for r in rows)} か所（" + "、".join(f"{wording.RULES[x]} {total[x]}" for x in wording.RULES) + "）", "",
+            "| 人 | 合計 | " + " | ".join(wording.RULES.values()) + " |", "|---|---:|" + "---:|" * len(wording.RULES)]
+    body = [f"| [{n.replace('|', '／')}](../../docs/data/stories/{k}.md) | {t} | " + " | ".join(str(c[x]) for x in wording.RULES) + " |" for t, n, k, c in rows]
+    WORDING.write_text("\n".join(head + body) + "\n", encoding="utf-8")
+    print(f"{rel(WORDING)} を書いた（{len(rows)} 人）")
 
 
 # ---------------------------------------------------------------- 束
@@ -414,6 +492,7 @@ def index():
     INDEX.write_text(json.dumps(data, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
     print(f"index.json: {len(people)} 人")
     write_newest(people, by)
+    write_wording()  # 解説が増えたら、言い回しの注意の表も作り直す（指示書 097）
 
 
 def write_newest(people, by):
@@ -583,10 +662,19 @@ def main():
     ap.add_argument("--next", type=int)
     ap.add_argument("--import", dest="imp")
     ap.add_argument("--sources", action="store_true", help="変わった解説の出典を開いて「見てほしい所」を出す（--changed と使う）")
+    ap.add_argument("--wording", action="store_true", help="言い回しの注意の数を data/stories/wording.md に書き直す（指示書 097）")
+    ap.add_argument("--wording-words", action="store_true", help="人のような動作の主語と動詞を数えて出す")
     a = ap.parse_args()
     if a.sources:
         changed = Path(a.changed).read_text(encoding="utf-8").split() if a.changed else []
         return check_sources(changed)
+    if a.wording:
+        write_wording()
+        return 0
+    if a.wording_words:
+        for n, (s, w), ex in wording.count_words(parse_story(p.read_text(encoding="utf-8")).get("body", "") for p in story_files())[:120]:
+            print(f"{n:3} {s}が/は {w}… 例: {ex}")
+        return 0
     STORIES.mkdir(parents=True, exist_ok=True)
     if a.batches:
         batches()

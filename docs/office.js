@@ -282,7 +282,8 @@
     b.started = true;
     const { t, i, a, rest, resume } = b.play;
     const sd = songOf(a);
-    const sg = { a, sd, t, i, resume, queue: listenQueue(a, rest || [], t), cur: null, nextAt: SONG_QUIET, tm: 0, dur: +sd.seconds || 0, phase: "play", wall: 0, played: false, log: [], beat: b };
+    // 指を鳴らすと盤が飛んできて、針が下りてから曲をかける（指示書 098）。動きを減らす設定では、すぐ台の上に
+    const sg = { a, sd, t, i, resume, queue: listenQueue(a, rest || [], t), cur: null, nextAt: SONG_QUIET, tm: 0, dur: +sd.seconds || 0, phase: reduce() ? "play" : "fly", wall: 0, played: false, log: [{ ev: "start", w: performance.now(), said: b.saidAt || E.shownAt }], beat: b };
     E.song = sg;
     ui.root.classList.add("playing");
     ui.card.classList.add("song");
@@ -292,13 +293,29 @@
     ui.sKeep.textContent = mem.kept.includes(albumKey(a)) ? "♥" : "♡";
     ui.text.textContent = "";
     E.silent = true;
+    setPlace("shelf");
+    DISC.hue = hueOf(a);
+    player(); // プレーヤーの準備（読みこみ）は、動きのあいだに始めてよい。音は針が下りてから
+    if (sg.phase === "play") dropNeedle(sg);
+    else if (DISC.mode !== "back") setDisc("fly"); // 前の盤が棚へ帰るあいだは、帰ってから飛ぶ
+  }
+  // 針が下りた: ここで初めて曲をかける
+  function dropNeedle(sg) {
+    sg.phase = "play";
+    setDisc("on");
     setPlace("window");
-    player().load(sd.video_id);
+    sg.log.push({ ev: "drop", w: performance.now() });
+    player().load(sg.sd.video_id);
     if (E.paused) player().pause();
   }
   function hideBubble() { ui.text.textContent = ""; ui.live.textContent = ""; E.silent = true; }
   function songTick(dt, stop) {
-    const sg = E.song, P = player();
+    const sg = E.song;
+    if (sg.phase === "fly") { // 盤が飛んでいるあいだは、プレーヤーを見ない（前の曲の終わりの状態が残っているため）
+      if (DISC.mode === "fly" && DISC.t >= FLY.drop) dropNeedle(sg);
+      return;
+    }
+    const P = player();
     let st = P.state();
     sg.tm = P.time();
     const d = P.duration();
@@ -320,7 +337,7 @@
     else if (!sg.played && !E.paused) {
       // 端末が自動の再生を止めたとき: レコードのそばに「レコードをかける」を1つだけ出す
       sg.wall += dt;
-      if (sg.wall > 2500 && st !== "buffering") ui.recordBtn.hidden = false;
+      if (sg.wall > 1200 && st !== "buffering") ui.recordBtn.hidden = false; // 針が下りたところで（指示書 098。盤が飛ぶ分、待ちを短く）
     }
     if (stop || st !== "playing") return; // 一時停止・読みこみ・広告のあいだは、話も止める
     const half = sg.dur > 0 ? sg.dur / 2 : 0;
@@ -359,6 +376,7 @@
     if (sg.cur) { hideBubble(); sg.cur = null; }
     sg.log.push({ ev: "end", at: sg.tm, w: performance.now() });
     ui.recordBtn.hidden = true;
+    sendBack(); // 針が上がり、盤が棚へ帰る
     DONE.push({ album: albumKey(sg.a), dur: sg.dur, log: sg.log }); if (DONE.length > 20) DONE.shift();
   }
   // 再生できなかった: 一言だけ言って、かけられる別の盤へ。その盤はしばらく選ばない
@@ -377,6 +395,7 @@
     const sg = E.song;
     if (!sg) return;
     E.song = null;
+    sendBack();
     try { player().pause(); } catch (_) { /* よい */ }
     ui.root.classList.remove("playing");
     ui.card.classList.remove("song");
@@ -411,7 +430,7 @@
   function nextSong() {
     const sg = E.song;
     if (!sg) return;
-    try { player().pause(); } catch (_) { /* よい */ }
+    if (sg.phase !== "fly") try { player().pause(); } catch (_) { /* よい */ }
     if (sg.phase !== "done") songEnd(sg);
     sg.wall = 3000;
   }
@@ -450,6 +469,7 @@
     const b = E.tl[E.ix];
     const stop = blocked();
     if (ui.root.classList.contains("paused") !== stop) ui.root.classList.toggle("paused", stop);
+    advanceDisc(dt, stop);
     if (E.song) { songTick(dt, stop); return; } // 曲が鳴っているあいだは、曲の位置で話す（指示書 094）
     if (!b) return;
     if (stop) return;
@@ -457,6 +477,7 @@
       E.typeAcc = (E.typeAcc || 0) + dt;
       const n = Math.floor(E.typeAcc / TYPE_MS);
       if (n > 0) { E.typeAcc -= n * TYPE_MS; E.typed = Math.min(b.text.length, E.typed + n); ui.text.textContent = b.text.slice(0, E.typed); }
+      if (E.typed >= b.text.length) b.saidAt = performance.now(); // 言い終えた時刻（確認用）
       return;
     }
     E.wait += dt;
@@ -466,7 +487,7 @@
       if (left <= 0) moodAnswer("");
       return;
     }
-    if (b.play && !b.started) { if (E.wait >= 1500) startSong(b); return; } // 言い終えたら、針を下ろす
+    if (b.play && !b.started) { if (E.wait >= 700) startSong(b); return; } // 言い終えたら、指を鳴らす（盤が飛んで、針が下りるまで約2.6秒）
     if (E.wait >= Math.max(DWELL_MIN, b.text.length * DWELL_PER)) next();
   }
 
@@ -534,7 +555,18 @@
     // 端末が自動の再生を止めたときだけ、レコードのそばに出す
     const recordBtn = btn("レコードをかける", "ofc-record", () => player().play()); // 鳴り始めたら消える
     recordBtn.hidden = true;
-    roombox.append(cv, shelfBtn, recordBtn);
+    // 楽器を押すと、名前を短く出す（指示書 098）。話と曲は止めない
+    const instTip = el("span", "ofc-inst-name");
+    instTip.hidden = true;
+    instTip.setAttribute("aria-live", "polite");
+    const instBtns = {};
+    for (const k of Object.keys(INST)) {
+      const b = btn("", "ofc-inst", () => showInst(k));
+      b.dataset.inst = k;
+      b.setAttribute("aria-label", INST[k]);
+      instBtns[k] = b;
+    }
+    roombox.append(cv, shelfBtn, ...Object.values(instBtns), instTip, recordBtn);
     stage.append(roombox, card);
     const talk = el("div", "ofc-talk");
     talk.setAttribute("role", "group");
@@ -561,7 +593,7 @@
     shelf.setAttribute("aria-label", "おすすめの棚");
     shelf.addEventListener("keydown", (e) => { if (e.key === "Escape") closeShelf(); });
     root.append(head, stage, talk, shelf);
-    ui = { root, stage, cv, card, talk, text, live, pause, prev, shelf, shelfBtn, backBtn, onlyKept: false, song, ytBox, sTitle, sArtist, sTime, sBar, sKeep, ff, nx, recordBtn };
+    ui = { root, stage, cv, card, talk, text, live, pause, prev, shelf, shelfBtn, backBtn, onlyKept: false, song, ytBox, sTitle, sArtist, sTime, sBar, sKeep, ff, nx, recordBtn, instBtns, instTip };
     window.addEventListener("resize", layout);
     layout();
   }
@@ -700,10 +732,15 @@
     // 棚の押せる所を、絵の中の棚に重ねる
     const s = LAY.shelf;
     Object.assign(ui.shelfBtn.style, { left: `${(s.x / LAY.w) * 100}%`, top: `${(s.y / LAY.h) * 100}%`, width: `${(s.w / LAY.w) * 100}%`, height: `${(s.h / LAY.h) * 100}%` });
+    for (const [k, b] of Object.entries(ui.instBtns)) {
+      const [x, y, w, h] = LAY.hits[k];
+      Object.assign(b.style, { left: `${(x / LAY.w) * 100}%`, top: `${(y / LAY.h) * 100}%`, width: `${(w / LAY.w) * 100}%`, height: `${(h / LAY.h) * 100}%` });
+    }
+    ui.instTip.hidden = true;
     // 「レコードをかける」は、プレーヤーの上に
     const pl = LAY.player;
     Object.assign(ui.recordBtn.style, { left: `${((pl.x + 44) / LAY.w) * 100}%`, top: `${((pl.y - 24) / LAY.h) * 100}%` });
-    if (E.place) me.x = LAY.at[E.place];
+    me.x = LAY.me;
     // 会話の窓は、いちばん長い吹き出しが入る高さにそろえる（話が変わっても部屋の絵が動かない）
     const w = ui.text.clientWidth;
     if (w && S && w !== ui.measuredW) {
@@ -722,6 +759,21 @@
       ui.root.style.setProperty("--talk-h", `${need}px`);
     }
   }
+  let instT = 0;
+  function showInst(k) {
+    if (!ui || !LAY) return;
+    const tip = ui.instTip, [x, y, w] = LAY.hits[k];
+    tip.textContent = INST[k];
+    tip.hidden = false;
+    const box = ui.cv.getBoundingClientRect(), sc = box.width / LAY.w;
+    const tw = tip.offsetWidth, th = tip.offsetHeight;
+    let left = (x + w / 2) * sc - tw / 2, top = y * sc - th - 2;
+    if (top < 0) top = y * sc + 4;
+    left = Math.max(2, Math.min(box.width - tw - 2, left));
+    Object.assign(tip.style, { left: `${left}px`, top: `${top}px` });
+    clearTimeout(instT);
+    instT = setTimeout(() => { if (ui) ui.instTip.hidden = true; }, 1800);
+  }
   function allTexts() {
     const H = (S && S.hello) || {};
     const out = [...lines(H.first), ...lines(H.again), ...lines(H.bridge), ...lines(H.end), ...lines(H.mood_ask), ...lines(H.mood_skip), ...Object.values(H.mood_say || {}), ...lines(P().thanks)];
@@ -730,27 +782,192 @@
     for (const c of liveComments()) out.push(...lines(c.say));
     return out;
   }
-  // 物の置き場所（点の位置）。at は校長が立つ・座る所（足元のまん中）
+  // 物の置き場所（点の位置）。me は校長が立つ所（足元のまん中。窓の前から動かない。指示書 098）
+  // hits: 楽器を押せる範囲 [x, y, 幅, 高さ]。スマホでも44px より広く、隣と重ねない
   const LAYOUT = {
-    // 校長が立つ所・座る所（幅 28）が、ほかの物と重ならないように並べる。君のいすは、校長の足元より下（手前）
-    wide: { id: "wide", w: 480, h: 270, floor: 204, shelf: { x: 9, y: 76, w: 72, h: 128 }, player: { x: 88, y: 166 }, organ: { x: 160, y: 148, w: 58 }, leslie: { x: 208, y: 142, w: 26 },
-      window: { x: 228, y: 22, w: 96, h: 92 }, guitar: { x: 334, y: 100 }, amp: { x: 352, y: 168, w: 34 }, epiano: { x: 388, y: 166, w: 50 }, chair: { x: 210, y: 246 }, lamp: { x: 462 },
-      at: { window: 276, guitar: 306, epiano: 413, organ: 160, shelf: 60 } },
-    tall: { id: "tall", w: 270, h: 300, floor: 225, shelf: { x: 2, y: 92, w: 46, h: 133 }, player: { x: 6, y: 84, top: true }, organ: { x: 78, y: 172, w: 50 }, leslie: { x: 119, y: 168, w: 22 },
-      window: { x: 100, y: 14, w: 86, h: 76 }, guitar: { x: 174, y: 126 }, amp: { x: 184, y: 190, w: 28 }, epiano: { x: 231, y: 188, w: 36 }, chair: { x: 100, y: 268 }, lamp: { x: 262 },
-      at: { window: 146, guitar: 214, epiano: 249, organ: 78, shelf: 25 } },
+    wide: { id: "wide", w: 480, h: 270, floor: 204, me: 232, shelf: { x: 9, y: 76, w: 72, h: 128 }, player: { x: 88, y: 166 },
+      window: { x: 190, y: 22, w: 84, h: 86 }, lamp: { x: 152, h: 60 }, chair: { x: 210, y: 246 },
+      gy: 50, guitars: [["strat", 306], ["tele", 334], ["lp", 362], ["acoustic", 392]],
+      stand: { x: 341, w: 46, top: 150, low: 176 }, table: { x: 410, w: 64, y: 186 }, mk: 413, sp: 455, amp: { x: 300, w: 32, h: 28 },
+      hits: { strat: [293, 46, 27, 70], tele: [320, 46, 28, 70], lp: [348, 46, 28, 70], acoustic: [376, 46, 32, 70], amp: [294, 150, 44, 58],
+        kross: [338, 116, 70, 46], nord: [338, 162, 70, 46], microkorg: [408, 150, 44, 58], sp404: [452, 150, 26, 58] } },
+    tall: { id: "tall", w: 270, h: 300, floor: 225, me: 150, shelf: { x: 2, y: 92, w: 46, h: 133 }, player: { x: 6, y: 84, top: true },
+      window: { x: 117, y: 12, w: 66, h: 56 }, lamp: { x: 128, h: 60 }, chair: { x: 96, y: 270 },
+      gy: 84, guitars: [["strat", 77], ["tele", 131], ["lp", 186], ["acoustic", 241]],
+      stand: { x: 170, w: 46, top: 176, low: 200 }, table: { x: 54, w: 68, y: 197 }, mk: 58, sp: 98, amp: { x: 230, w: 30, h: 26 },
+      hits: { strat: [50, 80, 54, 66], tele: [104, 80, 54, 66], lp: [158, 80, 55, 66], acoustic: [213, 80, 55, 66], microkorg: [50, 150, 44, 86],
+        sp404: [94, 150, 44, 86], kross: [166, 146, 54, 44], nord: [166, 190, 54, 46], amp: [220, 150, 48, 86] } },
   };
-  const me = { x: 276, tx: 276, step: 0, sit: false, ph: 0 };
+  // 押したときに出す名前
+  const INST = { strat: "ストラトキャスター", tele: "テレキャスター", lp: "レスポール・スペシャル", acoustic: "アコースティック・ギター",
+    nord: "Nord Electro", kross: "KROSS 2", microkorg: "microKORG", sp404: "SP-404", amp: "アンプ（Blues Junior）" };
+  const me = { x: 232, sit: false };
+  // 話の居場所（data の place）は、その物を少し明るくする合図にだけ使う。校長は歩かない
   function setPlace(p) {
     if (!PLACES.includes(p)) p = "window";
+    if (E.place !== p) LIT.at = performance.now();
     E.place = p;
-    if (!LAY) return;
-    me.tx = LAY.at[p];
-    if (reduce()) me.x = me.tx; // 動きを減らす設定のときは、歩かずに切り替える
   }
+  const LIT = { at: 0 };
   const LOOK = { suit: "#2e3444", suitHi: "#424b60", suitLo: "#1f2430", shirt: "#ece8dc", hair: "#2a2420", gray: "#8a8478", skin: "#d8a880", skinLo: "#b88860", shoe: "#141414", shoeHi: "#4a4a4a" };
   // 点の絵の道具（四角・多角形・だ円・線・床の影）、決まった並びのばらつき、鍵盤は、音楽室・職員室と同じ部品（docs/pixel.js。指示書 081）
-  const { pen, hash, keyboard } = window.Pixel;
+  const { pen, hash, KEYS_BLACK } = window.Pixel;
+
+  // ---- 楽器（指示書 098）。会社の字は描かず、形と色で分かるように。どれも自分で点を打つ
+  // 小さな鍵盤: 白鍵1点ずつ。黒鍵は2つと3つの並び
+  function keys1(R, x, y, n, h, bh) {
+    R(x, y, n, h, "#f4f1e6"); R(x, y + h - 1, n, 1, "#c8c4b8");
+    for (let k = 0; k < n - 1; k++) if (KEYS_BLACK[k % 7]) R(x + k, y, 1, bh, "#1a1a1a");
+  }
+  // 壁かけ（頭を上に）。x は首のまん中、y は壁かけの上
+  function hanger(R, x, y) { R(x - 3, y, 6, 3, "#5a3420"); R(x - 3, y, 6, 1, "#7a4a2a"); R(x - 3, y + 3, 1, 2, "#9a9a9a"); R(x + 2, y + 3, 1, 2, "#9a9a9a"); }
+  const MAPLE = "#d8b070", MAPLE_HI = "#ecc88c", FRET = "#a07840";
+  function neck(R, x, y0, y1, c, hi, fret) {
+    R(x - 1, y0, 3, y1 - y0, c); R(x - 1, y0, 1, y1 - y0, hi);
+    for (let yy = y0 + 2; yy < y1 - 1; yy += 3) R(x - 1, yy, 3, 1, fret);
+  }
+  function strings(Ln, x, y0, y1) { for (let k = 0; k < 3; k++) Ln(x - 1 + k, y0, x - 1 + k, y1, "rgba(232,232,222,.5)"); }
+  const GUITAR = {
+    // 青いストラトキャスター: 角が2本、白い板、細いピックアップ3つ（駒側は斜め）、片側に6つの糸巻き
+    strat(pn, x, y) {
+      const { R, P, O, Ln } = pn, lo = "#1c4688", mid = "#3170c8", hi = "#6a9ce0", guard = "#f2eee2", pu = "#fbfaf4";
+      P([[x - 1, y + 17], [x + 2, y + 17], [x + 3, y + 12], [x + 2, y + 6], [x + 1, y + 3], [x - 3, y + 3], [x - 5, y + 5], [x - 4, y + 9], [x - 2, y + 12]], MAPLE);
+      for (let k = 0; k < 6; k++) R(k < 3 ? x - 7 : x - 6, y + 4 + k * 2, 2, 1, "#d8d8d8");
+      neck(R, x, y + 17, y + 36, MAPLE, MAPLE_HI, FRET);
+      O(x, y + 51, 12, 9, lo); O(x, y + 41, 9, 6, lo);
+      P([[x - 9, y + 41], [x - 8, y + 31], [x - 5, y + 30], [x - 3, y + 35], [x - 2, y + 38]], lo); P([[x + 8, y + 41], [x + 7, y + 33], [x + 4, y + 33], [x + 2, y + 38]], lo);
+      O(x, y + 51, 11, 8, mid); O(x, y + 41, 8, 5, mid); R(x - 8, y + 41, 16, 10, mid);
+      P([[x - 8, y + 41], [x - 7, y + 32], [x - 5, y + 31], [x - 3, y + 36], [x - 2, y + 39]], mid); P([[x + 7, y + 41], [x + 6, y + 34], [x + 4, y + 34], [x + 2, y + 39]], mid);
+      O(x - 5, y + 50, 4, 3, hi);
+      P([[x - 6, y + 37], [x + 3, y + 36], [x + 5, y + 42], [x + 6, y + 50], [x + 3, y + 56], [x - 3, y + 56], [x - 7, y + 51], [x - 5, y + 44]], guard);
+      R(x - 1, y + 33, 3, 6, MAPLE);
+      R(x - 3, y + 40, 6, 2, pu); R(x - 3, y + 42, 6, 1, "#bcb8ac"); R(x - 3, y + 45, 6, 2, pu); R(x - 3, y + 47, 6, 1, "#bcb8ac");
+      P([[x - 3, y + 51], [x + 3, y + 49], [x + 3, y + 51], [x - 3, y + 53]], pu); Ln(x - 3, y + 53, x + 3, y + 51, "#bcb8ac");
+      R(x - 3, y + 55, 7, 2, "#b0b0b0");
+      for (const [kx, ky] of [[5, 47], [5, 51], [4, 54]]) { R(x + kx - 1, y + ky - 1, 3, 3, "#bcb8ac"); R(x + kx, y + ky, 1, 1, pu); }
+      strings(Ln, x, y + 12, y + 55);
+    },
+    // 黄色いテレキャスター: 角は1本、黒い小さめの板、斜めの駒側のピックアップ、金属の細長いつまみの板、片側に6つの糸巻き
+    tele(pn, x, y) {
+      const { R, P, O, Ln } = pn, lo = "#a8822a", mid = "#e2b848", hi = "#f4d680";
+      P([[x - 1, y + 17], [x + 2, y + 17], [x + 2, y + 11], [x + 1, y + 4], [x - 2, y + 3], [x - 4, y + 5], [x - 3, y + 12]], MAPLE);
+      for (let k = 0; k < 6; k++) R(x - 6, y + 4 + k * 2, 2, 1, "#d8d8d8");
+      neck(R, x, y + 17, y + 36, MAPLE, MAPLE_HI, FRET);
+      R(x - 11, y + 40, 22, 13, lo); O(x, y + 53, 11, 6, lo); P([[x - 11, y + 41], [x - 10, y + 33], [x - 6, y + 31], [x - 1, y + 32], [x - 1, y + 41]], lo); P([[x + 2, y + 41], [x + 3, y + 38], [x + 7, y + 37], [x + 10, y + 38], [x + 11, y + 41]], lo);
+      R(x - 10, y + 40, 20, 13, mid); O(x, y + 53, 10, 5, mid); P([[x - 10, y + 41], [x - 9, y + 34], [x - 6, y + 32], [x - 1, y + 33], [x - 1, y + 41]], mid); P([[x + 2, y + 41], [x + 3, y + 39], [x + 7, y + 38], [x + 9, y + 39], [x + 10, y + 41]], mid);
+      O(x - 6, y + 50, 3, 3, hi);
+      P([[x - 6, y + 35], [x - 2, y + 34], [x + 3, y + 37], [x + 3, y + 42], [x - 1, y + 45], [x - 7, y + 43]], "#161616");
+      R(x - 1, y + 32, 3, 6, MAPLE);
+      R(x - 2, y + 39, 5, 2, "#d4d4d4"); R(x - 2, y + 39, 5, 1, "#f0f0f0");
+      R(x - 4, y + 48, 9, 8, "#b8b8b8"); R(x - 4, y + 48, 9, 1, "#dcdcdc");
+      P([[x - 3, y + 51], [x + 3, y + 49], [x + 3, y + 51], [x - 3, y + 53]], "#262626"); R(x - 3, y + 55, 7, 1, "#8a8a8a");
+      P([[x + 5, y + 43], [x + 7, y + 42], [x + 10, y + 52], [x + 8, y + 53]], "#c8c8c8"); R(x + 7, y + 45, 1, 1, "#4a4a4a"); R(x + 8, y + 49, 1, 1, "#4a4a4a");
+      strings(Ln, x, y + 12, y + 55);
+    },
+    // 黄色いレスポール・スペシャル: 角は1本で丸い胴、平らな表、黒い板、黒い角ばった太いピックアップ2つ、左右に3つずつの糸巻き
+    lp(pn, x, y) {
+      const { R, P, O, Ln } = pn, lo = "#9a8628", mid = "#dccb5a", hi = "#efe292", rose = "#5a3a20";
+      P([[x - 1, y + 17], [x + 2, y + 17], [x + 4, y + 10], [x + 4, y + 4], [x + 1, y + 3], [x, y + 4], [x - 1, y + 3], [x - 3, y + 4], [x - 3, y + 10]], "#161616");
+      for (let k = 0; k < 3; k++) { R(x - 5, y + 5 + k * 3, 2, 1, "#e8dcb0"); R(x + 4, y + 5 + k * 3, 2, 1, "#e8dcb0"); }
+      neck(R, x, y + 17, y + 36, rose, "#6a4a2a", "#c8c0a8");
+      O(x, y + 51, 12, 10, lo); O(x - 2, y + 42, 9, 8, lo); P([[x + 1, y + 43], [x + 4, y + 35], [x + 7, y + 33], [x + 9, y + 39], [x + 10, y + 45]], lo);
+      O(x, y + 51, 11, 9, mid); O(x - 2, y + 42, 8, 7, mid); R(x - 9, y + 42, 16, 10, mid); P([[x + 2, y + 43], [x + 4, y + 36], [x + 7, y + 34], [x + 8, y + 39], [x + 9, y + 45]], mid);
+      O(x - 5, y + 50, 3, 3, hi);
+      P([[x + 3, y + 39], [x + 6, y + 37], [x + 8, y + 41], [x + 8, y + 48], [x + 4, y + 47]], "#161616"); // 角の下の黒い板
+      R(x - 1, y + 33, 3, 6, rose);
+      for (const py of [40, 47]) { R(x - 4, py - 1, 9, 6, "#4a4a4a"); R(x - 3, py, 7, 4, "#0e0e0e"); for (let k = 0; k < 4; k++) R(x - 3 + k * 2, py + 2, 1, 1, "#b8b8b8"); }
+      R(x - 3, y + 54, 8, 2, "#a8a8a8");
+      for (const [kx, ky] of [[6, 49], [8, 53], [4, 53], [6, 57]]) { R(x + kx - 1, y + ky - 1, 2, 2, "#7a4a14"); R(x + kx - 1, y + ky - 1, 1, 1, "#d09040"); }
+      strings(Ln, x, y + 12, y + 55);
+    },
+    // アコースティック: 木の色の大きな胴、丸い穴、黒っぽい板、左右に3つずつの糸巻き
+    acoustic(pn, x, y) {
+      const { R, P, O, Ln } = pn, lo = "#7a4a1e", top = "#d8a858", hi = "#ecc884";
+      P([[x - 1, y + 15], [x + 2, y + 15], [x + 3, y + 8], [x + 3, y + 3], [x - 2, y + 3], [x - 2, y + 8]], "#2a1a10");
+      for (let k = 0; k < 3; k++) { R(x - 4, y + 5 + k * 3, 2, 1, "#d8d8d8"); R(x + 3, y + 5 + k * 3, 2, 1, "#d8d8d8"); }
+      neck(R, x, y + 15, y + 32, "#6a4020", "#7a5030", "#c8b890");
+      O(x, y + 37, 11, 8, lo); O(x, y + 51, 14, 11, lo); R(x - 10, y + 38, 20, 12, lo);
+      O(x, y + 37, 10, 7, top); O(x, y + 51, 13, 10, top); R(x - 9, y + 38, 18, 12, top);
+      O(x - 6, y + 54, 4, 3, hi);
+      R(x - 1, y + 29, 3, 7, "#6a4020");
+      O(x, y + 41, 5, 5, "#5a3414"); O(x, y + 41, 4, 4, top); O(x, y + 41, 3, 3, "#140a04");
+      P([[x + 3, y + 45], [x + 6, y + 43], [x + 9, y + 46], [x + 8, y + 51], [x + 4, y + 50]], "#3a1c10");
+      R(x - 5, y + 54, 11, 3, "#2a1608"); R(x - 3, y + 54, 7, 1, "#ece8dc");
+      strings(Ln, x, y + 8, y + 55);
+    },
+  };
+  // 2段の鍵盤台。上に KROSS 2、下に Nord Electro
+  function nord(pn, x, y, w) {
+    const { R, O } = pn;
+    R(x, y, w, 12, "#b01c24"); R(x, y, w, 1, "#e04a4a"); R(x, y + 11, w, 1, "#6a0e12");
+    R(x + 3, y + 1, w - 6, 4, "#c8222c");
+    for (let k = 0; k < 4; k++) { R(x + 4 + k * 3, y + 2, 2, 2, "#2a2a2a"); R(x + 4 + k * 3, y + 2, 1, 1, "#6a6a6a"); }
+    for (let k = 0; k < 7; k++) { R(x + 18 + k * 3, y + 2, 2, 1, "#f2e2dc"); R(x + 18 + k * 3, y + 4, 2, 1, k % 3 === 1 ? "#ffd84a" : "#e0c8c0"); }
+    O(x + w - 6, y + 3, 1.4, 1.4, "#2a2a2a");
+    keys1(R, x + 4, y + 6, w - 8, 5, 3);
+  }
+  function kross(pn, x, y, w) {
+    const { R } = pn;
+    R(x, y, w, 12, "#1c1c1e"); R(x, y, w, 1, "#4a4a4e"); R(x, y + 11, w, 1, "#0a0a0a");
+    R(x + 3, y + 1, 8, 4, "#0a0a0c"); R(x + 4, y + 2, 6, 2, "#58b4d8"); // 左上の小さな画面
+    for (let k = 0; k < 3; k++) R(x + 13 + k * 3, y + 2, 2, 2, "#7a7a7e");
+    for (let k = 0; k < 7; k++) for (let j = 0; j < 2; j++) R(x + 23 + k * 2.5, y + 1 + j * 2, 2, 1, k === 2 && j === 0 ? "#e8a040" : k === 5 && j === 1 ? "#d04040" : "#9a9a9e"); // 右寄りの四角いボタン
+    keys1(R, x + 4, y + 6, w - 8, 5, 3);
+  }
+  function standKeys(pn, S, F) {
+    const { R, Sh } = pn, x = S.x, w = S.w;
+    Sh(x - 2, x + w + 2, 12);
+    R(x + 2, S.top + 12, 2, F - S.top - 12, "#2a2a2a"); R(x + w - 4, S.top + 12, 2, F - S.top - 12, "#2a2a2a");
+    R(x + 3, S.top + 12, 1, F - S.top - 12, "#4a4a4a"); R(x + w - 3, S.top + 12, 1, F - S.top - 12, "#4a4a4a");
+    R(x - 1, S.top + 12, w + 2, 2, "#3a3a3a"); R(x - 1, S.low + 12, w + 2, 2, "#3a3a3a");
+    R(x - 2, F - 2, 9, 2, "#161616"); R(x + w - 7, F - 2, 9, 2, "#161616");
+    nord(pn, x, S.low, w);
+    kross(pn, x, S.top, w);
+  }
+  // microKORG: 小さな37鍵。銀色の胴、両端に木の板、上に丸いつまみの列と大きな丸い回し。細い首のマイク
+  function microkorg(pn, x, y) {
+    const { R, O, Ln } = pn;
+    Ln(x + 5, y, x + 4, y - 5, "#4a4a4a"); Ln(x + 4, y - 5, x + 6, y - 9, "#4a4a4a"); O(x + 7, y - 10, 1.6, 1.4, "#2a2a2a");
+    R(x, y, 2, 10, "#7a4a22"); R(x + 28, y, 2, 10, "#7a4a22"); R(x, y, 2, 1, "#9a6232"); R(x + 28, y, 2, 1, "#9a6232");
+    R(x + 2, y, 26, 10, "#b8bcc4"); R(x + 2, y, 26, 1, "#e4e6ea"); R(x + 2, y + 9, 26, 1, "#7a7e86");
+    O(x + 6, y + 2.5, 2.2, 2, "#2a2a2a"); R(x + 6, y + 1, 1, 1, "#c8c8c8");
+    for (let k = 0; k < 5; k++) R(x + 10 + k * 3, y + 2, 2, 2, "#2a2a2a");
+    R(x + 26, y + 2, 1, 1, "#ff4a30");
+    R(x + 2, y + 5, 2, 4, "#6a6e74");
+    keys1(R, x + 4, y + 5, 22, 4, 2);
+  }
+  // SP-404: 黒と銀の小さな箱。下半分に4列×3段の四角いパッド、上につまみ3つと小さな画面
+  function sp404(pn, x, y) {
+    const { R } = pn;
+    R(x, y, 15, 16, "#161616"); R(x, y, 15, 1, "#3a3a3a");
+    R(x + 1, y + 1, 13, 6, "#a8acb4"); R(x + 1, y + 1, 13, 1, "#d4d6dc");
+    R(x + 2, y + 2, 4, 3, "#101010"); R(x + 3, y + 3, 2, 1, "#f08a3a");
+    for (let k = 0; k < 3; k++) { R(x + 8 + k * 2, y + 3, 1, 2, "#1a1a1a"); }
+    for (let c = 0; c < 4; c++) for (let r = 0; r < 3; r++) R(x + 2 + c * 3, y + 8 + r * 3 - (r ? 1 : 0), 2, 2, c === 1 && r === 0 ? "#e8a040" : "#8e949c");
+    R(x, y + 16, 15, 2, "#0a0a0a");
+  }
+  // 小さな机（microKORG と SP-404 をのせる）
+  function table(pn, T, F) {
+    const { R, Sh } = pn;
+    Sh(T.x, T.x + T.w, 10);
+    R(T.x + 2, T.y + 3, 2, F - T.y - 3, "#5a3418"); R(T.x + T.w - 4, T.y + 3, 2, F - T.y - 3, "#5a3418");
+    R(T.x + 2, T.y + Math.round((F - T.y) * 0.6), T.w - 4, 1, "#4a2a14");
+    R(T.x, T.y, T.w, 3, "#7a4a26"); R(T.x, T.y, T.w, 1, "#9a6234");
+  }
+  // 床に置く小さなアンプ: 黒い箱、銀色の布の前面、上の端に銀色の板とつまみの列、上に持ち手
+  function amp(pn, A, F) {
+    const { R, O, Sh } = pn, x = A.x, w = A.w, h = A.h, y = F - h;
+    Sh(x, x + w, 12);
+    R(x + w / 2 - 6, y - 3, 12, 1, "#6a4020"); R(x + w / 2 - 7, y - 2, 2, 2, "#6a4020"); R(x + w / 2 + 5, y - 2, 2, 2, "#6a4020");
+    R(x, y, w, h, "#161616"); R(x, y, w, 1, "#3a3a3a"); R(x, y, 1, h, "#2a2a2a");
+    R(x + 1, y + 1, w - 2, 4, "#c8ccd0"); R(x + 1, y + 1, w - 2, 1, "#eef0f2");
+    for (let k = 0; k < 7; k++) R(x + 3 + k * 3, y + 2, 2, 2, "#1a1a1a");
+    O(x + w - 4, y + 3, 1.2, 1.2, "#e03020");
+    R(x + 2, y + 6, w - 4, h - 9, "#a8a8a0");
+    for (let yy = 0; yy < h - 9; yy += 2) for (let xx = (yy / 2) % 2; xx < w - 4; xx += 2) R(x + 2 + xx, y + 6 + yy, 1, 1, "#c2c2ba");
+    R(x + 2, y + 6, w - 4, 1, "#e8e4d8"); R(x + 2, y + h - 4, w - 4, 1, "#e8e4d8");
+    R(x + 2, F - 1, 4, 1, "#0a0a0a"); R(x + w - 6, F - 1, 4, 1, "#0a0a0a");
+  }
 
   // ---- 動かない絵（壁・床・家具・楽器・明かり）。back は校長より奥、front は手前（君のいす）
   let layers = null;
@@ -758,14 +975,14 @@
     const mk = () => { const c = doc.createElement("canvas"); c.width = L.w; c.height = L.h; return c; };
     const back = mk(), front = mk();
     const g = back.getContext("2d");
-    const pn = pen(g), { R, P, O, Ln, Sh, floorAt } = pn;
+    const pn = pen(g), { R, P, O, Sh, floorAt } = pn;
     const W = L.w, H = L.h, F = L.floor;
     floorAt(F);
     // 壁: 細い縞の壁紙と、下の腰板
     R(0, 0, W, F, "#3a2e48");
     for (let x = 0; x < W; x += 6) R(x, 0, 1, F, "#41344f");
     for (let x = 3; x < W; x += 24) R(x, 0, 1, F, "#47395a");
-    const wain = F - Math.round((F - L.window.y - L.window.h) * 0.55);
+    const wain = F - Math.round((F - L.window.y - L.window.h) * 0.4);
     R(0, wain, W, F - wain, "#4a2c1e"); R(0, wain, W, 2, "#6a4028"); R(0, wain + 2, W, 1, "#2e1a10");
     for (let x = 6; x < W - 20; x += 40) { R(x, wain + 6, 32, F - wain - 12, "#422618"); R(x, wain + 6, 32, 1, "#2e1a10"); R(x, F - 7, 32, 1, "#5a3420"); R(x, wain + 6, 1, F - wain - 12, "#2e1a10"); }
     R(0, F - 4, W, 4, "#241a30"); R(0, F - 4, W, 1, "#5a3420");
@@ -780,15 +997,16 @@
     // 月明かり（窓から右上の月の光が、床の左寄りに落ちる）
     const wn = L.window;
     g.globalAlpha = 0.13; P([[wn.x + 6, F + 2], [wn.x + wn.w - 4, F + 2], [wn.x + wn.w - 34, H - 4], [wn.x - 34, H - 4]], "#bcd0ff"); g.globalAlpha = 1;
-    // スタンドの明かり（右の床。暖かい光が壁と床にひろがる）
-    const lx = L.lamp.x;
-    const glow = g.createRadialGradient(lx, F - 58, 4, lx, F - 40, W * 0.55);
+    // スタンドの明かり（暖かい光が壁と床にひろがる）
+    const lx = L.lamp.x, lh = L.lamp.h;
+    const glow = g.createRadialGradient(lx, F - lh, 4, lx, F - lh + 18, W * 0.55);
     glow.addColorStop(0, "rgba(255,206,120,.36)"); glow.addColorStop(0.35, "rgba(255,180,90,.14)"); glow.addColorStop(1, "rgba(255,170,80,0)");
     g.fillStyle = glow; g.fillRect(0, 0, W, H);
     // 窓の枠・窓台・カーテンの棒（空とカーテンは毎コマ描く）
     R(wn.x - 6, wn.y - 6, wn.w + 12, wn.h + 12, "#2a1a10"); R(wn.x - 6, wn.y - 6, wn.w + 12, 2, "#4a2e1a"); R(wn.x - 4, wn.y - 4, wn.w + 8, wn.h + 8, "#3a2414");
     R(wn.x - 10, wn.y + wn.h + 4, wn.w + 20, 5, "#5a3420"); R(wn.x - 10, wn.y + wn.h + 4, wn.w + 20, 1, "#7a4c2e"); R(wn.x - 8, wn.y + wn.h + 9, wn.w + 16, 2, "#2e1a10");
-    R(wn.x - 22, wn.y - 12, wn.w + 44, 3, "#8a6a3a"); O(wn.x - 22, wn.y - 11, 3, 3, "#a8844a"); O(wn.x + wn.w + 22, wn.y - 11, 3, 3, "#a8844a");
+    const rodY = Math.max(1, wn.y - 12);
+    R(wn.x - 22, rodY, wn.w + 44, 3, "#8a6a3a"); O(wn.x - 22, rodY + 1, 3, 3, "#a8844a"); O(wn.x + wn.w + 22, rodY + 1, 3, 3, "#a8844a");
     // レコードの棚: 背の高さと厚みがばらばらの盤、少し傾いた1枚、床に立てかけた数枚
     const s = L.shelf;
     Sh(s.x, s.x + s.w, 10);
@@ -817,52 +1035,22 @@
     const p = L.player;
     if (!p.top) { Sh(p.x - 3, p.x + 41, 10); R(p.x - 3, p.y + 9, 44, F - p.y - 9, "#4a2a14"); R(p.x - 3, p.y + 6, 44, 4, "#6a3e22"); R(p.x, p.y + 14, 38, F - p.y - 18, "#3a2010"); R(p.x + 18, p.y + 14, 1, F - p.y - 18, "#2a160a"); O(p.x + 9, p.y + 26, 1, 1, "#c9a24a"); O(p.x + 28, p.y + 26, 1, 1, "#c9a24a"); }
     R(p.x, p.y - 6, 39, 12, "#2a2a2a"); R(p.x + 1, p.y - 5, 37, 10, "#4a3a2a"); R(p.x + 1, p.y - 5, 37, 1, "#6a5440"); R(p.x + 32, p.y + 1, 4, 2, "#c9a24a");
-    // オルガン（2段の鍵盤・ドローバー・足鍵盤）と回転スピーカーの箱
-    const o = L.organ, ow = o.w, ox = o.x - ow / 2;
-    Sh(ox - 2, ox + ow + 2, 14);
-    R(ox, o.y - 10, ow, 6, "#7a4220"); R(ox, o.y - 10, ow, 1, "#9a5a2a"); // ドローバーの台
-    const DB = ["#5a1a14", "#5a1a14", "#e8e4d8", "#e8e4d8", "#1a1a1a", "#e8e4d8", "#1a1a1a", "#1a1a1a", "#e8e4d8"];
-    for (let k = 0; k < 9; k++) { R(ox + 6 + k * 5, o.y - 16 + (k % 3), 2, 7 - (k % 3), "#c0b8a0"); R(ox + 5 + k * 5, o.y - 17 + (k % 3), 4, 2, DB[k]); }
-    R(ox - 3, o.y - 4, ow + 6, 22, "#8a4a22"); R(ox - 3, o.y - 4, ow + 6, 1, "#aa6a3a");
-    keyboard(R, ox + 2, o.y - 2, Math.floor((ow - 4) / 3), 3, 5, "#f4f1e6", "#1a1a1a", 3); // 上の段
-    R(ox + 1, o.y + 3, ow - 2, 2, "#5a2e14");
-    keyboard(R, ox + 4, o.y + 5, Math.floor((ow - 8) / 3), 3, 5, "#f4f1e6", "#1a1a1a", 3); // 下の段
-    R(ox - 3, o.y + 10, ow + 6, 8, "#7a4220"); R(ox - 3, o.y + 17, ow + 6, 1, "#5a2e14");
-    R(ox - 3, o.y + 18, 4, F - o.y - 18, "#7a4220"); R(ox + ow - 1, o.y + 18, 4, F - o.y - 18, "#7a4220"); // ほお板
-    R(ox + 2, o.y + 18, ow - 4, F - o.y - 30, "#5e3218"); for (let k = 0; k < Math.floor((ow - 6) / 9); k++) R(ox + 4 + k * 9, o.y + 21, 6, F - o.y - 36, "#6a3a1c");
-    R(ox + 2, F - 9, ow - 4, 6, "#3a2010"); for (let k = 0; k < Math.floor((ow - 6) / 4); k++) R(ox + 3 + k * 4, F - 8, 3, 4, (k % 7 === 2 || k % 7 === 6) ? "#1a1a1a" : "#c9a874"); // 足鍵盤
-    const l = L.leslie, lw = l.w, lx0 = l.x - lw / 2;
-    Sh(lx0, lx0 + lw, 12);
-    R(lx0, l.y, lw, F - l.y, "#6a3a1a"); R(lx0, l.y, lw, 2, "#8a5226"); R(lx0 + 1, l.y + 2, 1, F - l.y - 2, "#7e4620");
-    R(lx0 + 3, l.y + 5, lw - 6, 15, "#140c06"); R(lx0 + 3, l.y + 27, lw - 6, 20, "#140c06"); R(lx0 + 2, l.y + 24, lw - 4, 1, "#4a2810");
-    R(lx0 + 2, F - 4, lw - 4, 3, "#3a2010");
-    // スタンドのエレキギターとアンプ（アンプの布の目・つまみの列・赤い灯り）
-    const am = L.amp, aw = am.w, ax = am.x - aw / 2;
-    Sh(ax, ax + aw, 12);
-    R(ax, am.y, aw, F - am.y, "#1d1d1d"); R(ax, am.y, aw, 1, "#3a3a3a");
-    R(ax + 2, am.y + 2, aw - 4, 6, "#2a2a2a"); R(ax + 2, am.y + 2, aw - 4, 1, "#c9c4b0");
-    for (let k = 0; k < Math.floor((aw - 10) / 5); k++) { O(ax + 7 + k * 5, am.y + 5, 1.6, 1.6, "#d0ccc0"); R(ax + 7 + k * 5, am.y + 4, 1, 1, "#1a1a1a"); }
-    O(ax + aw - 5, am.y + 5, 1.5, 1.5, "#ff3a2a"); R(ax + aw - 6, am.y + 4, 1, 1, "#ffb0a0");
-    const gy0 = am.y + 10, gh = F - am.y - 14;
-    R(ax + 3, gy0, aw - 6, gh, "#3a3832");
-    for (let yy = 0; yy < gh; yy++) for (let xx = (yy % 2); xx < aw - 6; xx += 2) R(ax + 3 + xx, gy0 + yy, 1, 1, "#4a4840");
-    R(ax + 3, gy0, aw - 6, 1, "#c9c4b0"); R(ax + 3, gy0 + gh - 1, aw - 6, 1, "#c9c4b0");
-    R(ax + 3, F - 2, 4, 2, "#0a0a0a"); R(ax + aw - 7, F - 2, 4, 2, "#0a0a0a");
-    Pixel.guitar(pn, L.guitar.x, L.guitar.y, F); // スタンドのエレキギター（音楽室と同じ部品。docs/pixel.js）
-    // エレクトリック・ピアノ（黒鍵は2つと3つの並び・足・ペダル）
-    const e = L.epiano, ew = e.w;
-    Sh(e.x - 2, e.x + ew + 2, 14);
-    Ln(e.x + 4, e.y + 12, e.x + 1, F - 1, "#9a9a9a", 2); Ln(e.x + ew - 4, e.y + 12, e.x + ew - 1, F - 1, "#9a9a9a", 2);
-    R(e.x + 3, e.y + 22, ew - 6, 2, "#7a7a7a");
-    R(e.x + ew / 2 - 4, F - 3, 8, 3, "#2a2a2a"); R(e.x + ew / 2 - 3, F - 4, 6, 1, "#5a5a5a"); Ln(e.x + ew / 2, F - 4, e.x + ew / 2 + 4, e.y + 22, "#222"); // ペダルとコード
-    R(e.x - 2, e.y - 4, ew + 4, 6, "#1e1e1e"); R(e.x - 2, e.y - 4, ew + 4, 1, "#4a4a4a"); // ふた
-    R(e.x - 3, e.y + 2, ew + 6, 10, "#2a2a2a"); R(e.x - 3, e.y + 2, 3, 10, "#3a3a3a"); R(e.x + ew, e.y + 2, 3, 10, "#3a3a3a");
-    keyboard(R, e.x, e.y + 3, Math.floor(ew / 3), 3, 7, "#f4f1e6", "#1a1a1a", 4);
-    R(e.x - 3, e.y + 10, ew + 6, 2, "#8a8a8a");
     // 床のスタンドランプ（明かりの元）
-    R(lx - 6, F - 2, 12, 2, "#2a2a2a"); R(lx - 1, F - 60, 2, 58, "#3a3a3a");
-    P([[lx - 9, F - 60], [lx + 9, F - 60], [lx + 6, F - 74], [lx - 6, F - 74]], "#e8c070"); P([[lx - 7, F - 61], [lx + 7, F - 61], [lx + 5, F - 72], [lx - 5, F - 72]], "#f8dc98");
+    R(lx - 6, F - 2, 12, 2, "#2a2a2a"); R(lx - 1, F - lh, 2, lh - 2, "#3a3a3a");
+    P([[lx - 9, F - lh], [lx + 9, F - lh], [lx + 6, F - lh - 14], [lx - 6, F - lh - 14]], "#e8c070"); P([[lx - 7, F - lh - 1], [lx + 7, F - lh - 1], [lx + 5, F - lh - 12], [lx - 5, F - lh - 12]], "#f8dc98");
     g.globalAlpha = 0.25; O(lx, F, 22, 4, "#ffd890"); g.globalAlpha = 1;
+    // 壁のギター4本（壁かけに頭を上にして）。うしろの壁にうすい影
+    for (const [k, gx] of L.guitars) {
+      g.globalAlpha = 0.22; O(gx - 2, L.gy + 50, 12, 10, "#000"); g.globalAlpha = 1;
+      hanger(R, gx, L.gy);
+      GUITAR[k](pn, gx, L.gy);
+    }
+    // 鍵盤台（上 KROSS 2、下 Nord Electro）、小さな机の microKORG と SP-404、床のアンプ
+    standKeys(pn, L.stand, F);
+    table(pn, L.table, F);
+    microkorg(pn, L.mk, L.table.y - 10);
+    sp404(pn, L.sp, L.table.y - 18);
+    amp(pn, L.amp, F);
     // 手前: 君が座るひじ掛けいす（後ろから見た形）
     const fg = front.getContext("2d"), pf = pen(fg);
     const c = L.chair, cw = 40;
@@ -875,7 +1063,95 @@
     layers = { key: `${L.id}`, back, front };
   }
 
-  // ---- 毎コマ描く所（夜空・カーテン・盤・回転スピーカー・鍵盤・校長）
+  // ---- 盤が飛ぶ（指示書 098）: 指を鳴らす → 袋が棚を出る → 弧を描いて飛び、途中で盤が出て袋は棚へ → 盤が回りながら台へ → 針が下りる
+  // 時間はすべて ms。動きの時計は tick（早送りの設定も効く）で進め、絵はそのあいだを補って描く
+  const FLY = { snap: 300, out: 450, go: 750, sep: 1320, land: 1900, arm: 2250, drop: 2600 };
+  const BACK_MS = 1000;
+  // mode: none（台に盤がない）・fly（飛んでくる）・on（台の上）・back（棚へ帰る）
+  let DISC = { mode: "none", t: 0, at: 0, hue: 30 };
+  const hueOf = (a) => { let h = 0; for (const ch of (a && a.title) || "") h = (h * 31 + ch.charCodeAt(0)) % 360; return h; };
+  function setDisc(mode, extra = {}) { DISC = { mode, t: 0, at: performance.now(), hue: DISC.hue, ...extra }; }
+  function discNow() { // 絵に使う、補った時間
+    const sp = +window.__officeSpeed || 1;
+    if (DISC.mode !== "fly" && DISC.mode !== "back") return DISC.t;
+    if (ui && ui.root.classList.contains("paused")) return DISC.t;
+    return DISC.t + Math.min(160, performance.now() - DISC.at) * sp;
+  }
+  function advanceDisc(dt, stop) {
+    if (stop || (DISC.mode !== "fly" && DISC.mode !== "back")) return;
+    DISC.t += dt; DISC.at = performance.now();
+    if (DISC.mode === "back" && DISC.t >= (DISC.dur || BACK_MS)) {
+      // 前の盤が棚に帰ったら、待っていた次の盤が飛び始める
+      if (E.song && E.song.phase === "fly") setDisc("fly"); else setDisc("none");
+    }
+  }
+  // 棚の口・台のまん中・弧の頂
+  function discPts(L) {
+    const s = L.shelf, rh = Math.floor((s.h - 8) / 4), p = L.player;
+    const sl = { x: s.x + Math.round(s.w * 0.5), y: s.y + 4 + Math.round(rh * 1.5) };
+    const pc = { x: p.x + 16, y: p.y - 1 };
+    const top = { x: Math.round((sl.x + pc.x) / 2) + (p.top ? 34 : 44), y: Math.max(10, Math.min(sl.y, pc.y) - (p.top ? 70 : 110)) };
+    return { sl, pc, top };
+  }
+  const ease = (u) => (u <= 0 ? 0 : u >= 1 ? 1 : u * u * (3 - 2 * u));
+  const bez = (a, b, c, u) => ({ x: (1 - u) * (1 - u) * a.x + 2 * (1 - u) * u * b.x + u * u * c.x, y: (1 - u) * (1 - u) * a.y + 2 * (1 - u) * u * b.y + u * u * c.y });
+  // 時刻 t の、盤と袋の位置（null は出ていない）
+  function discPose(L, t) {
+    const { sl, pc, top } = discPts(L);
+    const above = { x: pc.x, y: pc.y - 16 }, out = { x: sl.x + 4, y: sl.y - 8 };
+    const res = { disc: null, sleeve: null, spin: 0, arm: 0, hand: t >= 120 && t < FLY.drop, snap: t >= FLY.snap && t < FLY.snap + 160 };
+    if (t < FLY.out) return res;
+    if (t < FLY.go) { const u = ease((t - FLY.out) / (FLY.go - FLY.out)); res.sleeve = { x: sl.x + (out.x - sl.x) * u, y: sl.y + (out.y - sl.y) * u, inside: true }; return res; }
+    const fu = (t - FLY.go) / (FLY.land - FLY.go);
+    if (t < FLY.land) {
+      const q = bez(out, top, above, ease(fu));
+      res.disc = { x: q.x, y: q.y, s: 1, trail: true, fu };
+      if (t < FLY.sep) res.sleeve = { x: q.x - 3, y: q.y, inside: true };
+      else { const v = ease((t - FLY.sep) / (FLY.land - FLY.sep)), a = bez(out, top, above, ease((FLY.sep - FLY.go) / (FLY.land - FLY.go))); res.sleeve = { x: a.x + (sl.x - a.x) * v, y: a.y + (sl.y - a.y) * v, home: v }; }
+      return res;
+    }
+    if (t < FLY.arm) { const v = ease((t - FLY.land) / (FLY.arm - FLY.land)); res.disc = { x: pc.x, y: above.y + (pc.y - above.y) * v, s: 1, land: v }; res.spin = (t - FLY.land) / 60; return res; }
+    res.disc = { x: pc.x, y: pc.y, s: 1, on: true }; res.spin = t / 60; res.arm = ease((t - FLY.arm) / (FLY.drop - FLY.arm));
+    return res;
+  }
+  // 帰る盤の位置
+  function backPose(L, t) {
+    const { sl, pc, top } = discPts(L), from = DISC.from || pc, armUp = DISC.from ? 0 : 250, dur = DISC.dur || BACK_MS;
+    if (t < armUp) return { disc: { x: pc.x, y: pc.y, s: 1, on: true }, arm: 1 - ease(t / armUp), glow: t / armUp };
+    const u = ease((t - armUp) / (dur - armUp));
+    const mid = { x: Math.round((from.x + sl.x) / 2) + (DISC.from ? 0 : top.x - Math.round((sl.x + pc.x) / 2)), y: Math.min(from.y, sl.y) - 30 };
+    const q = bez(from, mid, sl, u);
+    return { disc: { x: q.x, y: q.y, s: 1 - u * 0.5, glow: 1, fade: u }, arm: 0 };
+  }
+  // 途中でやめたとき・曲が終わったとき: 盤を棚へ帰す（動きを減らす設定では、すぐ消す）
+  function sendBack() {
+    if (DISC.mode === "none" || DISC.mode === "back") return;
+    if (reduce() || !LAY) { setDisc("none"); return; }
+    if (DISC.mode === "on") { setDisc("back"); return; }
+    const pose = discPose(LAY, discNow());
+    const d = pose.disc || pose.sleeve;
+    if (!d) { setDisc("none"); return; }
+    setDisc("back", { from: { x: d.x, y: d.y }, dur: 600 });
+  }
+  // 盤の絵（上から斜めに見ただ円）。glow は帰るときのふち
+  function drawDisc(g, R, O, d, spin, hue, glow) {
+    const rx = Math.max(3, Math.round(14 * d.s)), ry = Math.max(1, Math.round(4.5 * d.s));
+    if (glow) { g.globalAlpha = 0.55 * glow * (1 - (d.fade || 0)); O(d.x, d.y, rx + 2, ry + 2, "#ffe9a0"); g.globalAlpha = 1; }
+    g.globalAlpha = 1 - (d.fade || 0) * 0.8;
+    O(d.x, d.y, rx, ry, "#111"); O(d.x, d.y, rx * 0.72, ry * 0.72, "#1c1c1c"); O(d.x, d.y, rx * 0.42, ry * 0.45, "#151515");
+    O(d.x, d.y, Math.max(1, rx * 0.18), Math.max(1, ry * 0.25), "#e2b84a");
+    const a = spin || 0;
+    R(d.x + Math.cos(a) * rx * 0.62, d.y + Math.sin(a) * ry * 0.62, 2, 1, "#5a5a5a");
+    g.globalAlpha = 1;
+  }
+  function drawSleeve(g, R, sv, hue) {
+    const a = sv.home != null ? 1 - sv.home * 0.6 : 1;
+    g.globalAlpha = a;
+    R(sv.x - 8, sv.y - 8, 16, 16, `hsl(${hue},30%,22%)`); R(sv.x - 7, sv.y - 7, 14, 14, `hsl(${hue},38%,34%)`); R(sv.x - 7, sv.y - 7, 14, 1, `hsl(${hue},38%,48%)`);
+    g.globalAlpha = 1;
+  }
+
+  // ---- 毎コマ描く所（夜空・カーテン・盤・明るくする物・校長）
   const PERF = { n: 0, sum: 0, last: 0 };
   function draw(t) {
     const cv = ui.cv, g = cv.getContext("2d");
@@ -885,7 +1161,6 @@
     if (!layers || layers.key !== L.id) paintStatic(L);
     g.drawImage(layers.back, 0, 0);
     const { R, P, O, Ln } = pen(g);
-    const album = !!(E.song && E.song.phase === "play"); // 針が下りて盤が回るのは、曲が鳴っているあいだ（指示書 094）
     // 夜の窓: 空・月・星（またたく）・遠くの街（窓の灯りが1つ、ときどき消える）
     const w = L.window;
     const sky = g.createLinearGradient(0, w.y, 0, w.y + w.h); sky.addColorStop(0, "#080e2a"); sky.addColorStop(1, "#1e2a5a");
@@ -902,10 +1177,10 @@
     const base = w.y + w.h;
     for (let k = 0, x = w.x; x < w.x + w.w; k++) { // ビルの影と窓の灯り
       const bw = 7 + Math.floor(hash(k * 5 + 2) * 9), bh = 10 + Math.floor(hash(k * 13 + 5) * w.h * 0.3);
-      R(x, base - bh, bw, bh, k % 2 ? "#0a0f22" : "#0d1328");
+      R(x, base - bh, Math.min(bw, w.x + w.w - x), bh, k % 2 ? "#0a0f22" : "#0d1328");
       for (let j = 0; j < 4; j++) {
         const wx = x + 2 + Math.floor(hash(k * 41 + j) * (bw - 3)), wy = base - bh + 3 + Math.floor(hash(k * 29 + j) * (bh - 5));
-        if (hash(k * 61 + j) > 0.45) { const blink = k === 3 && j === 0 && !still && Math.floor(t / 4200) % 3 === 2; if (!blink) R(wx, wy, 1, 1, "#f0c060"); }
+        if (wx < w.x + w.w - 1 && hash(k * 61 + j) > 0.45) { const blink = k === 3 && j === 0 && !still && Math.floor(t / 4200) % 3 === 2; if (!blink) R(wx, wy, 1, 1, "#f0c060"); }
       }
       x += bw;
     }
@@ -918,68 +1193,90 @@
       for (let k = 1; k < 4; k++) Ln(cx + k * 3.5, w.y - 9, cx + k * 3.5 + sway * (k / 4), base + 13, "#4a0e16");
       R(cx - 1, w.y + w.h * 0.55, cw + 2, 3, "#c9a24a"); // タッセル
     }
-    // プレーヤー: 回る盤と針の腕（アルバムの紹介のあいだ、針が下りる）
-    const p = L.player, dc = p.x + 16, dy = p.y - 1;
-    O(dc, dy, 14, 4.5, "#111"); O(dc, dy, 10, 3.2, "#1c1c1c"); O(dc, dy, 6, 2, "#151515");
-    O(dc, dy, 2.5, 1, album ? "#c0392b" : "#6a6a6a");
-    if (album) { const a = still ? 0 : t / 300; R(dc + Math.cos(a) * 9, dy + Math.sin(a) * 3, 2, 1, "#5a5a5a"); }
-    O(p.x + 33, p.y - 4, 2.5, 2.5, "#9a9a9a");
-    if (album) Ln(p.x + 33, p.y - 4, dc + 6, dy, "#dcdcdc"); else Ln(p.x + 33, p.y - 4, p.x + 34, p.y + 4, "#dcdcdc");
-    // 回転スピーカー: 格子の奥で回る影。格子は手前に描く
-    const l = L.leslie, lw = l.w, lx0 = l.x - lw / 2;
-    const spin = E.place === "organ" && !still;
-    const ph = spin ? t / 160 : 0.6;
-    for (const [yy, hh, sp] of [[l.y + 5, 15, 1], [l.y + 27, 20, -0.7]]) {
-      const c = lx0 + 3 + (lw - 6) / 2 + Math.sin(ph * sp) * ((lw - 10) / 2);
-      g.globalAlpha = 0.55; R(c - 3, yy + 1, 6, hh - 2, "#c9a24a"); g.globalAlpha = 0.3; R(c - 6, yy + 1, 12, hh - 2, "#8a6a3a"); g.globalAlpha = 1;
-      for (let s = yy; s < yy + hh; s += 3) R(lx0 + 3, s, lw - 6, 1, "#7a4420");
+    // 話の居場所の物を、少し明るくする（ギターの壁・鍵盤・棚）
+    const lit = litBox(L, E.place);
+    if (lit) {
+      const a = still ? 1 : Math.min(1, (performance.now() - LIT.at) / 500);
+      g.globalCompositeOperation = "lighter"; g.globalAlpha = 0.12 * a;
+      O(lit.x + lit.w / 2, lit.y + lit.h / 2, lit.w / 2 + 4, lit.h / 2 + 4, "#ffd890");
+      g.globalAlpha = 1; g.globalCompositeOperation = "source-over";
     }
-    // ギター: そばに立つと弦が光る
-    const gt = L.guitar;
-    if (E.place === "guitar" && !still && Math.floor(t / 300) % 2) Ln(gt.x, gt.y + 1, gt.x, gt.y + 67, "#f8ecb8");
-    // 校長（後ろ姿。顔は見せない）。歩くとき・座るとき・話すときの小さな動き
-    const moving = Math.abs(me.tx - me.x) > 0.5;
-    if (moving) { const d = Math.sign(me.tx - me.x) * Math.min(Math.abs(me.tx - me.x), 1.8); me.x += d; me.ph += Math.abs(d); } else me.x = me.tx;
-    const sit = !moving && (E.place === "organ" || E.place === "epiano");
-    me.sit = sit;
-    figure(g, R, O, me.x, sit ? F - 12 : F + 14, sit, moving ? me.ph : -1, t, still);
+    // プレーヤー: 台の上の盤と針の腕
+    const p = L.player, dc = p.x + 16, dy = p.y - 1;
+    O(dc, dy, 14, 4.5, "#3a2e24"); O(dc, dy, 13, 4, "#2a221c"); R(dc, dy, 1, 1, "#9a9a9a"); // 盤のない台（ゴムの敷物と軸）
+    const playing = !!(E.song && E.song.phase === "play");
+    let arm = 0, flying = null, sleeve = null, glow = 0;
+    const tv = discNow();
+    if (DISC.mode === "on") { arm = 1; flying = { x: dc, y: dy, s: 1, on: true }; }
+    else if (DISC.mode === "fly") { const ps = discPose(L, tv); flying = ps.disc; sleeve = ps.sleeve; arm = ps.arm; }
+    else if (DISC.mode === "back") { const ps = backPose(L, tv); flying = ps.disc; arm = ps.arm; glow = ps.glow != null ? ps.glow : 1; }
+    const onTable = flying && (flying.on || flying.land != null);
+    if (onTable) drawDisc(g, R, O, flying, still ? 0 : playing ? t / 300 : DISC.mode === "fly" ? tv / 60 : 0, DISC.hue, glow);
+    // 針の腕（休む所から、盤の上へ）
+    O(p.x + 33, p.y - 4, 2.5, 2.5, "#9a9a9a");
+    const ax = p.x + 34 + (dc + 6 - (p.x + 34)) * arm, ay = p.y + 4 + (dy - (p.y + 4)) * arm;
+    Ln(p.x + 33, p.y - 4, ax, ay, "#dcdcdc");
+    // 校長（後ろ姿。顔は見せない）。窓の前から動かない
+    me.x = L.me;
+    const pose = DISC.mode === "fly" ? discPose(L, tv) : null;
+    figure(g, R, O, me.x, F + 14, t, still, pose);
+    // 指を鳴らしたあとの粗い光の点（ゆっくり消える。点滅させない）
+    if (pose && !still) {
+      const hx = me.x + 12, hy = F + 14 - 52 - 26;
+      const k = (tv - FLY.snap) / 700;
+      if (k > 0 && k < 1) for (let i = 0; i < 7; i++) {
+        const an = i * 0.9 + 0.4, r = 3 + k * (8 + (i % 3) * 3);
+        g.globalAlpha = 1 - k; R(hx + Math.cos(an) * r, hy + Math.sin(an) * r * 0.8, i % 2 ? 1 : 2, i % 2 ? 1 : 2, i % 3 ? "#ffe9a0" : "#fff6d0");
+      }
+      g.globalAlpha = 1;
+    }
+    // 飛んでいる袋と盤（光の尾は、少し前の位置に粗い点）
+    if (sleeve && sleeve.inside) drawSleeve(g, R, sleeve, DISC.hue);
+    if (flying && !onTable) {
+      if (flying.trail && !still) for (let i = 1; i <= 5; i++) {
+        const q = discPose(L, tv - i * 45).disc;
+        if (q) { g.globalAlpha = 0.5 - i * 0.08; R(q.x - 1, q.y - 1, 3 - (i > 2 ? 1 : 0), 3 - (i > 2 ? 1 : 0), "#ffe9a0"); }
+      }
+      g.globalAlpha = 1;
+      drawDisc(g, R, O, flying, DISC.mode === "fly" ? tv / 90 : 0, DISC.hue, DISC.mode === "back" ? glow : 0);
+    }
+    if (sleeve && !sleeve.inside) drawSleeve(g, R, sleeve, DISC.hue);
     g.drawImage(layers.front, 0, 0);
     const ms = performance.now() - t0;
     PERF.n++; PERF.sum += ms; PERF.last = ms;
   }
-  // 校長の後ろ姿。cx は足元（座るときは腰かけ）のまん中、base はその高さ
-  function figure(g, R, O, cx, base, sit, walk, t, still) {
+  // 明るくする物の範囲
+  function litBox(L, place) {
+    const H = L.hits, u = (ks) => { const r = ks.map((k) => H[k]); const x = Math.min(...r.map((a) => a[0])), y = Math.min(...r.map((a) => a[1])); return { x, y, w: Math.max(...r.map((a) => a[0] + a[2])) - x, h: Math.max(...r.map((a) => a[1] + a[3])) - y }; };
+    if (place === "guitar") return u(["strat", "tele", "lp", "acoustic"]);
+    if (place === "epiano" || place === "organ") return u(["kross", "nord"]);
+    if (place === "shelf") return { x: L.shelf.x, y: L.shelf.y, w: L.shelf.w, h: L.shelf.h };
+    return null;
+  }
+  // 校長の後ろ姿。cx は足元のまん中、base はその高さ。pose があれば、右手を上げて指を鳴らす
+  function figure(g, R, O, cx, base, t, still, pose) {
     const look = LOOK, talking = E.typed < ((E.tl[E.ix] && E.tl[E.ix].text) || "").length;
     const breath = still ? 0 : (Math.sin(t / (talking ? 520 : 1500)) > 0.3 ? 1 : 0);
     const nod = still ? 0 : talking ? (Math.sin(t / 260) > 0.5 ? 1 : 0) : 0;
-    const bob = walk >= 0 ? (Math.floor(walk / 4) % 2) : 0;
-    const B = (x, y, w, h, c) => R(cx + x, base + y - bob, w, h, c);
-    // 足元の影（明かりは右。影は左へ）
-    g.globalAlpha = 0.3; O(cx - 6, (sit ? LAY.floor + 3 : base - 1), 14, 3, "#000"); g.globalAlpha = 1;
-    let top;
-    if (sit) {
-      // 長いすに腰かける（鍵盤の前で、背中のまま）
-      R(cx - 13, base, 26, 4, "#4a2a14"); R(cx - 13, base, 26, 1, "#6a3e22"); R(cx - 11, base + 4, 2, LAY.floor - base - 4, "#3a1a10"); R(cx + 9, base + 4, 2, LAY.floor - base - 4, "#3a1a10");
-      B(-7, -3, 6, 3, look.suit); B(1, -3, 6, 3, look.suit);
-      top = -40;
-    } else {
-      const s = walk >= 0 ? Math.sin(walk / 4) : 0, a = Math.round(s * 2);
-      B(-7 + a, -3, 6, 3, look.shoe); B(1 - a, -3, 6, 3, look.shoe); B(-7 + a, -3, 3, 1, look.shoeHi); B(1 - a, -3, 3, 1, look.shoeHi);
-      B(-6 + Math.round(a / 2), -24, 5, 21, look.suit); B(1 - Math.round(a / 2), -24, 5, 21, look.suit);
-      B(-4 + Math.round(a / 2), -22, 1, 18, look.suitLo); B(3 - Math.round(a / 2), -22, 1, 18, look.suitLo); // ズボンの折り目
-      top = -52;
-    }
-    const y0 = top - breath;
+    const B = (x, y, w, h, c) => R(cx + x, base + y, w, h, c);
+    // 足元の影（明かりは横から。影は少し横へ）
+    g.globalAlpha = 0.3; O(cx - 6, base - 1, 14, 3, "#000"); g.globalAlpha = 1;
+    B(-7, -3, 6, 3, look.shoe); B(1, -3, 6, 3, look.shoe); B(-7, -3, 3, 1, look.shoeHi); B(1, -3, 3, 1, look.shoeHi);
+    B(-6, -24, 5, 21, look.suit); B(1, -24, 5, 21, look.suit);
+    B(-4, -22, 1, 18, look.suitLo); B(3, -22, 1, 18, look.suitLo); // ズボンの折り目
+    const y0 = -52 - breath;
     // 上着（肩・背中の縫い目・すその切れ目）
     B(-10, y0 + 2, 20, 27 + breath, look.suit); B(-9, y0, 18, 3, look.suit);
     B(-10, y0 + 2, 2, 2, look.suitLo); B(8, y0 + 2, 2, 2, look.suitLo);
     B(-1, y0 + 4, 1, 22 + breath, look.suitLo); B(-1, y0 + 20 + breath, 1, 9, "#151820");
     B(-8, y0 + 3, 5, 1, look.suitHi); B(3, y0 + 3, 5, 1, look.suitHi);
-    if (sit) {
-      // 腕は前の鍵盤へ。指が動く
-      const f = still ? 0 : (Math.floor(t / 170) % 3);
-      B(-13, y0 + 3, 4, 12, look.suit); B(9, y0 + 3, 4, 12, look.suit);
-      B(-14, y0 + 14 - (f === 1 ? 1 : 0), 3, 2, look.skin); B(11, y0 + 14 - (f === 2 ? 1 : 0), 3, 2, look.skin);
+    if (pose && pose.hand) {
+      // 右手を上げて、指を鳴らす（左手は後ろのまま）
+      B(-12, y0 + 3, 3, 15, look.suit); B(-9, y0 + 17, 5, 2, look.suitHi); B(-6, y0 + 18, 4, 4, look.skin);
+      B(9, y0 - 4, 3, 7, look.suit); B(10, y0 - 12, 3, 9, look.suit); B(10, y0 - 12, 1, 9, look.suitHi);
+      B(10, y0 - 13, 3, 1, look.shirt); // そで口
+      if (pose.snap) { B(10, y0 - 17, 3, 4, look.skin); B(13, y0 - 16, 1, 2, look.skin); }
+      else { B(10, y0 - 18, 3, 5, look.skin); B(12, y0 - 19, 1, 2, look.skin); B(10, y0 - 15, 1, 1, look.skinLo); }
     } else {
       // 後ろで組んだ手
       B(-12, y0 + 3, 3, 15, look.suit); B(9, y0 + 3, 3, 15, look.suit);
@@ -1000,19 +1297,24 @@
     draw(t);
     anim = requestAnimationFrame(loop);
   }
-  // 確認用: 物の範囲（点の位置）と、今の校長の範囲
+  // 確認用: 物の範囲（点の位置）と、校長の範囲
   function boxes() {
-    const L = LAY, F = L.floor;
-    const o = L.organ, l = L.leslie, am = L.amp, gt = L.guitar, e = L.epiano, s = L.shelf, p = L.player, w = L.window, c = L.chair;
+    const L = LAY, F = L.floor, s = L.shelf, p = L.player, w = L.window, c = L.chair;
     const items = {
       shelf: { x: s.x, y: s.y, w: s.w, h: s.h }, window: { x: w.x - 18, y: w.y - 12, w: w.w + 36, h: w.h + 26 },
       player: p.top ? { x: p.x, y: p.y - 6, w: 39, h: 12 } : { x: p.x - 3, y: p.y - 6, w: 44, h: F - p.y + 6 },
-      organ: { x: o.x - o.w / 2 - 3, y: o.y - 17, w: o.w + 6, h: F - o.y + 17 }, leslie: { x: l.x - l.w / 2, y: l.y, w: l.w, h: F - l.y },
-      amp: { x: am.x - am.w / 2, y: am.y, w: am.w, h: F - am.y }, guitar: { x: gt.x - 13, y: gt.y - 11, w: 26, h: F - gt.y + 11 },
-      epiano: { x: e.x - 3, y: e.y - 4, w: e.w + 6, h: F - e.y + 4 }, chair: { x: c.x - 7, y: c.y - 25, w: 54, h: 39 },
+      chair: { x: c.x - 7, y: c.y - 25, w: 54, h: 39 },
     };
-    const sit = me.sit, base = sit ? F - 12 : F + 14, top = base + (sit ? -40 : -52) - 18;
-    return { w: L.w, h: L.h, floor: F, items, me: { x: me.x - 14, y: top, w: 28, h: base - top, sit, place: E.place } };
+    // 楽器は、絵の範囲（押せる範囲より小さい）
+    for (const [k, gx] of L.guitars) items[k] = { x: gx - (k === "acoustic" ? 14 : 12), y: L.gy, w: k === "acoustic" ? 28 : 24, h: k === "acoustic" ? 63 : 61 };
+    items.kross = { x: L.stand.x, y: L.stand.top, w: L.stand.w, h: 12 };
+    items.nord = { x: L.stand.x, y: L.stand.low, w: L.stand.w, h: 12 };
+    items.microkorg = { x: L.mk, y: L.table.y - 10, w: 30, h: 10 };
+    items.sp404 = { x: L.sp, y: L.table.y - 18, w: 15, h: 18 };
+    items.amp = { x: L.amp.x, y: F - L.amp.h - 3, w: L.amp.w, h: L.amp.h + 3 };
+    const base = F + 14, top = base - 52 - 19;
+    const hits = Object.fromEntries(Object.entries(L.hits).map(([k, [x, y, ww, hh]]) => [k, { x, y, w: ww, h: hh }]));
+    return { w: L.w, h: L.h, floor: F, items, hits, me: { x: me.x - 14, y: top, w: 28, h: base - top, sit: false, place: E.place } };
   }
 
   // ---------------------------------------------------------------- 入る・出る
@@ -1036,9 +1338,10 @@
     BAD.clear(); NOPLAY = false;
     E.tl = []; E.ix = -1; E.phase = "open"; E.endSaid = false; E.extraAt = new Set(); E.marked = new Set(); E.paused = false; E.last = 0;
     stopSong();
+    setDisc("none");
     ui.pause.textContent = "止める"; ui.pause.setAttribute("aria-pressed", "false");
     ui.card.dataset.key = "";
-    E.place = "window"; me.x = me.tx = LAY.at.window;
+    E.place = "window"; me.x = LAY.me;
     go(0);
     clearInterval(tickT);
     tickT = setInterval(tick, 100);
@@ -1050,7 +1353,8 @@
     clearInterval(tickT);
     tickT = 0;
     HIST.length = 0; // 出た吹き出しの記録は、入るたびに初めから
-    if (ui) { ui.shelf.hidden = true; stopSong(); ui.card.dataset.key = ""; } // 部屋を出たら曲を止める。戻ったら、その話のアルバムから
+    if (ui) { ui.shelf.hidden = true; stopSong(); ui.card.dataset.key = ""; }
+    setDisc("none"); // 部屋を出たら、飛んでいる盤も帰る盤も残さない // 部屋を出たら曲を止める。戻ったら、その話のアルバムから
   }
   function leave() { if (ctx.back) ctx.back(); else location.hash = "#/"; }
   const shown = () => { const r = doc.getElementById("office"); return !!(r && !r.hidden); };
@@ -1071,7 +1375,9 @@
     _beat(text, k) { const a = k ? albumByKey(k) : null; E.tl.splice(E.ix + 1, 0, { text, place: "window", card: a ? { kind: "album", a } : null }); go(E.ix + 1); return true; },
     _perf: () => ({ n: PERF.n, avg: PERF.n ? PERF.sum / PERF.n : 0, last: PERF.last }), _perfReset: () => { PERF.n = 0; PERF.sum = 0; },
     _boxes: () => (LAY ? boxes() : null),
-    _place(p) { setPlace(p); me.x = me.tx; },
+    _disc: () => ({ mode: DISC.mode, t: DISC.t, me: me.x, lit: E.place }),
+    _inst: () => ({ ...INST }),
+    _place(p) { setPlace(p); },
     _jump(talkId, step = 0) { const t = S && S.talks.find((x) => x.id === talkId); if (!t) return false; E.tl.splice(E.ix + 1, 0, ...talkBeats(t).slice(step)); go(E.ix + 1); return true; },
   };
 })();
