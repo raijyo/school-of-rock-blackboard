@@ -1,0 +1,57 @@
+import sys
+import unittest
+from datetime import date
+from pathlib import Path
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent / 'scripts'))
+import principal_songs as ps
+
+A = {'artist_id': 'x', 'artist': 'The Allman Brothers Band', 'ja': 'オールマン・ブラザーズ・バンド', 'title': 'At Fillmore East', 'song': 'Statesboro Blues'}
+ST = {'talks': [{'albums': [A]}]}
+
+
+def item(vid, title, channel, desc=''):
+    return {'id': {'videoId': vid}, 'snippet': {'title': title, 'channelTitle': channel, 'description': desc}}
+
+
+def fake(items, bad=()):
+    def request(resource, params, key):
+        if resource == 'search':
+            return {'items': items}
+        return {'items': [{'id': i, 'status': {'privacyStatus': 'public', 'embeddable': i not in bad}, 'contentDetails': {'duration': 'PT4M17S'}} for i in params['id'].split(',')]}
+    return request
+
+
+class PrincipalSongs(unittest.TestCase):
+    def run_it(self, items, old=None, bad=(), day=date(2026, 12, 31)):
+        return ps.resolve(ST, old or {}, 'k', fake(items, bad), day)['x::At Fillmore East']
+
+    def test_pick(self):
+        items = [item('fan', 'Statesboro Blues', 'some fan'), item('other', 'Statesboro Blues', 'The Allman Brothers Band - Topic', 'A Decade of Hits'),
+                 item('live', 'Statesboro Blues (Live At Fillmore East)', 'The Allman Brothers Band - Topic'), item('wrong', 'Whipping Post', 'The Allman Brothers Band - Topic')]
+        r = self.run_it(items)
+        self.assertEqual((r['video_id'], r['seconds']), ('live', 257))
+        self.assertEqual(self.run_it(items, bad=('live',))['video_id'], 'other')
+        self.assertEqual(self.run_it(items[:1])['video_id'], '')
+
+    def test_retry(self):
+        ok = [item('live', 'Statesboro Blues', 'The Allman Brothers Band')]
+        none = {'x::At Fillmore East': {'song': 'Statesboro Blues', 'video_id': '', 'checked': '2026-12-31'}, 'gone::x': {'song': 'x', 'video_id': 'a'}}
+        self.assertEqual(self.run_it(ok, none)['video_id'], '')
+        self.assertEqual(self.run_it(ok, none, day=date(2027, 1, 8))['video_id'], 'live')
+        self.assertNotIn('gone::x', ps.resolve(ST, none, 'k', fake(ok), date(2026, 12, 31)))
+
+    def test_stop_when_refused(self):
+        def request(*a):
+            raise RuntimeError('x')
+        self.assertEqual(ps.resolve(ST, {}, 'k', request, date(2026, 12, 31)), {})
+
+    def test_every_album_has_song(self):
+        import json
+        s = json.loads(ps.STORIES.read_text(encoding='utf-8'))
+        for t in s['talks']:
+            for a in t['albums']:
+                self.assertTrue(a.get('song'), a['title'])
+
+
+if __name__ == '__main__':
+    unittest.main()

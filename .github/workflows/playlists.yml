@@ -25,13 +25,14 @@ jobs:
         env:
           YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY }}
         run: |
+          python scripts/principal_songs.py # 校長室でかける曲（指示書 094）。検索の回数に上限があるので先に
           python scripts/playlists.py resolve all
           python scripts/playlists.py build
       - name: リポジトリに保存
         run: |
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add data/playlists docs/data/playlists.json
+          git add data/playlists docs/data/playlists.json docs/data/principal_songs.json
           if git diff --cached --quiet; then
             echo '変更なし'
           else
