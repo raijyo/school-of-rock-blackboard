@@ -194,7 +194,8 @@ def room_members(graph, have):
             for n in peek:
                 if n["id"] not in ids:
                     ids.append(n["id"])
-            out[f"{ed}|{rid}"] = ids
+            # 並びは名前の順にする（人気の数字が毎日少し動いても、同じ顔ぶれなら同じ絵になり、リポジトリが増えない）
+            out[f"{ed}|{rid}"] = sorted(ids)
     return out
 
 
