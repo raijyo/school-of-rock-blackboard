@@ -93,8 +93,10 @@ test.afterEach(async ({}, testInfo) => {
 });
 const scene = (page) => page.evaluate(() => window.School && window.School._debug && window.School._debug().scene);
 
-test("重なり（083）: 廊下（教室棟・ホール・職員棟）と教室、世界と日本", async ({ page }, testInfo) => {
+// 1月と7月の日付でも（季節の飾りが変わる。指示書 089）
+for (const [when, iso] of [["", null], ["・1月の日付", "2027-01-10T03:00:00Z"], ["・7月の日付", "2027-07-10T03:00:00Z"]]) test(`重なり（083）: 廊下（教室棟・ホール・職員棟）と教室、世界と日本${when}`, async ({ page }, testInfo) => {
   test.setTimeout(180_000);
+  if (iso) await page.clock.setFixedTime(new Date(iso));
   const all = [];
   for (const ed of ["#/", "#/jp/"]) {
     await page.goto(`index.html${ed}`);
