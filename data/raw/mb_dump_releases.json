@@ -1,119 +1,7 @@
 {
- "dump": "2026-12-26 00:26:05.985275+00",
- "since": "2026-10-27",
+ "dump": "2026-12-30 00:26:20.345146+00",
+ "since": "2026-10-31",
  "groups": [
-  {
-   "id": "14981b11-0751-4bc4-b352-fa2a2748d7fb",
-   "title": "Narrative",
-   "type": "Album",
-   "date": "2026-10-28",
-   "artist": "ff6952ab-7e93-4c6e-9248-ab1aa29ea852"
-  },
-  {
-   "id": "5def063c-e119-4b01-932e-2e9a0dc6ba05",
-   "title": "Lake Ontario",
-   "type": "EP",
-   "date": "2026-10-28",
-   "artist": "4dbf5678-7a31-406a-abbe-232f8ac2cd63"
-  },
-  {
-   "id": "ec2a1186-9de4-4966-a4f8-fec16b25c080",
-   "title": "Mesures extraordinàries",
-   "type": "EP",
-   "date": "2026-10-28",
-   "artist": "5b984b79-2504-463f-b668-9abedc0ec4ae"
-  },
-  {
-   "id": "19c29295-b29d-494a-94bc-549f901f69a5",
-   "title": "Sibelius: Symphony No. 5, Op. 82 & En saga, Op. 9",
-   "type": "Album",
-   "date": "2026-10-30",
-   "artist": "d2ced2f1-6b58-47cf-ae87-5943e2ab6d99"
-  },
-  {
-   "id": "2b30d561-41b0-4d5a-965f-13b4d21bd8e3",
-   "title": "How To Quit Smoking",
-   "type": "Album",
-   "date": "2026-10-30",
-   "artist": "e337c918-098f-418e-97a2-81dc224b1bf9"
-  },
-  {
-   "id": "389bd973-ddc4-4d03-b555-33ceb3d7ac35",
-   "title": "Pendulum",
-   "type": "Album",
-   "date": "2026-10-30",
-   "artist": "2a5a3b60-d468-4b62-a28f-9c410ad3f71d"
-  },
-  {
-   "id": "413895cb-2ff1-46a6-a355-2600b93f4094",
-   "title": "Metamorfose - Ato II (Ao Vivo)",
-   "type": "Album",
-   "date": "2026-10-30",
-   "artist": "d3acca3b-2a75-4b2d-b15c-a5f6ee723b45"
-  },
-  {
-   "id": "52c84ff3-7d3d-4eb8-8961-9414bdbe9f7d",
-   "title": "The Way It Was Back Then",
-   "type": "Album",
-   "date": "2026-10-30",
-   "artist": "183da50a-b033-408e-862b-cab1c2425cff"
-  },
-  {
-   "id": "6475236d-abab-45f4-b52e-b72fbf913188",
-   "title": "Beauty In Us (Carl Cox [UNVRS] Rework)",
-   "type": "EP",
-   "date": "2026-10-30",
-   "artist": "db4624cf-0e44-481e-a9dc-2142b833ec2f"
-  },
-  {
-   "id": "64e82543-b354-49c5-9086-335cce661399",
-   "title": "Pages of a Biography",
-   "type": "Album",
-   "date": "2026-10-30",
-   "artist": "ae0b2424-d4c5-4c54-82ac-fe3be5453270"
-  },
-  {
-   "id": "839ec65c-24b5-42fe-b130-371e813b5e31",
-   "title": "The Orchard",
-   "type": "Album",
-   "date": "2026-10-30",
-   "artist": "d048022b-8e7a-48b4-be28-638922556639"
-  },
-  {
-   "id": "844d05fa-5c6f-4127-8b36-c978fd5ce0c2",
-   "title": "Painstream",
-   "type": "Album",
-   "date": "2026-10-30",
-   "artist": "84cae50d-bdab-4597-89a3-0ebb06ca2247"
-  },
-  {
-   "id": "95d205f2-6e9c-4fed-b700-94fa5f6b3487",
-   "title": "CLUBSOS, VOL.1",
-   "type": "EP",
-   "date": "2026-10-30",
-   "artist": "830e5c4e-6b7d-431d-86ab-00c751281dc5"
-  },
-  {
-   "id": "a7385528-8f23-4b64-b519-7c813bc42c76",
-   "title": "Points of Light",
-   "type": "Album",
-   "date": "2026-10-30",
-   "artist": "6035000d-b53b-4b01-b5a0-a7572c34e806"
-  },
-  {
-   "id": "b835704b-05f4-4572-ae8f-d0bb9d8a8f95",
-   "title": "Perfecth",
-   "type": "Album",
-   "date": "2026-10-30",
-   "artist": "7dc8f5bd-9d0b-4087-9f73-dc164950bbd8"
-  },
-  {
-   "id": "e1839fba-12d3-4e22-9d61-79b433511ef0",
-   "title": "Hate to Go - Take Out or Delivery",
-   "type": "Album",
-   "date": "2026-10-30",
-   "artist": "13df2a46-f72f-40e7-aa63-26fcf62c7048"
-  },
   {
    "id": "5fea93c3-19de-4e0a-8021-40f60198eed2",
    "title": "The Hollow",
@@ -157,6 +45,20 @@
    "artist": "f8d6e5df-069e-4b8d-9a13-cc7e0a558dd1"
   },
   {
+   "id": "c2e561c3-6b82-4829-b94d-ac77d2cbb930",
+   "title": "PURE",
+   "type": "Album",
+   "date": "2026-11-04",
+   "artist": "80b3cb83-b7a3-4f79-ad42-8325cefb3626"
+  },
+  {
+   "id": "ee5f5bb2-069a-4aa1-9081-019ab0a1c6cc",
+   "title": "DEKAI",
+   "type": "Album",
+   "date": "2026-11-04",
+   "artist": "80b3cb83-b7a3-4f79-ad42-8325cefb3626"
+  },
+  {
    "id": "2270f687-b8c2-49af-bc05-f0d9e5e7a4f5",
    "title": "Greetings From California",
    "type": "Album",
@@ -185,25 +87,11 @@
    "artist": "61653550-fd9b-4401-8248-44f2d064d384"
   },
   {
-   "id": "5102728e-b8a2-42c0-b08d-3f0eb2ef7ada",
-   "title": "Fuego Eterno",
-   "type": "Album",
-   "date": "2026-11-06",
-   "artist": "2841d983-f8c3-432a-af02-7407a84580a8"
-  },
-  {
    "id": "5b997b98-8c48-47e9-a9cd-67f0227f7f88",
    "title": "Love On A High Floor (Instrumentals)",
    "type": "Album",
    "date": "2026-11-06",
    "artist": "8c2ab899-0fcb-4e68-8faa-2ab39037a31e"
-  },
-  {
-   "id": "746531ff-f1d0-4c6c-a3ee-e041f1dc0fbb",
-   "title": "Symphonies nos. 5 & 7",
-   "type": "Album",
-   "date": "2026-11-06",
-   "artist": "519dd32e-8f30-4380-8826-7aa99169e1bb"
   },
   {
    "id": "9638ff6a-ecf9-4785-917c-83e0c823c3f8",
@@ -239,6 +127,13 @@
    "type": "EP",
    "date": "2026-11-06",
    "artist": "49018fd2-95ef-4f7e-92bb-813159909314"
+  },
+  {
+   "id": "b5ba8f49-3fc1-4e2e-8d13-c024044ac064",
+   "title": "On the Impossibility of Change",
+   "type": "Album",
+   "date": "2026-11-06",
+   "artist": "faf66a9d-12a6-414b-8f26-35ec04bd23d5"
   },
   {
    "id": "c26441e9-a6f3-4efa-ace2-4a03b1493d75",
@@ -288,6 +183,13 @@
    "type": "Album",
    "date": "2026-11-10",
    "artist": "53b106e7-0cc6-42cc-ac95-ed8d30a3a98e"
+  },
+  {
+   "id": "294c4c78-711a-4dc1-b87b-4d50bea7b7ab",
+   "title": "LEGEND",
+   "type": "Album",
+   "date": "2026-11-11",
+   "artist": "96ec7174-5836-4ff8-8d6a-11d90c7a5e62"
   },
   {
    "id": "09f9581c-52b0-4d2b-bb1b-d5902830b8c1",
@@ -360,6 +262,13 @@
    "artist": "e8993e9d-9313-4447-ad23-791459a3790d"
   },
   {
+   "id": "22751a0d-8cd1-460b-8030-f7cc7120c45c",
+   "title": "Joe Strummer 003: The 101’ers Years",
+   "type": "Album",
+   "date": "2026-11-20",
+   "artist": "af4ea2a3-c54d-40b4-8120-a1f0b838ad54"
+  },
+  {
    "id": "2386e7e0-1b74-4ec1-9b40-c604dcc4b630",
    "title": "Dreamers",
    "type": "Album",
@@ -402,6 +311,13 @@
    "artist": "22995eba-1238-4b4f-a937-ac2c5767ab9f"
   },
   {
+   "id": "5102728e-b8a2-42c0-b08d-3f0eb2ef7ada",
+   "title": "Fuego Eterno",
+   "type": "Album",
+   "date": "2026-11-23",
+   "artist": "2841d983-f8c3-432a-af02-7407a84580a8"
+  },
+  {
    "id": "5b71ba66-bc07-46bd-92af-f9cace2e1268",
    "title": "kettle",
    "type": "Album",
@@ -414,6 +330,13 @@
    "type": "EP",
    "date": "2026-11-25",
    "artist": "f984ebbf-8534-4163-9cb8-295c91535446"
+  },
+  {
+   "id": "23b45c2c-0655-474a-b6c4-2dfcd2759f8b",
+   "title": "FRIEDEN",
+   "type": "Album",
+   "date": "2026-11-26",
+   "artist": "3caf69c1-fdd8-44bc-b0a5-8af3ad8a47cd"
   },
   {
    "id": "32797b2d-ba28-43ee-b93c-0367e777f8ea",
@@ -479,6 +402,20 @@
    "artist": "ce2703e5-34f4-4389-883f-00f8ca2662c2"
   },
   {
+   "id": "5aaf9bf5-6842-4075-bb20-bcedd5410c27",
+   "title": "Whereabouts?",
+   "type": "Album",
+   "date": "2026-12-02",
+   "artist": "efa09363-f8d3-4e79-b5b7-349dc2c7acf8"
+  },
+  {
+   "id": "cb8c9e7c-b9a2-4861-bcef-5f955af1bc68",
+   "title": "SUNSHINE & MOONLIGHT",
+   "type": "Album",
+   "date": "2026-12-02",
+   "artist": "b2853652-db74-44b7-b4b3-ffb72af6b910"
+  },
+  {
    "id": "76c31ea9-339d-428a-8b75-fc2227db7c95",
    "title": "Granular Ghost",
    "type": "Album",
@@ -507,11 +444,25 @@
    "artist": "167e1cd2-4a9e-4f34-bcda-2e0acf0a1797"
   },
   {
+   "id": "ecce9087-2dc6-4c93-8591-e8e7ff04df1d",
+   "title": "Snakes",
+   "type": "Album",
+   "date": "2026-12-04",
+   "artist": "be4a8e65-a7ba-474c-989b-ed16e51c1a39"
+  },
+  {
    "id": "2c42543c-9bc3-4dce-bba9-80614f164ed0",
    "title": "A Great Big Holiday Jam '26",
    "type": "Album",
    "date": "2026-12-07",
    "artist": "4dbf5678-7a31-406a-abbe-232f8ac2cd63"
+  },
+  {
+   "id": "f512bed9-0c1a-4e2d-8a8e-4869d4855436",
+   "title": "冬玉",
+   "type": "Album",
+   "date": "2026-12-09",
+   "artist": "b9c7b7f8-653c-42fb-b754-f212bb469438"
   },
   {
    "id": "0f5accef-1a42-4f6f-ac73-4704594afedf",
@@ -526,13 +477,6 @@
    "type": "Album",
    "date": "2026-12-11",
    "artist": "d04001e7-1d67-45a3-9da7-b7c6018e6c65"
-  },
-  {
-   "id": "d4099210-ec54-4e5b-87a1-12c43f56a6be",
-   "title": "Complete Chamber Works for Oboe",
-   "type": "Album",
-   "date": "2026-12-11",
-   "artist": "49ae5227-605a-47a8-9b8e-cd89bf01a97c"
   },
   {
    "id": "73880725-a99d-47da-a8bf-28e50ff603da",
@@ -584,11 +528,32 @@
    "artist": "c01fbe95-f464-44d0-ada2-6ee6108699bc"
   },
   {
+   "id": "707d3a41-7b0d-4697-ae96-996902a72609",
+   "title": "EAST COAST XMAS",
+   "type": "Album",
+   "date": "2026-12-21",
+   "artist": "cb15675b-24a4-4092-8554-61f03b6017d8"
+  },
+  {
+   "id": "1271f008-c2fe-418d-a4d6-cf02257affb7",
+   "title": "Favorites (Selected by Perfume) / コールドスリープ",
+   "type": "Album",
+   "date": "2026-12-23",
+   "artist": "486067ad-56d6-48b5-957b-d6cfe3e1af73"
+  },
+  {
    "id": "8bd74b24-e80b-4cec-8633-eeed34a40802",
    "title": "Heaven Vol. 5",
    "type": "EP",
    "date": "2026-12-25",
    "artist": "ffe02aed-ef7e-4736-a186-c2f1dd55ce8d"
+  },
+  {
+   "id": "2734259a-8a77-49bf-af0b-3454dc8ddcad",
+   "title": "集简",
+   "type": "Album",
+   "date": "2026-12-28",
+   "artist": "2bc6819d-dd36-47cc-9ed7-945d3ff9ef31"
   },
   {
    "id": "fe77c0fa-fd4a-4a3d-8500-8f6a027e3b04",
@@ -624,6 +589,13 @@
    "type": "Album",
    "date": "2027-01-22",
    "artist": "bbd80354-597e-4d53-94e4-92b3a7cb8f2c"
+  },
+  {
+   "id": "2ef36b1f-1501-46f6-9983-9b9f5d0668fb",
+   "title": "スマイル週間",
+   "type": "Album",
+   "date": "2027-01-27",
+   "artist": "908d9ac2-5187-4b9e-b281-601c6afb0791"
   },
   {
    "id": "4d37ceee-d351-4dcf-a3d7-04e55dd49917",
