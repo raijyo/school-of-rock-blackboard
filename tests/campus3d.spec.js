@@ -204,7 +204,8 @@ test("校内マップ（100）: 12px より短い動きは「押した」（建�
   // 8px 動いて離す → 押した
   await page.mouse.move(x, y); await page.mouse.down(); await page.mouse.move(x + 4, y); await page.mouse.move(x + 8, y); await page.mouse.up();
   await expect.poll(async () => (await c3(page)).opened, { timeout: 3000 }).toBe("world");
-  expect(Math.abs((await c3(page)).yaw - y0) < 0.4, "押しただけでは回らない（開くときの向きの直しだけ）").toBe(true);
+  // 開くときは、建物を決まった向き（4つの向きのどれか、と少し斜め）に直すので、その直しのぶん（90度ごと）は除いて比べる
+  { const q = Math.PI / 2, d = ((((await c3(page)).yaw - y0) % q) + q) % q; expect(Math.min(d, q - d) < 0.4, "押しただけでは回らない（開くときの向きの直しだけ）").toBe(true); }
   await page.locator("#school-bigmap .c3-reset").click();
   await expect.poll(async () => (await c3(page)).opened, { timeout: 3000 }).toBe(null);
   await page.waitForTimeout(600);

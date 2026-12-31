@@ -149,7 +149,7 @@
     need();
   }
   function resetView() {
-    S.opened = null;
+    S.opened = null; S.openRot = false;
     for (const k of Object.keys(S.prog)) S.prog[k] = reduce() ? 0 : S.prog[k];
     S.vel = 0;
     S.yaw = S.anim ? S.yaw : S.yaw;
@@ -168,8 +168,11 @@
     const k = Math.round((S.yaw - 0.18) / (2 * Math.PI)), yaw = k * 2 * Math.PI + 0.18;
     const top = b.h * 0.3 + 10;
     const pts = [[b.x, 0, b.z], [b.x + b.w, 0, b.z], [b.x + b.w, 0, b.z + b.d], [b.x, 0, b.z + b.d], [b.x, top, b.z], [b.x + b.w, top, b.z + b.d]];
-    const f = fitFor(pts, yaw, 0.96, 0.8);
-    goTo({ s: f.s, cx: f.cx, cz: f.cz, yaw }, false);
+    // 縦長の画面（スマホ）では、建物を縦に置いたほうが大きく見えるなら縦に置く（部屋の名札が広くなる。指示書 102）。向きはいつも同じ回し方
+    let f = fitFor(pts, yaw, 0.96, 0.8), turn = yaw;
+    if (S.H > S.W * 1.15) { const g = fitFor(pts, yaw + Math.PI / 2, 0.96, 0.8); if (g.s > f.s * 1.15) { f = g; turn = yaw + Math.PI / 2; } }
+    S.openRot = turn !== yaw;
+    goTo({ s: f.s, cx: f.cx, cz: f.cz, yaw: turn }, false);
     buildTags();
     need();
   }
@@ -209,7 +212,7 @@
     const r = S.cv.getBoundingClientRect();
     const id = hit(e.clientX - r.left, e.clientY - r.top);
     if (id) { if (S.opened === id) return; openBld(id); }
-    else if (S.opened) { S.opened = null; buildTags(); need(); }
+    else if (S.opened) { S.opened = null; S.openRot = false; buildTags(); need(); }
   }
   function onWheel(e) {
     e.preventDefault();
@@ -459,8 +462,10 @@
       if (r.bt.hidden) continue;
       const c = r.i % b.cols, w = Math.floor(r.i / b.cols), cw = b.w / b.cols, cd = b.d / b.rows, L = lift(b.id);
       const p = proj(b.x + (c + 0.5) * cw, L + 1, b.z + (w + 0.5) * cd);
-      const a = proj(b.x + c * cw, L, b.z), q = proj(b.x + (c + 1) * cw, L, b.z);
-      const wpx = Math.max(r.bt.classList.contains("here") ? 68 : 44, Math.min(160, Math.abs(q[0] - a[0]) - 6)); // 「いまここ」の4字が1行に入る幅
+      // 部屋の床の4つの角が画面で横にどれだけ広がるか（建物を縦に置いたときも同じに測る）
+      const xs = [[c, w], [c + 1, w], [c, w + 1], [c + 1, w + 1]].map(([i, j]) => proj(b.x + i * cw, L, b.z + j * cd)[0]);
+      const span = S.openRot ? Math.max(...xs) - Math.min(...xs) : Math.abs(xs[1] - xs[0]);
+      const wpx = Math.max(r.bt.classList.contains("here") ? 68 : 44, Math.min(160, span - 6)); // 「いまここ」の4字が1行に入る幅
       r.bt.style.width = `${Math.round(wpx)}px`; // 幅を決めてから高さを測る（狭い名札は言葉の切れ目で2行になる）
       // いちばん長い言葉が入らないときは、名札のほうが広がる（min-content）。広がった幅で重なりを見る
       rp.push({ r, b: b.id, w, x: p[0], y: p[1], wpx: r.bt.offsetWidth || wpx, h: r.bt.offsetHeight || 44 });
@@ -469,6 +474,7 @@
     const byB = {};
     for (const e of rp) (byB[e.b] = byB[e.b] || []).push(e);
     for (const es of Object.values(byB)) {
+      if (S.openRot) break; // 縦に置いたときは、部屋の列が横に並ぶので広げない（重なりは下の確かめで直す）
       const rows = [...new Set(es.map((e) => e.w))].sort((m, n) => m - n);
       if (rows.length < 2) continue;
       const ry = rows.map((w) => { const xs = es.filter((e) => e.w === w); return xs.reduce((s, e) => s + e.y, 0) / xs.length; });
