@@ -122,6 +122,17 @@
       "checked": "2026-12-29"
     },
     {
+      "artist_id": "b0122194-c49a-46a1-ade7-84d1d76bd8e9",
+      "artist": "John Lee Hooker",
+      "title": "Boogie Chillen'",
+      "year": "1948",
+      "why": "デトロイトのヘンリー・スウィング・クラブを歌い込み、踏み鳴らす足で拍を取った。",
+      "video_id": "MsvuoQ1qNbE",
+      "video_title": "Boogie Chillen #2",
+      "video_channel": "John Lee Hooker - Topic",
+      "checked": "2026-12-31"
+    },
+    {
       "artist_id": "f86f1f07-d182-45ce-ae93-ef610880ca72",
       "artist": "Muddy Waters",
       "title": "I Can't Be Satisfied",
@@ -292,6 +303,17 @@
   "folk": [],
   "hiphop": [
     {
+      "artist_id": "5ecc3f72-20a6-47a0-8dc5-fb0b3dadeea0",
+      "artist": "Run-DMC",
+      "title": "It's Like That",
+      "year": "1983",
+      "why": "デビュー盤のＡ面で失業や物価を語り、切り詰めたドラムマシンの上で二人が交互に声を出す。",
+      "video_id": "TLGWQfK-6DY",
+      "video_title": "RUN DMC, Jason Nevins - It's Like That (Official HD Video)",
+      "video_channel": "RUNDMCVEVO",
+      "checked": "2026-12-31"
+    },
+    {
       "artist_id": "9beb62b2-88db-4cea-801e-162cd344ee53",
       "artist": "Beastie Boys",
       "title": "(You Gotta) Fight for Your Right (To Party!)",
@@ -345,6 +367,17 @@
       "video_title": "C.R.E.A.M. (Single Version)",
       "video_channel": "Wu-Tang Clan - Topic",
       "checked": "2026-12-30"
+    },
+    {
+      "artist_id": "cfbc0924-0035-4d6c-8197-f024653af823",
+      "artist": "Nas",
+      "title": "N.Y. State of Mind",
+      "year": "1994",
+      "why": "ＤＪプレミアがジョー・チェンバースの録音から抜き出した不穏なピアノに、街の描写を重ねた。",
+      "video_id": "aKcZTyojUM8",
+      "video_title": "N.Y. State of Mind",
+      "video_channel": "Nas - Topic",
+      "checked": "2026-12-31"
     },
     {
       "artist_id": "d5d97b2b-b83b-4976-814a-056d9076c8c3",
@@ -532,6 +565,17 @@
       "video_title": "Look At Me!",
       "video_channel": "XXXTENTACION - Topic",
       "checked": "2026-12-30"
+    },
+    {
+      "artist_id": "2f3c4d70-0462-40da-bba3-0aec5772c556",
+      "artist": "Cardi B",
+      "title": "Bodak Yellow",
+      "year": "2017",
+      "why": "コダック・ブラックのラップの節回しを借り、自分が稼いで選ぶ側になったことを歌った。",
+      "video_id": "PEGccV-NOm8",
+      "video_title": "Cardi B - Bodak Yellow [OFFICIAL MUSIC VIDEO]",
+      "video_channel": "Cardi B",
+      "checked": "2026-12-31"
     }
   ],
   "jazz": [
@@ -954,6 +998,17 @@
       "video_title": "...Baby One More Time",
       "video_channel": "Britney Spears - Topic",
       "checked": "2026-12-30"
+    },
+    {
+      "artist_id": "2f569e60-0a1b-4fb9-95a4-3dc1525d1aad",
+      "artist": "Backstreet Boys",
+      "title": "I Want It That Way",
+      "year": "1999",
+      "why": "マックス・マーティンらの共作で、空港を舞台にした映像では五人が順に歌い継ぐ。",
+      "video_id": "4fndeDfaWCg",
+      "video_title": "Backstreet Boys - I Want It That Way (Official HD Video)",
+      "video_channel": "BackstreetBoysVEVO",
+      "checked": "2026-12-31"
     },
     {
       "artist_id": "f4d5cc07-3bc9-4836-9b15-88a08359bc63",
