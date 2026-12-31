@@ -275,7 +275,7 @@
           playerVars: { playsinline: 1, rel: 0, modestbranding: 1, origin: location.origin },
           events: {
             onReady: () => { ready = true; if (want) p.loadVideoById(want); },
-            onStateChange: (e) => { st = MAP[e.data] || st; },
+            onStateChange: (e) => { if (st !== "error") st = MAP[e.data] || st; }, // エラーのあとに来る返事で、エラーを消さない（次の曲を読むまで）
             onError: (e) => { st = "error"; err = e && e.data; },
           },
         });
@@ -289,7 +289,7 @@
     }
     const call = (f, ...a) => { try { return p && p[f] ? p[f](...a) : 0; } catch (_) { return 0; } };
     return {
-      load(id) { want = id; st = "unstarted"; if (ready) call("loadVideoById", id); },
+      load(id) { want = id; st = "unstarted"; err = null; if (ready) call("loadVideoById", id); },
       play() { call("playVideo"); }, pause() { call("pauseVideo"); }, stop() { call("stopVideo"); },
       seek(sec) { call("seekTo", sec, true); }, time() { return +call("getCurrentTime") || 0; }, duration() { return +call("getDuration") || 0; },
       state() { return st; },
