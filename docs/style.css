@@ -1912,8 +1912,8 @@ body.mini-on .school-skip { bottom: calc(max(10px, env(safe-area-inset-bottom)) 
 .ofc-room { display: block; image-rendering: pixelated; border: 4px solid #3a2414; border-radius: 4px; box-sizing: border-box; background: #3a2e48;
   width: min(calc(100vw - 360px), calc((100vh - var(--talk-h, 180px) - 96px) * 1.7778)); height: auto; }
 @supports (height: 100dvh) { .ofc-room { width: min(calc(100vw - 360px), calc((100dvh - var(--talk-h, 180px) - 96px) * 1.7778)); } }
-#office.tall .ofc-room { width: min(calc(100vw - 16px), calc((100vh - var(--talk-h, 180px) - 166px - 84px) * .9)); }
-@supports (height: 100dvh) { #office.tall .ofc-room { width: min(calc(100vw - 16px), calc((100dvh - var(--talk-h, 180px) - 166px - 84px) * .9)); } }
+#office.tall .ofc-room { width: min(calc(100vw - 16px), calc((100vh - var(--talk-h, 180px) - var(--card-h, 166px) - 84px) * .9)); }
+@supports (height: 100dvh) { #office.tall .ofc-room { width: min(calc(100vw - 16px), calc((100dvh - var(--talk-h, 180px) - var(--card-h, 166px) - 84px) * .9)); } }
 .ofc-shelf-hit { position: absolute; padding: 0; border: 2px dashed transparent; background: transparent; border-radius: 4px; cursor: pointer; }
 .ofc-shelf-hit:hover, .ofc-shelf-hit:focus-visible { border-color: rgba(244, 241, 230, .7); }
 /* 押せることが分かるように、棚には小さな札 */
@@ -1927,6 +1927,33 @@ body.mini-on .school-skip { bottom: calc(max(10px, env(safe-area-inset-bottom)) 
 #office.tall .ofc-card { width: min(calc(100vw - 16px), 420px); height: 166px; padding: 6px; gap: 4px; overflow: hidden; }
 #office.tall .ofc-card.quote { overflow-y: auto; }
 #office:not(.tall) .ofc-card { min-height: 200px; }
+/* レコードを聴く（指示書 094）: 曲の札。プレーヤーは YouTube の公式の埋め込み（200×200 以上。動画を隠さない、上に物を重ねない） */
+.ofc-song { display: none; }
+.ofc-card.song > :not(.ofc-song) { display: none; }
+.ofc-card.song { background: rgba(20, 16, 30, .94); border-color: rgba(243, 216, 107, .45); }
+.ofc-card.song .ofc-song { display: flex; flex-direction: column; gap: 8px; width: 100%; }
+.ofc-yt { flex: none; position: relative; width: 100%; height: 200px; min-width: 200px; background: #000; border-radius: 6px; overflow: hidden; }
+.ofc-yt > *, .ofc-yt iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+.ofc-s-info { display: flex; flex-direction: column; gap: 3px; min-width: 0; flex: 1; }
+.ofc-s-head { display: flex; align-items: flex-start; gap: 6px; }
+.ofc-s-title { flex: 1; min-width: 0; font-size: 16px; line-height: 1.35; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+.ofc-s-artist { font-size: 14px; color: var(--chalk-dim); overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.ofc-s-time { font-size: 14px; color: var(--chalk-dim); }
+.ofc-s-line { height: 3px; background: rgba(244, 241, 230, .18); border-radius: 2px; overflow: hidden; }
+.ofc-s-line i { display: block; height: 100%; width: 0; background: #f3d86b; }
+.ofc-s-btns { display: flex; gap: 6px; margin-top: 4px; }
+.ofc-s-btns button, .ofc-s-keep, .ofc-record { font: inherit; font-size: 15px; padding: 4px 12px; min-height: 44px; box-sizing: border-box; border-radius: 22px; border: 2px solid var(--chalk);
+  background: rgba(244, 241, 230, .12); color: var(--chalk); cursor: pointer; white-space: nowrap; }
+.ofc-s-keep { flex: none; min-width: 44px; padding: 0; }
+.ofc-ff { touch-action: none; user-select: none; -webkit-user-select: none; }
+.ofc-record { position: absolute; z-index: 2; border-color: #f3d86b; background: rgba(20, 16, 30, .94); line-height: 1.2; }
+.ofc-record[hidden] { display: none; }
+#office.tall.playing { --card-h: 214px; }
+#office.tall .ofc-card.song { height: 214px; }
+#office.tall .ofc-card.song .ofc-song { flex-direction: row; gap: 8px; }
+#office.tall .ofc-yt { width: 200px; height: 200px; }
+#office.tall .ofc-s-btns { flex-direction: column; margin-top: auto; }
+#office.tall .ofc-s-title { font-size: 15px; }
 .ofc-jacket { position: relative; flex: none; width: 72px; height: 72px; }
 .ofc-jacket.player { width: 100%; height: 152px; }
 #office.tall .ofc-jacket { width: 100%; height: 58px; }

@@ -1,6 +1,9 @@
 // 校長室（指示書 074）: 画面いっぱいの部屋。することは1つ、座って校長の話を聞く。話しながら、おすすめのアルバムが次々出てくる。
 // 校長は後ろ姿だけ（顔は見せない）。話の place に合わせて、窓・ギター・エレピ・オルガン・レコードの棚の前へ歩いて移る。
 // 話は自動で進み、「次へ」のボタンはない。会話の窓を押すとすぐ次へ。右下に「止める／続ける」と「1つ戻る」。
+// レコードを聴く（指示書 094）: 話の初めを話したら、校長がプレーヤーにレコードをかけ、2人で聴く。曲の前半だけ、ぽつりぽつりと話し、
+// 後半は黙って曲が終わるまで聴く。曲は YouTube の公式の埋め込みプレーヤー（youtube-nocookie.com）で、ジャケットの札の場所に出す。
+// 曲の位置と終わりはプレーヤーの返事で決める。早送り（30秒）と「次の曲へ」がある。曲のために別のページへは移らない。
 // 文は docs/data/principal_stories.json（話とアルバム）、principal_talk.json（今までの話と名言への言葉）、principal.json（お礼と気分の言葉）。
 // 文はここで作らない・変えない。どこまで聞いたかは localStorage の "office.v1"（日記とお礼は principal.js の "principal.v1"）。
 (function () {
@@ -8,6 +11,9 @@
   const KEY = "office.v1";
   const doc = document;
   const MOOD_WAIT = 12000; // 気分の質問に答えないとき、先へ進むまで
+  const SONG_QUIET = 10; // 曲が始まってから、黙っている秒数（指示書 094）
+  const GAP_MIN = 6, GAP_MAX = 12; // 曲を聴きながらの吹き出しと吹き出しのあいだの、文字のない秒数
+  const FF_SEC = 30; // 早送り1回で進む秒数
   const TYPE_MS = 90; // 1文字が出る間（校長は静かにゆっくり話す。raijyo さん 2026-12-31）
   const DWELL_MIN = 4000, DWELL_PER = 110; // 吹き出しを出しておく時間: 文字がすべて出てから max(4秒, 1文字 110ミリ秒)
   const PLACES = ["window", "guitar", "epiano", "organ", "shelf"];
@@ -27,7 +33,7 @@
       if (Array.isArray(v.shown)) mem.shown = v.shown.filter((x) => x && typeof x.k === "string").map((x) => ({ k: x.k, at: +x.at || 0 }));
       for (const k of ["count", "extra", "visits"]) if (Number.isFinite(+v[k])) mem[k] = Math.max(0, +v[k] | 0);
       if (typeof v.moodDay === "string") mem.moodDay = v.moodDay;
-      if (v.cur && typeof v.cur.talk === "string" && Number.isFinite(+v.cur.step)) mem.cur = { talk: v.cur.talk, step: Math.max(0, +v.cur.step | 0) };
+      if (v.cur && typeof v.cur.talk === "string" && Number.isFinite(+v.cur.step)) mem.cur = { talk: v.cur.talk, step: Math.max(0, +v.cur.step | 0), ...(Number.isFinite(+v.cur.album) ? { album: Math.max(0, +v.cur.album | 0) } : {}) };
       for (const k of Object.keys(v)) if (!(k in mem)) mem[k] = v[k]; // 知らない項目も消さずに残す
     } catch (_) { /* 読めなくても、その場では聞ける */ }
   }
@@ -35,16 +41,16 @@
   load();
 
   // ---------------------------------------------------------------- データ
-  let S = null, TALK = null, QUOTES = [], JK = {}, loading = null;
+  let S = null, TALK = null, QUOTES = [], SONGS = {}, loading = null;
   const get = (u) => fetch(u, { cache: "no-cache" }).then((r) => (r.ok ? r.json() : null)).catch(() => null);
   function loadData() {
     if (!loading) {
-      loading = Promise.all([get("data/principal_stories.json"), get("data/principal_talk.json"), get("data/quotes.json"), get("data/principal_jackets.json"),
+      loading = Promise.all([get("data/principal_stories.json"), get("data/principal_talk.json"), get("data/quotes.json"), get("data/principal_songs.json"),
         window.Principal && window.Principal.whenReady ? window.Principal.whenReady() : null]).then(([s, t, q, j]) => {
         S = s && Array.isArray(s.talks) ? s : null;
         TALK = t || {};
         QUOTES = Array.isArray(q) ? q : q && Array.isArray(q.quotes) ? q.quotes : [];
-        JK = j && typeof j === "object" ? j : {};
+        SONGS = (j && j.songs && typeof j.songs === "object") ? j.songs : {};
         return S;
       });
     }
@@ -54,6 +60,9 @@
   const albumKey = (a) => `${a.artist_id || a.artist}::${a.title}`;
   const allAlbums = () => (S ? S.talks.flatMap((t) => (t.albums || []).map((a) => ({ ...a, talk: t.id }))) : []);
   const albumByKey = (k) => allAlbums().find((a) => albumKey(a) === k) || null;
+  // かける1曲（principal_songs.json。公式の動画の番号があるものだけ）
+  const songOf = (a) => { const x = a && SONGS[albumKey(a)]; return x && /^[A-Za-z0-9_-]{11}$/.test(x.video_id || "") ? x : null; };
+  const songIntro = (a) => `${a.ja || a.artist}の「${a.song || a.title}」をかけますね。`;
   const lines = (x) => [].concat(x || []).filter((l) => typeof l === "string" && l);
   const quoteOf = (c) => QUOTES.find((q) => q.text === c.text) || null;
   // 名言への言葉は、名言の原文が合い、言葉があるものだけ
@@ -66,13 +75,28 @@
   function shuffled(list) { const a = list.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
 
   // ---------------------------------------------------------------- 話の順番
-  // 吹き出し1つ（beat）: { text, place, card?: { kind: "album", a } | { kind: "quote", c }, talk?, step?, last?, ask? }
-  // 話の吹き出しを順に並べる（話の文 → その話のアルバムを順に）
-  function talkBeats(t) {
+  // 吹き出し1つ（beat）: { text, place, card?: { kind: "album", a } | { kind: "quote", c }, talk?, step?, last?, ask?, play?, then? }
+  // 話の吹き出し（指示書 094）: 話の文の初めの1〜2つ → 1枚目のレコードをかける。残りの文は、曲を聴きながら話す
+  function talkBeats(t, from = 0) {
+    const L = lines(t.lines), k = L.length >= 4 ? 2 : Math.min(1, L.length);
+    const albums = t.albums || [];
     const out = [];
-    for (const l of lines(t.lines)) out.push({ text: l, place: t.place });
-    for (const a of t.albums || []) for (const l of lines(a.say)) out.push({ text: l, place: t.place, card: { kind: "album", a: { ...a, talk: t.id } } });
-    out.forEach((b, i) => { b.talk = t.id; b.step = i; b.last = i === out.length - 1; });
+    if (from === 0 || !albums.length) for (const l of (albums.length ? L.slice(0, k) : L)) out.push({ text: l, place: t.place });
+    if (albums.length) out.push(...albumBeats(t, Math.min(from, albums.length - 1), from === 0 ? L.slice(k) : []));
+    out.forEach((b, i) => { b.talk = t.id; b.step = i; });
+    if (!albums.length && out.length) out[out.length - 1].last = true;
+    return out;
+  }
+  // 1枚のアルバム: 曲があれば「○○の「曲名」をかけますね。」（言い終えたらかける）。曲がなければ say を1〜2つ話して次へ（rest: まだ話していない話の文）
+  function albumBeats(t, i, rest) {
+    const a = { ...t.albums[i], talk: t.id };
+    if (songOf(a)) return [{ text: songIntro(a), place: "shelf", talk: t.id, card: { kind: "album", a }, play: { t, i, a, rest } }];
+    const last = i + 1 >= (t.albums || []).length;
+    const out = lines(a.say).slice(0, 2).map((l) => ({ text: l, place: t.place, talk: t.id, card: { kind: "album", a } }));
+    // 曲のない話では、残りの話の文は時間を気にせず話す（最後のアルバムのあと）
+    if (last) for (const l of rest) out.push({ text: l, place: t.place, talk: t.id });
+    if (!out.length) out.push({ text: songIntro(a).replace("をかけますね。", "です。"), place: t.place, talk: t.id, card: { kind: "album", a } });
+    out[out.length - 1].then = () => albumDone(t, i, last ? [] : rest);
     return out;
   }
   // 次の話: 初めての人は1番目から。そのあとは、まだ聞いていない話から順番を混ぜて、同じ居場所が3回続かないように。全部聞いたら古く聞いたものから
@@ -144,7 +168,7 @@
       E.phase = "after";
       // 途中の話があれば、その続きから
       const cur = mem.cur && S.talks.find((t) => t.id === mem.cur.talk);
-      if (cur) { const b = talkBeats(cur); const from = Math.min(mem.cur.step, b.length - 1); return b.slice(from); }
+      if (cur) return talkBeats(cur, mem.cur.album || 0); // 途中のアルバムから（指示書 094。曲は初めから）
       const { t, end } = nextTalk();
       const b = talkBeats(t);
       if (end && !E.endSaid) { E.endSaid = true; const l = lines(H.end); if (l.length) return l.map((x) => ({ text: x, place: "window" })).concat(b); }
@@ -195,19 +219,232 @@
     if (prev && i > E.ix && prev.thanksEnd && window.Principal) window.Principal.setThanked();
     E.ix = Math.max(0, i);
     const b = E.tl[E.ix];
-    if (b.talk && !b.last) { mem.cur = { talk: b.talk, step: b.step }; save(); }
+    if (b.talk && !b.last) { const al = b.play ? b.play.i : mem.cur && mem.cur.talk === b.talk ? mem.cur.album || 0 : 0; mem.cur = { talk: b.talk, step: b.step || 0, album: al }; save(); }
     if (b.place) setPlace(b.place);
     E.typed = reduce() ? b.text.length : 0;
     E.wait = 0;
     E.shownAt = performance.now();
     if (b.card && b.card.kind === "album") remember(b.card.a);
     renderBeat(b);
-    HIST.push(beatInfo(b)); if (HIST.length > 300) HIST.shift(); // 確認用: 出した吹き出しの順（早送りでも1つも落とさずに見られる）
+    const info = beatInfo(b);
+    info.w = performance.now();
+    if (E.song) { info.song = albumKey(E.song.a); info.at = E.song.tm; info.dur = E.song.dur; info.listen = !!b.listen; }
+    HIST.push(info); if (HIST.length > 300) HIST.shift(); // 確認用: 出した吹き出しの順（早送りでも1つも落とさずに見られる）
+    if (b.chat && !mem.chats.includes(b.chat)) { mem.chats = mem.chats.concat(b.chat); save(); }
   }
   const HIST = [];
   const beatInfo = (b) => ({ text: b.text, place: b.place, talk: b.talk || null, ask: !!b.ask, thanks: !!b.thanks, card: b.card ? b.card.kind : null, album: b.card && b.card.a ? albumKey(b.card.a) : null, extra: b.extra || null });
-  function next() { if (E.tl[E.ix] && E.tl[E.ix].ask && E.tl[E.ix].answered === undefined) return; go(E.ix + 1); }
-  function back() { if (E.ix > 0) go(E.ix - 1); }
+  function next() {
+    const b = E.tl[E.ix];
+    if (b && b.ask && b.answered === undefined) return;
+    if (E.song) return; // 曲が鳴っているあいだは、押しても進まない（早送りか「次の曲へ」）
+    if (b && b.play && !b.started) { startSong(b); return; }
+    if (b && b.then) { const f = b.then; b.then = null; f(); return; }
+    go(E.ix + 1);
+  }
+  function back() { if (E.ix > 0 && !E.song) go(E.ix - 1); }
+  // 1枚を聴き終えた（曲がない1枚は話し終えた）: 同じ話の次のアルバムへ。最後なら、聞き終えた印をつけて先へ
+  function albumDone(t, i, rest) {
+    if (t && i + 1 < (t.albums || []).length) { E.tl.splice(E.ix + 1, 0, ...albumBeats(t, i + 1, rest)); go(E.ix + 1); return; }
+    if (t && !E.marked.has(t.id)) { E.marked.add(t.id); markHeard(t.id); }
+    go(E.ix + 1);
+  }
+
+  // ---------------------------------------------------------------- レコードを聴く（指示書 094）
+  // プレーヤーは1つだけ作り、同じものに次の曲を読ませる（スマホで2曲目から押さなくてよいように）。
+  // 確認では、決まった返事をする偽物（window.__OfficePlayer）を使う。本物は YouTube の IFrame Player API
+  let PL = null;
+  const DONE = []; // 確認用: 聴き終えた曲の記録（いつ話し始め、いつ黙ったか）
+  function player() {
+    if (PL) return PL;
+    const box = ui.ytBox;
+    PL = (window.__OfficePlayer && window.__OfficePlayer(box)) || ytPlayer(box);
+    return PL;
+  }
+  function ytPlayer(box) {
+    const MAP = { "-1": "unstarted", 0: "ended", 1: "playing", 2: "paused", 3: "buffering", 5: "cued" };
+    let p = null, st = "unstarted", want = null, ready = false;
+    const holder = doc.createElement("div");
+    box.append(holder);
+    // 読みこめないまま15秒たったら、再生できなかったことにする（止まったままにしない）
+    setTimeout(() => { if (!ready && st === "unstarted") st = "error"; }, 15000);
+    const make = () => {
+      try {
+        p = new window.YT.Player(holder, {
+          host: "https://www.youtube-nocookie.com", width: "100%", height: "100%",
+          playerVars: { playsinline: 1, rel: 0, modestbranding: 1, origin: location.origin },
+          events: {
+            onReady: () => { ready = true; if (want) p.loadVideoById(want); },
+            onStateChange: (e) => { st = MAP[e.data] || st; },
+            onError: () => { st = "error"; },
+          },
+        });
+      } catch (_) { st = "error"; }
+    };
+    if (window.YT && window.YT.Player) make();
+    else {
+      const prev = window.onYouTubeIframeAPIReady;
+      window.onYouTubeIframeAPIReady = () => { if (prev) prev(); make(); };
+      if (!doc.getElementById("yt-api")) { const sc = doc.createElement("script"); sc.id = "yt-api"; sc.src = "https://www.youtube.com/iframe_api"; sc.onerror = () => { st = "error"; }; doc.head.append(sc); }
+    }
+    const call = (f, ...a) => { try { return p && p[f] ? p[f](...a) : 0; } catch (_) { return 0; } };
+    return {
+      load(id) { want = id; st = "unstarted"; if (ready) call("loadVideoById", id); },
+      play() { call("playVideo"); }, pause() { call("pauseVideo"); }, stop() { call("stopVideo"); },
+      seek(sec) { call("seekTo", sec, true); }, time() { return +call("getCurrentTime") || 0; }, duration() { return +call("getDuration") || 0; },
+      state() { return st; },
+    };
+  }
+  // 曲を聴きながら話すもの: そのアルバムの say → 残っている話の文 → 今までの話を1つ
+  function listenQueue(a, rest, t) {
+    const q = lines(a.say).map((l) => ({ text: l, place: "window", talk: t ? t.id : null, card: { kind: "album", a }, listen: true }));
+    for (const l of rest) q.push({ text: l, place: "window", talk: t ? t.id : null, rest: true, listen: true });
+    const chats = liveChats().filter((c) => !mem.chats.includes(c.id));
+    const c = chats[0];
+    if (c) for (const l of lines(c.lines)) q.push({ text: l, place: "window", chat: c.id, extra: `chat:${c.id}`, listen: true });
+    return q;
+  }
+  function startSong(b) {
+    if (b.started) return;
+    b.started = true;
+    const { t, i, a, rest, resume } = b.play;
+    const sd = songOf(a);
+    const sg = { a, sd, t, i, resume, queue: listenQueue(a, rest || [], t), cur: null, nextAt: SONG_QUIET, tm: 0, dur: +sd.seconds || 0, phase: "play", wall: 0, played: false, log: [], beat: b };
+    E.song = sg;
+    ui.root.classList.add("playing");
+    ui.card.classList.add("song");
+    ui.prev.hidden = true;
+    ui.sTitle.textContent = `「${a.song || a.title}」`;
+    ui.sArtist.textContent = `${a.ja || a.artist}『${a.title}』`;
+    ui.sKeep.textContent = mem.kept.includes(albumKey(a)) ? "♥" : "♡";
+    ui.text.textContent = "";
+    E.silent = true;
+    setPlace("window");
+    player().load(sd.video_id);
+    if (E.paused) player().pause();
+  }
+  function hideBubble() { ui.text.textContent = ""; ui.live.textContent = ""; E.silent = true; }
+  function songTick(dt, stop) {
+    const sg = E.song, P = player();
+    let st = P.state();
+    sg.tm = P.time();
+    const d = P.duration();
+    if (d > 0) sg.dur = d;
+    // 残り時間と進みの線
+    const left = Math.max(0, sg.dur - sg.tm);
+    ui.sTime.textContent = sg.dur ? `残り ${Math.floor(left / 60)}:${String(Math.floor(left % 60)).padStart(2, "0")}` : "";
+    ui.sBar.style.width = sg.dur ? `${Math.min(100, (sg.tm / sg.dur) * 100)}%` : "0%";
+    if (sg.phase === "done") {
+      sg.wall += dt;
+      if (sg.wall >= 3000 && !stop) afterSong(sg);
+      return;
+    }
+    if (st === "error") { songFail(sg); return; }
+    if (st === "ended" || (sg.dur > 0 && sg.tm >= sg.dur - 0.2 && st !== "playing")) { songEnd(sg); return; }
+    if (st === "playing") { sg.played = true; ui.recordBtn.hidden = true; }
+    else if (!sg.played && !E.paused) {
+      // 端末が自動の再生を止めたとき: レコードのそばに「レコードをかける」を1つだけ出す
+      sg.wall += dt;
+      if (sg.wall > 2500 && st !== "buffering") ui.recordBtn.hidden = false;
+    }
+    if (stop || st !== "playing") return; // 一時停止・読みこみ・広告のあいだは、話も止める
+    const half = sg.dur > 0 ? sg.dur / 2 : 0;
+    if (sg.cur) {
+      const b = sg.cur;
+      if (E.typed < b.text.length) {
+        E.typeAcc = (E.typeAcc || 0) + dt;
+        const n = Math.floor(E.typeAcc / TYPE_MS);
+        if (n > 0) { E.typeAcc -= n * TYPE_MS; E.typed = Math.min(b.text.length, E.typed + n); ui.text.textContent = b.text.slice(0, E.typed); }
+        return;
+      }
+      E.wait += dt;
+      if (E.wait >= Math.max(DWELL_MIN, b.text.length * DWELL_PER)) {
+        hideBubble();
+        sg.log.push({ ev: "hide", at: sg.tm, w: performance.now() });
+        sg.cur = null;
+        sg.nextAt = sg.tm + GAP_MIN + Math.random() * (GAP_MAX - GAP_MIN);
+      }
+      return;
+    }
+    // 曲の半分まで来たら、もう新しいことは話さない
+    if (half && sg.tm < half && sg.tm >= sg.nextAt && sg.queue.length) {
+      const nb = sg.queue.shift();
+      E.tl.splice(E.ix + 1, 0, nb);
+      E.silent = false;
+      go(E.ix + 1);
+      sg.cur = nb;
+      sg.log.push({ ev: "show", at: sg.tm, text: nb.text, w: performance.now() });
+    }
+  }
+  // 曲が終わった: 針を上げて、数秒おいて次へ
+  function songEnd(sg) {
+    if (sg.phase === "done") return;
+    sg.phase = "done";
+    sg.wall = 0;
+    if (sg.cur) { hideBubble(); sg.cur = null; }
+    sg.log.push({ ev: "end", at: sg.tm, w: performance.now() });
+    ui.recordBtn.hidden = true;
+    DONE.push({ album: albumKey(sg.a), dur: sg.dur, log: sg.log }); if (DONE.length > 20) DONE.shift();
+  }
+  // 再生できなかった: say を1〜2つ話して次へ（止まったままにしない）
+  function songFail(sg) {
+    stopSong();
+    const say = lines(sg.a.say).slice(0, 2).map((l) => ({ text: l, place: "window", talk: sg.t ? sg.t.id : null, card: { kind: "album", a: sg.a } }));
+    const rest = sg.queue.filter((b) => b.rest).map((b) => b.text);
+    if (!say.length) { afterSongGo(sg, rest); return; }
+    say[say.length - 1].then = () => afterSongGo(sg, rest);
+    E.tl.splice(E.ix + 1, 0, ...say);
+    go(E.ix + 1);
+  }
+  function stopSong() {
+    const sg = E.song;
+    if (!sg) return;
+    E.song = null;
+    try { player().pause(); } catch (_) { /* よい */ }
+    ui.root.classList.remove("playing");
+    ui.card.classList.remove("song");
+    ui.recordBtn.hidden = true;
+    ui.prev.hidden = false;
+    E.silent = false;
+  }
+  function afterSong(sg) {
+    const rest = sg.queue.filter((b) => b.rest).map((b) => b.text); // 話しきれなかった話の文は、次の曲へ回す
+    stopSong();
+    afterSongGo(sg, rest);
+  }
+  function afterSongGo(sg, rest) {
+    if (sg.resume) { E.tl.splice(E.ix + 1, 0, ...albumBeats(sg.resume.t, sg.resume.i, sg.resume.rest || [])); go(E.ix + 1); return; }
+    if (sg.t) albumDone(sg.t, sg.i, rest);
+    else go(E.ix + 1);
+  }
+  // 早送り: 押すたびに30秒。終わりまで来たら次へ。半分をこえたら、話はそこでやめる
+  function fastForward() {
+    const sg = E.song;
+    if (!sg || sg.phase !== "play") return;
+    const P = player(), d = sg.dur || P.duration();
+    const to = Math.min(d || Infinity, (P.time() || 0) + FF_SEC);
+    if (d && to >= d - 0.5) { P.seek(d); songEnd(sg); return; }
+    P.seek(to);
+    sg.tm = to;
+    if (d && to >= d / 2 && sg.cur) { hideBubble(); sg.log.push({ ev: "hide", at: to, w: performance.now() }); sg.cur = null; }
+  }
+  function nextSong() {
+    const sg = E.song;
+    if (!sg) return;
+    try { player().pause(); } catch (_) { /* よい */ }
+    if (sg.phase !== "done") songEnd(sg);
+    sg.wall = 3000;
+  }
+  // 棚の「ここでかける」: 今の話を一度置いて、その1枚をかける。聴き終えたら、置いた話のアルバムからまた始める
+  function playNow(a) {
+    if (!ui || !songOf(a)) return;
+    closeShelf();
+    let resume = null;
+    if (E.song) { const sg = E.song; if (sg.t) resume = { t: sg.t, i: sg.i, rest: sg.queue.filter((b) => b.rest).map((b) => b.text) }; else if (sg.resume) resume = sg.resume; stopSong(); }
+    else { const b = E.tl[E.ix]; if (b && b.play && !b.started && b.play.t) resume = { t: b.play.t, i: b.play.i, rest: b.play.rest }; }
+    E.tl.splice(E.ix + 1, 0, { text: songIntro(a), place: "shelf", card: { kind: "album", a }, play: { t: null, i: 0, a, rest: [], resume } });
+    go(E.ix + 1);
+  }
   function remember(a) {
     const k = albumKey(a);
     mem.shown = mem.shown.filter((x) => x.k !== k).concat({ k, at: Date.now() });
@@ -231,9 +468,10 @@
     const dt = Math.min(250, now - (E.last || now)) * (+window.__officeSpeed || 1); // 確認では早送りしてよい（指示書 074）
     E.last = now;
     const b = E.tl[E.ix];
-    if (!b) return;
     const stop = blocked();
     if (ui.root.classList.contains("paused") !== stop) ui.root.classList.toggle("paused", stop);
+    if (E.song) { songTick(dt, stop); return; } // 曲が鳴っているあいだは、曲の位置で話す（指示書 094）
+    if (!b) return;
     if (stop) return;
     if (E.typed < b.text.length) {
       E.typeAcc = (E.typeAcc || 0) + dt;
@@ -248,6 +486,7 @@
       if (left <= 0) moodAnswer("");
       return;
     }
+    if (b.play && !b.started) { if (E.wait >= 1500) startSong(b); return; } // 言い終えたら、針を下ろす
     if (E.wait >= Math.max(DWELL_MIN, b.text.length * DWELL_PER)) next();
   }
 
@@ -256,10 +495,10 @@
   const btn = (label, cls, fn) => { const b = el("button", cls, label); b.type = "button"; b.addEventListener("click", (e) => { e.stopPropagation(); fn(e); }); return b; };
   let ui = null, ctx = { nodes: () => [], name: (n) => n.name, board: null, back: null, face: null };
   const nodeOf = (id) => (id ? (ctx.nodes() || []).find((n) => n.id === id || (n.alt || []).includes(id)) || null : null);
-  const listenURL = (a) => `https://music.youtube.com/search?q=${encodeURIComponent(`${a.artist} ${a.title}`)}`;
   function build() {
     const root = doc.getElementById("office");
     root.replaceChildren();
+    PL = null; // プレーヤーは部屋を作り直したら作り直す
     const head = el("header", "ofc-head");
     const backBtn = btn("← 戻る", "chip ofc-back", () => leave());
     head.append(backBtn, el("h1", "ofc-title", "校長室"));
@@ -271,8 +510,44 @@
     shelfBtn.title = "おすすめの棚";
     const card = el("div", "ofc-card empty");
     card.setAttribute("aria-live", "off");
+    // 曲の札（指示書 094）: プレーヤー・曲名・残り時間・進みの線・早送り・次の曲へ。プレーヤーは作り直さないよう、札の中に置いたまま
+    const song = el("div", "ofc-song");
+    const ytBox = el("div", "ofc-yt");
+    const sInfo = el("div", "ofc-s-info");
+    const sTitle = el("b", "ofc-s-title"), sArtist = el("span", "ofc-s-artist"), sTime = el("small", "ofc-s-time");
+    const sLine = el("div", "ofc-s-line"), sBar = el("i");
+    sLine.append(sBar);
+    const ff = el("button", "ofc-ff", "早送り");
+    ff.type = "button";
+    ff.setAttribute("aria-label", "早送り（30秒）");
+    // 押すたびに30秒。押しつづけると続けて進む
+    let ffT = 0;
+    const ffStop = () => { clearInterval(ffT); ffT = 0; };
+    ff.addEventListener("pointerdown", (e) => { e.stopPropagation(); fastForward(); ffStop(); ffT = setInterval(fastForward, 400); });
+    for (const ev of ["pointerup", "pointerleave", "pointercancel"]) ff.addEventListener(ev, ffStop);
+    ff.addEventListener("click", (e) => { e.stopPropagation(); if (e.detail === 0) fastForward(); }); // キーボード
+    const nx = btn("次の曲へ", "ofc-nextsong", () => nextSong());
+    const sKeep = btn("♡", "ofc-s-keep", () => {
+      const sg = E.song; if (!sg) return;
+      const k = albumKey(sg.a), on = !mem.kept.includes(k);
+      mem.kept = on ? mem.kept.concat(k) : mem.kept.filter((x) => x !== k);
+      save();
+      sKeep.textContent = on ? "♥" : "♡";
+      sKeep.setAttribute("aria-pressed", on ? "true" : "false");
+    });
+    sKeep.setAttribute("aria-label", "棚に入れる");
+    const sBtns = el("div", "ofc-s-btns");
+    sBtns.append(ff, nx);
+    const sHead = el("div", "ofc-s-head");
+    sHead.append(sTitle, sKeep);
+    sInfo.append(sHead, sArtist, sTime, sLine, sBtns);
+    song.append(ytBox, sInfo);
+    card.append(song);
     const roombox = el("div", "ofc-roombox");
-    roombox.append(cv, shelfBtn);
+    // 端末が自動の再生を止めたときだけ、レコードのそばに出す
+    const recordBtn = btn("レコードをかける", "ofc-record", () => player().play()); // 鳴り始めたら消える
+    recordBtn.hidden = true;
+    roombox.append(cv, shelfBtn, recordBtn);
     stage.append(roombox, card);
     const talk = el("div", "ofc-talk");
     talk.setAttribute("role", "group");
@@ -282,7 +557,10 @@
     const live = el("p", "ofc-live");
     live.setAttribute("aria-live", "polite");
     const ctl = el("div", "ofc-ctl");
-    const pause = btn("止める", "ofc-pause", () => { E.paused = !E.paused; pause.textContent = E.paused ? "続ける" : "止める"; pause.setAttribute("aria-pressed", E.paused ? "true" : "false"); });
+    const pause = btn("止める", "ofc-pause", () => {
+      E.paused = !E.paused; pause.textContent = E.paused ? "続ける" : "止める"; pause.setAttribute("aria-pressed", E.paused ? "true" : "false");
+      if (E.song && E.song.phase === "play") { if (E.paused) player().pause(); else player().play(); } // 止めると、曲も話も止まる
+    });
     pause.setAttribute("aria-pressed", "false");
     const prev = btn("1つ戻る", "ofc-prev", () => back());
     ctl.append(prev, pause);
@@ -296,9 +574,14 @@
     shelf.setAttribute("aria-label", "おすすめの棚");
     shelf.addEventListener("keydown", (e) => { if (e.key === "Escape") closeShelf(); });
     root.append(head, stage, talk, shelf);
-    ui = { root, stage, cv, card, talk, text, live, pause, prev, shelf, shelfBtn, backBtn, onlyKept: false };
+    ui = { root, stage, cv, card, talk, text, live, pause, prev, shelf, shelfBtn, backBtn, onlyKept: false, song, ytBox, sTitle, sArtist, sTime, sBar, sKeep, ff, nx, recordBtn };
     window.addEventListener("resize", layout);
     layout();
+  }
+  // 札の中身を入れ替える（曲の札とプレーヤーは外さない。外すとプレーヤーが読み直しになる）
+  function setCard(nodes) {
+    for (const c of [...ui.card.children]) if (c !== ui.song) c.remove();
+    for (const n of nodes) ui.card.insertBefore(n, ui.song);
   }
   // 吹き出しを画面に
   function renderBeat(b) {
@@ -314,11 +597,12 @@
       bar.append(fill);
       // 気分の札は、ジャケットの札と同じ場所に出す（会話の窓に足すと、スマホで窓が画面の下へはみ出す）
       ui.card.dataset.key = "ask";
-      ui.card.className = "ofc-card ask";
-      ui.card.replaceChildren(chips, bar);
+      ui.card.className = `ofc-card ask${E.song ? " song" : ""}`;
+      setCard([chips, bar]);
       ui.askBar = fill;
     } else renderCard(b.card || null);
     ui.prev.disabled = E.ix <= 0;
+    ui.prev.hidden = !!E.song; // 「1つ戻る」は、曲が鳴っていないときだけ
   }
   // ジャケットの札（アルバム）か、名言の札
   function renderCard(c) {
@@ -326,39 +610,37 @@
     const key = c ? (c.kind === "album" ? `a:${albumKey(c.a)}` : `q:${c.c.text}`) : "";
     if (card.dataset.key === key) return;
     card.dataset.key = key;
-    card.replaceChildren();
-    card.className = `ofc-card${c ? ` ${c.kind}` : " empty"}`;
+    setCard([]);
+    card.className = `ofc-card${c ? ` ${c.kind}` : " empty"}${E.song ? " song" : ""}`;
     if (!c) return;
     if (c.kind === "quote") {
       const q = quoteOf(c.c) || {}, n = nodeOf(c.c.artist_id);
       const who = el("div", "ofc-q-who");
       if (n && ctx.face) { const im = ctx.face(n, 40); if (im) who.append(im); }
       who.append(el("b", "", n ? ctx.name(n) : q.name || ""));
-      card.append(who);
-      if (q.ja) card.append(el("p", "ofc-q-ja", `「${q.ja}」`));
-      card.append(el("p", "ofc-q-en", q.text || c.c.text));
+      const out = [who];
+      if (q.ja) out.push(el("p", "ofc-q-ja", `「${q.ja}」`));
+      out.push(el("p", "ofc-q-en", q.text || c.c.text));
       const src = [q.where, q.date].filter(Boolean).join("、");
-      if (q.url && /^https:\/\//.test(q.url)) { const a = el("a", "ofc-q-src", `出典: ${src || "出典"} ↗`); a.href = q.url; a.target = "_blank"; a.rel = "noopener"; card.append(a); }
-      else if (src) card.append(el("small", "ofc-q-src", `出典: ${src}`));
+      if (q.url && /^https:\/\//.test(q.url)) { const a = el("a", "ofc-q-src", `出典: ${src || "出典"} ↗`); a.href = q.url; a.target = "_blank"; a.rel = "noopener"; out.push(a); }
+      else if (src) out.push(el("small", "ofc-q-src", `出典: ${src}`));
+      setCard(out);
       return;
     }
     const a = c.a;
     card.dataset.album = albumKey(a);
-    card.append(jacket(a));
     const info = el("div", "ofc-info");
     const line = el("div", "ofc-a-line");
     line.append(el("b", "ofc-a-title", a.title), el("span", "ofc-a-artist", a.ja || a.artist), el("small", "ofc-a-year", a.year ? `${a.year}年` : ""));
     info.append(line);
-    info.append(albumActs(a, false)); // 話の途中で外のページへ移らないよう、札に「聴く」は出さない（棚には出す）
-    card.append(info);
+    info.append(albumActs(a, false)); // 札には、別のページへ移るボタンを置かない（指示書 094）
+    setCard([jacket(a), info]);
   }
-  function albumActs(a, listen = true) {
+  function albumActs(a, shelf = true) {
     const acts = el("div", "ofc-acts");
-    const l = el("a", "ofc-listen", "▶ 聴く");
-    l.href = listenURL(a); l.target = "_blank"; l.rel = "noopener";
-    if (listen) acts.append(l);
-    const n = nodeOf(a.artist_id);
-    if (n && ctx.board) acts.append(btn("黒板で見る", "ofc-board", () => { ctx.board(n.id); }));
+    // 棚の「聴く」は、この部屋でその曲をかける（別のページやアプリへは移らない。指示書 094）
+    if (shelf && songOf(a)) acts.append(btn("▶ ここでかける", "ofc-listen", () => playNow(a)));
+    // 「黒板で見る」も置かない（部屋から別の画面へ移るボタンは「← 戻る」だけ。指示書 094）
     const k = albumKey(a);
     const keep = btn(mem.kept.includes(k) ? "♥ 棚に入れた" : "♡ 棚に入れる", `ofc-keep${mem.kept.includes(k) ? " on" : ""}`, () => {
       const on = !mem.kept.includes(k);
@@ -373,10 +655,9 @@
     acts.append(keep);
     return acts;
   }
-  // ジャケット: 公式の埋め込みプレーヤーだけ（画像は写さない）。番号がまだない1枚は、題とアーティスト名を書いた手描き風のレコード袋
+  // ジャケット: 題とアーティスト名を書いた手描き風のレコード袋（この部屋では Spotify の札は使わない。指示書 094）
   function jacket(a) {
     const box = el("div", "ofc-jacket");
-    const j = JK[albumKey(a)];
     const sleeve = el("div", "ofc-sleeve");
     sleeve.setAttribute("aria-hidden", "true");
     sleeve.append(el("b", "", a.title), el("span", "", a.artist));
@@ -384,19 +665,6 @@
     let h = 0; for (const ch of a.title) h = (h * 31 + ch.charCodeAt(0)) % 360;
     sleeve.style.setProperty("--hue", String(h));
     box.append(sleeve);
-    if (j && /^[0-9A-Za-z]{22}$/.test(j.spotify || "")) {
-      box.classList.add("player");
-      const small = window.innerWidth < 700;
-      const f = el("iframe", "ofc-player");
-      f.src = `https://open.spotify.com/embed/album/${j.spotify}`;
-      f.title = `Spotify のプレーヤー: ${a.title}`;
-      f.loading = "lazy";
-      f.setAttribute("allow", "clipboard-write; encrypted-media; fullscreen; picture-in-picture");
-      f.width = "100%";
-      f.height = small ? "80" : "152";
-      f.addEventListener("load", () => box.classList.add("ready"));
-      box.append(f);
-    }
     return box;
   }
   // おすすめの棚: これまでに紹介された全部（新しい順）。棚に入れたものだけに絞れる
@@ -444,6 +712,9 @@
     // 棚の押せる所を、絵の中の棚に重ねる
     const s = LAY.shelf;
     Object.assign(ui.shelfBtn.style, { left: `${(s.x / LAY.w) * 100}%`, top: `${(s.y / LAY.h) * 100}%`, width: `${(s.w / LAY.w) * 100}%`, height: `${(s.h / LAY.h) * 100}%` });
+    // 「レコードをかける」は、プレーヤーの上に
+    const pl = LAY.player;
+    Object.assign(ui.recordBtn.style, { left: `${((pl.x + 44) / LAY.w) * 100}%`, top: `${((pl.y - 24) / LAY.h) * 100}%` });
     if (E.place) me.x = LAY.at[E.place];
     // 会話の窓は、いちばん長い吹き出しが入る高さにそろえる（話が変わっても部屋の絵が動かない）
     const w = ui.text.clientWidth;
@@ -626,7 +897,7 @@
     if (!layers || layers.key !== L.id) paintStatic(L);
     g.drawImage(layers.back, 0, 0);
     const { R, P, O, Ln } = pen(g);
-    const album = !!(E.tl[E.ix] && E.tl[E.ix].card && E.tl[E.ix].card.kind === "album");
+    const album = !!(E.song && E.song.phase === "play"); // 針が下りて盤が回るのは、曲が鳴っているあいだ（指示書 094）
     // 夜の窓: 空・月・星（またたく）・遠くの街（窓の灯りが1つ、ときどき消える）
     const w = L.window;
     const sky = g.createLinearGradient(0, w.y, 0, w.y + w.h); sky.addColorStop(0, "#080e2a"); sky.addColorStop(1, "#1e2a5a");
@@ -775,6 +1046,7 @@
     // 入るたびに、あいさつから。途中の話があれば、その続き
     HIST.length = 0;
     E.tl = []; E.ix = -1; E.phase = "open"; E.endSaid = false; E.extraAt = new Set(); E.marked = new Set(); E.paused = false; E.last = 0;
+    stopSong();
     ui.pause.textContent = "止める"; ui.pause.setAttribute("aria-pressed", "false");
     ui.card.dataset.key = "";
     E.place = "window"; me.x = me.tx = LAY.at.window;
@@ -789,7 +1061,7 @@
     clearInterval(tickT);
     tickT = 0;
     HIST.length = 0; // 出た吹き出しの記録は、入るたびに初めから
-    if (ui) { ui.shelf.hidden = true; const f = ui.card.querySelector("iframe"); if (f) f.remove(); ui.card.dataset.key = ""; }
+    if (ui) { ui.shelf.hidden = true; stopSong(); ui.card.dataset.key = ""; } // 部屋を出たら曲を止める。戻ったら、その話のアルバムから
   }
   function leave() { if (ctx.back) ctx.back(); else location.hash = "#/"; }
   const shown = () => { const r = doc.getElementById("office"); return !!(r && !r.hidden); };
@@ -803,6 +1075,10 @@
     _state: () => ({ ix: E.ix, beat: E.tl[E.ix] ? beatInfo(E.tl[E.ix]) : null, paused: E.paused, blocked: shown() && blocked(), place: E.place, x: me.x, typed: E.typed }),
     _mem: () => JSON.parse(JSON.stringify(mem)), _reload: () => load(), _next: () => next(), _skip: (ms) => { const t = (E.tl[E.ix] || {}).text || ""; E.wait += ms; E.typed = t.length; if (ui) ui.text.textContent = t; tick(); },
     _data: () => S, _key: albumKey, _skipChats: () => [...SKIP_CHATS],
+    _song: () => (E.song ? { album: albumKey(E.song.a), talk: E.song.t ? E.song.t.id : null, i: E.song.i, phase: E.song.phase, at: E.song.tm, dur: E.song.dur, left: E.song.queue.length, log: E.song.log.slice(), silent: !!E.silent } : null),
+    _songs: () => SONGS, _done: () => JSON.parse(JSON.stringify(DONE)),
+    _play(k) { const a = albumByKey(k); if (!a || !songOf(a)) return false; playNow(a); return true; },
+    _beat(text, k) { const a = k ? albumByKey(k) : null; E.tl.splice(E.ix + 1, 0, { text, place: "window", card: a ? { kind: "album", a } : null }); go(E.ix + 1); return true; },
     _perf: () => ({ n: PERF.n, avg: PERF.n ? PERF.sum / PERF.n : 0, last: PERF.last }), _perfReset: () => { PERF.n = 0; PERF.sum = 0; },
     _boxes: () => (LAY ? boxes() : null),
     _place(p) { setPlace(p); me.x = me.tx; },

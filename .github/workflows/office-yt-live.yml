@@ -1,0 +1,34 @@
+name: 校長室のレコードを本物の YouTube で流してみる
+
+# 指示書 094: 本物のブラウザで #/office/ を開き、いちばん短い1曲を YouTube の埋め込みプレーヤーで最後まで流す。
+# 手で動かすとき（workflow_dispatch）と、指示書 094 の作業ブランチに push したときだけ。鍵は使わない。結果はログに残す
+on:
+  workflow_dispatch:
+  push:
+    branches: ["duet/principal-record"]
+
+permissions:
+  contents: read
+
+jobs:
+  live:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: tests
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: tests/package-lock.json
+      - name: Playwright を入れる
+        run: |
+          npm ci
+          npx playwright install --with-deps chromium
+      - name: 1曲を最後まで流す
+        env:
+          CI: "1"
+        run: npx playwright test -c yt-live.config.js
