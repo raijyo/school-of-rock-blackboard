@@ -68,7 +68,7 @@ test("リクエスト（015）: 日本の学校で探して世界の学校にい
   await find(page, "Queen");
   const go = page.locator("#search-sheet .sheet-go", { hasText: "クイーン" }); // 日本の学校では日本語の名前で出す
   await expect(go).toBeVisible();
-  await expect(page.locator("#search-sheet")).toContainText("世界の学校にいます");
+  await expect(page.locator("#search-sheet")).toContainText("世界の棟にいます");
   await go.click();
   await expect(page).toHaveTitle(/^ロックの教室 — Queen$/, { timeout: 10_000 });
   expect(await page.evaluate(() => location.hash)).toMatch(/^#\/room\//);

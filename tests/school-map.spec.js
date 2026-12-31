@@ -189,7 +189,7 @@ test("全体マップ（069）: キーボードで開き、選び、Esc で閉�
   await expect(page.locator("#school-bigmap")).toBeHidden();
   expect(await page.evaluate(() => document.activeElement && document.activeElement.id), "小さな地図に戻る").toBe("mini-map");
   await openMap(page);
-  await expect(page.locator("#school-bigmap .bigmap-edition")).toHaveText("🗾 日本の学校へ");
+  await expect(page.locator("#school-bigmap .bigmap-edition")).toHaveText("🗾 日本の棟へ行く");
   await page.locator("#school-bigmap .bigmap-edition").click();
   await expect.poll(() => page.evaluate(() => location.hash), { timeout: 20_000 }).toContain("/jp");
 });
@@ -288,7 +288,7 @@ test("学校の行き来（069）: 世界 → 日本は、初めては最後ま�
   await page.waitForTimeout(900);
   if (testInfo.project.name.startsWith("スマホ")) await shot(page, testInfo, "069_学校の行き来_道");
   await page.mouse.click(100, 100); // 押しても飛ばない
-  await expect(page.locator("#travel .travel-sign")).toHaveText("日本の学校", { timeout: 4000 });
+  await expect(page.locator("#travel .travel-sign")).toHaveText("日本の棟", { timeout: 4000 });
   await expect(page.locator("#travel")).toHaveCount(0, { timeout: 8000 });
   const ms = Date.now() - t0;
   expect(ms, "2.5〜4秒（読み込みの分を少し足す）").toBeGreaterThanOrEqual(2500);
@@ -353,7 +353,7 @@ test("学校の行き来（069）: 動きを減らす設定では、名前の札
   await menuEdition(page);
   await expect(page.locator("#travel")).toHaveAttribute("data-phase", "sign");
   await expect(page.locator("#travel .travel-sign")).toBeVisible();
-  await expect(page.locator("#travel .travel-sign")).toHaveText("日本の学校");
+  await expect(page.locator("#travel .travel-sign")).toHaveText("日本の棟");
   await expect(page.locator("#travel")).toHaveCount(0, { timeout: 5000 });
   const ms = Date.now() - t0;
   expect(ms).toBeGreaterThanOrEqual(900);

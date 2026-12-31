@@ -324,7 +324,7 @@
     state.expanded.clear();
     state.lastRoom = null;
     const b = $("#school-edition");
-    if (b) b.textContent = ed === "jp" ? "🌍 世界の学校へ" : "🗾 日本の学校へ";
+    if (b) b.textContent = ed === "jp" ? "🌍 世界の棟へ行く" : "🗾 日本の棟へ行く";
   }
 
   // 本当に重要な人の順（ズームアウトしたとき残す順）。
@@ -462,7 +462,7 @@
       const n = resolveHeart(x);
       const row = h("div", { class: "heart-row" });
       if (n) {
-        const where = state.byId.has(n.id) ? roomName(n.rooms[0]) : `${schoolName(n)}の学校・${roomName(n.rooms[0])}`;
+        const where = state.byId.has(n.id) ? roomName(n.rooms[0]) : `${schoolName(n)}の棟・${roomName(n.rooms[0])}`;
         row.append(h("button", { class: "heart-go", onclick: () => goHeart(n) }, h("b", {}, dispName(n)), h("small", {}, where)));
       } else {
         row.append(h("span", { class: "heart-go missing" }, h("b", {}, x.ja || x.name || x.id), h("small", {}, "今のデータに見つかりません")));
@@ -588,7 +588,7 @@
       h("div", { class: "about-tour" }, h("button", { type: "button", class: "chip about-tour-btn", onclick: () => { location.hash = H("/tour"); } }, "🧭 ツアーを見る")),
       sec("何のサイト？",
         h("p", {}, `音楽の学校です。教室の黒板に、アーティストどうしのつながりが年表で描いてあります。気になる人から、影響を受けた人・与えた人をたどって、時代をさかのぼれます。`),
-        h("p", { class: "about-count" }, `黒板にいるのは ${fmt(people.length)} 組（そのうち日本の学校に ${fmt(jp)} 組）、教室は ${rooms}、つながりの線は ${fmt(lines)} 本です。`)),
+        h("p", { class: "about-count" }, `黒板にいるのは ${fmt(people.length)} 組（そのうち日本の棟に ${fmt(jp)} 組）、教室は ${rooms}、つながりの線は ${fmt(lines)} 本です。`)),
       // 謎解きがあることと始め方（指示書 061）。手掛かりのある場所、解き方、人の名前、校長室の中のことは書かない
       sec("開かずの校長室（謎解き）",
         h("p", {}, "この学校には謎解きがあります。職員棟の奥の校長室は鍵がかかっていて、校内に隠された手掛かりを集めて解くと入れます。"),
@@ -597,7 +597,7 @@
         h("p", { class: "about-note" }, "解かなくても、教室、黒板、授業などは全部使えます。")),
       sec("遊び方",
         h("ul", { class: "about-list" },
-          li(a("#/", "廊下"), "（", a("#/jp/", "日本の学校"), "もある）: 床を押すと歩きます。ドアを押すと教室へ。物や生徒を押すと、近づいて話したり調べたりします"),
+          li(a("#/", "廊下"), "（", a("#/jp/", "日本の棟"), "もある）: 床を押すと歩きます。ドアを押すと教室へ。物や生徒を押すと、近づいて話したり調べたりします"),
           li(a("#/room/rock/", "教室と黒板"), ": 古いほど上（パソコンでは左）。人を押して、つながりをたどります"),
           li(a("#/staff/", "職員室"), ": 先生たちがいます。先生を押すと、教室や特別授業（名盤を1枚ずつ聴く授業）へ"),
           li(a("#/music/", "音楽室"), ": 楽器ごとの名手の年表"),
@@ -1255,7 +1255,7 @@
     $("#hallway").hidden = true;
     $("#news").hidden = true;
     $("#lesson").hidden = true;
-    document.title = `${state.edition === "jp" ? "日本の学校の" : ""}職員室 — 音楽の学校`;
+    document.title = `${state.edition === "jp" ? "日本の棟の" : ""}職員室 — 音楽の学校`;
     if (window.School) window.School.showStaffRoom(state.data, state.faces);
   }
   // 特別授業: 1枚を1ページにして、左右になぞるかボタンで進む。年表から好きな1枚へ飛べる。最後にまとめ
@@ -4227,7 +4227,7 @@
     const edBtn = $("#school-edition");
     if (edBtn) {
       edBtn.onclick = () => { closeSchoolMenu(); travelTo(state.edition === "jp" ? "#/" : "#/jp/"); };
-      edBtn.textContent = state.edition === "jp" ? "🌍 世界の学校へ" : "🗾 日本の学校へ";
+      edBtn.textContent = state.edition === "jp" ? "🌍 世界の棟へ行く" : "🗾 日本の棟へ行く";
     }
     $("#school-about").onclick = () => { closeSchoolMenu(); location.hash = H("/about"); }; // 「一覧で選ぶ」はやめた（指示書 051）
     $("#school-news").onclick = () => { closeSchoolMenu(); location.hash = "#/news"; };

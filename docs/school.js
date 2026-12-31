@@ -323,7 +323,7 @@
     ensureBigmap();
     mapFrom = document.activeElement;
     const ed = bigmap.querySelector(".bigmap-edition");
-    ed.textContent = data && data.edition === "jp" ? "🌏 世界の学校へ" : "🗾 日本の学校へ";
+    ed.textContent = data && data.edition === "jp" ? "🌏 世界の棟へ行く" : "🗾 日本の棟へ行く";
     bigmap.querySelector(".bigmap-here").textContent = `いまここ: ${hereName()}`;
     bigmap.hidden = false;
     markHere();
@@ -703,7 +703,7 @@
     overlay.prepend(fp);
     const sign = document.createElement("div");
     sign.className = "school-sign" + (data.edition === "jp" ? " jp" : "");
-    sign.textContent = data.edition === "jp" ? "日本の学校" : "世界の学校";
+    sign.textContent = data.edition === "jp" ? "日本の棟" : "世界の棟";
     overlay.append(sign);
     const hint = document.createElement("div");
     hint.className = "school-hint walk";
@@ -3591,7 +3591,7 @@
     buildTreeLabels();
     const sign = document.createElement("div");
     sign.className = "school-sign" + (data.edition === "jp" ? " jp" : "");
-    sign.textContent = data.edition === "jp" ? "日本の学校" : "世界の学校";
+    sign.textContent = data.edition === "jp" ? "日本の棟" : "世界の棟";
     overlay.append(sign);
     const hint = document.createElement("div");
     hint.className = "school-hint";
@@ -5365,7 +5365,7 @@
     overlay.replaceChildren();
     const title = document.createElement("div");
     title.className = "board-title";
-    title.textContent = `${data.edition === "jp" ? "日本の学校の" : ""}職員室`;
+    title.textContent = `${data.edition === "jp" ? "日本の棟の" : ""}職員室`;
     overlay.append(title);
     const back = document.createElement("button");
     back.className = "school-back";
@@ -5407,7 +5407,7 @@
     overlay.append(menu);
     const sign = document.createElement("div");
     sign.className = "school-sign" + (data.edition === "jp" ? " jp" : "");
-    sign.textContent = data.edition === "jp" ? "日本の学校" : "世界の学校";
+    sign.textContent = data.edition === "jp" ? "日本の棟" : "世界の棟";
     overlay.append(sign);
     const hint = document.createElement("div");
     hint.className = "school-hint";
@@ -5985,7 +5985,7 @@
       key: `${data.edition || "world"}:${roomId}:${kind}`, edition: data.edition || "world", room: roomId, roomName: rm ? rm.name : roomId, kind,
       head: p.head, name: nm(p.n), en: p.n.ja && p.n.name !== p.n.ja ? p.n.name : "", sub: p.sub, photo: (size) => posterPhoto(p.n, size),
       credit: credit ? `https://commons.wikimedia.org/wiki/File:${encodeURIComponent(credit.replace(/ /g, "_"))}` : "",
-      school: data.edition === "jp" ? "日本の学校" : "世界の学校",
+      school: data.edition === "jp" ? "日本の棟" : "世界の棟",
       from: from && performance.now() - (from.at || 0) < 2000 ? from : null,
       board: () => goBoard(p.n),
     });

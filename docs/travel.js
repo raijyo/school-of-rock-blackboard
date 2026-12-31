@@ -22,10 +22,10 @@
     root.id = "travel";
     root.setAttribute("role", "dialog");
     root.setAttribute("aria-modal", "true");
-    root.setAttribute("aria-label", to === "jp" ? "日本の学校へ移動中" : "世界の学校へ移動中");
+    root.setAttribute("aria-label", to === "jp" ? "日本の棟へ移動中" : "世界の棟へ移動中");
     const cv = el("canvas", "travel-cv");
     cv.setAttribute("aria-hidden", "true");
-    const sign = el("div", "travel-sign", to === "jp" ? "日本の学校" : "世界の学校");
+    const sign = el("div", "travel-sign", to === "jp" ? "日本の棟" : "世界の棟");
     sign.hidden = true;
     const skip = el("div", "travel-skip", "押すと飛ばす");
     skip.hidden = first || still;
