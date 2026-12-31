@@ -737,12 +737,23 @@
     gesture.id = null;
     corridor.camX = clampCam(corridor.me.x - VW / 2);
     if (keep) { Object.assign(corridor, keep); if (liteDone) { liteDone(); liteDone = null; } }
-    buildCorridorLabels();
+    // 名札などは上で一度作った（同じデータでもう一度作ると、画面の組み立てがやり直しになり、遅いスマホで開くのが遅れる）。
+    // 大きさと位置も、最初の絵を描く前に合わせておく（最初の絵のあとで組み立て直さないように）
+    placeCorridorLabels(corridor.me);
     PM("showCorridor/labels");
     start();
     if (keep && liteEnter) { const id = liteEnter; liteEnter = null; if (data.rooms.some((r) => r.id === id && r.count >= 12)) { showClassroom(id); return; } }
     // 部屋の中の地図で選んだ行き先（指示書 069）: 廊下に出たら、すぐその前へ
     if (pendingTravel) { const d = pendingTravel; pendingTravel = null; requestAnimationFrame(() => arrive(d)); }
+  }
+
+  // 最初に押して離されたあと（または ms ミリ秒たったら）、1回だけ fn を呼ぶ
+  function afterFirstPress(fn, ms) {
+    let done = false;
+    const go = () => { if (done) return; done = true; clearTimeout(tm); window.removeEventListener("pointerup", up, true); fn(); };
+    const up = () => setTimeout(go, 0);
+    const tm = setTimeout(go, ms);
+    window.addEventListener("pointerup", up, true);
   }
 
   function clampCam(x) { return Math.max(0, Math.min(x, worldW() - VW)); }
@@ -1282,23 +1293,21 @@
     let a = seed >>> 0;
     return () => { a = (a + 0x6d2b79f5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
   }
-  const R = (g, x, y, w, h, c) => { g.fillStyle = c; g.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h)); };
+  // 廊下の最初の1枚を一部だけ描くとき（buildStatic の clip）は、その幅に入らない四角を置かない（置いても切り取られて見えない。開くのを速くするため）
+  let cull = null; // { g, x0, x1 }
+  const R = (g, x, y, w, h, c) => {
+    if (cull && g === cull.g && w >= 0 && (x > cull.x1 || x + w < cull.x0)) return;
+    g.fillStyle = c; g.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h));
+  };
 
   // 開くまでの時間の内わけ（確認用。window.__pm があるときだけ、[名前, 時刻] を足す）
   const PM = (k) => { if (window.__pm) window.__pm.push([k, Math.round(performance.now())]); };
-  // 日本時間の時と月（Date を偽の時刻にした確認でも同じように動く）
-  let jstFmt = null; // 日時の書き方は、1回だけ作って使い回す（毎回作ると、開いてすぐの廊下で時間がかかる）
+  // 日本時間の時と月（Date を偽の時刻にした確認でも同じように動く）。
+  // 日本には夏時間がない（1952年から）ので、世界の標準時に9時間を足すだけで、端末の時刻の設定によらず同じになる。
+  // 時刻の書き方（Intl.DateTimeFormat）で地域の時刻を調べると、遅いスマホでは開いてすぐの廊下で0.1秒近くかかるため、使わない
   function jst() {
-    const d = new Date();
-    try {
-      if (!jstFmt) jstFmt = new Intl.DateTimeFormat("en-US", { timeZone: "Asia/Tokyo", hour: "numeric", month: "numeric", hourCycle: "h23" });
-      const p = jstFmt.formatToParts(d);
-      const v = (k) => +p.find((x) => x.type === k).value;
-      return { hour: v("hour") % 24, month: v("month") };
-    } catch (e) {
-      const t = new Date(d.getTime() + 9 * 3600e3);
-      return { hour: t.getUTCHours(), month: t.getUTCMonth() + 1 };
-    }
+    const t = new Date(new Date().getTime() + 9 * 3600e3);
+    return { hour: t.getUTCHours(), month: t.getUTCMonth() + 1 };
   }
   const partOfDay = (h) => (h >= 5 && h < 10 ? "morning" : h >= 10 && h < 16 ? "day" : h >= 16 && h < 19 ? "evening" : "night");
   // 時間帯ごとの空と、床に落ちる光の色
@@ -2144,7 +2153,7 @@
   function buildStatic(key, part, month, clip) {
     const b0 = performance.now();
     PM("buildStatic");
-    buildStatic0(key, part, month, clip);
+    try { buildStatic0(key, part, month, clip); } finally { cull = null; }
     PM("buildStatic/done");
     CORR_PERF.build += performance.now() - b0; CORR_PERF.builds++;
   }
@@ -2156,6 +2165,7 @@
     cv.width = W;
     cv.height = H2;
     const g = cv.getContext("2d");
+    cull = clip ? { g, x0: clip.x0 - 2, x1: clip.x1 + 2 } : null;
     if (clip) { g.save(); g.beginPath(); g.rect(clip.x0, 0, clip.x1 - clip.x0, H2); g.clip(); }
     const sky = SKY[part];
     const P = jp
@@ -2371,6 +2381,7 @@
     }
     // 廊下の端の壁（奥へ続く暗がり）
     R(g, 0, TOP, 4, WB - TOP, "#00000022"); R(g, W - 4, TOP, 4, WB - TOP, "#00000022");
+    cull = null;
     if (clip) g.restore();
     stat = { cv, key, clip: clip || null, part, month };
   }
@@ -3333,7 +3344,10 @@
       buildStatic(key, part, month, firstPaint ? { x0: camU - fw0, x1: camU + 2 * fw0 } : null);
       if (firstPaint) {
         const full = () => { if (stat && stat.key === key && stat.clip) buildStatic(key, part, month, null); };
-        if (window.__noIdleRebuild) { /* 確認用: 手が空いたときの描き直しをしない（描いていない所が見えそうになったときの描き直しを確かめる） */ } else if (window.requestIdleCallback) requestIdleCallback(full, { timeout: 400 }); else setTimeout(full, 100);
+        // 全体の描き直しは、最初に押されて歩き出したあと（押されなければ1.5秒あと）の、手が空いたときに。
+        // 開いてすぐに走ると、最初に押したことが届くのが遅れるため
+        const later = () => { if (window.requestIdleCallback) requestIdleCallback(full, { timeout: 400 }); else setTimeout(full, 100); };
+        if (window.__noIdleRebuild) { /* 確認用: 手が空いたときの描き直しをしない（描いていない所が見えそうになったときの描き直しを確かめる） */ } else afterFirstPress(later, 1500);
       }
     } else if (stat.clip && (camU < stat.clip.x0 || camU + fw0 > stat.clip.x1)) buildStatic(key, part, month, null);
     const fw = Math.ceil(canvas.width / K), fh = Math.ceil(canvas.height / K);

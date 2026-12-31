@@ -4308,12 +4308,13 @@
   function earlyCorridor() {
     if (!window.School || window.__schoolLater || !/^(#?|#\/|#\/jp\/?)$/.test(location.hash)) return false;
     const ed = /^#\/jp/.test(location.hash) ? "jp" : "world";
+    // 「読み込み中」は廊下を出す前に隠す（廊下を出したあとで隠すと、画面の組み立てがもう一度要る）
+    const ld = $("#loading");
+    if (ld) ld.hidden = true;
     try {
       window.School.showCorridor({ edition: ed, lite: true, rooms: LITE_ROOMS.map(([id, name]) => ({ id, name, count: 12 })), nodes: [], edges: [], lessons: [] }, null, null, null);
-      const ld = $("#loading");
-      if (ld) ld.hidden = true;
       return true;
-    } catch (e) { console.error(e); return false; }
+    } catch (e) { console.error(e); if (ld) ld.hidden = false; return false; }
   }
   async function main() {
     if (window.__pm) window.__pm.push(["main", Math.round(performance.now())]); // 開くまでの時間の内わけ（確認用）
