@@ -30,6 +30,13 @@ def is_live(a):
     return bool(re.search(r'\blive\b|fillmore|regal|carnegie', a['title'], re.I))
 
 
+def names(a):
+    """チャンネル名と比べる名前。「and」と「&」、頭の「The」の違いは同じ人とみる"""
+    out = {a['artist'], a.get('ja') or a['artist']}
+    out |= {re.sub(r'\band\b', '&', n) for n in out} | {n.replace('&', 'and') for n in out}
+    return out | {re.sub(r'^the\s+', '', n, flags=re.I) for n in out} | {'The ' + n for n in out if n.isascii()}
+
+
 def score(item, a):
     """公式の動画だけが 0 より大きくなる。同じアルバムの録音なら足す"""
     snippet = item.get('snippet', {})
@@ -37,7 +44,10 @@ def score(item, a):
         return 0
     # ライブ盤の曲は「live」と書いてあってよい
     song = a['song'] + (' live' if is_live(a) else '')
-    best = max(candidate_score(item, n, song) for n in {a['artist'], a.get('ja') or a['artist']})
+    # 日付の入った題は、公式のチャンネルでも、その日の演奏会の録画
+    if not is_live(a) and re.search(r'\b\d{1,4}[/.-]\d{1,2}[/.-]\d{1,4}\b', snippet.get('title', '')):
+        return 0
+    best = max(candidate_score(item, n, song) for n in names(a))
     if best <= 0:
         return 0
     album = normalize_title(a['title'])

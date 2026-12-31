@@ -33,6 +33,17 @@ class PrincipalSongs(unittest.TestCase):
         self.assertEqual(self.run_it(items, bad=('live',))['video_id'], 'other')
         self.assertEqual(self.run_it(items[:1])['video_id'], '')
 
+    def test_names(self):
+        a = {'artist': 'Derek and the Dominos', 'title': 'Layla and Other Assorted Love Songs', 'song': 'Layla'}
+        self.assertGreater(ps.score(item('a', 'Layla', 'Derek & The Dominos - Topic'), a), 0)
+        self.assertGreater(ps.score(item('a', 'Statesboro Blues', 'Allman Brothers Band - Topic'), A), 0)
+        self.assertEqual(ps.score(item('a', 'Layla', 'Eric Clapton - Topic'), a), 0)
+
+    def test_concert_date(self):
+        a = {'artist': 'Tedeschi Trucks Band', 'title': 'Revelator', 'song': 'Midnight in Harlem'}
+        self.assertEqual(ps.score(item('a', 'Midnight In Harlem - 7/30/22 - Morrison, CO', 'Tedeschi Trucks Band'), a), 0)
+        self.assertGreater(ps.score(item('a', 'Midnight In Harlem', 'Tedeschi Trucks Band'), a), 0)
+
     def test_retry(self):
         ok = [item('live', 'Statesboro Blues', 'The Allman Brothers Band')]
         none = {'x::At Fillmore East': {'song': 'Statesboro Blues', 'video_id': '', 'checked': '2026-12-31'}, 'gone::x': {'song': 'x', 'video_id': 'a'}}
