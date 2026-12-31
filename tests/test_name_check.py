@@ -14,6 +14,16 @@ class NameCheck(unittest.TestCase):
         for ok in (f"raijyo {san}の了承", f"皆{san}へ", f"声優{san}", "山田さくら", "たくさん、はさんだ", "二人でさんざん歩いた"):
             self.assertEqual(name_check.find(ok), [], ok)
 
+    def test_old_history(self):
+        now = name_check.subprocess.run(["git", "rev-list", "--max-parents=0", "HEAD"], cwd=name_check.ROOT, capture_output=True, text=True).stdout.split()
+        self.assertFalse(name_check.old_history())
+        old, name_check.OLD_ROOT = name_check.OLD_ROOT, now[-1]
+        try:
+            self.assertTrue(name_check.old_history())
+            self.assertEqual(name_check.main([]), 1)
+        finally:
+            name_check.OLD_ROOT = old
+
     def test_repo(self):
         self.assertEqual(name_check.main([]), 0)
 
