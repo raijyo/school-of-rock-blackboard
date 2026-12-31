@@ -1,6 +1,7 @@
 // 教室と職員室のドット絵（指示書 007）の確認。前は公開中のページ（main）、後はこのブランチ。
 // 画像は tests/screens/007/ に残し、CI ではログにも出す（「SHOT 名前 番号/数 base64」の行。作業する人がログから画像に戻す）
 const { test, expect } = require("@playwright/test");
+const { slowCPU, watch } = require("./cpu-speed");
 require("./tour-off")(test);
 const fs = require("fs");
 const path = require("path");
@@ -92,20 +93,23 @@ test("先生の樹形図（007）: ロックの教室の最初の樹形図は、
 test("速さ（007）: CPU を4倍遅くしても、教室と職員室の描画が平均30fps以上", async ({ page }, testInfo) => {
   test.skip(!testInfo.project.name.startsWith("スマホ"), "スマホの設定で測る");
   await openRoom(page, "index.html", "#/", "rock", 1);
-  const cdp = await page.context().newCDPSession(page);
-  await cdp.send("Emulation.setCPUThrottlingRate", { rate: 4 });
+  const cpu = await slowCPU(page, "教室と職員室");
   const measure = () => page.evaluate(() => new Promise((ok) => {
     let n = 0; const t0 = performance.now();
     const f = () => { n++; if (performance.now() - t0 < 5000) requestAnimationFrame(f); else ok((n * 1000) / (performance.now() - t0)); };
     requestAnimationFrame(f);
   }));
   await page.waitForTimeout(1500);
+  const wr = await watch(page);
   const fpsRoom = await measure();
+  console.log(`CPU091 教室を測っている間 ${await wr.stop()}`);
   await page.evaluate(() => { location.hash = "#/staff/"; });
   await expect.poll(async () => (await page.evaluate(() => window.School._staff().scene)), { timeout: 30_000 }).toBe("staff");
   await page.waitForTimeout(1500);
   const fpsStaff = await measure();
-  console.log(`FPS 教室 ${fpsRoom.toFixed(1)} 職員室 ${fpsStaff.toFixed(1)}（CPU 4倍遅く、5秒の平均）`);
+  await cpu.set(1);
+  cpu.line(`教室 ${fpsRoom.toFixed(1)}コマ/秒 職員室 ${fpsStaff.toFixed(1)}コマ/秒`);
+  console.log(`FPS 教室 ${fpsRoom.toFixed(1)} 職員室 ${fpsStaff.toFixed(1)}（CPU 倍率 ${cpu.rate.toFixed(2)}、5秒の平均）`);
   expect(fpsRoom).toBeGreaterThanOrEqual(30);
   expect(fpsStaff).toBeGreaterThanOrEqual(30);
 });
