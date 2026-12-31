@@ -2178,7 +2178,7 @@
       ellipse(g, kx, base - 11, 6, 3, "#f8f6ee"); R(g, kx - 4, base - 13, 3, 1, "#ffffff"); ellipse(g, kx, base - 15, 4, 2, "#f8f6ee");
       disc(g, kx, base - 19, 2, "#f08a2a"); R(g, kx - 1, base - 20, 1, 1, "#ffc06a"); R(g, kx, base - 22, 2, 1, "#4a8a3a");
       // しめ飾り（壁の上のほう）: 縄の輪、扇の形の白い紙、橙、葉
-      const sx = 88, sy = 70;
+      const sx = 60, sy = 64;
       for (let a = 0; a < 24; a++) { const t = (a / 24) * Math.PI * 2; R(g, Math.round(sx + Math.cos(t) * 9), Math.round(sy + Math.sin(t) * 7), 2, 2, a % 3 ? "#c8a05a" : "#9a7a3a"); }
       for (let k = 0; k < 5; k++) R(g, sx - 4 + k * 2, sy + 7, 1, 8 + (k % 2) * 2, "#d8b870"); // わらの房
       P2(g, [[sx - 7, sy - 2], [sx, sy - 9], [sx + 7, sy - 2], [sx, sy + 1]], "#ffffff"); R(g, sx - 1, sy - 8, 2, 8, "#e8e4d8");
@@ -2187,7 +2187,7 @@
       R(g, sx - 4, sy + 5, 8, 1, "#d8402e"); // 水引の赤
     } else {
       // 新年の時計: 金の枠、針は12時の少し前、まわりに光
-      const cx = 88, cy = 62;
+      const cx = 60, cy = 62;
       disc(g, cx + 1, cy + 1, 12, "#00000033");
       disc(g, cx, cy, 12, "#b8963a"); disc(g, cx, cy, 11, "#e2b84a"); disc(g, cx, cy, 9, "#fbf6e6"); R(g, cx - 8, cy - 9, 5, 1, "#fff6c0");
       for (let k = 0; k < 12; k++) { const t = (k / 12) * Math.PI * 2; R(g, Math.round(cx + Math.sin(t) * 7), Math.round(cy - Math.cos(t) * 7), 1, 1, k % 3 ? "#8a8a80" : "#2a2a2a"); }
@@ -2251,8 +2251,8 @@
     const gl = GARLAND[month] && GARLAND[month][jp ? 0 : 1];
     if (gl) garland(g, W, TOP, gl[0], gl[1], gl[2] || 12);
     // 置く場所（半ドット）: 床は下駄箱・ロッカーと、最初のドアの前の置き物のあいだ（x 68〜86）。
-    // 小物は下駄箱・ロッカーの上（上の面は base - 86、x 24〜64）と、その右の壁（中心 88, 64）。明かりは左から、影は右下
-    const FX = 77, LT = base - 86, WX = 88, WY = 64;
+    // 小物は下駄箱・ロッカーの上（上の面は base - 86、x 24〜64）と、その上の壁（中心 60, 62。右の 96 から先は教室の名札と矢印なので空ける）。明かりは左から、影は右下
+    const FX = 77, LT = base - 86, WX = 60, WY = 62;
     const sh = (x, y, rx) => footShadow(g, x, y - 1, rx, 0.25);
     const pot = (x, w, h, c) => { sh(x + 1, base, w / 2 + 2); R(g, x - w / 2, base - h, w, h, c); R(g, x - w / 2, base - h, 1, h, shade(c, 0.25)); R(g, x + w / 2 - 1, base - h, 1, h, shade(c, -0.3)); R(g, x - w / 2 - 1, base - h, w + 2, 2, shade(c, -0.15)); };
     const frame = (cx, cy, w, h, bg) => { R(g, cx - w / 2 + 1, cy - h / 2 + 1, w, h, "#00000030"); R(g, cx - w / 2, cy - h / 2, w, h, "#6b4a2b"); R(g, cx - w / 2 + 1, cy - h / 2 + 1, w - 2, h - 2, bg); };
@@ -2431,7 +2431,7 @@
         sh(44, LT, 8); for (const [a, b] of [[-4, -3], [1, -3], [6, -3], [-1, -7], [4, -7]]) { disc(g, 42 + a, LT + b, 2.5, "#f08a2a"); R(g, 41 + a, LT + b - 1, 1, 1, "#ffb06a"); R(g, 42 + a, LT + b - 3, 1, 1, "#4a6a2a"); }
         break; }
       case 120: { // ホリデー: 床のツリー、壁の雪の結晶、ロッカーの上の贈り物の箱
-        sh(FX + 1, base, 9); const tri2 = (cx, ty, h, c, c2) => { for (let k = 0; k < h; k++) { const w = Math.floor(k * 0.45); R(g, cx - w, ty + k, w * 2 + 1, 1, c); R(g, cx - w, ty + k, 1, 1, c2); } };
+        sh(FX + 1, base, 9); const tri2 = (cx, ty, h, c, c2) => { for (let k = 0; k < h; k++) { const w = Math.floor(k * 0.36); R(g, cx - w, ty + k, w * 2 + 1, 1, c); R(g, cx - w, ty + k, 1, 1, c2); } };
         tri2(FX, base - 52, 22, "#2e7a3e", "#4a9a5a"); tri2(FX, base - 40, 26, "#2e7a3e", "#4a9a5a"); tri2(FX, base - 26, 22, "#256a34", "#3a8a4a"); R(g, FX - 2, base - 5, 5, 5, "#6b4a2b");
         for (let k = 0; k < 4; k++) R(g, FX - 2, base - 54 + k, 5, 1, "#f3d86b"); R(g, FX - 1, base - 56, 3, 7, "#f3d86b");
         for (const [a, b, c] of [[-5, -40, "#e8443a"], [4, -33, "#4aa8e8"], [-7, -24, "#f3d86b"], [6, -16, "#e8443a"], [-2, -14, "#f4f1e6"], [2, -46, "#f4f1e6"]]) { R(g, FX + a, base + b, 2, 2, c); R(g, FX + a, base + b, 1, 1, "#ffffff"); }
