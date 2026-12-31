@@ -2064,3 +2064,19 @@ body.mini-on .school-skip { bottom: calc(max(10px, env(safe-area-inset-bottom)) 
 .bigmap[data-view="list"] .c3-wrap { display: none; }
 .map-area-other-wing summary { min-height: 44px; display: flex; align-items: center; font-size: 15px; cursor: pointer; }
 .map-area-other-wing summary::after { content: "の教室（押すと出る）"; font-size: 14px; color: #d8d0c0; }
+/* 聴きながら読む（指示書 099）: 題の下のプレーヤーと、読み進めたときの下の細い帯 */
+.deep-listen { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; margin: 4px 0 14px; }
+.deep-listen-go { min-height: 44px; }
+.deep-listen-song { margin: 0; font-size: 15px; color: var(--chalk-dim, #cfc6ae); }
+.deep-yt { width: min(100%, 400px); aspect-ratio: 16 / 9; background: #111; border-radius: 6px; overflow: hidden; }
+.deep-yt[hidden] { display: none; }
+.deep-yt iframe, .deep-yt .fake-yt { width: 100%; height: 100%; display: block; border: 0; }
+.deep-listen-msg { margin: 0; font-size: 15px; min-height: 1em; }
+.deep-listen-again { min-height: 44px; }
+.deep-listen-again[hidden] { display: none; }
+.deep-bar { position: absolute; left: 0; right: 0; bottom: 0; z-index: 3; display: flex; align-items: center; gap: 8px; padding: 4px 10px max(4px, env(safe-area-inset-bottom));
+  background: rgba(20, 16, 12, .96); border-top: 2px solid rgba(244, 241, 230, .5); color: #f4f1e6; box-sizing: border-box; }
+.deep-bar[hidden] { display: none; }
+.deep-bar-song { flex: 1 1 auto; min-width: 0; font-size: 15px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.deep-bar button { flex: none; min-height: 44px; padding: 0 12px; font: inherit; font-size: 15px; border-radius: 22px; border: 2px solid #f4f1e6; background: transparent; color: #f4f1e6; cursor: pointer; }
+.deep.bar-on .deep-scroll { padding-bottom: 64px; box-sizing: border-box; }

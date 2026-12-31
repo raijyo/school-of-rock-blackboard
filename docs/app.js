@@ -1648,7 +1648,7 @@
       rooms: () => (state.data.rooms || []).map((r) => ({ id: r.id, name: roomName(r.id) })),
       isRead: (k, n) => { const L = readLog().people, x = L[canonId(n ? n.id : k)]; return !!(x && x.deep); },
       face: (n, size) => miniFace(n, size),
-      open: (k) => { state.deepFromApp = true; location.hash = `#${state.edition === "jp" ? "/jp" : ""}/deep/${encodeURIComponent(k)}`; },
+      open: (k, o) => { state.deepFromApp = true; state.deepListen = o && o.listen ? k : null; location.hash = `#${state.edition === "jp" ? "/jp" : ""}/deep/${encodeURIComponent(k)}`; },
       back: () => { state.lastRoom = "library"; location.hash = H("/"); }, // 廊下の図書室のドアの前へ
     });
   }
@@ -3936,6 +3936,7 @@
   }
   async function showDeep(k, prev) {
     const LK = lessonDeepKey(k);
+    stopListen(); // ほかの人の解説へ移ったら、曲を止める（指示書 099）
     if (LK) return showLessonDeep(k, LK, prev);
     state.deepLesson = null;
     const pb = document.querySelector("#deep > .deep-player");
@@ -3981,10 +3982,16 @@
       else kids.push(h("p", {}, deepInline(b.replace(/\n/g, ""))));
     }
     const name = n ? dispName(n) : s.name || "";
+    const songs = await loadStorySongs();
+    if (state.deepId !== k) return;
+    const sd = songs[k] || (n && songs[n.id]) || null;
+    const listen = sd && /^[A-Za-z0-9_-]{11}$/.test(sd.video_id || "") ? listenBlock(k, sd, state.deepListen === k) : null;
+    state.deepListen = null;
     art.replaceChildren(
       h("p", { class: "deep-kicker" }, `${DEEP_NAME}・${name}`),
       h("h2", { class: "deep-title" }, s.title || name),
       h("p", { class: "deep-meta" }, `およそ${Math.max(1, Math.round(chars / 500))}分で読めます`),
+      listen,
       ...kids,
       s.sources.length ? h("div", { class: "deep-sources" }, h("h3", {}, "出典"),
         h("ol", {}, s.sources.map((x) => h("li", {}, /^https:\/\//.test(x.url) ? h("a", { href: x.url, target: "_blank", rel: "noopener" }, x.title || x.url) : x.title, x.lang ? h("small", {}, `（${x.lang}）`) : null)))) : null,
@@ -4007,9 +4014,74 @@
       try { if (sc) localStorage.setItem(`deep.pos.${state.deepId}`, String(Math.round(sc.scrollTop))); } catch (_) { /* 保存できなくても読める */ }
     }
     if (v) v.hidden = true;
+    stopListen(); // 解説を閉じたら、曲を止める（指示書 099）
     document.body.classList.remove("deep-on");
     state.deepId = null;
     state.deepLoading = false;
+  }
+  // ---- 聴きながら読む（指示書 099）: その人の1曲（data/story_songs.json）。押したときだけ鳴らす。曲が終わっても次の曲は始めない
+  // プレーヤーは1つだけ（ほかの人の解説へ移る・閉じると、止めて外す）。作る所は校長室と共通（docs/ytplayer.js）
+  let storySongs = null;
+  const DL = { P: null, holder: null, box: null, timer: 0, obs: null, k: null, bar: null };
+  function loadStorySongs() {
+    if (!storySongs) storySongs = fetch("data/story_songs.json", { cache: "no-cache" }).then((r) => (r.ok ? r.json() : {})).then((j) => (j && j.songs) || {}).catch(() => ({}));
+    return storySongs;
+  }
+  function ensureYT() {
+    if (window.YTPlayer) return Promise.resolve(window.YTPlayer);
+    return window.loadFresh("ytplayer.js").then((code) => { const sc = document.createElement("script"); sc.textContent = `${code}\n//# sourceURL=ytplayer.js`; document.body.append(sc); return window.YTPlayer; }).catch(() => null);
+  }
+  function listenBlock(k, sd, auto) {
+    const box = h("div", { class: "deep-listen" });
+    const song = `「${sd.song}」`;
+    const start = h("button", { class: "btn deep-listen-go", type: "button", onclick: () => startListen(k, sd, box) }, `♪ この人の曲を聴く`);
+    box.append(start, h("small", { class: "deep-listen-song" }, song));
+    if (auto) setTimeout(() => { if (state.deepId === k && box.isConnected) startListen(k, sd, box); }, 0);
+    return box;
+  }
+  async function startListen(k, sd, box) {
+    stopListen();
+    const Y = await ensureYT();
+    if (!Y || state.deepId !== k || !box.isConnected) return;
+    DL.k = k; DL.box = box;
+    const yt = h("div", { class: "deep-yt" });
+    const msg = h("p", { class: "deep-listen-msg", "aria-live": "polite" });
+    const again = h("button", { class: "btn deep-listen-again", type: "button", hidden: "", onclick: () => { again.hidden = true; msg.textContent = ""; DL.P.load(sd.video_id); } }, "もう一度");
+    box.replaceChildren(yt, h("p", { class: "deep-listen-song" }, `♪ ${sd.song}`), msg, again);
+    DL.holder = yt;
+    DL.P = Y.create(yt, { volume: () => (window.Office && window.Office.volume ? window.Office.volume() : 70) });
+    DL.P.load(sd.video_id);
+    // 下の細い帯: プレーヤーが画面の外に出たときだけ
+    const v = deepView(), sc = v.querySelector(".deep-scroll");
+    const toggle = h("button", { class: "deep-bar-play", type: "button", onclick: () => { const st = DL.P && DL.P.state(); if (st === "playing" || st === "buffering") DL.P.pause(); else if (DL.P) DL.P.play(); } }, "止める");
+    const bar = h("div", { class: "deep-bar", hidden: "" }, h("span", { class: "deep-bar-song" }, `♪ ${sd.song}`), toggle,
+      h("button", { class: "deep-bar-top", type: "button", onclick: () => { sc.scrollTop = Math.max(0, box.offsetTop - 60); } }, "プレーヤーへ"));
+    v.append(bar);
+    DL.bar = bar;
+    let out = false;
+    if ("IntersectionObserver" in window) {
+      DL.obs = new IntersectionObserver((es) => { for (const e of es) out = !e.isIntersecting; }, { root: sc, threshold: 0 });
+      DL.obs.observe(yt);
+    }
+    DL.timer = setInterval(() => {
+      if (!DL.P) return;
+      const st = DL.P.state();
+      if (st === "error") { msg.textContent = "この曲は今かけられません"; yt.hidden = true; }
+      if (st === "ended" && again.hidden) { again.hidden = false; msg.textContent = "曲が終わりました"; }
+      toggle.textContent = st === "playing" || st === "buffering" ? "止める" : "続ける";
+      const show = out && st !== "ended" && st !== "error";
+      if (bar.hidden === show) { bar.hidden = !show; v.classList.toggle("bar-on", show); }
+    }, 300);
+  }
+  function stopListen() {
+    clearInterval(DL.timer); DL.timer = 0;
+    if (DL.obs) { DL.obs.disconnect(); DL.obs = null; }
+    if (DL.P) { try { DL.P.pause(); } catch (_) { /* よい */ } }
+    if (DL.holder) DL.holder.remove();
+    if (DL.bar) DL.bar.remove();
+    const v = $("#deep");
+    if (v) v.classList.remove("bar-on");
+    DL.P = DL.holder = DL.box = DL.bar = null; DL.k = null;
   }
   function closeDeep() {
     const back = state.deepFor, LK = state.deepLesson;
