@@ -1,0 +1,348 @@
+{
+ "_": "図書室で本を読みながら聴く1曲（指示書 099）。scripts/story_songs.py が書く。手で直さない",
+ "songs": {
+  "01809552-4f87-45b0-afff-2c6f0730a3be": {
+   "song": "Jailhouse Rock",
+   "video_id": "xqBdTn3_0Rw",
+   "video_title": "Elvis Presley - Jailhouse Rock ('68 Comeback Special)",
+   "video_channel": "ElvisPresleyVEVO",
+   "checked": "2026-12-29"
+  },
+  "0383dadf-2a4e-4d10-a46a-e9e041da8eb3": {
+   "song": "Bohemian Rhapsody",
+   "video_id": "fJ9rUzIMcZQ",
+   "video_title": "Queen – Bohemian Rhapsody (Official Video Remastered)",
+   "video_channel": "Queen Official",
+   "checked": "2026-12-29"
+  },
+  "06fb1c8b-566e-4cb2-985b-b467c90781d4": {
+   "song": "Purple Haze",
+   "video_id": "E8E11gM5Huo",
+   "video_title": "Purple Haze",
+   "video_channel": "Jimi Hendrix - Topic",
+   "checked": "2026-12-29"
+  },
+  "070d193a-845c-479f-980e-bef15710653e": {
+   "song": "Kiss",
+   "video_id": "5PaAQE2_mVo",
+   "video_title": "Kiss (Extended)",
+   "video_channel": "Prince - Topic",
+   "checked": "2026-12-30"
+  },
+  "0febdcf7-4e1f-4661-9493-b40427de2c13": {
+   "song": "C.R.E.A.M.",
+   "video_id": "ecRs1sWZIL4",
+   "video_title": "C.R.E.A.M. (Single Version)",
+   "video_channel": "Wu-Tang Clan - Topic",
+   "checked": "2026-12-30"
+  },
+  "164f0d73-1234-4e2c-8743-d77bf2191051": {
+   "song": "Jesus Walks",
+   "video_id": "f9wJBdFy6sQ",
+   "video_title": "Jesus Walks",
+   "video_channel": "Kanye West - Topic",
+   "checked": "2026-12-30"
+  },
+  "1ee18fb3-18a6-4c7f-8ba0-bc41cdd0462e": {
+   "song": "Superstition",
+   "video_id": "ftdZ363R9kQ",
+   "video_title": "Superstition",
+   "video_channel": "Stevie Wonder - Topic",
+   "checked": "2026-12-30"
+  },
+  "20ff3303-4fe2-4a47-a1b6-291e26aa3438": {
+   "song": "Papa's Got a Brand New Bag",
+   "video_id": "M7DNkovC2Tk",
+   "video_title": "Papa's Got A Brand New Bag (Pts.1 & 2 / Single Version)",
+   "video_channel": "James Brown - Topic",
+   "checked": "2026-12-30"
+  },
+  "27613b78-1b9d-4ec3-9db5-fa0743465fdd": {
+   "song": "Cantaloupe Island",
+   "video_id": "otFVFLtRF_s",
+   "video_title": "Cantaloupe Island (Remastered 1999/Rudy Van Gelder Edition)",
+   "video_channel": "Herbie Hancock - Topic",
+   "checked": "2026-12-30"
+  },
+  "2993f855-403f-4c6a-bea9-088cd5d354dc": {
+   "song": "Hound Dog",
+   "video_id": "oUYWjktGpuI",
+   "video_title": "Hound Dog",
+   "video_channel": "Big Mama Thornton - Topic",
+   "checked": "2026-12-29"
+  },
+  "2ce02909-598b-44ef-a456-151ba0a3bd70": {
+   "song": "I Got a Woman",
+   "video_id": "-fLl7Fj580E",
+   "video_title": "I got a Woman",
+   "video_channel": "Ray Charles - Topic",
+   "checked": "2026-12-30"
+  },
+  "2f9ecbed-27be-40e6-abca-6de49d50299e": {
+   "song": "Respect",
+   "video_id": "9iayJ8u4Qew",
+   "video_title": "Respect",
+   "video_channel": "Aretha Franklin - Topic",
+   "checked": "2026-12-30"
+  },
+  "381086ea-f511-4aba-bdf9-71c753dc5077": {
+   "song": "Alright",
+   "video_id": "JocAXINz-YE",
+   "video_title": "Alright",
+   "video_channel": "Kendrick Lamar - Topic",
+   "checked": "2026-12-30"
+  },
+  "3af06bc4-68ad-4cae-bb7a-7eeeb45e411f": {
+   "song": "Mood Indigo",
+   "video_id": "bZyVBVFnrm4",
+   "video_title": "Mood Indigo",
+   "video_channel": "Duke Ellington - Topic",
+   "checked": "2026-12-29"
+  },
+  "4336a134-d091-4e54-9967-c7c433db6d4e": {
+   "song": "Stone Crazy",
+   "video_id": "W0C43nZp2AU",
+   "video_title": "Stone Crazy",
+   "video_channel": "Buddy Guy - Topic",
+   "checked": "2026-12-29"
+  },
+  "44cf61b8-5197-448a-b82b-cef6ee89fac5": {
+   "song": "Misery Business",
+   "video_id": "BxiqKGeuL2s",
+   "video_title": "Misery Business",
+   "video_channel": "Paramore - Topic",
+   "checked": "2026-12-29"
+  },
+  "5441c29d-3602-4898-b1a1-b77fa23b8e50": {
+   "song": "Space Oddity",
+   "video_id": "tRNpjt29n6Y",
+   "video_title": "Space Oddity (2009 Remaster)",
+   "video_channel": "David Bowie - Topic",
+   "checked": "2026-12-29"
+  },
+  "54799c0e-eb45-4eea-996d-c4d71a63c499": {
+   "song": "A-Tisket, A-Tasket",
+   "video_id": "ETbyLdCoJPw",
+   "video_title": "A-Tisket, A-Tasket",
+   "video_channel": "Ella Fitzgerald - Topic",
+   "checked": "2026-12-29"
+  },
+  "561d854a-6a28-4aa7-8c99-323e6ce46c2a": {
+   "song": "So What",
+   "video_id": "zqNTltOGh5c",
+   "video_title": "Miles Davis - So What (Official Video)",
+   "video_channel": "MilesDavisVEVO",
+   "checked": "2026-12-29"
+  },
+  "57961a97-3796-4bf7-9f02-a985a8979ae9": {
+   "song": "Ace of Spades",
+   "video_id": "86Iwytfa6ms",
+   "video_title": "Ace of Spades",
+   "video_channel": "Motörhead - Topic",
+   "checked": "2026-12-29"
+  },
+  "65f4f0c5-ef9e-490c-aee3-909e7ae6b2ab": {
+   "song": "Master of Puppets",
+   "video_id": "uaIGhSfcKXo",
+   "video_title": "Master Of Puppets (Remastered)",
+   "video_channel": "Metallica - Topic",
+   "checked": "2026-12-29"
+  },
+  "6c8fd0be-d961-454c-aee0-4366a6dbc993": {
+   "song": "You Send Me",
+   "video_id": "dGQtL1l5i0Q",
+   "video_title": "You Send Me",
+   "video_channel": "Sam Cooke - Topic",
+   "checked": "2026-12-30"
+  },
+  "79239441-bfd5-4981-a70c-55c3f15c1287": {
+   "song": "Like a Virgin",
+   "video_id": "TpCBE68aipo",
+   "video_title": "Like a Virgin",
+   "video_channel": "Madonna - Topic",
+   "checked": "2026-12-30"
+  },
+  "82b1f5fd-cd31-41a9-b5d4-7e33f0eb9751": {
+   "song": "(Sittin' On) The Dock of the Bay",
+   "video_id": "7C-VscEQugk",
+   "video_title": "(Sittin' On) the Dock of the Bay [Mono]",
+   "video_channel": "Otis Redding - Topic",
+   "checked": "2026-12-30"
+  },
+  "83d91898-7763-47d7-b03b-b92132375c47": {
+   "song": "Another Brick in the Wall, Part 2",
+   "video_id": "A6iqfDrQ0_o",
+   "video_title": "Another Brick in the Wall, Pt. 2",
+   "video_channel": "Pink Floyd - Topic",
+   "checked": "2026-12-29"
+  },
+  "8a8bbba6-72f7-4900-a306-c40b94f2631b": {
+   "song": "Cross Road Blues",
+   "video_id": "bJ_7nYEpkBo",
+   "video_title": "Cross Road Blues",
+   "video_channel": "Robert Johnson - Topic",
+   "checked": "2026-12-29"
+  },
+  "8e8c7417-c905-46b1-b42a-5260b4274ed4": {
+   "song": "Round Midnight",
+   "video_id": "IrAfjW5qiyo",
+   "video_title": "'Round Midnight",
+   "video_channel": "Thelonious Monk - Topic",
+   "checked": "2026-12-29"
+  },
+  "95c2339b-8277-49a6-9aaf-08d8eeeaa0be": {
+   "song": "Tutti Frutti",
+   "video_id": "ivhauEr3KxU",
+   "video_title": "Little Richard - Tutti Frutti (Official Lyric Video)",
+   "video_channel": "Little Richard",
+   "checked": "2026-12-30"
+  },
+  "9beb62b2-88db-4cea-801e-162cd344ee53": {
+   "song": "(You Gotta) Fight for Your Right (To Party!)",
+   "video_id": "eBShN8qT4lk",
+   "video_title": "Beastie Boys - (You Gotta) Fight For Your Right (To Party) (Official Music Video)",
+   "video_channel": "BeastieBoysVEVO",
+   "checked": "2026-12-30"
+  },
+  "9efff43b-3b29-4082-824e-bc82f646f93d": {
+   "song": "Light My Fire",
+   "video_id": "qoX6AKuYWL8",
+   "video_title": "Light My Fire (2017 Remaster)",
+   "video_channel": "The Doors - Topic",
+   "checked": "2026-12-29"
+  },
+  "afdb7919-059d-43c1-b668-ba1d265e7e42": {
+   "song": "I Heard It Through the Grapevine",
+   "video_id": "VWG3npfEoHo",
+   "video_title": "I Heard It Through The Grapevine (Single Version)",
+   "video_channel": "Marvin Gaye - Topic",
+   "checked": "2026-12-30"
+  },
+  "b0122194-c49a-46a1-ade7-84d1d76bd8e9": {
+   "song": "Boogie Chillen'",
+   "video_id": "MsvuoQ1qNbE",
+   "video_title": "Boogie Chillen #2",
+   "video_channel": "John Lee Hooker - Topic",
+   "checked": "2026-12-31"
+  },
+  "b071f9fa-14b0-4217-8e97-eb41da73f598": {
+   "song": "(I Can’t Get No) Satisfaction",
+   "video_id": "MSSxnv1_J2g",
+   "video_title": "(I Can't Get No) Satisfaction (Mono)",
+   "video_channel": "The Rolling Stones - Topic",
+   "checked": "2026-12-29"
+  },
+  "b10bbbfc-cf9e-42e0-be17-e2c3e1d2600d": {
+   "song": "A Day in the Life",
+   "video_id": "UYeV7jLBXvA",
+   "video_title": "A Day In The Life (Remastered 2009)",
+   "video_channel": "The Beatles - Topic",
+   "checked": "2026-12-29"
+  },
+  "b625448e-bf4a-41c3-a421-72ad46cdb831": {
+   "song": "Giant Steps",
+   "video_id": "fZ1pcOenxoo",
+   "video_title": "Giant Steps",
+   "video_channel": "John Coltrane - Topic",
+   "checked": "2026-12-29"
+  },
+  "b95ce3ff-3d05-4e87-9e01-c97b66af13d4": {
+   "song": "Lose Yourself",
+   "video_id": "Wj7lL6eDOqc",
+   "video_title": "Lose Yourself (From \"8 Mile\" Soundtrack)",
+   "video_channel": "Eminem - Topic",
+   "checked": "2026-12-30"
+  },
+  "c7356af9-9ea6-4a78-a55b-c73775716312": {
+   "song": "Ko-Ko",
+   "video_id": "0ajJBNodEYs",
+   "video_title": "Ko-Ko",
+   "video_channel": "Charlie Parker - Topic",
+   "checked": "2026-12-29"
+  },
+  "ca5b38c2-f39d-45a4-ad3d-daf4448846ef": {
+   "song": "Smokestack Lightning",
+   "video_id": "VMUt8KdDtTY",
+   "video_title": "Smokestack Lightning",
+   "video_channel": "Howlin' Wolf - Topic",
+   "checked": "2026-12-29"
+  },
+  "cfbc0924-0035-4d6c-8197-f024653af823": {
+   "song": "N.Y. State of Mind",
+   "video_id": "aKcZTyojUM8",
+   "video_title": "N.Y. State of Mind",
+   "video_channel": "Nas - Topic",
+   "checked": "2026-12-31"
+  },
+  "d59c4cda-11d9-48db-8bfe-b557ee602aed": {
+   "song": "Strange Fruit",
+   "video_id": "URz3kh1KLy4",
+   "video_title": "Strange Fruit",
+   "video_channel": "Billie Holiday - Topic",
+   "checked": "2026-12-29"
+  },
+  "d5d97b2b-b83b-4976-814a-056d9076c8c3": {
+   "song": "Juicy",
+   "video_id": "7Y8VPQcPHhY",
+   "video_title": "Juicy",
+   "video_channel": "The Notorious B.I.G. - Topic",
+   "checked": "2026-12-30"
+  },
+  "ddcfbdcf-cf8d-4776-8a69-10f39376b5a2": {
+   "song": "Where Did You Sleep Last Night",
+   "video_id": "VdYVANxDNkg",
+   "video_title": "Where Did You Sleep Last Night?",
+   "video_channel": "Lead Belly - Topic",
+   "checked": "2026-12-29"
+  },
+  "e22d2f66-881e-41ca-9356-544697ee5f90": {
+   "song": "At Last",
+   "video_id": "1qJU8G7gR_g",
+   "video_title": "At Last",
+   "video_channel": "Etta James - Topic",
+   "checked": "2026-12-30"
+  },
+  "e9ba8ccb-505f-4e5c-b909-65998d0d35b5": {
+   "song": "A Night in Tunisia",
+   "video_id": "eQHpwnXf0mI",
+   "video_title": "A Night In Tunisia",
+   "video_channel": "Dizzy Gillespie - Topic",
+   "checked": "2026-12-29"
+  },
+  "f27ec8db-af05-4f36-916e-3d57f91ecf5e": {
+   "song": "Billie Jean",
+   "video_id": "Kr4EQDVETuA",
+   "video_title": "Billie Jean",
+   "video_channel": "Michael Jackson - Topic",
+   "checked": "2026-12-30"
+  },
+  "f5426431-f490-4678-ad44-a75c71097bb4": {
+   "song": "Pride and Joy",
+   "video_id": "hDlSI_-z8Tc",
+   "video_title": "Pride and Joy",
+   "video_channel": "Stevie Ray Vaughan - Topic",
+   "checked": "2026-12-29"
+  },
+  "f82bcf78-5b69-4622-a5ef-73800768d9ac": {
+   "song": "Hard Knock Life (Ghetto Anthem)",
+   "video_id": "ZaSJMCTOb6g",
+   "video_title": "JAŸ-Z - Hard Knock Life (Ghetto Anthem) (Official Lyric Video)",
+   "video_channel": "JAŸ-Z",
+   "checked": "2026-12-30"
+  },
+  "f86f1f07-d182-45ce-ae93-ef610880ca72": {
+   "song": "I Can't Be Satisfied",
+   "video_id": "LG95MseHfgA",
+   "video_title": "I Can't Be Satisfied",
+   "video_channel": "Muddy Waters - Topic",
+   "checked": "2026-12-29"
+  },
+  "ffa28768-ecda-42c6-ac49-6ce5c7d33043": {
+   "song": "Downhearted Blues",
+   "video_id": "lHyRYtMbF68",
+   "video_title": "Down Hearted Blues (Digitally Remastered)",
+   "video_channel": "Bessie Smith - Topic",
+   "checked": "2026-12-29"
+  }
+ }
+}
