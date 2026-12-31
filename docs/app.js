@@ -4316,6 +4316,7 @@
     } catch (e) { console.error(e); return false; }
   }
   async function main() {
+    if (window.__pm) window.__pm.push(["main", Math.round(performance.now())]); // 開くまでの時間の内わけ（確認用）
     // 端末の置き場（指示書 103）から開いたときは、黒板のデータがすぐ届く。そのデータを組み立てる間は押しても動かないので、
     // 廊下を描いたあと、最初に押されるか、0.4秒たつまでは組み立てを始めない（2回目から、開いてすぐ歩けるように）
     if (earlyCorridor() && window.bbServed) {
@@ -4326,6 +4327,7 @@
         window.addEventListener("pointerup", onUp, true);
       });
     }
+    if (window.__pm) window.__pm.push(["earlyCorridor/done", Math.round(performance.now())]);
     try {
       await load();
     } catch (e) {

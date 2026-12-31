@@ -70,8 +70,13 @@ jobs:
             echo "変更なし"
           else
             git commit -m "最初のリリース年と新譜を配布データから計算 ($(date -u +%Y-%m-%d))"
+            # 黒板のデータを作り直すときに、保存しない確かめの表（data/players_check.md など）も書きかわる。
+            # それが残っていると pull --rebase が止まるので、いったんよけてから合わせる（--autostash）。
+            # 3回とも保存できなければ、この手順を失敗にする（今までは失敗しても成功のように見えていた）
+            ok=""
             for i in 1 2 3; do
-              git pull --rebase -X theirs origin main && git push && break
+              if git pull --rebase --autostash -X theirs origin main && git push; then ok=1; break; fi
               sleep 10
             done
+            [ -n "$ok" ] || { echo "リポジトリに保存できなかった"; exit 1; }
           fi
