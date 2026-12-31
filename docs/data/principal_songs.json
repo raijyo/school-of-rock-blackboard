@@ -49,14 +49,6 @@
    "video_channel": "Derek & The Dominos - Topic",
    "seconds": 424
   },
-  "e33e1ccf-a3b9-4449-a66a-0091e8f55a60::Revelator": {
-   "song": "Midnight in Harlem",
-   "video_id": "QC9rQcb5Kyg",
-   "checked": "2026-12-31",
-   "video_title": "Tedeschi Trucks Band - \"Midnight In Harlem\" (Solo)",
-   "video_channel": "Tedeschi Trucks Band",
-   "seconds": 173
-  },
   "dcb03ce3-67a5-4eb3-b2d1-2a12d93a38f3::Live at the Regal": {
    "song": "Every Day I Have the Blues",
    "video_id": "sl9tGmg4p88",
@@ -104,19 +96,6 @@
    "video_title": "Spoonful",
    "video_channel": "Howlin' Wolf - Topic",
    "seconds": 170
-  },
-  "f5426431-f490-4678-ad44-a75c71097bb4::Texas Flood": {
-   "song": "Lenny",
-   "video_id": "",
-   "checked": "2026-12-31"
-  },
-  "06fb1c8b-566e-4cb2-985b-b467c90781d4::Electric Ladyland": {
-   "song": "All Along the Watchtower",
-   "video_id": "n1eZxT6Khog",
-   "checked": "2026-12-31",
-   "video_title": "All Along The Watchtower (previously unreleased alternate mix)",
-   "video_channel": "Jimi Hendrix - Topic",
-   "seconds": 242
   },
   "3f6ae36d-ffdb-40cf-98e6-8023cb1c41c9::Live": {
    "song": "You've Got a Friend",
@@ -238,11 +217,6 @@
    "video_channel": "The Rolling Stones - Topic",
    "seconds": 342
   },
-  "82b1f5fd-cd31-41a9-b5d4-7e33f0eb9751::Otis Blue/Otis Redding Sings Soul": {
-   "song": "I've Been Loving You Too Long",
-   "video_id": "",
-   "checked": "2026-12-31"
-  },
   "afdb7919-059d-43c1-b668-ba1d265e7e42::What's Going On": {
    "song": "What's Going On",
    "video_id": "xBvnBzjLJsc",
@@ -298,11 +272,6 @@
    "video_title": "I'll Go Crazy (Live At The Apollo Theater, 1962)",
    "video_channel": "James Brown - Topic",
    "seconds": 126
-  },
-  "b7ec4c54-1f93-4bf2-957f-7b9921ab84ea::There's a Riot Goin' On": {
-   "song": "Family Affair",
-   "video_id": "",
-   "checked": "2026-12-31"
   },
   "d1947987-9614-49ae-bd36-8000e6b6f7d0::Mothership Connection": {
    "song": "Give Up the Funk",
@@ -360,11 +329,6 @@
    "video_channel": "Herbie Hancock - Topic",
    "seconds": 942
   },
-  "4756395c-57ed-4a63-afb2-01117f14dff6::Blues Breakers with Eric Clapton": {
-   "song": "All Your Love",
-   "video_id": "",
-   "checked": "2026-12-31"
-  },
   "6cb5d1ca-03ce-4656-92f5-bf35f53d1582::Fire and Water": {
    "song": "All Right Now",
    "video_id": "7cQ4jNDRTOo",
@@ -421,11 +385,6 @@
    "video_channel": "TheByrdsVEVO",
    "seconds": 155
   },
-  "c296e10c-110a-4103-9e77-47bfebb7fb2e::Catch a Fire": {
-   "song": "Concrete Jungle",
-   "video_id": "",
-   "checked": "2026-12-31"
-  },
   "4f48167c-29b8-4bde-a749-6803ce0a3922::The Natch'l Blues": {
    "song": "She Caught the Katy",
    "video_id": "NYWLDTgmS9s",
@@ -433,11 +392,6 @@
    "video_title": "She Caught The Katy & Left Me A Mule To Ride (Album Version)",
    "video_channel": "Taj Mahal - Topic",
    "seconds": 207
-  },
-  "9689aa5a-4471-4fb4-9721-07cecda0fa9f::The Low End Theory": {
-   "song": "Verses from the Abstract",
-   "video_id": "",
-   "checked": "2026-12-31"
   },
   "D'Angelo::Voodoo": {
    "song": "Untitled (How Does It Feel)",
@@ -471,19 +425,6 @@
    "video_channel": "DaftPunkVEVO",
    "seconds": 554
   },
-  "9119e57f-1086-48b2-8a93-57feacb7f6d9::Snowflakes Are Dancing": {
-   "song": "Snowflakes Are Dancing",
-   "video_id": "",
-   "checked": "2026-12-31"
-  },
-  "7002bf88-1269-4965-a772-4ba1e7a91eaa::Bach: The Goldberg Variations": {
-   "song": "Goldberg Variations: Aria",
-   "video_id": "5xIrg3qZ3KA",
-   "checked": "2026-12-31",
-   "video_title": "Glenn Gould - Bach: The Goldberg Variations - Aria (1955 versus 1981)",
-   "video_channel": "Glenn Gould",
-   "seconds": 150
-  },
   "8f2422ab-0ec6-4c92-80c4-afe9622fab32::Getz/Gilberto": {
    "song": "The Girl from Ipanema",
    "video_id": "v5DZ5clg-bg",
@@ -491,31 +432,6 @@
    "video_title": "The Girl From Ipanema",
    "video_channel": "Stan Getz - Topic",
    "seconds": 175
-  },
-  "4bd19b19-4ef4-42e0-ac5c-a21f709d248b::風街ろまん": {
-   "song": "風をあつめて",
-   "video_id": "",
-   "checked": "2026-12-31"
-  },
-  "078be324-de92-4c72-9371-65bdcf324154::HOSONO HOUSE": {
-   "song": "恋は桃色",
-   "video_id": "",
-   "checked": "2026-12-31"
-  },
-  "0d27f48b-c8d7-464b-85e5-5a2b823436c9::ひこうき雲": {
-   "song": "ひこうき雲",
-   "video_id": "",
-   "checked": "2026-12-31"
-  },
-  "e4aa4f0c-3d21-4ad2-ad2a-7d34da50373e::A LONG VACATION": {
-   "song": "君は天然色",
-   "video_id": "",
-   "checked": "2026-12-31"
-  },
-  "200f9a9d-8d9d-47de-853a-c89c12d14212::憂歌団": {
-   "song": "嫌んなった",
-   "video_id": "",
-   "checked": "2026-12-31"
   },
   "e01c3376-15fa-40d7-b747-5f219bdefdd7::Aja": {
    "song": "Peg",
@@ -612,14 +528,6 @@
    "video_title": "Sweet Thing (2015 Remaster)",
    "video_channel": "Van Morrison - Topic",
    "seconds": 263
-  },
-  "985c709c-7771-4de3-9024-7bda29ebe3f9::Come Away with Me": {
-   "song": "Don't Know Why",
-   "video_id": "ZY7F59xiEcY",
-   "checked": "2026-12-31",
-   "video_title": "Don't Know Why (First Sessions Demo)",
-   "video_channel": "Norah Jones - Topic",
-   "seconds": 190
   }
  }
 }

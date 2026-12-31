@@ -33,6 +33,13 @@ class PrincipalSongs(unittest.TestCase):
         self.assertEqual(self.run_it(items, bad=('live',))['video_id'], 'other')
         self.assertEqual(self.run_it(items[:1])['video_id'], '')
 
+    def test_other_take(self):
+        a = {'artist': 'Norah Jones', 'title': 'Come Away with Me', 'song': "Don't Know Why"}
+        self.assertEqual(ps.score(item('d', "Don't Know Why (First Sessions Demo)", 'Norah Jones - Topic'), a), 0)
+        self.assertGreater(ps.score(item('d', "Don't Know Why", 'Norah Jones - Topic'), a), 0)
+        b = {'artist': 'Eiichi Ohtaki', 'ja': '大滝詠一', 'title': 'A LONG VACATION', 'song': '君は天然色'}
+        self.assertGreater(ps.score(item('k', '君は天然色', '大瀧詠一 - Topic'), b), 0)
+
     def test_names(self):
         a = {'artist': 'Derek and the Dominos', 'title': 'Layla and Other Assorted Love Songs', 'song': 'Layla'}
         self.assertGreater(ps.score(item('a', 'Layla', 'Derek & The Dominos - Topic'), a), 0)

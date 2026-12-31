@@ -22,6 +22,20 @@ NOTE = '校長室でかける曲の動画（指示書 094）。scripts/principal
 LIMIT = 85  # 1日に使える検索は約100回
 
 
+# 同じ人の録音が、別の名義のチャンネルにあるもの
+ALIASES = {
+    'Stevie Ray Vaughan': ['Stevie Ray Vaughan & Double Trouble'],
+    'John Mayall & the Bluesbreakers': ['John Mayall', "John Mayall & The Blues Breakers", 'Bluesbreakers'],
+    'Bob Marley & The Wailers': ['Bob Marley', 'The Wailers'],
+    'Eiichi Ohtaki': ['大瀧詠一'],
+    'Yumi Matsutoya': ['荒井由実', '松任谷由実'],
+    'Haruomi Hosono': ['細野晴臣'],
+    'Happy End': ['はっぴいえんど'],
+}
+# 話に出てくる録音と違うもの（一部だけ・試し録り・聴き比べ）
+OTHER_TAKE = re.compile(r'\b(?:solo|demo|alternate|unreleased|versus|vs|rehearsal|teaser|trailer|excerpt|outtake)\b', re.I)
+
+
 def key_of(a):
     return f"{a.get('artist_id') or a['artist']}::{a['title']}"
 
@@ -32,7 +46,7 @@ def is_live(a):
 
 def names(a):
     """チャンネル名と比べる名前。「and」と「&」、頭の「The」の違いは同じ人とみる"""
-    out = {a['artist'], a.get('ja') or a['artist']}
+    out = {a['artist'], a.get('ja') or a['artist'], *ALIASES.get(a['artist'], [])}
     out |= {re.sub(r'\band\b', '&', n) for n in out} | {n.replace('&', 'and') for n in out}
     return out | {re.sub(r'^the\s+', '', n, flags=re.I) for n in out} | {'The ' + n for n in out if n.isascii()}
 
@@ -41,6 +55,8 @@ def score(item, a):
     """公式の動画だけが 0 より大きくなる。同じアルバムの録音なら足す"""
     snippet = item.get('snippet', {})
     if not has_song_title(snippet.get('title', ''), a['song']):
+        return 0
+    if OTHER_TAKE.search(snippet.get('title', '')) and not OTHER_TAKE.search(a['song']):
         return 0
     # ライブ盤の曲は「live」と書いてあってよい
     song = a['song'] + (' live' if is_live(a) else '')
@@ -94,7 +110,8 @@ def resolve(stories, songs, key, request=api_get, today=None):
             print(f'検索{LIMIT}回の上限に達しました')
             break
         searches += 1
-        words = [a['artist'], a['song']] + ([a['title']] if is_live(a) else [])
+        who = a['artist'] if a['song'].isascii() else (ALIASES.get(a['artist']) or [a.get('ja') or a['artist']])[0]
+        words = [who, a['song']] + ([a['title']] if is_live(a) else [])
         try:
             found = request('search', {'part': 'snippet', 'type': 'video', 'maxResults': 15, 'q': ' '.join(words)}, key)
             items = sorted((i for i in found.get('items', []) if i.get('id', {}).get('videoId') and score(i, a) > 0), key=lambda i: -score(i, a))
@@ -115,6 +132,9 @@ def resolve(stories, songs, key, request=api_get, today=None):
                 break
         if not row['video_id']:
             print(f"{a['artist']} / {a['song']}: 条件に合う公式の動画がありません")
+            for i in found.get('items', [])[:5]:  # なぜ外れたかを後から見られるように
+                mark = '埋め込めない・日本で見られない' if i.get('id', {}).get('videoId') in {x['id']['videoId'] for x in items} else '公式でない・題が違う'
+                print(f"    {mark}: {html.unescape(i['snippet']['title'])} @ {html.unescape(i['snippet']['channelTitle'])}")
         out[k] = row
     return out
 
