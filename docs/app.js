@@ -566,6 +566,14 @@
     $("#about-back").onclick = () => { location.hash = state.aboutBack || H("/"); };
     renderAbout();
   }
+  function recordBox() {
+    const box = h("div", { class: "rec-box" }, h("p", { class: "about-note" }, "準備しています…"));
+    const mount = () => window.Record.mount(box, () => location.reload());
+    if (window.Record) mount();
+    else window.loadFresh("record.js").then((code) => { const sc = document.createElement("script"); sc.textContent = `${code}\n//# sourceURL=record.js`; document.body.append(sc); mount(); })
+      .catch(() => box.replaceChildren(h("p", { class: "about-note" }, "いまは使えません。開き直してください。")));
+    return box;
+  }
   function renderAbout() {
     const body = $("#about-body");
     const full = state.full || state.data;
@@ -626,6 +634,10 @@
       sec("この端末に残るもの",
         h("p", {}, "ハート、持ち物、謎解きの記録、読んだ解説の記録、リクエストの一覧は、この端末のブラウザの中だけに残ります。ほかの人には見えません。ブラウザのデータを消すと消えます。"),
         h("p", { class: "about-principal" }, "校長室の記録（気分の日記と、前に校長に教えた曲）も、この端末の中だけに残ります。謎解きを最初からにしても消えません（生徒手帳の「校長室の記録」で1枚ずつ消せます）。")),
+      // 101: 中身は record.js
+      sec("記録を移す",
+        h("p", {}, "この端末の記録を1つのファイルにして、ほかの端末で読みこめます。ファイルはどこにも送りません。"),
+        recordBox()),
       sec("リクエスト係",
         h("p", {}, "係の端末では、黒板にいない人をリクエストの候補に入れ、まとめて送れます。"),
         h("button", { class: "chip about-requester", type: "button", onclick: () => {

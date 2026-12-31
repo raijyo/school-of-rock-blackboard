@@ -730,7 +730,7 @@
     const [kind, a] = n.k.split(":");
     if (kind === "doc") { const d = D.docs[a]; return d ? { where: d.where, text: d.text } : null; }
     if (kind === "item") { const it = item(a); return it ? { where: it.where, text: `${it.name}があった` } : null; }
-    if (kind === "back") { const it = item(a); return it ? { where: `${it.name}の裏`, text: n.t || "" } : null; }
+    if (kind === "back") { const it = item(a); return it ? { where: `${it.name}の裏`, text: n.t || (it.back ? `裏に数字が1つ: ${it.back}` : "") } : null; } // 101
     if (kind === "say") { const P = D.puzzles[a]; return P ? { where: `${P.name}（試したときの返事）`, text: n.t || "", say: true } : null; }
     if (kind === "solved") { const P = D.puzzles[a], x = D.explain[a]; return P ? { where: P.name, text: x ? x.text : "", solved: a } : null; }
     return null;
