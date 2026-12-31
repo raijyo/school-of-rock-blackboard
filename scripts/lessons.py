@@ -24,6 +24,7 @@ from urllib.parse import urlparse
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import ids  # noqa: E402  前の ID を別名（alt）として扱う（指示書 037）
 from ids import read_graph  # noqa: E402  graph_more.json も足して読む（指示書 077）
+import wording  # noqa: E402  言い回しの「見直してほしい所」（指示書 097）
 
 ROOT = Path(__file__).resolve().parent.parent
 LESSONS = ROOT / "docs" / "data" / "lessons"
@@ -761,6 +762,14 @@ def check_teachers(nodes):
             for ed in ("world", "jp") for room, tid in (t.get(ed) or {}).items() if nodes and tid not in nodes]
 
 
+def _read_json_or_none(p):
+    try:
+        d = json.loads(Path(p).read_text(encoding="utf-8"))
+        return d if isinstance(d, dict) else None
+    except (OSError, ValueError):
+        return None
+
+
 def main():
     ap = argparse.ArgumentParser(description="特別授業の書き方を確かめる")
     ap.add_argument("--check", action="store_true", help="確かめる")
@@ -788,12 +797,18 @@ def main():
             sys.exit(1)
         return
     if a.check_part:
-        errs = []
+        errs, notes = [], []
         for f in a.check_part:
             if Path(f).suffix == ".json" and (Path(f).exists()):
                 e = check_part(f, nodes)
                 print(f"{'✗' if e else '✓'} {f}" + (f"（直すところ {len(e)}件）" if e else ""))
                 errs += e
+                if re.fullmatch(r"\d{2}", Path(f).stem):
+                    notes += wording.lesson_notes(f, _read_json_or_none)
+        # 言い回しの注意（指示書 097）: 失敗にはしない
+        for n in notes:
+            print(n)
+        print(f"見直してほしい所 {len(notes)} か所（失敗にはしません。書き方は data/stories/README.md の「きざな言い方をしない」）")
         if errs:
             print("\n".join(f"    - {e}" for e in errs))
             print(f"直すところが {len(errs)} 件あります。data/lessons/README.md と docs/data/lessons/README.md の決まりを見てください")

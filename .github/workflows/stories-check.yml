@@ -5,7 +5,7 @@ name: 解説の確認
 on:
   pull_request:
     branches: [main]
-    paths: ["docs/data/stories/**", "data/stories/**", "scripts/stories.py", ".github/workflows/stories-check.yml"]
+    paths: ["docs/data/stories/**", "data/stories/**", "scripts/stories.py", "scripts/wording.py", "tests/test_wording.py", ".github/workflows/stories-check.yml"]
 
 permissions:
   contents: read
@@ -34,6 +34,9 @@ jobs:
           else
             python scripts/stories.py --check
           fi
+      # 言い回しの注意（指示書 097）は上の確認の記録に「△」で出る（失敗にはしない）。ここでは注意の決まりそのものを確かめる
+      - name: 言い回しの注意の決まりの確認
+        run: python -m unittest tests/test_wording.py -v
       # 出典を開いて、開けないもの・名前がないもの・本文の年がどの出典にもないものを出す（指示書 057）。
       # 相手の都合で開けないこともあるので、失敗にはせず「見てほしい所」として記録に出す
       - name: 出典を確かめる（見てほしい所）
