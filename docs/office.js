@@ -265,8 +265,21 @@
   const DONE = []; // 確認用: 聴き終えた曲の記録（いつ話し始め、いつ黙ったか）
   function player() {
     if (PL) return PL;
-    PL = window.YTPlayer.create(ui.ytBox, { volume: () => mem.vol });
+    if (window.YTPlayer) PL = window.YTPlayer.create(ui.ytBox, { volume: () => mem.vol });
+    else { // 共通のファイルが読めなかったとき: 確認の偽物か、かけられないプレーヤー
+      PL = (window.__OfficePlayer && window.__OfficePlayer(ui.ytBox)) || { load() {}, play() {}, pause() {}, stop() {}, seek() {}, time: () => 0, duration: () => 0, volume() {}, state: () => "error", info: () => ({ st: "error" }) };
+    }
     return PL;
+  }
+  // プレーヤーを作る共通のファイル（docs/ytplayer.js）は、校長室に入ってから読む（廊下を開くときに読む量を増やさない。指示書 099）
+  function needYT() {
+    if (window.YTPlayer) return Promise.resolve();
+    return window.loadFresh("ytplayer.js").then((code) => {
+      if (window.YTPlayer) return;
+      const sc = doc.createElement("script");
+      sc.textContent = `${code}\n//# sourceURL=ytplayer.js`;
+      doc.body.append(sc);
+    }).catch(() => {});
   }
   // 曲を聴きながら話すもの: そのアルバムの say → 残っている話の文 → 今までの話を1つ
   function listenQueue(a, rest, t) {
@@ -1027,7 +1040,7 @@
     if (!ui || ui.root !== root || !root.children.length) build();
     layout();
     window.scrollTo(0, 0);
-    await loadData();
+    await Promise.all([loadData(), needYT()]);
     if (!S) { ui.text.textContent = "校長は留守のようだ（話を読み込めなかった）"; return; }
     ui.measuredW = 0;
     layout();

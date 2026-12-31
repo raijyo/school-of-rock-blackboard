@@ -167,13 +167,13 @@ test("図書室（099）: スマホは1段に3冊、PC は6〜8冊。縦に送�
   await expect.poll(async () => { const r = await page.locator(`#library .lib-shelf[data-room="${target.id}"]`).boundingBox(), q = await page.locator("#library .lib-index").boundingBox(); return Math.abs(r.y - (q.y + q.height)) < 30; }, { timeout: 5000 }).toBe(true);
 });
 
-test("図書室（092）: 廊下を開くときは、図書室のファイルも本の索引も読まない", async ({ page }) => {
+test("図書室（092・099）: 廊下を開くときは、図書室のファイルも本の索引も、曲の一覧もプレーヤーを作るファイルも読まない", async ({ page }) => {
   const got = [];
   page.on("request", (r) => got.push(r.url()));
   await page.goto("index.html#/");
   await expect.poll(() => scene(page), { timeout: 30_000 }).toBe("corridor");
   await page.waitForTimeout(3000);
-  expect(got.filter((u) => /library\.js|stories\/index\.json/.test(u)), "廊下で読んだ図書室のもの").toEqual([]);
+  expect(got.filter((u) => /library\.js|stories\/index\.json|story_songs\.json|ytplayer\.js/.test(u)), "廊下で読んだ図書室のもの").toEqual([]);
   // 図書室に入ると読む
   await page.evaluate(() => { location.hash = "#/library/"; });
   await expect(page.locator("#library .lib-book").first()).toBeAttached({ timeout: 20_000 });
