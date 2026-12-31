@@ -419,7 +419,7 @@
     }
     const back = cameFrom && cameFrom.ed === e && !pendingCover ? cameFrom : null; // もう片方の棟から戻ってきた
     if (!sameEd) { query = back ? back.query : ""; ui.q.value = query; }
-    if (back) cameFrom = null;
+    if (back) { cameFrom = null; opened = null; } // 隣の棟で開いた本は、この図書室にはない（探した字を消さない）
     render(arrange(data));
     seen();
     window.scrollTo(0, 0);
