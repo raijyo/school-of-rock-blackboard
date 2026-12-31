@@ -1663,6 +1663,16 @@
       face: (n, size) => miniFace(n, size),
       open: (k, o) => { state.deepFromApp = true; state.deepListen = o && o.listen ? k : null; location.hash = `#${state.edition === "jp" ? "/jp" : ""}/deep/${encodeURIComponent(k)}`; },
       back: () => { state.lastRoom = "library"; location.hash = H("/"); }, // 廊下の図書室のドアの前へ
+      // 本のない人を探したとき（指示書 102）: 両方の棟の黒板の人から名前で探し、黒板でその人を開く
+      findPerson: (q) => {
+        const norm = (s) => (window.Requests && window.Requests.norm ? window.Requests.norm(s) : String(s || "").normalize("NFKC").toLowerCase().replace(/\s+/g, ""));
+        const t = norm(q);
+        if (t.length < 2) return null;
+        const keys = (n) => [n.name, n.ja].filter(Boolean).map(norm);
+        const all = state.all.nodes;
+        return all.find((n) => keys(n).some((k) => k === t)) || all.find((n) => keys(n).some((k) => k.includes(t))) || null;
+      },
+      board: (n) => goNode(n),
     });
   }
   function route() {

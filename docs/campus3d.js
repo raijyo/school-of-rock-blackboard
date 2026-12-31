@@ -36,6 +36,8 @@
 .c3-room small { font-size: 14px; color: #6a5a4a; }
 .c3-room.here { background: #ffd95a; }
 .c3-room .c3-room-here { color: #2b2219; white-space: nowrap; }
+.c3-room { min-width: min-content; }
+.c3-room .c3-w { white-space: nowrap; }
 .c3-room.closed { background: rgba(220, 214, 200, .94); cursor: default; }
 .c3-here { position: absolute; left: 0; top: 0; font-size: 14px; line-height: 1.2; padding: 2px 6px; border-radius: 8px; background: #ffd95a; color: #2b2219; pointer-events: none; white-space: nowrap; }
 .c3-here[hidden] { display: none; }
@@ -61,7 +63,7 @@
     cv.addEventListener("wheel", onWheel, { passive: false });
     S.onResize = () => { size(); fitAll(true); need(); };
     window.addEventListener("resize", S.onResize);
-    const reset = wrap.querySelector(".c3-reset");
+    const reset = wrap.querySelector(".c3-reset"); S.reset = reset;
     if (reset) reset.onclick = (e) => { e.stopPropagation(); resetView(); };
     buildTags();
     need();
@@ -105,12 +107,15 @@
   // 今いる建物が手前に見える向き（4つの向きから選ぶ）
   function bestYaw(id) {
     const g = S.geo, b = g.blds.find((q) => q.id === id) || g.blds[0], [bx, bz] = center(b), [mx, mz] = g.mid;
-    let best = 0.35, bv = -Infinity;
+    // 4つの向きのうち、いまいる建物が手前の半分に来る向き。その中で模型がいちばん大きく見える向き（縦長のスマホでは縦に長く置く。指示書 102）
+    const cand = [];
     for (let k = 0; k < 4; k++) {
       const y = 0.35 + (k * Math.PI) / 2, zr = (bx - mx) * Math.sin(y) + (bz - mz) * Math.cos(y);
-      if (zr > bv) { bv = zr; best = y; }
+      cand.push({ y, zr, s: S.W ? fitFor(allPts(), y, 0.94, 0.9).s : 0 });
     }
-    return best;
+    const front = cand.filter((q) => q.zr > 0);
+    const pool = front.length ? front : [cand.reduce((a, q) => (q.zr > a.zr ? q : a))];
+    return pool.reduce((a, q) => (q.s > a.s * 1.02 || (q.s >= a.s / 1.02 && q.zr > a.zr) ? q : a)).y;
   }
   // 全体が入る大きさ
   function fitFor(pts, yaw, padW, padH) {
@@ -144,7 +149,7 @@
     need();
   }
   function resetView() {
-    S.opened = null;
+    S.opened = null; S.openRot = false;
     for (const k of Object.keys(S.prog)) S.prog[k] = reduce() ? 0 : S.prog[k];
     S.vel = 0;
     S.yaw = S.anim ? S.yaw : S.yaw;
@@ -163,8 +168,11 @@
     const k = Math.round((S.yaw - 0.18) / (2 * Math.PI)), yaw = k * 2 * Math.PI + 0.18;
     const top = b.h * 0.3 + 10;
     const pts = [[b.x, 0, b.z], [b.x + b.w, 0, b.z], [b.x + b.w, 0, b.z + b.d], [b.x, 0, b.z + b.d], [b.x, top, b.z], [b.x + b.w, top, b.z + b.d]];
-    const f = fitFor(pts, yaw, 0.96, 0.8);
-    goTo({ s: f.s, cx: f.cx, cz: f.cz, yaw }, false);
+    // 縦長の画面（スマホ）では、建物を縦に置いたほうが大きく見えるなら縦に置く（部屋の名札が広くなる。指示書 102）。向きはいつも同じ回し方
+    let f = fitFor(pts, yaw, 0.96, 0.8), turn = yaw;
+    if (S.H > S.W * 1.15) { const g = fitFor(pts, yaw + Math.PI / 2, 0.8, 0.72); if (g.s > f.s * 1.15) { f = g; turn = yaw + Math.PI / 2; } } // 縦に置くときは、横に広がる名札のぶん余白を広く
+    S.openRot = turn !== yaw;
+    goTo({ s: f.s, cx: f.cx, cz: f.cz, yaw: turn }, false);
     buildTags();
     need();
   }
@@ -204,7 +212,7 @@
     const r = S.cv.getBoundingClientRect();
     const id = hit(e.clientX - r.left, e.clientY - r.top);
     if (id) { if (S.opened === id) return; openBld(id); }
-    else if (S.opened) { S.opened = null; buildTags(); need(); }
+    else if (S.opened) { S.opened = null; S.openRot = false; buildTags(); need(); }
   }
   function onWheel(e) {
     e.preventDefault();
@@ -426,7 +434,10 @@
           bt.type = "button";
           bt.dataset.key = r.key;
           bt.dataset.i = String(i);
-          bt.append(el("span", "", r.name));
+          // 名前は言葉の切れ目（・）でだけ折る（「レゲ／エ・ス／カ」のように字の途中で折らない。指示書 102）
+          const nm = el("span", "c3-nm");
+          r.name.split(/(?<=・)/).forEach((w, k) => { if (k) nm.append(document.createElement("wbr")); nm.append(el("span", "c3-w", w)); });
+          bt.append(nm);
           if (r.closed) { bt.append(el("small", "", "準備中")); bt.disabled = true; }
           if (r.here) bt.append(el("small", "c3-room-here", "いまここ")); // 開いた建物では、いまいる部屋の名札の中に出す（外の札は名札に重なるため）
           bt.setAttribute("aria-label", r.closed ? `${r.name}（準備中）` : `${r.name}へ行く`);
@@ -451,15 +462,19 @@
       if (r.bt.hidden) continue;
       const c = r.i % b.cols, w = Math.floor(r.i / b.cols), cw = b.w / b.cols, cd = b.d / b.rows, L = lift(b.id);
       const p = proj(b.x + (c + 0.5) * cw, L + 1, b.z + (w + 0.5) * cd);
-      const a = proj(b.x + c * cw, L, b.z), q = proj(b.x + (c + 1) * cw, L, b.z);
-      const wpx = Math.max(r.bt.classList.contains("here") ? 68 : 44, Math.min(160, Math.abs(q[0] - a[0]) - 6)); // 「いまここ」の4字が1行に入る幅
-      r.bt.style.width = `${Math.round(wpx)}px`; // 幅を決めてから高さを測る（狭い名札は2〜3行になる）
-      rp.push({ r, b: b.id, w, x: p[0], y: p[1], wpx, h: r.bt.offsetHeight || 44 });
+      // 部屋の床の4つの角が画面で横にどれだけ広がるか（建物を縦に置いたときも同じに測る）
+      const xs = [[c, w], [c + 1, w], [c, w + 1], [c + 1, w + 1]].map(([i, j]) => proj(b.x + i * cw, L, b.z + j * cd)[0]);
+      const span = S.openRot ? Math.max(...xs) - Math.min(...xs) : Math.abs(xs[1] - xs[0]);
+      const wpx = Math.max(r.bt.classList.contains("here") ? 68 : 44, Math.min(160, span - 6)); // 「いまここ」の4字が1行に入る幅
+      r.bt.style.width = `${Math.round(wpx)}px`; // 幅を決めてから高さを測る（狭い名札は言葉の切れ目で2行になる）
+      // いちばん長い言葉が入らないときは、名札のほうが広がる（min-content）。広がった幅で重なりを見る
+      rp.push({ r, b: b.id, w, x: p[0], y: p[1], wpx: r.bt.offsetWidth || wpx, h: r.bt.offsetHeight || 44 });
     }
     // 狭い画面では部屋の列が近くなるので、名札が重ならないよう、列の間を名札の高さ＋4px まで広げる（真ん中はそのまま）
     const byB = {};
     for (const e of rp) (byB[e.b] = byB[e.b] || []).push(e);
     for (const es of Object.values(byB)) {
+      if (S.openRot) break; // 縦に置いたときは、部屋の列が横に並ぶので広げない（重なりは下の確かめで直す）
       const rows = [...new Set(es.map((e) => e.w))].sort((m, n) => m - n);
       if (rows.length < 2) continue;
       const ry = rows.map((w) => { const xs = es.filter((e) => e.w === w); return xs.reduce((s, e) => s + e.y, 0) / xs.length; });
@@ -488,18 +503,65 @@
       x = Math.max(2, Math.min(S.W - tag.offsetWidth - 2, x)); y = Math.max(2, Math.min(S.H - tag.offsetHeight - 2, y));
       // ほかの名札と重なったら、少し下げる
       for (let k = 0; k < 6; k++) { const hitB = boxes.find((q) => x < q.x + q.w && q.x < x + tag.offsetWidth && y < q.y + q.h && q.y < y + tag.offsetHeight); if (!hitB) break; y = hitB.y + hitB.h + 2; }
-      boxes.push({ x, y, w: tag.offsetWidth, h: tag.offsetHeight });
+      boxes.push({ x, y, w: tag.offsetWidth, h: tag.offsetHeight, b: b.id });
       tag.style.transform = `translate(${Math.round(x)}px, ${Math.round(y)}px)`;
     }
-    // それでも重なる名札は、下へずらす（上から順に）
+    // 名札が地図の枠から出ないよう、横は枠の中に寄せる（建物を縦に置くと、端の名札が外へ出るため。指示書 102）
+    for (const e of rp) e.x = Math.max(e.wpx / 2 + 2, Math.min(S.W - e.wpx / 2 - 2, e.x));
+    // それでも重なる名札は、横か下の空いた所へずらす（上から順に。いちばん近い所。縦に長い枠では、下へだけずらすと枠から出るため）
     const placed = [];
+    const hitP = (e, x, y) => placed.find((o) => o.b === e.b && Math.abs(o.x - x) < (o.wpx + e.wpx) / 2 + 2 && Math.abs(o.y - y) < (o.h + e.h) / 2 + 2);
     for (const e of [...rp].sort((m, n) => m.y - n.y)) {
-      for (let k = 0; k < 8; k++) {
-        const q = placed.find((o) => o.b === e.b && Math.abs(o.x - e.x) < (o.wpx + e.wpx) / 2 + 2 && Math.abs(o.y - e.y) < (o.h + e.h) / 2 + 2);
-        if (!q) break;
-        e.y = q.y + (q.h + e.h) / 2 + 3;
+      if (hitP(e, e.x, e.y)) {
+        const c0 = [[e.x, e.y]], seen = [];
+        let best = null;
+        for (let k = 0; k < 4 && !best; k++) {
+          const next = [];
+          for (const [x, y] of c0) {
+            const q = hitP(e, x, y);
+            if (!q) continue;
+            next.push([q.x + (q.wpx + e.wpx) / 2 + 3, y], [q.x - (q.wpx + e.wpx) / 2 - 3, y], [x, q.y + (q.h + e.h) / 2 + 3]);
+          }
+          for (const [x, y] of next) {
+            if (seen.some(([a, b]) => Math.abs(a - x) < 1 && Math.abs(b - y) < 1)) continue;
+            seen.push([x, y]);
+            const inside = x - e.wpx / 2 >= 2 && x + e.wpx / 2 <= S.W - 2 && y + e.h / 2 <= S.H - 2;
+            const onTag = boxes.some((q) => x - e.wpx / 2 < q.x + q.w + 2 && q.x - 2 < x + e.wpx / 2 && y - e.h / 2 < q.y + q.h + 2 && q.y - 2 < y + e.h / 2);
+            if (inside && !onTag && !hitP(e, x, y)) { const d = Math.hypot(x - e.x, (y - e.y) * 1.5); if (!best || d < best.d) best = { x, y, d }; }
+          }
+          c0.length = 0; c0.push(...next);
+        }
+        if (best) { e.x = best.x; e.y = best.y; }
+        else for (let k = 0; k < 8; k++) { const q = hitP(e, e.x, e.y); if (!q) break; e.y = q.y + (q.h + e.h) / 2 + 3; }
       }
       placed.push(e);
+    }
+    // 下へずらして枠の下から出た分は、その建物の名札をまとめて上へ戻す。建物の名札にかかるときは、建物の名札も上へ寄せる（上の枠は越えない）
+    for (const [bid, es] of Object.entries(byB)) {
+      const bottom = Math.max(...es.map((e) => e.y + e.h / 2)), top = Math.min(...es.map((e) => e.y - e.h / 2));
+      const need = Math.max(0, bottom - (S.H - 2));
+      if (!need) continue;
+      const tb = boxes.find((q) => q.b === bid && q.x < Math.max(...es.map((e) => e.x + e.wpx / 2)) && Math.min(...es.map((e) => e.x - e.wpx / 2)) < q.x + q.w && q.y < top);
+      let ceil = tb ? tb.y + tb.h + 4 : 2;
+      if (tb && need > top - ceil) {
+        const tu = Math.min(need - (top - ceil), tb.y - 2);
+        if (tu > 0) { tb.y -= tu; ceil -= tu; S.tags[bid].style.transform = `translate(${Math.round(tb.x)}px, ${Math.round(tb.y)}px)`; }
+      }
+      const up = Math.min(need, Math.max(0, top - ceil));
+      if (up > 0) for (const e of es) e.y -= up;
+    }
+    // 右下の「向きを戻す」にかかる名札は、そのボタンの左か上の空いている所へ寄せる
+    const rs = S.reset && S.reset.offsetWidth ? { x: S.W - 6 - S.reset.offsetWidth, y: S.H - 6 - S.reset.offsetHeight, w: S.reset.offsetWidth, h: S.reset.offsetHeight } : null;
+    if (rs) {
+      const hitR = (e, x, y) => x - e.wpx / 2 < rs.x + rs.w + 2 && rs.x - 2 < x + e.wpx / 2 && y - e.h / 2 < rs.y + rs.h + 2 && rs.y - 2 < y + e.h / 2;
+      const hitO = (e, x, y) => rp.some((o) => o !== e && Math.abs(o.x - x) < (o.wpx + e.wpx) / 2 + 2 && Math.abs(o.y - y) < (o.h + e.h) / 2 + 2) || boxes.some((q) => x - e.wpx / 2 < q.x + q.w && q.x < x + e.wpx / 2 && y - e.h / 2 < q.y + q.h && q.y < y + e.h / 2);
+      for (const e of rp) {
+        if (!hitR(e, e.x, e.y)) continue;
+        const cands = [[rs.x - e.wpx / 2 - 4, e.y], [e.x, rs.y - e.h / 2 - 4], [rs.x - e.wpx / 2 - 4, rs.y - e.h / 2 - 4]];
+        for (let k = 1; k <= 6; k++) cands.push([e.x, rs.y - e.h / 2 - 4 - k * (e.h + 4)], [rs.x - e.wpx / 2 - 4 - k * 24, e.y]);
+        const c = cands.find(([x, y]) => x - e.wpx / 2 >= 2 && y - e.h / 2 >= 2 && y + e.h / 2 <= S.H - 2 && !hitR(e, x, y) && !hitO(e, x, y));
+        if (c) { e.x = c[0]; e.y = c[1]; }
+      }
     }
     for (const e of rp) {
       e.r.bt.style.transform = `translate(${Math.round(e.x - e.wpx / 2)}px, ${Math.round(e.y - e.h / 2)}px)`;
@@ -515,7 +577,7 @@
       const over = (x, y) => all.reduce((s, q) => s + Math.max(0, Math.min(x + tw, q.x + q.w) - Math.max(x, q.x)) * Math.max(0, Math.min(y + th, q.y + q.h) - Math.max(y, q.y)), 0);
       const fit = (x, y) => [Math.max(2, Math.min(S.W - tw - 2, x)), Math.max(2, Math.min(S.H - th - 2, y))];
       let best = null;
-      for (const [dx, dy] of [[10, -th - 6], [-tw - 10, -th - 6], [10, 6], [-tw - 10, 6], [-tw / 2, -th - 10], [-tw / 2, 10]]) {
+      for (const [dx, dy] of [[10, -th - 6], [-tw - 10, -th - 6], [10, 6], [-tw - 10, 6], [-tw / 2, -th - 10], [-tw / 2, 10], [14, -th / 2], [-tw - 14, -th / 2], [-tw / 2, -th - 30], [-tw / 2, 30], [24, -th - 24], [-tw - 24, -th - 24], [24, 24], [-tw - 24, 24]]) {
         const [x, y] = fit(p[0] + dx, p[1] + dy), o = over(x, y);
         if (!best || o < best.o) best = { x, y, o };
         if (!o) break;
