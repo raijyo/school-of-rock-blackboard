@@ -1103,7 +1103,8 @@
   // 教室のドアと同じ間隔で廊下に並ぶ。職員室は廊下のいちばん奥（指示書 014）
   // 進路相談室（指示書 024）は職員室のとなり
   // 音楽室（指示書 010）は、教室のドアのすぐあと
-  const SPECIAL_DOORS = [{ id: "music", at: "end", name: "音楽室", sub: "楽器の名手" }, { id: "career", at: "end", name: "進路相談室", sub: "次の1枚" }, { id: "staff", at: "end", name: "職員室", sub: "先生たち" }];
+  // 図書室（指示書 092）は職員室の奥（校長室の手前）。前からある物の場所を動かさないよう、いちばん後ろに足す
+  const SPECIAL_DOORS = [{ id: "music", at: "end", name: "音楽室", sub: "楽器の名手" }, { id: "career", at: "end", name: "進路相談室", sub: "次の1枚" }, { id: "staff", at: "end", name: "職員室", sub: "先生たち" }, { id: "library", at: "end", name: "図書室", sub: "深い解説" }];
   function slotOfSpecial(sp) {
     const st = SPECIAL_DOORS.filter((q) => q.at === "start"), mid = SPECIAL_DOORS.filter((q) => q.at === "middle"), end = SPECIAL_DOORS.filter((q) => q.at === "end");
     if (sp.at === "start") return st.indexOf(sp);
@@ -2106,6 +2107,26 @@
         const cols = ["#d8402e", "#2f6fd0", "#e2b84a", "#3aa05a", "#8a4ad0", "#f4f1e6"];
         for (let r = 0; r < 2; r++) { R(g, bx, y0 + 46 + r * 16, 28, 2, "#6a4424"); for (let i = 0; i < 9; i++) { R(g, bx + 2 + i * 3, y0 + 33 + r * 16, 2, 12, cols[(i + r * 2) % cols.length]); R(g, bx + 2 + i * 3, y0 + 33 + r * 16, 1, 12, "#ffffff30"); } }
         doorFinish(g, x0, y0, false); doorSpill(g, x0, y0, "#ffc888");
+        R(g, dx - 40, y0 - 30, 80, 20, "#f4f1e6"); R(g, dx - 40, y0 - 12, 80, 2, "#cfc6ae"); R(g, dx - 40, y0 - 30, 80, 1, "#ffffff");
+        continue;
+      }
+      if (sp.id === "library") {
+        // 図書室: 深い緑の木の戸に、本棚の見える細長い窓と「図書」の札。横に、本の返却台
+        R(g, x0 - 6, y0 - 6, DW + 12, DH + 6, "#2a3a2e"); R(g, x0 - 4, y0 - 4, DW + 8, 1, "#4a5a4c");
+        panelDoor(g, x0, y0, "#3e5e48", "#2a4232", "#5a7e62");
+        g.globalAlpha = 0.35; grain(g, x0 + 3, y0 + 4, DW - 6, 48, "#2a4232", 71, 5); g.globalAlpha = 1;
+        R(g, x0 + 9, y0 + 8, DW - 18, 34, "#2a1a10"); R(g, x0 + 10, y0 + 9, DW - 20, 32, "#3a2616"); // 窓の中の本棚
+        const bk = ["#8a2e2a", "#2e4a7a", "#3a6a3a", "#e2b84a", "#5a3a7a", "#d8cfb8"];
+        for (let r = 0; r < 3; r++) { R(g, x0 + 10, y0 + 19 + r * 10, DW - 20, 1, "#6a4428"); for (let i = 0; i < Math.floor((DW - 22) / 3); i++) R(g, x0 + 11 + i * 3, y0 + 11 + r * 10 + ((i * 7 + r) % 3), 2, 8 - ((i * 7 + r) % 3), bk[(i + r * 2) % bk.length]); }
+        g.globalAlpha = 0.18; R(g, x0 + 10, y0 + 9, DW - 20, 32, "#fff4c8"); g.globalAlpha = 1; // 窓からもれる、あたたかい明かり
+        R(g, x0 + DW / 2 - 9, y0 + 46, 18, 9, "#f4efe0"); R(g, x0 + DW / 2 - 9, y0 + 46, 18, 1, "#ffffff"); R(g, x0 + DW / 2 - 6, y0 + 49, 12, 1, "#2b2219"); R(g, x0 + DW / 2 - 6, y0 + 52, 12, 1, "#2b2219"); // 「図書」の札（線で見せる）
+        knob(g, x0 + DW - 10, y0 + 62);
+        doorFinish(g, x0, y0, false); doorSpill(g, x0, y0, "#ffe2a8");
+        // 返却台: 木の台に、立てた本と寝かせた本
+        const bx = x0 + DW + 12;
+        R(g, bx, y0 + 44, 28, 4, "#7a5232"); R(g, bx, y0 + 44, 28, 1, "#9a6a42"); R(g, bx + 2, y0 + 48, 3, DH - 48, "#5a3820"); R(g, bx + 23, y0 + 48, 3, DH - 48, "#5a3820");
+        for (let i = 0; i < 5; i++) R(g, bx + 2 + i * 4, y0 + 30 + (i % 2) * 3, 3, 14 - (i % 2) * 3, bk[i % bk.length]);
+        R(g, bx + 1, y0 + 41, 24, 3, "#2e4a7a"); R(g, bx + 1, y0 + 41, 24, 1, "#5a7aaa");
         R(g, dx - 40, y0 - 30, 80, 20, "#f4f1e6"); R(g, dx - 40, y0 - 12, 80, 2, "#cfc6ae"); R(g, dx - 40, y0 - 30, 80, 1, "#ffffff");
         continue;
       }

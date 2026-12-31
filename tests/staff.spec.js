@@ -57,7 +57,8 @@ test("職員室（014）: 案内図から入れ、世界は10人の先生がい�
 test("職員室（014）: 廊下の職員室のドアの名札からも入れる", async ({ page }) => {
   await corridor(page);
   const d = await page.evaluate(() => window.School._debug());
-  await page.evaluate((x) => window.School._look(x), d.worldW);
+  // 職員室の奥に図書室のドアができた（指示書 092）ので、職員室のドアの所を見る
+  await page.evaluate((x) => window.School._look(x), d.specials.find((x) => x.id === "staff").x);
   await page.waitForTimeout(300);
   await page.locator(".plate-label.special[data-special=\"staff\"]").click();
   await expect.poll(async () => (await staff(page)).scene, { timeout: 20_000 }).toBe("staff");
