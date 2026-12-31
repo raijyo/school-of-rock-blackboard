@@ -12,7 +12,8 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          fetch-depth: 100
+          fetch-depth: 0 # いちばん最初のコミットまで見る
+          filter: blob:none
       - name: コミットの文と、プルリクエストの題と本文を取り出す
         env:
           TITLE: ${{ github.event.pull_request.title }}
