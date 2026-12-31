@@ -301,7 +301,7 @@ const SONGS = JSON.parse(fs.readFileSync(path.join(__dirname, "..", "docs", "dat
 const fakeState = (page) => page.evaluate(() => (window.__fakeYTPlayer ? window.__fakeYTPlayer.state() : null));
 const withSong = () => KEYS.filter((k) => SONGS[k] && /^[A-Za-z0-9_-]{11}$/.test(SONGS[k].video_id || ""));
 // 開いている図書室で、曲のある本（♪ の付いた本）
-const shelfWithSong = (page) => page.evaluate(() => [...document.querySelectorAll("#library .lib-book")].filter((b) => b.querySelector(".lib-note")).map((b) => b.dataset.k));
+const shelfWithSong = (page) => page.evaluate(() => [...document.querySelectorAll("#library .lib-book[data-k]")].filter((b) => b.querySelector(".lib-note")).map((b) => b.dataset.k));
 // 偽物のプレーヤーは tests/tour-off.js がどの確認でも入れている。ここでは決めごと（曲の長さ・再生できない）だけ渡す
 const useFakeYT = (page, cfg) => page.addInitScript((c) => { window.__fakeYT = c; }, cfg);
 
@@ -350,7 +350,7 @@ test("図書室（099）: 「聴きながら読む」で曲が始まり、最後
 
 test("図書室（099）: 曲のない本に、押せない聴くボタンが出ない。曲のある本だけに ♪", async ({ page }) => {
   await openLib(page);
-  const r = await page.evaluate((S) => [...document.querySelectorAll("#library .lib-book")].map((b) => ({ k: b.dataset.k, note: !!b.querySelector(".lib-note"), song: !!S[b.dataset.k] })), SONGS);
+  const r = await page.evaluate((S) => [...document.querySelectorAll("#library .lib-book[data-k]")].map((b) => ({ k: b.dataset.k, note: !!b.querySelector(".lib-note"), song: !!S[b.dataset.k] })), SONGS);
   expect(r.filter((x) => x.note !== x.song), "♪ と曲の有無が合わない本").toEqual([]);
   const none = r.find((x) => !x.song);
   if (none) {
