@@ -60,9 +60,6 @@ async function machineSpeed(page) {
   return { ms, rate: Math.round(rate * 100) / 100 };
 }
 
-// 基準の時間を決めるあいだだけ、今までの4倍でも同じ機械で測って記録に出す（指示書 091 の報告の表のため）
-const COMPARE = false;
-
 // CPU を遅くする。label は記録に出す名前。戻り値の set(1) で元に戻す。fixed を渡すと、その倍率（比べるため）
 async function slowCPU(page, label, cdp, fixed) {
   const s = await machineSpeed(page);
@@ -109,4 +106,4 @@ async function watch(page) {
   };
 }
 
-module.exports = { watch, slowCPU, machineSpeed, addHeavy, REF_MS, COMPARE };
+module.exports = { watch, slowCPU, machineSpeed, addHeavy, REF_MS };

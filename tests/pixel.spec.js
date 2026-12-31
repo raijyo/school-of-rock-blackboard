@@ -1,7 +1,7 @@
 // 教室と職員室のドット絵（指示書 007）の確認。前は公開中のページ（main）、後はこのブランチ。
 // 画像は tests/screens/007/ に残し、CI ではログにも出す（「SHOT 名前 番号/数 base64」の行。作業する人がログから画像に戻す）
 const { test, expect } = require("@playwright/test");
-const { slowCPU, COMPARE, watch } = require("./cpu-speed");
+const { slowCPU, watch } = require("./cpu-speed");
 require("./tour-off")(test);
 const fs = require("fs");
 const path = require("path");
@@ -103,13 +103,10 @@ test("速さ（007）: CPU を4倍遅くしても、教室と職員室の描画�
   const wr = await watch(page);
   const fpsRoom = await measure();
   console.log(`CPU091 教室を測っている間 ${await wr.stop()}`);
-  let room4 = null, staff4 = null;
-  if (COMPARE) { await cpu.set(4); await page.waitForTimeout(500); room4 = await measure(); await cpu.set(cpu.rate); }
   await page.evaluate(() => { location.hash = "#/staff/"; });
   await expect.poll(async () => (await page.evaluate(() => window.School._staff().scene)), { timeout: 30_000 }).toBe("staff");
   await page.waitForTimeout(1500);
   const fpsStaff = await measure();
-  if (COMPARE) { await cpu.set(4); await page.waitForTimeout(500); staff4 = await measure(); console.log(`CPU091 教室と職員室（比べるため、今までの4倍） 機械の速さ=${cpu.ms.toFixed(1)}ms 倍率=4.00 結果=教室 ${room4.toFixed(1)}コマ/秒 職員室 ${staff4.toFixed(1)}コマ/秒`); }
   await cpu.set(1);
   cpu.line(`教室 ${fpsRoom.toFixed(1)}コマ/秒 職員室 ${fpsStaff.toFixed(1)}コマ/秒`);
   console.log(`FPS 教室 ${fpsRoom.toFixed(1)} 職員室 ${fpsStaff.toFixed(1)}（CPU 倍率 ${cpu.rate.toFixed(2)}、5秒の平均）`);
