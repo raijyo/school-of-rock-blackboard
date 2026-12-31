@@ -8,8 +8,8 @@
   const KEY = "office.v1";
   const doc = document;
   const MOOD_WAIT = 12000; // 気分の質問に答えないとき、先へ進むまで
-  const TYPE_MS = 35; // 1文字が出る間
-  const DWELL_MIN = 2500, DWELL_PER = 80; // 吹き出しを出しておく時間: 文字がすべて出てから max(2.5秒, 1文字 80ミリ秒)
+  const TYPE_MS = 90; // 1文字が出る間（校長は静かにゆっくり話す。raijyo さん 2026-12-31）
+  const DWELL_MIN = 4000, DWELL_PER = 110; // 吹き出しを出しておく時間: 文字がすべて出てから max(4秒, 1文字 110ミリ秒)
   const PLACES = ["window", "guitar", "epiano", "organ", "shelf"];
 
   // ---------------------------------------------------------------- 記録
@@ -349,14 +349,14 @@
     const line = el("div", "ofc-a-line");
     line.append(el("b", "ofc-a-title", a.title), el("span", "ofc-a-artist", a.ja || a.artist), el("small", "ofc-a-year", a.year ? `${a.year}年` : ""));
     info.append(line);
-    info.append(albumActs(a));
+    info.append(albumActs(a, false)); // 話の途中で外のページへ移らないよう、札に「聴く」は出さない（棚には出す）
     card.append(info);
   }
-  function albumActs(a) {
+  function albumActs(a, listen = true) {
     const acts = el("div", "ofc-acts");
     const l = el("a", "ofc-listen", "▶ 聴く");
     l.href = listenURL(a); l.target = "_blank"; l.rel = "noopener";
-    acts.append(l);
+    if (listen) acts.append(l);
     const n = nodeOf(a.artist_id);
     if (n && ctx.board) acts.append(btn("黒板で見る", "ofc-board", () => { ctx.board(n.id); }));
     const k = albumKey(a);

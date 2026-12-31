@@ -151,11 +151,14 @@
   }
 
   // 写真のシートのアドレス。app.js が faces.json から作った版番号を付ける（古いシートを使わないように）
-  const sheetUrl = (i) => `img/faces-${i}.jpg${faces && faces.v ? `?v=${faces.v}` : ""}`;
+  // 教室ごとの小さなまとまり（指示書 088）は "r:world-rock" のような名前。それ以外は大きなまとまりの番号
+  const sheetUrl = (i) => `img/${typeof i === "string" && i.startsWith("r:") ? `room-${i.slice(2)}` : `faces-${i}`}.jpg${faces && faces.v ? `?v=${faces.v}` : ""}`;
   // シートは、そのシートの顔を描くときに初めて読み込む（10枚とも最初に読むと重いため。指示書 004）
+  let roomFaces = new Map(); // "world|rock" → Map(人の id → まとまりの中の番号)
   function loadFaces(f) {
     faces = f;
     faceImgs = [];
+    roomFaces = new Map(Object.entries((f && f.rooms) || {}).map(([k, ids]) => [k, new Map(ids.map((id, i) => [id, i]))]));
   }
   function sheetImg(i) {
     if (!faces) return null;
@@ -442,7 +445,7 @@
     if (!mini) return;
     const sc = data ? curContext() : null;
     const show = !!sc;
-    if (mini.hidden === show) mini.hidden = !show;
+    if (mini.hidden === show) { mini.hidden = !show; room.hintAt = 0; } // 地図が出たり消えたりしたら、教室の下の案内の文をすぐ置き直す
     document.body.classList.toggle("mini-on", show); // 教室の「黒板を見る」を地図の上へ
     mini.dataset.ctx = sc || "";
     if (show) drawMini();
@@ -2818,7 +2821,8 @@
   function peekReset() { corridor.peek = { list: [], next: new Map(), used: new Map(), wait: new Map(), first: 2.5 + Math.random(), seen: [] }; }
   // 写真の顔（指示書 062）: 黒板や席と同じ faces のシート。読み終わる前は出さない（その窓は少し待つ）
   const sheetReady = (img) => !!(img && img.complete && img.naturalWidth > 0);
-  const peekFaceReady = (n) => { const f = faceOf(n); return !f || sheetReady(sheetImg(f.sheet)); };
+  const peekFace = (n) => faceIn(n, n.rooms && n.rooms[0]);
+  const peekFaceReady = (n) => { const f = peekFace(n); return !f || sheetReady(sheetImg(f.sheet)); };
   // その教室の、有名な人を中心に毎回違う人（日本の学校では日本の人。data はその学校の人だけ）
   function peekPick(rm) {
     const P = corridor.peek;
@@ -2887,7 +2891,7 @@
     // 写真のシートが読めるまでは出さない。同じ人のまま、少しあとでもう一度
     if (!peekFaceReady(n)) { P.wait.set(i, n); P.next.set(i, 0.4); return false; }
     P.wait.delete(i);
-    P.list.push({ i, n, face: faceOf(n), look: lookOf(n.id), t: 0, dur: PEEK_UP * 2 + peekRnd(PEEK_HOLD[0], PEEK_HOLD[1]) });
+    P.list.push({ i, n, face: peekFace(n), look: lookOf(n.id), t: 0, dur: PEEK_UP * 2 + peekRnd(PEEK_HOLD[0], PEEK_HOLD[1]) });
     P.seen.push({ room: rm.id, id: n.id, at: performance.now() });
     if (P.seen.length > 300) P.seen.shift();
     P.next.set(i, peekRnd(PEEK_GAP[0], PEEK_GAP[1]));
@@ -3319,6 +3323,12 @@
   // その教室で有名な順の人（写真のある人を先に）
   const score = (n) => (n.pop || 0) * Math.log2(2 + (n.deg || 0));
   const faceOf = (n) => { const f = n && faces && faces.faces[n.id]; return f ? { sheet: f[0], i: f[1] } : null; };
+  // 教室と、その教室の窓からのぞく顔は、教室ごとの小さなまとまりから（指示書 088）。入っていない人は今までの大きなまとまりから
+  function faceIn(n, roomId) {
+    const ed = data && data.edition === "jp" ? "jp" : data && data.edition === "world" ? "world" : null;
+    const m = ed && roomFaces.get(`${ed}|${roomId}`), i = m && n ? m.get(n.id) : undefined;
+    return i !== undefined && faceOf(n) ? { sheet: `r:${ed}-${roomId}`, i } : faceOf(n);
+  }
   function roomPeople(roomId) {
     return data.nodes.filter((n) => n.rooms[0] === roomId && n.since)
       .sort((a, b) => ((faces && faces.faces[b.id]) ? 1 : 0) - ((faces && faces.faces[a.id]) ? 1 : 0) || score(b) - score(a));
@@ -3348,7 +3358,7 @@
     // 先生は teacherFor で決める（職員室と同じ人。指示書 014）
     const tn = teacherFor(room.id);
     const people = roomPeople(room.id).filter((n) => n !== tn).slice(0, ROWS * COLS - 1);
-    room.teacher = tn ? { n: tn, face: faceOf(tn), x: 0, dir: "up", mode: "write", t: 0, p: 0 } : null;
+    room.teacher = tn ? { n: tn, face: faceIn(tn, room.id), x: 0, dir: "up", mode: "write", t: 0, p: 0 } : null;
     people.sort((a, b) => a.since - b.since);
     room.seat = { r: ROWS - 1, c: COLS - 1 };
     room.students = [];
@@ -3358,7 +3368,7 @@
         if (r === room.seat.r && c === room.seat.c) continue;
         const n = people[k++];
         if (!n) continue;
-        room.students.push({ n, r, c, face: faceOf(n), dir: "up", turnAt: 0.2 + Math.random() * 0.5,
+        room.students.push({ n, r, c, face: faceIn(n, room.id), dir: "up", turnAt: 0.2 + Math.random() * 0.5,
           backAt: 0, hair: ["#2a1d14", "#4a2e1a", "#1a1a1a", "#7a4a22", "#c9a25a"][Math.floor(Math.random() * 5)] });
       }
     }
@@ -3542,6 +3552,7 @@
     const hint = document.createElement("div");
     hint.className = "school-hint";
     hint.textContent = "前の席ほどデビューが古い人。タップで名前、黒板で年表へ";
+    hint.style.visibility = "hidden"; // 置き場所を決めてから見せる（ボタンや地図に重なった所に一瞬出ないように）
     overlay.append(hint);
     room.hintEl = hint; room.hintAt = 0;
   }
@@ -3561,6 +3572,7 @@
     const R0 = room.oy * scale, R1 = (room.oy + roomH()) * scale; // 教室の絵の上と下の端
     const ok = () => { const q = rect(el); return q && !blocks.some((b) => q.l < b.r && b.l < q.r && q.t < b.b && b.t < q.b) && (q.b <= R0 + 6 || q.t >= R1 - 6 || (!el.style.top)); };
     const H = root.clientHeight;
+    el.style.visibility = "";
     for (const tight of [false, true]) {
       el.classList.toggle("tight", tight);
       el.style.top = ""; el.style.bottom = "";

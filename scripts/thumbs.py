@@ -37,6 +37,8 @@ USER_AGENT = "school-of-rock-blackboard/0.1 (https://github.com/raijyo/school-of
 TILE = 96
 COLS = 16
 ROWS = 8  # 1枚に 16×8 = 128 人（指示書 073: 黒板を開いたときに読むシートを少なくするため、256 人から半分にした）
+ROOM_SEATS = 24  # 教室ごとの小さなまとまり（指示書 088）に入れる、席に座りうる人の数（画面の席は19まで。決め方が少しずれても入るよう多めに）
+ROOM_PEEK = 16  # 同じく、廊下の窓からのぞく顔の数（画面は40人から選ぶ。入っていない人は今までの大きなまとまりから出す）
 HEAD = 12  # 1枚目から先に、教室ごとに知名度の高い人をこの数ずつ（廊下の窓と、黒板を開いて最初に見える人）
 MAX_DOWNLOADS = 3000
 
@@ -137,6 +139,67 @@ def sheet_order(faces, graph):
     return head + [f for f in ranked if f[0] not in hs]
 
 
+def school_sets(graph):
+    """世界の学校と日本の学校に出る人（docs/app.js の schools() と同じ決め方）と、学校ごとの線の数（deg）"""
+    nodes = [n for n in graph["nodes"] if not n.get("music_only")]
+    ids = [n["id"] for n in graph["nodes"]]
+    edges = []
+    for r in graph.get("edges", []):
+        if isinstance(r, dict):
+            s, t, extra = r.get("s"), r.get("t"), r
+        else:
+            s, t, extra = ids[r[0]], ids[r[1]], (r[6] if len(r) > 6 and isinstance(r[6], dict) else {})
+        if extra.get("music_only"):
+            continue
+        edges.append((s, t))
+    jp = {n["id"] for n in nodes if n.get("jp")}
+    linked = {x for s, t in edges if s in jp and t in jp for x in (s, t)}
+    sets = {"jp": {n["id"] for n in nodes if n.get("jp") and (not n.get("abroad") or n["id"] in linked or n.get("asked"))},
+            "world": {n["id"] for n in nodes if not n.get("jp") or n.get("abroad")}}
+    out = {}
+    for ed, keep in sets.items():
+        deg = {}
+        for s, t in edges:
+            if s in keep and t in keep:
+                deg[s] = deg.get(s, 0) + 1
+                deg[t] = deg.get(t, 0) + 1
+        out[ed] = ([n for n in nodes if n["id"] in keep], deg)
+    return out
+
+
+def room_members(graph, have):
+    """教室ごとの小さなまとまりに入れる人（指示書 088）。{"world|rock": [id, ...]}。
+    先生（teachers.json）、席に座りうる人（docs/school.js の roomPeople と同じ順の上から）、廊下の窓からのぞく人（peekPick と同じ順の上から）"""
+    import math
+    tpath = ROOT / "docs" / "data" / "teachers.json"
+    teachers = json.loads(tpath.read_text(encoding="utf-8")) if tpath.exists() else {}
+    alias = {}
+    for n in graph["nodes"]:
+        for a in n.get("alt") or []:
+            alias.setdefault(a, n["id"])
+    out = {}
+    for ed, (nodes, deg) in school_sets(graph).items():
+        by = {n["id"]: n for n in nodes}
+        score = lambda n: (n.get("pop") or 0) * math.log2(2 + deg.get(n["id"], 0))
+        for r in graph.get("rooms", []):
+            rid = r["id"]
+            main = [n for n in nodes if (n.get("rooms") or [None])[0] == rid]
+            seat = sorted([n for n in main if n.get("since")], key=lambda n: (0 if n["id"] in have else 1, -score(n)))
+            t = (teachers.get(ed) or {}).get(rid)
+            t = alias.get(t, t)
+            # 先生は席に座らない（同じ人を2回入れない）
+            ids = ([t] if t in by and t in have else []) + [n["id"] for n in seat if n["id"] in have and n["id"] != t][:ROOM_SEATS]
+            withf = [n for n in main if n["id"] in have]
+            solo = [n for n in withf if n.get("human") is True]
+            peek = sorted(solo or withf, key=lambda n: -(n.get("pop") or 0))[:ROOM_PEEK]
+            for n in peek:
+                if n["id"] not in ids:
+                    ids.append(n["id"])
+            # 並びは名前の順にする（人気の数字が毎日少し動いても、同じ顔ぶれなら同じ絵になり、リポジトリが増えない）
+            out[f"{ed}|{rid}"] = sorted(ids)
+    return out
+
+
 def main():
     offline = "--offline" in sys.argv[1:]  # 写真を取りに行かず、キャッシュだけで作り直す
     wd = json.loads((ROOT / "data" / "raw" / "wikidata.json").read_text(encoding="utf-8")).get("artists", {})
@@ -188,8 +251,24 @@ def main():
             index[nid] = [s // per_sheet, i]
             credits[nid] = image
         sheet.save(OUT_IMG / f"faces-{s // per_sheet}.jpg", "JPEG", quality=80)
+    # 教室ごとの小さなまとまり（指示書 088）: 教室に入ったときは、その教室の分だけを読む。同じ写真（キャッシュ）から作る
+    for old in OUT_IMG.glob("room-*.jpg"):
+        old.unlink()
+    keys = {nid: q for nid, q, _ in faces}
+    rooms = room_members(graph, set(keys))
+    room_sizes = []
+    for k, ids in rooms.items():
+        rows = max(1, (len(ids) + COLS - 1) // COLS)
+        sheet = Image.new("RGB", (COLS * TILE, rows * TILE), (35, 74, 54))
+        for i, nid in enumerate(ids):
+            sheet.paste(Image.open(CACHE / f"{keys[nid]}.jpg"), ((i % COLS) * TILE, (i // COLS) * TILE))
+        out = OUT_IMG / f"room-{k.replace('|', '-')}.jpg"
+        sheet.save(out, "JPEG", quality=80)
+        room_sizes.append(out.stat().st_size)
+    if room_sizes:
+        log(f"=> {len(rooms)} room sheets, {min(room_sizes) // 1024}〜{max(room_sizes) // 1024}KB")
     OUT_JSON.write_text(json.dumps({"tile": TILE, "cols": COLS, "rows": ROWS, "sheets": (len(faces) + per_sheet - 1) // per_sheet,
-                                    "faces": index}, ensure_ascii=False, separators=(",", ":")),
+                                    "faces": index, "rooms": rooms}, ensure_ascii=False, separators=(",", ":")),
                         encoding="utf-8")
     # 写真の出典（Commons のファイル名）は、写真を押したときに使うだけなので別のファイルに（指示書 073）
     OUT_CREDITS.write_text(json.dumps({"files": credits}, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
