@@ -90,9 +90,20 @@ test("校内マップ（100）: 模型の建物 → 部屋と押して、世界�
   const W = targets.filter((x) => x.b === "world"), J = targets.filter((x) => x.b === "jp"), S2 = targets.filter((x) => x.b === "staff");
   for (let i = 0; i < Math.max(W.length, J.length); i++) { if (W[i]) order.push(W[i]); if (J[i]) order.push(J[i]); }
   order.push(...S2);
-  const log = [];
+  const log = [], tagLog = [];
+  // 立つ場所を変えるたびに、全体の模型で、建物の名札と「いまここ」が重ならないかを数える（指示書 102）
+  const checkTags = async (where) => {
+    await page.waitForTimeout(250);
+    const R = await page.evaluate(() => [...document.querySelectorAll("#school-bigmap .c3-tag:not([hidden]) button, #school-bigmap .c3-here:not([hidden])")].map((e) => { const r = e.getBoundingClientRect(); return { key: e.textContent, x: r.left, y: r.top, w: r.width, h: r.height }; }));
+    let n = 0;
+    for (let i = 0; i < R.length; i++) for (let j = i + 1; j < R.length; j++) if (over(R[i], R[j])) { n++; tagLog.push(`${where}: ${R[i].key} と ${R[j].key}`); }
+    return { n, here: R.some((r) => r.key === "いまここ") };
+  };
+  let hereShown = 0, checked = 0;
   for (const t of order) {
     await openModel(page);
+    const ck = await checkTags(`${(await dbg(page)).edition}:${(await dbg(page)).atDoor || "廊下"}`);
+    checked++; if (ck.here) hereShown++;
     await openBuilding(page, t.b);
     const ed0 = (await dbg(page)).edition;
     await page.locator(`#school-bigmap .c3-room[data-key="${t.key}"]`).click();
@@ -102,7 +113,11 @@ test("校内マップ（100）: 模型の建物 → 部屋と押して、世界�
     await expect.poll(async () => { const d = await dbg(page); return d && d.scene === "corridor" && d.edition === wantEd && d.atDoor; }, { timeout: 15_000, message: `${t.b} の ${id}` }).toBe(`door-${id}`);
     log.push(`${t.b}:${id}${ed0 !== wantEd ? "（棟をまたぐ）" : ""}`);
   }
+  await openModel(page);
+  { const ck = await checkTags("最後の部屋"); checked++; if (ck.here) hereShown++; }
   console.log(`C3MAP ${testInfo.project.name} 着いた所 ${log.length}: ${log.join(" ")}`);
+  console.log(`C3HERE ${testInfo.project.name} 立った所 ${checked}・「いまここ」の字が出た ${hereShown}・名札の重なり ${tagLog.length}${tagLog.length ? `\n  ${tagLog.join("\n  ")}` : ""}`);
+  expect(tagLog, "建物の名札と「いまここ」が重ならない").toEqual([]);
   await ctx.close();
 });
 
@@ -144,6 +159,9 @@ test("校内マップ（100）: 開いた建物の部屋の名札は14px以上�
       const extra = await page.evaluate(() => [...document.querySelectorAll("#school-bigmap .c3-tag:not([hidden]) button, #school-bigmap .c3-reset, #school-bigmap .c3-here:not([hidden])")].map((e) => { const r = e.getBoundingClientRect(); return { key: e.className, x: r.left, y: r.top, w: r.width, h: r.height, font: parseFloat(getComputedStyle(e).fontSize) }; }));
       console.log(`C3LABEL ${testInfo.project.name} ${hash} ${b}: ${R.length}枚 いちばん小さい字=${Math.min(...R.map((r) => r.font))}px 幅=${Math.min(...R.map((r) => r.w)).toFixed(0)} 高さ=${Math.min(...R.map((r) => r.h)).toFixed(0)}`);
       expect(R.length, `${b} の部屋`).toBeGreaterThan(0);
+      // 名札の字が、言葉の途中で折れない（指示書 102）
+      const broken = await page.evaluate(() => [...document.querySelectorAll("#school-bigmap .c3-room:not([hidden]) .c3-w")].filter((w) => w.getClientRects().length > 1).map((w) => w.textContent));
+      expect(broken, `${b} の名札で、言葉の途中で折れたもの`).toEqual([]);
       for (const r of R) {
         expect(r.font, `${r.text} の字`).toBeGreaterThanOrEqual(14);
         expect(r.w >= 44 && r.h >= 44, `${r.text} の押せる範囲 ${r.w}×${r.h}`).toBe(true);
@@ -186,7 +204,8 @@ test("校内マップ（100）: 12px より短い動きは「押した」（建�
   // 8px 動いて離す → 押した
   await page.mouse.move(x, y); await page.mouse.down(); await page.mouse.move(x + 4, y); await page.mouse.move(x + 8, y); await page.mouse.up();
   await expect.poll(async () => (await c3(page)).opened, { timeout: 3000 }).toBe("world");
-  expect(Math.abs((await c3(page)).yaw - y0) < 0.4, "押しただけでは回らない（開くときの向きの直しだけ）").toBe(true);
+  // 開くときは、建物を決まった向き（4つの向きのどれか、と少し斜め）に直すので、その直しのぶん（90度ごと）は除いて比べる
+  { const q = Math.PI / 2, d = ((((await c3(page)).yaw - y0) % q) + q) % q; expect(Math.min(d, q - d) < 0.4, "押しただけでは回らない（開くときの向きの直しだけ）").toBe(true); }
   await page.locator("#school-bigmap .c3-reset").click();
   await expect.poll(async () => (await c3(page)).opened, { timeout: 3000 }).toBe(null);
   await page.waitForTimeout(600);
@@ -265,14 +284,13 @@ test("校内マップ（100）: CPU を4倍遅くしても、模型を回して�
   const cpu = await slowCPU(page, "校内マップを回す");
   const cv = await page.locator("#school-bigmap .c3-wrap canvas").boundingBox();
   const cdp = await page.context().newCDPSession(page);
-  // 指を置く所: 模型の絵の上（名札や「向きを戻す」の上ではない所）。右から左へ動かす途中も絵の上
+  // 指を置く所: 模型の絵の上（名札や「向きを戻す」の上ではない所）。指で動かすと、そのあとの動きは置いた所（絵）に届くので、置く所だけを選ぶ
   const { x0, y } = await page.evaluate(({ x, y, w, h }) => {
     const cvs = document.querySelector("#school-bigmap .c3-wrap canvas");
     const on = (px, py) => document.elementFromPoint(px, py) === cvs;
-    for (let fy = 0.5; fy < 0.95; fy += 0.05) {
-      const py = Math.round(y + h * fy);
-      const xs = []; for (let fx = 0.1; fx <= 0.9; fx += 0.02) xs.push(Math.round(x + w * fx));
-      if (xs.every((px) => on(px, py))) return { x0: Math.round(x + w * 0.9), y: py };
+    for (let fy = 0.5; fy < 0.95; fy += 0.04) for (let fx = 0.9; fx >= 0.6; fx -= 0.03) {
+      const px = Math.round(x + w * fx), py = Math.round(y + h * fy);
+      if (on(px, py)) return { x0: px, y: py };
     }
     return { x0: Math.round(x + w * 0.9), y: Math.round(y + h * 0.5) };
   }, { x: cv.x, y: cv.y, w: cv.width, h: cv.height });
