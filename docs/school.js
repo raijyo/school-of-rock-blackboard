@@ -806,8 +806,13 @@
       else { fireTouch(t); keepView(); }
       return;
     }
-    // 床をタップ
+    // 床をタップ: そこまで自動で歩く。遠ければ走る。なぞって先を見ていたら、画面はその場所のまま、端のすぐ外から入ってくる
+    // （前は画面が自分の所へ戻り、そこからゆっくり歩いていた。raijyo さん 2026-12-31「長い距離の移動がだるい」）
+    const looking = corridor.freeCam, me = corridor.me;
     walkTo(p.x + corridor.camX, p.y);
+    const dist = Math.hypot(me.tx - me.x, me.ty - me.y);
+    if (dist > RUN_FROM) me.speed = Math.max(SPEED, dist / 1.2);
+    if (looking) keepView();
   }
 
   // ---- 近くへ歩いてから、話す・触る（指示書 048）
@@ -921,6 +926,12 @@
     gesture.x0 = gesture.x = ev.clientX;
     gesture.y0 = gesture.y = ev.clientY;
     gesture.cam0 = corridor.camX;
+    gesture.v = 0;
+    gesture.lastX = ev.clientX;
+    gesture.lastT = performance.now();
+    // すべっている景色は、触れたら止まる（止めるために触れただけなら、歩かない）
+    if (Math.abs(corridor.fling || 0) > 60) gesture.mode = "stop";
+    corridor.fling = 0;
     gesture.plate = (ev.target.closest && ev.target.closest(".plate-label, .notice-board, .news-obj")) || null;
     gesture.onPlate = !!gesture.plate;
     try { root.setPointerCapture(ev.pointerId); } catch (e) { /* 取れなくてもよい */ }
@@ -931,11 +942,12 @@
     gesture.x = ev.clientX;
     gesture.y = ev.clientY;
     const dx = gesture.x - gesture.x0, dy = gesture.y - gesture.y0;
-    if (gesture.mode === "tap" && Math.abs(dx) > PAN_PX && Math.abs(dx) > Math.abs(dy)) gesture.mode = "pan";
+    if ((gesture.mode === "tap" || gesture.mode === "stop") && Math.abs(dx) > PAN_PX && Math.abs(dx) > Math.abs(dy)) gesture.mode = "pan";
     if (gesture.mode === "pan") {
       corridor.freeCam = true;
       corridor.camX = clampCam(gesture.cam0 - dx / scale);
-      gesture.panned = performance.now();
+      const now = gesture.panned = performance.now(), ms = now - gesture.lastT;
+      if (ms > 8) { gesture.v = gesture.v * 0.4 + ((gesture.lastX - gesture.x) / scale / ms) * 1000 * 0.6; gesture.lastX = gesture.x; gesture.lastT = now; }
     }
   }
 
@@ -945,6 +957,10 @@
     gesture.id = null;
     gesture.mode = null;
     if (scene !== "corridor") return;
+    // 指ではらうと、離したあとも景色がすべって進み、だんだん止まる（スマホで長い廊下を見渡しやすく）
+    if (mode === "pan" && ev.type === "pointerup" && ev.pointerType === "touch" && !reduceMotion() && performance.now() - gesture.lastT < 80 && Math.abs(gesture.v) > 60) {
+      corridor.fling = Math.max(-1600, Math.min(1600, gesture.v * 1.9));
+    }
     if (mode === "hold") {
       // 離すと止まる。名札の上で離しても、その教室には入らない
       gesture.panned = performance.now();
@@ -1051,6 +1067,13 @@
         if (i >= 0) goToDoor(i);
       }
     }
+    if (corridor.fling && corridor.freeCam && !corridor.entering) {
+      const c = clampCam(corridor.camX + corridor.fling * dt);
+      if (c === corridor.camX) corridor.fling = 0; // 端まで来た
+      corridor.camX = c;
+      corridor.fling *= Math.exp(-dt * 1.4);
+      if (Math.abs(corridor.fling) < 12) corridor.fling = 0;
+    } else corridor.fling = 0;
     // カメラ（なぞって見渡している間と、そのあと自分が歩き出すまでは追わない）
     if (!corridor.freeCam) {
       const want = clampCam(me.x - VW / 2);
