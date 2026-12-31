@@ -4,6 +4,7 @@
 // 公開先と同じように圧縮（gzip）して送る（前のファイルは公開中のページから一度だけ取ってきて使う）。
 // 題に「CPU を4倍遅くしても」を入れて、ほかの確認が終わってからひとりで流す（playwright.config.js）
 const { test, expect } = require("@playwright/test");
+const { machineSpeed } = require("./cpu-speed");
 const http = require("http");
 const zlib = require("zlib");
 const crypto = require("crypto");
@@ -53,11 +54,14 @@ const WATCH = () => {
   tick();
 };
 
+// CPU の倍率は、機械の速さに合わせる（指示書 091。真ん中の速さの機械で4倍）。同じ確認の中では同じ倍率を使う
+let CPU = null;
 async function slow(page) {
+  if (!CPU) { CPU = await machineSpeed(page); console.log(`CPU091 最初に開く速さ 機械の速さ=${CPU.ms.toFixed(1)}ms 倍率=${CPU.rate.toFixed(2)}`); }
   const cdp = await page.context().newCDPSession(page);
   await cdp.send("Network.enable");
   await cdp.send("Network.emulateNetworkConditions", { offline: false, latency: 150, downloadThroughput: (1.6e6 / 8), uploadThroughput: (750e3 / 8) });
-  await cdp.send("Emulation.setCPUThrottlingRate", { rate: 4 });
+  await cdp.send("Emulation.setCPUThrottlingRate", { rate: CPU.rate });
   return cdp;
 }
 

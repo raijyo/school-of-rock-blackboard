@@ -1,6 +1,7 @@
 // 指示書 072 の確認: 物やポスターを見つけたときの見せ場。
 // 謎解きの物・文書・謎の見せ場は、名前を出すので写真を撮らない（数と決まった値で確かめる）。写真は学校のアイテムとポスターだけ
 const { test, expect } = require("@playwright/test");
+const { slowCPU } = require("./cpu-speed");
 require("./tour-off")(test);
 const fs = require("fs");
 const path = require("path");
@@ -300,8 +301,7 @@ test("ポスター（072）: デバッグで全部そろい、やめると元に
 test("見つけたとき（072）: CPU を4倍遅くしたスマホで、始まりから終わりまで平均30fps以上", async ({ page }, testInfo) => {
   test.skip(!testInfo.project.name.startsWith("スマホ"), "スマホの設定で測る");
   await corridor(page);
-  const cdp = await page.context().newCDPSession(page);
-  await cdp.send("Emulation.setCPUThrottlingRate", { rate: 4 });
+  const cpu = await slowCPU(page, "見つけたとき");
   const fpsP = page.evaluate(() => new Promise((done) => {
     let n = 0; const t0 = performance.now();
     const f = (t) => { n++; if (t - t0 < 3000) requestAnimationFrame(f); else done((n * 1000) / (t - t0)); };
@@ -309,8 +309,9 @@ test("見つけたとき（072）: CPU を4倍遅くしたスマホで、始ま�
   }));
   await fire(page, `spot-${corridorItems[0].spot}`);
   const fps = await fpsP;
-  await cdp.send("Emulation.setCPUThrottlingRate", { rate: 1 });
-  console.log(`FPS 見せ場 ${testInfo.project.name} CPU×4: ${fps.toFixed(1)} fps`);
+  await cpu.set(1);
+  cpu.line(`${fps.toFixed(1)}コマ/秒`);
+  console.log(`FPS 見せ場 ${testInfo.project.name} CPU×4: ${fps.toFixed(1)} fps（倍率 ${cpu.rate.toFixed(2)}）`);
   expect(fps).toBeGreaterThanOrEqual(30);
 });
 
