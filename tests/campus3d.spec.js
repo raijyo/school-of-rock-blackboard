@@ -272,7 +272,7 @@ test("校内マップ（100）: CPU を4倍遅くしても、模型を回して�
       if (xs.every((px) => on(px, py))) return { x0: Math.round(x + w * 0.9), y: py };
     }
     return { x0: Math.round(x + w * 0.9), y: Math.round(y + h * 0.5) };
-  }, cv);
+  }, { x: cv.x, y: cv.y, w: cv.width, h: cv.height });
   await cdp.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [{ x: x0, y, id: 0, radiusX: 2, radiusY: 2, force: 1 }] });
   await page.evaluate(() => window.Campus3D._perfReset());
   const fpsP = page.evaluate(() => new Promise((done) => {
