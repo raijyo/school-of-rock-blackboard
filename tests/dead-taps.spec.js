@@ -114,6 +114,12 @@ function watcher() {
       if (m.type === "attributes") {
         if (m.attributeName === "style") continue;
         if (t.closest(".touch-layer")) continue; // 目印・札の動き
+        if (m.attributeName === "class") {
+          // 押した瞬間の手ごたえ（docs/touch.js の tap-pressed）だけが付いたり外れたりしたのは、何か起きたことにしない
+          const a = new Set((m.oldValue || "").split(/\s+/).filter(Boolean)), b = new Set((t.getAttribute("class") || "").split(/\s+/).filter(Boolean));
+          const diff = [...a, ...b].filter((c) => !(a.has(c) && b.has(c)) && c !== "tap-pressed");
+          if (!diff.length) continue;
+        }
         count(t, `属性 ${m.attributeName}`);
       } else if (m.type === "characterData") {
         if (t.closest(".touch-layer") && !t.closest(".tap-say, .tap-going")) continue;
@@ -128,7 +134,7 @@ function watcher() {
         }
       }
     }
-  }).observe(document, { subtree: true, childList: true, attributes: true, characterData: true });
+  }).observe(document, { subtree: true, childList: true, attributes: true, attributeOldValue: true, characterData: true });
   if (document.documentElement) start(); else document.addEventListener("DOMContentLoaded", start);
   const play = HTMLMediaElement.prototype.play;
   HTMLMediaElement.prototype.play = function (...a) { if (D.on) D.audio++; return play.apply(this, a); };
