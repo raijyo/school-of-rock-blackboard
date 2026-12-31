@@ -375,7 +375,7 @@
     const e = ctx.edition() === "jp" ? "jp" : "world";
     const root = doc.getElementById("library");
     const again = !!(ui && root && ui.root === root && !root.hidden && ed === e && data);
-    doc.title = `${e === "jp" ? "日本の学校の" : ""}図書室 — 音楽の学校`;
+    doc.title = `${e === "jp" ? "日本の棟の" : ""}図書室 — 音楽の学校`;
     if (again) { marks(); backToBook(); return; } // 深い解説から戻った: 同じ棚の同じ所
     const sameEd = ed === e;
     ed = e;

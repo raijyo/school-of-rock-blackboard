@@ -374,7 +374,7 @@
   const period = (it) => (it.start ? `${it.start}年〜` : it.birth ? `${it.birth}年生まれ` : "");
   const label = (it) => it.ja || it.name;
   function maybeRow(s, res, goNode = ctx.goNode) {
-    if (res.world) s.append(h("p", { class: "sheet-line" }, "世界の学校にいます: ",
+    if (res.world) s.append(h("p", { class: "sheet-line" }, "世界の棟にいます: ",
       h("button", { class: "chip sheet-go", onclick: () => { closeSheet(); goNode(res.world, true); } }, `${ctx.dispName(res.world)} →`)));
     if (res.maybe.length) s.append(h("p", { class: "sheet-line" }, "もしかして: ",
       res.maybe.map((n) => h("button", { class: "chip sheet-go", onclick: () => { closeSheet(); goNode(n); } }, ctx.dispName(n)))));

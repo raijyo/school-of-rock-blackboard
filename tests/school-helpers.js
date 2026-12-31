@@ -11,6 +11,12 @@ async function openMap(page) {
   if (await mini.isVisible().catch(() => false)) await mini.click();
   else await page.evaluate(() => window.School.openMap());
   await expect(page.locator("#school-bigmap")).toBeVisible();
+  await listView(page);
+}
+// 指示書 100 からは、開くと立体の模型。一覧のボタンを押す確認は、「一覧で見る」に切り替えてから
+async function listView(page) {
+  const v = page.locator("#school-bigmap .bigmap-view");
+  if ((await page.locator("#school-bigmap").getAttribute("data-view")) === "model" && (await v.count())) await v.click();
 }
 async function closeMap(page) {
   if (await page.locator("#school-bigmap").isVisible().catch(() => false)) await page.evaluate(() => window.School.closeMap());
@@ -36,4 +42,4 @@ async function enterByMap(page, btn) {
   await plate.click();
 }
 
-module.exports = { enterByMap, openMap, closeMap, mapClick };
+module.exports = { enterByMap, openMap, closeMap, mapClick, listView };

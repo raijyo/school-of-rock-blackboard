@@ -83,7 +83,7 @@ for (const [label, hash, ready, opener] of PLACES) {
     } else {
       // 日本の学校で世界の人を探したとき → 世界の学校にいます
       await hallFind(page, opener, "Queen");
-      await expect(page.locator("#search-sheet")).toContainText("世界の学校にいます");
+      await expect(page.locator("#search-sheet")).toContainText("世界の棟にいます");
       const go = page.locator("#search-sheet .sheet-go", { hasText: "クイーン" });
       await go.click();
       await expect(page).toHaveTitle(/^ロックの教室 — Queen$/, { timeout: 10_000 });

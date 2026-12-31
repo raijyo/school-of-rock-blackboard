@@ -4,7 +4,7 @@ const { test, expect } = require("@playwright/test");
 require("./tour-off")(test);
 const fs = require("fs");
 const path = require("path");
-const { openMap } = require("./school-helpers");
+const { openMap, listView } = require("./school-helpers");
 
 test.use({ trace: "off", video: "off" });
 test.beforeEach(async ({ page }, testInfo) => {
@@ -51,12 +51,13 @@ for (const [label, hash] of [["世界", "#/"], ["日本", "#/jp/"]]) {
     // スクロールせずに全部見え、押す所は 44px 以上
     const fit = await page.evaluate(() => {
       const b = document.querySelector("#school-bigmap .bigmap-box");
-      const small = [...document.querySelectorAll("#school-bigmap button")].filter((e) => !e.hidden && e.getClientRects().length).map((e) => e.getBoundingClientRect()).filter((r) => r.height < 44 || r.width < 44).length;
+      const small = [...document.querySelectorAll("#school-bigmap button")].filter((e) => !e.hidden && e.getClientRects().length).filter((e) => e.offsetHeight < 44 || e.offsetWidth < 44) // 押した瞬間の縮み（tap-pressed）は数えない
+        .map((e) => { const r = e.getBoundingClientRect(); return `${e.className}「${e.textContent.trim().slice(0, 12)}」${Math.round(r.width)}×${Math.round(r.height)}`; });
       return { over: b.scrollHeight - b.clientHeight, small, bottom: b.getBoundingClientRect().bottom, h: innerHeight };
     });
     expect(fit.over, "スクロールしない").toBeLessThanOrEqual(1);
     expect(fit.bottom).toBeLessThanOrEqual(fit.h);
-    expect(fit.small, "押す所は 44px 以上").toBe(0);
+    expect(fit.small, "押す所は 44px 以上").toEqual([]);
     if (label === "世界") await shot(page, testInfo, "069_全体マップ");
     const keys = await page.evaluate(() => [...document.querySelectorAll("#school-bigmap .map-room:not([disabled])")].map((b) => (b.dataset.special ? `door-${b.dataset.special}` : `i:${b.dataset.i}`)));
     expect(keys.length).toBeGreaterThanOrEqual(10);
@@ -160,6 +161,7 @@ test("全体マップ（069）: 教室の中から、廊下に戻らずに次の
   await page.evaluate(() => window.School.enterClassroom("rock"));
   await expect.poll(async () => (await page.evaluate(() => window.School._room())).scene, { timeout: 15_000 }).toBe("classroom");
   await page.locator("#mini-map").click();
+  await listView(page);
   await expect(page.locator("#school-bigmap .map-room.here")).toHaveCount(1);
   const jazz = page.locator('#school-bigmap .map-room:not(.special)[data-i="2"]');
   const t0 = Date.now();
@@ -171,6 +173,7 @@ test("全体マップ（069）: 教室の中から、廊下に戻らずに次の
   await page.evaluate(() => { location.hash = "#/music/"; });
   await expect(page.locator("#mini-map")).toBeVisible({ timeout: 20_000 });
   await page.locator("#mini-map").click();
+  await listView(page);
   await page.locator('#school-bigmap .map-room[data-special="staff"]').click();
   await expect.poll(async () => ((await dbg(page)) || {}).atDoor, { timeout: 10_000 }).toBe("door-staff");
 });
@@ -189,7 +192,7 @@ test("全体マップ（069）: キーボードで開き、選び、Esc で閉�
   await expect(page.locator("#school-bigmap")).toBeHidden();
   expect(await page.evaluate(() => document.activeElement && document.activeElement.id), "小さな地図に戻る").toBe("mini-map");
   await openMap(page);
-  await expect(page.locator("#school-bigmap .bigmap-edition")).toHaveText("🗾 日本の学校へ");
+  await expect(page.locator("#school-bigmap .bigmap-edition")).toHaveText("🗾 日本の棟へ行く");
   await page.locator("#school-bigmap .bigmap-edition").click();
   await expect.poll(() => page.evaluate(() => location.hash), { timeout: 20_000 }).toContain("/jp");
 });
@@ -288,7 +291,7 @@ test("学校の行き来（069）: 世界 → 日本は、初めては最後ま�
   await page.waitForTimeout(900);
   if (testInfo.project.name.startsWith("スマホ")) await shot(page, testInfo, "069_学校の行き来_道");
   await page.mouse.click(100, 100); // 押しても飛ばない
-  await expect(page.locator("#travel .travel-sign")).toHaveText("日本の学校", { timeout: 4000 });
+  await expect(page.locator("#travel .travel-sign")).toHaveText("日本の棟", { timeout: 4000 });
   await expect(page.locator("#travel")).toHaveCount(0, { timeout: 8000 });
   const ms = Date.now() - t0;
   expect(ms, "2.5〜4秒（読み込みの分を少し足す）").toBeGreaterThanOrEqual(2500);
@@ -353,7 +356,7 @@ test("学校の行き来（069）: 動きを減らす設定では、名前の札
   await menuEdition(page);
   await expect(page.locator("#travel")).toHaveAttribute("data-phase", "sign");
   await expect(page.locator("#travel .travel-sign")).toBeVisible();
-  await expect(page.locator("#travel .travel-sign")).toHaveText("日本の学校");
+  await expect(page.locator("#travel .travel-sign")).toHaveText("日本の棟");
   await expect(page.locator("#travel")).toHaveCount(0, { timeout: 5000 });
   const ms = Date.now() - t0;
   expect(ms).toBeGreaterThanOrEqual(900);
