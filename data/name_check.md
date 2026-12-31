@@ -2,7 +2,7 @@
 
 Wikidata の英語名を、英語版ウィキペディアの記事名・MusicBrainz の名前・前の回の名前と比べた結果。別の名前2つ以上が一致していて、Wikidata だけが大きく違うときは、一致しているほうを使う。
 
-- 比べた人: 4676人（MusicBrainz の名前があった人 2206人）
+- 比べた人: 4676人（MusicBrainz の名前があった人 2205人）
 
 ## 置き換えた名前（0人）
 
@@ -18,7 +18,7 @@ Wikidata の英語名を、英語版ウィキペディアの記事名・MusicBra
 - Matsumura Yoshitaka（Q4676209）: Wikidata「Matsumura Yoshitaka」、英語版ウィキペディアの記事名「Karyu」、MusicBrainz「Karyu」 → Wikidata の名前に壊れた形がない（改名や別の書き方かもしれない）
 - Park Chan-yeol（Q7137681）: Wikidata「Park Chan-yeol」、英語版ウィキペディアの記事名「Chanyeol」、MusicBrainz「CHANYEOL」 → Wikidata の名前に壊れた形がない（改名や別の書き方かもしれない）
 - Takamasa Aoki（Q11661688）: Wikidata「Takamasa Aoki」、英語版ウィキペディアの記事名「Aoki Takamasa」、MusicBrainz「AOKI takamasa」 → Wikidata の名前に壊れた形がない（改名や別の書き方かもしれない）
-- The Jackson Five（Q43267）: Wikidata「The Jackson Five」、英語版ウィキペディアの記事名「The Jacksons」、MusicBrainz「The Jacksons」 → Wikidata の名前に壊れた形がない（改名や別の書き方かもしれない）
+- The Jackson 5（Q43267）: Wikidata「The Jackson 5」、英語版ウィキペディアの記事名「The Jacksons」、MusicBrainz「The Jacksons」 → Wikidata の名前に壊れた形がない（改名や別の書き方かもしれない）
 
 ## data/name_fix.csv で決めた名前（1人）
 
