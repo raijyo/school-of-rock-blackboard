@@ -81,6 +81,8 @@ async function once(page, base, cached) {
   const files = await page.evaluate((until) => performance.getEntriesByType("resource").filter((e) => e.startTime <= until)
     .map((e) => ({ name: new URL(e.name).pathname.split("/").pop() || "index", start: Math.round(e.startTime), end: Math.round(e.responseEnd), size: e.transferSize, body: e.encodedBodySize })), t.walk);
   const nav = await page.evaluate(() => { const n = performance.getEntriesByType("navigation")[0]; return { size: n.transferSize, end: Math.round(n.responseEnd) }; });
+  // 廊下の絵が出るまでに読み終えた量（送られた大きさ）
+  const before = nav.size + files.filter((f) => f.end <= t.drawn).reduce((a, f) => a + f.size, 0);
   // ロックの教室へ入って、生徒と先生の顔の写真がそろうまで
   const t0 = await page.evaluate(() => { window.School.enterClassroom("rock"); return performance.now(); });
   await expect.poll(() => page.evaluate(() => {
@@ -89,13 +91,16 @@ async function once(page, base, cached) {
     const urls = new Set(els.map((e) => (e.style.backgroundImage.match(/url\("?([^")]+)"?\)/) || [])[1]).filter(Boolean).map((u) => new URL(u, location.href).href));
     const done = new Map(performance.getEntriesByType("resource").map((e) => [e.name, e.responseEnd]));
     if (![...urls].every((u) => done.has(u))) return false;
-    window.__load.rock = Math.max(...[...urls].map((u) => done.get(u)));
+    // 写真が届いた時刻か、ブラウザに残っていて届く前にそろった（2回目に開いたとき）ならそろったのを見た時刻
+    window.__load.rock = Math.max(performance.now(), ...[...urls].map((u) => done.get(u)));
     return true;
-  }), { timeout: 120_000, intervals: [200] }).toBe(true);
+  }), { timeout: 120_000, intervals: [100] }).toBe(true);
   const rock = await page.evaluate(() => window.__load.rock);
-  return { drawn: t.drawn, walk: t.walk, rock: Math.max(0, rock - t0), files, nav };
+  return { drawn: t.drawn, walk: t.walk, rock: Math.max(0, rock - t0), files, nav, before };
 }
 
+// 廊下の絵が出るまでに読む量の上限（送られた大きさ）。黒板のデータ（graph.json、圧縮して約560KB）を待つ形に戻ると超える
+const LIMIT_KB = 700;
 const mid = (a) => [...a].sort((x, y) => x - y)[Math.floor(a.length / 2)];
 const sec = (ms) => `${(ms / 1000).toFixed(2)}秒`;
 
@@ -116,7 +121,7 @@ for (const [when, get] of [["前", remote], ["後", local]]) test(`最初に開�
       if (k === 0) {
         console.log(`LOAD087 ${when} 開いてから歩けるまでに読んだファイル（開いた順、送られた大きさ）: index.html ${(r.nav.size / 1024).toFixed(0)}KB`);
         for (const f of r.files.sort((a, b) => a.start - b.start)) console.log(`LOAD087 ${when}   ${f.name} ${(f.size / 1024).toFixed(0)}KB ${sec(f.start)}〜${sec(f.end)}`);
-        console.log(`LOAD087 ${when} 合計 ${((r.nav.size + r.files.reduce((s, f) => s + f.size, 0)) / 1024).toFixed(0)}KB`);
+        console.log(`LOAD087 ${when} 合計 ${((r.nav.size + r.files.reduce((s, f) => s + f.size, 0)) / 1024).toFixed(0)}KB、廊下の絵が出るまでに ${(r.before / 1024).toFixed(0)}KB`);
       }
       // 2回目に開いたとき（ブラウザに残ったファイルを使う）
       const p2 = await ctx.newPage();
@@ -128,6 +133,7 @@ for (const [when, get] of [["前", remote], ["後", local]]) test(`最初に開�
       await ctx.close();
     }
     const m = (a, k) => mid(a.map((r) => r[k]));
+    if (when === "後") for (const r of runs) expect(r.before / 1024, "廊下の絵が出るまでに読む量（KB）").toBeLessThanOrEqual(LIMIT_KB);
     console.log(`LOAD087 ${when} 真ん中の値: 廊下の絵=${sec(m(runs, "drawn"))} 歩ける=${sec(m(runs, "walk"))} ロックの顔=${sec(m(runs, "rock"))} ／ 2回目に開く: 廊下の絵=${sec(m(again, "drawn"))} 歩ける=${sec(m(again, "walk"))} ロックの顔=${sec(m(again, "rock"))}`);
   } finally { sv.close(); }
 });
