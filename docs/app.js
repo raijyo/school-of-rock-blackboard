@@ -18,6 +18,13 @@
   const INSTS = [["guitar", "ギター"], ["bass", "ベース"], ["drums", "ドラム"], ["keys", "鍵盤"], ["vocal", "ボーカル"], ["wind", "管楽器"]];
   const instName = (id) => (INSTS.find((x) => x[0] === id) || [id, id])[1];
   const MIN_ROOM = 12; // これより少ない教室は「準備中」
+  // 長い文の字の大きさと書体（指示書 105）。端末に覚えたものを、開いたらすぐ効かせる。選ぶボタンは reading.js（長い文の画面を開くときに読む）
+  try { const p = JSON.parse(localStorage.getItem("read.text") || "{}") || {}; const d = document.documentElement.dataset; if (p.s === "s" || p.s === "l") d.rs = p.s; if (p.f === "goth") d.rf = p.f; } catch (_) { /* 今の字のまま */ }
+  let readingP = null;
+  const readingUi = (kind) => {
+    readingP = readingP || window.loadFresh("reading.js").then((code) => { const sc = document.createElement("script"); sc.textContent = `${code}\n//# sourceURL=reading.js`; document.body.append(sc); }).catch(() => { readingP = null; });
+    readingP.then(() => window.Reading && window.Reading.attach(kind));
+  };
 
   const state = {
     data: null,
@@ -1288,6 +1295,7 @@
       } catch (_) { state.lessonCache[id] = null; }
     }
     const L = state.lessonCache[id];
+    readingUi("lesson");
     // 深い解説の題と書き出し（指示書 043。data/lessons/deep/<id>/index.json）。なくても今の授業はそのまま
     state.lessonDeep = state.lessonDeep || {};
     if (L && !(id in state.lessonDeep)) {
@@ -3872,6 +3880,7 @@
       h("button", { class: "deep-close pop-x", type: "button", "aria-label": "閉じる", onclick: closeDeep }, "×"), // 右上の同じ形の「×」（指示書 054）
       h("div", { class: "deep-scroll" }, h("article", { class: "deep-article" })));
     document.body.append(v);
+    readingUi("deep");
     const sc = v.querySelector(".deep-scroll");
     sc.addEventListener("scroll", () => {
       const max = sc.scrollHeight - sc.clientHeight;
@@ -3891,7 +3900,7 @@
     if (hs.length < 2) return null;
     hs.forEach((x, j) => { x.id = `deep-c${j}`; });
     return h("nav", { class: "deep-toc", "aria-label": "目次" }, h("b", {}, "目次"),
-      h("ol", {}, hs.map((x) => h("li", {}, h("button", { type: "button", class: "deep-toc-b", onclick: () => { sc.scrollTop = Math.max(0, x.offsetTop - 56); } }, x.textContent)))));
+      h("ol", {}, hs.map((x) => h("li", {}, h("button", { type: "button", class: "deep-toc-b", onclick: () => { sc.scrollTop = Math.max(0, sc.scrollTop + x.getBoundingClientRect().top - sc.getBoundingClientRect().top - 56); } }, x.textContent)))));
   }
   async function showLessonDeep(k, LK, prev) {
     // URL で直接開いたとき: 下にその特別授業のその1枚を開いておく（閉じると、そこに戻れるように）

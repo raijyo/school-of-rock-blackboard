@@ -17,7 +17,7 @@
     },
     carryPrefix: { "touch.tour.": "flag", "library.seen.": "day" },
     // 移さないもの（その端末だけの設定と、一時の印）。報告の表と同じ
-    skip: ["panel.w", "orient", "regionFilter", "sound.v1", "board.menuUsed", "school.requester", "debug.backup", UNDO],
+    skip: ["panel.w", "read.text", "orient", "regionFilter", "sound.v1", "board.menuUsed", "school.requester", "debug.backup", UNDO],
     skipPrefix: ["deep.pos."],
   };
   const DEBUG_KEYS = ["items.v1", "mystery.v1", "mystery2.v1", "school.grade", "posters.v1"]; // app.js の DEBUG_KEYS と同じ
