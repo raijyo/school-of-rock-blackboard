@@ -1,0 +1,24 @@
+# 依頼した人の本名が、公開のリポジトリに書かれるのを止める（scripts/name_check.py）
+name: 名前の書き方の確認
+on:
+  push:
+  pull_request:
+    types: [opened, edited, synchronize, reopened]
+permissions:
+  contents: read
+jobs:
+  name:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 100
+      - name: コミットの文と、プルリクエストの題と本文を取り出す
+        env:
+          TITLE: ${{ github.event.pull_request.title }}
+          BODY: ${{ github.event.pull_request.body }}
+          BRANCH: ${{ github.head_ref || github.ref_name }}
+        run: |
+          git log -30 --format=%B > /tmp/commits.txt
+          printf '%s\n%s\n%s\n' "$BRANCH" "$TITLE" "$BODY" > /tmp/pull_request.txt
+      - run: python3 scripts/name_check.py --text /tmp/commits.txt /tmp/pull_request.txt
