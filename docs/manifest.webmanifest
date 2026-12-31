@@ -1,0 +1,17 @@
+{
+  "name": "音楽の学校 — 音楽の系譜を黒板で",
+  "short_name": "音楽の学校",
+  "description": "アーティスト同士の影響・類似・メンバー関係を、黒板にチョークで描いた樹形図で見られます。",
+  "lang": "ja",
+  "start_url": "./#/",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#2b2219",
+  "theme_color": "#1f3a2c",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
