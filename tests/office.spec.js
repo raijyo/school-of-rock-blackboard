@@ -352,3 +352,24 @@ test("第2章（074）: 前の版で第2章を途中まで進めた端末でも�
   const m2 = await page.evaluate(() => JSON.parse(localStorage.getItem("mystery2.v1")));
   expect(m2.docs, "途中の記録は消えない").toEqual(["memo1"]);
 });
+
+test("校長室: Spotify のプレーヤーが出る札でも、下のボタンまで全部見える", async ({ page }) => {
+  test.setTimeout(60_000);
+  await page.route("**/open.spotify.com/**", (r) => r.fulfill({ contentType: "text/html", body: "<body>player</body>" }));
+  // いちばん長い題の1枚に、確認用の番号を付ける
+  const T = S.talks.filter((t) => (t.albums || []).length).sort((a, b) => b.albums[0].title.length - a.albums[0].title.length)[0], a = T.albums[0];
+  await page.route("**/principal_jackets.json*", (r) => r.fulfill({ json: { [albumKey(a)]: { title: a.title, spotify: "0".repeat(22) } } }));
+  await seed(page, { principal: { thanked: true } });
+  await enter(page);
+  await page.evaluate(([id, n]) => window.Office._jump(id, n), [T.id, lines(T.lines).length]);
+  await expect(page.locator(".ofc-card iframe.ofc-player")).toBeVisible();
+  const bad = await page.evaluate(() => {
+    const c = document.querySelector(".ofc-card"), r = c.getBoundingClientRect(), out = [];
+    for (const e of c.querySelectorAll(".ofc-a-title, .ofc-a-artist, .ofc-acts a, .ofc-acts button")) {
+      const q = e.getBoundingClientRect();
+      if (q.bottom > r.bottom || q.right > r.right || q.width < 30) out.push([e.textContent, q.width, q.right - r.right, q.bottom - r.bottom]);
+    }
+    return out;
+  });
+  expect(bad, "札からはみ出したもの").toEqual([]);
+});
