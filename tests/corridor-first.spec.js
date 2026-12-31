@@ -81,3 +81,43 @@ test("廊下の最初の絵: 描き直す前に歩いて先へ進んでも、描
   await page.waitForTimeout(600);
   out(`${P}_1月の飾り_入り口`, await page.screenshot({ scale: "css" }));
 });
+
+// 指示書 106: 開いてすぐ、廊下の端まで勢いよくなぞっても、描かれていない所が出ない。
+// 毎コマ、廊下の絵が見せた幅（_corrPerf().view: 見せる幅と、一部だけ描いているときの描いた幅）を、ページの中で見張る
+test("廊下の最初の絵（106）: 開いてすぐ端まで勢いよくなぞっても、描かれていない所が出ない", async ({ page }) => {
+  test.setTimeout(90_000);
+  await page.addInitScript(() => { window.__noIdleRebuild = true; });
+  await page.goto("index.html#/");
+  await expect.poll(() => page.evaluate(() => window.School && window.School._corrPerf && window.School._corrPerf().n), { timeout: 30_000 }).toBeGreaterThan(0);
+  expect(await S(page, "_statClip"), "最初は一部だけ描く").toBeTruthy();
+  await page.evaluate(() => {
+    const W = (window.__edge = { frames: 0, bad: [], clipFrames: 0, last: -1 });
+    const tick = () => {
+      const p = window.School._corrPerf();
+      if (p.n !== W.last) {
+        W.last = p.n; W.frames++;
+        const v = p.view;
+        if (v) { W.clipFrames++; if (v[0] < v[2] || v[1] > v[3]) W.bad.push(`${v[0]}〜${v[1]} / ${v[2]}〜${v[3]}`); }
+      }
+      requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
+  });
+  // 右から左へ、短い間隔で大きくなぞるのを、廊下の右の端に着くまでくり返す
+  const box = await page.locator("#school-canvas").boundingBox();
+  const y = box.y + box.height * 0.75, end = async () => { const d = await page.evaluate(() => { const S = window.School; return { cam: S._camU(), W: S._debug().worldW * 2, vw: Math.ceil(document.getElementById("school-canvas").width / S._debug().K) }; }); return d.cam + d.vw >= d.W - 4; };
+  for (let k = 0; k < 40 && !(await end()); k++) {
+    await page.mouse.move(box.x + box.width * 0.9, y);
+    await page.mouse.down();
+    for (let s = 1; s <= 5; s++) await page.mouse.move(box.x + box.width * (0.9 - s * 0.16), y);
+    await page.mouse.up();
+    await page.waitForTimeout(60);
+  }
+  await page.waitForTimeout(800);
+  const w = await page.evaluate(() => window.__edge);
+  console.log(`EDGE106 見張ったコマ ${w.frames}（一部だけ描いていたコマ ${w.clipFrames}）、描いていない所が見えたコマ ${w.bad.length} ${w.bad.slice(0, 3).join(" ")}`);
+  expect(w.clipFrames, "一部だけ描いている間を見張った").toBeGreaterThan(0);
+  expect(await end(), "廊下の右の端まで来た").toBe(true);
+  expect(w.bad, "描いていない所が見えたコマ").toEqual([]);
+  expect(await S(page, "_statClip"), "端まで来たので全体を描いた").toBeNull();
+});
