@@ -4,7 +4,10 @@ const { openMap, closeMap, mapClick } = require("./school-helpers");
 require("./tour-off")(test);
 const fs = require("fs");
 const path = require("path");
-const FACES = JSON.parse(fs.readFileSync(path.join(__dirname, "..", "docs", "data", "faces.json"), "utf8")).faces;
+const FACESJ = JSON.parse(fs.readFileSync(path.join(__dirname, "..", "docs", "data", "faces.json"), "utf8"));
+const FACES = FACESJ.faces;
+// 窓の顔は、その教室の小さなまとまり（指示書 088）にいれば、そこの場所。いなければ大きなまとまりの場所
+const faceAt = (id, ed, room) => { const ids = (FACESJ.rooms || {})[`${ed}|${room}`] || [], i = ids.indexOf(id); return i >= 0 ? { sheet: `r:${ed}-${room}`, i } : { sheet: FACES[id][0], i: FACES[id][1] }; };
 
 test.beforeEach(async ({ page }, testInfo) => {
   testInfo.jsErrors = [];
@@ -121,7 +124,7 @@ for (const [label, hash] of [["世界", "#/"], ["日本", "#/jp/"]]) {
         if (!p.shown || !p.shown.face) continue;
         const want = FACES[p.id];
         expect(want, `${p.name} は写真のある人`).toBeTruthy();
-        expect(p.face, `${p.name} の顔は、その人のシートの場所`).toEqual({ sheet: want[0], i: want[1] });
+        expect(p.face, `${p.name} の顔は、その人のシートの場所`).toEqual(faceAt(p.id, hash === "#/jp/" ? "jp" : "world", p.rooms[0]));
         const min = testInfo.project.use.isMobile ? 40 : 56; // 指示書 064 で大きくした
         expect(p.shown.px, `${p.name} の顔の大きさ（px）`).toBeGreaterThanOrEqual(min);
         seen.set(p.id, p.name);

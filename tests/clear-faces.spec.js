@@ -55,7 +55,7 @@ for (const [label, hash] of [["世界", "#/"], ["日本", "#/jp/"]]) {
     const fb = await face.boundingBox();
     expect(fb.width, "顔の直径（px）").toBeGreaterThanOrEqual(min);
     // 写真のシートを背景にしている（廊下の粗い点で描き直していない）
-    expect(await face.evaluate((e) => getComputedStyle(e).backgroundImage)).toContain("faces-");
+    expect(await face.evaluate((e) => getComputedStyle(e).backgroundImage)).toMatch(/faces-|room-/); // 教室ごとの小さなまとまり（指示書 088）からも
     // 顔の丸が、窓の中に入っている（窓の外は切る）
     const wb = await win.boundingBox();
     expect(fb.x).toBeGreaterThanOrEqual(wb.x - 0.5);

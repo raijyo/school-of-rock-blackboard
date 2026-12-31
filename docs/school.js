@@ -3907,7 +3907,8 @@
     for (let d = 12; d < W; d += 12) xs.push(d, -d);
     for (const ty of tops) {
       // その高さに重なる物だけを先に選んでから、左右を調べる（軽くするため）
-      const row = all.filter((q) => ty < q.b && q.t < ty + h);
+      // 出てくる動き（上から少し下りてくる）の分も、上下をあけておく
+      const row = all.filter((q) => ty - 6 < q.b && q.t < ty + h + 2);
       const dy = ty - b0.t, dx = xs.find((x) => { const l = b0.l + x, r = b0.r + x; return l >= 2 && r <= W - 2 && !row.some((q) => l < q.r && q.l < r); });
       if (dx !== undefined) { sl.el.style.left = `${Math.round(W / 2 + dx)}px`; sl.el.style.top = `${Math.round(dy)}px`; markRoomTalking(); return true; }
     }
