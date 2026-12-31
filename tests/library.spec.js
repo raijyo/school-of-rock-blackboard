@@ -260,6 +260,7 @@ test("図書室（099）: スマホで、好きな1人の本まで3回の操作�
   test.setTimeout(90_000);
   const cases = searchCases();
   for (const c of [cases[0], cases[4], cases[7]]) {
+    await page.goto("about:blank"); // 毎回、開いたばかりの図書室から
     await openLib(page, c.hash);
     // 1. 探す欄を押す 2. 名前を打つ 3. 本を押す
     await page.locator("#library .lib-q").tap();
