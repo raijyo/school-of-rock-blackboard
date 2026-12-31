@@ -67,6 +67,9 @@ const SCREENS = [
     open: async (page) => { await go(page, "#/office/"); await shownSel("#office")(page); await page.waitForTimeout(1500); } },
   { key: "career", name: "進路相談室", files: ["career.js"], eds: ["world"],
     open: async (page) => { await go(page, "#/career/"); await shownSel("#career")(page); } },
+  // 人を決めたあとの、質問の答え（教室を選ぶ所など。raijyo さんが前に「何も起きない」に当たった所）
+  { key: "career2", name: "進路相談室（人を決めたあと）", files: ["career.js"], eds: ["world"],
+    open: async (page) => { await go(page, `#/career/${JIMI}`); await shownSel("#career .career-say")(page); await page.waitForTimeout(1500); } },
   { key: "news", name: "校内News", files: ["app.js"], eds: ["world"],
     open: async (page) => { await go(page, "#/news/"); await shownSel("#news-list > *")(page); } },
   // ここからは窓（開いた窓の中だけを押す）
