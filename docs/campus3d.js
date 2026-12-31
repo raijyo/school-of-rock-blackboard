@@ -136,7 +136,8 @@
     S.opened = id;
     S.vel = 0;
     if (reduce()) for (const q of g.blds) S.prog[q.id] = q.id === id ? 1 : 0; // 動きを減らす設定では、持ち上がる途中を出さずにすぐ開く
-    const k = Math.round((S.yaw - 0.18) / Math.PI), yaw = k * Math.PI + 0.18; // 少しだけ斜めにして、立体に見せる
+    // 少しだけ斜めにして、立体に見せる。いつも同じ側から見る（反対側から見ると部屋の並びが逆になり、名札が斜めに近づいて重なるため）
+    const k = Math.round((S.yaw - 0.18) / (2 * Math.PI)), yaw = k * 2 * Math.PI + 0.18;
     const top = b.h * 0.3 + 10;
     const pts = [[b.x, 0, b.z], [b.x + b.w, 0, b.z], [b.x + b.w, 0, b.z + b.d], [b.x, 0, b.z + b.d], [b.x, top, b.z], [b.x + b.w, top, b.z + b.d]];
     const f = fitFor(pts, yaw, 0.96, 0.8);
@@ -465,6 +466,16 @@
       for (let k = 0; k < 6; k++) { const hitB = boxes.find((q) => x < q.x + q.w && q.x < x + tag.offsetWidth && y < q.y + q.h && q.y < y + tag.offsetHeight); if (!hitB) break; y = hitB.y + hitB.h + 2; }
       boxes.push({ x, y, w: tag.offsetWidth, h: tag.offsetHeight });
       tag.style.transform = `translate(${Math.round(x)}px, ${Math.round(y)}px)`;
+    }
+    // それでも重なる名札は、下へずらす（上から順に）
+    const placed = [];
+    for (const e of [...rp].sort((m, n) => m.y - n.y)) {
+      for (let k = 0; k < 8; k++) {
+        const q = placed.find((o) => o.b === e.b && Math.abs(o.x - e.x) < (o.wpx + e.wpx) / 2 + 2 && Math.abs(o.y - e.y) < (o.h + e.h) / 2 + 2);
+        if (!q) break;
+        e.y = q.y + (q.h + e.h) / 2 + 3;
+      }
+      placed.push(e);
     }
     for (const e of rp) {
       e.r.bt.style.transform = `translate(${Math.round(e.x - e.wpx / 2)}px, ${Math.round(e.y - e.h / 2)}px)`;
