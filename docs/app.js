@@ -4324,6 +4324,30 @@
       return true;
     } catch (e) { console.error(e); return false; }
   }
+  // 黒板のデータの読み込みが失敗したとき（電波が切れた瞬間、置き場が入れかわる瞬間など）は、間をあけて読み直す。
+  // 読み直すのは3回まで（1秒・3秒・6秒あけて。配る所へ続けて取りに行かない）。ネットがないときは、つながるまで待ってから読み直す
+  const RETRY_WAIT = [1000, 3000, 6000];
+  const sleep = (ms) => new Promise((ok) => setTimeout(ok, ms));
+  const untilOnline = () => (navigator.onLine === false ? new Promise((ok) => window.addEventListener("online", ok, { once: true })) : Promise.resolve());
+  async function loadRetry() {
+    for (let k = 0; ; k++) {
+      try { await load(); return; } catch (e) {
+        if (k >= RETRY_WAIT.length) throw e;
+        console.warn(`黒板のデータを読み直します（${k + 1}回目）`, e);
+        await sleep(RETRY_WAIT[k]);
+        await untilOnline();
+      }
+    }
+  }
+  // 読み直してもだめだったとき: 廊下の上に知らせと「開き直す」を出す（ネットがないときの知らせは画面の下なので重ならない）
+  function loadFail() {
+    if (document.querySelector(".load-fail")) return;
+    const box = h("div", { class: "load-fail", role: "alert" }, h("span", {}, "データを読み込めませんでした"));
+    const btn = h("button", { type: "button", class: "bb-new-go" }, "開き直す");
+    btn.addEventListener("click", () => location.reload());
+    box.append(btn);
+    document.body.append(box);
+  }
   async function main() {
     if (window.__pm) window.__pm.push(["main", Math.round(performance.now())]); // 開くまでの時間の内わけ（確認用）
     // 端末の置き場（指示書 103）から開いたときは、黒板のデータがすぐ届く。そのデータを組み立てる間は押しても動かないので、
@@ -4338,9 +4362,10 @@
     }
     if (window.__pm) window.__pm.push(["earlyCorridor/done", Math.round(performance.now())]);
     try {
-      await load();
+      await loadRetry();
     } catch (e) {
       $("#loading").textContent = "データを読み込めませんでした。";
+      loadFail(); // 開いてすぐの廊下（087）を出したあとは「読み込み中」が隠れているので、廊下の上に知らせる
       throw e;
     }
     setupLegend();
