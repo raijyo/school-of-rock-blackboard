@@ -31,7 +31,8 @@ const lmOf = (res) => { const v = res && res.headers.get("last-modified"); const
 const same = (a, b) => a != null && b != null && Math.abs(a - b) <= WINDOW;
 const relName = (id) => `${PRE}rel-${id}`;
 const isOurs = (url) => url.startsWith(BASE) && !SKIP.test(url.slice(BASE.length).split(/[?#]/)[0]);
-const keyOf = (url) => { const u = new URL(url); u.hash = ""; return u.href; };
+// 置き場の中の名前。ページが付ける回の印（?bbr=）は外す（ブラウザの中の一時置き場で、別の回の同じファイルを使わせないための印）
+const keyOf = (url) => { const u = new URL(url); u.hash = ""; u.searchParams.delete("bbr"); return u.href; };
 
 // 覚えておくこと: 今の回（cur）・1つ前の回（prev）・ページごとに使っている回・置いた量
 let metaMem = null;
@@ -88,7 +89,7 @@ function build(id, indexRes) {
   if (building) return building;
   building = (async () => {
     const m = await meta();
-    if (m.cur != null && same(m.cur, id)) return;
+    if (m.cur != null && (same(m.cur, id) || id < m.cur)) return; // 同じ回か、前の回には戻らない
     const name = relName(id);
     m.building = id;
     await caches.delete(name); m.bytes[name] = 0;
@@ -133,35 +134,44 @@ async function firstFill(id, urls) {
 const withTimeout = (p, ms) => new Promise((ok, ng) => { const t = setTimeout(() => ng(new Error("timeout")), ms); p.then((v) => { clearTimeout(t); ok(v); }, (e) => { clearTimeout(t); ng(e); }); });
 
 async function onNavigate(e) {
+  // ネットの index.html（Service Worker が起きるのと同時に取りに行く navigation preload があれば、それを使う）と、置いてある index.html を同時に見る
+  const netP = Promise.resolve(e.preloadResponse).then((r) => r || fetch(INDEX, { cache: "no-cache" }));
   const m = await meta();
-  const netP = fetch(INDEX, { cache: "no-cache" });
+  const cachedP = m.cur != null ? caches.open(relName(m.cur)).then((c) => c.match(INDEX)) : Promise.resolve(null);
   let net = null;
   try { net = await withTimeout(netP, NAV_TIMEOUT); } catch (_) { net = null; }
   const cid = e.resultingClientId;
-  const cached = m.cur != null ? await (await caches.open(relName(m.cur))).match(INDEX) : null;
-  const use = async (id) => { if (cid) { m.clients[cid] = { rel: id, t: Date.now() }; await saveMeta(); } };
+  const cached = await cachedP;
+  // どの回で開いたかを覚える（書きこみは待たずに返す）
+  const use = (id) => { if (cid) { m.clients[cid] = { rel: id, t: Date.now() }; e.waitUntil(saveMeta()); } };
   if (net && net.ok) {
     const id = lmOf(net);
     if (id == null) return net; // 日時がない（ふつうは起きない）: 置いたものは使わない
-    if (cached && same(m.cur, id)) { await use(m.cur); return cached; }
+    if (cached && (same(m.cur, id) || id < m.cur)) {
+      // 置いてある回と同じ（か、ブラウザに残っていた前の回の index.html）: 置いてある回で開く。
+      // navigation preload の答えは、ブラウザに10分まで残ったものの場合があるので、うしろでもう一度ネットに確かめる
+      use(m.cur);
+      e.waitUntil(fetch(INDEX, { cache: "no-cache" }).then((r) => { const nid = lmOf(r); if (r.ok && nid != null && nid > m.cur && !same(m.cur, nid)) return build(nid, r); }).catch(() => {}));
+      return cached;
+    }
     if (cached) {
       // 新しい回が出ている: 今回は置いてある回で開き、うしろで新しい回の組を作る
-      await use(m.cur);
+      use(m.cur);
       e.waitUntil(build(id, net.clone()));
       return cached;
     }
     // 置いてある回がない: ネットの回で開き、その回の組を作り始める
     m.cur = id; m.prev = null;
     await store(id, INDEX, net.clone());
-    await use(id);
+    use(id);
     await prune();
     await saveMeta();
     return net;
   }
   if (cached) {
-    await use(m.cur);
+    use(m.cur);
     // 2秒で返らなかったときも、あとで返ってきたら、新しい回かどうかを見ておく
-    e.waitUntil(netP.then((r) => { const id = lmOf(r); if (r.ok && id != null && !same(m.cur, id)) return build(id, r); }).catch(() => {}));
+    e.waitUntil(netP.then((r) => { const id = lmOf(r); if (r.ok && id != null && id > m.cur && !same(m.cur, id)) return build(id, r); }).catch(() => {}));
     return cached;
   }
   return net || netP;
@@ -183,6 +193,8 @@ async function onFetch(e) {
 
 self.addEventListener("install", () => self.skipWaiting());
 self.addEventListener("activate", (e) => e.waitUntil((async () => {
+  // 開くとき、Service Worker が起きるのを待たずに、ネットへ index.html を取りに行く
+  try { if (self.registration.navigationPreload) await self.registration.navigationPreload.enable(); } catch (_) { /* なくてもよい */ }
   await self.clients.claim();
   // 開いているページに、読んだファイルの一覧をたずねる（返事は message で届く）
   for (const c of await self.clients.matchAll({ type: "window" })) c.postMessage({ type: "bb-list?" });

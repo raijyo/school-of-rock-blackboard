@@ -207,7 +207,26 @@ test.describe("置き場（103）", () => {
   });
 });
 
-// 2回目に開いて歩けるまで（スマホの速さの設定: 遅い4G・CPU 4倍遅く）。前（置き場なし）と後（置き場あり）を、同じサーバーで比べる
+// 2回目に開いて歩けるまで（スマホの速さの設定: 遅い4G・CPU 4倍遅く）。前（置き場なし）と後（置き場あり）を、同じサーバーで比べる。
+// 087 と同じ測り方（確認の側から床を押し続ける）は、確認の側とページのやりとりにかかる時間（1回0.2〜0.4秒）が入るので、
+// ページの中からも、廊下の絵が出たときから0.05秒ごとに床を押し（指で押したのと同じ形の知らせを送る）、歩き出した時刻を測る（walkIn）。
+// 指で押したことがページに届くのは、ページの手が空いたとき。ページの中から押しても同じで、確認の側とのやりとりの時間だけが入らない
+const WATCH_IN = () => {
+  const W = (window.__in = { walk: null });
+  const tap = () => {
+    const S = window.School;
+    if (!S || !S._corrPerf || !(S._corrPerf().n > 0) || !/^corridor/.test(S._debug().scene)) { setTimeout(tap, 20); return; }
+    const d = S._debug(), cv = document.getElementById("school-canvas");
+    if (W.x0 != null && Math.abs(d.me.tx - W.x0) > 1) { W.walk = performance.now(); return; }
+    W.x0 = d.me.tx;
+    const r = cv.getBoundingClientRect(), x = Math.min(r.right - 20, r.left + (d.me.x + 30 - d.camX) * d.scale), y = r.top + (d.me.y - 2) * d.scale;
+    const o = { clientX: x, clientY: y, pointerId: 7, pointerType: "touch", isPrimary: true, bubbles: true, cancelable: true };
+    cv.dispatchEvent(new PointerEvent("pointerdown", o));
+    cv.dispatchEvent(new PointerEvent("pointerup", o));
+    setTimeout(tap, 50);
+  };
+  setTimeout(tap, 0);
+};
 const WATCH = () => {
   try { for (const k of ["corridor", "classroom", "staff", "board", "music"]) localStorage.setItem(`touch.tour.${k}`, "1"); } catch (_) { /* よい */ }
   const W = (window.__load = { drawn: null, walk: null });
@@ -251,7 +270,7 @@ test("2回目に開く速さ（103）: 遅い4G・CPU を4倍遅くしても、�
   test.setTimeout(900_000);
   const sv = await pagesServer();
   sv.S.rel = release("A");
-  const res = {};
+  const res = {}, res3 = {};
   try {
     for (const [when, sw] of [["前（置き場なし）", "block"], ["後（置き場あり）", "allow"]]) {
       const times = [];
@@ -263,17 +282,29 @@ test("2回目に開く速さ（103）: 遅い4G・CPU を4倍遅くしても、�
         if (sw === "allow") await waitFilled(p1);
         else await p1.waitForTimeout(6000);
         await p1.close();
+        // ページの中から押して測る（この数で比べる）
         const p2 = await ctx.newPage();
         await slow(p2);
         await p2.addInitScript(WATCH);
-        const r = await walkTime(p2, sv.url);
+        await p2.addInitScript(WATCH_IN);
+        await p2.goto(`${sv.url}index.html#/`, { waitUntil: "commit" });
+        await expect.poll(() => p2.evaluate(() => window.__in && window.__in.walk), { timeout: 90_000, intervals: [100] }).not.toBeNull();
+        const r = { ...(await p2.evaluate(() => ({ drawn: window.__load.drawn, walk: window.__in.walk }))), sw: await p2.evaluate(() => !!navigator.serviceWorker.controller) };
+        await p2.close();
+        // 087 と同じ測り方（確認の側から押す）
+        const p3 = await ctx.newPage();
+        await slow(p3);
+        await p3.addInitScript(WATCH);
+        const r3 = await walkTime(p3, sv.url);
+        await p3.close();
         times.push(r.walk);
-        console.log(`LOAD103 ${when} ${k + 1}回目・2回目に開く 廊下の絵=${sec(r.drawn)} 歩ける=${sec(r.walk)}（置き場が受けもった: ${r.sw ? "はい" : "いいえ"}）`);
+        (res3[when] = res3[when] || []).push(r3.walk);
+        console.log(`LOAD103 ${when} ${k + 1}回目・2回目に開く 廊下の絵=${sec(r.drawn)} 歩ける=${sec(r.walk)}（087 と同じ測り方では ${sec(r3.walk)}。置き場が受けもった: ${r.sw ? "はい" : "いいえ"}）`);
         if (sw === "allow") expect(r.sw, "置き場が受けもつ").toBe(true);
         await ctx.close();
       }
       res[when] = mid(times);
-      console.log(`LOAD103 ${when} 2回目に開いて歩けるまでの真ん中の値 ${sec(res[when])}`);
+      console.log(`LOAD103 ${when} 2回目に開いて歩けるまでの真ん中の値 ${sec(res[when])}（087 と同じ測り方では ${sec(mid(res3[when]))}）`);
     }
     expect(res["後（置き場あり）"], "後が前の半分より短い").toBeLessThan(res["前（置き場なし）"] / 2);
   } finally { sv.close(); }
