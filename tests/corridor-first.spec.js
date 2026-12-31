@@ -31,13 +31,13 @@ for (const [school, hash] of [["世界", "#/"], ["日本", "#/jp/"]]) {
     // 一部だけ描いたものと全体を描いたものを、同じ廊下の様子（データが届く前・届いたあと）で比べる
     const W = await page.evaluate(() => window.School._debug().worldW);
     const lite = await S(page, "_statCheck");
-    console.log(`FIRST ${testInfo.project.name} ${school}: 最初に描いた幅 ${clip.x0}〜${clip.x1}（全体 ${W * 2}）、色の指紋 一部=${lite.part} 全体=${lite.whole}`);
-    expect(lite.whole, "一部だけ描いた所は、全体を描いたときと同じ").toBe(lite.part);
+    console.log(`FIRST ${testInfo.project.name} ${school}: 最初に描いた幅 ${clip.x0}〜${clip.x1}（全体 ${W * 2}）、色の指紋 一部=${lite.part} 全体=${lite.whole}、色がちがう点 ${lite.diff}/${lite.px}（いちばん大きいちがい ${lite.max}）`);
+    expect(lite.diff, "一部だけ描いた所は、全体を描いたときと同じ").toBe(0);
     await expect.poll(() => page.evaluate(() => window.School._debug().scene), { timeout: 30_000 }).toBe("corridor");
     await page.waitForTimeout(500);
     const full = await S(page, "_statCheck");
-    console.log(`FIRST ${testInfo.project.name} ${school}: データが届いたあと、色の指紋 一部=${full.part} 全体=${full.whole}`);
-    expect(full.whole, "データが届いたあとも同じ").toBe(full.part);
+    console.log(`FIRST ${testInfo.project.name} ${school}: データが届いたあと、色の指紋 一部=${full.part} 全体=${full.whole}、色がちがう点 ${full.diff}/${full.px}（いちばん大きいちがい ${full.max}）`);
+    expect(full.diff, "データが届いたあとも同じ").toBe(0);
     // 描いていない所へ目を向けると、全体を描く
     await S(page, "_look", [W - 10]);
     await expect.poll(() => S(page, "_statClip"), { timeout: 5000 }).toBeNull();

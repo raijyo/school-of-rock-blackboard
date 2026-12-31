@@ -6997,11 +6997,15 @@
       if (!stat) return null;
       const { key, part, month } = stat, camU = Math.round(corridor.camX * U), fw0 = Math.ceil(canvas.width / K);
       const clip = { x0: camU - fw0, x1: camU + 2 * fw0 };
+      const px = () => { const x0 = Math.max(0, clip.x0), w = Math.min(stat.cv.width, clip.x1) - x0; return stat.cv.getContext("2d").getImageData(x0, 0, w, stat.cv.height).data; };
       buildStatic0(key, part, month, clip);
-      const a = this._statPrint(clip.x0, clip.x1);
+      const a = this._statPrint(clip.x0, clip.x1), pa = px();
       buildStatic0(key, part, month, null);
-      const b = this._statPrint(clip.x0, clip.x1);
-      return { clip, part: a, whole: b };
+      const b = this._statPrint(clip.x0, clip.x1), pb = px();
+      // 色がちがう点の数と、いちばん大きいちがい（0〜255）
+      let n = 0, max = 0;
+      for (let i = 0; i < pa.length; i += 4) { const d = Math.max(Math.abs(pa[i] - pb[i]), Math.abs(pa[i + 1] - pb[i + 1]), Math.abs(pa[i + 2] - pb[i + 2]), Math.abs(pa[i + 3] - pb[i + 3])); if (d) { n++; if (d > max) max = d; } }
+      return { clip, part: a, whole: b, diff: n, max, px: pa.length / 4 };
     },
     _roomPerf() { return { ...ROOM_PERF }; },
     _roomPerfReset() { Object.assign(ROOM_PERF, { n: 0, sum: 0, max: 0, parts: {} }); },
