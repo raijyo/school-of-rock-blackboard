@@ -160,3 +160,76 @@ class Dump(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class Jackets(Dump):
+    """ジャケット（指示書 090）: 配布データの盤と URL の結び付きから、Spotify のアルバムの番号を取る"""
+
+    def link(self, rel, sid):
+        u = str(len(self.urls) + 1)
+        self.urls.append([u, f"u{u}", f"https://open.spotify.com/album/{sid}"])
+        self.links.append([str(len(self.links) + 1), "85", rel, u])
+
+    def setUp(self):
+        super().setUp()
+        self.urls, self.links = [], []
+
+    def go(self, wants):
+        for k, rs in self.t.items():
+            (self.base / "mbdump" / k).write_text("".join("\t".join(pad(c, mb_dump.COLUMNS[k])) + "\n" for c in rs))
+        (self.base / "mbdump" / "l_release_url").write_text("".join("\t".join(pad(c, 9)) + "\n" for c in self.links))
+        (self.base / "mbdump" / "url").write_text("".join("\t".join(pad(c, 5)) + "\n" for c in self.urls))
+        return mb_dump.jackets(self.base, wants)["albums"]
+
+    def test_edition_title_and_all_official_releases(self):
+        a = self.artist(1, "sw")
+        r1 = self.release(a, "Talking Book", "1972-10-27")
+        # 同じ作品の2枚目の盤（再発）。1枚目にはリンクがなく、2枚目にある
+        self.t["release"].append(["99", "r99", "Talking Book (Reissue)", a, r1, "1"])
+        self.t["release_country"].append(["99", "222", "2000", N, N])
+        self.link("99", "B" * 22)
+        got = self.go([{"key": "k", "mbid": "sw", "name": "", "title": "Talking Book", "year": 1972}])
+        self.assertEqual(got["k"]["spotify"], ["B" * 22])
+
+    def test_live_and_tribute_are_other_works(self):
+        a = self.artist(1, "sw")
+        live = self.release(a, "Talking Book (Live)", "1990-01-01", secondary=("6",))
+        trib = self.release(a, "A Tribute to Talking Book", "1990-01-01")
+        self.link(live, "L" * 22)
+        self.link(trib, "T" * 22)
+        got = self.go([{"key": "k", "mbid": "sw", "name": "", "title": "Talking Book", "year": None}])
+        self.assertEqual(got["k"]["spotify"], [])
+
+    def test_live_album_is_kept_when_studio_twin_exists(self):
+        a = self.artist(1, "sw")
+        st = self.release(a, "Songs", "1970-01-01")
+        lv = self.release(a, "Songs", "1971-01-01", secondary=("6",))  # 同じ題のライブ盤
+        self.link(st, "S" * 22)
+        self.link(lv, "L" * 22)
+        got = self.go([{"key": "k", "mbid": "sw", "name": "", "title": "Songs", "year": None}])
+        self.assertEqual(got["k"]["spotify"], ["S" * 22])
+
+    def test_same_title_by_another_artist_is_not_used(self):
+        self.artist(1, "sw")
+        b = self.artist(2, "other")
+        r = self.release(b, "Talking Book", "1972-01-01")
+        self.link(r, "X" * 22)
+        got = self.go([{"key": "k", "mbid": "sw", "name": "", "title": "Talking Book", "year": None}])
+        self.assertEqual(got["k"]["spotify"], [])
+
+    def test_artist_not_on_board_by_name(self):
+        a = self.artist(1, "lf")
+        self.t["artist"][-1][2] = "Little Feat"
+        r = self.release(a, "Dixie Chicken", "1973-01-01")
+        self.link(r, "D" * 22)
+        got = self.go([{"key": "k", "mbid": "", "name": "Little Feat", "title": "Dixie Chicken", "year": 1973}])
+        self.assertEqual(got["k"]["spotify"], ["D" * 22])
+
+    def test_two_people_with_the_same_name_stay_empty(self):
+        for i in (1, 2):
+            a = self.artist(i, f"p{i}")
+            self.t["artist"][-1][2] = "Same Name"
+            self.link(self.release(a, "Album", "1980-01-01"), (str(i) * 22))
+        got = self.go([{"key": "k", "mbid": "", "name": "Same Name", "title": "Album", "year": None}])
+        self.assertEqual(got["k"]["spotify"], [])
+        self.assertIn("同じ名前の人が 2 人", got["k"]["reason"])

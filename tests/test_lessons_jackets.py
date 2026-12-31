@@ -157,3 +157,31 @@ class PrincipalJackets(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class Titles(unittest.TestCase):
+    """題の比べ方（指示書 090）"""
+
+    def test_same(self):
+        for cand, title in [("Talking Book (Reissue)", "Talking Book"), ("Pronounced Leh-Nerd Skin-Nerd", "(Pronounced 'Lĕh-'nérd 'Skin-'nérd)"),
+                            ("The Folk Singer", "Folk Singer"), ("Live at the Regal (Expanded Edition)", "Live at the Regal"),
+                            ("Electric Ladyland (50th Anniversary Deluxe Edition)", "Electric Ladyland")]:
+            self.assertTrue(L.same_work(cand, title), (cand, title))
+
+    def test_other_works(self):
+        for cand in ["Talking Book (Live)", "Talking Book (Live 2005 Remaster)", "Talking Book - Karaoke Version", "A Tribute to Talking Book",
+                     "Talking Book (Instrumental)", "Talking Book Two"]:
+            self.assertFalse(L.same_work(cand, "Talking Book"), cand)
+
+    def test_dump_first_without_musicbrainz(self):
+        net = FakeNet(titles={SP["A"]: "Thriller (Reissue)"})
+        r = L.find_jacket(None, T, ALBUM, net, nosleep, dump={"spotify": [SP["A"]]})
+        self.assertEqual(r["spotify"], SP["A"])
+        self.assertFalse([u for u in net.calls if "musicbrainz" in u])
+
+    def test_retry_rules(self):
+        old = {"checked_at": "2026-12-30", "v": L.METHOD, "spotify": ""}
+        self.assertFalse(L.retry_now(old, "2027-01-10", None))
+        self.assertTrue(L.retry_now(old, "2027-01-29", None))
+        self.assertTrue(L.retry_now({"checked_at": "2026-12-30", "spotify": ""}, "2026-12-31", None))  # 前の探し方
+        self.assertTrue(L.retry_now(old, "2027-01-02", {"spotify": [SP["B"]]}))  # 配布データに新しい候補

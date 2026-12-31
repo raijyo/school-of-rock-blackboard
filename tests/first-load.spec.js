@@ -152,3 +152,43 @@ for (const [when, get] of [["前", remote], ["後", local]]) test(`最初に開�
     console.log(`LOAD087 ${when} 真ん中の値: 廊下の絵=${sec(m(runs, "drawn"))} 歩ける=${sec(m(runs, "walk"))} ロックの顔=${sec(m(runs, "rock"))} ／ 2回目に開く: 廊下の絵=${sec(m(again, "drawn"))} 歩ける=${sec(m(again, "walk"))} ロックの顔=${sec(m(again, "rock"))}`);
   } finally { sv.close(); }
 });
+
+// 教室に入ってから、生徒と先生の顔の写真がそろうまで（指示書 088）。087 と同じ遅い4G・CPU 4倍遅くで、
+// 黒板のデータが届いた廊下から、世界のロックと日本のジャズの教室に入る。3回ずつの真ん中の値
+async function roomFaces(page, base, hash, id) {
+  await page.addInitScript(WATCH);
+  await page.goto(`${base}index.html${hash}`, { waitUntil: "commit" });
+  await expect.poll(() => page.evaluate(() => window.School && window.School._debug && window.School._debug().scene), { timeout: 90_000, intervals: [100] }).toBe("corridor");
+  await page.waitForTimeout(1000);
+  const t0 = await page.evaluate((id) => { window.School.enterClassroom(id); return performance.now(); }, id);
+  let t1 = null;
+  await expect.poll(async () => { t1 = await page.evaluate(() => {
+    const els = [...document.querySelectorAll("#school-overlay .seat-face")];
+    if (els.length < 3) return null;
+    const urls = new Set(els.map((e) => (e.style.backgroundImage.match(/url\("?([^")]+)"?\)/) || [])[1]).filter(Boolean).map((u) => new URL(u, location.href).href));
+    const done = new Map(performance.getEntriesByType("resource").map((e) => [e.name, e.responseEnd]));
+    if (![...urls].every((u) => done.has(u))) return null;
+    return { at: Math.max(performance.now(), ...[...urls].map((u) => done.get(u))), sheets: urls.size, size: [...urls].reduce((a, u) => a + ((performance.getEntriesByName(u)[0] || {}).transferSize || 0), 0) };
+  }); return t1; }, { timeout: 120_000, intervals: [100] }).not.toBeNull();
+  return { ms: t1.at - t0, sheets: t1.sheets, size: t1.size };
+}
+for (const [when, get] of [["前", remote], ["後", local]]) test(`教室の顔（088）: 遅い4G・CPU を4倍遅くしても測る（${when}）`, async ({ browser }, testInfo) => {
+  test.setTimeout(900_000);
+  const sv = await server(get);
+  try {
+    { const ctx = await browser.newContext({ viewport: { width: 360, height: 740 }, hasTouch: true, isMobile: true, deviceScaleFactor: 2 }); for (const [h, id] of [["#/", "rock"], ["#/jp/", "jazz"]]) await roomFaces(await ctx.newPage(), sv.url, h, id); await ctx.close(); }
+    for (const [school, h, id] of [["世界", "#/", "rock"], ["日本", "#/jp/", "jazz"]]) {
+      const ms = [];
+      for (let k = 0; k < 3; k++) {
+        const ctx = await browser.newContext({ viewport: { width: 360, height: 740 }, hasTouch: true, isMobile: true, deviceScaleFactor: 2 });
+        const page = await ctx.newPage();
+        await slow(page);
+        const r = await roomFaces(page, sv.url, h, id);
+        ms.push(r.ms);
+        console.log(`FACES088 ${when} ${school} ${id} ${k + 1}回目 顔がそろうまで=${sec(r.ms)}（写真のまとまり ${r.sheets}枚、${(r.size / 1024).toFixed(0)}KB）`);
+        await ctx.close();
+      }
+      console.log(`FACES088 ${when} ${school} ${id} 真ん中の値 ${sec(mid(ms))}`);
+    }
+  } finally { sv.close(); }
+});

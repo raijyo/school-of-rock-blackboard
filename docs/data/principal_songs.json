@@ -1,0 +1,45 @@
+{
+ "_": "校長室でかける曲の動画（指示書 094）。scripts/principal_songs.py が探して書く。手で直さない",
+ "songs": {
+  "72359492-22be-4ed9-aaa0-efa434fb2b01::At Fillmore East": {
+   "song": "Statesboro Blues",
+   "video_id": "Q7jhLV22VUk",
+   "checked": "2026-12-31",
+   "video_title": "Statesboro Blues (Live At Fillmore East, March 13, 1971)",
+   "video_channel": "The Allman Brothers Band - Topic",
+   "seconds": 261
+  },
+  "c544ed4d-2390-4442-a83e-1ea2883b09c8::(Pronounced 'Lĕh-'nérd 'Skin-'nérd)": {
+   "song": "Free Bird",
+   "video_id": "MQNRKX8GwPo",
+   "checked": "2026-12-31",
+   "video_title": "Lynyrd Skynyrd - Free Bird",
+   "video_channel": "LynyrdSkynyrdVEVO",
+   "seconds": 548
+  },
+  "72359492-22be-4ed9-aaa0-efa434fb2b01::Eat a Peach": {
+   "song": "Blue Sky",
+   "video_id": "JSMubgZoL58",
+   "checked": "2026-12-31",
+   "video_title": "Blue Sky",
+   "video_channel": "The Allman Brothers Band - Topic",
+   "seconds": 312
+  },
+  "a81259a0-a2f5-464b-866e-71220f2739f1::Tres Hombres": {
+   "song": "La Grange",
+   "video_id": "y20JwH3rwT0",
+   "checked": "2026-12-31",
+   "video_title": "La Grange (1999 Remaster)",
+   "video_channel": "ZZ Top - Topic",
+   "seconds": 233
+  },
+  "6fbd2cfb-5f9c-497c-8e06-3c6668367681::Blues After Hours": {
+   "song": "Dust My Blues",
+   "video_id": "hngt8gHdLOQ",
+   "checked": "2026-12-31",
+   "video_title": "Dust My Blues",
+   "video_channel": "Elmore James - Topic",
+   "seconds": 192
+  }
+ }
+}
