@@ -284,14 +284,13 @@ test("校内マップ（100）: CPU を4倍遅くしても、模型を回して�
   const cpu = await slowCPU(page, "校内マップを回す");
   const cv = await page.locator("#school-bigmap .c3-wrap canvas").boundingBox();
   const cdp = await page.context().newCDPSession(page);
-  // 指を置く所: 模型の絵の上（名札や「向きを戻す」の上ではない所）。右から左へ動かす途中も絵の上
+  // 指を置く所: 模型の絵の上（名札や「向きを戻す」の上ではない所）。指で動かすと、そのあとの動きは置いた所（絵）に届くので、置く所だけを選ぶ
   const { x0, y } = await page.evaluate(({ x, y, w, h }) => {
     const cvs = document.querySelector("#school-bigmap .c3-wrap canvas");
     const on = (px, py) => document.elementFromPoint(px, py) === cvs;
-    for (let fy = 0.5; fy < 0.95; fy += 0.05) {
-      const py = Math.round(y + h * fy);
-      const xs = []; for (let fx = 0.1; fx <= 0.9; fx += 0.02) xs.push(Math.round(x + w * fx));
-      if (xs.every((px) => on(px, py))) return { x0: Math.round(x + w * 0.9), y: py };
+    for (let fy = 0.5; fy < 0.95; fy += 0.04) for (let fx = 0.9; fx >= 0.6; fx -= 0.03) {
+      const px = Math.round(x + w * fx), py = Math.round(y + h * fy);
+      if (on(px, py)) return { x0: px, y: py };
     }
     return { x0: Math.round(x + w * 0.9), y: Math.round(y + h * 0.5) };
   }, { x: cv.x, y: cv.y, w: cv.width, h: cv.height });
