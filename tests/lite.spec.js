@@ -98,7 +98,7 @@ for (const [label, body] of [["形2", () => v2], ["元の形", () => v1]]) {
     await expect.poll(() => page.evaluate(() => window.School._room().scene), { timeout: 15_000 }).toBe("classroom");
     await expect.poll(() => page.locator(".seat-face").count(), { timeout: 15_000 }).toBeGreaterThan(0);
     const bg = await page.locator(".seat-face").first().evaluate((e) => e.style.backgroundImage);
-    expect(bg).toContain("faces-");
+    expect(bg).toMatch(/faces-|room-/); // 教室ごとの小さなまとまり（指示書 088）からも
   });
 }
 

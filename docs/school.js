@@ -445,7 +445,7 @@
     if (!mini) return;
     const sc = data ? curContext() : null;
     const show = !!sc;
-    if (mini.hidden === show) mini.hidden = !show;
+    if (mini.hidden === show) { mini.hidden = !show; room.hintAt = 0; } // 地図が出たり消えたりしたら、教室の下の案内の文をすぐ置き直す
     document.body.classList.toggle("mini-on", show); // 教室の「黒板を見る」を地図の上へ
     mini.dataset.ctx = sc || "";
     if (show) drawMini();
@@ -3260,6 +3260,7 @@
     const hint = document.createElement("div");
     hint.className = "school-hint";
     hint.textContent = "前の席ほどデビューが古い人。タップで名前、黒板で年表へ";
+    hint.style.visibility = "hidden"; // 置き場所を決めてから見せる（ボタンや地図に重なった所に一瞬出ないように）
     overlay.append(hint);
     room.hintEl = hint; room.hintAt = 0;
   }
@@ -3279,6 +3280,7 @@
     const R0 = room.oy * scale, R1 = (room.oy + roomH()) * scale; // 教室の絵の上と下の端
     const ok = () => { const q = rect(el); return q && !blocks.some((b) => q.l < b.r && b.l < q.r && q.t < b.b && b.t < q.b) && (q.b <= R0 + 6 || q.t >= R1 - 6 || (!el.style.top)); };
     const H = root.clientHeight;
+    el.style.visibility = "";
     for (const tight of [false, true]) {
       el.classList.toggle("tight", tight);
       el.style.top = ""; el.style.bottom = "";
