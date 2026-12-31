@@ -516,7 +516,7 @@
   // 最初に開いたとき（指示書 087）は、黒板のデータ（graph.json）を待たずに、教室の名前だけの d（d.lite）で廊下を出す。
   // データが届いたら、同じ廊下のまま（立っている所・見ている所・歩いている先はそのまま）入れ替える。人数の文字と、
   // 窓からのぞく人・掲示板・名言などは、そのときに出る。データが届く前にドアの前に着いたら、届くまで待って入る
-  let liteDone = null;
+  let liteDone = null, liteEnter = null; // liteEnter: データが届く前に頼まれた教室（enterClassroom）
   function showCorridor(d, f, fromRoom, enter) {
     const upgrade = !!(d && !d.lite && data && data.lite && scene === "corridor" && root && !root.hidden && !fromRoom);
     const keep = upgrade ? { me: corridor.me, camX: corridor.camX, target: corridor.target, freeCam: corridor.freeCam, stopAt: corridor.stopAt, atDoor: corridor.atDoor } : null;
@@ -555,6 +555,7 @@
     if (keep) { Object.assign(corridor, keep); if (liteDone) { liteDone(); liteDone = null; } }
     buildCorridorLabels();
     start();
+    if (keep && liteEnter) { const id = liteEnter; liteEnter = null; if (data.rooms.some((r) => r.id === id && r.count >= 12)) { showClassroom(id); return; } }
     // 部屋の中の地図で選んだ行き先（指示書 069）: 廊下に出たら、すぐその前へ
     if (pendingTravel) { const d = pendingTravel; pendingTravel = null; requestAnimationFrame(() => arrive(d)); }
   }
@@ -6301,7 +6302,7 @@
     showStaffRoom,
     setHandlers(h) { handlers = h || {}; },
     // 職員室の「教室へ行く」: 廊下を開いてから、その教室にすぐ入る
-    enterClassroom(roomId) { if (scene === "corridor" && !data.lite && data.rooms.some((r) => r.id === roomId && r.count >= 12)) showClassroom(roomId); },
+    enterClassroom(roomId) { if (scene === "corridor" && data.lite) { liteEnter = roomId; return; } if (scene === "corridor" && data.rooms.some((r) => r.id === roomId && r.count >= 12)) showClassroom(roomId); },
     hide() { stop(); if (root) root.hidden = true; },
     // ツアー（指示書 068）が使うもの: 案内係の生徒の絵、近道のボタンと同じ動き、教室のドアの前へ、黒板を見る
     // 自分の姿（学校の行き来の場面でも、廊下と同じ姿で走る）。足元が (x, y)
