@@ -1,6 +1,6 @@
 // 廊下（指示書 013）の確認。スマホ（360×740・タッチ）と PC（1280×800・マウス）で動かす。
 // 005 の操作（床の長押しで歩く、なぞって見渡す、ドアに入る、案内図）も、ここで今も動くことを確かめる。
-const { slowCPU, addHeavy } = require("./cpu-speed");
+const { slowCPU, addHeavy, COMPARE } = require("./cpu-speed");
 const { test, expect } = require("@playwright/test");
 require("./tour-off")(test);
 const { enterByMap } = require("./school-helpers");
@@ -277,10 +277,10 @@ test("日本の学校の廊下も開き、下駄箱がある", async ({ page }) 
 });
 
 // CPU を遅くしたスマホで、歩いている間の描画の速さ。倍率は機械の速さに合わせる（指示書 091。真ん中の速さの機械で4倍）
-async function walkFps(page, testInfo, label, heavy) {
+async function walkFps(page, testInfo, label, heavy, fixed) {
   await openCorridor(page);
   if (heavy) await addHeavy(page, heavy);
-  const cpu = await slowCPU(page, label);
+  const cpu = await slowCPU(page, label, null, fixed);
   const d = await dbg(page);
   const p = await toScreen(page, d.camX + d.VW - 6, d.floorFar + 30);
   const h = await holdTouch(page, p, 400);
@@ -305,6 +305,7 @@ async function walkFps(page, testInfo, label, heavy) {
 
 test("廊下: CPU を4倍遅くしても、歩いている間に平均30fps以上", async ({ page }, testInfo) => {
   test.skip(!isMobile(testInfo), "スマホの設定で測る");
+  if (COMPARE) await walkFps(page, testInfo, "廊下（比べるため、今までの4倍）", 0, 4);
   const { fps, moved, cpu } = await walkFps(page, testInfo, "廊下");
   console.log(`FPS ${testInfo.project.name} CPU×4: ${fps.toFixed(1)} fps（歩いた距離 ${moved.toFixed(0)} ドット、倍率 ${cpu.rate.toFixed(2)}）`);
   testInfo.annotations.push({ type: "fps", description: fps.toFixed(1) });
