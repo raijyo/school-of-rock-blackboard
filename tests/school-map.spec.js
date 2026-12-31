@@ -4,7 +4,7 @@ const { test, expect } = require("@playwright/test");
 require("./tour-off")(test);
 const fs = require("fs");
 const path = require("path");
-const { openMap } = require("./school-helpers");
+const { openMap, listView } = require("./school-helpers");
 
 test.use({ trace: "off", video: "off" });
 test.beforeEach(async ({ page }, testInfo) => {
@@ -160,6 +160,7 @@ test("全体マップ（069）: 教室の中から、廊下に戻らずに次の
   await page.evaluate(() => window.School.enterClassroom("rock"));
   await expect.poll(async () => (await page.evaluate(() => window.School._room())).scene, { timeout: 15_000 }).toBe("classroom");
   await page.locator("#mini-map").click();
+  await listView(page);
   await expect(page.locator("#school-bigmap .map-room.here")).toHaveCount(1);
   const jazz = page.locator('#school-bigmap .map-room:not(.special)[data-i="2"]');
   const t0 = Date.now();
@@ -171,6 +172,7 @@ test("全体マップ（069）: 教室の中から、廊下に戻らずに次の
   await page.evaluate(() => { location.hash = "#/music/"; });
   await expect(page.locator("#mini-map")).toBeVisible({ timeout: 20_000 });
   await page.locator("#mini-map").click();
+  await listView(page);
   await page.locator('#school-bigmap .map-room[data-special="staff"]').click();
   await expect.poll(async () => ((await dbg(page)) || {}).atDoor, { timeout: 10_000 }).toBe("door-staff");
 });

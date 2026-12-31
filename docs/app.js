@@ -4175,6 +4175,12 @@
       board: (room, id) => go(room, id),
       lesson: (id) => { location.hash = H(`/lesson/${encodeURIComponent(id)}`); }, // 日本の学校の職員室からは、日本の学校のまま（指示書 080）
       career: (id) => { location.hash = H(`/career/${encodeURIComponent(id)}`); },
+      // もう一方の棟の教室と人数（指示書 100 の校内マップ）。データが届く前は null
+      otherRooms: () => {
+        if (!state.full) return null;
+        const S2 = schools(), d = schoolData(state.edition === "jp" ? S2.worldIds : S2.jpIds);
+        return d.rooms.map((r) => ({ id: r.id, name: r.name, count: r.count }));
+      },
     });
     const careerIx = () => (state.edition === "world" ? wide() : state);
     if (window.Career) window.Career.init({
