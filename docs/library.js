@@ -38,7 +38,7 @@
 .lib-head .chip { flex: none; min-height: 44px; }
 .lib-title { margin: 0; font-size: 22px; font-weight: normal; letter-spacing: .12em; }
 .lib-pick { margin-left: auto; }
-.lib-room { display: block; width: min(100%, 960px); margin: 0 auto; image-rendering: pixelated; border-radius: 8px; border: 2px solid #4a3220; box-sizing: border-box; }
+.lib-room { display: block; width: min(100%, 760px); margin: 0 auto; image-rendering: pixelated; border-radius: 8px; border: 2px solid #4a3220; box-sizing: border-box; }
 .lib-count { margin: 0; font-size: 15px; color: var(--chalk-dim); text-align: center; }
 .lib-nav { display: flex; align-items: center; gap: 8px; justify-content: center; }
 .lib-nav[hidden] { display: none; }
@@ -52,7 +52,7 @@
 .lib-row { display: flex; align-items: flex-end; gap: 3px; overflow-x: auto; overflow-y: hidden; padding: 10px 8px 14px; touch-action: pan-x pan-y;
   overscroll-behavior-x: contain; scroll-snap-type: x proximity; -webkit-overflow-scrolling: touch;
   background: linear-gradient(180deg, #3a2616 0, #2e1e10 100%); border: 3px solid #5a3a22; border-bottom-width: 12px; border-radius: 4px; box-shadow: inset 0 6px 10px rgba(0,0,0,.45); }
-.lib-book { flex: none; position: relative; width: 46px; min-width: 44px; box-sizing: border-box; padding: 10px 0 8px; border: 0; border-radius: 3px 3px 1px 1px; cursor: pointer;
+.lib-book { flex: none; position: relative; width: 46px; min-width: 44px; box-sizing: border-box; padding: 10px 0 26px; border: 0; border-radius: 3px 3px 1px 1px; cursor: pointer;
   color: #f4f1e6; font: inherit; font-size: 15px; line-height: 1.1; writing-mode: vertical-rl; text-orientation: mixed; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
   scroll-snap-align: start; box-shadow: inset 3px 0 0 rgba(255,255,255,.14), inset -3px 0 0 rgba(0,0,0,.28), 0 2px 0 rgba(0,0,0,.4); }
 .lib-book::before { content: ""; position: absolute; left: 4px; right: 4px; top: 4px; height: 2px; background: rgba(243,216,107,.55); }
@@ -191,7 +191,8 @@
       const row = h("div", { class: "lib-row", role: "list" });
       for (const b of s.list) {
         const c = SPINE[Math.floor(hash(b.k) * SPINE.length)];
-        const hgt = 136 + Math.floor(hash(`${b.k}h`) * 34);
+        // 高さは名前の長さに合わせる（名前が切れないように）。少しだけばらつかせる
+        const hgt = Math.min(230, Math.max(140, 44 + [...b.name].length * 12)) + Math.floor(hash(`${b.k}h`) * 14);
         const bk = h("button", { class: "lib-book", type: "button", role: "listitem", "data-k": b.k, title: b.name, onclick: () => openCover(b, bk) }, b.name);
         bk.style.background = `linear-gradient(90deg, ${c}, ${c} 70%, rgba(0,0,0,.25))`;
         bk.style.height = `${hgt}px`;

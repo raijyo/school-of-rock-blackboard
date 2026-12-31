@@ -165,8 +165,13 @@ test("図書室（092）: スマホでは1段ずつ見せ、横になぞって�
   const box = await row.boundingBox();
   const left0 = await row.evaluate((r) => r.scrollLeft);
   const cdp = await page.context().newCDPSession(page);
-  await cdp.send("Input.synthesizeScrollGesture", { x: Math.round(box.x + box.width * 0.8), y: Math.round(box.y + box.height / 2), xDistance: -220, yDistance: 0, gestureSourceType: "touch", speed: 800 });
-  await page.waitForTimeout(500);
+  // 指で右から左へなぞる（タッチの押す・動かす・離すを順に送る）
+  const x0 = Math.round(box.x + box.width * 0.85), y = Math.round(box.y + box.height / 2);
+  await cdp.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [{ x: x0, y }] });
+  for (let k = 1; k <= 12; k++) { await cdp.send("Input.dispatchTouchEvent", { type: "touchMove", touchPoints: [{ x: x0 - k * 20, y }] }); await page.waitForTimeout(16); }
+  await cdp.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+  await page.waitForTimeout(600);
+  console.log(`LIB092 なぞった: ${JSON.stringify(await row.evaluate((r) => ({ left: r.scrollLeft, sw: r.scrollWidth, cw: r.clientWidth })))}`);
   const left1 = await row.evaluate((r) => r.scrollLeft);
   expect(left1 - left0, "横になぞると本が送られる").toBeGreaterThan(80);
   expect(await page.evaluate(() => window.scrollX), "ページは横に動かない").toBe(0);
