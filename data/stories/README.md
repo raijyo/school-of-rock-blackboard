@@ -109,6 +109,7 @@ sources:
 
 ## 守ること
 
+- 出す前に `python scripts/stories.py --check` を動かし、「△」の行（同じ言い回しの繰り返し、きまり文句、音や楽器に人のような動作をさせた文、中身の分からない題と見出し）を読み、当たっている文を書き直す。
 - 2026-12-31 にリポジトリの履歴を作り直しました。`git pull` が「divergent branches」「unrelated histories」で止まったら、手元のコピーは古いので消し、新しく `git clone` してから始めてください。
 - 変えてよいのは、`docs/data/stories/` に自分の束の人のファイルを足すことと、`data/stories/skipped/` に自分の束のファイルを足すことだけ。ほかのファイル、ほかの人が書いたファイル、束の CSV は変えない
 - main へ直接 push しない
