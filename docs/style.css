@@ -205,6 +205,14 @@ body.panel-dragging, body.panel-dragging * { cursor: ew-resize !important; -webk
 .rel .note { font-size: 12px; color: var(--chalk-dim); display: block; }
 
 .loading { position: fixed; inset: 0; display: grid; place-items: center; background: #2b2219; font-size: 22px; z-index: 10; }
+/* 新しい画面があります（指示書 104。docs/index.html が出す）。「開き直す」は押せるボタン（黄色は、ほかの所へ移るものの色） */
+.bb-new { position: fixed; right: max(8px, env(safe-area-inset-right)); bottom: max(76px, calc(env(safe-area-inset-bottom) + 68px)); z-index: 60;
+  display: flex; align-items: center; gap: 10px; padding: 6px 6px 6px 12px; border-radius: 24px; background: rgba(20,24,30,.92); color: #f4f1e6;
+  font: 13px/1.3 var(--font, sans-serif); box-shadow: 0 2px 10px rgba(0,0,0,.5); }
+.bb-new-go { min-height: 44px; padding: 6px 14px; border: 2px solid #2b2219; border-radius: 18px; background: #ffd95a; color: #2b2219;
+  font: 700 14px/1 var(--font, sans-serif); cursor: pointer; box-shadow: 0 2px 0 #2b2219; }
+.bb-new-go::after { content: " ↻"; }
+.bb-new-go:active { translate: 0 2px; box-shadow: none; }
 .toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); background: rgba(0,0,0,.8); padding: 8px 16px; border-radius: 20px; z-index: 20; }
 
 @media (max-width: 640px) {

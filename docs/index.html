@@ -243,7 +243,18 @@
   if ("serviceWorker" in navigator && window.isSecureContext) {
     navigator.serviceWorker.addEventListener("message", (e) => {
       if (e.data && e.data.type === "bb-list?" && e.source) e.source.postMessage({ type: "bb-list", index: true, urls: [location.href].concat(performance.getEntriesByType("resource").map((r) => r.name)) });
+      // 2秒で返らずに置いてある回で開いたあと、新しい回が出ていると分かった（指示書 104）: 画面の端に小さく知らせる。勝手には読み直さない
+      if (e.data && e.data.type === "bb-new" && !document.querySelector(".bb-new")) {
+        const box = document.createElement("div");
+        box.className = "bb-new"; box.setAttribute("role", "status");
+        const say = document.createElement("span"); say.textContent = "新しい画面があります";
+        const btn = document.createElement("button"); btn.type = "button"; btn.className = "bb-new-go"; btn.textContent = "開き直す";
+        btn.addEventListener("click", () => location.reload());
+        box.append(say, btn);
+        document.body.append(box);
+      }
     });
+    if (navigator.serviceWorker.controller) navigator.serviceWorker.controller.postMessage({ type: "bb-hello" });
     if (navigator.serviceWorker.startMessages) navigator.serviceWorker.startMessages();
     setTimeout(() => navigator.serviceWorker.register("sw.js").catch(() => {}), 5000);
   }
