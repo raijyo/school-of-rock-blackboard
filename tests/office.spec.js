@@ -305,7 +305,11 @@ test("校長室（074）: いちばん最初に1回だけお礼。2回目は出�
   await page.waitForTimeout(600); // 開いてすぐの押し間違いを受け付けない間
   await page.locator("#handbook .hb-office > summary").click();
   await expect(page.locator("#handbook .prn-thanks")).toBeVisible();
-  await expect(page.locator("#handbook .prn-diary")).toContainText("2026年12月");
+  // 日記のカレンダーは今の月から出る。日記を書いた 2026年12月まで「← 前の月」で戻る（年が変わっても同じ確かめ方になるように）
+  const title = page.locator("#handbook .prn-cal-title");
+  for (let i = 0; i < 36 && (await title.textContent()) !== "2026年12月"; i++) await page.locator("#handbook .prn-cal-prev").click();
+  await expect(title).toHaveText("2026年12月");
+  await expect(page.locator("#handbook .prn-cal-day.has"), "日記を書いた日に印").toHaveAttribute("data-date", "2026-12-28");
   await expect(page.locator("#handbook .prn-heard-v")).toContainText("前の版で書いた紙");
 });
 
