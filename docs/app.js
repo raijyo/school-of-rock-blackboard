@@ -3836,7 +3836,7 @@
       else window.loadFresh("heard.js").then((c) => { if (!window.Heard) { const sc = document.createElement("script"); sc.textContent = `${c}\n//# sourceURL=heard.js`; document.body.append(sc); } mount(); }).catch(() => {});
     }
     // 出さないもの（null）は並べない（そのまま渡すと「null」という字が出る）
-    p.replaceChildren(...[head, stats, h("h3", {}, "教室ごとに読んだ人（押すと絞る）"), bars, go, heard, office,
+    p.replaceChildren(...[head, stats, go, heard, h("h3", {}, "教室ごとに読んだ人（押すと絞る）"), bars, office,
       posterAll.length ? h("h3", {}, `ポスター帳 ${posterGot.length} / ${posterAll.length}（教室のポスターを押すと集まる）`) : null, posterAll.length ? posterBook : null,
       h("h3", {}, state.hbRoom ? `${roomName(state.hbRoom)}で読んだ人` : "読んだ解説（新しい順）"), ul, none, more, reset].filter(Boolean));
     if (window.Touch && window.Touch.closeX) window.Touch.closeX(p, closeHandbook);
