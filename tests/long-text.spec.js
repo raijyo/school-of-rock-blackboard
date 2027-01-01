@@ -371,6 +371,23 @@ test("長い文（117）: 校長室の曲名の欄。いちばん長い曲名", 
   });
 });
 
+test("長い文（120）: 2人をつなぐ道。7人の道で、全員をいちばん長い名前にし、曲をかけてプレーヤーも出した状態", async ({ page }, testInfo) => {
+  test.setTimeout(120_000);
+  await useFakeYT(page, { dur: 600 });
+  const SEVEN = new Set(["9efff43b-3b29-4082-824e-bc82f646f93d", "309c62ba-7a22-4277-9f67-4a162526d18a"]);
+  // 道の7人（The Doors から Beck）を、全部いちばん長い名前にする（道の選び方は名前を見ないので、同じ7人）
+  await longPeople(page, () => true);
+  await page.goto("index.html#/path/9efff43b-3b29-4082-824e-bc82f646f93d/309c62ba-7a22-4277-9f67-4a162526d18a/");
+  await expect(page.locator("#path .path-step")).toHaveCount(7, { timeout: 30_000 });
+  await expect.poll(() => page.locator("#path .path-play").count(), { timeout: 15_000 }).toBeGreaterThan(0);
+  await expect(page.locator("#path .path-step").first()).toContainText(L.name);
+  expect(SEVEN.size).toBe(2);
+  await eachSize(page, testInfo, () => look(page, testInfo, "2人をつなぐ道", "#path"));
+  await page.locator("#path .path-all").click();
+  await expect(page.locator("#rp-dock")).toBeVisible({ timeout: 10_000 });
+  await eachSize(page, testInfo, async () => { await look(page, testInfo, "2人をつなぐ道（曲をかけている間）", "#path"); await look(page, testInfo, "道のプレーヤー", "#rp-dock"); });
+});
+
 test("長い文（117）: 図書室の本の札と表紙。いちばん長い名前の本", async ({ page }, testInfo) => {
   test.setTimeout(150_000);
   await page.goto("index.html#/library/");

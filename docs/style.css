@@ -2121,3 +2121,6 @@ body.mini-on .school-skip { bottom: calc(max(10px, env(safe-area-inset-bottom)) 
 
 /* キーボードで選んでいる所（指示書 109）: どの画面でも、黄色と黒の二重の枠で分かるように。指やマウスで押したときは出ない */
 :where(button, a[href], summary, input, select, textarea, [tabindex]):focus-visible { outline: 3px solid #ffd95a; outline-offset: 2px; box-shadow: 0 0 0 5px #2b2219; }
+/* 道から黒板へ来たときの「← 道に戻る」（指示書 120） */
+.path-return { flex: none; white-space: nowrap; }
+.path-return[hidden], #to-hallway[hidden] { display: none; }
