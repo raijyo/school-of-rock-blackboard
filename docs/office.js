@@ -81,7 +81,7 @@
   // 今までの話（principal_talk.json の chats）。なくなる機能（1曲教える、部屋の貼り物など）に触れる話は使わない（どれもなかった。指示書 074 の報告）
   const SKIP_CHATS = new Set([]);
   const liveChats = () => ((TALK && TALK.chats) || []).filter((c) => c && c.id && !SKIP_CHATS.has(c.id) && lines(c.lines).length);
-  const today = () => (window.Principal && window.Principal.today ? window.Principal.today() : new Date().toISOString().slice(0, 10));
+  const today = () => (window.Principal && window.Principal.today ? window.Principal.today() : (() => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; })()); // 端末の地域の日付（指示書 108）
   const pick1 = (list) => list[Math.floor(Math.random() * list.length)];
   function shuffled(list) { const a = list.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
 

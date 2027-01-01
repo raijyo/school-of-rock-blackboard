@@ -4,6 +4,8 @@
 // 第1章を解いた人だけが、ホールの棚のラジオから始められる（指示書 074 で校長室から移した）（データの open が true のときだけ。分けて入れている途中は始められない）。
 (function () {
   "use strict";
+  // 端末の地域の今日の日付（"2027-03-05"）。toISOString は世界の標準時の日付なので、日本の朝9時までは前の日になる（指示書 108）
+  const localDay = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; };
   const KEY = "mystery2.v1";
   let K = null; // 第1章の部品（mystery.js の kit）
   let D = null;
@@ -515,7 +517,7 @@
     const old = (mem.paths || []).filter((x) => x.ids.join(">") !== key);
     const keepFirst = first ? [] : old.filter((x) => x.first);
     const rest = old.filter((x) => first || !x.first);
-    mem.paths = [{ ids: path, at: new Date().toISOString().slice(0, 10), first }, ...keepFirst, ...rest].slice(0, 5);
+    mem.paths = [{ ids: path, at: localDay(), first }, ...keepFirst, ...rest].slice(0, 5);
   }
   // 道を名前と年で並べる（押すと黒板へ）。flow のときは左から順に明かりが流れる
   function pathView(ids, flow) {
@@ -791,7 +793,7 @@
     for (const k of Object.keys(D.puzzles)) { b.solved[k] = true; note(`solved:${k}`); }
     const now = new Date().toISOString();
     const path = K ? (shortestPaths(B.left, B.right)[0] || null) : null;
-    b.paths = path ? [{ ids: path, at: now.slice(0, 10), first: true }] : [];
+    b.paths = path ? [{ ids: path, at: localDay(), first: true }] : [];
     b.doneAt = now;
     b.noteSeen = b.notes.length;
     mem = b;

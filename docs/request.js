@@ -7,6 +7,8 @@
  */
 (() => {
   "use strict";
+  // 端末の地域の今日の日付（"2027-03-05"）。toISOString は世界の標準時の日付なので、日本の朝9時までは前の日になる（指示書 108）
+  const localDay = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; };
   const KEY_ON = "school.requester";
   const KEY_LIST = "school.requests";
   const REPO = "raijyo/school-of-rock-blackboard";
@@ -278,7 +280,7 @@
   function add(it) {
     const xs = list();
     if (xs.some((x) => x.qid === it.qid)) return false; // 同じ人は1人分
-    xs.push({ qid: it.qid, mbid: it.mbid, name: it.name, ja: it.ja || null, desc: it.desc || "", at: new Date().toISOString().slice(0, 10), sent: false });
+    xs.push({ qid: it.qid, mbid: it.mbid, name: it.name, ja: it.ja || null, desc: it.desc || "", at: localDay(), sent: false });
     save(xs);
     return true;
   }
