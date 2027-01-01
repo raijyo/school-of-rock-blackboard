@@ -68,6 +68,7 @@ test("キーボードだけで、廊下 → 教室 → 黒板で1人の解説 �
   await expectSel(page, "廊下のドアの名札");
   await page.keyboard.press("Enter");
   await expect.poll(() => scene(page), { timeout: 20_000 }).toBe("classroom");
+  await expect.poll(() => page.evaluate(() => !window.Touch.windowOpen()), { timeout: 10_000 }).toBe(true);
   await page.waitForTimeout(400);
   // 教室: 矢印で物や人を選ぶと、枠が出る
   await page.keyboard.press("ArrowDown");
@@ -110,7 +111,8 @@ test("キーボードだけで、廊下 → 教室 → 黒板で1人の解説 �
   await expectSel(page, "地図の棟");
   await tabTo(page, /職員棟を開く/);
   await page.keyboard.press("Enter");
-  await expect.poll(() => active(page), { timeout: 5000 }).toMatch(/c3-go|職員棟/);
+  await expect.poll(() => active(page), { timeout: 5000 }).toMatch(/^c3-go\|/);
+  await expect.poll(() => page.locator("#school-bigmap .c3-room:visible").count(), { timeout: 5000 }).toBeGreaterThan(0);
   await tabTo(page, /図書室へ行く/);
   await expectSel(page, "地図の部屋");
   await page.keyboard.press("Enter");
@@ -138,7 +140,8 @@ test("キーボードだけで、廊下 → 教室 → 黒板で1人の解説 �
   await expect(page.locator("#school-bigmap")).toBeVisible();
   await tabTo(page, /職員棟を開く/);
   await page.keyboard.press("Enter");
-  await expect.poll(() => active(page), { timeout: 5000 }).toMatch(/c3-go|職員棟/);
+  await expect.poll(() => active(page), { timeout: 5000 }).toMatch(/^c3-go\|/);
+  await expect.poll(() => page.locator("#school-bigmap .c3-room:visible").count(), { timeout: 5000 }).toBeGreaterThan(0);
   await tabTo(page, /校長室へ行く/);
   await page.keyboard.press("Enter");
   // 着くと出る言葉のボタンが選ばれる
@@ -212,7 +215,9 @@ test("教室の矢印で選ぶのは、押せる印のある物と人だけ", as
   await tabTo(page, /plate-label/);
   await page.keyboard.press("Enter");
   await expect.poll(() => scene(page), { timeout: 20_000 }).toBe("classroom");
-  await page.waitForTimeout(500);
+  // 教室へ移る間の絵（窓）が消えてから、キーを使う
+  await expect.poll(() => page.evaluate(() => !window.Touch.windowOpen()), { timeout: 10_000 }).toBe(true);
+  await page.waitForTimeout(300);
   const seen = new Set();
   for (const k of ["ArrowDown", "ArrowRight", "ArrowRight", "ArrowUp", "ArrowUp", "ArrowLeft", "ArrowLeft", "ArrowLeft", "ArrowUp", "ArrowRight", "ArrowDown", "ArrowDown", "ArrowDown", "ArrowRight"]) {
     await page.keyboard.press(k);
@@ -245,4 +250,56 @@ test("スマホ（360×740）では、キーの枠やキーの案内を出さな
   await page.locator(".tap-help").first().tap();
   await page.waitForTimeout(400);
   expect(await page.locator("#school-overlay").innerText(), "キーの案内は出ない").not.toContain("キー:");
+});
+
+test("地図をキーで開くと、いまいる棟の名札が選ばれる。上のボタンを選んでいるときの矢印は、名札へ移る", async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== "PC", "PC のキーボードの確認");
+  test.setTimeout(90_000);
+  await seed(page, false);
+  await page.goto("index.html#/");
+  await expect.poll(() => scene(page), { timeout: 30_000 }).toBe("corridor");
+  await page.waitForTimeout(500);
+  await tabTo(page, /mini-map/);
+  await page.keyboard.press("Enter");
+  await expect(page.locator("#school-bigmap")).toBeVisible();
+  await expect.poll(() => active(page), { timeout: 10_000 }).toBe("c3-bld|世界の棟を開く");
+  await expectSel(page, "いまいる棟の名札");
+  // 上の「一覧で見る」へ移ってから矢印を押すと、名札へ戻る（一覧には切り替わらない）
+  await page.locator("#school-bigmap .bigmap-view").focus();
+  await page.keyboard.press("ArrowDown");
+  expect(await active(page)).toBe("c3-bld|世界の棟を開く");
+  expect(await page.locator("#school-bigmap").getAttribute("data-view")).toBe("model");
+  await page.keyboard.press("ArrowRight");
+  expect(await active(page), "矢印で隣の棟へ").toMatch(/^c3-bld\|/);
+  expect(await active(page)).not.toBe("c3-bld|世界の棟を開く");
+});
+
+test("スマホの教室で、人の札の「×」がほかのボタンの下に隠れない", async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== "スマホ", "スマホの確認");
+  test.setTimeout(90_000);
+  await seed(page, false);
+  await page.goto("index.html#/");
+  await expect.poll(() => scene(page), { timeout: 30_000 }).toBe("corridor");
+  await page.waitForTimeout(800);
+  await page.locator(".plate-label").first().tap();
+  await expect.poll(() => scene(page), { timeout: 20_000 }).toBe("classroom");
+  await page.waitForTimeout(800);
+  // 前の列のまん中あたりの席の人を押す（札が画面の上まで伸びる）
+  let shown = false;
+  for (const [x, y] of [[180, 500], [180, 560], [110, 500], [250, 500]]) {
+    await page.touchscreen.tap(x, y);
+    await page.waitForTimeout(900);
+    if (await page.locator("#school-overlay .name-tag .pop-x").count()) { shown = true; break; }
+  }
+  test.skip(!shown, "札が出なかった");
+  const hit = await page.evaluate(() => {
+    const out = [];
+    for (const x of document.querySelectorAll("#school-overlay .name-tag .pop-x")) {
+      const r = x.getBoundingClientRect();
+      const top = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+      out.push(!!(top && x.contains(top)));
+    }
+    return out;
+  });
+  expect(hit.every(Boolean), "札の「×」がいちばん手前にある").toBe(true);
 });
