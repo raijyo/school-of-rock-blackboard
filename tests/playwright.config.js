@@ -1,5 +1,7 @@
 // 黒板アプリの画面の自動確認。docs/ を http.server で開き、スマホと PC の両方で動かす
 const { defineConfig } = require("@playwright/test");
+// 時計を先の日付にして流すとき（指示書 108。BB_NOW=2027-07-15T12:00:00+09:00 など）。ふだんは読まない
+if (process.env.BB_NOW) require("./fake-now");
 
 const SPEED = /CPU を4倍遅くしても/;
 
