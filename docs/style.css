@@ -1559,6 +1559,8 @@ button.items-card { cursor: pointer; }
   overflow-y: auto; box-sizing: border-box; padding: 14px 14px 16px; background: #1f3a2c; color: #f4f1e6; border: 3px solid #f4f1e6; border-radius: 12px;
   box-shadow: 0 10px 30px rgba(0,0,0,.55); font-family: var(--font); }
 .handbook[hidden] { display: none; }
+/* 下へ送っても「×」が見えるように、右上に貼りつける（曲の段まで送ると、閉じる所がなくなっていた） */
+#handbook > .pop-x { position: sticky !important; float: right; top: -14px !important; right: auto !important; margin: -14px -44px 0 0 !important; background: #1f3a2c !important; }
 .handbook h3 { margin: 14px 0 6px; font-size: 16px; color: #f3d86b; }
 .hb-head { display: flex; gap: 12px; align-items: center; }
 .hb-me { flex: none; width: 75px; height: 155px; image-rendering: pixelated; background: radial-gradient(circle at 50% 70%, rgba(243,216,107,.25), transparent 70%); border-radius: 10px; object-fit: contain; }

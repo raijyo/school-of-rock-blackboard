@@ -277,3 +277,24 @@ test("好きな曲（119）: 記録を移す（101）の書き出しと読み込
   expect(b.errs).toEqual([]);
   await b.ctx.close();
 });
+
+test("生徒手帳: 好きな曲は教室ごとの一覧より上。いちばん下まで送っても「×」が右上に見えて、押すと閉じる", async ({ page }, testInfo) => {
+  test.setTimeout(60_000);
+  await page.addInitScript(() => localStorage.setItem("fav.v1", JSON.stringify({ v: 1, songs: [{ v: "fav00000001", t: "ためしの曲", a: "ためしの人", i: "", at: Date.now() }] })));
+  await page.goto("index.html#/");
+  await expect.poll(() => scene(page), { timeout: 30_000 }).toBe("corridor");
+  const hb = page.locator("#handbook");
+  await openHB(page);
+  const y = await page.evaluate(() => [".hb-fav", ".hb-rooms"].map((q) => document.querySelector(`#handbook ${q}`).getBoundingClientRect().top));
+  expect(y[0], "好きな曲が上").toBeLessThan(y[1]);
+  const at = () => page.evaluate(() => { const h = document.getElementById("handbook"), a = h.getBoundingClientRect(), b = h.querySelector(".pop-x").getBoundingClientRect(); return { r: Math.round(a.right - b.right), t: Math.round(b.top - a.top), side: h.scrollWidth - h.clientWidth }; });
+  for (const where of ["上", "下"]) {
+    if (where === "下") await page.evaluate(() => { const h = document.getElementById("handbook"); h.scrollTop = h.scrollHeight; });
+    const p = await at();
+    expect(p.r, `${where}: 右端`).toBeLessThanOrEqual(20); // PC は横にスクロールの棒の幅がある
+    expect(p.t, `${where}: 上端`).toBeLessThanOrEqual(6);
+    expect(p.side, `${where}: 横にはみ出さない`).toBe(0);
+  }
+  await tap(page, testInfo, hb.locator(".pop-x"));
+  await expect(hb).toBeHidden();
+});
