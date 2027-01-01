@@ -57,6 +57,10 @@ body.rp-tall .items-open, body.rp-tall .mys-note-open { height: 44px; }
 body.rp-tall .mini-map { width: 88px; height: 44px; bottom: calc(8px + env(safe-area-inset-bottom)); }
 body.rp-tall .mini-map-label { font-size: 13px; }
 body.rp-dock .playlist-backdrop { padding-right: 236px; }
+/* 好きな曲を続けて聴いている間（指示書 119）: 廊下でも、PC では右上のプレーヤーの下に入れない。手帳はプレーヤーの上（スマホ）か左（PC）に */
+body.rp-wide #school[data-place="corridor"] { right: 228px; }
+body.rp-tall .handbook { top: calc(50% - 106px); max-height: calc(100dvh - 236px); }
+body.rp-wide .handbook { left: calc(50% - 121px); }
 @media (orientation: portrait) { body.rp-dock .playlist-backdrop { padding-right: 12px; padding-bottom: calc(224px + env(safe-area-inset-bottom)); } }
 /* スマホの縦の画面で曲をかけている間は、一覧の上の帯を細くして、3曲以上が一度に見えるようにする（指示書 111） */
 @media (orientation: portrait) and (max-width: 480px) {
@@ -89,6 +93,12 @@ body.rp-dock .playlist-backdrop { padding-right: 236px; }
   // 教室・その教室の黒板・解説のどれかにいるか（ほかへ移ったら止める）
   function here() {
     const school = doc.getElementById("school");
+    // 好きな曲を続けて聴いているとき（指示書 119）: 手帳・廊下・教室（どの教室でも）にいる間は続ける。黒板やほかの部屋へ移ったら止める
+    if (S.fav) {
+      const hb = doc.getElementById("handbook");
+      if (hb && !hb.hidden) return true;
+      return !!(school && !school.hidden && (school.dataset.place === "corridor" || school.dataset.place === "classroom"));
+    }
     if (S.board) {
       // 黒板から聴いたとき（指示書 115）: どの教室の黒板でも、解説でも続ける。学校（廊下・教室）やほかの部屋へ移ったら止める
       if (school && !school.hidden) return false;
@@ -108,20 +118,21 @@ body.rp-dock .playlist-backdrop { padding-right: 236px; }
   const placeDock = () => { if (S.D) S.D.place(); };
   const dockOpts = () => ({
     id: "rp-dock", p: "rp", kind: "list", label: "教室のプレーヤー", body: ["rp-dock", "rp-tall", "rp-wide"], vol: true, stop: ["pointerdown"],
-    place: () => (S.board ? "黒板" : "教室"),
+    place: () => (S.fav ? "手帳" : S.board ? "黒板" : "教室"),
     who: () => { if (S.board && S.who && S.board.to) S.board.to(S.who); },
     toggle: () => { S.note = ""; const st = S.P && S.P.state(); if (st === "playing" || st === "buffering") { S.P.pause(); S.state = "paused"; } else if (S.P) { S.P.play(); S.state = "playing"; } tick(); },
     extra: [{ k: "next", text: "次へ", click: () => { S.note = ""; S.pick = S.i + 1; go(S.i + 1, true); } }],
-    close: { k: "list", text: "一覧に戻る", click: () => { if (S.single) { stop(); return; } if (window.PlaylistButton && window.PlaylistButton.openList) window.PlaylistButton.openList(S.room, S.name, S.songs); } },
+    close: { k: "list", text: "一覧に戻る", click: () => { if (S.single) { stop(); return; } if (S.fav) { if (window.__handbook && window.__handbook.open) window.__handbook.open(); return; } if (window.PlaylistButton && window.PlaylistButton.openList) window.PlaylistButton.openList(S.room, S.name, S.songs); } },
     onYield: () => { if (S.state === "playing" || S.state === "loading") stop(); },
     onPlace: (changed) => { if (changed) window.dispatchEvent(new Event("resize")); placeSign(); }, // 教室の絵を、プレーヤーのぶん空けて描き直す
   });
-  async function start(room, name, songs, i, one, board) {
+  async function start(room, name, songs, i, one, board, fav) {
     const single = !!one;
+    if (!!fav !== !!S.fav && S.dock) stop(); // 好きな曲（指示書 119）と教室の一覧は、続ける場所が違う
     if (!!board !== !!S.board && S.dock) stop(); // 教室と黒板では、続ける場所が違うので、プレーヤーを作り直す
     if (S.room !== room || !S.dock) { stop(); S.room = room; S.name = name; S.songs = songs; S.bad = new Set(); S.codes = new Map(); }
     else if (single || S.single) { S.name = name; S.bad = new Set(); S.codes = new Map(); S.msg = ""; } // 同じプレーヤーで、一覧と名札の1曲を入れかえる（指示書 114）
-    S.songs = songs; S.single = single; S.who = single ? one : null; S.board = board || null;
+    S.songs = songs; S.single = single; S.who = single ? one : null; S.board = board || null; S.fav = !!fav;
     addStyle(); // 教室の絵・黒板を、プレーヤーのぶん空ける決まり
     if (!S.dock) {
       const Dk = await loadDock();
@@ -150,7 +161,7 @@ body.rp-dock .playlist-backdrop { padding-right: 236px; }
     let k = i;
     // かけられないと覚えている曲は、いつも飛ばす（指示書 112）。この回にかからなかった曲は、次へ進むときだけ飛ばす
     for (let c = 0; c < n && k < n && ((skipBad && S.bad.has(k)) || blockedAt(k)); c++) k++;
-    if (k >= n) { S.state = "done"; S.msg = "一覧の最後の曲まで、かけ終わりました"; S.P.pause(); tick(); return; }
+    if (k >= n) { S.state = "done"; S.msg = S.fav ? "好きな曲の最後まで、かけ終わりました" : "一覧の最後の曲まで、かけ終わりました"; S.P.pause(); tick(); return; }
     S.i = k;
     const s = S.songs[k];
     S.ui.song.textContent = S.board ? `♪ ${s.title || ""}` : `♪ ${s.artist || ""} — ${s.title || ""}`;
@@ -214,7 +225,7 @@ body.rp-dock .playlist-backdrop { padding-right: 236px; }
   function mark() {
     const n = window.RoomPlayer && window.RoomPlayer.now();
     doc.querySelectorAll(".playlist-list > li").forEach((li, i) => {
-      const m0 = n && !S.single ? n : null; // 名札からの1曲は、一覧の番号と関係がない（指示書 114）
+      const m0 = n && !S.single && !S.fav ? n : null; // 名札からの1曲は、一覧の番号と関係がない（指示書 114）
       const blk = blockedId(li.dataset.vid), bad = blk || !!(m0 && m0.bad.includes(i)), now = !!(m0 && m0.i === i && !bad && m0.state !== "stopped" && m0.state !== "done");
       li.classList.toggle("rp-now", now);
       // 覚えている間は「▶ 聴く」を出さず、「YouTube ↗」だけ（指示書 112）
@@ -234,7 +245,7 @@ body.rp-dock .playlist-backdrop { padding-right: 236px; }
     const had = S.D ? S.D.destroy() : false;
     placeSign();
     if (had) window.dispatchEvent(new Event("resize"));
-    S.D = S.P = S.dock = S.ui = null; S.i = -1; S.state = "idle"; S.msg = ""; S.note = ""; S.room = null; S.single = false; S.who = null; S.board = null;
+    S.D = S.P = S.dock = S.ui = null; S.i = -1; S.state = "idle"; S.msg = ""; S.note = ""; S.room = null; S.single = false; S.who = null; S.board = null; S.fav = false;
     mark();
   }
   // 名札の「▶ 1曲聴く」（指示書 114）。曲のない人（かけられない曲しかない人も）には出さない
@@ -280,6 +291,8 @@ body.rp-dock .playlist-backdrop { padding-right: 236px; }
       }
     });
   }
+  // 生徒手帳の「好きな曲」の「全部聴く」（指示書 119）。songs は手帳の並び（新しい順）。手帳を閉じても、廊下と教室では続ける
+  function favAll(songs, i = 0) { return start("♡fav", "好きな曲", songs.map((x) => ({ video_id: x.v, title: x.t, artist: x.a, artist_id: x.i || "" })), i, null, null, true); }
   // 今かかっている人（席に音符を出すため。止めている間と、かけられなかったときは出さない）
   function playingId() {
     if (!S.P || !S.dock || S.state !== "playing") return null;
@@ -309,8 +322,8 @@ body.rp-dock .playlist-backdrop { padding-right: 236px; }
   }
   window.RoomPlayer = {
     seatNote,
-    start, stop, mark, one, pick, prep, tagButton, playingId, boardButtons,
+    start, stop, mark, one, pick, prep, tagButton, playingId, boardButtons, favAll,
     now: () => (S.dock ? { room: S.room, i: S.i, bad: [...S.bad], state: S.state } : null),
-    _state: () => ({ room: S.room, i: S.i, state: S.state, single: S.single, who: S.who, board: !!S.board, song: S.songs[S.i] || null, fails: S.fails, skips: S.skips, bad: [...S.bad], msg: S.msg, note: S.note, yt: S.P ? S.P.state() : null }),
+    _state: () => ({ room: S.room, i: S.i, state: S.state, single: S.single, fav: !!S.fav, who: S.who, board: !!S.board, song: S.songs[S.i] || null, fails: S.fails, skips: S.skips, bad: [...S.bad], msg: S.msg, note: S.note, yt: S.P ? S.P.state() : null }),
   };
 })();

@@ -50,6 +50,20 @@
     doc.dispatchEvent(new CustomEvent("heard:changed"));
   }
   function heardDrop(id) { heardSave(heardList().filter((y) => y.v !== id)); doc.dispatchEvent(new CustomEvent("heard:changed")); }
+  // ---- 好きな曲（指示書 119）: プレーヤーの「☆」で印をつけた曲。localStorage の "fav.v1" だけ（どこにも送らない）。新しい順
+  const FAV = "fav.v1", FAV_MAX = 500;
+  function favList() {
+    try { const v = JSON.parse(localStorage.getItem(FAV) || "null"); return v && Array.isArray(v.songs) ? v.songs.filter((x) => x && typeof x.v === "string" && x.v) : []; } catch (_) { return []; }
+  }
+  const favHas = (id) => !!id && favList().some((y) => y.v === id);
+  // s = { video_id, title, artist, artist_id }。on が false なら外す
+  function favSet(s, on) {
+    if (!s || !s.video_id) return;
+    const rest = favList().filter((y) => y.v !== s.video_id);
+    const list = on ? [{ v: s.video_id, t: String(s.title || "").slice(0, 120), a: String(s.artist || "").slice(0, 80), i: String(s.artist_id || "").slice(0, 60), at: Date.now() }, ...rest] : rest;
+    try { localStorage.setItem(FAV, JSON.stringify({ v: 1, songs: list.slice(0, FAV_MAX) })); } catch (_) { /* 書けなくても、その場では聴ける */ }
+    doc.dispatchEvent(new CustomEvent("fav:changed"));
+  }
   function create(box, opts = {}) {
     const fake = window.__OfficePlayer && window.__OfficePlayer(box);
     if (fake) return only({ P: fake, opts }, opts, fake);
@@ -93,5 +107,5 @@
       info() { return { st, ready, err, api: !!(window.YT && window.YT.Player), raw: call("getPlayerState"), frame: !!box.querySelector("iframe") }; },
     };
   }
-  window.YTPlayer = { create, fine: FINE, heard: heardList, heardDrop };
+  window.YTPlayer = { create, fine: FINE, heard: heardList, heardDrop, fav: favList, favHas, favSet };
 })();
