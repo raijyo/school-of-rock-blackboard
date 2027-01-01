@@ -126,8 +126,9 @@ test("教室でかからなかった動画は校長室でも避ける記録に�
     if (!window.Record) { const code = await (await fetch("record.js")).text(); (0, eval)(code); }
     localStorage.setItem("office.v1", JSON.stringify({ heard: [], bad: { "x::y": Date.now() } }));
     const r = window.Record.collect().keys;
-    return { names: Object.keys(r), officeBad: r["office.v1"] ? JSON.parse(r["office.v1"]).bad : null };
+    return { names: Object.keys(r), officeBad: r["office.v1"] ? JSON.parse(r["office.v1"]).bad : null, unknown: window.Record.unknownKeys() };
   });
   expect(keys.names, "書き出しに入らない").not.toContain("yt.blocked.v1");
   expect(keys.officeBad, "校長室のかからなかった盤も移さない").toEqual({});
+  expect(keys.unknown, "移さないものの一覧に入っている").not.toContain("yt.blocked.v1");
 });
