@@ -149,7 +149,9 @@ body.rp-dock .playlist-backdrop { padding-right: 236px; }
     if (!Y) { S.msg = "プレーヤーを読みこめませんでした"; return; }
     if (!S.dock) {
       const box = build();
-      S.P = Y.create(box, { volume: vol, onYield: () => { if (S.state === "playing" || S.state === "loading") stop(); } });
+      S.P = Y.create(box, { volume: vol, onYield: () => { if (S.state === "playing" || S.state === "loading") stop(); },
+        // 30秒鳴った曲を、生徒手帳の「聴いた曲」に残す（指示書 113）
+        meta: (id) => { const s = S.songs.find((x) => x.video_id === id); return s ? { title: s.title, artist: s.artist, aid: s.artist_id, place: "教室" } : null; } });
     }
     placeDock();
     S.fails = 0; S.skips = 0; S.pick = i;

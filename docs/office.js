@@ -278,7 +278,9 @@
   const DONE = []; // 確認用: 聴き終えた曲の記録（いつ話し始め、いつ黙ったか）
   function player() {
     if (PL) return PL;
-    if (window.YTPlayer) PL = window.YTPlayer.create(ui.ytBox, { volume: () => mem.vol });
+    // meta: 30秒鳴った曲を、生徒手帳の「聴いた曲」に残すときの曲名と人（指示書 113）
+    const meta = (id) => { const sg = E.song; return sg && sg.sd && sg.sd.video_id === id ? { title: sg.sd.song, artist: sg.a.ja || sg.a.artist, aid: sg.a.artist_id, place: "校長室" } : null; };
+    if (window.YTPlayer) PL = window.YTPlayer.create(ui.ytBox, { volume: () => mem.vol, meta });
     else { // 共通のファイルが読めなかったとき: 確認の偽物か、かけられないプレーヤー
       PL = (window.__OfficePlayer && window.__OfficePlayer(ui.ytBox)) || { load() {}, play() {}, pause() {}, stop() {}, seek() {}, time: () => 0, duration: () => 0, volume() {}, state: () => "error", info: () => ({ st: "error" }) };
     }
