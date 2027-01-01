@@ -357,7 +357,13 @@
     const ctx = { geo: campusGeo, buildings: campusRooms, go: campusGo, goBuilding: campusGoBuilding, reduce: reduceMotion };
     if (window.Campus3D) { wrap.classList.add("model"); window.Campus3D.open(wrap, ctx); return; }
     drawPlan(); // 読みこむまでは、平らな図
-    loadCampus().then((C) => { if (C && mapOpen()) { wrap.classList.add("model"); C.open(wrap, ctx); } });
+    loadCampus().then((C) => {
+      if (!(C && mapOpen())) return;
+      wrap.classList.add("model"); C.open(wrap, ctx);
+      // 読みこむ前にキーで開いていたときは、読みこめたところで、いまいる棟の名札を選ぶ
+      const a = document.activeElement;
+      if (kbKeys() && (!a || a === document.body || a.classList.contains("bigmap-view"))) { const t = hereTag(); if (t) t.focus({ preventScroll: true }); }
+    });
   }
   // 右下の小さな地図: 同じ模型を小さく（回さない）。今いる建物を明るく
   // 小さな地図の模型は一度描いて取っておき、光る点だけを描き足す（軽くするため）
@@ -433,7 +439,14 @@
     bigmap.setAttribute("aria-label", "校内マップ");
     bigmap.innerHTML = `<div class="bigmap-dim"></div><div class="bigmap-box"><div class="bigmap-head"><b>校内マップ</b><span class="bigmap-here"></span><button type="button" class="bigmap-view">一覧で見る</button></div><div class="c3-wrap"><canvas class="bigmap-plan" aria-hidden="true"></canvas><div class="c3-layer"></div><button type="button" class="c3-reset">向きを戻す</button></div><div class="bigmap-slot"></div><div class="bigmap-foot"></div></div>`;
     bigmap.querySelector(".bigmap-dim").addEventListener("click", (e) => { e.stopPropagation(); closeMap(); });
-    bigmap.addEventListener("keydown", (e) => { if (e.key === "Escape") { e.preventDefault(); closeMap(true); } });
+    bigmap.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") { e.preventDefault(); closeMap(true); return; }
+      // 模型のとき、上や下のボタンを選んでいる矢印は、棟の名札へ移る（指示書 109 への回答）
+      if (/^Arrow/.test(e.key) && bigmap.dataset.view === "model" && !e.target.closest(".c3-layer, input, select, textarea")) {
+        const t = hereTag();
+        if (t) { e.preventDefault(); t.focus({ preventScroll: true }); }
+      }
+    });
     for (const ev of ["pointerdown", "click"]) bigmap.querySelector(".bigmap-box").addEventListener(ev, (e) => e.stopPropagation());
     bigmap.dataset.view = "model";
     // 模型 ⇄ 一覧（指示書 100）。一覧はキーボードと読み上げでも全部の部屋へ行ける
@@ -514,8 +527,15 @@
     bigmap.hidden = false;
     markHere();
     setMapView(bigmap.dataset.view || "model");
-    const f = bigmap.dataset.view === "model" ? bigmap.querySelector(".bigmap-view") : mapNav.querySelector(".here") || mapNav.querySelector("button:not([disabled]):not([hidden])");
+    const f = bigmap.dataset.view === "model" ? (kbKeys() && hereTag()) || bigmap.querySelector(".bigmap-view") : mapNav.querySelector(".here") || mapNav.querySelector("button:not([disabled]):not([hidden])");
     if (f) f.focus({ preventScroll: true });
+  }
+  // キーで地図を開いたとき（指示書 109 への回答）は、いまいる棟の名札を選ぶ
+  const kbKeys = () => !!(window.Touch && TC().kbMode && TC().kbMode());
+  function hereTag() {
+    const b = campusRooms().find((q) => q.here);
+    const L = bigmap && bigmap.querySelector(".c3-layer");
+    return L && ((b && L.querySelector(`.c3-bld[data-bld="${b.id}"]`)) || L.querySelector(".c3-bld"));
   }
   function closeMap(back) {
     if (!bigmap || bigmap.hidden) return;
