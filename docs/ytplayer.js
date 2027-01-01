@@ -4,15 +4,31 @@
  * 返すもの: load(id)・play()・pause()・stop()・seek(秒)・time()・duration()・volume(0〜100)・state()・info()
  * state(): unstarted / playing / paused / buffering / ended / cued / error。エラーは、次の曲を読ませるまで消さない
  * 確認では、決まった返事をする偽物（window.__OfficePlayer。tests/fake-yt.js）を使う。
+ * 2か所から同時に鳴らさない（指示書 110）: どれかのプレーヤーで曲を読ませる・かけると、ほかのプレーヤーは止め、opts.onYield() で知らせる
  * PC は、プレーヤーの中の小さな音量の線が押す前に消えて使いにくいので、校長室の札に消えないつまみを置く（スマホは本体の音量で変える）。その値を volume() でもらう
  */
 (function () {
   "use strict";
   const doc = document;
   const FINE = () => !!(window.matchMedia && window.matchMedia("(hover: hover) and (pointer: fine)").matches);
+  const all = new Set();
+  // かける前に、ほかのプレーヤーを止める
+  function only(me, opts, P) {
+    const load = P.load.bind(P), play = P.play.bind(P);
+    const quiet = () => { for (const o of all) if (o.P !== P) { try { o.P.pause(); } catch (_) { /* よい */ } if (o.opts.onYield) o.opts.onYield(); } };
+    P.load = (id) => { quiet(); load(id); };
+    P.play = () => { quiet(); play(); };
+    P.dispose = () => { all.delete(me); };
+    all.add(me);
+    return P;
+  }
   function create(box, opts = {}) {
     const fake = window.__OfficePlayer && window.__OfficePlayer(box);
-    if (fake) return fake;
+    if (fake) return only({ P: fake, opts }, opts, fake);
+    const P = make0(box, opts), me = { P, opts };
+    return only(me, opts, P);
+  }
+  function make0(box, opts) {
     const vol = () => (opts.volume ? opts.volume() : 70);
     const MAP = { "-1": "unstarted", 0: "ended", 1: "playing", 2: "paused", 3: "buffering", 5: "cued" };
     let p = null, st = "unstarted", want = null, ready = false, err = null;

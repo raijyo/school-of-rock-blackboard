@@ -4201,7 +4201,7 @@
   function stopListen() {
     clearInterval(DL.timer); DL.timer = 0;
     if (DL.obs) { DL.obs.disconnect(); DL.obs = null; }
-    if (DL.P) { try { DL.P.pause(); } catch (_) { /* よい */ } }
+    if (DL.P) { try { DL.P.pause(); if (DL.P.dispose) DL.P.dispose(); } catch (_) { /* よい */ } }
     if (DL.holder) DL.holder.remove();
     if (DL.bar) DL.bar.remove();
     const v = $("#deep");

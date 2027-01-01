@@ -1374,7 +1374,8 @@
 
   window.Office = {
     init(c) { ctx = { ...ctx, ...c }; }, show, hide, shown,
-    volume: () => mem.vol, // PC の音量のつまみの値（図書室のプレーヤーも同じ値を使う。指示書 099）
+    volume: () => mem.vol, // PC の音量のつまみの値（図書室・教室のプレーヤーも同じ値を使う。指示書 099・110）
+    setVolume(v) { mem.vol = Math.max(0, Math.min(100, Math.round(+v || 0))); save(); },
     // 見つけたときの見せ場（072）は、今の吹き出しの字が出終わるまで待つ（出ている間は、話が止まる）
     talking: () => shown() && !!E.tl[E.ix] && E.typed < E.tl[E.ix].text.length && !blocked(),
     // 確認用（tests/ だけが使う）

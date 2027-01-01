@@ -34,7 +34,9 @@ test("曲のある教室で古い順に表示し、YouTube へのリンクを作
   await expect(page.getByRole("heading", { name: "ロックのプレイリスト（2曲）" })).toBeVisible();
   await expect(page.locator(".playlist-list li").nth(0)).toContainText("1957年　先の人 — 古い曲");
   await expect(page.locator(".playlist-list li").nth(1)).toContainText("1991年　後の人 — 新しい曲");
-  await expect(page.locator(".playlist-list li").first().getByRole("link", { name: "▶ 聴く" })).toHaveAttribute("href", "https://www.youtube.com/watch?v=old-id");
+  // 「▶ 聴く」はその場でかけるボタン。1曲ごとの YouTube へのリンクは小さく残す（指示書 110）
+  await expect(page.locator(".playlist-list li").first().getByRole("button", { name: "▶ 聴く" })).toBeVisible();
+  await expect(page.locator(".playlist-list li").first().getByRole("link", { name: "YouTube ↗" })).toHaveAttribute("href", "https://www.youtube.com/watch?v=old-id");
   await expect(page.locator(".playlist-list a").first()).toHaveAttribute("rel", "noopener");
   await expect(page.locator(".playlist-all a")).toHaveAttribute("href", "https://www.youtube.com/watch_videos?video_ids=old-id,new-id");
   await expect(page.locator(".playlist-all a")).toHaveAttribute("target", "_blank");
