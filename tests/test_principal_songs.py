@@ -51,6 +51,22 @@ class PrincipalSongs(unittest.TestCase):
         self.assertEqual(ps.score(item('a', 'Midnight In Harlem - 7/30/22 - Morrison, CO', 'Tedeschi Trucks Band'), a), 0)
         self.assertGreater(ps.score(item('a', 'Midnight In Harlem', 'Tedeschi Trucks Band'), a), 0)
 
+    def test_channel_spelling(self):
+        # 公式のチャンネル名のつづりが本来の名前と違う（2027-01-01 の記録から）
+        for artist, ja, song, title, channel in [
+            ('Stevie Ray Vaughan', '', 'Lenny', 'Stevie Ray Vaughan & Double Trouble - Lenny (Official Audio)', 'stevierayvaughnVEVO'),
+            ('Sly and the Family Stone', '', 'Family Affair', 'Sly & The Family Stone - Family Affair (Official Audio)', 'SlyATFamilyStoneVEVO'),
+            ('A Tribe Called Quest', '', 'Verses from the Abstract', 'A Tribe Called Quest - Verses from the Abstract (Official Audio)', 'TribeCalledQuestVEVO'),
+            ('Glenn Gould', '', 'Goldberg Variations, BWV 988: Aria', 'Goldberg Variations, BWV 988: Aria', 'Glenn Gould - Topic'),
+            ('Yukadan', '憂歌団', '嫌んなった', '嫌んなった', 'Ukadan - Topic'),
+            ('Eiichi Ohtaki', '大滝詠一', '君は天然色', '[Official] 大滝詠一「君は天然色」Music Video (40th Anniversary Version)', 'Sony Music (Japan)'),
+        ]:
+            a = {'artist': artist, 'ja': ja, 'title': 'x', 'song': song}
+            self.assertGreater(ps.score(item('a', title, channel), a), 0, title)
+        # レコード会社のチャンネルでも、ほかの人の動画は使わない
+        a = {'artist': 'Eiichi Ohtaki', 'ja': '大滝詠一', 'title': 'x', 'song': '君は天然色'}
+        self.assertEqual(ps.score(item('a', '君は天然色 / ほかの人', 'Sony Music (Japan)'), a), 0)
+
     def test_retry(self):
         ok = [item('live', 'Statesboro Blues', 'The Allman Brothers Band')]
         none = {'x::At Fillmore East': {'song': 'Statesboro Blues', 'video_id': '', 'checked': '2026-12-31'}, 'gone::x': {'song': 'x', 'video_id': 'a'}}

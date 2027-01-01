@@ -948,8 +948,8 @@ svg .tap-pressed { scale: none; }
 #school[data-place="staff"] #school-menu-open, #school[data-place="staff"] .school-menu { display: none; }
 .playlist-open { position: absolute; z-index: 6; left: 10px; min-height: 48px; max-width: calc(100vw - 150px); padding: 9px 14px; border: 2px solid #f4f1e6; border-radius: 10px; background: rgba(43,34,25,.94); color: #f4f1e6; font: inherit; font-size: 15px; font-weight: 700; cursor: pointer; }
 .playlist-open:hover { background: #493a2b; }
-.playlist-backdrop { position: fixed; inset: 0; z-index: 90; font-family: var(--font, sans-serif); display: grid; place-items: center; padding: 12px; box-sizing: border-box; background: rgba(0,0,0,.68); }
-.playlist-window { display: flex; flex-direction: column; width: min(680px, 100%); max-height: min(86vh, 720px); overflow: hidden; box-sizing: border-box; border: 3px solid #b5844f; border-radius: 12px; background: #f4f1e6; color: #2b2219; box-shadow: 0 8px 32px #0009; }
+.playlist-backdrop { position: fixed; inset: 0; z-index: 90; font-family: var(--font, sans-serif); display: grid; grid-template-rows: minmax(0, 1fr); place-items: center; padding: 12px; box-sizing: border-box; background: rgba(0,0,0,.68); }
+.playlist-window { display: flex; flex-direction: column; width: min(680px, 100%); max-height: min(86vh, 720px, 100%); overflow: hidden; box-sizing: border-box; border: 3px solid #b5844f; border-radius: 12px; background: #f4f1e6; color: #2b2219; box-shadow: 0 8px 32px #0009; }
 .playlist-header { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 14px; background: #2b5a40; color: #f4f1e6; }
 .playlist-header h2 { margin: 0; font-size: 20px; }
 .playlist-close { flex: 0 0 44px; min-width: 44px; min-height: 44px; border: 1px solid #f4f1e6; border-radius: 8px; background: transparent; color: inherit; font-size: 24px; cursor: pointer; }

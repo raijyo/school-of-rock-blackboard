@@ -2,7 +2,7 @@
 
 `python scripts/stories.py --wording` で作り直す（手で書き換えない）。注意は失敗ではなく、書く係が見直すための目印。決まりは scripts/wording.py の頭に書いてある。
 
-解説 117 人、注意 717 か所（同じ言い回しの繰り返し 293、束のほかの人と同じ決まり文句 28、音・楽器・体に人のような動作 39、題・見出しが中身を言っていない 357）
+解説 127 人、注意 719 か所（同じ言い回しの繰り返し 293、束のほかの人と同じ決まり文句 28、音・楽器・体に人のような動作 39、題・見出しが中身を言っていない 359）
 
 | 人 | 合計 | 同じ言い回しの繰り返し | 束のほかの人と同じ決まり文句 | 音・楽器・体に人のような動作 | 題・見出しが中身を言っていない |
 |---|---:|---:|---:|---:|---:|
@@ -112,6 +112,7 @@
 | [Jimi Hendrix](../../docs/data/stories/06fb1c8b-566e-4cb2-985b-b467c90781d4.md) | 2 | 0 | 0 | 0 | 2 |
 | [Kraftwerk](../../docs/data/stories/5700dcd4-c139-4f31-aa3e-6382b9af9032.md) | 2 | 0 | 0 | 0 | 2 |
 | [Stevie Ray Vaughan](../../docs/data/stories/f5426431-f490-4678-ad44-a75c71097bb4.md) | 2 | 0 | 1 | 0 | 1 |
+| [Taj Mahal](../../docs/data/stories/4f48167c-29b8-4bde-a749-6803ce0a3922.md) | 2 | 0 | 0 | 0 | 2 |
 | [Tupac Shakur](../../docs/data/stories/382f1005-e9ab-4684-afd4-0bdae4ee37f2.md) | 2 | 0 | 1 | 0 | 1 |
 | [Beastie Boys](../../docs/data/stories/9beb62b2-88db-4cea-801e-162cd344ee53.md) | 1 | 0 | 0 | 0 | 1 |
 | [Blind Melon](../../docs/data/stories/38c5cdab-5d6d-43d1-85b0-dac41bde186e.md) | 1 | 0 | 0 | 0 | 1 |
@@ -121,5 +122,14 @@
 | [Namie Amuro](../../docs/data/stories/888994e5-6f53-4f53-bced-b20482aea42a.md) | 1 | 0 | 1 | 0 | 0 |
 | [Underworld](../../docs/data/stories/93e3c4cf-2ca5-4e0a-8529-191d769aa563.md) | 1 | 0 | 0 | 0 | 1 |
 | [Willie Nelson](../../docs/data/stories/668fd73c-bf54-4310-a139-305517f05311.md) | 1 | 0 | 0 | 0 | 1 |
+| [Avicii](../../docs/data/stories/e127363c-1cbb-41de-8e7d-627a2382dfce.md) | 0 | 0 | 0 | 0 | 0 |
+| [Dave Brubeck](../../docs/data/stories/de0222a6-e1c4-403d-8b01-3f66d505061b.md) | 0 | 0 | 0 | 0 | 0 |
+| [Giorgio Moroder](../../docs/data/stories/38dd6337-19ae-4793-ab4b-313eff523457.md) | 0 | 0 | 0 | 0 | 0 |
 | [Hermann Szobel](../../docs/data/stories/3936e586-2f74-427e-93a3-24b4d0ae2767.md) | 0 | 0 | 0 | 0 | 0 |
+| [Igor Stravinsky](../../docs/data/stories/c278de2c-9696-4fdf-a919-0781cd945e2c.md) | 0 | 0 | 0 | 0 | 0 |
+| [Led Zeppelin](../../docs/data/stories/678d88b2-87b0-403b-b63d-5da7465aecc3.md) | 0 | 0 | 0 | 0 | 0 |
+| [Ma Rainey](../../docs/data/stories/e1deae56-c8f0-4e73-8264-f4b02dfc051c.md) | 0 | 0 | 0 | 0 | 0 |
+| [Miyuki Nakajima](../../docs/data/stories/75312493-4d98-498e-8d75-62f88ceaf55c.md) | 0 | 0 | 0 | 0 | 0 |
+| [Momoe Yamaguchi](../../docs/data/stories/85c1ff8e-b819-416d-9b73-5be468f7211a.md) | 0 | 0 | 0 | 0 | 0 |
 | [Nina Simone](../../docs/data/stories/2944824d-4c26-476f-a981-be849081942f.md) | 0 | 0 | 0 | 0 | 0 |
+| [Public Enemy](../../docs/data/stories/bf2e15d0-4b77-469e-bfb4-f8414415baca.md) | 0 | 0 | 0 | 0 | 0 |
