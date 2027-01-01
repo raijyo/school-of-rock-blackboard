@@ -18,7 +18,8 @@
     },
     carryPrefix: { "touch.tour.": "flag", "library.seen.": "day" },
     // 移さないもの（その端末だけの設定と、一時の印）。報告の表と同じ
-    skip: ["panel.w", "read.text", "orient", "regionFilter", "sound.v1", "board.menuUsed", "school.requester", "debug.backup", UNDO],
+    // yt.blocked.v1: この端末でかからなかった動画（3日。端末や国で違うので移さない。指示書 112）
+    skip: ["panel.w", "read.text", "orient", "regionFilter", "sound.v1", "board.menuUsed", "school.requester", "debug.backup", "yt.blocked.v1", UNDO],
     skipPrefix: ["deep.pos."],
   };
   const DEBUG_KEYS = ["items.v1", "mystery.v1", "mystery2.v1", "school.grade", "posters.v1"]; // app.js の DEBUG_KEYS と同じ
@@ -46,6 +47,8 @@
   }
   // 謎解きの記録は、ノートの言葉と最後の言葉を外す（番号・印だけ）
   function scrub(k, raw) {
+    // 校長室の記録の「かからなかった盤」は、端末や国で違うので移さない（指示書 112）
+    if (k === "office.v1") { try { const v = JSON.parse(raw); if (v && typeof v === "object" && "bad" in v) { v.bad = {}; return JSON.stringify(v); } } catch (_) { /* そのまま */ } return raw; }
     if (k !== "mystery.v1" && k !== "mystery2.v1") return raw;
     try {
       const v = JSON.parse(raw);

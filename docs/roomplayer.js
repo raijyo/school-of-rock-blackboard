@@ -9,7 +9,12 @@
 (function () {
   "use strict";
   const doc = document;
-  const S = { room: null, name: "", songs: [], i: -1, P: null, dock: null, t: 0, bad: new Set(), fails: 0, state: "idle", msg: "", lastSt: "", since: 0, codes: new Map() };
+  const S = { room: null, name: "", songs: [], i: -1, P: null, dock: null, t: 0, bad: new Set(), fails: 0, skips: 0, pick: -1, note: "", state: "idle", msg: "", lastSt: "", since: 0, codes: new Map() };
+  // 動画の側の理由でかからなかった動画の記録（校長室と同じもの。docs/office.js。指示書 112）
+  const O = () => window.Office || {};
+  const blockedId = (id) => !!(O().ytBlocked && O().ytBlocked(id));
+  const blockedAt = (i) => !!(S.songs[i] && blockedId(S.songs[i].video_id));
+  const skipNote = (i) => { const s = S.songs[i]; return s ? `「${s.title || s.artist || "この曲"}」はここではかけられないので、次の曲をかけます` : ""; };
   // 「?yterr」を付けて開いたときだけ、かけられなかった曲に YouTube のエラーの番号を添える（指示書 111 の調べもの。ふだんは出さない）
   const showCodes = /[?&]yterr(=|&|$)/.test(location.search);
   const FINE = () => !!(window.matchMedia && window.matchMedia("(hover: hover) and (pointer: fine)").matches);
@@ -114,10 +119,10 @@ body.rp-dock .playlist-backdrop { padding-right: 236px; }
     const btns = el("div", "rp-btns");
     const toggle = el("button", "rp-toggle", "止める");
     toggle.type = "button";
-    toggle.addEventListener("click", () => { const st = S.P && S.P.state(); if (st === "playing" || st === "buffering") { S.P.pause(); S.state = "paused"; } else if (S.P) { S.P.play(); S.state = "playing"; } tick(); });
+    toggle.addEventListener("click", () => { S.note = ""; const st = S.P && S.P.state(); if (st === "playing" || st === "buffering") { S.P.pause(); S.state = "paused"; } else if (S.P) { S.P.play(); S.state = "playing"; } tick(); });
     const next = el("button", "rp-next", "次へ");
     next.type = "button";
-    next.addEventListener("click", () => go(S.i + 1, true));
+    next.addEventListener("click", () => { S.note = ""; S.pick = S.i + 1; go(S.i + 1, true); });
     const list = el("button", "rp-list", "一覧に戻る");
     list.type = "button";
     list.addEventListener("click", () => { if (window.PlaylistButton && window.PlaylistButton.openList) window.PlaylistButton.openList(S.room, S.name, S.songs); });
@@ -147,7 +152,8 @@ body.rp-dock .playlist-backdrop { padding-right: 236px; }
       S.P = Y.create(box, { volume: vol, onYield: () => { if (S.state === "playing" || S.state === "loading") stop(); } });
     }
     placeDock();
-    S.fails = 0;
+    S.fails = 0; S.skips = 0; S.pick = i;
+    S.note = blockedAt(i) ? skipNote(i) : ""; // 覚えている曲を押したとき（一覧では押せないが、念のため）
     go(i, false);
     clearInterval(S.t);
     S.t = setInterval(tick, 300);
@@ -159,7 +165,8 @@ body.rp-dock .playlist-backdrop { padding-right: 236px; }
     if (!S.P) return;
     const n = S.songs.length;
     let k = i;
-    for (let c = 0; c < n && k < n && skipBad && S.bad.has(k); c++) k++;
+    // かけられないと覚えている曲は、いつも飛ばす（指示書 112）。この回にかからなかった曲は、次へ進むときだけ飛ばす
+    for (let c = 0; c < n && k < n && ((skipBad && S.bad.has(k)) || blockedAt(k)); c++) k++;
     if (k >= n) { S.state = "done"; S.msg = "一覧の最後の曲まで、かけ終わりました"; S.P.pause(); tick(); return; }
     S.i = k;
     const s = S.songs[k];
@@ -188,23 +195,34 @@ body.rp-dock .playlist-backdrop { padding-right: 236px; }
     const st = S.P.state();
     if (S.state === "paused" && st === "playing") { S.state = "playing"; S.msg = ""; } // 映像の中の ▶ で始めたとき
     if (S.state === "loading" || S.state === "playing" || S.state === "paused") {
-      if (st === "playing") { S.state = "playing"; S.fails = 0; }
+      if (st === "playing") { S.state = "playing"; S.fails = 0; S.skips = 0; }
       else if (st === "ended") { go(S.i + 1, true); return; }
       // 端末が自動でかけるのを止めたとき（スマホ）は、映像の中の ▶ を押してもらう
       else if (S.state === "loading" && (st === "unstarted" || st === "cued") && performance.now() - S.since > 4000) { S.state = "paused"; S.msg = "映像の ▶ を押すと始まります"; }
       else if (st === "error") {
         const inf = S.P.info ? S.P.info() : null;
         S.codes.set(S.i, inf && inf.err != null ? String(inf.err) : inf && !inf.ready ? "準備できず" : "番号なし");
-        S.bad.add(S.i); S.fails++; mark();
-        if (S.fails >= 3) { S.state = "stopped"; S.msg = "続けて3曲かけられなかったので、止めました"; S.P.pause(); }
-        else { go(S.i + 1, true); return; }
+        S.bad.add(S.i);
+        if (O().videoSide && O().videoSide(inf && inf.err)) {
+          // 動画の側の理由（番号 100・101・150）: 3日覚えて、「続けて3曲」には数えずに次へ。続けて10曲なら止める（指示書 112）
+          O().ytBlock(S.songs[S.i].video_id);
+          S.skips++; mark();
+          if (S.skips >= 10) { S.state = "stopped"; S.msg = "続けて10曲かけられなかったので、止めました"; S.P.pause(); }
+          else { if (S.i === S.pick) S.note = skipNote(S.i); go(S.i + 1, true); return; }
+        } else {
+          // プレーヤーそのものがかけられない（番号のないエラー、読み込みが終わらない）: 覚えずに、続けて3曲で止める
+          S.fails++; mark();
+          if (S.fails >= 3) { S.state = "stopped"; S.msg = "続けて3曲かけられなかったので、止めました"; S.P.pause(); }
+          else { go(S.i + 1, true); return; }
+        }
       }
     }
     const on = S.state === "playing" || S.state === "loading";
     S.ui.toggle.textContent = on ? "止める" : "続ける";
     S.ui.toggle.disabled = S.state === "stopped" || S.state === "done";
     S.ui.next.disabled = S.i >= S.songs.length - 1;
-    if (S.ui.msg.textContent !== S.msg) S.ui.msg.textContent = S.msg;
+    const shownMsg = S.msg || S.note;
+    if (S.ui.msg.textContent !== shownMsg) S.ui.msg.textContent = shownMsg;
     if (S.ui.vin && doc.activeElement !== S.ui.vin && +S.ui.vin.value !== vol()) S.ui.vin.value = String(vol());
     placeDock();
   }
@@ -212,8 +230,12 @@ body.rp-dock .playlist-backdrop { padding-right: 236px; }
   function mark() {
     const n = window.RoomPlayer && window.RoomPlayer.now();
     doc.querySelectorAll(".playlist-list > li").forEach((li, i) => {
-      const bad = !!(n && n.bad.includes(i)), now = !!(n && n.i === i && !bad && n.state !== "stopped" && n.state !== "done");
+      const blk = blockedId(li.dataset.vid), bad = blk || !!(n && n.bad.includes(i)), now = !!(n && n.i === i && !bad && n.state !== "stopped" && n.state !== "done");
       li.classList.toggle("rp-now", now);
+      // 覚えている間は「▶ 聴く」を出さず、「YouTube ↗」だけ（指示書 112）
+      const ls = li.querySelector(".playlist-listen");
+      if (ls) ls.hidden = blk;
+      for (const x of li.querySelectorAll(".playlist-blocked")) x.remove(); // 一覧を作ったときの印は、ここで出し直す
       let m = li.querySelector(".rp-m");
       if (!now && !bad) { if (m) m.remove(); return; }
       if (!m) { m = el("small"); li.querySelector(".playlist-details").append(m); }
@@ -231,12 +253,12 @@ body.rp-dock .playlist-backdrop { padding-right: 236px; }
     doc.body.classList.remove("rp-dock", "rp-tall", "rp-wide");
     placeSign();
     if (had) window.dispatchEvent(new Event("resize"));
-    S.P = S.dock = S.ui = null; S.i = -1; S.state = "idle"; S.msg = ""; S.room = null;
+    S.P = S.dock = S.ui = null; S.i = -1; S.state = "idle"; S.msg = ""; S.note = ""; S.room = null;
     mark();
   }
   window.RoomPlayer = {
     start, stop, mark,
     now: () => (S.dock ? { room: S.room, i: S.i, bad: [...S.bad], state: S.state } : null),
-    _state: () => ({ room: S.room, i: S.i, state: S.state, fails: S.fails, bad: [...S.bad], msg: S.msg, yt: S.P ? S.P.state() : null }),
+    _state: () => ({ room: S.room, i: S.i, state: S.state, fails: S.fails, skips: S.skips, bad: [...S.bad], msg: S.msg, note: S.note, yt: S.P ? S.P.state() : null }),
   };
 })();

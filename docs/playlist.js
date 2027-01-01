@@ -57,6 +57,7 @@
     list.className = "playlist-list";
     for (const song of songs) {
       const item = document.createElement("li");
+      item.dataset.vid = song.video_id || "";
       const details = document.createElement("div");
       details.className = "playlist-details";
       const title = document.createElement("strong");
@@ -74,6 +75,14 @@
       listen.addEventListener("click", () => play(roomId, roomName, songs, i));
       const yt = link("YouTube ↗", `https://www.youtube.com/watch?v=${encodeURIComponent(song.video_id)}`);
       yt.className = "playlist-yt";
+      // この端末で動画の側の理由でかからなかった曲（3日）は、「▶ 聴く」を出さず、「YouTube ↗」だけ（指示書 112。記録は docs/office.js）
+      if (window.Office && window.Office.ytBlocked && window.Office.ytBlocked(song.video_id)) {
+        listen.hidden = true;
+        const m = document.createElement("small");
+        m.className = "playlist-blocked";
+        m.textContent = "ここではかけられません";
+        details.append(m);
+      }
       item.append(details, listen, yt);
       list.append(item);
     }
