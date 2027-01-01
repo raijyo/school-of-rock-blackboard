@@ -14,7 +14,9 @@
   const O = () => window.Office || {};
   const blockedId = (id) => !!(O().ytBlocked && O().ytBlocked(id));
   const blockedAt = (i) => !!(S.songs[i] && blockedId(S.songs[i].video_id));
-  const skipNote = (i) => { const s = S.songs[i]; return s ? `「${s.title || s.artist || "この曲"}」はここではかけられないので、次の曲をかけます` : ""; };
+  // 知らせの中の曲名は、全角12字ぶんまで（スマホのプレーヤーの欄に収める。曲名の全部は一覧に出ている）
+  const shortName = (t) => { let w = 0, o = ""; for (const c of t) { w += c.charCodeAt(0) < 0x250 ? 0.5 : 1; if (w > 12) return `${o.trimEnd()}…`; o += c; } return o; };
+  const skipNote = (i) => { const s = S.songs[i]; return s ? `「${shortName(s.title || s.artist || "この曲")}」はここではかけられないので、次の曲をかけます` : ""; };
   // 「?yterr」を付けて開いたときだけ、かけられなかった曲に YouTube のエラーの番号を添える（指示書 111 の調べもの。ふだんは出さない）
   const showCodes = /[?&]yterr(=|&|$)/.test(location.search);
   const FINE = () => !!(window.matchMedia && window.matchMedia("(hover: hover) and (pointer: fine)").matches);
@@ -34,8 +36,16 @@
 .rp-btns { display: flex; flex-wrap: wrap; gap: 6px; }
 .rp-btns button { min-height: 44px; min-width: 44px; padding: 4px 10px; border: 2px solid #f4f1e6; border-radius: 8px; background: #f4f1e6; color: #1d3527; font: inherit; font-size: 14px; cursor: pointer; }
 .rp-btns button.rp-list { background: transparent; color: #f4f1e6; }
-#rp-dock.tall .rp-btns { flex-direction: column; }
-#rp-dock.tall .rp-btns button { width: 100%; }
+/* スマホの縦: 右の欄は幅130・高さ200ほど。「止める」「次へ」を横に並べ、長い曲名と知らせは行数を決めて、ボタンに重ねない */
+#rp-dock.tall .rp-side { gap: 4px; }
+#rp-dock.tall .rp-btns { gap: 4px; margin-top: auto; }
+#rp-dock.tall .rp-btns button { flex: 1 1 0; padding: 4px; white-space: nowrap; }
+#rp-dock.tall .rp-btns button.rp-list { flex: 1 1 100%; }
+#rp-dock.tall .rp-song, #rp-dock.tall .rp-msg { display: -webkit-box; -webkit-box-orient: vertical; overflow: hidden; flex: none; }
+#rp-dock.tall .rp-song { font-size: 13px; -webkit-line-clamp: 5; }
+#rp-dock.tall .rp-song:has(+ .rp-msg:not(:empty)) { -webkit-line-clamp: 2; }
+#rp-dock.tall .rp-msg { font-size: 12px; line-height: 1.3; -webkit-line-clamp: 4; }
+#rp-dock.tall .rp-msg:empty { display: none; }
 #rp-dock .ofc-vol { display: flex; align-items: center; gap: 8px; font-size: 13px; min-height: 36px; }
 #rp-dock .ofc-vol[hidden] { display: none; }
 #rp-dock .ofc-vol input { flex: 1; min-width: 0; height: 36px; margin: 0; accent-color: #f3d86b; cursor: pointer; }
