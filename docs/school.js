@@ -135,6 +135,9 @@
       canvas.style.height = `${canvas.height / DPR}px`;
       ctx.imageSmoothingEnabled = false;
       if (scene === "classroom") {
+        // 絵の大きさや場所が変わると、出ている吹き出しは元の所に残り、ボタンに重なることがある（プレーヤーが出たときなど）。今の言葉はここで終わりにする
+        for (const sl of room.slots || []) if (!sl.el.hidden) { sl.el.hidden = true; sl.who = null; }
+        if (room.slots) markRoomTalking();
         room.ox = Math.round((VW - DW / scale - ROOM_W) / 2);
         room.oy = Math.max(0, Math.round(DT / scale + (vh - (DT + DB) / scale - roomH()) / 2));
         room.layers = null;
@@ -3946,6 +3949,7 @@
     s.wave = 1;
     const sp = teacher ? { x: room.teacher.x, y: TEACHER_Y + 16 } : seatPos(s.r, s.c);
     tag.hidden = false;
+    for (const k of ["width", "maxWidth", "maxHeight", "overflowY", "boxSizing"]) tag.style[k] = ""; // fitNow が広げた分を戻す
     tag.replaceChildren();
     const b = document.createElement("b");
     b.textContent = s.n.name;
@@ -3972,7 +3976,12 @@
     tag.append(go);
     // その人の1曲（指示書 114。曲の選び方とプレーヤーは docs/roomplayer.js。曲のない人には出ない）
     const PB = window.PlaylistButton;
-    if (PB && PB.player) PB.player().then((P) => P && P.tagButton(tag, go, s.n, room.id, openedAt, () => fitInside(tag)));
+    if (PB && PB.player) PB.player().then((P) => P && P.tagButton(tag, go, s.n, room.id, openedAt, () => {
+      fitInside(tag);
+      // かけたら名札は閉じる（席の音符が見えるように。名札の「×」がプレーヤーの下に入らないように）
+      const b = tag.querySelector(".tag-listen");
+      if (b) b.addEventListener("click", () => { if (performance.now() - openedAt < 450) return; tag.hidden = true; room.picked = null; });
+    }));
     TC().closeX(tag, () => { tag.hidden = true; room.picked = null; }); // 右上の「×」（指示書 054）
     const half = 120;
     tag.style.left = `${Math.max(half, Math.min(root.clientWidth - half, sp.x * scale))}px`;
@@ -3994,8 +4003,16 @@
   function fitNow(el) {
     if (el.hidden) return;
     // 見えている画面（ビューポート）の中に収める
-    const W = window.innerWidth, H = window.innerHeight;
-    const r = el.getBoundingClientRect();
+    let W = window.innerWidth, H = window.innerHeight;
+    const dk = document.getElementById("rp-dock"); // 曲のプレーヤー（PC は右上、スマホの縦は下）の下に入れない
+    if (dk) { const d = dk.getBoundingClientRect(); if (dk.classList.contains("tall")) H = d.top; else W = d.left; }
+    let r = el.getBoundingClientRect();
+    // その人の言葉などで縦に長く、入りきらないときは、幅を広げる（それでも入らなければ、中をスクロール）
+    if (dk && r.height > H - 8 && !el.style.width) {
+      el.style.width = `${Math.min(W - 16, 320)}px`; el.style.maxWidth = "none";
+      if (el.offsetHeight > H - 8) { el.style.maxHeight = `${Math.round(H - 8)}px`; el.style.overflowY = "auto"; el.style.boxSizing = "border-box"; }
+      r = el.getBoundingClientRect();
+    }
     const left = r.left, top = r.top;
     let dx = 0, dy = 0;
     if (left < 4) dx = 4 - left; else if (left + r.width > W - 4) dx = W - 4 - (left + r.width);

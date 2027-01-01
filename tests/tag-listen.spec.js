@@ -119,6 +119,27 @@ test("名札（114）: ロックの教室で、曲のある人の名札にだけ
   await expect(page.locator("#rp-dock")).toHaveCount(0);
 });
 
+test("名札（114）: かけると名札は閉じ、かけている間に開いた名札は、全員分ともプレーヤーの下に入らない", async ({ page }, testInfo) => {
+  test.setTimeout(120_000);
+  await useFakeYT(page, { dur: 600 });
+  await toRock(page);
+  const first = (await people(page)).find((t) => t.id !== "teacher" && expected(t.id.slice(2), "rock"));
+  await openTag(page, testInfo, first);
+  await tapLoc(page, testInfo, page.locator("#school-overlay .name-tag .tag-listen"));
+  await expect.poll(() => playing(page), { timeout: 10_000 }).toBe(1);
+  await expect(page.locator("#school-overlay .name-tag")).toBeHidden();
+  // 絵の大きさが変わったとき、前の吹き出しは残らない
+  await page.evaluate(() => { const e = document.querySelector("#school-overlay .speech"); e.textContent = "残った言葉"; e.hidden = false; window.dispatchEvent(new Event("resize")); });
+  await expect(page.locator("#school-overlay .speech", { hasText: "残った言葉" })).toBeHidden({ timeout: 300 });
+  await page.waitForTimeout(600);
+  for (const t of (await people(page)).filter((x) => x.id !== "teacher")) {
+    await openTag(page, testInfo, t);
+    const over = await page.evaluate(() => { const a = document.querySelector("#school-overlay .name-tag").getBoundingClientRect(), b = document.getElementById("rp-dock").getBoundingClientRect(); return Math.min(a.right, b.right) - Math.max(a.left, b.left) > 0.5 && Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 0.5; });
+    expect(over, `${t.id} の名札がプレーヤーに重なる`).toBe(false);
+    expect(await page.evaluate(() => { const r = document.querySelector("#school-overlay .name-tag").getBoundingClientRect(); return r.left >= 0 && r.right <= innerWidth + 0.5 && r.top >= 0; }), `${t.id} の名札が画面に収まる`).toBe(true);
+  }
+});
+
 test("名札（114）: 先生の名札からも聴ける。聴いた曲は生徒手帳の「聴いた曲」に教室として残る", async ({ page }, testInfo) => {
   test.setTimeout(120_000);
   await useFakeYT(page, { dur: 600 });
