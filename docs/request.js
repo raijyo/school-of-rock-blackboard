@@ -368,7 +368,17 @@
     s.hidden = false;
     return s;
   }
-  function closeSheet() { const s = $("#search-sheet"); if (s) s.hidden = true; }
+  function closeSheet() { const s = $("#search-sheet"); if (s) { s.hidden = true; delete s.dataset.live; } }
+  // 打っている途中の曲の段（指示書 116）: 前の検索の続きは捨てて、× と曲の段だけを出す。box がなければ、途中の段だけを閉じる
+  function liveSheet(box) {
+    const cur = $("#search-sheet");
+    if (!box) { if (cur && !cur.hidden && cur.dataset.live) closeSheet(); return; }
+    ++seq;
+    const s = sheet();
+    sheetHead(s);
+    s.dataset.live = "1";
+    s.append(box);
+  }
   function sheetHead(s) {
     s.replaceChildren(h("button", { class: "sheet-close pop-x", "aria-label": "閉じる", onclick: closeSheet }, "×"));
     s.classList.add("has-x");
@@ -389,10 +399,16 @@
     const goNode = (opts && opts.goNode) || ctx.goNode;
     const res = localSearch(q, ctx.data(), ctx.full(), ctx.importance);
     if (res.exact) { closeSheet(); goNode(res.exact); return { went: res.exact }; }
+    // 曲の名前で探す（指示書 116）: 人の結果のあとに、曲の段。曲が見つかったら、外へは調べに行かない（人も曲もないときは今までどおり）
+    const extra = opts && opts.extra ? await opts.extra(q) : null;
+    if (my !== seq) return { stale: true };
     const s = sheet();
     sheetHead(s);
+    delete s.dataset.live;
     maybeRow(s, res, goNode);
+    if (extra) s.append(extra);
     if (res.world) return { world: res.world }; // 世界の学校にいる人は、そこへ案内するだけ
+    if (extra) return { songs: true };
     const msg = h("p", { class: "sheet-msg" }, "黒板にいないので、名前を Wikidata と Wikipedia に送って調べています…"); // 入れた名前を外へ送ることを書く（指示書 045）
     s.append(msg);
     const tm = withTimeout(TIMEOUT);
@@ -546,5 +562,5 @@
     }
   }
 
-  window.Requests = { init, openBox, search, closeSheet, isOn, setOn, list, add, remove, batches, sentIds, syncSent, norm, lev, localSearch, lookup, relations, relBasics, relLinks, around, findNode, withTimeout, TIMEOUT, arrivals, API, _changed: changed };
+  window.Requests = { init, openBox, search, closeSheet, liveSheet, isOn, setOn, list, add, remove, batches, sentIds, syncSent, norm, lev, localSearch, lookup, relations, relBasics, relLinks, around, findNode, withTimeout, TIMEOUT, arrivals, API, _changed: changed };
 })();
