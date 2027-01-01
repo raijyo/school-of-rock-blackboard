@@ -167,7 +167,8 @@ test("窓を Esc で閉じると、開く前に選んでいた所へ戻る（持
     await page.keyboard.press("Enter");
     await expect.poll(() => page.evaluate(() => !!(window.Touch && window.Touch.windowOpen())), { timeout: 5000 }).toBe(true);
     const win = await page.evaluate(() => { const d = window.Touch.windowOpen(); return d.id || d.className; });
-    expect(await page.evaluate(() => window.Touch.windowOpen().contains(document.activeElement)), `${win}: 開くと、窓の中が選ばれる`).toBe(true);
+    // 選択は、窓が開いた次の画面の描き直しで移る（docs/touch.js の watchSoon）。遅い機械では、その前に見てしまうことがあるので少し待つ
+    await expect.poll(() => page.evaluate(() => { const d = window.Touch.windowOpen(); return !!d && d.contains(document.activeElement); }), { message: `${win}: 開くと、窓の中が選ばれる`, timeout: 3000 }).toBe(true);
     for (let i = 0; i < 12; i++) {
       await page.keyboard.press("Tab");
       expect(await page.evaluate(() => window.Touch.windowOpen() && window.Touch.windowOpen().contains(document.activeElement)), `${win}: Tab が窓の外へ出ない`).toBe(true);

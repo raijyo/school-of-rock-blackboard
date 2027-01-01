@@ -214,6 +214,7 @@ for (const vp of [{ width: 360, height: 740 }, { width: 1280, height: 800 }]) {
   test(`手帳: 長い曲名でも重ならず、横にはみ出さない（${vp.width}×${vp.height}）`, async ({ page }, testInfo) => {
     test.skip(testInfo.project.name !== (vp.width < 500 ? "スマホ" : "PC"));
     test.setTimeout(60_000);
+    await useFakeYT(page, { dur: 600, error: true });
     await seedHeard(page, 4);
     await openHB(page);
     await page.locator("#handbook .hb-heard").scrollIntoViewIfNeeded();
@@ -236,6 +237,19 @@ for (const vp of [{ width: 360, height: 740 }, { width: 1280, height: 800 }]) {
     expect(r.wide, "横にはみ出す").toBeLessThanOrEqual(0);
     expect(r.hits, "重なる物").toEqual([]);
     expect(r.small, "44より小さいボタン").toEqual([]);
+    // 長い曲名の曲をかけて、かからなかった知らせも出ているとき、プレーヤーの中身がはみ出さず、重ならない
+    await tap(page, testInfo, page.locator("#handbook .hb-heard li").nth(1).locator(".hd-play"));
+    await expect(page.locator("#hd-dock")).toBeVisible();
+    await expect(page.locator("#hd-dock .hd-msg")).toHaveText("この曲は今かけられません", { timeout: 10_000 });
+    const dock = await page.evaluate(() => {
+      const d = document.getElementById("hd-dock").getBoundingClientRect(), R = [...document.querySelectorAll("#hd-dock .hd-song, #hd-dock .hd-msg, #hd-dock button")].map((e) => [e.className, e.getBoundingClientRect()]), out = [];
+      R.forEach(([n, a], i) => {
+        if (a.bottom > Math.min(d.bottom, innerHeight) + 0.5 || a.right > d.right + 0.5) out.push(`${n} がはみ出す`);
+        if (i && a.top < R[i - 1][1].bottom - 0.5) out.push(`${R[i - 1][0]} と ${n} が重なる`);
+      });
+      return out;
+    });
+    expect(dock, "手帳のプレーヤー").toEqual([]);
   });
 }
 
