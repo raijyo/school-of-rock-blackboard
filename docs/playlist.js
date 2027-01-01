@@ -92,10 +92,14 @@
     if (window.RoomPlayer) window.RoomPlayer.mark();
     x.focus();
   }
+  // docs/roomplayer.js を読む（一覧の「▶ 聴く」と、名札の「▶ 1曲聴く」。指示書 114）
+  let rp = null;
+  function player() {
+    if (window.RoomPlayer) return Promise.resolve(window.RoomPlayer);
+    return rp || (rp = window.loadFresh("roomplayer.js").then((code) => { if (!window.RoomPlayer) { const sc = document.createElement("script"); sc.textContent = `${code}\n//# sourceURL=roomplayer.js`; document.body.append(sc); } return window.RoomPlayer; }).catch(() => { rp = null; return null; }));
+  }
   function play(roomId, roomName, songs, i) {
-    const go = () => window.RoomPlayer.start(roomId, roomName, songs, i);
-    if (window.RoomPlayer) return go();
-    window.loadFresh("roomplayer.js").then((code) => { if (!window.RoomPlayer) { const sc = document.createElement("script"); sc.textContent = `${code}\n//# sourceURL=roomplayer.js`; document.body.append(sc); } go(); }).catch(() => {});
+    player().then((P) => P && P.start(roomId, roomName, songs, i));
   }
 
   async function showRoom(roomId, edition, roomName) {
@@ -104,6 +108,8 @@
     if (button) button.remove();
     button = null;
     close();
+    // 名札の曲を選ぶためのデータを、教室に入ったところで読んでおく（廊下では読まない）
+    player().then((P) => P && P.prep());
     if (edition === "jp") return;
     try {
       const [playlistResponse, channelResponse] = await Promise.all([
@@ -146,5 +152,5 @@
   // 教室から廊下・職員室・黒板などへどう移っても、ボタンと窓を片付ける
   if (root) new MutationObserver(() => { if (root.hidden || root.dataset.place !== "classroom") hide(); })
     .observe(root, { attributes: true, attributeFilter: ["hidden", "data-place"] });
-  window.PlaylistButton = { showRoom, hide, room: () => cur, openList: (r, n, s) => open(r, n, s, chs) };
+  window.PlaylistButton = { showRoom, hide, player, room: () => cur, openList: (r, n, s) => open(r, n, s, chs) };
 })();

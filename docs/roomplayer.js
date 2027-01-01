@@ -5,11 +5,12 @@
  * - 画面の端の小さなプレーヤー: YouTube の映像（200×200 より小さくしない）・曲名・止める・次へ・一覧に戻る。PC は消えない音量のつまみ（校長室と同じ値）
  * - 置き方: 縦長の画面（スマホ）は下、横長の画面（PC）は右上。教室の絵は、そのぶん空けて描き直す（docs/school.js の resize）。
  *   黒板と解説は、画面をそのぶん狭くする（プレーヤーの下に黒板の字や解説の字が隠れないように）
+ * - 名札の「▶ 1曲聴く」（指示書 114）: その人の1曲だけをかけ、終わったら止まる（「次へ」は出さない）。曲の選び方は pick()
  */
 (function () {
   "use strict";
   const doc = document;
-  const S = { room: null, name: "", songs: [], i: -1, P: null, dock: null, t: 0, bad: new Set(), fails: 0, skips: 0, pick: -1, note: "", state: "idle", msg: "", lastSt: "", since: 0, codes: new Map() };
+  const S = { room: null, name: "", songs: [], i: -1, P: null, dock: null, t: 0, bad: new Set(), fails: 0, skips: 0, pick: -1, note: "", state: "idle", msg: "", lastSt: "", since: 0, codes: new Map(), single: false, who: null };
   // 動画の側の理由でかからなかった動画の記録（校長室と同じもの。docs/office.js。指示書 112）
   const O = () => window.Office || {};
   const blockedId = (id) => !!(O().ytBlocked && O().ytBlocked(id));
@@ -21,6 +22,26 @@
   const showCodes = /[?&]yterr(=|&|$)/.test(location.search);
   const FINE = () => !!(window.matchMedia && window.matchMedia("(hover: hover) and (pointer: fine)").matches);
   const vol = () => (window.Office && window.Office.volume ? window.Office.volume() : 70);
+
+  // ---- その人の1曲を選ぶ（指示書 114。黒板の人の欄 115 も同じ関数）。今あるデータだけから選び、新しい曲は探さない
+  // 順: その教室のプレイリスト → 図書室の1曲（data/story_songs.json）→ ほかの教室のプレイリスト。かけられないと覚えている曲は選ばない
+  let data = null;
+  const getJ = (u) => fetch(u, { cache: "no-cache" }).then((r) => (r.ok ? r.json() : {})).catch(() => ({}));
+  function prep() {
+    if (!data) data = Promise.all([getJ("data/playlists.json"), getJ("data/story_songs.json")]).then(([pl, ss]) => { data = { pl: pl || {}, ss: (ss && ss.songs) || {} }; return data; });
+    return Promise.resolve(data);
+  }
+  function pickNow(id, room, name) {
+    if (!data || data.then || !id) return null;
+    const ok = (v) => v && !blockedId(v);
+    const fromPl = (r) => { const l = Array.isArray(data.pl[r]) ? data.pl[r] : []; const x = l.find((q) => q.artist_id === id && ok(q.video_id)); return x ? { video_id: x.video_id, title: x.title, artist: x.artist || name, artist_id: id } : null; };
+    let got = room ? fromPl(room) : null;
+    const st = data.ss[id];
+    if (!got && st && ok(st.video_id)) got = { video_id: st.video_id, title: st.song, artist: name, artist_id: id };
+    if (!got) for (const r of Object.keys(data.pl)) if (r !== room && (got = fromPl(r))) break;
+    return got;
+  }
+  const pick = (id, room, name) => prep().then(() => pickNow(id, room, name));
 
   const css = `
 #rp-dock { position: fixed; z-index: 95; display: flex; gap: 8px; box-sizing: border-box; padding: 8px; background: rgba(20, 40, 28, .96); color: #f4f1e6;
@@ -76,6 +97,9 @@ body.rp-dock .playlist-backdrop { padding-right: 236px; }
 .playlist-list .rp-m { display: block; font-size: 13px; }
 .playlist-list .rp-now-mark { color: #7a5a00; }
 .playlist-list .rp-bad-mark { color: #a23b2a; }
+.name-tag .tag-listen { min-height: 44px; min-width: 44px; }
+.seat-note { position: absolute; z-index: 3; pointer-events: none !important; text-align: center; color: #ffd95a; text-shadow: 0 0 2px #1d2030, 0 0 2px #1d2030; font-weight: bold; }
+.seat-note[hidden] { display: none; }
 `;
   function addStyle() {
     if (doc.getElementById("rp-style")) return;
@@ -135,7 +159,7 @@ body.rp-dock .playlist-backdrop { padding-right: 236px; }
     next.addEventListener("click", () => { S.note = ""; S.pick = S.i + 1; go(S.i + 1, true); });
     const list = el("button", "rp-list", "一覧に戻る");
     list.type = "button";
-    list.addEventListener("click", () => { if (window.PlaylistButton && window.PlaylistButton.openList) window.PlaylistButton.openList(S.room, S.name, S.songs); });
+    list.addEventListener("click", () => { if (S.single) { stop(); return; } if (window.PlaylistButton && window.PlaylistButton.openList) window.PlaylistButton.openList(S.room, S.name, S.songs); });
     btns.append(toggle, next, list);
     const v = el("label", "ofc-vol rp-vol");
     const vin = el("input");
@@ -149,12 +173,14 @@ body.rp-dock .playlist-backdrop { padding-right: 236px; }
     doc.body.append(d);
     d.addEventListener("pointerdown", (e) => e.stopPropagation());
     S.dock = d;
-    S.ui = { yt, song, msg, toggle, next, vin };
+    S.ui = { yt, song, msg, toggle, next, list, vin };
     return yt;
   }
-  async function start(room, name, songs, i) {
+  async function start(room, name, songs, i, one) {
+    const single = !!one;
     if (S.room !== room || !S.dock) { stop(); S.room = room; S.name = name; S.songs = songs; S.bad = new Set(); S.codes = new Map(); }
-    S.songs = songs;
+    else if (single || S.single) { S.name = name; S.bad = new Set(); S.codes = new Map(); S.msg = ""; } // 同じプレーヤーで、一覧と名札の1曲を入れかえる（指示書 114）
+    S.songs = songs; S.single = single; S.who = single ? one : null;
     const Y = await ensureYT();
     if (!Y) { S.msg = "プレーヤーを読みこめませんでした"; return; }
     if (!S.dock) {
@@ -164,6 +190,9 @@ body.rp-dock .playlist-backdrop { padding-right: 236px; }
         meta: (id) => { const s = S.songs.find((x) => x.video_id === id); return s ? { title: s.title, artist: s.artist, aid: s.artist_id, place: "教室" } : null; } });
     }
     placeDock();
+    // 名札から1曲（指示書 114）: 「次へ」は出さず、「一覧に戻る」の所は「閉じる」
+    S.ui.next.hidden = single;
+    S.ui.list.textContent = single ? "閉じる" : "一覧に戻る";
     S.fails = 0; S.skips = 0; S.pick = i;
     S.note = blockedAt(i) ? skipNote(i) : ""; // 覚えている曲を押したとき（一覧では押せないが、念のため）
     go(i, false);
@@ -208,14 +237,18 @@ body.rp-dock .playlist-backdrop { padding-right: 236px; }
     if (S.state === "paused" && st === "playing") { S.state = "playing"; S.msg = ""; } // 映像の中の ▶ で始めたとき
     if (S.state === "loading" || S.state === "playing" || S.state === "paused") {
       if (st === "playing") { S.state = "playing"; S.fails = 0; S.skips = 0; }
-      else if (st === "ended") { go(S.i + 1, true); return; }
+      else if (st === "ended") { if (S.single) { S.state = "done"; S.msg = "かけ終わりました"; } else { go(S.i + 1, true); return; } }
       // 端末が自動でかけるのを止めたとき（スマホ）は、映像の中の ▶ を押してもらう
       else if (S.state === "loading" && (st === "unstarted" || st === "cued") && performance.now() - S.since > 4000) { S.state = "paused"; S.msg = "映像の ▶ を押すと始まります"; }
       else if (st === "error") {
         const inf = S.P.info ? S.P.info() : null;
         S.codes.set(S.i, inf && inf.err != null ? String(inf.err) : inf && !inf.ready ? "準備できず" : "番号なし");
         S.bad.add(S.i);
-        if (O().videoSide && O().videoSide(inf && inf.err)) {
+        if (S.single) {
+          // 1曲だけのとき: 次へは進まずに止める（動画の側の理由なら、112 と同じく3日覚える）
+          if (O().videoSide && O().videoSide(inf && inf.err)) O().ytBlock(S.songs[S.i].video_id);
+          S.state = "stopped"; S.msg = "この曲はここではかけられませんでした"; S.P.pause();
+        } else if (O().videoSide && O().videoSide(inf && inf.err)) {
           // 動画の側の理由（番号 100・101・150）: 3日覚えて、「続けて3曲」には数えずに次へ。続けて10曲なら止める（指示書 112）
           O().ytBlock(S.songs[S.i].video_id);
           S.skips++; mark();
@@ -232,7 +265,7 @@ body.rp-dock .playlist-backdrop { padding-right: 236px; }
     const on = S.state === "playing" || S.state === "loading";
     S.ui.toggle.textContent = on ? "止める" : "続ける";
     S.ui.toggle.disabled = S.state === "stopped" || S.state === "done";
-    S.ui.next.disabled = S.i >= S.songs.length - 1;
+    S.ui.next.disabled = S.single || S.i >= S.songs.length - 1;
     const shownMsg = S.msg || S.note;
     if (S.ui.msg.textContent !== shownMsg) S.ui.msg.textContent = shownMsg;
     if (S.ui.vin && doc.activeElement !== S.ui.vin && +S.ui.vin.value !== vol()) S.ui.vin.value = String(vol());
@@ -242,7 +275,8 @@ body.rp-dock .playlist-backdrop { padding-right: 236px; }
   function mark() {
     const n = window.RoomPlayer && window.RoomPlayer.now();
     doc.querySelectorAll(".playlist-list > li").forEach((li, i) => {
-      const blk = blockedId(li.dataset.vid), bad = blk || !!(n && n.bad.includes(i)), now = !!(n && n.i === i && !bad && n.state !== "stopped" && n.state !== "done");
+      const m0 = n && !S.single ? n : null; // 名札からの1曲は、一覧の番号と関係がない（指示書 114）
+      const blk = blockedId(li.dataset.vid), bad = blk || !!(m0 && m0.bad.includes(i)), now = !!(m0 && m0.i === i && !bad && m0.state !== "stopped" && m0.state !== "done");
       li.classList.toggle("rp-now", now);
       // 覚えている間は「▶ 聴く」を出さず、「YouTube ↗」だけ（指示書 112）
       const ls = li.querySelector(".playlist-listen");
@@ -265,12 +299,54 @@ body.rp-dock .playlist-backdrop { padding-right: 236px; }
     doc.body.classList.remove("rp-dock", "rp-tall", "rp-wide");
     placeSign();
     if (had) window.dispatchEvent(new Event("resize"));
-    S.P = S.dock = S.ui = null; S.i = -1; S.state = "idle"; S.msg = ""; S.note = ""; S.room = null;
+    S.P = S.dock = S.ui = null; S.i = -1; S.state = "idle"; S.msg = ""; S.note = ""; S.room = null; S.single = false; S.who = null;
     mark();
   }
+  // 名札の「▶ 1曲聴く」（指示書 114）。曲のない人（かけられない曲しかない人も）には出さない
+  function one(room, n, song) { return start(room, n.name, [song], 0, n.id); }
+  function tagButton(tag, before, n, room, openedAt, refit) {
+    return pick(n.id, room, n.name).then((song) => {
+      if (!song || !before.isConnected || tag.hidden) return;
+      addStyle();
+      const b = el("button", "tag-listen", "▶ 1曲聴く");
+      b.type = "button";
+      b.setAttribute("aria-label", `${n.ja || n.name}の「${song.title || "曲"}」を聴く`);
+      b.addEventListener("click", (e) => { e.stopPropagation(); if (performance.now() - openedAt < 450) return; one(room, n, song); });
+      before.before(b);
+      if (refit) refit();
+    });
+  }
+  // 今かかっている人（席に音符を出すため。止めている間と、かけられなかったときは出さない）
+  function playingId() {
+    if (!S.P || !S.dock || S.state !== "playing") return null;
+    if (S.single) return S.who;
+    const s = S.songs[S.i];
+    return s ? s.artist_id || null : null;
+  }
+  // 席の音符（指示書 114）。at は席の真ん中（画面の点）と1目盛りの大きさ。顔の右（空いていなければ左、その下）に出し、
+  // 顔・名札・吹き出し・席の名前・目印にかかる所しかなければ出さない。空いた所を探すのは 0.15 秒ごと
+  const N = { el: null, t: 0, id: null, k: -1 };
+  function seatNote(ov, root, at) {
+    let e = N.el;
+    if (!at) { if (e) e.hidden = true; return; }
+    if (!e || !e.isConnected) { addStyle(); e = N.el = el("div", "seat-note", "♪"); e.setAttribute("aria-hidden", "true"); ov.append(e); N.t = 0; }
+    const z = Math.max(12, Math.round(8 * at.u)), st = e.style;
+    st.width = st.height = st.lineHeight = `${z}px`;
+    st.fontSize = `${Math.round(z * 0.85)}px`;
+    const spots = [[7.5, -19.5], [-7.5, -19.5, 1], [7.5, -12], [-7.5, -12, 1]].map(([dx, dy, l]) => [Math.round(at.x + dx * at.u - (l ? z : 0)), Math.round(at.y + dy * at.u)]);
+    const put = () => { const q = spots[N.k] || spots[0]; st.left = `${q[0]}px`; st.top = `${q[1]}px`; e.hidden = N.k < 0; };
+    const now = performance.now();
+    if (now - N.t < 150 && N.id === at.id) { put(); return; }
+    N.t = now; N.id = at.id;
+    const b0 = root.getBoundingClientRect();
+    const rs = [...ov.querySelectorAll(".name-tag:not([hidden]), .speech:not([hidden]), .seat-face:not([hidden]), .seat-name, .row-era, .tap-mark, .tap-say, .tap-tip, .board-name")].map((q) => q.getBoundingClientRect()).filter((q) => q.width);
+    N.k = spots.findIndex(([x, y]) => !rs.some((q) => x + b0.left < q.right && x + z + b0.left > q.left && y + b0.top < q.bottom && y + z + b0.top > q.top));
+    put();
+  }
   window.RoomPlayer = {
-    start, stop, mark,
+    seatNote,
+    start, stop, mark, one, pick, prep, tagButton, playingId,
     now: () => (S.dock ? { room: S.room, i: S.i, bad: [...S.bad], state: S.state } : null),
-    _state: () => ({ room: S.room, i: S.i, state: S.state, fails: S.fails, skips: S.skips, bad: [...S.bad], msg: S.msg, note: S.note, yt: S.P ? S.P.state() : null }),
+    _state: () => ({ room: S.room, i: S.i, state: S.state, single: S.single, who: S.who, song: S.songs[S.i] || null, fails: S.fails, skips: S.skips, bad: [...S.bad], msg: S.msg, note: S.note, yt: S.P ? S.P.state() : null }),
   };
 })();

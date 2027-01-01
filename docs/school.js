@@ -3719,6 +3719,14 @@
     if (window.PlaylistButton) window.PlaylistButton.showRoom(room.id, data.edition, data.rooms.find((r) => r.id === room.id).name);
   }
 
+  // 曲がかかっている人の席に小さな音符（指示書 114。置き方は docs/roomplayer.js）
+  function seatNote() {
+    const R = window.RoomPlayer;
+    if (!R || !R.seatNote) return;
+    const id = R.playingId(), T = room.teacher, s = id && room.students.find((q) => q.n.id === id);
+    const at = s ? seatPos(s.r, s.c) : id && T && T.n.id === id && T.faceEl && !T.faceEl.hidden ? { x: T.x, y: TEACHER_Y - 7 } : null;
+    R.seatNote(overlay, root, at && { x: at.x * scale, y: (at.y + room.oy) * scale, u: scale, id });
+  }
   // 生徒の名前（いすの下に小さく）と黒板の上の札
   function placeSeatNames() {
     if (!overlay || scene !== "classroom") return;
@@ -3962,6 +3970,9 @@
     const oq = ownQuoteBlock(s.n.id); // その人自身の言葉があれば（指示書 039）
     if (oq) tag.append(oq);
     tag.append(go);
+    // その人の1曲（指示書 114。曲の選び方とプレーヤーは docs/roomplayer.js。曲のない人には出ない）
+    const PB = window.PlaylistButton;
+    if (PB && PB.player) PB.player().then((P) => P && P.tagButton(tag, go, s.n, room.id, openedAt, () => fitInside(tag)));
     TC().closeX(tag, () => { tag.hidden = true; room.picked = null; }); // 右上の「×」（指示書 054）
     const half = 120;
     tag.style.left = `${Math.max(half, Math.min(root.clientWidth - half, sp.x * scale))}px`;
@@ -4454,7 +4465,7 @@
     // 先生と生徒のふきだしが名札や顔にかかるときは、左右へずらす（指示書 083。生徒は 086）
     {
       const rb = root.getBoundingClientRect(), W = root.clientWidth;
-      const blocks = [...overlay.querySelectorAll(".seat-name, .seat-face:not([hidden]), .board-name, .board-title, .name-tag:not([hidden]), .speech:not([hidden])")].filter((e) => e !== sl.el)
+      const blocks = [...overlay.querySelectorAll(".seat-name, .seat-face:not([hidden]), .board-name, .board-title, .name-tag:not([hidden]), .speech:not([hidden]), .seat-note:not([hidden])")].filter((e) => e !== sl.el)
         .map((e) => e.getBoundingClientRect()).filter((r) => r.width).map((r) => ({ l: r.left - rb.left - 2, t: r.top - rb.top - 2, r: r.right - rb.left + 2, b: r.bottom - rb.top + 2 }));
       const dk = document.getElementById("rp-dock"); // 曲のプレーヤー（指示書 110）にもかけない
       if (dk) { const r = dk.getBoundingClientRect(); blocks.push({ l: r.left - rb.left - 4, t: r.top - rb.top - 4, r: r.right - rb.left + 4, b: r.bottom - rb.top + 4 }); }
@@ -5587,6 +5598,7 @@
       drawKid(ctx, sp.x * 2, sp.y * 2, { pose: "seat", dir: "up", look: { hair: C.playerHair, style: "short", skin: C.skin, outfit: "gaku" } });
       slungGuitar((a, b, w, h, c) => R(ctx, a, b, w, h, c), sp.x * 2 + 14, sp.y * 2 - 2, sp.x * 2 - 14, sp.y * 2 - 34, 1); // 背中のギター
     }
+    seatNote();
     toPx(); ctx.drawImage(Ls.desks, 0, 0); toHalf();
     for (const s of room.students) if (room.picked === s.n.id) {
       const sp = seatPos(s.r, s.c);
@@ -6875,7 +6887,7 @@
   // 重ねてはいけないもの（顔、名札、黒板の字、ボタン、ふきだし）
   function avoidRects() {
     const b = root.getBoundingClientRect(), out = [];
-    const sel = ".seat-face:not([hidden]), .seat-name, .staff-name, .board-name, .board-title, .plate-label, .notice-board, .news-obj, .duty, .row-era, .school-back, .school-skip, .school-sign, .school-hint, .school-map, .tap-help, .speech:not([hidden]), .name-tag:not([hidden]), .staff-menu:not([hidden]), .duty-info, .duty-edit";
+    const sel = ".seat-face:not([hidden]), .seat-note:not([hidden]), .seat-name, .staff-name, .board-name, .board-title, .plate-label, .notice-board, .news-obj, .duty, .row-era, .school-back, .school-skip, .school-sign, .school-hint, .school-map, .tap-help, .speech:not([hidden]), .name-tag:not([hidden]), .staff-menu:not([hidden]), .duty-info, .duty-edit";
     for (const el of overlay.querySelectorAll(sel)) {
       // 吹き出しは、出てくる動きの途中でも、止まったときの場所でよける（指示書 086）
       if (el.classList.contains("speech")) { const q = speechBox(el); if (q.r > q.l) out.push({ x: q.l - 2, y: q.t - 2, w: q.r - q.l + 4, h: q.b - q.t + 4 }); continue; }
