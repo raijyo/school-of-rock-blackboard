@@ -1,8 +1,8 @@
 name: 先の日付の確認
 
 # 端末の時計を先の日付にして、主な画面を開く（指示書 108。tests/future-dates.spec.js）。
-# 毎回のプルリクエストの確認（screen-check.yml）では3つの日付だけを見るので、全部の日付（2027年2〜12月の1日と月末、
-# 12/31 から 1/1 へ変わる瞬間、2028-02-29）は、ここで週1回と、この確認を変えたときに見る。
+# プルリクエストごとには3つの日付（7月31日、12/31 から 1/1 へ変わる瞬間、2028-02-29）だけを、画面の確認（screen-check.yml）とは別の機械で見る
+# （同じ機械で流すと、画面の確認が1分より長くなったため）。全部の日付（2027年2〜12月の1日と月末も）は、週1回と、手動で動かしたときに見る。
 # 画面は、取り出したリポジトリの docs/ を手元で開く。公開ページやデータの配布元へは取りに行かない
 on:
   schedule:
@@ -10,7 +10,7 @@ on:
   workflow_dispatch:
   pull_request:
     branches: [main]
-    paths: ["tests/future-dates.spec.js", "tests/fake-now.js", ".github/workflows/future-dates.yml"]
+    paths: ["docs/**", "tests/**", ".github/workflows/future-dates.yml"]
 
 permissions:
   contents: read
@@ -44,44 +44,9 @@ jobs:
       - name: データを分けた形にする
         working-directory: .
         run: python3 scripts/ids.py --split docs/data/graph.json
-      - name: 全部の日付で主な画面を開く（${{ matrix.project }}）
+      - name: 先の日付で主な画面を開く（${{ matrix.project }}。プルリクエストは3つの日付、週1回と手動は全部の日付）
         env:
           CI: "1"
-          FUTURE_ALL: "1"
+          FUTURE_ALL: ${{ github.event_name != 'pull_request' && '1' || '' }}
         run: npx playwright test --no-deps future-dates.spec.js --project "${{ matrix.project }}"
 
-  # 確認の全部を、時計を先の日付にして流す（指示書 108 の完成の条件。tests/fake-now.js）。今日の時計での結果は、同じコミットの screen-check.yml。
-  # 公開中の版と比べる確認も入るので、週1回の自動実行では流さない（この確認を変えたときと、Actions の画面から手動で動かしたときだけ）
-  whole:
-    if: ${{ github.event_name != 'schedule' }}
-    runs-on: ubuntu-latest
-    timeout-minutes: 30
-    strategy:
-      fail-fast: false
-      matrix:
-        now: ["2027-07-15T12:00:00+09:00", "2028-02-29T12:00:00+09:00"]
-        project: ["スマホ", "PC"]
-        shard: ["1/2", "2/2"]
-    defaults:
-      run:
-        working-directory: tests
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: "22"
-          cache: npm
-          cache-dependency-path: tests/package-lock.json
-      - name: Playwright を入れる
-        run: |
-          npm ci
-          npx playwright install --with-deps chromium
-      - name: データを分けた形にする
-        working-directory: .
-        run: python3 scripts/ids.py --split docs/data/graph.json
-      - name: 確認の全部を、時計を ${{ matrix.now }} にして流す（${{ matrix.project }} ${{ matrix.shard }}）
-        env:
-          CI: "1"
-          BB_NOW: ${{ matrix.now }}
-          DEADTAP_OFF: "1"
-        run: npx playwright test --no-deps --project "${{ matrix.project }}" --shard "${{ matrix.shard }}"

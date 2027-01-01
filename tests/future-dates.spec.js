@@ -1,7 +1,7 @@
 // 指示書 108 の確認: 端末の時計を先の日付にして、主な画面（廊下・教室・図書室・校長室・職員室・地図・生徒手帳・校内News）を開く。
 // エラー、中身のない枠、横のはみ出しがないか。スマホ（360×740・タッチ）と PC（1280×800・マウス）で動かす。
 // プルリクエストごとには3つの日付だけ。全部の日付（2027年2〜12月の1日と月末、12/31 から 1/1 へ変わる瞬間、2028-02-29）は、
-// 週1回の自動実行（.github/workflows/future-dates.yml）で FUTURE_ALL=1 にして流す。
+// 週1回の自動実行（.github/workflows/future-dates.yml）で FUTURE_ALL=1 にして流す。どちらも、画面の確認とは別の機械で流す。
 // 画面は手元の docs/ を開き、公開ページやほかの所へは取りに行かない（127.0.0.1 のほかへの読み込みは止める）
 const { test, expect } = require("@playwright/test");
 require("./tour-off")(test);
@@ -19,6 +19,9 @@ for (let m = 2; m <= 12; m++) ALL.push(`2027-${pad(m)}-01`, `2027-${pad(m)}-${pa
 ALL.push("2028-02-29");
 const EVERY_PR = ["2027-07-31", "2028-02-29"]; // と、年の変わり目（下の確認）
 const DATES = process.env.FUTURE_ALL ? ALL : EVERY_PR;
+
+// 画面の確認（screen-check.yml）の機械では流さない。別の機械（future-dates.yml）で、プルリクエストごとに流す
+test.skip(process.env.FUTURE_OFF === "1", "先の日付の確認は future-dates.yml で流す");
 
 // 端末の時計の地域は日本（使う人の多くは日本。生徒手帳の日記のように、端末の地域の日付で出る所があるため）
 test.use({ timezoneId: "Asia/Tokyo" });

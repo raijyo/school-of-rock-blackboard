@@ -64,6 +64,7 @@ jobs:
         env:
           CI: "1"
           DEADTAP_OFF: "1" # 押しても何も起きない所の確認は、下の別の機械で流す（同じ半分にまとまって、そこだけ延びるため）
+          FUTURE_OFF: "1" # 先の日付の確認（指示書 108）は、別の機械で流す（future-dates.yml。ここで流すと1分より長くなるため）
         run: npx playwright test --no-deps --project "${{ matrix.project }}" --shard "${{ matrix.shard }}"
       # 押しても何も起きない所（指示書 095）: 別の機械で、変えた部屋だけ（スマホと PC）
       - name: 押しても何も起きない所を確かめる（変えた部屋だけ）
