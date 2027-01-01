@@ -313,8 +313,8 @@ test("謎解き（042）: 3つの謎は、6通りの順番のどれで解いて�
   const orders = [["box", "lock", "frames"], ["box", "frames", "lock"], ["lock", "box", "frames"], ["lock", "frames", "box"], ["frames", "box", "lock"], ["frames", "lock", "box"]];
   const f = { box: (p) => solveBox(p, false), lock: (p) => solveLock(p, false), frames: (p) => solveFrames(p) };
   for (const o of orders) {
-    await page.goto("about:blank");
-    await page.goto("index.html#/");
+    // 記録を消すためだけに学校を1回開いていたのをやめ、同じサイトの小さなファイルで消す（消してから開く学校は同じ。指示書 121）
+    await page.goto("data/teachers.json");
     await page.evaluate(() => { localStorage.clear(); for (const k of ["corridor", "classroom", "staff", "board", "music"]) localStorage.setItem(`touch.tour.${k}`, "1"); });
     await corridor(page);
     await press(page, "spot-principal"); // 扉を押しても始まる

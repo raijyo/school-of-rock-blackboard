@@ -7,7 +7,8 @@ on:
   workflow_dispatch:
   pull_request:
     branches: [main]
-    paths: ["docs/**", "tests/**", ".github/workflows/screen-check.yml"]
+    # 指示書と報告（docs/duet/）だけの変更では動かさない（画面は変わらないため。指示書 121）
+    paths: ["docs/**", "!docs/duet/**", "tests/**", ".github/workflows/screen-check.yml"]
 
 permissions:
   contents: read
@@ -22,17 +23,23 @@ jobs:
     timeout-minutes: 20
     # 確認が増えて1つでは20分に収まらなくなったので、スマホと PC を別の機械で同時に流す（2026-12-25）。
     # さらに増えてスマホが20分で打ち切られたので、それぞれを半分ずつに分ける（2026-12-29）
+    # 16分かかるようになったので、ファイルごとにかかる秒数（tests/ci-times.json）で、7台にそろえて分ける。1台がスマホと PC の両方を流す。
+    # 速さの確認は、ほかの確認と同時に流さないまま2台に分ける。機械は全部で10台（指示書 121）
     strategy:
       fail-fast: false
       matrix:
         include:
-          - { id: phone-1, project: "スマホ", shard: "1/2" }
-          - { id: phone-2, project: "スマホ", shard: "2/2" }
-          - { id: pc-1, project: "PC", shard: "1/2" }
-          - { id: pc-2, project: "PC", shard: "2/2" }
-          - { id: speed, project: "スマホ（速さ）", shard: "1/1" }
+          - { id: part-1, kind: screen, nth: "1", count: "7" }
+          - { id: part-2, kind: screen, nth: "2", count: "7" }
+          - { id: part-3, kind: screen, nth: "3", count: "7" }
+          - { id: part-4, kind: screen, nth: "4", count: "7" }
+          - { id: part-5, kind: screen, nth: "5", count: "7" }
+          - { id: part-6, kind: screen, nth: "6", count: "7" }
+          - { id: part-7, kind: screen, nth: "7", count: "7" }
+          - { id: speed-1, kind: speed, nth: "1", count: "2" }
+          - { id: speed-2, kind: speed, nth: "2", count: "2" }
           # 押しても何も起きない所（指示書 095）は、別の機械で（速さの確認を1つずつ流すようにしたら、速さの機械が20分に収まらなくなったため。2027-01-01）
-          - { id: deadtaps, project: "", shard: "" }
+          - { id: deadtaps, kind: deadtaps, nth: "", count: "" }
     defaults:
       run:
         working-directory: tests
@@ -43,10 +50,29 @@ jobs:
           node-version: "22"
           cache: npm
           cache-dependency-path: tests/package-lock.json
+      # Playwright が使う文字などの部品（apt の .deb）は、前の回に取ったものを使い回す。apt の取り寄せ先が混んでいて、
+      # 入れるだけで3分かかる回があったため（指示書 121）。機械の版か Playwright の版が変わったら、取り直す
+      - name: 機械の版
+        id: img
+        run: echo "v=${ImageOS:-x}-${ImageVersion:-x}" >> "$GITHUB_OUTPUT"
+      - name: 前に取った部品
+        uses: actions/cache@v4
+        with:
+          path: ~/pw-debs
+          key: pw-debs-${{ steps.img.outputs.v }}-${{ hashFiles('tests/package-lock.json') }}
       - name: Playwright を入れる
         run: |
           npm ci
-          npx playwright install --with-deps chromium
+          if ls ~/pw-debs/*.deb >/dev/null 2>&1 && sudo dpkg -i ~/pw-debs/*.deb >/dev/null 2>&1; then
+            echo "前に取った部品を入れた（$(ls ~/pw-debs/*.deb | wc -l)個）"
+            npx playwright install chromium
+          else
+            echo 'Binary::apt::APT::Keep-Downloaded-Packages "true"; APT::Keep-Downloaded-Packages "true";' | sudo tee /etc/apt/apt.conf.d/99keep-debs >/dev/null
+            npx playwright install --with-deps chromium
+            mkdir -p ~/pw-debs && cp /var/cache/apt/archives/*.deb ~/pw-debs/ 2>/dev/null || true
+            echo "取った部品: $(ls ~/pw-debs/*.deb 2>/dev/null | wc -l)個"
+            ls ~/pw-debs/*.deb >/dev/null 2>&1 || rm -rf ~/pw-debs # 取れなかったときは、空のまま残さない（次の回も取り直す）
+          fi
       - name: データを分けた形にする（指示書 077。分ける前の日のデータでも、分けた形で確かめる。分けてあれば何もしない）
         working-directory: .
         run: python3 scripts/ids.py --split docs/data/graph.json
@@ -59,16 +85,25 @@ jobs:
         run: |
           git fetch --depth=1 origin "$BASE"
           git diff --name-only FETCH_HEAD HEAD | tee tests/changed.txt
-      - name: 画面を確かめる（${{ matrix.project }} ${{ matrix.shard }}）
-        if: ${{ matrix.id != 'deadtaps' }}
+      - name: 画面を確かめる（${{ matrix.id }}。スマホと PC）
+        if: ${{ matrix.kind == 'screen' }}
         env:
           CI: "1"
           DEADTAP_OFF: "1" # 押しても何も起きない所の確認は、下の別の機械で流す（同じ半分にまとまって、そこだけ延びるため）
           FUTURE_OFF: "1" # 先の日付の確認（指示書 108）は、別の機械で流す（future-dates.yml。ここで流すと1分より長くなるため）
-        run: npx playwright test --no-deps --project "${{ matrix.project }}" --shard "${{ matrix.shard }}"
+        run: |
+          FILES=$(SPLIT_SHOW=1 node ci-split.js screen ${{ matrix.nth }} ${{ matrix.count }})
+          npx playwright test --no-deps --project=スマホ --project=PC $FILES # --project の後ろに名前を並べると、ファイルの名前も教室の名前として読まれるので = でつなぐ
+      - name: 速さを確かめる（${{ matrix.id }}。1つずつ、ほかの確認と同時に流さない）
+        if: ${{ matrix.kind == 'speed' }}
+        env:
+          CI: "1"
+        run: |
+          FILES=$(SPLIT_SHOW=1 node ci-split.js speed ${{ matrix.nth }} ${{ matrix.count }})
+          npx playwright test --no-deps --project=スマホ（速さ） $FILES
       # 押しても何も起きない所（指示書 095）: 別の機械で、変えた部屋だけ（スマホと PC）
       - name: 押しても何も起きない所を確かめる（変えた部屋だけ）
-        if: ${{ matrix.id == 'deadtaps' && github.event_name == 'pull_request' }}
+        if: ${{ matrix.kind == 'deadtaps' && github.event_name == 'pull_request' }}
         env:
           CI: "1"
         run: npx playwright test --no-deps dead-taps.spec.js --project "スマホ" --project "PC"

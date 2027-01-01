@@ -10,7 +10,8 @@ on:
   workflow_dispatch:
   pull_request:
     branches: [main]
-    paths: ["docs/**", "tests/**", ".github/workflows/future-dates.yml"]
+    # 指示書と報告（docs/duet/）だけの変更では動かさない（指示書 121）
+    paths: ["docs/**", "!docs/duet/**", "tests/**", ".github/workflows/future-dates.yml"]
 
 permissions:
   contents: read
