@@ -4637,7 +4637,7 @@
     })).then(() => {
       const S = window.SongSearch;
       if (!S) return null;
-      S.init({ full: () => state.full, name: (n) => (n.ja && (state.edition === "jp" || !schools().worldIds.has(n.id)) ? n.ja : n.name), importance, go: (n) => { if (window.Requests) window.Requests.closeSheet(); goNode(n); },
+      S.init({ full: () => state.full, name: (n) => (n.ja && (state.edition === "jp" || !schools().worldIds.has(n.id)) ? n.ja : n.name), importance, go: (n) => { if (window.Requests) window.Requests.closeSheet(); goNode(state.byId.get(n.id) || n); }, // 音楽室では、音楽室のデータの人（楽器の部屋）へ
         lesson: (id) => {
           state.lessonCache = state.lessonCache || {};
           if (id in state.lessonCache) return Promise.resolve(state.lessonCache[id]);
