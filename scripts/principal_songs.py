@@ -23,15 +23,21 @@ LIMIT = 85  # 1日に使える検索は約100回
 
 
 # 同じ人の録音が、別の名義のチャンネルにあるもの
+# チャンネル名のつづりが本来の名前と違うもの（stevierayvaughnVEVO など）も、ここに書く
 ALIASES = {
-    'Stevie Ray Vaughan': ['Stevie Ray Vaughan & Double Trouble'],
+    'Stevie Ray Vaughan': ['Stevie Ray Vaughan & Double Trouble', 'stevierayvaughn'],
+    'Sly and the Family Stone': ['SlyATFamilyStone'],
+    'A Tribe Called Quest': ['TribeCalledQuest'],
+    'Yukadan': ['憂歌団', 'Ukadan'],
     'John Mayall & the Bluesbreakers': ['John Mayall', "John Mayall & The Blues Breakers", 'Bluesbreakers'],
     'Bob Marley & The Wailers': ['Bob Marley', 'The Wailers'],
-    'Eiichi Ohtaki': ['大瀧詠一'],
+    'Eiichi Ohtaki': ['大滝詠一', '大瀧詠一'],
     'Yumi Matsutoya': ['荒井由実', '松任谷由実'],
     'Haruomi Hosono': ['細野晴臣'],
     'Happy End': ['はっぴいえんど'],
 }
+# 昔の録音を出しているレコード会社の公式チャンネル。題に本人の名前が入っている動画だけを使う
+LABELS = {'sony music (japan)'}
 # 話に出てくる録音と違うもの（一部だけ・試し録り・聴き比べ）
 OTHER_TAKE = re.compile(r'\b(?:solo|demo|alternate|unreleased|versus|vs|rehearsal|teaser|trailer|excerpt|outtake)\b', re.I)
 
@@ -64,6 +70,8 @@ def score(item, a):
     if not is_live(a) and re.search(r'\b\d{1,4}[/.-]\d{1,2}[/.-]\d{1,4}\b', snippet.get('title', '')):
         return 0
     best = max(candidate_score(item, n, song) for n in names(a))
+    if snippet.get('channelTitle', '').casefold() in LABELS and any(normalize_title(n) in normalize_title(snippet.get('title', '')) for n in {a['artist'], a.get('ja') or a['artist'], *ALIASES.get(a['artist'], [])}):
+        best += 60
     if best <= 0:
         return 0
     album = normalize_title(a['title'])
