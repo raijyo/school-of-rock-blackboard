@@ -4449,6 +4449,8 @@
       const rb = root.getBoundingClientRect(), W = root.clientWidth;
       const blocks = [...overlay.querySelectorAll(".seat-name, .seat-face:not([hidden]), .board-name, .board-title, .name-tag:not([hidden]), .speech:not([hidden])")].filter((e) => e !== sl.el)
         .map((e) => e.getBoundingClientRect()).filter((r) => r.width).map((r) => ({ l: r.left - rb.left - 2, t: r.top - rb.top - 2, r: r.right - rb.left + 2, b: r.bottom - rb.top + 2 }));
+      const dk = document.getElementById("rp-dock"); // 曲のプレーヤー（指示書 110）にもかけない
+      if (dk) { const r = dk.getBoundingClientRect(); blocks.push({ l: r.left - rb.left - 4, t: r.top - rb.top - 4, r: r.right - rb.left + 4, b: r.bottom - rb.top + 4 }); }
       // 先生は前を歩くので、先生の名札と顔は、通る横一列の帯ごとよける（指示書 086）
       const ob = overlay.getBoundingClientRect();
       if (!isT && room.teacher) for (const e of [room.teacher.nameEl, room.teacher.faceEl]) {
@@ -4492,7 +4494,7 @@
     const rb = root.getBoundingClientRect();
     const rect = (e) => { const r = e.getBoundingClientRect(); return r.width && r.height ? { l: r.left - rb.left - 2, t: r.top - rb.top - 2, r: r.right - rb.left + 2, b: r.bottom - rb.top + 2 } : null; };
     const shown = (e) => !e.hidden && e.getClientRects().length && getComputedStyle(e).display !== "none";
-    const more = [...document.querySelectorAll("#items-open, .mys-note-open, #mini-map, .school-skip, .tap-help"), ...overlay.querySelectorAll(".school-back, .school-sign, .school-hint"),
+    const more = [...document.querySelectorAll("#items-open, .mys-note-open, #mini-map, .school-skip, .tap-help, #rp-dock"), ...overlay.querySelectorAll(".school-back, .school-sign, .school-hint"),
       ...root.querySelectorAll(":scope > button, .school-top button, #school-top button")].filter(shown).map(rect).filter(Boolean);
     const all = blocks.concat(more);
     sl.el.textContent = "";
