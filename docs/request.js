@@ -408,7 +408,11 @@
     maybeRow(s, res, goNode);
     if (extra) s.append(extra);
     if (res.world) return { world: res.world }; // 世界の学校にいる人は、そこへ案内するだけ
-    if (extra) return { songs: true };
+    if (extra) {
+      // 曲名にたまたま同じ言葉があるだけで、探しているのは黒板にいない人かもしれない（「Air」で「Family Affair」が出るなど）→ 人を調べてリクエストへ進む道を残す
+      s.append(h("button", { class: "chip sheet-person", type: "button", onclick: () => search(q, { ...opts, extra: null }) }, `「${[...q].length > 20 ? `${[...q].slice(0, 20).join("")}…` : q}」という名前の人を調べる`));
+      return { songs: true };
+    }
     const msg = h("p", { class: "sheet-msg" }, "黒板にいないので、名前を Wikidata と Wikipedia に送って調べています…"); // 入れた名前を外へ送ることを書く（指示書 045）
     s.append(msg);
     const tm = withTimeout(TIMEOUT);
