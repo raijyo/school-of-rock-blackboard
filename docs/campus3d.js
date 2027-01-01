@@ -62,6 +62,7 @@
     cv.addEventListener("pointercancel", onUp);
     cv.addEventListener("wheel", onWheel, { passive: false });
     S.onResize = () => { size(); fitAll(true); need(); };
+    layer.addEventListener("keydown", onKey);
     window.addEventListener("resize", S.onResize);
     const reset = wrap.querySelector(".c3-reset"); S.reset = reset;
     if (reset) reset.onclick = (e) => { e.stopPropagation(); resetView(); };
@@ -79,6 +80,7 @@
     cv.removeEventListener("pointercancel", onUp);
     cv.removeEventListener("wheel", onWheel);
     window.removeEventListener("resize", S.onResize);
+    S.layer.removeEventListener("keydown", onKey);
     S.layer.replaceChildren();
     S = null;
   }
@@ -407,6 +409,9 @@
 
   // ---------------------------------------------------------------- 名札（HTML。字は読みやすく、押せる範囲は広く）
   function buildTags() {
+    // キーボードで名札を選んでいたときは、作り直したあとも同じ建物（開いたときは「この棟へ行く」）を選ぶ（指示書 109）
+    const had = document.activeElement && S.layer.contains(document.activeElement) ? document.activeElement : null;
+    const hadBld = had ? had.dataset.bld || null : null;
     S.layer.replaceChildren();
     S.tags = {}; S.rooms = [];
     for (const b of S.blds) {
@@ -451,6 +456,29 @@
     hereTag.setAttribute("aria-hidden", "true");
     S.layer.append(hereTag);
     S.hereTag = hereTag;
+    if (had) {
+      const want = (S.opened && S.layer.querySelector(`.c3-go[data-bld="${S.opened}"]`)) || (hadBld && S.layer.querySelector(`.c3-bld[data-bld="${hadBld}"]`)) || (S.opened && S.layer.querySelector(`.c3-bld[data-bld="${S.opened}"]`));
+      if (want) want.focus({ preventScroll: true });
+    }
+  }
+  // 矢印で、その向きにあるいちばん近い名札へ移る（指示書 109。Tab でも順に回れる）
+  function onKey(e) {
+    if (!/^Arrow/.test(e.key) || !S.layer.contains(e.target)) return;
+    const list = [...S.layer.querySelectorAll("button")].filter((b) => !b.disabled && !b.hidden && !b.closest("[hidden]") && b.getClientRects().length);
+    const cur = e.target.getBoundingClientRect(), cx = cur.left + cur.width / 2, cy = cur.top + cur.height / 2;
+    const dx = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0, dy = e.key === "ArrowDown" ? 1 : e.key === "ArrowUp" ? -1 : 0;
+    let best = null;
+    for (const b of list) {
+      if (b === e.target) continue;
+      const r = b.getBoundingClientRect(), vx = r.left + r.width / 2 - cx, vy = r.top + r.height / 2 - cy, along = vx * dx + vy * dy;
+      if (along <= 2) continue;
+      const score = along + (Math.abs(vx * dy) + Math.abs(vy * dx)) * 2;
+      if (!best || score < best.score) best = { b, score };
+    }
+    e.preventDefault();
+    // その向きに名札がない（絵が動いている途中など）ときは、並びの順に次・前へ
+    if (!best) { const i = list.indexOf(e.target), j = i + (dx + dy > 0 ? 1 : -1); if (i >= 0 && list[j]) best = { b: list[j] }; }
+    if (best) best.b.focus({ preventScroll: true });
   }
   // 名札を絵の位置に合わせる
   function place() {

@@ -1839,6 +1839,8 @@
     const sel = state.pendingSelect;
     state.pendingSelect = false;
     if (sel) { markSelected(center); showSides(center); glideTo(center); } else { markSelected(null); hideSides(); }
+    // キーボードで人を選んで黒板が描き直されたときは、その人に選択を戻す（指示書 109）
+    if (state.kbHop) { const id = state.kbHop; state.kbHop = null; const g = [...$("#nodes").children].find((q) => q.dataset.id === id); if (g && document.activeElement === document.body) g.focus({ preventScroll: true }); }
     trailPush(center);
     // 深い解説を閉じて戻ってきたときは、その人の解説を開き直す（指示書 044）
     if (state.reopen) { const x = state.reopen; state.reopen = null; if (state.byId.has(x)) select(x); }
@@ -2437,7 +2439,20 @@
       if (id) hop(id);
       else clearPick(); // 顔にも名前にも当たっていなければ、何もないところのタップと同じ
     });
-    g.addEventListener("keydown", (ev) => { if (ev.key === "Enter") hop(t.id); });
+    // キーボード（指示書 109）: Enter かスペースでその人を真ん中に。真ん中の人でもう一度押すと、その人の解説を開く
+    g.addEventListener("keydown", (ev) => {
+      if (ev.key !== "Enter" && ev.key !== " ") return;
+      ev.preventDefault();
+      if (t.id === state.center && state.selected === t.id) {
+        hideSides(); select(t.id);
+        // 解説の中へ選択を移す。Esc で閉じると、この人に戻る
+        const pn = $("#panel");
+        if (pn && !pn.hidden) { state.panelFrom = g; pn.setAttribute("tabindex", "-1"); pn.focus({ preventScroll: true }); }
+        return;
+      }
+      state.kbHop = t.id;
+      hop(t.id);
+    });
     return g;
   }
 
@@ -3475,6 +3490,14 @@
       infl ? null : h("p", { class: "music-no-link" }, "影響のつながりは、まだ見つかっていません"),
       gearLink(n));
   }
+  function backFromPanel() {
+    const g = state.panelFrom;
+    state.panelFrom = null;
+    const a = document.activeElement;
+    if (!g || !(a === document.body || $("#panel").contains(a))) return;
+    const now = g.isConnected ? g : [...$("#nodes").children].find((q) => q.dataset.id === g.dataset.id);
+    if (now) now.focus({ preventScroll: true });
+  }
   function select(id) {
     markSelected(id);
     const n = state.byId.get(id);
@@ -4461,7 +4484,13 @@
     initSchoolParts();
     initPanelGrip();
     debugBadge(); // デバッグ中なら、どの画面にも小さな印（指示書 061）
-    $("#panel-close").onclick = () => { $("#panel").hidden = true; setPanelFull(false); };
+    $("#panel-close").onclick = () => { $("#panel").hidden = true; setPanelFull(false); backFromPanel(); };
+    // 解説を Esc で閉じる（指示書 109）。キーボードで開いたときは、開く前に選んでいた人へ戻る
+    $("#panel").addEventListener("keydown", (e) => {
+      if (e.key !== "Escape" || e.target.closest("input, textarea, select")) return;
+      e.preventDefault(); e.stopPropagation();
+      $("#panel").hidden = true; setPanelFull(false); backFromPanel();
+    });
     const more = $("#panel-more");
     if (more) more.onclick = () => setPanelFull(!$("#panel").classList.contains("full"));
     $("#search").addEventListener("submit", (ev) => {

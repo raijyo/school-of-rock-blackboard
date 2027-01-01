@@ -124,6 +124,8 @@ button.door:disabled { cursor: default; filter: grayscale(.7) brightness(.7); }
 .node.door text.name { fill: var(--orange); }
 .node:focus { outline: none; }
 .node:focus-visible .ring { stroke: var(--yellow); }
+/* キーボードで選んでいる人（指示書 109）: 光っている人（黄色の輪）と見分けられるよう、白い太い輪 */
+.node:focus-visible .ring, #classroom.music .node:focus-visible .ring { stroke: #fff; stroke-width: 7; stroke-dasharray: none; animation: none; }
 .node .hit { fill: transparent; stroke: none; }
 .node .aa-mark { fill: var(--yellow); stroke: rgba(23,48,31,.9); stroke-width: 4px; } /* アーティスト's アーティストの★ */
 
@@ -879,6 +881,8 @@ body.panel-dragging, body.panel-dragging * { cursor: ew-resize !important; -webk
 .tap-mark.hot { scale: 1.35; animation: tap-glow .9s ease-in-out infinite both; } /* 案内図のボタンで前まで来たドア（指示書 038） */
 @keyframes tap-bob { 0%, 100% { translate: 0 0; } 50% { translate: 0 -4px; } }
 @keyframes tap-glow { 0% { box-shadow: 0 0 0 2px rgba(43,34,25,.85); } 50% { box-shadow: 0 0 0 2px #fff, 0 0 14px 6px rgba(255,230,120,.95); } 100% { box-shadow: 0 0 0 2px rgba(43,34,25,.85), 0 0 8px 3px rgba(255,230,120,.7); } }
+/* キーボードで選んでいる物（指示書 109。PC でキーを使ったときだけ出る） */
+.tap-kbsel { position: absolute; left: 0; top: 0; z-index: 1; box-sizing: border-box; border: 3px solid #fff; border-radius: 6px; box-shadow: 0 0 0 3px #2b2219, 0 0 14px 2px #ffd95a; pointer-events: none; }
 .tap-tag { position: absolute; left: 0; top: 0; z-index: 1; background: rgba(20,24,30,.9); color: #fff; border: 2px solid #ffd95a; border-radius: 8px;
   padding: 2px 8px; font: 13px/1.35 var(--font, sans-serif); white-space: nowrap; }
 .tap-tag.act { border-color: #ff9d6a; }
@@ -1497,6 +1501,7 @@ button.items-card { cursor: pointer; }
   transform: none !important; animation: none !important; flex: none;
 }
 .pop-x:hover, .pop-x:focus-visible { background: rgba(127,127,127,.22) !important; outline: none; }
+.pop-x:focus-visible { outline: 3px solid #ffd95a; outline-offset: -3px; } /* キーボードで選んだ「×」（指示書 109） */
 .has-x { padding-right: 44px !important; min-height: 44px; box-sizing: border-box; }
 /* 深い解説は画面いっぱいなので、本文に余白は要らない（右上の「×」は本文の上の空きに置く） */
 .deep.has-x { padding-right: 0 !important; }
@@ -2096,3 +2101,6 @@ body.mini-on .school-skip { bottom: calc(max(10px, env(safe-area-inset-bottom)) 
 .deep-bar-song { flex: 1 1 auto; min-width: 0; font-size: 15px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .deep-bar button { flex: none; min-height: 44px; padding: 0 12px; font: inherit; font-size: 15px; border-radius: 22px; border: 2px solid #f4f1e6; background: transparent; color: #f4f1e6; cursor: pointer; }
 .deep.bar-on .deep-scroll { padding-bottom: 64px; box-sizing: border-box; }
+
+/* キーボードで選んでいる所（指示書 109）: どの画面でも、黄色と黒の二重の枠で分かるように。指やマウスで押したときは出ない */
+:where(button, a[href], summary, input, select, textarea, [tabindex]):focus-visible { outline: 3px solid #ffd95a; outline-offset: 2px; box-shadow: 0 0 0 5px #2b2219; }

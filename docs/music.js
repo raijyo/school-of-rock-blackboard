@@ -493,7 +493,11 @@
       startLoop();
       requestAnimationFrame(() => syncMarks());
       if (window.Touch) {
-        window.Touch.helpButton(doc.getElementById("music-room"), () => { syncMarks(true); setTimeout(() => syncMarks(), 3000); });
+        window.Touch.helpButton(doc.getElementById("music-room"), () => {
+          syncMarks(true); setTimeout(() => syncMarks(), 3000);
+          // PC では、使えるキーも短く（指示書 109。スマホには出さない）
+          if (!(window.matchMedia && window.matchMedia("(hover: none), (pointer: coarse)").matches)) window.Touch.banner(doc.getElementById("music-room"), "キー: Tab で選ぶ・Enter かスペースで押す・Esc で窓を閉じる", 5);
+        });
         if (!window.Touch.tourDone("music")) { window.Touch.markTour("music"); syncMarks(true); setTimeout(() => syncMarks(), 3000); }
       }
     },

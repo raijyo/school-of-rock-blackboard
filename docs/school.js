@@ -90,7 +90,16 @@
     window.addEventListener("resize", resize);
     // 文字を打っているときと、検索を開いているとき（指示書 022）は、矢印キーで歩かない
     window.addEventListener("keydown", (e) => {
-      if (root.hidden || blocked || (e.target && e.target.closest && e.target.closest("input, textarea, select"))) return;
+      if (root.hidden || blocked || (e.target && e.target.closest && e.target.closest("input, textarea, select, [contenteditable='true']"))) return;
+      // 窓（持ち物・ノートなど）が開いている間は、後ろで歩いたり選んだりしない（指示書 109）
+      if (window.Touch && window.Touch.windowOpen && window.Touch.windowOpen()) { keysHeld.clear(); return; }
+      if (e.ctrlKey || e.metaKey || e.altKey) return;
+      // Enter・スペース: 選んでいる物を調べる（ボタンなどを選んでいるときは、そのボタンが押される）
+      if ((e.key === "Enter" || e.key === " ") && !onControl(e.target) && kbActivate()) { e.preventDefault(); return; }
+      // 教室と職員室（歩かない所）: 矢印で、押せる物を選ぶ
+      if ((scene === "classroom" || scene === "staff") && /^Arrow/.test(e.key) && !onControl(e.target)) { e.preventDefault(); kbMove(e.key); return; }
+      if (e.key === " " && scene === "corridor" && !onControl(e.target)) e.preventDefault(); // 画面が下へ送られないように
+      if ((e.key === "Enter" || e.key === " ") && onControl(e.target)) return; // ボタンを押した Enter で、ドアにまで入らない
       keysHeld.add(e.key);
     });
     window.addEventListener("keyup", (e) => keysHeld.delete(e.key));
@@ -6657,6 +6666,69 @@
     if (!m) return r;
     return { ...r, text: [r && r.text, m.text].filter(Boolean).join("\n"), buttons: [...((r && r.buttons) || []), ...(m.buttons || [])] };
   }
+  // ---------------------------------------------------------------- キーボード（指示書 109）
+  // 廊下: 矢印・WASD で歩き、札の出ているいちばん近い物（枠が付く）を Enter・スペースで調べる。近くに札の出ている物がないときは、
+  // 立っている所の物を調べる（指で押すのと同じ。押せる印のない物は、枠でも札でも示さない）。
+  // 教室と職員室: 矢印で押せる印のある物を選び（枠が付く）、Enter・スペースで調べる
+  const kb = { sel: null, best: null };
+  // 選んでいるボタンなど（消えた画面に残った選択は数えない。教室に入ったあとの、廊下の名札など）
+  const onControl = (t) => !!(t && t.closest && t !== document.body && t.isConnected && t.getClientRects().length && !t.closest("[hidden]") && t.closest("button, a[href], summary, [role='button'], [tabindex]:not([tabindex='-1']), input, textarea, select"));
+  function kbItems() {
+    const list = [];
+    for (const t of touchables()) {
+      if (t.mark === false) continue; // 押せる印のない物（見つける場所など）は選ばない
+      const b = touchBox(t);
+      if (b && b.w > 0 && b.x + b.w > 0 && b.y + b.h > 0 && b.x < root.clientWidth && b.y < root.clientHeight) list.push({ t, b, cx: b.x + b.w / 2, cy: b.y + b.h / 2 });
+    }
+    return list;
+  }
+  function kbMove(key) {
+    const list = kbItems();
+    if (!list.length) return;
+    const cur = list.find((x) => x.t.id === kb.sel);
+    if (!cur) { const c = { x: root.clientWidth / 2, y: root.clientHeight / 2 }; kb.sel = list.sort((a, b) => Math.hypot(a.cx - c.x, a.cy - c.y) - Math.hypot(b.cx - c.x, b.cy - c.y))[0].t.id; touch.syncAt = 0; return; }
+    const dx = key === "ArrowRight" ? 1 : key === "ArrowLeft" ? -1 : 0, dy = key === "ArrowDown" ? 1 : key === "ArrowUp" ? -1 : 0;
+    let best = null;
+    for (const x of list) {
+      if (x === cur) continue;
+      const vx = x.cx - cur.cx, vy = x.cy - cur.cy, along = vx * dx + vy * dy;
+      if (along <= 2) continue; // その向きにない
+      const side = Math.abs(vx * dy) + Math.abs(vy * dx);
+      const score = along + side * 2;
+      if (!best || score < best.score) best = { x, score };
+    }
+    if (best) { kb.sel = best.x.t.id; touch.syncAt = 0; }
+  }
+  function kbActivate() {
+    if (scene === "corridor") {
+      if (corridor.entering) return true;
+      const t = kb.best ? touchById(kb.best) : null;
+      if (t) { keyTap(t); return true; }
+      // 近くに札の出ている物がないとき: 目の前の物（押せる印のない物も。指でその物を押したのと同じで、枠も札も出さない）
+      const me = corridor.me;
+      let near = null;
+      for (const q of touchables()) {
+        if (!q.rect || q.id === "me") continue;
+        const d = Math.hypot(q.rect[0] + q.rect[2] / 2 - me.x, Math.max(0, q.rect[1] + q.rect[3] - me.y + 6) * 0.3);
+        if (d < 24 && (!near || d < near.d)) near = { q, d };
+      }
+      if (near) { keyTap(near.q); return true; }
+      return false; // ドアの前では、今までどおり Enter で入る
+    }
+    if (scene === "classroom" || scene === "staff") {
+      const t = kb.sel ? touchById(kb.sel) : null;
+      if (!t) { kbMove("ArrowDown"); return true; } // まだ何も選んでいないときは、まず選ぶ
+      fireTouch(t);
+      return true;
+    }
+    return false;
+  }
+  // 廊下で押したのと同じ（物・生徒・掲示板へは歩いて向き合ってから。ドアはドアの前へ）
+  function keyTap(t) {
+    if (t.spot || t.id.startsWith("npc-") || t.id.startsWith("peek-") || t.id === "notice" || t.id === "news" || t.id === "reqbox") approach(t);
+    else { fireTouch(t); keepView(); }
+  }
+
   function touchables() {
     if (!data || !overlay) return [];
     const list = scene === "corridor" ? corridorTouchables() : scene === "classroom" ? (room.phase === "zoom" ? [] : classroomTouchables()) : scene === "staff" ? staffTouchables() : [];
@@ -6792,7 +6864,14 @@
     }
     if (now - touch.syncAt < 120) return;
     touch.syncAt = now;
-    TC().helpButton(overlay, () => { touch.glowUntil = performance.now() + 3000; touch.syncAt = 0; touch.log.push({ id: "help", result: "glow", text: "", at: performance.now() }); });
+    TC().helpButton(overlay, () => {
+      touch.glowUntil = performance.now() + 3000; touch.syncAt = 0; touch.log.push({ id: "help", result: "glow", text: "", at: performance.now() });
+      // PC では、使えるキーも短く（指示書 109。スマホには出さない）
+      if (!(window.matchMedia && window.matchMedia("(hover: none), (pointer: coarse)").matches)) {
+        TC().banner(overlay, scene === "corridor" ? "キー: 矢印か WASD で歩く・Enter かスペースで枠の物を調べる・Tab でボタン・Esc で窓を閉じる"
+          : "キー: 矢印で物を選ぶ・Enter かスペースで調べる・Tab でボタン・Esc で窓を閉じる", 5);
+      }
+    });
     const all = touchables();
     const items = [];
     for (const t of all) {
@@ -6828,7 +6907,10 @@
     }
     // 案内図のボタンでドアの前に着いたら、そのドアの目印を光らせる（指示書 038）
     const hot = scene === "corridor" && corridor.atDoor != null && !corridor.entering ? [doorTouchId(corridor.atDoor)] : [];
-    TC().sync(overlay, items, { focus, avoid: avoidRects(), tagIds: glow ? [] : tagIds.filter((id) => !hot.includes(id)), glow, seq, hot, ready: readyTouchIds(all) });
+    // キーボードで選んでいる物（指示書 109）。廊下は、札を出しているいちばん近い物。教室と職員室は、矢印で選んだ物
+    kb.best = scene === "corridor" ? (tagIds[0] || null) : null;
+    const kbId = TC().kbMode && TC().kbMode() && !glow ? (scene === "corridor" ? kb.best : items.some((it) => it.id === kb.sel) ? kb.sel : null) : null;
+    TC().sync(overlay, items, { focus, avoid: avoidRects(), tagIds: glow ? [] : tagIds.filter((id) => !hot.includes(id)), glow, seq, hot, ready: readyTouchIds(all), kb: kbId });
     // 歩いてドアへ向かっている間は、行き先に「向かっています」。案内図のボタンで着いたら「ドアを押すと入ります」
     const goal = scene === "corridor" && !corridor.entering ? (corridor.target != null ? corridor.target : corridor.stopAt != null ? corridor.stopAt : corridor.atDoor) : null;
     const pend = scene === "corridor" && corridor.pending ? touchById(corridor.pending.id) : null;

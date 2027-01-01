@@ -93,7 +93,7 @@
   // hot: 目立たせる目印（案内図のボタンで前まで来たドア。指示書 038）
   // ready: 合うアイテムを持っている使い先（少し目立たせる。指示書 041）
   const lastItems = new Map(); // 置き場所 → 押せる印を付けた物（確認用）
-  function sync(host, items, { focus, avoid = [], tagIds = [], glow = false, seq = false, hot = [], ready = [] } = {}) {
+  function sync(host, items, { focus, avoid = [], tagIds = [], glow = false, seq = false, hot = [], ready = [], kb = null } = {}) {
     const L = layer(host);
     const W = host.clientWidth, H = host.clientHeight;
     // 初めの案内の文（tap-banner）の上には、目印も札も置かない（指示書 018 の 023 の直し）
@@ -130,6 +130,20 @@
       m.style.top = `${Math.round(r.y)}px`;
     }
     for (const [id, m] of marks) if (!keep.has(id)) m.remove();
+    // キーボードで選んでいる物（指示書 109。PC でキーを使ったときだけ）: 物のまわりに枠を出し、札も出す
+    let sel = L.querySelector(":scope > .tap-kbsel");
+    const kbIt = kb ? shown.find((it) => it.id === kb) : null;
+    if (kbIt) {
+      if (!sel) { sel = div("tap-kbsel"); sel.setAttribute("aria-hidden", "true"); L.append(sel); }
+      place(L, sel);
+      const b = kbIt.box;
+      sel.style.left = `${Math.round(b.x - 4)}px`;
+      sel.style.top = `${Math.round(b.y - 4)}px`;
+      sel.style.width = `${Math.round(b.w + 8)}px`;
+      sel.style.height = `${Math.round(b.h + 8)}px`;
+      sel.dataset.id = kbIt.id;
+      if (!tagIds.includes(kbIt.id)) tagIds = [...tagIds, kbIt.id];
+    } else if (sel) sel.remove();
     // 札
     const want = glow ? shown.map((it) => it.id) : tagIds;
     const tagKeep = new Set();
@@ -241,6 +255,16 @@
     // お祝い（指示書 049）が出ている間は、吹き出しを隠して待たせ、お祝いが終わってから出す（重なって読めないので。指示書 055）
     if (celQ || (celEl && celEl.isConnected) || (window.Find && window.Find.busy())) { b.classList.add("cel-wait"); celWait.push({ b, life }); return b; }
     b._t = setTimeout(() => b.remove(), life);
+    // キーボードで調べたとき（指示書 109）: ボタンのある言葉は、最初のボタンを選ぶ。選んでいる間は消さない。Esc で閉じる
+    if (buttons.length && kbMode) {
+      const first = b.querySelector(".tap-say-b button");
+      if (first) {
+        first.focus({ preventScroll: true });
+        b.addEventListener("focusin", () => clearTimeout(b._t));
+        b.addEventListener("focusout", (e) => { if (!b.contains(e.relatedTarget)) { clearTimeout(b._t); b._t = setTimeout(() => b.remove(), 3000); } });
+        b.addEventListener("keydown", (e) => { if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); b.remove(); } });
+      }
+    }
     return b;
   }
   // 押したものが動いたことを、元の大きさの1.35倍まで広がる枠で見せる（1.6秒）
@@ -491,6 +515,80 @@
     }
     return out;
   }
-  window.Touch = { _items: items, celebrate, _release: releaseSays, hold, held: () => held, closeX, tipOf, sync, follow, press, pulse, note, say, going, clearGoing, helpButton, tourDone, markTour, banner, wire, loading, showTip, hideTip, layer };
+  // ---------------------------------------------------------------- キーボード（指示書 109）
+  // PC でキーを使っているか（Tab・矢印・WASD・Enter・スペース・Esc を押すと入り、マウスや指で押すと抜ける）。スマホの画面と操作は変えない
+  let kbMode = false;
+  const KB_KEYS = new Set(["Tab", "ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown", "Enter", " ", "Escape", "a", "w", "s", "d"]);
+  const touchFirst = () => !!(window.matchMedia && window.matchMedia("(hover: none), (pointer: coarse)").matches);
+  window.addEventListener("keydown", (e) => { if (!touchFirst() && KB_KEYS.has(e.key) && !e.ctrlKey && !e.metaKey && !e.altKey) kbMode = true; }, { capture: true });
+  window.addEventListener("pointerdown", (e) => { if (e.pointerType) kbMode = false; }, { capture: true, passive: true });
+  // 文字を入れる欄（探す・合言葉・気分など）に打っているとき
+  const typing = (t) => !!(t && t.closest && (t.closest("input, textarea, select, [contenteditable='true'], [contenteditable='']")));
+  // 窓（role="dialog"）: いちばん手前に開いているもの。窓の中は Tab が外へ出ず、Esc で閉じると、開く前に選んでいた所へ戻る
+  const openDialogs = () => [...doc.querySelectorAll('[role="dialog"]')].filter((d) => {
+    if (!d.isConnected || d.hidden || d.closest("[hidden]") || !d.getClientRects().length) return false;
+    const cs = getComputedStyle(d);
+    return cs.display !== "none" && cs.visibility !== "hidden";
+  });
+  const topDialog = () => {
+    const list = openDialogs();
+    if (!list.length) return null;
+    // 後から開いた（文書の後ろにある、または重なりが上の）ものを手前とみなす
+    return list.sort((a, b) => (+getComputedStyle(a).zIndex || 0) - (+getComputedStyle(b).zIndex || 0) || (a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1)).pop();
+  };
+  const FOCUSABLE = 'button:not([disabled]), [href], input:not([disabled]):not([type="hidden"]), select:not([disabled]), textarea:not([disabled]), summary, [tabindex]:not([tabindex="-1"])';
+  const focusables = (d) => [...d.querySelectorAll(FOCUSABLE)].filter((e) => !e.closest("[hidden]") && e.getClientRects().length && getComputedStyle(e).visibility !== "hidden" && !e.closest('[inert]'));
+  const openers = new Map(); // 窓 → 開く前に選んでいた所
+  let known = new Set();
+  function watchDialogs() {
+    const now = new Set(openDialogs());
+    for (const d of now) if (!known.has(d)) {
+      const a = doc.activeElement;
+      if (a && a !== doc.body && !d.contains(a)) openers.set(d, a);
+      // キーボードで開いた窓は、中へ選択を移す（後ろの画面へ移らないように）
+      if (kbMode && !d.contains(doc.activeElement)) {
+        const f = focusables(d);
+        const first = f.find((e) => !e.classList.contains("pop-x")) || f[0];
+        if (first) first.focus({ preventScroll: true });
+        else { if (!d.hasAttribute("tabindex")) d.setAttribute("tabindex", "-1"); d.focus({ preventScroll: true }); }
+      }
+    }
+    for (const d of known) if (!now.has(d)) {
+      const o = openers.get(d);
+      openers.delete(d);
+      // 閉じた窓の中に選択があったとき（または選択がなくなったとき）だけ、開く前の所へ戻す
+      const a = doc.activeElement;
+      if (kbMode && o && o.isConnected && (!a || a === doc.body || d.contains(a) || !a.isConnected) && !o.closest("[hidden]")) o.focus({ preventScroll: true });
+    }
+    known = now;
+  }
+  let watchT = 0;
+  const watchSoon = () => { if (!watchT) watchT = requestAnimationFrame(() => { watchT = 0; watchDialogs(); }); };
+  new MutationObserver(watchSoon).observe(doc.documentElement, { subtree: true, childList: true, attributes: true, attributeFilter: ["hidden", "open"] });
+  // Tab は、いちばん手前の窓の中だけを回る
+  window.addEventListener("keydown", (e) => {
+    if (e.key !== "Tab") return;
+    const d = topDialog();
+    if (!d) return;
+    const f = focusables(d);
+    if (!f.length) { e.preventDefault(); return; }
+    const i = f.indexOf(doc.activeElement);
+    if (i < 0) { e.preventDefault(); f[e.shiftKey ? f.length - 1 : 0].focus(); return; }
+    if (!e.shiftKey && i === f.length - 1) { e.preventDefault(); f[0].focus(); }
+    else if (e.shiftKey && i === 0) { e.preventDefault(); f[f.length - 1].focus(); }
+  }, { capture: true });
+  // Esc: いちばん手前の窓が、自分の Esc で閉じなかったときは、その窓の「×」（閉じる）を押す
+  let escTop = null;
+  window.addEventListener("keydown", (e) => { escTop = e.key === "Escape" && !typing(e.target) ? topDialog() : null; }, { capture: true });
+  window.addEventListener("keydown", (e) => {
+    if (e.key !== "Escape" || !escTop) return;
+    const d = escTop;
+    escTop = null;
+    if (!openDialogs().includes(d)) return; // その窓の Esc で閉じた
+    const x = d.querySelector(':scope > .pop-x, .pop-x, [aria-label="閉じる"], .lib-x, .deep-close');
+    if (x) { e.preventDefault(); x.click(); }
+  });
+
+  window.Touch = { kbMode: () => kbMode, typing, windowOpen: () => topDialog(), _items: items, celebrate, _release: releaseSays, hold, held: () => held, closeX, tipOf, sync, follow, press, pulse, note, say, going, clearGoing, helpButton, tourDone, markTour, banner, wire, loading, showTip, hideTip, layer };
   if (doc.readyState === "loading") doc.addEventListener("DOMContentLoaded", wire); else wire();
 })();
