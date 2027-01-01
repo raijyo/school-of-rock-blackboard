@@ -6,11 +6,12 @@
  * - 置き方: 縦長の画面（スマホ）は下、横長の画面（PC）は右上。教室の絵は、そのぶん空けて描き直す（docs/school.js の resize）。
  *   黒板と解説は、画面をそのぶん狭くする（プレーヤーの下に黒板の字や解説の字が隠れないように）
  * - 名札の「▶ 1曲聴く」（指示書 114）: その人の1曲だけをかけ、終わったら止まる（「次へ」は出さない）。曲の選び方は pick()
+ * - 黒板の人の欄の「▶ 1曲聴く」とつながりの ▶（指示書 115）: 黒板でほかの人を選んでも止めない。プレーヤーの名前を押すと、その人へ黒板が戻る。黒板と解説から出たら止める
  */
 (function () {
   "use strict";
   const doc = document;
-  const S = { room: null, name: "", songs: [], i: -1, P: null, dock: null, t: 0, bad: new Set(), fails: 0, skips: 0, pick: -1, note: "", state: "idle", msg: "", lastSt: "", since: 0, codes: new Map(), single: false, who: null };
+  const S = { room: null, name: "", songs: [], i: -1, P: null, dock: null, t: 0, bad: new Set(), fails: 0, skips: 0, pick: -1, note: "", state: "idle", msg: "", lastSt: "", since: 0, codes: new Map(), single: false, who: null, board: null };
   // 動画の側の理由でかからなかった動画の記録（校長室と同じもの。docs/office.js。指示書 112）
   const O = () => window.Office || {};
   const blockedId = (id) => !!(O().ytBlocked && O().ytBlocked(id));
@@ -100,6 +101,15 @@ body.rp-dock .playlist-backdrop { padding-right: 236px; }
 .name-tag .tag-listen { min-height: 44px; min-width: 44px; }
 .seat-note { position: absolute; z-index: 3; pointer-events: none !important; text-align: center; color: #ffd95a; text-shadow: 0 0 2px #1d2030, 0 0 2px #1d2030; font-weight: bold; }
 .seat-note[hidden] { display: none; }
+.rp-who { align-self: flex-start; max-width: 100%; min-height: 44px; padding: 2px 10px; border: 2px solid #ffd95a; border-radius: 8px; background: transparent; color: #ffd95a;
+  font: inherit; font-size: 14px; text-align: left; cursor: pointer; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rp-who[hidden] { display: none; }
+#rp-dock.tall .rp-who { font-size: 13px; min-height: 44px; flex: none; }
+#rp-dock.tall .rp-who:not([hidden]) + .rp-song { -webkit-line-clamp: 2; }
+#rp-dock.tall .rp-who:not([hidden]) + .rp-song:has(+ .rp-msg:not(:empty)) { -webkit-line-clamp: 1; }
+.bd-listen { min-height: 44px; min-width: 44px; white-space: nowrap; }
+.peek-head .pk-btns .bd-listen { padding: 6px 12px; font-size: 14px; }
+.rel li .bd-rel { min-width: 44px; min-height: 44px; margin: 0 4px; padding: 0 8px; border: 1px solid var(--chalk-dim, #ccc); border-radius: 8px; background: transparent; color: inherit; font: inherit; cursor: pointer; vertical-align: middle; }
 `;
   function addStyle() {
     if (doc.getElementById("rp-style")) return;
@@ -120,6 +130,13 @@ body.rp-dock .playlist-backdrop { padding-right: 236px; }
   // 教室・その教室の黒板・解説のどれかにいるか（ほかへ移ったら止める）
   function here() {
     const school = doc.getElementById("school");
+    if (S.board) {
+      // 黒板から聴いたとき（指示書 115）: どの教室の黒板でも、解説でも続ける。学校（廊下・教室）やほかの部屋へ移ったら止める
+      if (school && !school.hidden) return false;
+      const dp = doc.getElementById("deep");
+      if ((dp && !dp.hidden) || /^#\/deep\//.test(location.hash)) return true;
+      return /^#\/(jp\/)?room\/|^#\/music\/./.test(location.hash);
+    }
     if (school && !school.hidden) return school.dataset.place === "classroom" && window.PlaylistButton && window.PlaylistButton.room && window.PlaylistButton.room() === S.room;
     const deep = doc.getElementById("deep");
     if (deep && !deep.hidden) return true;
@@ -147,6 +164,10 @@ body.rp-dock .playlist-backdrop { padding-right: 236px; }
     d.setAttribute("aria-label", "教室のプレーヤー");
     const yt = el("div", "rp-yt");
     const side = el("div", "rp-side");
+    const who = el("button", "rp-who");
+    who.type = "button";
+    who.hidden = true;
+    who.addEventListener("click", () => { if (S.board && S.who && S.board.to) S.board.to(S.who); });
     const song = el("p", "rp-song");
     const msg = el("p", "rp-msg");
     msg.setAttribute("aria-live", "polite");
@@ -168,30 +189,34 @@ body.rp-dock .playlist-backdrop { padding-right: 236px; }
     vin.addEventListener("input", () => { if (window.Office && window.Office.setVolume) window.Office.setVolume(+vin.value); if (S.P && S.P.volume) S.P.volume(+vin.value); });
     v.append(el("span", "", "音量"), vin);
     v.hidden = !FINE();
-    side.append(song, msg, btns, v);
+    side.append(who, song, msg, btns, v);
     d.append(yt, side);
     doc.body.append(d);
     d.addEventListener("pointerdown", (e) => e.stopPropagation());
     S.dock = d;
-    S.ui = { yt, song, msg, toggle, next, list, vin };
+    S.ui = { yt, who, song, msg, toggle, next, list, vin };
     return yt;
   }
-  async function start(room, name, songs, i, one) {
+  async function start(room, name, songs, i, one, board) {
     const single = !!one;
+    if (!!board !== !!S.board && S.dock) stop(); // 教室と黒板では、続ける場所が違うので、プレーヤーを作り直す
     if (S.room !== room || !S.dock) { stop(); S.room = room; S.name = name; S.songs = songs; S.bad = new Set(); S.codes = new Map(); }
     else if (single || S.single) { S.name = name; S.bad = new Set(); S.codes = new Map(); S.msg = ""; } // 同じプレーヤーで、一覧と名札の1曲を入れかえる（指示書 114）
-    S.songs = songs; S.single = single; S.who = single ? one : null;
+    S.songs = songs; S.single = single; S.who = single ? one : null; S.board = board || null;
     const Y = await ensureYT();
     if (!Y) { S.msg = "プレーヤーを読みこめませんでした"; return; }
     if (!S.dock) {
       const box = build();
       S.P = Y.create(box, { volume: vol, onYield: () => { if (S.state === "playing" || S.state === "loading") stop(); },
         // 30秒鳴った曲を、生徒手帳の「聴いた曲」に残す（指示書 113）
-        meta: (id) => { const s = S.songs.find((x) => x.video_id === id); return s ? { title: s.title, artist: s.artist, aid: s.artist_id, place: "教室" } : null; } });
+        meta: (id) => { const s = S.songs.find((x) => x.video_id === id); return s ? { title: s.title, artist: s.artist, aid: s.artist_id, place: S.board ? "黒板" : "教室" } : null; } });
     }
     placeDock();
     // 名札から1曲（指示書 114）: 「次へ」は出さず、「一覧に戻る」の所は「閉じる」
     S.ui.next.hidden = single;
+    // 黒板から聴いたとき（指示書 115）: 今かかっている人の名前。押すとその人へ黒板が戻る
+    S.ui.who.hidden = !board;
+    if (board) { S.ui.who.textContent = `${board.label || ""}`; S.ui.who.setAttribute("aria-label", `${board.label || ""}を黒板の真ん中にする`); }
     S.ui.list.textContent = single ? "閉じる" : "一覧に戻る";
     S.fails = 0; S.skips = 0; S.pick = i;
     S.note = blockedAt(i) ? skipNote(i) : ""; // 覚えている曲を押したとき（一覧では押せないが、念のため）
@@ -211,7 +236,7 @@ body.rp-dock .playlist-backdrop { padding-right: 236px; }
     if (k >= n) { S.state = "done"; S.msg = "一覧の最後の曲まで、かけ終わりました"; S.P.pause(); tick(); return; }
     S.i = k;
     const s = S.songs[k];
-    S.ui.song.textContent = `♪ ${s.artist || ""} — ${s.title || ""}`;
+    S.ui.song.textContent = S.board ? `♪ ${s.title || ""}` : `♪ ${s.artist || ""} — ${s.title || ""}`;
     S.msg = "";
     S.state = "loading"; S.since = performance.now();
     S.P.load(s.video_id);
@@ -299,7 +324,7 @@ body.rp-dock .playlist-backdrop { padding-right: 236px; }
     doc.body.classList.remove("rp-dock", "rp-tall", "rp-wide");
     placeSign();
     if (had) window.dispatchEvent(new Event("resize"));
-    S.P = S.dock = S.ui = null; S.i = -1; S.state = "idle"; S.msg = ""; S.note = ""; S.room = null; S.single = false; S.who = null;
+    S.P = S.dock = S.ui = null; S.i = -1; S.state = "idle"; S.msg = ""; S.note = ""; S.room = null; S.single = false; S.who = null; S.board = null;
     mark();
   }
   // 名札の「▶ 1曲聴く」（指示書 114）。曲のない人（かけられない曲しかない人も）には出さない
@@ -314,6 +339,35 @@ body.rp-dock .playlist-backdrop { padding-right: 236px; }
       b.addEventListener("click", (e) => { e.stopPropagation(); if (performance.now() - openedAt < 450) return; one(room, n, song); });
       before.before(b);
       if (refit) refit();
+    });
+  }
+  // 黒板の人の欄（指示書 115）: 「▶ 1曲聴く」と、つながりの一覧の曲のある人の ▶。ctx は docs/app.js から
+  //   { name(n): 画面の名前, person(id): 人, to(id): その人へ黒板を戻す }。黒板の真ん中の人は変えない
+  function boardPlay(room, n, song, ctx) { return start(room, ctx.name(n), [song], 0, n.id, { label: ctx.name(n), to: ctx.to }); }
+  function boardButtons(body, n, room, ctx) {
+    return prep().then(() => {
+      if (!body.isConnected) return;
+      addStyle();
+      const song = pickNow(n.id, room, n.name);
+      if (song) for (const box of body.querySelectorAll(".pk-btns, .listen")) {
+        if (box.querySelector(".bd-listen")) continue;
+        const b = el("button", "btn bd-listen", "▶ 1曲聴く");
+        b.type = "button";
+        b.setAttribute("aria-label", `${ctx.name(n)}の「${song.title || "曲"}」を聴く`);
+        b.addEventListener("click", (e) => { e.stopPropagation(); boardPlay(room, n, song, ctx); });
+        const after = box.querySelector(".pk-play, .btn.primary");
+        if (after) after.after(b); else box.prepend(b);
+      }
+      for (const w of body.querySelectorAll(".rel li > button.who[data-id]")) {
+        if (w.parentNode.querySelector(".bd-rel")) continue;
+        const m = ctx.person(w.dataset.id), x = m && pickNow(m.id, room, m.name);
+        if (!x) continue;
+        const b = el("button", "bd-rel", "▶");
+        b.type = "button";
+        b.setAttribute("aria-label", `${ctx.name(m)}の「${x.title || "曲"}」を聴く`);
+        b.addEventListener("click", (e) => { e.stopPropagation(); boardPlay(room, m, x, ctx); });
+        w.after(b);
+      }
     });
   }
   // 今かかっている人（席に音符を出すため。止めている間と、かけられなかったときは出さない）
@@ -345,8 +399,8 @@ body.rp-dock .playlist-backdrop { padding-right: 236px; }
   }
   window.RoomPlayer = {
     seatNote,
-    start, stop, mark, one, pick, prep, tagButton, playingId,
+    start, stop, mark, one, pick, prep, tagButton, playingId, boardButtons,
     now: () => (S.dock ? { room: S.room, i: S.i, bad: [...S.bad], state: S.state } : null),
-    _state: () => ({ room: S.room, i: S.i, state: S.state, single: S.single, who: S.who, song: S.songs[S.i] || null, fails: S.fails, skips: S.skips, bad: [...S.bad], msg: S.msg, note: S.note, yt: S.P ? S.P.state() : null }),
+    _state: () => ({ room: S.room, i: S.i, state: S.state, single: S.single, who: S.who, board: !!S.board, song: S.songs[S.i] || null, fails: S.fails, skips: S.skips, bad: [...S.bad], msg: S.msg, note: S.note, yt: S.P ? S.P.state() : null }),
   };
 })();

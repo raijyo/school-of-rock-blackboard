@@ -3564,6 +3564,8 @@
         n.wiki && n.mbid ? "　" : null,
         n.mbid ? h("a", { href: `https://musicbrainz.org/artist/${n.mbid}`, target: "_blank", rel: "noopener", style: "color:inherit" }, "MusicBrainz") : null),
     ].filter(Boolean));
+    // その人の1曲と、つながりの人の ▶（指示書 115。曲の選び方とプレーヤーは docs/roomplayer.js。開いてから読む）
+    rpLoad().then((P) => P && state.panelFor === id && P.boardButtons(body, n, state.room, { name: dispName, person: (x) => state.byId.get(x), to: (x) => { const m = state.byId.get(x); if (m) go(inRoom(m) ? state.room : m.rooms[0], x); } }));
     const panel = $("#panel");
     // スマホは下に小さく出す（黒板が見えたまま次々渡れるように）。「詳しく」で広げる
     // 深い解説から戻ったときは、開く前の大きさと、読んでいた所に戻す
@@ -3578,6 +3580,9 @@
     glideTo(id); // 開いたら、選んだ人をパネルの上の空きの真ん中へ
   }
 
+  // 教室のプレーヤー（docs/roomplayer.js）を読む。黒板を直接開いたときは、学校の中のファイルより先に読むことがある
+  const rpLoad = () => (window.RoomPlayer ? Promise.resolve(window.RoomPlayer) : window.PlaylistButton ? window.PlaylistButton.player()
+    : window.loadFresh("roomplayer.js").then((c) => { if (!window.RoomPlayer) { const sc = document.createElement("script"); sc.textContent = `${c}\n//# sourceURL=roomplayer.js`; document.body.append(sc); } return window.RoomPlayer; }).catch(() => null));
   // スマホの解説パネルの大きさ。小さい表示（peek）はスクロールしないので、full と必ずどちらか一方だけにする
   // （両方付くと、大きいのにスクロールできなくなる。raijyo さん 2026-12-26）
   function setPanelFull(full) {
@@ -4333,7 +4338,7 @@
         const m = state.byId.get(to);
         const src = e.src.map((s, i) => [i ? "・" : "", s.url ? h("a", { href: s.url, target: "_blank", rel: "noopener" }, s.label) : s.label]);
         ul.append(h("li", {},
-          h("button", { class: "who", onclick: () => go(inRoom(m) ? state.room : m.rooms[0], to) }, dispName(m)),
+          h("button", { class: "who", "data-id": to, onclick: () => go(inRoom(m) ? state.room : m.rooms[0], to) }, dispName(m)),
           !inRoom(m) ? ` 🚪${roomName(m.rooms[0])}` : null,
           h("span", { class: "bar-w", style: `width:${Math.round(e.w * 40)}px`, title: `強さ ${Math.round(e.w * 100)}` }),
           h("span", { class: "src" }, "出典: ", src),
