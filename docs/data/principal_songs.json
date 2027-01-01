@@ -528,6 +528,73 @@
    "video_title": "Sweet Thing (2015 Remaster)",
    "video_channel": "Van Morrison - Topic",
    "seconds": 263
+  },
+  "e33e1ccf-a3b9-4449-a66a-0091e8f55a60::Revelator": {
+   "song": "Midnight in Harlem",
+   "video_id": "",
+   "checked": "2027-01-01"
+  },
+  "f5426431-f490-4678-ad44-a75c71097bb4::Texas Flood": {
+   "song": "Lenny",
+   "video_id": "",
+   "checked": "2027-01-01"
+  },
+  "06fb1c8b-566e-4cb2-985b-b467c90781d4::Electric Ladyland": {
+   "song": "All Along the Watchtower",
+   "video_id": "TLV4_xaYynY",
+   "checked": "2027-01-01",
+   "video_title": "The Jimi Hendrix Experience - All Along The Watchtower (Official Audio)",
+   "video_channel": "JimiHendrixVEVO",
+   "seconds": 242
+  },
+  "82b1f5fd-cd31-41a9-b5d4-7e33f0eb9751::Otis Blue/Otis Redding Sings Soul": {
+   "song": "I've Been Loving You Too Long",
+   "video_id": "hSdpqRNd0QU",
+   "checked": "2027-01-01",
+   "video_title": "I've Been Loving You Too Long",
+   "video_channel": "Otis Redding - Topic",
+   "seconds": 182
+  },
+  "b7ec4c54-1f93-4bf2-957f-7b9921ab84ea::There's a Riot Goin' On": {
+   "song": "Family Affair",
+   "video_id": "",
+   "checked": "2027-01-01"
+  },
+  "4756395c-57ed-4a63-afb2-01117f14dff6::Blues Breakers with Eric Clapton": {
+   "song": "All Your Love",
+   "video_id": "OkedAcAAcU4",
+   "checked": "2027-01-01",
+   "video_title": "All Your Love",
+   "video_channel": "John Mayall - Topic",
+   "seconds": 217
+  },
+  "c296e10c-110a-4103-9e77-47bfebb7fb2e::Catch a Fire": {
+   "song": "Concrete Jungle",
+   "video_id": "iHsyXTtDu-k",
+   "checked": "2027-01-01",
+   "video_title": "Concrete Jungle",
+   "video_channel": "Bob Marley - Topic",
+   "seconds": 253
+  },
+  "9689aa5a-4471-4fb4-9721-07cecda0fa9f::The Low End Theory": {
+   "song": "Verses from the Abstract",
+   "video_id": "",
+   "checked": "2027-01-01"
+  },
+  "9119e57f-1086-48b2-8a93-57feacb7f6d9::Snowflakes Are Dancing": {
+   "song": "Snowflakes Are Dancing",
+   "video_id": "",
+   "checked": "2027-01-01"
+  },
+  "7002bf88-1269-4965-a772-4ba1e7a91eaa::Bach: The Goldberg Variations": {
+   "song": "Goldberg Variations: Aria",
+   "video_id": "",
+   "checked": "2027-01-01"
+  },
+  "4bd19b19-4ef4-42e0-ac5c-a21f709d248b::風街ろまん": {
+   "song": "風をあつめて",
+   "video_id": "",
+   "checked": "2027-01-01"
   }
  }
 }
