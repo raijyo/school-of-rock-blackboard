@@ -3809,9 +3809,20 @@
       office.addEventListener("toggle", () => { state.hbOffice = office.open; });
       window.Principal.records(box, { nodes: () => state.full.nodes || [], face: (n, size) => miniFace(n, size), name: (n) => dispName(n) });
     }
-    p.replaceChildren(head, stats, h("h3", {}, "教室ごとに読んだ人（押すと絞る）"), bars, go, office,
+    // 聴いた曲（指示書 113）: 1曲以上あるときだけ、docs/heard.js を読んで段を作る（プレーヤーもそこ）
+    let heard = null;
+    if (/"v":"/.test(store.get("heard.v1") || "")) {
+      heard = state.hbHeard || (state.hbHeard = h("section", { class: "hb-heard", hidden: "" }));
+      const ctx = { person: (id) => (state.allById || (state.allById = new Map(state.all.nodes.map((x) => [x.id, x])))).get(id) || null, name: dispName,
+        open: (n) => { closeHandbook(); state.reopen = n.id; location.hash = roomHash(n); } };
+      const mount = () => window.Heard.mount(heard, ctx);
+      if (window.Heard) mount();
+      else window.loadFresh("heard.js").then((c) => { if (!window.Heard) { const sc = document.createElement("script"); sc.textContent = `${c}\n//# sourceURL=heard.js`; document.body.append(sc); } mount(); }).catch(() => {});
+    }
+    // 出さないもの（null）は並べない（そのまま渡すと「null」という字が出る）
+    p.replaceChildren(...[head, stats, h("h3", {}, "教室ごとに読んだ人（押すと絞る）"), bars, go, heard, office,
       posterAll.length ? h("h3", {}, `ポスター帳 ${posterGot.length} / ${posterAll.length}（教室のポスターを押すと集まる）`) : null, posterAll.length ? posterBook : null,
-      h("h3", {}, state.hbRoom ? `${roomName(state.hbRoom)}で読んだ人` : "読んだ解説（新しい順）"), ul, none, more, reset);
+      h("h3", {}, state.hbRoom ? `${roomName(state.hbRoom)}で読んだ人` : "読んだ解説（新しい順）"), ul, none, more, reset].filter(Boolean));
     if (window.Touch && window.Touch.closeX) window.Touch.closeX(p, closeHandbook);
   }
   window.addEventListener("school:me", () => openHandbook(true)); // 指で自分を押して開いたときだけ、すぐのクリックを受け付けない
@@ -4038,7 +4049,7 @@
     const songs = await loadStorySongs();
     if (state.deepId !== k) return;
     const sd = songs[k] || (n && songs[n.id]) || null;
-    const listen = sd && /^[A-Za-z0-9_-]{11}$/.test(sd.video_id || "") ? listenBlock(k, sd, state.deepListen === k) : null;
+    const listen = sd && /^[A-Za-z0-9_-]{11}$/.test(sd.video_id || "") ? listenBlock(k, sd, state.deepListen === k, { name, id: n ? n.id : k }) : null;
     state.deepListen = null;
     art.replaceChildren(
       h("p", { class: "deep-kicker" }, `${DEEP_NAME}・${name}`),
@@ -4156,15 +4167,17 @@
     if (window.YTPlayer) return Promise.resolve(window.YTPlayer);
     return window.loadFresh("ytplayer.js").then((code) => { const sc = document.createElement("script"); sc.textContent = `${code}\n//# sourceURL=ytplayer.js`; document.body.append(sc); return window.YTPlayer; }).catch(() => null);
   }
-  function listenBlock(k, sd, auto) {
+  // who: 聴いた曲に残す人（指示書 113）。図書室の「聴きながら読む」から開いたときは、場所を図書室にする
+  function listenBlock(k, sd, auto, who) {
     const box = h("div", { class: "deep-listen" });
     const song = `「${sd.song}」`;
-    const start = h("button", { class: "btn deep-listen-go", type: "button", onclick: () => startListen(k, sd, box) }, `♪ この人の曲を聴く`);
+    const m = { title: sd.song, artist: who.name, aid: who.id, place: auto ? "図書室" : "解説" };
+    const start = h("button", { class: "btn deep-listen-go", type: "button", onclick: () => startListen(k, sd, box, m) }, `♪ この人の曲を聴く`);
     box.append(start, h("small", { class: "deep-listen-song" }, song));
-    if (auto) setTimeout(() => { if (state.deepId === k && box.isConnected) startListen(k, sd, box); }, 0);
+    if (auto) setTimeout(() => { if (state.deepId === k && box.isConnected) startListen(k, sd, box, m); }, 0);
     return box;
   }
-  async function startListen(k, sd, box) {
+  async function startListen(k, sd, box, m) {
     stopListen();
     const Y = await ensureYT();
     if (!Y || state.deepId !== k || !box.isConnected) return;
@@ -4174,7 +4187,7 @@
     const again = h("button", { class: "btn deep-listen-again", type: "button", hidden: "", onclick: () => { again.hidden = true; msg.textContent = ""; DL.P.load(sd.video_id); } }, "もう一度");
     box.replaceChildren(yt, h("p", { class: "deep-listen-song" }, `♪ ${sd.song}`), msg, again);
     DL.holder = yt;
-    DL.P = Y.create(yt, { volume: () => (window.Office && window.Office.volume ? window.Office.volume() : 70) });
+    DL.P = Y.create(yt, { volume: () => (window.Office && window.Office.volume ? window.Office.volume() : 70), meta: (id) => (id === sd.video_id ? m : null) });
     DL.P.load(sd.video_id);
     // 下の細い帯: プレーヤーが画面の外に出たときだけ
     const v = deepView(), sc = v.querySelector(".deep-scroll");

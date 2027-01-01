@@ -1,6 +1,6 @@
 /* YouTube の公式の埋め込みプレーヤー（IFrame Player API。youtube-nocookie.com）を作る所。校長室（指示書 094）と図書室・深い解説（指示書 099）で使う。
  *
- * YTPlayer.create(box, { volume }) で box の中にプレーヤーを1つ作り、同じものに次の曲を読ませて使う（スマホで2曲目から押さなくてよいように）。
+ * YTPlayer.create(box, { volume, meta }) で box の中にプレーヤーを1つ作り、同じものに次の曲を読ませて使う（スマホで2曲目から押さなくてよいように）。
  * 返すもの: load(id)・play()・pause()・stop()・seek(秒)・time()・duration()・volume(0〜100)・state()・info()
  * state(): unstarted / playing / paused / buffering / ended / cued / error。エラーは、次の曲を読ませるまで消さない
  * 確認では、決まった返事をする偽物（window.__OfficePlayer。tests/fake-yt.js）を使う。
@@ -16,12 +16,40 @@
   function only(me, opts, P) {
     const load = P.load.bind(P), play = P.play.bind(P);
     const quiet = () => { for (const o of all) if (o.P !== P) { try { o.P.pause(); } catch (_) { /* よい */ } if (o.opts.onYield) o.opts.onYield(); } };
-    P.load = (id) => { quiet(); load(id); };
+    P.load = (id) => { quiet(); me.id = id; me.ms = 0; me.kept = false; me.at = 0; load(id); };
     P.play = () => { quiet(); play(); };
     P.dispose = () => { all.delete(me); };
     all.add(me);
+    if (!watching) watching = setInterval(watch, 500);
     return P;
   }
+  // ---- 聴いた曲（指示書 113）: 鳴っていた時間だけを足し（早送り・一時停止は数えない）、30秒になったら端末に残す。
+  // 曲名・人・場所は、作った所が opts.meta(動画の番号) で返す。記録は localStorage の "heard.v1" だけ（どこにも送らない）
+  const HEARD = "heard.v1", HEARD_MAX = 200, HEARD_MS = 30000;
+  let watching = 0;
+  function watch() {
+    const now = performance.now(), sp = +window.__officeSpeed || 1; // 確認の早送り（校長室と同じ）
+    for (const me of all) {
+      let st = "";
+      try { st = me.P.state(); } catch (_) { st = ""; }
+      if (st === "playing" && me.id && me.at) me.ms += Math.min(2000, now - me.at) * sp;
+      me.at = st === "playing" ? now : 0;
+      if (!me.kept && me.id && me.ms >= HEARD_MS) { me.kept = true; keep(me.opts.meta ? me.opts.meta(me.id) : null, me.id); }
+    }
+  }
+  function heardList() {
+    try { const v = JSON.parse(localStorage.getItem(HEARD) || "null"); return v && Array.isArray(v.songs) ? v.songs.filter((x) => x && typeof x.v === "string") : []; } catch (_) { return []; }
+  }
+  function heardSave(list) { try { localStorage.setItem(HEARD, JSON.stringify({ v: 1, songs: list.slice(0, HEARD_MAX) })); } catch (_) { /* 書けなくても、その場では聴ける */ } }
+  // 同じ曲（同じ動画、または同じ人の同じ題）は1つにまとめ、いちばん新しい日にする
+  function keep(m, id) {
+    if (!m || !m.title) return;
+    const x = { v: id, t: String(m.title).slice(0, 120), a: String(m.artist || "").slice(0, 80), i: String(m.aid || "").slice(0, 60), p: String(m.place || "").slice(0, 20), at: Date.now() };
+    const same = (y) => y.v === x.v || (y.t === x.t && y.a === x.a);
+    heardSave([x, ...heardList().filter((y) => !same(y))]);
+    doc.dispatchEvent(new CustomEvent("heard:changed"));
+  }
+  function heardDrop(id) { heardSave(heardList().filter((y) => y.v !== id)); doc.dispatchEvent(new CustomEvent("heard:changed")); }
   function create(box, opts = {}) {
     const fake = window.__OfficePlayer && window.__OfficePlayer(box);
     if (fake) return only({ P: fake, opts }, opts, fake);
@@ -65,5 +93,5 @@
       info() { return { st, ready, err, api: !!(window.YT && window.YT.Player), raw: call("getPlayerState"), frame: !!box.querySelector("iframe") }; },
     };
   }
-  window.YTPlayer = { create, fine: FINE };
+  window.YTPlayer = { create, fine: FINE, heard: heardList, heardDrop };
 })();
