@@ -2,25 +2,15 @@
 
 `python scripts/stories.py --wording` で作り直す（手で書き換えない）。注意は失敗ではなく、書く係が見直すための目印。決まりは scripts/wording.py の頭に書いてある。
 
-解説 127 人、注意 719 か所（同じ言い回しの繰り返し 293、束のほかの人と同じ決まり文句 28、音・楽器・体に人のような動作 39、題・見出しが中身を言っていない 359）
+解説 127 人、注意 573 か所（同じ言い回しの繰り返し 204、束のほかの人と同じ決まり文句 18、音・楽器・体に人のような動作 37、題・見出しが中身を言っていない 314）
 
 | 人 | 合計 | 同じ言い回しの繰り返し | 束のほかの人と同じ決まり文句 | 音・楽器・体に人のような動作 | 題・見出しが中身を言っていない |
 |---|---:|---:|---:|---:|---:|
-| [Giuseppe Verdi](../../docs/data/stories/f1bedf1f-4445-4651-9c35-f4a3f3860a13.md) | 16 | 8 | 2 | 0 | 6 |
-| [Hikaru Utada](../../docs/data/stories/b539e453-c4fe-47e3-8a07-8517eac74429.md) | 16 | 11 | 0 | 0 | 5 |
-| [Miles Davis](../../docs/data/stories/561d854a-6a28-4aa7-8c99-323e6ce46c2a.md) | 16 | 11 | 0 | 0 | 5 |
-| [Nas](../../docs/data/stories/cfbc0924-0035-4d6c-8197-f024653af823.md) | 15 | 8 | 1 | 0 | 6 |
-| [Thelonious Monk](../../docs/data/stories/8e8c7417-c905-46b1-b42a-5260b4274ed4.md) | 15 | 7 | 0 | 0 | 8 |
-| [Leonard Cohen](../../docs/data/stories/65314b12-0e08-43fa-ba33-baaa7b874c15.md) | 14 | 8 | 2 | 1 | 3 |
-| [Herbie Hancock](../../docs/data/stories/27613b78-1b9d-4ec3-9db5-fa0743465fdd.md) | 13 | 8 | 0 | 1 | 4 |
-| [Kyū Sakamoto](../../docs/data/stories/ec79fc88-5258-48c5-8a58-c06419911e01.md) | 13 | 10 | 0 | 0 | 3 |
-| [Otis Redding](../../docs/data/stories/82b1f5fd-cd31-41a9-b5d4-7e33f0eb9751.md) | 13 | 8 | 0 | 1 | 4 |
-| [Dolly Parton](../../docs/data/stories/1d543e07-d0d2-4834-a8db-d65c50c2a856.md) | 12 | 10 | 0 | 0 | 2 |
 | [Sam Cooke](../../docs/data/stories/6c8fd0be-d961-454c-aee0-4366a6dbc993.md) | 12 | 8 | 0 | 0 | 4 |
-| [Toots and the Maytals](../../docs/data/stories/29730ee3-e1c7-4e28-9ccd-3a0e6b0e8103.md) | 12 | 3 | 2 | 1 | 6 |
 | [Woody Guthrie](../../docs/data/stories/cbd827e1-4e38-427e-a436-642683433732.md) | 12 | 6 | 1 | 0 | 5 |
 | [Ado](../../docs/data/stories/e134b52f-2e9e-4734-9bc3-bea9648d1fa1.md) | 11 | 6 | 0 | 0 | 5 |
 | [The Skatalites](../../docs/data/stories/87ac7e25-f278-47a0-b109-5eb131dc96b6.md) | 11 | 4 | 0 | 3 | 4 |
+| [Toots and the Maytals](../../docs/data/stories/29730ee3-e1c7-4e28-9ccd-3a0e6b0e8103.md) | 11 | 3 | 1 | 1 | 6 |
 | [Isao Tomita](../../docs/data/stories/9119e57f-1086-48b2-8a93-57feacb7f6d9.md) | 10 | 3 | 2 | 0 | 5 |
 | [Louis Armstrong](../../docs/data/stories/eea8a864-fcda-4602-9569-38ab446decd6.md) | 10 | 4 | 0 | 1 | 5 |
 | [Wu-Tang Clan](../../docs/data/stories/0febdcf7-4e1f-4661-9493-b40427de2c13.md) | 10 | 8 | 0 | 0 | 2 |
@@ -28,8 +18,6 @@
 | [Aphex Twin](../../docs/data/stories/f3def1b0-565b-44f5-81c5-d079dda8e65f.md) | 9 | 6 | 0 | 0 | 3 |
 | [Franz Schubert](../../docs/data/stories/f91e3a88-24ee-4563-8963-fab73d2765ed.md) | 9 | 4 | 0 | 1 | 4 |
 | [John Coltrane](../../docs/data/stories/b625448e-bf4a-41c3-a421-72ad46cdb831.md) | 9 | 4 | 0 | 0 | 5 |
-| [L'Arc-en-Ciel](../../docs/data/stories/62b61409-d13e-4281-9e3f-06941c2c5f5f.md) | 9 | 0 | 2 | 1 | 6 |
-| [Lead Belly](../../docs/data/stories/ddcfbdcf-cf8d-4776-8a69-10f39376b5a2.md) | 9 | 3 | 2 | 1 | 3 |
 | [Madonna](../../docs/data/stories/79239441-bfd5-4981-a70c-55c3f15c1287.md) | 9 | 4 | 0 | 0 | 5 |
 | [Metallica](../../docs/data/stories/65f4f0c5-ef9e-490c-aee3-909e7ae6b2ab.md) | 9 | 3 | 0 | 1 | 5 |
 | [Ayumi Hamasaki](../../docs/data/stories/2b615bcf-baa0-4657-b9a5-1a5f34c386c4.md) | 8 | 3 | 1 | 1 | 3 |
@@ -45,6 +33,8 @@
 | [David Guetta](../../docs/data/stories/302bd7b9-d012-4360-897a-93b00c855680.md) | 7 | 5 | 0 | 0 | 2 |
 | [Dizzy Gillespie](../../docs/data/stories/e9ba8ccb-505f-4e5c-b909-65998d0d35b5.md) | 7 | 0 | 0 | 2 | 5 |
 | [Jean-Michel Jarre](../../docs/data/stories/86e2e2ad-6d1b-44fd-9463-b6683718a1cc.md) | 7 | 4 | 1 | 0 | 2 |
+| [L'Arc-en-Ciel](../../docs/data/stories/62b61409-d13e-4281-9e3f-06941c2c5f5f.md) | 7 | 0 | 0 | 1 | 6 |
+| [Lead Belly](../../docs/data/stories/ddcfbdcf-cf8d-4776-8a69-10f39376b5a2.md) | 7 | 3 | 0 | 1 | 3 |
 | [N.W.A.](../../docs/data/stories/3a54bffa-2314-44a2-927b-60144119c780.md) | 7 | 3 | 0 | 0 | 4 |
 | [Paramore](../../docs/data/stories/44cf61b8-5197-448a-b82b-cef6ee89fac5.md) | 7 | 5 | 0 | 0 | 2 |
 | [Pink Floyd](../../docs/data/stories/83d91898-7763-47d7-b03b-b92132375c47.md) | 7 | 3 | 0 | 0 | 4 |
@@ -119,17 +109,27 @@
 | [Desmond Dekker](../../docs/data/stories/8ac5bea6-3a62-4e28-9df7-03f24d4c06fc.md) | 1 | 0 | 0 | 0 | 1 |
 | [Ella Fitzgerald](../../docs/data/stories/54799c0e-eb45-4eea-996d-c4d71a63c499.md) | 1 | 0 | 0 | 0 | 1 |
 | [Kendrick Lamar](../../docs/data/stories/381086ea-f511-4aba-bdf9-71c753dc5077.md) | 1 | 0 | 0 | 0 | 1 |
+| [Kyū Sakamoto](../../docs/data/stories/ec79fc88-5258-48c5-8a58-c06419911e01.md) | 1 | 0 | 0 | 0 | 1 |
+| [Leonard Cohen](../../docs/data/stories/65314b12-0e08-43fa-ba33-baaa7b874c15.md) | 1 | 0 | 0 | 1 | 0 |
 | [Namie Amuro](../../docs/data/stories/888994e5-6f53-4f53-bced-b20482aea42a.md) | 1 | 0 | 1 | 0 | 0 |
 | [Underworld](../../docs/data/stories/93e3c4cf-2ca5-4e0a-8529-191d769aa563.md) | 1 | 0 | 0 | 0 | 1 |
 | [Willie Nelson](../../docs/data/stories/668fd73c-bf54-4310-a139-305517f05311.md) | 1 | 0 | 0 | 0 | 1 |
 | [Avicii](../../docs/data/stories/e127363c-1cbb-41de-8e7d-627a2382dfce.md) | 0 | 0 | 0 | 0 | 0 |
 | [Dave Brubeck](../../docs/data/stories/de0222a6-e1c4-403d-8b01-3f66d505061b.md) | 0 | 0 | 0 | 0 | 0 |
+| [Dolly Parton](../../docs/data/stories/1d543e07-d0d2-4834-a8db-d65c50c2a856.md) | 0 | 0 | 0 | 0 | 0 |
 | [Giorgio Moroder](../../docs/data/stories/38dd6337-19ae-4793-ab4b-313eff523457.md) | 0 | 0 | 0 | 0 | 0 |
+| [Giuseppe Verdi](../../docs/data/stories/f1bedf1f-4445-4651-9c35-f4a3f3860a13.md) | 0 | 0 | 0 | 0 | 0 |
+| [Herbie Hancock](../../docs/data/stories/27613b78-1b9d-4ec3-9db5-fa0743465fdd.md) | 0 | 0 | 0 | 0 | 0 |
 | [Hermann Szobel](../../docs/data/stories/3936e586-2f74-427e-93a3-24b4d0ae2767.md) | 0 | 0 | 0 | 0 | 0 |
+| [Hikaru Utada](../../docs/data/stories/b539e453-c4fe-47e3-8a07-8517eac74429.md) | 0 | 0 | 0 | 0 | 0 |
 | [Igor Stravinsky](../../docs/data/stories/c278de2c-9696-4fdf-a919-0781cd945e2c.md) | 0 | 0 | 0 | 0 | 0 |
 | [Led Zeppelin](../../docs/data/stories/678d88b2-87b0-403b-b63d-5da7465aecc3.md) | 0 | 0 | 0 | 0 | 0 |
 | [Ma Rainey](../../docs/data/stories/e1deae56-c8f0-4e73-8264-f4b02dfc051c.md) | 0 | 0 | 0 | 0 | 0 |
+| [Miles Davis](../../docs/data/stories/561d854a-6a28-4aa7-8c99-323e6ce46c2a.md) | 0 | 0 | 0 | 0 | 0 |
 | [Miyuki Nakajima](../../docs/data/stories/75312493-4d98-498e-8d75-62f88ceaf55c.md) | 0 | 0 | 0 | 0 | 0 |
 | [Momoe Yamaguchi](../../docs/data/stories/85c1ff8e-b819-416d-9b73-5be468f7211a.md) | 0 | 0 | 0 | 0 | 0 |
+| [Nas](../../docs/data/stories/cfbc0924-0035-4d6c-8197-f024653af823.md) | 0 | 0 | 0 | 0 | 0 |
 | [Nina Simone](../../docs/data/stories/2944824d-4c26-476f-a981-be849081942f.md) | 0 | 0 | 0 | 0 | 0 |
+| [Otis Redding](../../docs/data/stories/82b1f5fd-cd31-41a9-b5d4-7e33f0eb9751.md) | 0 | 0 | 0 | 0 | 0 |
 | [Public Enemy](../../docs/data/stories/bf2e15d0-4b77-469e-bfb4-f8414415baca.md) | 0 | 0 | 0 | 0 | 0 |
+| [Thelonious Monk](../../docs/data/stories/8e8c7417-c905-46b1-b42a-5260b4274ed4.md) | 0 | 0 | 0 | 0 | 0 |

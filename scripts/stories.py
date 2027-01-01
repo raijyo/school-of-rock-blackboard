@@ -136,6 +136,11 @@ def story_files():
 
 
 # ---------------------------------------------------------------- 確かめる
+def title_len(title):
+    """題の長さ。英数字と空白は幅が半分なので 0.5 字に数える（題に曲名を入れられるように）。"""
+    return sum(0.5 if ord(c) < 0x250 else 1 for c in title)
+
+
 def check_one(path, g, others):
     """1人分を確かめて、直すことの一覧を返す"""
     errs = []
@@ -159,8 +164,8 @@ def check_one(path, g, others):
     title = s.get("title", "")
     if not title:
         errs.append("title（その人だけの題）がありません")
-    elif len(title) > 24:
-        errs.append(f"title が長すぎます（{len(title)}字。20字くらいまで）")
+    elif title_len(title) > 24:
+        errs.append(f"title が長すぎます（{title_len(title):g}字。20字くらいまで。英数字は半分に数える）")
     body = s.get("body", "")
     chars = len(body_text(body))
     lo, hi = LENGTH[tier]
