@@ -1611,7 +1611,7 @@
   }
 
   // 黒板を直接開いたとき（指示書 073）は、学校の中だけで使うファイル（index.html の SCHOOL_ONLY）をあとで読む
-  const BOARD_ONLY = /^#(\/jp)?\/(room|deep)\//;
+  const BOARD_ONLY = /^#(\/jp)?\/(room|deep|path)\//;
   let schoolLoading = null;
   function ensureSchool() {
     if (!window.__schoolLater) return Promise.resolve();
@@ -1722,6 +1722,7 @@
     if (rq && !rq.hidden && state.curHash !== location.hash) rq.hidden = true; // 画面が変わったら、リクエストの一覧は閉じる
     const prev = state.curHash;
     state.curHash = location.hash;
+    if (state.pathReturn && !/^#(\/jp)?\/(room|deep|path)\//.test(location.hash)) state.pathReturn = null; // 道（指示書 120）から離れた
     // 深い解説（指示書 044）: #/deep/<id>。下の画面はそのまま、上に広げて開く
     const dm = location.hash.match(/^#(?:\/jp)?\/deep\/([^/?]+)\/?$/);
     if (dm) { showDeep(decodeURIComponent(dm[1]), prev); return; }
@@ -1807,6 +1808,13 @@
       return showLesson(canonId(decodeURIComponent(lm[1])), lm[2] ? +lm[2] : 0);
     }
     $("#lesson").hidden = true;
+    // 2人をつなぐ道（指示書 120）: #/path/<A>/<B>/<何番目>。B がないときは相手を選ぶ欄
+    const pm = hash.match(/^#\/path\/([^/]+)\/?([^/]*)\/?(\d?)\/?$/);
+    if (pm) {
+      if (prev && !/^#(\/jp)?\/path\//.test(prev) && !(state.pathReturn && prev.startsWith(H("/room/")))) state.pathFrom = prev;
+      return showPath(canonId(decodeURIComponent(pm[1])), pm[2] ? canonId(decodeURIComponent(pm[2])) : null, pm[3] ? +pm[3] : 0);
+    }
+    if (window.PathView) window.PathView.hide();
     const m = hash.match(/^#\/room\/([^/]+)\/?(.*)$/);
     if (!m || !state.data.rooms.some((r) => r.id === m[1])) return showHallway();
     const room = m[1];
@@ -1825,6 +1833,7 @@
     }
     if (!state.byId.has(center)) center = defaultCenter(room);
     if (!center) return showHallway();
+    if (state.pathReturn) showPathReturn(); else hidePathReturn();
     const roomChanged = room !== state.room || $("#classroom").hidden;
     state.room = room;
     if (roomChanged && state.edition !== "music") bumpRoom("school.visits", roomKey(room)); // 教室に入った回数（校長室の「今日の気分は?」。指示書 071）
@@ -3540,6 +3549,8 @@
     for (const r of otherRooms.slice(0, 3)) {
       actions.push(h("button", { class: "btn wide door-btn", onclick: () => go(r, id) }, state.edition === "music" ? `🚪 ${roomName(r)}の名手の年表にもいます` : `🚪 ${roomName(r)}の教室にもいます`));
     }
+    // 2人をつなぐ道（指示書 120）。今のボタンの並びの最後に足す
+    if (state.edition !== "music") actions.push(h("button", { class: "btn wide path-btn", onclick: () => { state.pathFrom = location.hash; location.hash = H(`/path/${encodeURIComponent(id)}/`); } }, "だれかとつなぐ"));
     const albums = (n.albums || []).filter((a) => a.t);
     // スマホの小さい表示用: 写真・名前・聴くボタンを1行に
     const peekHead = h("div", { class: "peek-head" }, miniFace(n, 52),
@@ -3591,6 +3602,39 @@
     glideTo(id); // 開いたら、選んだ人をパネルの上の空きの真ん中へ
   }
 
+  // ---- 2人をつなぐ道（指示書 120。画面と道の探し方は docs/path.js。開いたときに読む）
+  const pathHash = (a, b, k) => H(`/path/${encodeURIComponent(a)}/${b ? `${encodeURIComponent(b)}/${k ? k : ""}` : ""}`);
+  async function showPath(a, b, k) {
+    if (window.School) window.School.hide();
+    for (const s of ["#classroom", "#hallway", "#news", "#lesson"]) { const e = $(s); if (e) e.hidden = true; }
+    { const c = $("#career"); if (c) c.hidden = true; }
+    hidePathReturn();
+    document.title = "2人をつなぐ道 — 音楽の学校";
+    const P = await window.loadJS("path.js", "PathView");
+    if (!P || !/^#(\/jp)?\/path\//.test(location.hash)) return;
+    const ed = state.edition;
+    P.show({
+      nodes: () => state.data.nodes, byId: state.byId, adj: state.adj, name: dispName, face: (n, size) => miniFace(n, size), importance: (id) => importance(id),
+      go: (n) => { state.pathReturn = location.hash; state.reopen = n.id; location.hash = roomHash(n); },
+      pathHash, back: () => { location.hash = state.pathFrom && !/^#(\/jp)?\/path\//.test(state.pathFrom) ? state.pathFrom : roomHash(state.byId.get(a) || { id: a, rooms: [state.room || "rock"] }); },
+      teachers: () => { const t = state.full.teachers && state.full.teachers[ed === "jp" ? "jp" : "world"]; return new Set(t ? Object.values(t) : []); },
+      stories: () => loadStories().then(() => new Set(Object.keys(state.stories || {}))),
+      search: (q) => window.Requests ? window.Requests.localSearch(q, state.data, null, importance) : { exact: null, maybe: [] },
+      rp: rpLoad,
+    }, a, b, k);
+  }
+  // 道から黒板へ行ったときの「← 道に戻る」（指示書 120）。押すと同じ道に帰る。黒板の上の「← 廊下」の所に出す（道に戻ってからは「← 廊下」）
+  function showPathReturn() {
+    let b = $("#path-return");
+    if (!b) {
+      b = h("button", { id: "path-return", class: "chip path-return", type: "button", title: "2人をつなぐ道へ戻る" }, "← 道に戻る");
+      b.addEventListener("click", () => { const x = state.pathReturn; state.pathReturn = null; hidePathReturn(); if (x) location.hash = x; });
+      $("#to-hallway").after(b);
+    }
+    b.hidden = false;
+    $("#to-hallway").hidden = true;
+  }
+  function hidePathReturn() { const b = $("#path-return"); if (b) b.hidden = true; const t = $("#to-hallway"); if (t) t.hidden = false; }
   // 教室のプレーヤー（docs/roomplayer.js）を読む。黒板を直接開いたときは、学校の中のファイルより先に読むことがある
   const rpLoad = () => (window.RoomPlayer ? Promise.resolve(window.RoomPlayer) : window.PlaylistButton ? window.PlaylistButton.player()
     : window.loadFresh("roomplayer.js").then((c) => { if (!window.RoomPlayer) { const sc = document.createElement("script"); sc.textContent = `${c}\n//# sourceURL=roomplayer.js`; document.body.append(sc); } return window.RoomPlayer; }).catch(() => null));
