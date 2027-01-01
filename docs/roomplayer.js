@@ -9,7 +9,9 @@
 (function () {
   "use strict";
   const doc = document;
-  const S = { room: null, name: "", songs: [], i: -1, P: null, dock: null, t: 0, bad: new Set(), fails: 0, state: "idle", msg: "", lastSt: "", since: 0 };
+  const S = { room: null, name: "", songs: [], i: -1, P: null, dock: null, t: 0, bad: new Set(), fails: 0, state: "idle", msg: "", lastSt: "", since: 0, codes: new Map() };
+  // 「?yterr」を付けて開いたときだけ、かけられなかった曲に YouTube のエラーの番号を添える（指示書 111 の調べもの。ふだんは出さない）
+  const showCodes = /[?&]yterr(=|&|$)/.test(location.search);
   const FINE = () => !!(window.matchMedia && window.matchMedia("(hover: hover) and (pointer: fine)").matches);
   const vol = () => (window.Office && window.Office.volume ? window.Office.volume() : 70);
 
@@ -38,9 +40,23 @@ body.rp-tall #classroom, body.rp-tall .deep { bottom: calc(212px + env(safe-area
 body.rp-wide #classroom, body.rp-wide .deep { right: 228px; }
 body.rp-tall .mini-map, body.rp-tall .items-open, body.rp-tall .mys-note-open { margin-bottom: calc(212px + env(safe-area-inset-bottom)); }
 body.rp-tall #school .playlist-open { display: none; }
-body.rp-tall #school .school-skip { top: calc(max(10px, env(safe-area-inset-top))); bottom: auto; right: 10px; }
+/* 縦長の画面では、上のボタン（廊下・棟の札・黒板）と下のボタン（？・持ち物・地図）を1行ずつに詰める。押せる物は44以上（指示書 111） */
+body.rp-tall #school .school-skip { top: calc(max(8px, env(safe-area-inset-top))); bottom: auto; right: 10px; min-height: 44px; padding: 6px 14px; }
+body.rp-tall #school[data-scene="classroom"] .school-back { top: calc(max(8px, env(safe-area-inset-top))); min-height: 44px; }
+body.rp-tall #school[data-scene="classroom"] .school-sign.rp-row { top: calc(max(8px, env(safe-area-inset-top)) + 9px); }
+body.rp-tall #school[data-scene="classroom"] #school-overlay > .tap-help { bottom: 8px; width: 44px; height: 44px; }
+body.rp-tall .items-open, body.rp-tall .mys-note-open { height: 44px; }
+body.rp-tall .mini-map { width: 88px; height: 44px; bottom: calc(8px + env(safe-area-inset-bottom)); }
+body.rp-tall .mini-map-label { font-size: 13px; }
 body.rp-dock .playlist-backdrop { padding-right: 236px; }
 @media (orientation: portrait) { body.rp-dock .playlist-backdrop { padding-right: 12px; padding-bottom: calc(224px + env(safe-area-inset-bottom)); } }
+/* スマホの縦の画面で曲をかけている間は、一覧の上の帯を細くして、3曲以上が一度に見えるようにする（指示書 111） */
+@media (orientation: portrait) and (max-width: 480px) {
+  body.rp-dock .playlist-backdrop { padding-top: 6px; padding-bottom: calc(218px + env(safe-area-inset-bottom)); }
+  body.rp-dock .playlist-header { padding: 6px 10px 6px 14px; }
+  body.rp-dock .playlist-all { padding: 6px 16px; }
+  body.rp-dock .playlist-list li { padding: 8px 2px; }
+}
 .playlist-list li.rp-now { outline: 3px solid #ffd95a; outline-offset: 2px; border-radius: 6px; }
 .playlist-list .rp-m { display: block; font-size: 13px; }
 .playlist-list .rp-now-mark { color: #7a5a00; }
@@ -83,6 +99,7 @@ body.rp-dock .playlist-backdrop { padding-right: 236px; }
     let changed = false;
     for (const [k, v] of Object.entries(want)) if (doc.body.classList.contains(k) !== v) { doc.body.classList.toggle(k, v); changed = true; }
     if (changed) window.dispatchEvent(new Event("resize")); // 教室の絵を、プレーヤーのぶん空けて描き直す
+    placeSign();
   }
   function build() {
     addStyle();
@@ -121,7 +138,7 @@ body.rp-dock .playlist-backdrop { padding-right: 236px; }
     return yt;
   }
   async function start(room, name, songs, i) {
-    if (S.room !== room || !S.dock) { stop(); S.room = room; S.name = name; S.songs = songs; S.bad = new Set(); }
+    if (S.room !== room || !S.dock) { stop(); S.room = room; S.name = name; S.songs = songs; S.bad = new Set(); S.codes = new Map(); }
     S.songs = songs;
     const Y = await ensureYT();
     if (!Y) { S.msg = "プレーヤーを読みこめませんでした"; return; }
@@ -153,9 +170,21 @@ body.rp-dock .playlist-backdrop { padding-right: 236px; }
     mark();
     tick();
   }
+  // 縦長の画面では、棟の札を「← 廊下」の右に並べる（上のボタンを1行に。指示書 111）。入らないときは今までどおり下
+  function placeSign() {
+    const sign = doc.querySelector("#school .school-sign"), back = doc.querySelector("#school .school-back"), skip = doc.querySelector("#school .school-skip");
+    if (!sign) return;
+    const on = doc.body.classList.contains("rp-tall") && back && back.getClientRects().length;
+    if (!on) { sign.style.left = ""; sign.classList.remove("rp-row"); return; }
+    const sr = doc.getElementById("school").getBoundingClientRect(), br = back.getBoundingClientRect(), kr = skip && skip.getClientRects().length ? skip.getBoundingClientRect() : null;
+    const fits = !kr || br.right + 8 + sign.offsetWidth + 8 <= kr.left;
+    sign.style.left = fits ? `${Math.round(br.right - sr.left + 8)}px` : "";
+    sign.classList.toggle("rp-row", fits);
+  }
   function tick() {
     if (!S.P || !S.dock) return;
     if (!here()) { stop(); return; }
+    placeSign();
     const st = S.P.state();
     if (S.state === "paused" && st === "playing") { S.state = "playing"; S.msg = ""; } // 映像の中の ▶ で始めたとき
     if (S.state === "loading" || S.state === "playing" || S.state === "paused") {
@@ -164,6 +193,8 @@ body.rp-dock .playlist-backdrop { padding-right: 236px; }
       // 端末が自動でかけるのを止めたとき（スマホ）は、映像の中の ▶ を押してもらう
       else if (S.state === "loading" && (st === "unstarted" || st === "cued") && performance.now() - S.since > 4000) { S.state = "paused"; S.msg = "映像の ▶ を押すと始まります"; }
       else if (st === "error") {
+        const inf = S.P.info ? S.P.info() : null;
+        S.codes.set(S.i, inf && inf.err != null ? String(inf.err) : inf && !inf.ready ? "準備できず" : "番号なし");
         S.bad.add(S.i); S.fails++; mark();
         if (S.fails >= 3) { S.state = "stopped"; S.msg = "続けて3曲かけられなかったので、止めました"; S.P.pause(); }
         else { go(S.i + 1, true); return; }
@@ -187,7 +218,7 @@ body.rp-dock .playlist-backdrop { padding-right: 236px; }
       if (!now && !bad) { if (m) m.remove(); return; }
       if (!m) { m = el("small"); li.querySelector(".playlist-details").append(m); }
       m.className = `rp-m ${now ? "rp-now-mark" : "rp-bad-mark"}`;
-      m.textContent = now ? "♪ かかっています" : "ここではかけられません";
+      m.textContent = now ? "♪ かかっています" : `ここではかけられません${showCodes && S.codes.has(i) ? `（${S.codes.get(i)}）` : ""}`;
     });
   }
   function stop() {
@@ -198,6 +229,7 @@ body.rp-dock .playlist-backdrop { padding-right: 236px; }
     if (S.dock) S.dock.remove();
     const had = doc.body.classList.contains("rp-tall") || doc.body.classList.contains("rp-wide");
     doc.body.classList.remove("rp-dock", "rp-tall", "rp-wide");
+    placeSign();
     if (had) window.dispatchEvent(new Event("resize"));
     S.P = S.dock = S.ui = null; S.i = -1; S.state = "idle"; S.msg = ""; S.room = null;
     mark();

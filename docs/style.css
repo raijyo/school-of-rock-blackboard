@@ -515,6 +515,7 @@ body.panel-dragging, body.panel-dragging * { cursor: ew-resize !important; -webk
 .board-name { position: absolute; transform: translateX(-50%); width: max-content; color: #f4f1e6; font-family: var(--font); line-height: 1.12;
   text-align: center; overflow-wrap: break-word; pointer-events: none !important; text-shadow: 0 0 1px rgba(244,241,230,.45); }
 .board-name .r { visibility: hidden; }
+.board-name.tight { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 /* 黒板の右端の日直（縦書き）。タップで名前を変える */
 .duty { position: absolute; display: block; transform: translateX(-100%); writing-mode: vertical-rl; background: none; border: 0;
   padding: 0 2px; margin: 0; color: #f4f1e6; font-family: var(--font); line-height: 1.15; text-align: start; cursor: pointer;
@@ -964,6 +965,15 @@ svg .tap-pressed { scale: none; }
 .playlist-yt { flex: 0 0 auto; font-size: 12px; } /* 1曲ごとの YouTube へのリンク（小さく。指示書 110） */
 @media (max-width: 700px) { .playlist-open { left: auto; right: 10px; } }
 @media (max-width: 480px) { .playlist-open { font-size: 14px; padding: 8px 10px; } .playlist-header h2 { font-size: 17px; } .playlist-list { padding-left: 34px; } .playlist-list li { align-items: flex-start; } }
+/* スマホの一覧の1曲分は、題と説明を横いっぱいに出し、「▶ 聴く」と「YouTube ↗」をその下に並べる（指示書 111） */
+@media (max-width: 480px) {
+  .playlist-list { padding: 0 12px 8px; }
+  .playlist-list li { flex-wrap: wrap; justify-content: flex-start; gap: 6px 16px; padding: 10px 2px; }
+  .playlist-details { flex: 1 0 100%; }
+  .playlist-details strong { font-size: 15px; line-height: 1.35; }
+  .playlist-details p { margin-top: 3px; font-size: 13px; line-height: 1.45; }
+  .playlist-yt { display: inline-flex; align-items: center; min-height: 44px; font-size: 13px; }
+}
 .hall-search { position: fixed; left: 0; right: 0; top: 0; z-index: 41; display: flex; gap: 6px; align-items: center; box-sizing: border-box;
   padding: max(6px, env(safe-area-inset-top)) 8px 6px; background: var(--wood, #6b4a2b); border-bottom: 4px solid var(--wood-dark, #4a321c); }
 .hall-search[hidden] { display: none; }

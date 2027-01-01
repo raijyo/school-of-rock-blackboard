@@ -114,11 +114,13 @@
     if (scene === "classroom" || scene === "staff") {
       // 教室と職員室は全体が画面に収まるように（縦長の画面では列を減らす）。
       // 1ドットを画面の画素の整数倍（なるべく偶数。半ドットも整数の画素になる）にして、ドットの大きさをそろえ、にじませない
-      if (scene === "classroom") layoutRoom(w < h); else staffLayout(w < h);
+      // 曲のプレーヤー（指示書 110）のぶん空ける。縦長の画面では、上と下のボタンを1行ずつに詰めて（roomplayer.js）、
+      // その間に教室を描く。机の間を少し広げて、絵の幅を240以上にする（指示書 111）
+      const dock = scene === "classroom" && document.body.classList.contains("rp-dock"), dockTall = dock && w < h;
+      const DW = dock && w >= h ? 228 : 0, DT = dockTall ? 58 : 0, DB = dockTall ? 56 : 44;
+      if (scene === "classroom") layoutRoom(w < h, dockTall); else staffLayout(w < h);
       const RW = scene === "classroom" ? ROOM_W : staff.W, RH = scene === "classroom" ? roomH() : staffH();
       DPR = window.devicePixelRatio || 1;
-      // 曲のプレーヤー（指示書 110）のぶん空ける
-      const dock = scene === "classroom" && document.body.classList.contains("rp-dock"), DW = dock && w >= h ? 228 : 0, DT = dock && w < h ? 86 : 0, DB = dock && w < h ? 86 : 44;
       const avail = Math.min(((w - DW) * DPR) / RW, ((h - DT - DB) * DPR) / RH);
       let D = Math.floor(avail / 2) * 2;
       if (D < 2) D = Math.max(1, Math.floor(avail));
@@ -3621,9 +3623,10 @@
   };
   let ROWS = 4, COLS = 5, DESK_DX = 38, ROOM_W = 230;
   let DESK_DY = 31, DESK_TOP = 80;
-  function layoutRoom(portrait) {
-    // 横長（PC）は列の間を少しつめて、1ドット4画素で収まるようにする（指示書 007）
-    if (portrait) { ROWS = 5; COLS = 3; DESK_DX = 40; DESK_DY = 31; DESK_TOP = 80; } else { ROWS = 4; COLS = 5; DESK_DX = 38; DESK_DY = 28; DESK_TOP = 76; }
+  function layoutRoom(portrait, wide) {
+    // 横長（PC）は列の間を少しつめて、1ドット4画素で収まるようにする（指示書 007）。
+    // 縦長で曲をかけている間は、列の間を少し広げる（1ドット1.5倍で絵の幅が240以上になるように。指示書 111）
+    if (portrait) { ROWS = 5; COLS = 3; DESK_DX = wide ? 42 : 40; DESK_DY = 31; DESK_TOP = 80; } else { ROWS = 4; COLS = 5; DESK_DX = 38; DESK_DY = 28; DESK_TOP = 76; }
     ROOM_W = 42 + (COLS - 1) * DESK_DX + 36;
   }
   function roomH() { return DESK_TOP + (ROWS - 1) * DESK_DY + 18 + 10; }
@@ -4132,7 +4135,8 @@
     return { center: n, items, e: 0, total: NAME_S + items.length * (LINE_S + NAME_S), doneT: 0 };
   }
   // 黒板の中の場所（ドット）。右端は日直の分をあける。真ん中の人を上に、その下の左の列に影響を受けた人、右の列に影響を与えた人
-  const boardFont = () => Math.round(COLS >= 5 ? Math.max(12, Math.min(18, scale * 4.2)) : Math.max(10, Math.min(16, scale * 3.6)));
+  // 縦長で曲をかけている小さな画面（1ドット1倍。指示書 111）では、名前が黒板からあふれないよう、もう少し小さくまで
+  const boardFont = () => Math.round(COLS >= 5 ? Math.max(12, Math.min(18, scale * 4.2)) : Math.max(scale < 1.5 ? 8 : 10, Math.min(16, scale * 3.6)));
   function boardGeom() {
     const L = room.ox + 33, Rr = room.ox + ROOM_W - 33 - (room.dutyW || 0), W = Rr - L;
     return { L, Rr, W, cx: L + W / 2, f: boardFont() };
@@ -4187,6 +4191,7 @@
       const st = a.el.style;
       st.fontSize = `${G.f}px`;
       st.maxWidth = `${Math.round((a.center ? G.W * 0.92 : G.W * 0.42) * scale)}px`;
+      a.el.classList.toggle("tight", scale < 1.5); // 小さな黒板では折り返さず、入らない分は「…」（指示書 111）
     }
     for (const a of all) {
       const h = a.el.offsetHeight / scale, w = a.el.offsetWidth / scale;
@@ -4451,6 +4456,11 @@
         .map((e) => e.getBoundingClientRect()).filter((r) => r.width).map((r) => ({ l: r.left - rb.left - 2, t: r.top - rb.top - 2, r: r.right - rb.left + 2, b: r.bottom - rb.top + 2 }));
       const dk = document.getElementById("rp-dock"); // 曲のプレーヤー（指示書 110）にもかけない
       if (dk) { const r = dk.getBoundingClientRect(); blocks.push({ l: r.left - rb.left - 4, t: r.top - rb.top - 4, r: r.right - rb.left + 4, b: r.bottom - rb.top + 4 }); }
+      // 曲をかけている間は、教室のすぐ上と下のボタンの行にもかけない（ボタンを詰めたため。指示書 111）
+      if (dk) for (const e of document.querySelectorAll("#school .school-back, #school .school-skip, #school .school-sign, #school-overlay > .tap-help, #items-open, .mys-note-open, #mini-map")) {
+        if (e.hidden || !e.getClientRects().length) continue;
+        const r = e.getBoundingClientRect(); blocks.push({ l: r.left - rb.left - 2, t: r.top - rb.top - 2, r: r.right - rb.left + 2, b: r.bottom - rb.top + 2 });
+      }
       // 先生は前を歩くので、先生の名札と顔は、通る横一列の帯ごとよける（指示書 086）
       const ob = overlay.getBoundingClientRect();
       if (!isT && room.teacher) for (const e of [room.teacher.nameEl, room.teacher.faceEl]) {
@@ -4514,8 +4524,11 @@
     for (let y = R1 + 4; y + h <= H; y += 8) tops.push(y);
     const inside = [];
     for (let y = Math.max(0, R0); y + h <= Math.min(H, R1); y += 12) inside.push(y);
-    inside.sort((p, q) => Math.abs(p + h / 2 - near) - Math.abs(q + h / 2 - near));
+    const dist = (p, q) => Math.abs(p + h / 2 - near) - Math.abs(q + h / 2 - near);
+    inside.sort(dist);
     tops.push(...inside);
+    // 曲をかけている間（指示書 111）は、絵の上や下の空きより、話している人に近い所を先に
+    if (document.body.classList.contains("rp-dock")) tops.sort(dist);
     const xs = [0];
     for (let d = 12; d < W; d += 12) xs.push(d, -d);
     for (const ty of tops) {
@@ -7031,6 +7044,8 @@
     block(on) { blocked = !!on; if (blocked) { keysHeld.clear(); gesture.id = null; gesture.mode = null; } },
     // 画面の自動確認（tests/）が廊下の様子を読むためのもの
     _debug() {
+      // 教室は、絵の大きさと置いた場所も返す（画面の px。指示書 111 の確認に使う）
+      if (scene === "classroom") return { scene, room: { w: ROOM_W * scale, h: roomH() * scale, left: room.ox * scale, top: room.oy * scale, scale } };
       if (scene !== "corridor") return { scene };
       const cam = corridor.camX;
       const r = canvas.getBoundingClientRect();
