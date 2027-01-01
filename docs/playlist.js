@@ -3,7 +3,7 @@
   "use strict";
 
   let generation = 0;
-  let root, button, modal;
+  let root, button, modal, cur = null, chs = {};
 
   function close() {
     if (modal) modal.remove();
@@ -65,19 +65,33 @@
       why.textContent = song.why || "";
       details.append(title);
       if (song.why) details.append(why);
-      const listen = link("▶ 聴く", `https://www.youtube.com/watch?v=${encodeURIComponent(song.video_id)}`);
+      // その場でかける（指示書 110。docs/roomplayer.js は押したときに読む）
+      const listen = document.createElement("button");
+      listen.type = "button";
       listen.className = "playlist-listen";
-      item.append(details, listen);
+      listen.textContent = "▶ 聴く";
+      const i = list.children.length;
+      listen.addEventListener("click", () => play(roomId, roomName, songs, i));
+      const yt = link("YouTube ↗", `https://www.youtube.com/watch?v=${encodeURIComponent(song.video_id)}`);
+      yt.className = "playlist-yt";
+      item.append(details, listen, yt);
       list.append(item);
     }
     panel.append(header, all, list);
     modal.append(panel);
     document.body.append(modal); // 右下の地図と持ち物のボタンより手前に出す
+    if (window.RoomPlayer) window.RoomPlayer.mark();
     x.focus();
+  }
+  function play(roomId, roomName, songs, i) {
+    const go = () => window.RoomPlayer.start(roomId, roomName, songs, i);
+    if (window.RoomPlayer) return go();
+    window.loadFresh("roomplayer.js").then((code) => { if (!window.RoomPlayer) { const sc = document.createElement("script"); sc.textContent = `${code}\n//# sourceURL=roomplayer.js`; document.body.append(sc); } go(); }).catch(() => {});
   }
 
   async function showRoom(roomId, edition, roomName) {
     const requestId = ++generation;
+    cur = roomId;
     if (button) button.remove();
     button = null;
     close();
@@ -89,7 +103,7 @@
       ]);
       if (!playlistResponse.ok) return;
       const playlists = await playlistResponse.json();
-      const channels = channelResponse && channelResponse.ok ? await channelResponse.json() : {};
+      const channels = chs = channelResponse && channelResponse.ok ? await channelResponse.json() : {};
       const songs = Array.isArray(playlists[roomId]) ? playlists[roomId].slice().sort((a, b) => {
         const ay = Number(a.year) || 9999, by = Number(b.year) || 9999;
         return ay - by || String(a.artist || "").localeCompare(String(b.artist || ""), "ja");
@@ -123,5 +137,5 @@
   // 教室から廊下・職員室・黒板などへどう移っても、ボタンと窓を片付ける
   if (root) new MutationObserver(() => { if (root.hidden || root.dataset.place !== "classroom") hide(); })
     .observe(root, { attributes: true, attributeFilter: ["hidden", "data-place"] });
-  window.PlaylistButton = { showRoom, hide };
+  window.PlaylistButton = { showRoom, hide, room: () => cur, openList: (r, n, s) => open(r, n, s, chs) };
 })();

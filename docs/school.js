@@ -117,7 +117,9 @@
       if (scene === "classroom") layoutRoom(w < h); else staffLayout(w < h);
       const RW = scene === "classroom" ? ROOM_W : staff.W, RH = scene === "classroom" ? roomH() : staffH();
       DPR = window.devicePixelRatio || 1;
-      const avail = Math.min((w * DPR) / RW, ((h - 44) * DPR) / RH);
+      // 曲のプレーヤー（指示書 110）のぶん空ける
+      const dock = scene === "classroom" && document.body.classList.contains("rp-dock"), DW = dock && w >= h ? 228 : 0, DT = dock && w < h ? 86 : 0, DB = dock && w < h ? 86 : 44;
+      const avail = Math.min(((w - DW) * DPR) / RW, ((h - DT - DB) * DPR) / RH);
       let D = Math.floor(avail / 2) * 2;
       if (D < 2) D = Math.max(1, Math.floor(avail));
       else if (D < avail * 0.8 && Math.floor(avail) > D) D = Math.floor(avail);
@@ -131,8 +133,8 @@
       canvas.style.height = `${canvas.height / DPR}px`;
       ctx.imageSmoothingEnabled = false;
       if (scene === "classroom") {
-        room.ox = Math.round((VW - ROOM_W) / 2);
-        room.oy = Math.max(0, Math.round((vh - 44 / scale - roomH()) / 2));
+        room.ox = Math.round((VW - DW / scale - ROOM_W) / 2);
+        room.oy = Math.max(0, Math.round(DT / scale + (vh - (DT + DB) / scale - roomH()) / 2));
         room.layers = null;
         placeSeatNames();
       } else {
@@ -3743,6 +3745,10 @@
       el.style.left = `${(room.ox + 2) * scale}px`;
       el.style.top = `${(seatPos(r, 0).y + room.oy - 14) * scale}px`;
       el.style.fontSize = `${Math.round(Math.min(15, Math.max(11, scale * 3)))}px`;
+      // 小さく描くとき（指示書 110）は、顔に重ならないよう絵の左の外へ
+      if (!el.dataset.t) el.dataset.t = el.textContent;
+      el.textContent = scale < 2 ? el.dataset.t.replace(/年$/, "") : el.dataset.t;
+      if (scale < 2) { el.style.fontSize = "10px"; const w = el.offsetWidth; if (room.ox * scale >= w + 4) el.style.left = `${room.ox * scale - w - 3}px`; }
     }
     if (room.dutyEl) {
       const st = room.dutyEl.style;
