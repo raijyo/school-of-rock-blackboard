@@ -62,6 +62,21 @@ test("最初の3曲が 150 を返すとき、1曲目を押すと4曲目がかか
   await expect.poll(() => playing(page), { timeout: 15_000 }).toBe(1);
   expect((await loads(page)).slice(-1)[0], "4曲目がかかる").toBe(rock[3].video_id);
   await expect(page.locator("#rp-dock .rp-msg")).toHaveText(`「${rock[0].title}」はここではかけられないので、次の曲をかけます`);
+  // 知らせが出ていても、曲名・知らせ・ボタンは重ならず、プレーヤーの中に収まる（長い曲名と長い知らせでも）
+  for (const long of [false, true]) {
+    if (long) await page.evaluate(() => { document.querySelector("#rp-dock .rp-song").textContent = "♪ とても長い名前のバンドとその仲間たち — とても長い名前の曲の2009年リマスター版のライブ録音"; });
+    const bad = await page.evaluate(() => {
+      const d = document.querySelector("#rp-dock").getBoundingClientRect(), R = [...document.querySelectorAll("#rp-dock .rp-song, #rp-dock .rp-msg, #rp-dock .rp-btns button")].map((e) => [e.textContent.slice(0, 8), e.getBoundingClientRect(), e.scrollWidth - e.clientWidth]);
+      const out = [];
+      R.forEach(([n, a, over], i) => {
+        if (a.bottom > d.bottom + 0.5 || a.right > d.right + 0.5 || over > 1) out.push(`${n} がはみ出す`);
+        if (/^(止める|次へ|一覧)/.test(n) && a.height < 44) out.push(`${n} が小さい`);
+        for (const [m, b] of R.slice(i + 1)) if (Math.min(a.right, b.right) - Math.max(a.left, b.left) > 0.5 && Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 0.5) out.push(`${n} と ${m} が重なる`);
+      });
+      return out;
+    });
+    expect(bad, long ? "長い曲名のとき" : "知らせが出ているとき").toEqual([]);
+  }
   expect(Object.keys(await blockedRec(page)).sort(), "3曲を覚える").toEqual(ids(0, 3).sort());
   for (let i = 0; i < 3; i++) await expect(li(page, i).locator(".playlist-listen")).toBeHidden();
   // 開き直す（同じ端末）
