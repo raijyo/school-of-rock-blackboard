@@ -1,6 +1,7 @@
 // 指示書 055 の確認: 校内News の一面と全部のジャンルの面で、紙のない所が縦に300px以上続かない（最後の行の下は除く）
 const { test, expect } = require("@playwright/test");
 require("./tour-off")(test);
+require("./news-day").pin(test); // 時計はニュースのデータの日の昼（指示書 108）
 const fs = require("fs");
 const path = require("path");
 

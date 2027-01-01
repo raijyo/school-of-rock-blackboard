@@ -4,6 +4,8 @@
 // 自動では始まらない。職員棟の奥の校長室の扉か、落ちている日誌を押したときに始まる。
 (function () {
   "use strict";
+  // 端末の地域の今日の日付（"2027-03-05"）。toISOString は世界の標準時の日付なので、日本の朝9時までは前の日になる（指示書 108）
+  const localDay = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; };
   const KEY = "mystery.v1";
   const doc = document;
   let D = null;
@@ -285,7 +287,7 @@
     if (ok) {
       markSolved("name");
       mem.answerName = ok.id;
-      if (!mem.doneAt) mem.doneAt = new Date().toISOString().slice(0, 10);
+      if (!mem.doneAt) mem.doneAt = localDay();
       save();
       openOffice();
       return;
@@ -874,7 +876,7 @@
     for (const it of D.items) if (it.back) note(`back:${it.id}`, it.back);
     for (const k of ["box", "lock", "frames", "name"]) { b.solved[k] = true; note(`solved:${k}`); }
     b.answerName = P.name.answer;
-    b.doneAt = new Date().toISOString().slice(0, 10);
+    b.doneAt = localDay();
     b.noteSeen = b.notes.length; // 解き終えた人は、ノートを開いている
     return b;
   }

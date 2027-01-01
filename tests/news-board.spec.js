@@ -1,6 +1,7 @@
 // 指示書 050 の確認: 校内News をメモをピンでとめた掲示板に。廊下（世界・日本）と職員室の物から開け、戻れる。画像のない記事をなくす
 const { test, expect } = require("@playwright/test");
 require("./tour-off")(test);
+require("./news-day").pin(test); // 時計はニュースのデータの日の昼（指示書 108）
 const fs = require("fs");
 const path = require("path");
 

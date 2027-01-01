@@ -1,0 +1,52 @@
+name: 先の日付の確認
+
+# 端末の時計を先の日付にして、主な画面を開く（指示書 108。tests/future-dates.spec.js）。
+# プルリクエストごとには3つの日付（7月31日、12/31 から 1/1 へ変わる瞬間、2028-02-29）だけを、画面の確認（screen-check.yml）とは別の機械で見る
+# （同じ機械で流すと、画面の確認が1分より長くなったため）。全部の日付（2027年2〜12月の1日と月末も）は、週1回と、手動で動かしたときに見る。
+# 画面は、取り出したリポジトリの docs/ を手元で開く。公開ページやデータの配布元へは取りに行かない
+on:
+  schedule:
+    - cron: "30 11 * * 0" # 毎週日曜 20:30（日本時間）。月曜の朝のデータ更新より前
+  workflow_dispatch:
+  pull_request:
+    branches: [main]
+    paths: ["docs/**", "tests/**", ".github/workflows/future-dates.yml"]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: future-dates-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  dates:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        project: ["スマホ", "PC"]
+    defaults:
+      run:
+        working-directory: tests
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: tests/package-lock.json
+      - name: Playwright を入れる
+        run: |
+          npm ci
+          npx playwright install --with-deps chromium
+      - name: データを分けた形にする
+        working-directory: .
+        run: python3 scripts/ids.py --split docs/data/graph.json
+      - name: 先の日付で主な画面を開く（${{ matrix.project }}。プルリクエストは3つの日付、週1回と手動は全部の日付）
+        env:
+          CI: "1"
+          FUTURE_ALL: ${{ github.event_name != 'pull_request' && '1' || '' }}
+        run: npx playwright test --no-deps future-dates.spec.js --project "${{ matrix.project }}"
+

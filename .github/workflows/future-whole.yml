@@ -1,0 +1,50 @@
+name: 先の日付で確認の全部
+
+# 確認の全部を、時計を先の日付にして流す（指示書 108 の完成の条件。tests/fake-now.js）。今日の時計での結果は、同じコミットの screen-check.yml。
+# 公開中の版と比べる確認も入るので、週1回の自動実行はしない。時計の道具を変えたときと、Actions の画面から手動で動かしたときだけ
+on:
+  workflow_dispatch:
+  pull_request:
+    branches: [main]
+    paths: ["tests/fake-now.js", "tests/news-day.js", ".github/workflows/future-whole.yml"]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: future-whole-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  whole:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        now: ["2027-07-15T12:00:00+09:00", "2028-02-29T12:00:00+09:00"]
+        project: ["スマホ", "PC"]
+        shard: ["1/2", "2/2"]
+    defaults:
+      run:
+        working-directory: tests
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: tests/package-lock.json
+      - name: Playwright を入れる
+        run: |
+          npm ci
+          npx playwright install --with-deps chromium
+      - name: データを分けた形にする
+        working-directory: .
+        run: python3 scripts/ids.py --split docs/data/graph.json
+      - name: 確認の全部を、時計を ${{ matrix.now }} にして流す（${{ matrix.project }} ${{ matrix.shard }}）
+        env:
+          CI: "1"
+          BB_NOW: ${{ matrix.now }}
+          DEADTAP_OFF: "1"
+        run: npx playwright test --no-deps --project "${{ matrix.project }}" --shard "${{ matrix.shard }}"

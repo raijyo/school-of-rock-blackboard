@@ -1,6 +1,7 @@
 // 校内News（指示書 009）の確認。009 の一覧は、016 で「来日公演だけ」の面（#/news/live）になった。スマホ（360×740・タッチ）と PC（1280×800・マウス）で動かす
 const { test, expect } = require("@playwright/test");
 require("./tour-off")(test);
+require("./news-day").pin(test); // 時計はニュースのデータの日の昼（指示書 108）
 const fs = require("fs");
 const path = require("path");
 
@@ -14,8 +15,7 @@ test.afterEach(async ({}, testInfo) => {
 });
 
 // 日本時間の日付（YYYY-MM-DD）から n 日ずらした日
-const jst = (n = 0) => new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Tokyo", year: "numeric", month: "2-digit", day: "2-digit" })
-  .format(new Date(Date.now() + n * 86400000));
+const jst = require("./news-day").jstDay; // 画面の時計と同じ、ニュースのデータの日から数える（指示書 108）
 const visit = (o) => ({ artist: "Test", artist_id: "", start_date: jst(10), end_date: jst(10), city: "東京", venue: "テスト会館", title: "",
   official_url: "https://example.com/", source_url: "https://example.com/", checked_at: jst(0), status: "", ...o });
 // news.json を差し替える
