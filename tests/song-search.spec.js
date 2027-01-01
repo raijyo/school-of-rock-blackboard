@@ -222,3 +222,21 @@ test("曲で探す（116）: スマホで文字を打つキーボードが出た
     await expect(page.locator("#ss-dock")).toHaveCount(0, { timeout: 3000 });
   }
 });
+
+test("曲名にたまたま同じ言葉があっても、黒板にいない人を調べてリクエストへ進める（「Air」で「Family Affair」が出るとき）", async ({ page }, testInfo) => {
+  test.setTimeout(90_000);
+  const calls = await mockDB(page);
+  const inp = await OPEN["廊下"](page);
+  await inp.fill("Air");
+  await inp.press("Enter");
+  await expect(page.locator("#search-sheet .sheet-songs li").first()).toBeVisible();
+  const more = page.locator("#search-sheet .sheet-person");
+  await expect(more).toHaveText("「Air」という名前の人を調べる");
+  const r = await more.boundingBox();
+  expect(r.height, "押せる大きさ").toBeGreaterThanOrEqual(testInfo.project.name === "スマホ" ? 44 : 30);
+  const before = calls ? calls.wd : 0;
+  await tapLoc(page, testInfo, more);
+  await expect(page.locator("#search-sheet .sheet-msg")).toBeVisible();
+  await expect(page.locator("#search-sheet .sheet-songs")).toHaveCount(0);
+  if (calls) await expect.poll(() => calls.wd, { message: "人を調べに行く" }).toBeGreaterThan(before);
+});

@@ -807,6 +807,7 @@ body.panel-dragging, body.panel-dragging * { cursor: ew-resize !important; -webk
 .sheet-line { margin: 0 0 6px; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
 .sheet-msg { margin: 4px 0 0; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; color: #f3d86b; }
 .sheet-go, .sheet-undo { font-size: 14px; }
+.search-sheet .sheet-person { display: block; min-height: 44px; margin: 10px 0 2px; max-width: 100%; white-space: normal; overflow-wrap: anywhere; text-align: left; }
 .sheet-cands { display: flex; flex-direction: column; gap: 4px; margin-top: 8px; }
 .sheet-cand { display: flex; flex-direction: column; align-items: flex-start; text-align: left; background: rgba(255,255,255,.06);
   border: 1px solid rgba(244,241,230,.35); border-radius: 6px; color: var(--chalk); font-family: var(--font); padding: 6px 8px; cursor: pointer; }
