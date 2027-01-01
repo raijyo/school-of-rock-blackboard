@@ -46,6 +46,8 @@
   }
   // 謎解きの記録は、ノートの言葉と最後の言葉を外す（番号・印だけ）
   function scrub(k, raw) {
+    // 校長室の記録の「かからなかった盤」は、端末や国で違うので移さない（指示書 112）
+    if (k === "office.v1") { try { const v = JSON.parse(raw); if (v && typeof v === "object" && "bad" in v) { v.bad = {}; return JSON.stringify(v); } } catch (_) { /* そのまま */ } return raw; }
     if (k !== "mystery.v1" && k !== "mystery2.v1") return raw;
     try {
       const v = JSON.parse(raw);

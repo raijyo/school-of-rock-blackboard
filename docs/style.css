@@ -963,6 +963,8 @@ svg .tap-pressed { scale: none; }
 .playlist-details p { margin: 5px 0 0; font-size: 14px; }
 .playlist-listen { flex: 0 0 auto; min-height: 44px; display: inline-flex; align-items: center; padding: 0 12px; border: 2px solid #2b2219; border-radius: 8px; background: #2b2219; color: #f4f1e6; font: inherit; cursor: pointer; }
 .playlist-yt { flex: 0 0 auto; font-size: 12px; } /* 1曲ごとの YouTube へのリンク（小さく。指示書 110） */
+.playlist-blocked { display: block; font-size: 13px; color: #a23b2a; } /* この端末ではかからなかった曲（指示書 112） */
+.playlist-listen[hidden] { display: none; }
 @media (max-width: 700px) { .playlist-open { left: auto; right: 10px; } }
 @media (max-width: 480px) { .playlist-open { font-size: 14px; padding: 8px 10px; } .playlist-header h2 { font-size: 17px; } .playlist-list { padding-left: 34px; } .playlist-list li { align-items: flex-start; } }
 /* スマホの一覧の1曲分は、題と説明を横いっぱいに出し、「▶ 聴く」と「YouTube ↗」をその下に並べる（指示書 111） */

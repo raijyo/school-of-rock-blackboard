@@ -1,5 +1,6 @@
 // 校長室のレコード（指示書 094）の確認で使う、偽物の YouTube のプレーヤー。本物の YouTube にはつながない。
-// window.__fakeYT で決める: { dur: 曲の秒数, autoplay: false（端末が自動の再生を止める）, error: true（再生できない）, bad: [かけられない曲の ID]（指示書 110） }
+// window.__fakeYT で決める: { dur: 曲の秒数, autoplay: false（端末が自動の再生を止める）, error: true（再生できない）, bad: [かけられない曲の ID]（指示書 110）,
+//   codes: { 曲の ID: YouTube のエラーの番号 }・code: 番号（既定。なければ番号のないエラー）・notReady: true（プレーヤーが読めない）（指示書 112） }
 // window.__fakeYTForce = "buffering" などにすると、そのあいだは止まって見える（読みこみ・広告の代わり）。
 // 曲の時間は、校長室の早送り（window.__officeSpeed）と同じ速さで進む。window.__realYT が true なら使わない（本物を試す確認）
 module.exports = function fakeYT() {
@@ -27,6 +28,7 @@ module.exports = function fakeYT() {
       time() { step(); return t; },
       duration() { return id ? dur() : 0; },
       state() { step(); return window.__fakeYTForce || st; },
+      info() { const c = cfg(), code = c.codes && id in c.codes ? c.codes[id] : c.code; return { st, ready: !c.notReady, err: st === "error" && code != null ? code : null }; },
     };
     window.__fakeYTPlayer = P;
     (window.__fakeYTAll = window.__fakeYTAll || []).push(P); // 2か所から同時に鳴らないかの確認（指示書 110）

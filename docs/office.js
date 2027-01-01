@@ -42,6 +42,19 @@
   }
   function save() { try { localStorage.setItem(KEY, JSON.stringify(mem)); } catch (_) { /* 書けなくても、その場では聞ける */ } }
   load();
+  // 動画の側の理由（YouTube の番号 100・101・150）でかからなかった動画を、3日のあいだ覚える。校長室と教室のプレーヤーで同じ記録を使う。
+  // 端末や国で違うので、ほかの端末へは移さない（"yt.blocked.v1" は docs/record.js の一覧に入れない。指示書 112）
+  const YTB = "yt.blocked.v1", YTB_MS = 3 * 86400000;
+  const VIDEO_SIDE = (code) => code === 100 || code === 101 || code === 150 || code === "100" || code === "101" || code === "150";
+  function ytRead() { try { const v = JSON.parse(localStorage.getItem(YTB) || "{}"); return v && typeof v === "object" && !Array.isArray(v) ? v : {}; } catch (_) { return {}; } }
+  const ytBlocked = (id) => !!id && Date.now() - (+ytRead()[id] || 0) < YTB_MS;
+  function ytBlock(id) {
+    if (!id) return;
+    const v = ytRead(), now = Date.now();
+    for (const k of Object.keys(v)) if (!(now - (+v[k] || 0) < YTB_MS)) delete v[k]; // 3日たったものは消す
+    v[id] = now;
+    try { localStorage.setItem(YTB, JSON.stringify(v)); } catch (_) { /* 書けなくても、その場では飛ばせる */ }
+  }
 
   // ---------------------------------------------------------------- データ
   let S = null, TALK = null, QUOTES = [], SONGS = {}, loading = null;
@@ -69,7 +82,7 @@
   // NOPLAY: プレーヤーそのものが読めないとき（通信がないなど）。そのときは盤の話をせず、話だけをする
   const BAD = new Set();
   let NOPLAY = false;
-  const canPlay = (a) => !NOPLAY && !!songOf(a) && !BAD.has(albumKey(a)) && !(Date.now() - (mem.bad[albumKey(a)] || 0) < 3 * 86400000);
+  const canPlay = (a) => !NOPLAY && !!songOf(a) && !BAD.has(albumKey(a)) && !(Date.now() - (mem.bad[albumKey(a)] || 0) < 3 * 86400000) && !ytBlocked(songOf(a).video_id);
   // その話の、i 番目からあとでかけられる最初の盤（なければ -1）
   const nextDisc = (t, i = 0) => { const A = t.albums || []; for (let j = Math.max(0, i); j < A.length; j++) if (canPlay(A[j])) return j; return -1; };
   const talkOk = (t) => !(t.albums || []).length || nextDisc(t) >= 0;
@@ -397,7 +410,7 @@
   function songFail(sg) {
     const info = PL && PL.info ? PL.info() : null, k = albumKey(sg.a);
     BAD.add(k);
-    if (info && info.err) { mem.bad[k] = Date.now(); save(); } // 動画の側の理由（埋め込めない、消えたなど）
+    if (info && VIDEO_SIDE(info.err)) { const x = songOf(sg.a); if (x) ytBlock(x.video_id); } // 動画の側の理由（埋め込めない、消えたなど）。教室と同じ記録（指示書 112）
     else if (info && !info.ready) NOPLAY = true;
     stopSong();
     const rest = sg.queue.filter((b) => b.rest).map((b) => b.text);
@@ -1376,6 +1389,8 @@
     init(c) { ctx = { ...ctx, ...c }; }, show, hide, shown,
     volume: () => mem.vol, // PC の音量のつまみの値（図書室・教室のプレーヤーも同じ値を使う。指示書 099・110）
     setVolume(v) { mem.vol = Math.max(0, Math.min(100, Math.round(+v || 0))); save(); },
+    // かからなかった動画の記録（校長室と教室で同じもの。指示書 112）
+    ytBlocked, ytBlock, videoSide: VIDEO_SIDE,
     // 見つけたときの見せ場（072）は、今の吹き出しの字が出終わるまで待つ（出ている間は、話が止まる）
     talking: () => shown() && !!E.tl[E.ix] && E.typed < E.tl[E.ix].text.length && !blocked(),
     // 確認用（tests/ だけが使う）
