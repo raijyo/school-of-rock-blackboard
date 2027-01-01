@@ -29,6 +29,11 @@
 #hd-dock .hd-song { margin: 0; font-size: 14px; line-height: 1.35; overflow-wrap: anywhere; }
 #hd-dock .hd-msg { margin: 0; font-size: 13px; color: #ffd95a; }
 #hd-dock .hd-msg:empty { display: none; }
+/* スマホの縦: 右の欄は高さ200。長い曲名は3行までにして、「閉じる」が画面の下に切れないようにする */
+#hd-dock.tall .hd-side { gap: 4px; }
+#hd-dock.tall .hd-song { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; flex: none; }
+#hd-dock.tall .hd-msg { line-height: 1.3; }
+#hd-dock.tall .hd-toggle { margin-top: auto; }
 #hd-dock button { min-height: 44px; min-width: 44px; padding: 4px 10px; border: 2px solid #f4f1e6; border-radius: 8px; background: #f4f1e6; color: #1d3527; font: inherit; font-size: 14px; cursor: pointer; }
 #hd-dock button.hd-close { background: transparent; color: #f4f1e6; }
 body.hd-on.hd-tall .handbook { top: calc(50% - 106px); max-height: calc(100dvh - 236px); }
