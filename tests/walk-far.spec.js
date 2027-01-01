@@ -1,6 +1,7 @@
 // 廊下の長い移動（raijyo さん 2026-12-31「長い距離の移動がだるいので、床をスクロールして、床をタップしたらそこまでは自由で歩いてほしい」）
 const { test, expect } = require("@playwright/test");
 require("./tour-off")(test);
+const SLOW = +process.env.WALK_SLOW || 0; // 混んだ機械のまね（1こまごとに待つミリ秒）
 const dbg = (page) => page.evaluate(() => window.School._debug());
 async function start(page) {
   await page.addInitScript(() => { for (const k of ["corridor", "classroom", "staff", "board", "music"]) localStorage.setItem(`touch.tour.${k}`, "1"); });
@@ -12,9 +13,11 @@ async function swipe(page, dx) {
   const vp = page.viewportSize(), y = Math.round(vp.height * 0.62), x0 = Math.round(vp.width * (dx < 0 ? 0.9 : 0.1));
   const cdp = await page.context().newCDPSession(page);
   const pt = (x) => [{ x: Math.round(x), y, id: 0, radiusX: 2, radiusY: 2, force: 1 }];
-  await cdp.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: pt(x0) });
-  for (let k = 1; k <= 8; k++) { await cdp.send("Input.dispatchTouchEvent", { type: "touchMove", touchPoints: pt(x0 + (dx * k) / 8) }); await page.waitForTimeout(12); }
-  await cdp.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+  // 指の時刻は 16ミリ秒おきに決めて渡す（確認の機械が混んで送るのが遅れても、同じ速さではらったことになる）
+  const t0 = Date.now() / 1000;
+  await cdp.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: pt(x0), timestamp: t0 });
+  for (let k = 1; k <= 8; k++) { await cdp.send("Input.dispatchTouchEvent", { type: "touchMove", touchPoints: pt(x0 + (dx * k) / 8), timestamp: t0 + k * 0.016 }); await page.waitForTimeout(SLOW || 12); }
+  await cdp.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [], timestamp: t0 + 9 * 0.016 });
   await cdp.detach();
 }
 
