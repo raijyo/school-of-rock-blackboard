@@ -3884,7 +3884,9 @@
     const low = [...document.querySelectorAll("#items-open, .mys-note-open, #mini-map, .school-skip, .tap-help")].filter(shown).map(rect).filter(Boolean);
     const top = [...overlay.querySelectorAll(".school-back, .school-sign")].filter(shown).map(rect).filter(Boolean);
     for (const e of root.querySelectorAll(":scope > button, .school-top button, #school-top button")) if (shown(e)) { const q = rect(e); if (q) top.push(q); }
-    const inRoom = [...overlay.querySelectorAll(".seat-name, .seat-face:not([hidden]), .row-era, .board-title, .board-name, .teacher-name, .speech:not([hidden])")].map(rect).filter(Boolean);
+    const inRoom = [...overlay.querySelectorAll(".seat-name, .seat-face:not([hidden]), .row-era, .board-title, .board-name, .teacher-name")].map(rect).filter(Boolean);
+    // 吹き出しは、止まったあとの四角でよける（出る動きの間は、高さの1割だけ下にあるので、その分も空ける）
+    for (const e of overlay.querySelectorAll(".speech:not([hidden])")) { const q = speechBox(e); if (q.r > q.l) inRoom.push({ l: q.l - 3, t: q.t - 3, r: q.r + 3, b: q.b + 3 + (q.b - q.t) * 0.1 }); }
     const blocks = [...low, ...top, ...inRoom];
     const R0 = room.oy * scale, R1 = (room.oy + roomH()) * scale; // 教室の絵の上と下の端
     const ok = () => { const q = rect(el); return q && !blocks.some((b) => q.l < b.r && b.l < q.r && q.t < b.b && b.t < q.b) && (q.b <= R0 + 6 || q.t >= R1 - 6 || (!el.style.top)); };
@@ -4456,8 +4458,8 @@
         .map((e) => e.getBoundingClientRect()).filter((r) => r.width).map((r) => ({ l: r.left - rb.left - 2, t: r.top - rb.top - 2, r: r.right - rb.left + 2, b: r.bottom - rb.top + 2 }));
       const dk = document.getElementById("rp-dock"); // 曲のプレーヤー（指示書 110）にもかけない
       if (dk) { const r = dk.getBoundingClientRect(); blocks.push({ l: r.left - rb.left - 4, t: r.top - rb.top - 4, r: r.right - rb.left + 4, b: r.bottom - rb.top + 4 }); }
-      // 曲をかけている間は、教室のすぐ上と下のボタンの行にもかけない（ボタンを詰めたため。指示書 111）
-      if (dk) for (const e of document.querySelectorAll("#school .school-back, #school .school-skip, #school .school-sign, #school-overlay > .tap-help, #items-open, .mys-note-open, #mini-map")) {
+      // 教室のすぐ上と下のボタンの行にもかけない（曲をかけている間はボタンを詰めるので特に近い。指示書 111）
+      for (const e of document.querySelectorAll("#school > button, #school .school-top button, #school .school-back, #school .school-skip, #school .school-sign, #school-overlay > .tap-help, #items-open, .mys-note-open, #mini-map")) {
         if (e.hidden || !e.getClientRects().length) continue;
         const r = e.getBoundingClientRect(); blocks.push({ l: r.left - rb.left - 2, t: r.top - rb.top - 2, r: r.right - rb.left + 2, b: r.bottom - rb.top + 2 });
       }
@@ -4495,6 +4497,7 @@
       }
     }
     touch.syncAt = 0; // 押せる印を、すぐ吹き出しをよけた所へ置き直す
+    if (room.hintEl) { room.hintAt = performance.now(); placeHint(); } // 下の案内の文も、次の見直し（0.25秒ごと）を待たずによける
     room.said.set(text, seen(text) + 1);
     room.log.push({ t: +room.clock.toFixed(2), who: isT ? "teacher" : who.n.id, text, reply });
     return true;
