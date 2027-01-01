@@ -3,8 +3,9 @@
  "06fb1c8b-566e-4cb2-985b-b467c90781d4::Electric Ladyland": {
   "title": "Electric Ladyland",
   "spotify": "",
-  "reason": "Wikidata に Spotify アルバム ID がない、MusicBrainz に合う作品がない",
-  "checked_at": "2026-12-30"
+  "reason": "配布データに合う作品がない、Wikidata に Spotify アルバム ID がない",
+  "checked_at": "2027-01-01",
+  "v": 2
  },
  "070d193a-845c-479f-980e-bef15710653e::Sign o' the Times": {
   "title": "Sign o' the Times",
@@ -16,8 +17,9 @@
  "10f89195-3af1-46f5-aa36-504aa3309f5a::Born Under a Bad Sign": {
   "title": "Born Under a Bad Sign",
   "spotify": "",
-  "reason": "Wikidata に Spotify アルバム ID がない、MusicBrainz の盤に Spotify のリンクがない",
-  "checked_at": "2026-12-30"
+  "reason": "配布データの盤に Spotify のリンクがない、Wikidata に Spotify アルバム ID がない",
+  "checked_at": "2027-01-01",
+  "v": 2
  },
  "14a4bc78-1c2d-4ca7-8d1b-9b58076a2a17::Blow by Blow": {
   "title": "Blow by Blow",
@@ -35,15 +37,18 @@
  },
  "1ee18fb3-18a6-4c7f-8ba0-bc41cdd0462e::Talking Book": {
   "title": "Talking Book",
-  "spotify": "",
-  "reason": "Wikidata の番号の題が「Talking Book (Reissue)」で、原題と合わない",
-  "checked_at": "2026-12-30"
+  "spotify": "7vgpBNK5xPmS3Mu2Hl9O0D",
+  "found": "Wikidata",
+  "checked_title": "Talking Book (Reissue)",
+  "checked_at": "2027-01-01",
+  "v": 2
  },
  "20ff3303-4fe2-4a47-a1b6-291e26aa3438::Live at the Apollo": {
   "title": "Live at the Apollo",
   "spotify": "",
-  "reason": "Wikidata に Spotify アルバム ID がない、MusicBrainz に合う作品がない",
-  "checked_at": "2026-12-31"
+  "reason": "配布データに合う作品がない、Wikidata に Spotify アルバム ID がない",
+  "checked_at": "2027-01-01",
+  "v": 2
  },
  "27613b78-1b9d-4ec3-9db5-fa0743465fdd::Head Hunters": {
   "title": "Head Hunters",
@@ -51,6 +56,13 @@
   "found": "Wikidata",
   "checked_title": "Head Hunters",
   "checked_at": "2026-12-31"
+ },
+ "2ce02909-598b-44ef-a456-151ba0a3bd70::What'd I Say": {
+  "title": "What'd I Say",
+  "spotify": "",
+  "reason": "配布データに合う作品が 2 つあり、1つに決まらない、Wikidata に Spotify アルバム ID がない",
+  "checked_at": "2027-01-01",
+  "v": 2
  },
  "2f9ecbed-27be-40e6-abca-6de49d50299e::I Never Loved a Man the Way I Love You": {
   "title": "I Never Loved a Man the Way I Love You",
@@ -66,11 +78,23 @@
   "checked_title": "Green Onions",
   "checked_at": "2026-12-31"
  },
+ "3f6ae36d-ffdb-40cf-98e6-8023cb1c41c9::Live": {
+  "title": "Live",
+  "spotify": "0csi6eQolki4PIS60tBCW5",
+  "found": "MusicBrainz の配布データ",
+  "checked_title": "Live",
+  "checked_at": "2027-01-01",
+  "v": 2
+ },
  "4756395c-57ed-4a63-afb2-01117f14dff6::Blues Breakers with Eric Clapton": {
   "title": "Blues Breakers with Eric Clapton",
   "spotify": "",
-  "reason": "Wikidata に Spotify アルバム ID がない、MusicBrainz の番号の題が「Blues Breakers」で、原題と合わない",
-  "checked_at": "2026-12-31"
+  "reason": "MusicBrainz の配布データ の番号の題が「Blues Breakers」で、原題と合わない",
+  "checked_at": "2027-01-01",
+  "v": 2,
+  "dump_ids": [
+   "3W45Tazulh4zb48uL1RV8H"
+  ]
  },
  "4f8a0d9b-5777-40da-b29a-e9753d5ae693::Back at the Chicken Shack": {
   "title": "Back at the Chicken Shack",
@@ -110,8 +134,17 @@
  "6fbd2cfb-5f9c-497c-8e06-3c6668367681::Blues After Hours": {
   "title": "Blues After Hours",
   "spotify": "",
-  "reason": "Wikidata に Spotify アルバム ID がない、MusicBrainz に合う作品がない",
-  "checked_at": "2026-12-30"
+  "reason": "配布データに合う作品がない、Wikidata に Spotify アルバム ID がない",
+  "checked_at": "2027-01-01",
+  "v": 2
+ },
+ "72359492-22be-4ed9-aaa0-efa434fb2b01::At Fillmore East": {
+  "title": "At Fillmore East",
+  "spotify": "0Y5Wlv2OJKaW0uDJ5HnUfy",
+  "found": "MusicBrainz の配布データ",
+  "checked_title": "At Fillmore East",
+  "checked_at": "2027-01-01",
+  "v": 2
  },
  "72359492-22be-4ed9-aaa0-efa434fb2b01::Eat a Peach": {
   "title": "Eat a Peach",
@@ -157,9 +190,11 @@
  },
  "8a8bbba6-72f7-4900-a306-c40b94f2631b::King of the Delta Blues Singers": {
   "title": "King of the Delta Blues Singers",
-  "spotify": "",
-  "reason": "Wikidata に Spotify アルバム ID がない、MusicBrainz に合う作品がない",
-  "checked_at": "2026-12-31"
+  "spotify": "2IWaNq5o4tG1w6yxve5BMU",
+  "found": "MusicBrainz の配布データ",
+  "checked_title": "King Of The Delta Blues Singers",
+  "checked_at": "2027-01-01",
+  "v": 2
  },
  "8c90ad8c-9150-4c51-a1eb-342232e99d06::Music from Big Pink": {
   "title": "Music from Big Pink",
@@ -190,21 +225,26 @@
  },
  "Derek and the Dominos::Layla and Other Assorted Love Songs": {
   "title": "Layla and Other Assorted Love Songs",
-  "spotify": "",
-  "reason": "黒板にいない人（番号を探す手がかりがない）",
-  "checked_at": "2026-12-30"
+  "spotify": "5iIWnMgvSM8uEBwXKsPcXM",
+  "found": "MusicBrainz の配布データ",
+  "checked_title": "Layla And Other Assorted Love Songs (Remastered 2010)",
+  "checked_at": "2027-01-01",
+  "v": 2
  },
  "Dr. John::Dr. John's Gumbo": {
   "title": "Dr. John's Gumbo",
   "spotify": "",
-  "reason": "黒板にいない人（番号を探す手がかりがない）",
-  "checked_at": "2026-12-30"
+  "reason": "配布データの盤に Spotify のリンクがない",
+  "checked_at": "2027-01-01",
+  "v": 2
  },
  "Little Feat::Dixie Chicken": {
   "title": "Dixie Chicken",
-  "spotify": "",
-  "reason": "黒板にいない人（番号を探す手がかりがない）",
-  "checked_at": "2026-12-30"
+  "spotify": "4xtCtXkGuTbHQwTaVd5FCF",
+  "found": "MusicBrainz の配布データ",
+  "checked_title": "Dixie Chicken",
+  "checked_at": "2027-01-01",
+  "v": 2
  },
  "The Black Crowes::Shake Your Money Maker": {
   "title": "Shake Your Money Maker",
@@ -214,9 +254,11 @@
  },
  "Todd Rundgren::Something/Anything?": {
   "title": "Something/Anything?",
-  "spotify": "",
-  "reason": "黒板にいない人（番号を探す手がかりがない）",
-  "checked_at": "2026-12-30"
+  "spotify": "5pNzs0yJU8BU40iWoSszG1",
+  "found": "MusicBrainz の配布データ",
+  "checked_title": "Something / Anything?",
+  "checked_at": "2027-01-01",
+  "v": 2
  },
  "a81259a0-a2f5-464b-866e-71220f2739f1::Tres Hombres": {
   "title": "Tres Hombres",
@@ -228,8 +270,9 @@
  "a85b66d2-34df-4d5a-8c0d-d585b8a14ce1::Midnight Blue": {
   "title": "Midnight Blue",
   "spotify": "",
-  "reason": "Wikidata に Spotify アルバム ID がない、MusicBrainz の盤に Spotify のリンクがない",
-  "checked_at": "2026-12-31"
+  "reason": "配布データの盤に Spotify のリンクがない、Wikidata に Spotify アルバム ID がない",
+  "checked_at": "2027-01-01",
+  "v": 2
  },
  "afdb7919-059d-43c1-b668-ba1d265e7e42::What's Going On": {
   "title": "What's Going On",
@@ -259,11 +302,21 @@
   "checked_title": "McCartney",
   "checked_at": "2026-12-30"
  },
+ "bd13909f-1c29-4c27-a874-d4aaf27c5b1a::Rumours": {
+  "title": "Rumours",
+  "spotify": "1bt6q2SruMsBtcerNVtpZB",
+  "found": "MusicBrainz の配布データ",
+  "checked_title": "Rumours",
+  "checked_at": "2027-01-01",
+  "v": 2
+ },
  "c544ed4d-2390-4442-a83e-1ea2883b09c8::(Pronounced 'Lĕh-'nérd 'Skin-'nérd)": {
   "title": "(Pronounced 'Lĕh-'nérd 'Skin-'nérd)",
-  "spotify": "",
-  "reason": "Wikidata の番号の題が「Pronounced Leh-Nerd Skin-Nerd」で、原題と合わない",
-  "checked_at": "2026-12-30"
+  "spotify": "6DExt1eX4lflLacVjHHbOs",
+  "found": "MusicBrainz の配布データ",
+  "checked_title": "Pronounced' Leh-'Nerd 'Skin-'Nerd",
+  "checked_at": "2027-01-01",
+  "v": 2
  },
  "ca5b38c2-f39d-45a4-ad3d-daf4448846ef::Howlin' Wolf": {
   "title": "Howlin' Wolf",
@@ -279,11 +332,21 @@
   "checked_title": "Mothership Connection",
   "checked_at": "2026-12-31"
  },
+ "d6ae4b23-965f-485a-b2c2-66c43ffaef20::Getting Ready...": {
+  "title": "Getting Ready...",
+  "spotify": "2bNjljctm6ynfp9Xzdy7RI",
+  "found": "MusicBrainz の配布データ",
+  "checked_title": "Getting Ready...",
+  "checked_at": "2027-01-01",
+  "v": 2
+ },
  "dcb03ce3-67a5-4eb3-b2d1-2a12d93a38f3::Live at the Regal": {
   "title": "Live at the Regal",
-  "spotify": "",
-  "reason": "Wikidata に Spotify アルバム ID がない、MusicBrainz に合う作品がない",
-  "checked_at": "2026-12-31"
+  "spotify": "7njGz7ZeDXL6cH3VnflcQ2",
+  "found": "MusicBrainz の配布データ",
+  "checked_title": "Live At The Regal",
+  "checked_at": "2027-01-01",
+  "v": 2
  },
  "e33e1ccf-a3b9-4449-a66a-0091e8f55a60::Revelator": {
   "title": "Revelator",
@@ -301,9 +364,11 @@
  },
  "f86f1f07-d182-45ce-ae93-ef610880ca72::Folk Singer": {
   "title": "Folk Singer",
-  "spotify": "",
-  "reason": "Wikidata の番号の題が「The Folk Singer」で、原題と合わない",
-  "checked_at": "2026-12-30"
+  "spotify": "5cLWh6nwcLUX2H4oGfW9Rx",
+  "found": "Wikidata",
+  "checked_title": "The Folk Singer",
+  "checked_at": "2027-01-01",
+  "v": 2
  },
  "fb7272ba-f130-4f0a-934d-6eeea4c18c9a::I'm Still in Love with You": {
   "title": "I'm Still in Love with You",
@@ -318,5 +383,15 @@
   "found": "Wikidata",
   "checked_title": "Hey Jude",
   "checked_at": "2026-12-31"
+ },
+ "fd1a2d9d-9bb6-44de-83a3-41560658aba9::Live at Carnegie Hall": {
+  "title": "Live at Carnegie Hall",
+  "spotify": "",
+  "reason": "MusicBrainz の配布データ の番号の題が「Bill Withers Live At Carnegie Hall」で、原題と合わない",
+  "checked_at": "2027-01-01",
+  "v": 2,
+  "dump_ids": [
+   "0Stnb66v5cibvR22sFdLYx"
+  ]
  }
 }
