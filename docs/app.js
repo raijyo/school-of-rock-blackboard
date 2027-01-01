@@ -3536,7 +3536,7 @@
       // ボタンは2段目に（1段目に並べると、名前が「T」のように1文字で切れていたため）
       h("div", { class: "pk-btns" },
         heartButton(id, "btn heart pk-heart compact"),
-        h("a", { class: "btn primary pk-play", href: ytMusic(n), target: "_blank", rel: "noopener" }, "▶ 聴く")));
+        h("a", { class: "btn primary pk-play", href: ytMusic(n), target: "_blank", rel: "noopener", "aria-label": "YouTube Music で聴く（別の画面で開く）" }, "YT Music ↗")));
     body.replaceChildren(...[
       peekHead,
       panelFace(n),
