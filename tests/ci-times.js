@@ -19,7 +19,8 @@ for (const f of process.argv.slice(2)) {
     runs[to === speed ? "speed" : "screen"].add(run);
   }
 }
-const avg = (o, n) => Object.fromEntries(Object.entries(o).map(([k, v]) => [k, Math.round((Object.values(v).reduce((a, b) => a + b, 0) / n) * 10) / 10]).sort((a, b) => b[1] - a[1]));
-const out = { _: "画面の確認のファイルごとの秒数（スマホと PC の合計、速さは スマホ（速さ））。node ci-times.js <ジョブのログ…> で作る。ci-split.js が使う", screen: avg(screen, runs.screen.size || 1), speed: avg(speed, runs.speed.size || 1) };
+// 平均は、そのファイルが流れた回の数で割る（あとから足したファイルは、流れた回だけの平均）
+const avg = (o) => Object.fromEntries(Object.entries(o).map(([k, v]) => [k, Math.round((Object.values(v).reduce((a, b) => a + b, 0) / Object.keys(v).length) * 10) / 10]).sort((a, b) => b[1] - a[1]));
+const out = { _: "画面の確認のファイルごとの秒数（スマホと PC の合計、速さは スマホ（速さ））。node ci-times.js <ジョブのログ…> で作る。ci-split.js が使う", screen: avg(screen), speed: avg(speed) };
 fs.writeFileSync(path.join(__dirname, "ci-times.json"), JSON.stringify(out, null, 1) + "\n");
 console.log(`screen ${Object.keys(out.screen).length}ファイル（${runs.screen.size}回）、speed ${Object.keys(out.speed).length}ファイル（${runs.speed.size}回）`);
