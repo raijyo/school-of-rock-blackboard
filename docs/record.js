@@ -14,6 +14,7 @@
       "hearts": "json", "school.read": "obj", "school.grade": "num", "school.visits": "obj", "school.listens": "obj", "school.attn": "obj",
       "posters.v1": "obj", "lessons.seen.v1": "obj", "career.seen": "arr", "career.owned": "arr", "news.seen": "text",
       "tour.v1": "obj", "travel.seen": "num", "school.duty": "text", "school.requests": "arr",
+      "library.reading": "obj", // 図書室の読みかけ（指示書 107）。本ごとに段落・割合・時刻
     },
     carryPrefix: { "touch.tour.": "flag", "library.seen.": "day" },
     // 移さないもの（その端末だけの設定と、一時の印）。報告の表と同じ
@@ -160,6 +161,13 @@
     try { a = JSON.parse(cur); } catch (_) { return inc; }
     try { b = JSON.parse(inc); } catch (_) { return cur; }
     if (k === "mystery.v1" || k === "mystery2.v1") return progress(b) > progress(a) ? inc : cur;
+    // 読みかけ（指示書 107）: 本ごとに、新しく読んだほうを使う（段落と割合は混ぜない）。多くて3冊
+    if (k === "library.reading" && isObj(a) && isObj(b)) {
+      const at = (x) => (isObj(x) && typeof x.at === "string" ? x.at : "");
+      const out = { ...a };
+      for (const [id, x] of Object.entries(b)) if (at(x) > at(out[id])) out[id] = x;
+      return JSON.stringify(Object.fromEntries(Object.entries(out).sort((p, q) => at(q[1]).localeCompare(at(p[1]))).slice(0, 3)));
+    }
     return JSON.stringify(mergeVal(a, b));
   }
   function carriedNow() { const out = {}; for (const k of LS.keys()) if (kindOf(k)) out[k] = LS.get(k); return out; }

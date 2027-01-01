@@ -97,6 +97,12 @@
 .lib-book .lib-new { display: none; position: absolute; left: 3px; top: 3px; min-width: 20px; height: 20px; padding: 0 3px; box-sizing: border-box; border-radius: 4px; background: #d8402e; color: #fff;
   font-size: 14px; font-weight: 700; line-height: 20px; text-align: center; pointer-events: none; }
 .lib-book.isnew .lib-new { display: block; }
+.lib-resume { margin: 0 0 14px; scroll-margin-top: var(--lib-idx, 110px); }
+.lib-resume h2 { margin: 0 0 6px 4px; font-size: 17px; font-weight: normal; color: #f4f1e6; }
+.lib-resume h2 small { color: var(--chalk-dim); font-size: 14px; margin-left: 6px; }
+.lib-prog { display: flex; align-items: center; gap: 5px; width: 100%; margin-top: auto; padding-top: 2px; font-size: 12px; line-height: 1; color: #f3d86b; }
+.lib-pbar { flex: 1 1 auto; min-width: 0; height: 3px; border-radius: 2px; background: rgba(244,241,230,.28); overflow: hidden; }
+.lib-pbar i { display: block; height: 100%; background: #f3d86b; }
 .lib-acts { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: flex-start; }
 .lib-listen { display: flex; flex-direction: column; gap: 2px; }
 .lib-card .lib-listen-go { min-height: 44px; padding: 6px 18px; font: inherit; font-size: 16px; border-radius: 22px; border: 2px solid #2b2219; background: #f4efe0; color: #2b2219; cursor: pointer; }
@@ -250,6 +256,7 @@
     }
     ui.list.replaceChildren();
     ui.jumps.replaceChildren();
+    if (!t) drawResume();
     // 新しく入った本（指示書 096）: いちばん新しく入った日の本から順に、多くて10冊。棚にも同じ本がある（ここは写し）。探しているときは出さない
     fresh = newest(books);
     if (!t && fresh.length) {
@@ -270,6 +277,28 @@
     if (t) elsewhere(t, hit, mine.length);
     marks();
     measure();
+  }
+  // 読みかけ（指示書 107）: 途中まで読んで閉じた本を、新しい順に3冊まで。押すと、読んでいた段落から開く。
+  // 1冊もないときは、段も見出しも出さない。探しているときは出さない。棚にも同じ本がある（ここは写し。data-resume に id）
+  function drawResume() {
+    const old = ui.list.querySelector(".lib-resume");
+    const list = ctx.resume ? ctx.resume() : {};
+    const picks = Object.entries(list).sort((a, b) => b[1].at.localeCompare(a[1].at))
+      .map(([k, e]) => ({ b: books.find((x) => x.k === k), e })).filter((x) => x.b).slice(0, 3);
+    if (!picks.length) { if (old) old.remove(); return; }
+    const grid = h("div", { class: "lib-grid", role: "list" });
+    for (const { b, e } of picks) {
+      const bk = bookEl(b, true, () => { opened = { k: b.k, from: "resume" }; ctx.open(b.k); });
+      bk.removeAttribute("data-copy");
+      bk.dataset.resume = b.k;
+      bk.classList.add("lib-resume-book");
+      const pct = Math.min(99, Math.max(1, Math.round(e.r * 100)));
+      bk.dataset.pct = String(pct);
+      bk.append(h("span", { class: "lib-prog", "aria-hidden": "true" }, h("span", { class: "lib-pbar" }, h("i", { style: `width: ${pct}%` })), h("span", { class: "lib-pct" }, `${pct}%`)));
+      grid.append(bk);
+    }
+    const sec = h("section", { class: "lib-resume", "aria-label": "読みかけの本" }, h("h2", {}, "読みかけ", h("small", {}, `${picks.length}冊`)), grid);
+    if (old) old.replaceWith(sec); else ui.list.prepend(sec);
   }
   // 探した名前の本が、もう片方の棟にあるとき・まだ本のない人のとき（指示書 102）
   function elsewhere(t, hit, found) {
@@ -306,13 +335,13 @@
   function newest(list) {
     return list.filter((b) => b.x.added).sort((a, b) => b.x.added.localeCompare(a.x.added) || a.name.localeCompare(b.name, "ja")).slice(0, NEW_MAX);
   }
-  function bookEl(b, copy) {
+  function bookEl(b, copy, open) {
     const c = SPINE[Math.floor(hash(b.k) * SPINE.length)];
     let face = null;
     if (b.n) { const f = ctx.face(b.n, 72); if (f && !f.textContent) face = h("span", { class: "lib-face" }, f); }
     if (!face) face = h("span", { class: "lib-face letter", "aria-hidden": "true" }, [...b.name][0] || "?");
     // 新しく入った本の段の写しは data-copy に id を持つ（棚の本と同じ data-k を2つ作らない）
-    const bk = h("button", { class: copy ? "lib-book lib-copy" : "lib-book", type: "button", role: "listitem", [copy ? "data-copy" : "data-k"]: b.k, title: b.name, onclick: () => openCover(b, bk) },
+    const bk = h("button", { class: copy ? "lib-book lib-copy" : "lib-book", type: "button", role: "listitem", [copy ? "data-copy" : "data-k"]: b.k, title: b.name, onclick: () => (open ? open() : openCover(b, bk)) },
       face, h("span", { class: "lib-bname" }, b.name), h("span", { class: "lib-btitle" }, b.x.title || ""), SONGS[b.k] ? h("span", { class: "lib-note", "aria-hidden": "true" }, "♪") : null,
       h("span", { class: "lib-new", "aria-hidden": "true" }, "新"));
     bk.style.background = `linear-gradient(135deg, ${c}, ${c} 70%, rgba(0,0,0,.35))`;
@@ -341,13 +370,14 @@
     if (!ui) return;
     const isNew = new Set(fresh.map((b) => b.k));
     for (const bk of ui.list.querySelectorAll(".lib-book")) {
-      const k = bk.dataset.k || bk.dataset.copy;
+      const k = bk.dataset.k || bk.dataset.copy || bk.dataset.resume;
       const b = books.find((x) => x.k === k);
       const on = !!(b && ctx.isRead(b.k, b.n));
       const nu = isNew.has(k) && !on; // まだ読んでいない新しい本に「新」の札。深く読んだら消える
       bk.classList.toggle("read", on);
       bk.classList.toggle("isnew", nu);
-      bk.setAttribute("aria-label", `${bk.title}${on ? "（読んだ）" : ""}${nu ? "（新しく入った本）" : ""}${SONGS[k] ? "（曲あり）" : ""}`);
+      const pct = bk.dataset.pct ? `（読みかけ ${bk.dataset.pct}%）` : "";
+      bk.setAttribute("aria-label", `${bk.title}${pct}${on ? "（読んだ）" : ""}${nu ? "（新しく入った本）" : ""}${SONGS[k] ? "（曲あり）" : ""}`);
     }
   }
 
@@ -379,6 +409,12 @@
   }
   function backToBook() {
     if (!opened || !ui) return;
+    if (opened.from === "resume" && !query) { // 読みかけから開いた本: 読みかけの段へ（最後まで読んで外れたら、その段のあった所）
+      const bk = ui.list.querySelector(`.lib-book[data-resume="${CSS_ESC(opened.k)}"]`) || ui.list.querySelector(".lib-resume .lib-book");
+      if (bk) { bk.focus({ preventScroll: true }); }
+      window.scrollTo(0, Math.max(0, ui.list.getBoundingClientRect().top + window.scrollY - ui.index.getBoundingClientRect().height - 8));
+      return;
+    }
     let bk = ui.list.querySelector(`.lib-book[data-k="${CSS_ESC(opened.k)}"]`);
     if (!bk && query) { query = ""; ui.q.value = ""; draw(); bk = ui.list.querySelector(`.lib-book[data-k="${CSS_ESC(opened.k)}"]`); } // 探して絞っていたら、全部に戻して探す
     if (bk) {
@@ -409,7 +445,7 @@
     const root = doc.getElementById("library");
     const again = !!(ui && root && ui.root === root && !root.hidden && ed === e && data);
     doc.title = `${e === "jp" ? "日本の棟の" : ""}図書室 — 音楽の学校`;
-    if (again) { marks(); backToBook(); return; } // 深い解説から戻った: 同じ棚の同じ所
+    if (again) { if (!query) drawResume(); marks(); backToBook(); return; } // 深い解説から戻った: 同じ棚の同じ所
     const sameEd = ed === e;
     ed = e;
     if (!ui || !root || ui.root !== root) build();
@@ -456,7 +492,7 @@
     show, hide,
     shown: () => { const r = doc.getElementById("library"); return !!(r && !r.hidden); },
     // 確認用（tests/ だけが使う）
-    _state: () => ({ ed, shelves: shelves.map((s) => ({ id: s.id, name: s.name, keys: s.list.map((b) => b.k) })), by: sortBy, query, songs: Object.keys(SONGS).length, opened: opened && opened.k, cover: !!(ui && !ui.cover.hidden) }),
+    _state: () => ({ ed, shelves: shelves.map((s) => ({ id: s.id, name: s.name, keys: s.list.map((b) => b.k) })), by: sortBy, query, songs: Object.keys(SONGS).length, opened: opened && opened.k, cover: !!(ui && !ui.cover.hidden), resume: ui ? [...ui.list.querySelectorAll(".lib-resume .lib-book")].map((b) => b.dataset.resume) : [] }),
     _reset: () => { data = null; },
   };
 })();

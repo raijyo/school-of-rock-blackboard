@@ -1670,6 +1670,7 @@
       rooms: () => (state.data.rooms || []).map((r) => ({ id: r.id, name: roomName(r.id) })),
       isRead: (k, n) => { const L = readLog().people, x = L[canonId(n ? n.id : k)]; return !!(x && x.deep); },
       face: (n, size) => miniFace(n, size),
+      resume: () => resumeList(), // 読みかけの本（指示書 107）
       open: (k, o) => { state.deepFromApp = true; state.deepListen = o && o.listen ? k : null; location.hash = `#${state.edition === "jp" ? "/jp" : ""}/deep/${encodeURIComponent(k)}`; },
       back: () => { state.lastRoom = "library"; location.hash = H("/"); }, // 廊下の図書室のドアの前へ
       // 本のない人を探したとき（指示書 102）: 両方の棟の黒板の人から名前で探し、黒板でその人を開く
@@ -3886,7 +3887,7 @@
       const max = sc.scrollHeight - sc.clientHeight;
       const p = max > 0 ? sc.scrollTop / max : 0;
       v.querySelector(".deep-progress span").style.width = `${(p * 100).toFixed(1)}%`;
-      if (state.deepId && !state.deepLoading) { try { localStorage.setItem(`deep.pos.${state.deepId}`, String(Math.round(sc.scrollTop))); } catch (_) { /* 保存できなくても読める */ } }
+      if (state.deepId && !state.deepLoading) deepSaveSoon(sc);
     }, { passive: true });
     v.addEventListener("keydown", (ev) => { if (ev.key === "Escape") closeDeep(); });
     return v;
@@ -3914,8 +3915,7 @@
     }
     const v = deepView();
     const art = v.querySelector(".deep-article");
-    let at = 0;
-    try { at = +localStorage.getItem(`deep.pos.${k}`) || 0; } catch (_) { at = 0; }
+    const at = deepSaved(k);
     state.deepLoading = true;
     state.deepId = k;
     state.deepFor = null;
@@ -3960,11 +3960,9 @@
     if (!pb) { pb = h("button", { class: "deep-player", type: "button" }, "♪ プレーヤーへ戻る"); v.append(pb); }
     pb.onclick = toPlayer;
     pb.hidden = false;
-    sc.scrollTop = at;
+    deepRestore(sc, at, k);
     state.deepLoading = false;
     sc.dispatchEvent(new Event("scroll"));
-    // 字の形が決まる前で届かなかったときは、次の描画でもう一度
-    requestAnimationFrame(() => { if (state.deepId === k && at > 0 && sc.scrollTop < at - 4) { sc.scrollTop = at; sc.dispatchEvent(new Event("scroll")); } });
     v.querySelector(".deep-close").focus({ preventScroll: true });
   }
   async function showDeep(k, prev) {
@@ -3993,8 +3991,7 @@
     const v = deepView();
     const art = v.querySelector(".deep-article");
     // 読んでいた所は、中身を入れ替える前に読む（入れ替えで位置が0に戻り、それが保存されないように）
-    let at = 0;
-    try { at = +localStorage.getItem(`deep.pos.${k}`) || 0; } catch (_) { at = 0; }
+    const at = deepSaved(k);
     state.deepLoading = true;
     state.deepId = k;
     state.deepFor = n ? n.id : null;
@@ -4032,20 +4029,92 @@
       h("button", { class: "btn deep-close-end", type: "button", onclick: closeDeep }, n ? `${name}の解説に戻る` : "閉じる"));
     // 読んでいた所から続きを
     const sc = v.querySelector(".deep-scroll");
-    sc.scrollTop = at;
+    deepRestore(sc, at, k);
     state.deepLoading = false;
     // 10秒読むか、最後まで送ったら「読んだ」（指示書 052）
     if (n) watchRead("deep", n.id, sc, () => state.deepId === k && !v.hidden);
     sc.dispatchEvent(new Event("scroll"));
     v.querySelector(".deep-close").focus({ preventScroll: true });
   }
+  // ---- 読んでいた所（指示書 107）: 画面の上からの長さではなく、段落の番号とその段落の中の割合で覚える。
+  // 字の大きさ（105）や画面の向きが変わっても、同じ段落から開く。deep.pos.<id> は {"b":段落,"f":割合,"at":時刻}。
+  // 前からの記録（px の数だけ）も読み、これまでどおりその長さの所から開く。
+  // 図書室の本（深い解説。特別授業のものは入れない）は、途中で閉じると「読みかけ」（library.reading）に残す。最後まで読むと外す。
+  // 「読みかけ」は新しい順に3冊まで。記録を移す（101）でほかの端末へ移る（端末ごとの deep.pos は移さない）
+  const RESUME_KEY = "library.reading", RESUME_MAX = 3, RESUME_START = 40;
+  function resumeList() {
+    let v = null;
+    try { v = JSON.parse(localStorage.getItem(RESUME_KEY) || "null"); } catch (_) { v = null; }
+    const out = {};
+    if (v && typeof v === "object" && !Array.isArray(v)) {
+      for (const [k, x] of Object.entries(v)) if (x && typeof x === "object" && Number.isInteger(x.b) && x.b >= 0 && typeof x.at === "string") out[k] = { b: x.b, f: Math.min(1, Math.max(0, +x.f || 0)), r: Math.min(1, Math.max(0, +x.r || 0)), at: x.at };
+    }
+    return out;
+  }
+  function resumeSet(list) {
+    const keep = Object.entries(list).sort((a, b) => b[1].at.localeCompare(a[1].at)).slice(0, RESUME_MAX);
+    try { if (keep.length) localStorage.setItem(RESUME_KEY, JSON.stringify(Object.fromEntries(keep))); else localStorage.removeItem(RESUME_KEY); } catch (_) { /* 残せなくても読める */ }
+  }
+  // 今、画面のいちばん上にある段落と、その段落の中のどこか
+  function deepSpot(sc) {
+    const art = sc.querySelector(".deep-article");
+    const kids = art ? [...art.children] : [];
+    const top = sc.getBoundingClientRect().top;
+    const max = sc.scrollHeight - sc.clientHeight;
+    const r = max > 0 ? Math.min(1, Math.max(0, sc.scrollTop / max)) : 1;
+    const end = max <= 0 || sc.scrollTop >= max - 4;
+    for (let i = 0; i < kids.length; i++) {
+      const b = kids[i].getBoundingClientRect();
+      if (b.height > 0 && b.bottom > top + 1) return { b: i, f: Math.min(1, Math.max(0, (top - b.top) / b.height)), r, end };
+    }
+    return { b: 0, f: 0, r, end };
+  }
+  function deepSaved(k) {
+    let raw = null, pos = null;
+    try { raw = localStorage.getItem(`deep.pos.${k}`); } catch (_) { raw = null; }
+    if (raw && raw.trim()[0] === "{") {
+      try { const v = JSON.parse(raw); if (v && Number.isInteger(v.b) && v.b >= 0) pos = { b: v.b, f: Math.min(1, Math.max(0, +v.f || 0)), at: typeof v.at === "string" ? v.at : "" }; } catch (_) { pos = null; }
+    } else if (raw) { const px = +raw; if (Number.isFinite(px) && px > 0) pos = px; } // 前からの記録（px だけ）
+    // ほかの端末から移ってきた「読みかけ」が、この端末の記録より新しいとき
+    const e = resumeList()[k];
+    if (e && (!pos || typeof pos === "number" || e.at > pos.at)) pos = { b: e.b, f: e.f, at: e.at };
+    return pos;
+  }
+  function deepRestore(sc, at, k) {
+    const put = () => {
+      if (!at) { sc.scrollTop = 0; return; }
+      if (typeof at === "number") { sc.scrollTop = at; return; }
+      const kid = (sc.querySelector(".deep-article") || { children: [] }).children[at.b];
+      if (!kid) return;
+      const kb = kid.getBoundingClientRect();
+      sc.scrollTop = Math.max(0, Math.round(kb.top - sc.getBoundingClientRect().top + sc.scrollTop + at.f * kb.height));
+    };
+    put();
+    // 字の形が決まる前で届かなかったときは、次の描画でもう一度
+    if (at) requestAnimationFrame(() => { if (state.deepId !== k) return; const y = sc.scrollTop; put(); if (Math.abs(sc.scrollTop - y) > 4) sc.dispatchEvent(new Event("scroll")); });
+  }
+  let deepSaveT = 0;
+  function deepSaveSoon(sc) { clearTimeout(deepSaveT); deepSaveT = setTimeout(() => { if (state.deepId && !state.deepLoading) deepSave(sc); }, 250); }
+  function deepSave(sc) {
+    const k = state.deepId;
+    if (!k) return;
+    const s = deepSpot(sc), at = new Date().toISOString();
+    try { localStorage.setItem(`deep.pos.${k}`, JSON.stringify({ b: s.b, f: +s.f.toFixed(3), at })); } catch (_) { /* 保存できなくても読める */ }
+    if (state.deepLesson) return; // 図書室の本（深い解説）だけ
+    const list = resumeList();
+    if (s.end) { if (list[k]) { delete list[k]; resumeSet(list); } return; } // 最後まで読んだ
+    if (!list[k] && sc.scrollTop < RESUME_START) return; // 開いてすぐ閉じたものは入れない
+    list[k] = { b: s.b, f: +s.f.toFixed(3), r: +s.r.toFixed(3), at };
+    resumeSet(list);
+  }
   function hideDeep() {
     const v = $("#deep");
     // 閉じる前に、読んでいた所を残す（続きから読めるように）
     if (v && !v.hidden && state.deepId && !state.deepLoading) {
       const sc = v.querySelector(".deep-scroll");
-      try { if (sc) localStorage.setItem(`deep.pos.${state.deepId}`, String(Math.round(sc.scrollTop))); } catch (_) { /* 保存できなくても読める */ }
+      if (sc) deepSave(sc);
     }
+    clearTimeout(deepSaveT);
     if (v) v.hidden = true;
     stopListen(); // 解説を閉じたら、曲を止める（指示書 099）
     document.body.classList.remove("deep-on");
