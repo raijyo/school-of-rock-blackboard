@@ -1150,7 +1150,7 @@
     gesture.cam0 = corridor.camX;
     gesture.v = 0;
     gesture.lastX = ev.clientX;
-    gesture.lastT = performance.now();
+    gesture.lastT = ev.timeStamp; // 速さは指が動いた時刻で測る（画面が混んで知らせが遅れても、はらった速さが変わらないように）
     // すべっている景色は、触れたら止まる（止めるために触れただけなら、歩かない）
     if (Math.abs(corridor.fling || 0) > 60) gesture.mode = "stop";
     corridor.fling = 0;
@@ -1168,7 +1168,8 @@
     if (gesture.mode === "pan") {
       corridor.freeCam = true;
       corridor.camX = clampCam(gesture.cam0 - dx / scale);
-      const now = gesture.panned = performance.now(), ms = now - gesture.lastT;
+      const now = ev.timeStamp, ms = now - gesture.lastT;
+      gesture.panned = performance.now();
       if (ms > 8) { gesture.v = gesture.v * 0.4 + ((gesture.lastX - gesture.x) / scale / ms) * 1000 * 0.6; gesture.lastX = gesture.x; gesture.lastT = now; }
     }
   }
@@ -1180,7 +1181,7 @@
     gesture.mode = null;
     if (scene !== "corridor") return;
     // 指ではらうと、離したあとも景色がすべって進み、だんだん止まる（スマホで長い廊下を見渡しやすく）
-    if (mode === "pan" && ev.type === "pointerup" && ev.pointerType === "touch" && !reduceMotion() && performance.now() - gesture.lastT < 80 && Math.abs(gesture.v) > 60) {
+    if (mode === "pan" && ev.type === "pointerup" && ev.pointerType === "touch" && !reduceMotion() && ev.timeStamp - gesture.lastT < 80 && Math.abs(gesture.v) > 60) {
       corridor.fling = Math.max(-1600, Math.min(1600, gesture.v * 1.9));
     }
     if (mode === "hold") {
