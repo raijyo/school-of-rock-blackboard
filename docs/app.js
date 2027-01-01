@@ -4519,12 +4519,13 @@
       state.lastSubmitAt = Date.now();
       // 黒板の中を探し（表記のゆれ・打ち間違いは「もしかして」）、いなければ公開データベースで調べる（request.js。指示書 015）
       if (!window.Requests) { const n = findByText(q); if (!n) return toast("見つかりませんでした"); return goNode(n); }
-      window.Requests.search(q).then((r) => {
+      window.Requests.search(q, SONGS_OPT).then((r) => {
         if (r && (r.went || r.added)) { $("#search-input").value = ""; $("#search-input").blur(); }
       });
     });
     // スマホで入力するときは、検索の欄を上のバーいっぱいに広げる（係の端末ではボタンが増えて狭くなるため。指示書 022）
-    $("#search-input").addEventListener("focus", () => $("#classroom .bar").classList.add("searching"));
+    $("#search-input").addEventListener("focus", () => { $("#classroom .bar").classList.add("searching"); songSearch(); });
+    $("#search-input").addEventListener("input", () => liveSongs($("#search-input")));
     $("#search-input").addEventListener("blur", () => setTimeout(() => $("#classroom .bar").classList.remove("searching"), 150));
     // 候補の一覧から選んだとき（入力の途中では探さない）
     $("#search-input").addEventListener("change", () => {
@@ -4587,6 +4588,7 @@
       document.body.classList.add("hall-searching");
       if (window.School && window.School.block) window.School.block(true);
       fillHallList();
+      songSearch();
       // 端末の「戻る」で閉じられるように、履歴を1つ足す
       try { history.pushState({ hallSearch: true }, ""); hallPushed = true; } catch (_) { hallPushed = false; }
     }
@@ -4613,8 +4615,9 @@
       if (!q.trim()) { inp.focus(); return toast("名前を入れてから「探す」を押してください"); } // 空のまま押したときも、何をすればよいかを出す（指示書 095）
       state.hallSubmitAt = Date.now();
       if (!window.Requests) { const n = findByText(q); if (!n) return toast("見つかりませんでした"); return goNode(n); }
-      window.Requests.search(q).then((r) => { if (r && (r.went || r.added)) inp.value = ""; });
+      window.Requests.search(q, SONGS_OPT).then((r) => { if (r && (r.went || r.added)) inp.value = ""; });
     });
+    inp.addEventListener("input", () => liveSongs(inp));
     inp.addEventListener("change", () => {
       const v = inp.value;
       if (![...$("#hall-list").options].some((o) => o.value === v)) return;
@@ -4624,6 +4627,38 @@
     document.addEventListener("keydown", (ev) => { if (ev.key === "Escape" && hallOpen) { ev.preventDefault(); closeHallSearch("user"); } });
     window.addEventListener("popstate", () => { if (hallOpen) closeHallSearch("back"); });
   }
+
+  // ---------------------------------------------------------------- 曲の名前で探す（指示書 116。docs/songsearch.js）
+  // 「探す」を開いたときに初めて読む。廊下・職員室・校内News の窓と、黒板の上の欄で同じものを使う
+  let ssP = null;
+  function songSearch() {
+    if (!ssP) ssP = (window.SongSearch ? Promise.resolve() : window.loadFresh("songsearch.js").then((code) => {
+      if (!window.SongSearch) { const sc = document.createElement("script"); sc.textContent = `${code}\n//# sourceURL=songsearch.js`; document.body.append(sc); }
+    })).then(() => {
+      const S = window.SongSearch;
+      if (!S) return null;
+      S.init({ full: () => state.full, name: (n) => (n.ja && (state.edition === "jp" || !schools().worldIds.has(n.id)) ? n.ja : n.name), importance, go: (n) => { if (window.Requests) window.Requests.closeSheet(); goNode(state.byId.get(n.id) || n); }, // 音楽室では、音楽室のデータの人（楽器の部屋）へ
+        lesson: (id) => {
+          state.lessonCache = state.lessonCache || {};
+          if (id in state.lessonCache) return Promise.resolve(state.lessonCache[id]);
+          return fetch(`data/lessons/${encodeURIComponent(id)}.json`, { cache: "no-cache" }).then((r) => (r.ok ? r.json() : null)).catch(() => null)
+            .then((L) => { if (L && !(id in state.lessonCache)) state.lessonCache[id] = L; return L; });
+        } });
+      S.prep();
+      return S;
+    }).catch(() => { ssP = null; return null; });
+    return ssP;
+  }
+  // 打っている途中: 人は今までどおり欄の候補に、曲は探す窓に出す
+  function liveSongs(inp) {
+    if (!window.Requests) return;
+    const q = inp.value, S = window.SongSearch, at = Date.now();
+    // 決めた（Enter）あとに、前の打っている途中の結果で上書きしない
+    const draw = () => { if (inp.value === q && Math.max(state.hallSubmitAt || 0, state.lastSubmitAt || 0) < at) window.Requests.liveSheet(window.SongSearch.section(window.SongSearch.findNow(q))); };
+    if (S && S.ready()) draw(); else songSearch().then((x) => x && x.prep().then(draw));
+  }
+  // 決めたとき（Enter・「探す」）: 人の結果のあとに曲の段（docs/request.js）
+  const SONGS_OPT = { extra: (q) => songSearch().then((S) => (S ? S.find(q).then((hits) => S.section(hits)) : null)) };
 
   // 検索・リクエストの案内から人へ移る（今の学校にいなければ、その人の学校へ）
   function goNode(n) {
