@@ -33,6 +33,25 @@
   // 確かめてから読み込む（変わっていなければ 304 が返るだけで、中身は送られない）。
   // 確かめられなかったときは、ふつうに読み込む
   window.loadFresh = (url) => fetch(url, { cache: "no-cache" }).then((r) => (r.ok ? r.text() : Promise.reject(r.status)));
+  // あとで読むファイル（曲のプレーヤーの部品 dock.js など）: 読んで動かし、そのファイルが作る window の名前を返す。2回目からは読まない
+  window.loadJS = (file, name) => (window[name] ? Promise.resolve(window[name]) : window.loadFresh(file).then((code) => { if (!window[name]) { const sc = document.createElement("script"); sc.textContent = `${code}\n//# sourceURL=${file}`; document.body.append(sc); } return window[name] || null; }).catch(() => null));
+  // 動画の側の理由（YouTube の番号 100・101・150）でかからなかった動画を、3日のあいだ覚える（指示書 112）。
+  // 教室・名札・黒板・手帳・探す窓・特別授業のプレーヤー（docs/dock.js）と校長室のレコードで、この1つの記録を使う（指示書 118）。
+  // 端末や国で違うので、ほかの端末へは移さない（"yt.blocked.v1" は docs/record.js の一覧に入れない）
+  window.ytMemo = (() => {
+    const K = "yt.blocked.v1", MS = 3 * 86400000;
+    const read = () => { try { const v = JSON.parse(localStorage.getItem(K) || "{}"); return v && typeof v === "object" && !Array.isArray(v) ? v : {}; } catch (_) { return {}; } };
+    const blocked = (id) => !!id && Date.now() - (+read()[id] || 0) < MS;
+    const block = (id) => {
+      if (!id) return;
+      const v = read(), now = Date.now();
+      for (const k of Object.keys(v)) if (!(now - (+v[k] || 0) < MS)) delete v[k]; // 3日たったものは消す
+      v[id] = now;
+      try { localStorage.setItem(K, JSON.stringify(v)); } catch (_) { /* 書けなくても、その場では飛ばせる */ }
+    };
+    const videoSide = (code) => [100, 101, 150].includes(+code) && code !== null && code !== "";
+    return { blocked, block, videoSide };
+  })();
   // 置き場（指示書 103。sw.js）が受けもっているときは、置き場が同じ公開の回のファイルだけを渡すので、ふつうに読み込む
   //（ブラウザが、前に開いたときの JavaScript の下ごしらえを使えて、開くのが速い）
   window.bbServed = !!(navigator.serviceWorker && navigator.serviceWorker.controller);

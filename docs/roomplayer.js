@@ -12,17 +12,14 @@
   "use strict";
   const doc = document;
   const S = { room: null, name: "", songs: [], i: -1, P: null, dock: null, t: 0, bad: new Set(), fails: 0, skips: 0, pick: -1, note: "", state: "idle", msg: "", lastSt: "", since: 0, codes: new Map(), single: false, who: null, board: null };
-  // 動画の側の理由でかからなかった動画の記録（校長室と同じもの。docs/office.js。指示書 112）
-  const O = () => window.Office || {};
-  const blockedId = (id) => !!(O().ytBlocked && O().ytBlocked(id));
+  // 動画の側の理由でかからなかった動画の記録（指示書 112）は、プレーヤーの部品（docs/dock.js）に1つだけ置く。部品を読む前は校長室の記録を見る
+  const blockedId = (id) => window.ytMemo.blocked(id); // かけられないと覚えている曲（112。記録は1つだけ: docs/index.html）
   const blockedAt = (i) => !!(S.songs[i] && blockedId(S.songs[i].video_id));
   // 知らせの中の曲名は、全角12字ぶんまで（スマホのプレーヤーの欄に収める。曲名の全部は一覧に出ている）
   const shortName = (t) => { let w = 0, o = ""; for (const c of t) { w += c.charCodeAt(0) < 0x250 ? 0.5 : 1; if (w > 12) return `${o.trimEnd()}…`; o += c; } return o; };
   const skipNote = (i) => { const s = S.songs[i]; return s ? `「${shortName(s.title || s.artist || "この曲")}」はここではかけられないので、次の曲をかけます` : ""; };
   // 「?yterr」を付けて開いたときだけ、かけられなかった曲に YouTube のエラーの番号を添える（指示書 111 の調べもの。ふだんは出さない）
   const showCodes = /[?&]yterr(=|&|$)/.test(location.search);
-  const FINE = () => !!(window.matchMedia && window.matchMedia("(hover: hover) and (pointer: fine)").matches);
-  const vol = () => (window.Office && window.Office.volume ? window.Office.volume() : 70);
 
   // ---- その人の1曲を選ぶ（指示書 114。黒板の人の欄 115 も同じ関数）。今あるデータだけから選び、新しい曲は探さない
   // 順: その教室のプレイリスト → 図書室の1曲（data/story_songs.json）→ ほかの教室のプレイリスト。かけられないと覚えている曲は選ばない
@@ -45,32 +42,6 @@
   const pick = (id, room, name) => prep().then(() => pickNow(id, room, name));
 
   const css = `
-#rp-dock { position: fixed; z-index: 95; display: flex; gap: 8px; box-sizing: border-box; padding: 8px; background: rgba(20, 40, 28, .96); color: #f4f1e6;
-  border: 2px solid #f4f1e6; border-radius: 12px; font-family: var(--font, sans-serif); box-shadow: 0 4px 14px rgba(0,0,0,.45); }
-#rp-dock.wide { top: max(10px, env(safe-area-inset-top)); right: 10px; width: 214px; flex-direction: column; }
-#rp-dock.tall { left: 0; right: 0; bottom: 0; height: calc(212px + env(safe-area-inset-bottom)); padding: 6px 8px calc(6px + env(safe-area-inset-bottom)); border-radius: 12px 12px 0 0; border-bottom: 0; }
-.rp-yt { flex: none; position: relative; width: 200px; height: 200px; min-width: 200px; min-height: 200px; background: #000; border-radius: 6px; overflow: hidden; }
-.rp-yt > *, .rp-yt iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
-.rp-side { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 6px; }
-.rp-song { margin: 0; font-size: 14px; line-height: 1.35; overflow-wrap: anywhere; }
-.rp-msg { margin: 0; font-size: 13px; color: #ffd95a; min-height: 0; }
-.rp-msg:empty { display: none; }
-.rp-btns { display: flex; flex-wrap: wrap; gap: 6px; }
-.rp-btns button { min-height: 44px; min-width: 44px; padding: 4px 10px; border: 2px solid #f4f1e6; border-radius: 8px; background: #f4f1e6; color: #1d3527; font: inherit; font-size: 14px; cursor: pointer; }
-.rp-btns button.rp-list { background: transparent; color: #f4f1e6; }
-/* スマホの縦: 右の欄は幅130・高さ200ほど。「止める」「次へ」を横に並べ、長い曲名と知らせは行数を決めて、ボタンに重ねない */
-#rp-dock.tall .rp-side { gap: 4px; }
-#rp-dock.tall .rp-btns { gap: 4px; margin-top: auto; }
-#rp-dock.tall .rp-btns button { flex: 1 1 0; padding: 4px; white-space: nowrap; }
-#rp-dock.tall .rp-btns button.rp-list { flex: 1 1 100%; }
-#rp-dock.tall .rp-song, #rp-dock.tall .rp-msg { display: -webkit-box; -webkit-box-orient: vertical; overflow: hidden; flex: none; }
-#rp-dock.tall .rp-song { font-size: 13px; -webkit-line-clamp: 5; }
-#rp-dock.tall .rp-song:has(+ .rp-msg:not(:empty)) { -webkit-line-clamp: 2; }
-#rp-dock.tall .rp-msg { font-size: 12px; line-height: 1.3; -webkit-line-clamp: 4; }
-#rp-dock.tall .rp-msg:empty { display: none; }
-#rp-dock .ofc-vol { display: flex; align-items: center; gap: 8px; font-size: 13px; min-height: 36px; }
-#rp-dock .ofc-vol[hidden] { display: none; }
-#rp-dock .ofc-vol input { flex: 1; min-width: 0; height: 36px; margin: 0; accent-color: #f3d86b; cursor: pointer; }
 body.rp-tall #school { bottom: calc(212px + env(safe-area-inset-bottom)); }
 body.rp-tall #school .school-hint { display: none; }
 body.rp-tall #classroom, body.rp-tall .deep { bottom: calc(212px + env(safe-area-inset-bottom)); }
@@ -101,12 +72,6 @@ body.rp-dock .playlist-backdrop { padding-right: 236px; }
 .name-tag .tag-listen { min-height: 44px; min-width: 44px; }
 .seat-note { position: absolute; z-index: 3; pointer-events: none !important; text-align: center; color: #ffd95a; text-shadow: 0 0 2px #1d2030, 0 0 2px #1d2030; font-weight: bold; }
 .seat-note[hidden] { display: none; }
-.rp-who { align-self: flex-start; max-width: 100%; min-height: 44px; padding: 2px 10px; border: 2px solid #ffd95a; border-radius: 8px; background: transparent; color: #ffd95a;
-  font: inherit; font-size: 14px; text-align: left; cursor: pointer; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.rp-who[hidden] { display: none; }
-#rp-dock.tall .rp-who { font-size: 13px; min-height: 44px; flex: none; }
-#rp-dock.tall .rp-who:not([hidden]) + .rp-song { -webkit-line-clamp: 2; }
-#rp-dock.tall .rp-who:not([hidden]) + .rp-song:has(+ .rp-msg:not(:empty)) { -webkit-line-clamp: 1; }
 .bd-listen { min-height: 44px; min-width: 44px; white-space: nowrap; }
 .peek-head .pk-btns .bd-listen { padding: 6px 12px; font-size: 14px; }
 .rel li .bd-rel { min-width: 44px; min-height: 44px; margin: 0 4px; padding: 0 8px; border: 1px solid var(--chalk-dim, #ccc); border-radius: 8px; background: transparent; color: inherit; font: inherit; cursor: pointer; vertical-align: middle; }
@@ -119,13 +84,7 @@ body.rp-dock .playlist-backdrop { padding-right: 236px; }
     doc.head.append(st);
   }
   function el(tag, cls, text) { const e = doc.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
-  function ensureYT() {
-    if (window.YTPlayer) return Promise.resolve(window.YTPlayer);
-    return window.loadFresh("ytplayer.js").then((code) => {
-      if (!window.YTPlayer) { const sc = doc.createElement("script"); sc.textContent = `${code}\n//# sourceURL=ytplayer.js`; doc.body.append(sc); }
-      return window.YTPlayer;
-    }).catch(() => null);
-  }
+  const loadDock = () => window.loadJS("dock.js", "Dock");
 
   // 教室・その教室の黒板・解説のどれかにいるか（ほかへ移ったら止める）
   function here() {
@@ -145,71 +104,30 @@ body.rp-dock .playlist-backdrop { padding-right: 236px; }
     return !!(m && decodeURIComponent(m[1]) === S.room);
   }
   // 縦長の画面は下、横長の画面は右上
-  const tall = () => innerWidth < innerHeight;
-  function placeDock() {
-    if (!S.dock) return;
-    const t = tall();
-    S.dock.classList.toggle("tall", t);
-    S.dock.classList.toggle("wide", !t);
-    const want = { "rp-dock": true, "rp-tall": t, "rp-wide": !t };
-    let changed = false;
-    for (const [k, v] of Object.entries(want)) if (doc.body.classList.contains(k) !== v) { doc.body.classList.toggle(k, v); changed = true; }
-    if (changed) window.dispatchEvent(new Event("resize")); // 教室の絵を、プレーヤーのぶん空けて描き直す
-    placeSign();
-  }
-  function build() {
-    addStyle();
-    const d = el("section");
-    d.id = "rp-dock";
-    d.setAttribute("aria-label", "教室のプレーヤー");
-    const yt = el("div", "rp-yt");
-    const side = el("div", "rp-side");
-    const who = el("button", "rp-who");
-    who.type = "button";
-    who.hidden = true;
-    who.addEventListener("click", () => { if (S.board && S.who && S.board.to) S.board.to(S.who); });
-    const song = el("p", "rp-song");
-    const msg = el("p", "rp-msg");
-    msg.setAttribute("aria-live", "polite");
-    const btns = el("div", "rp-btns");
-    const toggle = el("button", "rp-toggle", "止める");
-    toggle.type = "button";
-    toggle.addEventListener("click", () => { S.note = ""; const st = S.P && S.P.state(); if (st === "playing" || st === "buffering") { S.P.pause(); S.state = "paused"; } else if (S.P) { S.P.play(); S.state = "playing"; } tick(); });
-    const next = el("button", "rp-next", "次へ");
-    next.type = "button";
-    next.addEventListener("click", () => { S.note = ""; S.pick = S.i + 1; go(S.i + 1, true); });
-    const list = el("button", "rp-list", "一覧に戻る");
-    list.type = "button";
-    list.addEventListener("click", () => { if (S.single) { stop(); return; } if (window.PlaylistButton && window.PlaylistButton.openList) window.PlaylistButton.openList(S.room, S.name, S.songs); });
-    btns.append(toggle, next, list);
-    const v = el("label", "ofc-vol rp-vol");
-    const vin = el("input");
-    vin.type = "range"; vin.min = "0"; vin.max = "100"; vin.step = "1"; vin.value = String(vol());
-    vin.setAttribute("aria-label", "音量");
-    vin.addEventListener("input", () => { if (window.Office && window.Office.setVolume) window.Office.setVolume(+vin.value); if (S.P && S.P.volume) S.P.volume(+vin.value); });
-    v.append(el("span", "", "音量"), vin);
-    v.hidden = !FINE();
-    side.append(who, song, msg, btns, v);
-    d.append(yt, side);
-    doc.body.append(d);
-    d.addEventListener("pointerdown", (e) => e.stopPropagation());
-    S.dock = d;
-    S.ui = { yt, who, song, msg, toggle, next, list, vin };
-    return yt;
-  }
+  // 画面の端の小さなプレーヤー（部品は docs/dock.js）。教室だけの追加: 「次へ」・「一覧に戻る」・黒板の人の名前・PC の音量
+  const placeDock = () => { if (S.D) S.D.place(); };
+  const dockOpts = () => ({
+    id: "rp-dock", p: "rp", kind: "list", label: "教室のプレーヤー", body: ["rp-dock", "rp-tall", "rp-wide"], vol: true, stop: ["pointerdown"],
+    place: () => (S.board ? "黒板" : "教室"),
+    who: () => { if (S.board && S.who && S.board.to) S.board.to(S.who); },
+    toggle: () => { S.note = ""; const st = S.P && S.P.state(); if (st === "playing" || st === "buffering") { S.P.pause(); S.state = "paused"; } else if (S.P) { S.P.play(); S.state = "playing"; } tick(); },
+    extra: [{ k: "next", text: "次へ", click: () => { S.note = ""; S.pick = S.i + 1; go(S.i + 1, true); } }],
+    close: { k: "list", text: "一覧に戻る", click: () => { if (S.single) { stop(); return; } if (window.PlaylistButton && window.PlaylistButton.openList) window.PlaylistButton.openList(S.room, S.name, S.songs); } },
+    onYield: () => { if (S.state === "playing" || S.state === "loading") stop(); },
+    onPlace: (changed) => { if (changed) window.dispatchEvent(new Event("resize")); placeSign(); }, // 教室の絵を、プレーヤーのぶん空けて描き直す
+  });
   async function start(room, name, songs, i, one, board) {
     const single = !!one;
     if (!!board !== !!S.board && S.dock) stop(); // 教室と黒板では、続ける場所が違うので、プレーヤーを作り直す
     if (S.room !== room || !S.dock) { stop(); S.room = room; S.name = name; S.songs = songs; S.bad = new Set(); S.codes = new Map(); }
     else if (single || S.single) { S.name = name; S.bad = new Set(); S.codes = new Map(); S.msg = ""; } // 同じプレーヤーで、一覧と名札の1曲を入れかえる（指示書 114）
     S.songs = songs; S.single = single; S.who = single ? one : null; S.board = board || null;
-    const Y = await ensureYT();
-    if (!Y) { S.msg = "プレーヤーを読みこめませんでした"; return; }
+    addStyle(); // 教室の絵・黒板を、プレーヤーのぶん空ける決まり
     if (!S.dock) {
-      const box = build();
-      S.P = Y.create(box, { volume: vol, onYield: () => { if (S.state === "playing" || S.state === "loading") stop(); },
-        // 30秒鳴った曲を、生徒手帳の「聴いた曲」に残す（指示書 113）
-        meta: (id) => { const s = S.songs.find((x) => x.video_id === id); return s ? { title: s.title, artist: s.artist, aid: s.artist_id, place: S.board ? "黒板" : "教室" } : null; } });
+      const Dk = await loadDock();
+      const D = Dk && (await Dk.make(dockOpts()));
+      if (!D) { S.msg = "プレーヤーを読みこめませんでした"; return; }
+      S.D = D; S.dock = D.el; S.ui = D.ui; S.P = D.P;
     }
     placeDock();
     // 名札から1曲（指示書 114）: 「次へ」は出さず、「一覧に戻る」の所は「閉じる」
@@ -223,7 +141,6 @@ body.rp-dock .playlist-backdrop { padding-right: 236px; }
     go(i, false);
     clearInterval(S.t);
     S.t = setInterval(tick, 300);
-    window.addEventListener("resize", placeDock);
     window.addEventListener("hashchange", tick);
   }
   // i 番目の曲（かけられないと分かっている曲は飛ばす）
@@ -239,7 +156,7 @@ body.rp-dock .playlist-backdrop { padding-right: 236px; }
     S.ui.song.textContent = S.board ? `♪ ${s.title || ""}` : `♪ ${s.artist || ""} — ${s.title || ""}`;
     S.msg = "";
     S.state = "loading"; S.since = performance.now();
-    S.P.load(s.video_id);
+    S.D.load(s);
     mark();
     tick();
   }
@@ -266,16 +183,14 @@ body.rp-dock .playlist-backdrop { padding-right: 236px; }
       // 端末が自動でかけるのを止めたとき（スマホ）は、映像の中の ▶ を押してもらう
       else if (S.state === "loading" && (st === "unstarted" || st === "cued") && performance.now() - S.since > 4000) { S.state = "paused"; S.msg = "映像の ▶ を押すと始まります"; }
       else if (st === "error") {
-        const inf = S.P.info ? S.P.info() : null;
-        S.codes.set(S.i, inf && inf.err != null ? String(inf.err) : inf && !inf.ready ? "準備できず" : "番号なし");
+        const f = S.D.failed(); // 動画の側の理由（番号 100・101・150）なら、部品が3日覚える（指示書 112）
+        S.codes.set(S.i, f.code);
         S.bad.add(S.i);
         if (S.single) {
-          // 1曲だけのとき: 次へは進まずに止める（動画の側の理由なら、112 と同じく3日覚える）
-          if (O().videoSide && O().videoSide(inf && inf.err)) O().ytBlock(S.songs[S.i].video_id);
+          // 1曲だけのとき: 次へは進まずに止める
           S.state = "stopped"; S.msg = "この曲はここではかけられませんでした"; S.P.pause();
-        } else if (O().videoSide && O().videoSide(inf && inf.err)) {
-          // 動画の側の理由（番号 100・101・150）: 3日覚えて、「続けて3曲」には数えずに次へ。続けて10曲なら止める（指示書 112）
-          O().ytBlock(S.songs[S.i].video_id);
+        } else if (f.side) {
+          // 動画の側の理由: 「続けて3曲」には数えずに次へ。続けて10曲なら止める（指示書 112）
           S.skips++; mark();
           if (S.skips >= 10) { S.state = "stopped"; S.msg = "続けて10曲かけられなかったので、止めました"; S.P.pause(); }
           else { if (S.i === S.pick) S.note = skipNote(S.i); go(S.i + 1, true); return; }
@@ -293,7 +208,6 @@ body.rp-dock .playlist-backdrop { padding-right: 236px; }
     S.ui.next.disabled = S.single || S.i >= S.songs.length - 1;
     const shownMsg = S.msg || S.note;
     if (S.ui.msg.textContent !== shownMsg) S.ui.msg.textContent = shownMsg;
-    if (S.ui.vin && doc.activeElement !== S.ui.vin && +S.ui.vin.value !== vol()) S.ui.vin.value = String(vol());
     placeDock();
   }
   // 一覧の中で、今かかっている曲と、かけられない曲を分かるように
@@ -316,15 +230,11 @@ body.rp-dock .playlist-backdrop { padding-right: 236px; }
   }
   function stop() {
     clearInterval(S.t); S.t = 0;
-    window.removeEventListener("resize", placeDock);
     window.removeEventListener("hashchange", tick);
-    if (S.P) { try { S.P.pause(); if (S.P.dispose) S.P.dispose(); } catch (_) { /* よい */ } }
-    if (S.dock) S.dock.remove();
-    const had = doc.body.classList.contains("rp-tall") || doc.body.classList.contains("rp-wide");
-    doc.body.classList.remove("rp-dock", "rp-tall", "rp-wide");
+    const had = S.D ? S.D.destroy() : false;
     placeSign();
     if (had) window.dispatchEvent(new Event("resize"));
-    S.P = S.dock = S.ui = null; S.i = -1; S.state = "idle"; S.msg = ""; S.note = ""; S.room = null; S.single = false; S.who = null; S.board = null;
+    S.D = S.P = S.dock = S.ui = null; S.i = -1; S.state = "idle"; S.msg = ""; S.note = ""; S.room = null; S.single = false; S.who = null; S.board = null;
     mark();
   }
   // 名札の「▶ 1曲聴く」（指示書 114）。曲のない人（かけられない曲しかない人も）には出さない
