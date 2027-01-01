@@ -16,6 +16,7 @@
       "tour.v1": "obj", "travel.seen": "num", "school.duty": "text", "school.requests": "arr",
       "library.reading": "obj", // 図書室の読みかけ（指示書 107）。本ごとに段落・割合・時刻
       "heard.v1": "obj", // 聴いた曲（指示書 113）。曲ごとに動画の番号・曲名・人・場所・時刻
+      "fav.v1": "obj", // 好きな曲（指示書 119）。曲ごとに動画の番号・曲名・人・印をつけた時刻
     },
     carryPrefix: { "touch.tour.": "flag", "library.seen.": "day" },
     // 移さないもの（その端末だけの設定と、一時の印）。報告の表と同じ
@@ -172,11 +173,11 @@
       for (const [id, x] of Object.entries(b)) if (at(x) > at(out[id])) out[id] = x;
       return JSON.stringify(Object.fromEntries(Object.entries(out).sort((p, q) => at(q[1]).localeCompare(at(p[1]))).slice(0, 3)));
     }
-    // 聴いた曲（指示書 113）: 同じ動画は新しいほうを使い、新しい順に多くて200曲
-    if (k === "heard.v1" && isObj(a) && isObj(b)) {
+    // 聴いた曲（指示書 113）と好きな曲（119）: 同じ動画は新しいほうを使い、新しい順に多くて200曲（好きな曲は500曲）
+    if ((k === "heard.v1" || k === "fav.v1") && isObj(a) && isObj(b)) {
       const by = new Map();
       for (const x of [...(Array.isArray(a.songs) ? a.songs : []), ...(Array.isArray(b.songs) ? b.songs : [])]) if (isObj(x) && typeof x.v === "string" && (!by.has(x.v) || (+x.at || 0) > (+by.get(x.v).at || 0))) by.set(x.v, x);
-      return JSON.stringify({ v: 1, songs: [...by.values()].sort((p, q) => (+q.at || 0) - (+p.at || 0)).slice(0, 200) });
+      return JSON.stringify({ v: 1, songs: [...by.values()].sort((p, q) => (+q.at || 0) - (+p.at || 0)).slice(0, k === "fav.v1" ? 500 : 200) });
     }
     return JSON.stringify(mergeVal(a, b));
   }

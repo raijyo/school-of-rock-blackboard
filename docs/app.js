@@ -3825,9 +3825,9 @@
       office.addEventListener("toggle", () => { state.hbOffice = office.open; });
       window.Principal.records(box, { nodes: () => state.full.nodes || [], face: (n, size) => miniFace(n, size), name: (n) => dispName(n) });
     }
-    // 聴いた曲（指示書 113）: 1曲以上あるときだけ、docs/heard.js を読んで段を作る（プレーヤーもそこ）
+    // 聴いた曲（指示書 113）と好きな曲（119）: 1曲以上あるときだけ、docs/heard.js を読んで段を作る（プレーヤーもそこ）
     let heard = null;
-    if (/"v":"/.test(store.get("heard.v1") || "")) {
+    if (/"v":"/.test(store.get("heard.v1") || "") || /"v":"/.test(store.get("fav.v1") || "")) { // 好きな曲（指示書 119）があるときも
       heard = state.hbHeard || (state.hbHeard = h("section", { class: "hb-heard", hidden: "" }));
       const ctx = { person: (id) => (state.allById || (state.allById = new Map(state.all.nodes.map((x) => [x.id, x])))).get(id) || null, name: dispName,
         open: (n) => { closeHandbook(); state.reopen = n.id; location.hash = roomHash(n); } };

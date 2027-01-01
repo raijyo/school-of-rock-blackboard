@@ -5,7 +5,7 @@
  * Dock.make(o) → D。o = { id, p（class の頭）, label, kind: "list"（教室: 上の右、ボタンを1行に）| "one"（そのほか: 下の右）, body: [出ている間, 縦長, 横長] の body の class,
  *   place: 場所（"教室" など。関数でもよい）, vol: PC の音量のつまみ, who: 名前のボタンを押したとき, extra: [{ k, text, click }]（「止める」と閉じるの間）,
  *   close: { k, text, click }, stop: 後ろへ届かせないできごと, toggle: 「止める」を押したとき（なければ止める・続ける）, onYield, onPlace: 置き直したあと }
- * D = { el, ui, P, load(曲), place(), destroy() }。曲 = { video_id, title, artist, artist_id, place }
+ * D = { el, ui, P, load(曲), place(), destroy() }。曲 = { video_id, title, artist, artist_id, place }。どのプレーヤーにも「☆」（好きな曲。指示書 119）が出る
  */
 (function () {
   "use strict";
@@ -38,7 +38,10 @@
 .dk-msg:empty { display: none; }
 .dk button { min-height: 44px; min-width: 44px; padding: 4px 10px; border: 2px solid #f4f1e6; border-radius: 8px; background: #f4f1e6; color: #1d3527; font: inherit; font-size: 14px; cursor: pointer; }
 .dk button.dk-close { background: transparent; color: #f4f1e6; }
-.dk-btns { display: flex; flex-wrap: wrap; gap: 6px; }
+.dk-btns, .dk-row { display: flex; flex-wrap: wrap; gap: 6px; }
+.dk-row .dk-toggle { flex: 1 1 0; }
+.dk .dk-fav { flex: none; width: 44px; padding: 0; border-color: #ffd95a; background: transparent; color: #ffd95a; font-size: 22px; line-height: 1; }
+.dk .dk-fav[aria-pressed="true"] { background: #ffd95a; color: #1d3527; }
 .dk .dk-who { align-self: flex-start; max-width: 100%; padding: 2px 10px; border-color: #ffd95a; background: transparent; color: #ffd95a; text-align: left; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .dk .dk-who[hidden] { display: none; }
 .dk .ofc-vol { display: flex; align-items: center; gap: 8px; font-size: 13px; min-height: 36px; }
@@ -50,10 +53,13 @@
 .dk.tall .dk-msg { line-height: 1.3; }
 .dk.tall .dk-msg:empty { display: none; }
 .dk-one.tall .dk-song { -webkit-line-clamp: 3; }
-.dk-one.tall .dk-toggle { margin-top: auto; }
+.dk-one.tall .dk-row, .dk-one.tall > .dk-side > .dk-toggle { margin-top: auto; }
 .dk-list.tall .dk-btns { gap: 4px; margin-top: auto; }
 .dk-list.tall .dk-btns button { flex: 1 1 0; padding: 4px; white-space: nowrap; }
-.dk-list.tall .dk-btns button.dk-close { flex: 1 1 100%; }
+/* スマホの縦の教室: 「止める」「次へ」の下の行に「☆」と「一覧に戻る」（ボタンの行を増やさない） */
+.dk-list.tall .dk-btns button.dk-fav { flex: none; order: 2; }
+.dk-list.tall .dk-btns button.dk-close { order: 3; }
+.dk-list.tall .dk-btns button.dk-close { flex: 1 1 0; }
 .dk-list.tall .dk-song { font-size: 13px; -webkit-line-clamp: 5; }
 .dk-list.tall .dk-song:has(+ .dk-msg:not(:empty)) { -webkit-line-clamp: 2; }
 .dk-list.tall .dk-msg { font-size: 12px; -webkit-line-clamp: 4; }
@@ -81,10 +87,18 @@
     const D = { el: d, ui, P: null, song: null, o };
     if (o.who) { const w = btn("who", "", () => o.who(), c("who")); w.hidden = true; side.append(w); }
     side.append(ui.song, ui.msg);
+    // 好きな曲の印（指示書 119）。押すと ★、もう一度で外す。記録は docs/ytplayer.js
+    // 手帳のプレーヤー（o.fav: false）は、手帳の行の「☆」で印をつけるので、ここには出さない
+    const fav = btn("fav", "☆", () => { if (!D.song || !window.YTPlayer) return; Y.favSet(D.song, !Y.favHas(D.song.video_id)); });
+    const favNow = () => { const on = !!(D.song && Y.favHas(D.song.video_id)); fav.textContent = on ? "★" : "☆"; fav.setAttribute("aria-pressed", String(on)); fav.setAttribute("aria-label", on ? "好きな曲から外す" : "好きな曲に入れる"); fav.title = fav.getAttribute("aria-label"); fav.disabled = !D.song; };
+    const useFav = o.fav !== false;
+    if (useFav) { favNow(); doc.addEventListener("fav:changed", favNow); }
     const buttons = [btn("toggle", "止める", () => { if (o.toggle) o.toggle(D); else { const st = D.P.state(); if (st === "playing" || st === "buffering") D.P.pause(); else D.P.play(); } })];
     for (const x of o.extra || []) buttons.push(btn(x.k, x.text, x.click));
     buttons.push(btn(o.close.k, o.close.text, o.close.click, `${p}-${o.close.k} dk-close`));
-    if (o.kind === "list") { const row = el("div", c("btns")); row.append(...buttons); side.append(row); } else side.append(...buttons);
+    if (o.kind === "list") { const row = el("div", c("btns")); row.append(...(useFav ? [fav] : []), ...buttons); side.append(row); }
+    else if (useFav) { const row = el("div", c("row")); row.append(fav, buttons.shift()); side.append(row, ...buttons); }
+    else side.append(...buttons);
     if (o.vol) {
       const v = el("label", `ofc-vol ${p}-vol`), vin = el("input");
       vin.type = "range"; vin.min = "0"; vin.max = "100"; vin.step = "1"; vin.value = String(vol());
@@ -101,7 +115,7 @@
     // 30秒鳴った曲を、生徒手帳の「聴いた曲」に残す（指示書 113）。曲名・人・場所は、読ませた曲から
     const seen = new Map();
     D.P = Y.create(ui.yt, { volume: vol, onYield: () => o.onYield && o.onYield(D), meta: (id) => { const s = seen.get(id); return s ? { title: s.title, artist: s.artist, aid: s.artist_id, place: s.place || (typeof o.place === "function" ? o.place() : o.place) } : null; } });
-    D.load = (s) => { D.song = s; seen.set(s.video_id, s); D.P.load(s.video_id); };
+    D.load = (s) => { D.song = s; seen.set(s.video_id, s); if (useFav) favNow(); D.P.load(s.video_id); };
     D.failed = () => failed(D);
     const [bOn, bTall, bWide] = o.body;
     D.place = () => {
@@ -115,6 +129,7 @@
     window.addEventListener("resize", D.place);
     D.destroy = () => {
       window.removeEventListener("resize", D.place);
+      doc.removeEventListener("fav:changed", favNow);
       try { D.P.pause(); if (D.P.dispose) D.P.dispose(); } catch (_) { /* よい */ }
       d.remove();
       const had = o.body.some((k) => doc.body.classList.contains(k));
