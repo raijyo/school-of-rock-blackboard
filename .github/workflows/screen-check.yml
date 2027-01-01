@@ -50,10 +50,29 @@ jobs:
           node-version: "22"
           cache: npm
           cache-dependency-path: tests/package-lock.json
+      # Playwright が使う文字などの部品（apt の .deb）は、前の回に取ったものを使い回す。apt の取り寄せ先が混んでいて、
+      # 入れるだけで3分かかる回があったため（指示書 121）。機械の版か Playwright の版が変わったら、取り直す
+      - name: 機械の版
+        id: img
+        run: echo "v=${ImageOS:-x}-${ImageVersion:-x}" >> "$GITHUB_OUTPUT"
+      - name: 前に取った部品
+        uses: actions/cache@v4
+        with:
+          path: ~/pw-debs
+          key: pw-debs-${{ steps.img.outputs.v }}-${{ hashFiles('tests/package-lock.json') }}
       - name: Playwright を入れる
         run: |
           npm ci
-          npx playwright install --with-deps chromium
+          if ls ~/pw-debs/*.deb >/dev/null 2>&1 && sudo dpkg -i ~/pw-debs/*.deb >/dev/null 2>&1; then
+            echo "前に取った部品を入れた（$(ls ~/pw-debs/*.deb | wc -l)個）"
+            npx playwright install chromium
+          else
+            echo 'Binary::apt::APT::Keep-Downloaded-Packages "true"; APT::Keep-Downloaded-Packages "true";' | sudo tee /etc/apt/apt.conf.d/99keep-debs >/dev/null
+            npx playwright install --with-deps chromium
+            mkdir -p ~/pw-debs && cp /var/cache/apt/archives/*.deb ~/pw-debs/ 2>/dev/null || true
+            echo "取った部品: $(ls ~/pw-debs/*.deb 2>/dev/null | wc -l)個"
+            ls ~/pw-debs/*.deb >/dev/null 2>&1 || rm -rf ~/pw-debs # 取れなかったときは、空のまま残さない（次の回も取り直す）
+          fi
       - name: データを分けた形にする（指示書 077。分ける前の日のデータでも、分けた形で確かめる。分けてあれば何もしない）
         working-directory: .
         run: python3 scripts/ids.py --split docs/data/graph.json
