@@ -183,6 +183,23 @@ test("重なり（086）: 教室で生徒の吹き出しが出ている間と、
     await expect.poll(async () => (await page.evaluate(() => window.School._room())).scene, { timeout: 15_000 }).toBe("classroom");
     await page.waitForTimeout(1500);
     all.push(...(await check(page, testInfo, `${ed} 教室 はじめ`)));
+    // 画面が変わるたびに、吹き出しと下の案内の文が重なっていないかも見る（一瞬だけの重なりを、たまたまでなく見つける）
+    await page.evaluate(() => {
+      window.__hintHits = [];
+      const tick = () => {
+        if (!window.__hintHits) return;
+        const h = document.querySelector("#school-overlay .school-hint");
+        if (h && getComputedStyle(h).visibility !== "hidden") {
+          const a = h.getBoundingClientRect();
+          for (const e of document.querySelectorAll("#school-overlay .speech:not([hidden])")) {
+            const b = e.getBoundingClientRect();
+            if (Math.min(a.right, b.right) - Math.max(a.left, b.left) > 1 && Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 1) window.__hintHits.push(e.textContent.slice(0, 16));
+          }
+        }
+        requestAnimationFrame(tick);
+      };
+      requestAnimationFrame(tick);
+    });
     await page.evaluate(() => window.School._speed(4)); // 話す間合いを早める（確認用）
     let seen = 0;
     for (let k = 0; k < 24 && seen < 6; k++) {
@@ -196,6 +213,8 @@ test("重なり（086）: 教室で生徒の吹き出しが出ている間と、
     await page.evaluate(() => window.School._speed(1));
     console.log(`OVL086 ${testInfo.project.name} ${ed} 生徒が話した回数=${said} 見た回数=${seen}`);
     expect(said, "生徒が話した").toBeGreaterThan(0);
+    const hits = await page.evaluate(() => { const r = window.__hintHits; window.__hintHits = null; return r; });
+    expect([...new Set(hits)], "吹き出しが下の案内の文に重なった").toEqual([]);
   }
   expect(all).toEqual([]);
 });
