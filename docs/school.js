@@ -3860,7 +3860,10 @@
       // 下のボタンの上（教室の絵の下の端より下）→ 上の札の下（教室の絵の上の端より上）
       for (const y of [lowTop - h - 2, lowTop - h - 6, topB + 2, topB + 6]) { el.style.bottom = "auto"; el.style.top = `${Math.round(y)}px`; if (ok()) return; }
     }
+    // どこにも入らない間（生徒の吹き出しが上下の空きをふさいでいるときなど）は隠す。吹き出しが消えると、次の見直しでまた出る
+    // （前は元の所に戻していたので、地図のボタンや吹き出しに重なることがあった。指示書 108 の確認で見つけた）
     el.style.top = ""; el.style.bottom = "";
+    el.style.visibility = "hidden";
   }
 
 
