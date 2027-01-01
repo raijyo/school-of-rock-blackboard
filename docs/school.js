@@ -4007,8 +4007,9 @@
     const dk = document.getElementById("rp-dock"); // 曲のプレーヤー（PC は右上、スマホの縦は下）の下に入れない
     if (dk) { const d = dk.getBoundingClientRect(); if (dk.classList.contains("tall")) H = d.top; else W = d.left; }
     let r = el.getBoundingClientRect();
-    // その人の言葉などで縦に長く、入りきらないときは、幅を広げる（それでも入らなければ、中をスクロール）
-    if (dk && r.height > H - 8 && !el.style.width) {
+    // その人の言葉などで縦に長く、入りきらないときは、幅を広げる（それでも入らなければ、中をスクロール）。
+    // プレーヤーがないときも同じ（画面の端の人は札が細くなり、いちばん長い言葉で画面の下に切れていた。指示書 117）
+    if (r.height > H - 8 && !el.style.width) {
       el.style.width = `${Math.min(W - 16, 320)}px`; el.style.maxWidth = "none";
       if (el.offsetHeight > H - 8) { el.style.maxHeight = `${Math.round(H - 8)}px`; el.style.overflowY = "auto"; el.style.boxSizing = "border-box"; }
       r = el.getBoundingClientRect();
@@ -5786,6 +5787,7 @@
     const menu = overlay.querySelector(".staff-menu");
     staff.picked = q.n.id;
     q.wave = 1;
+    for (const k of ["width", "maxWidth", "maxHeight", "overflowY", "boxSizing"]) menu.style[k] = ""; // fitNow が広げた分を戻す
     menu.replaceChildren();
     const b = document.createElement("b");
     b.textContent = q.n.ja || q.n.name;

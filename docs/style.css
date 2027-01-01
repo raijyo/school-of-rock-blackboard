@@ -327,7 +327,7 @@ body.panel-dragging, body.panel-dragging * { cursor: ew-resize !important; -webk
 .name-tag b { font-size: 17px; font-weight: normal; }
 .name-tag small { font-size: 12px; opacity: .8; }
 .name-tag button { margin-top: 4px; background: #f4f1e6; color: #1d3527; border: 0; border-radius: 8px; padding: 6px 10px;
-  font-family: var(--font); font-size: 14px; cursor: pointer; }
+  font-family: var(--font); font-size: 14px; cursor: pointer; min-height: 44px; }
 .seat-face { position: absolute; border-radius: 4px; background-repeat: no-repeat; box-shadow: 0 0 0 2px #1d2030;
   pointer-events: none !important; }
 .seat-face[hidden] { display: none; }
@@ -697,12 +697,12 @@ body.panel-dragging, body.panel-dragging * { cursor: ew-resize !important; -webk
 .staff-name { display: flex; flex-direction: column; align-items: center; line-height: 1.2; padding: 1px 4px; }
 .staff-name b { font-weight: normal; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .staff-name small { font-size: .8em; opacity: .85; white-space: nowrap; }
-.staff-menu { position: absolute; transform: translate(-50%, -100%); z-index: 4; background: rgba(20,40,28,.96); border: 2px solid #f4f1e6;
+.staff-menu { position: absolute; transform: translate(-50%, -100%); z-index: 8; /* 押せる物の目印より手前（名札と同じ。指示書 117） */ background: rgba(20,40,28,.96); border: 2px solid #f4f1e6;
   border-radius: 10px; padding: 10px 12px; color: #f4f1e6; display: flex; flex-direction: column; gap: 6px; align-items: stretch;
   font-family: var(--font); min-width: 180px; max-width: 240px; text-align: center; }
 .staff-menu b { font-size: 17px; font-weight: normal; }
 .staff-menu small { font-size: 12px; opacity: .8; }
-.staff-menu button { background: #f4f1e6; color: #1d3527; border: 0; border-radius: 8px; padding: 7px 10px; font-family: var(--font); font-size: 15px; cursor: pointer; }
+.staff-menu button { background: #f4f1e6; color: #1d3527; border: 0; border-radius: 8px; padding: 7px 10px; font-family: var(--font); font-size: 15px; cursor: pointer; min-height: 44px; }
 .staff-menu .to-lesson { background: #f3d86b; }
 .staff-menu .close { background: transparent; color: #f4f1e6; border: 1px solid rgba(244,241,230,.5); }
 
@@ -1202,7 +1202,7 @@ body.deep-on { overflow: hidden; }
 .own-quote { border-top: 1px solid rgba(244,241,230,.35); padding-top: 6px; margin-top: 2px; text-align: left; width: 100%; }
 .own-quote p { margin: 2px 0; font-size: 15px; line-height: 1.45; }
 .name-tag .own-quote small, .staff-menu .own-quote small { font-size: 15px; opacity: .85; }
-.own-quote a { color: #f3d86b; }
+.own-quote a { color: #f3d86b; display: inline-flex; align-items: center; min-height: 44px; min-width: 44px; padding: 0 4px; } /* 押せる大きさを44に（指示書 117） */
 .name-tag:has(.own-quote), .staff-menu:has(.own-quote) { max-width: min(280px, 88vw); }
 
 /* 特別授業の深い解説（指示書 043）: 目次、文の中の「▶ 聴く」、プレーヤーへ戻るボタン、授業の中の入口 */
@@ -1230,7 +1230,7 @@ body.deep-on { overflow: hidden; }
   background: #1d3527; color: #f4f1e6; border: 2px solid #f4f1e6; border-radius: 12px; display: flex; flex-direction: column; font: 15px/1.55 var(--font, sans-serif); box-shadow: 0 6px 24px rgba(0,0,0,.6); }
 .items-head { display: flex; gap: 8px; align-items: center; padding: 8px; border-bottom: 1px solid rgba(244,241,230,.3); }
 .items-tabs { display: flex; gap: 6px; flex: 1; flex-wrap: wrap; }
-.items-tab, .items-close, .items-reset, .items-reset-yes, .items-reset-no, .book-board { font: 15px var(--font, sans-serif); border-radius: 8px; border: 0; padding: 6px 10px; cursor: pointer; }
+.items-tab, .items-close, .items-reset, .items-reset-yes, .items-reset-no, .book-board { font: 15px var(--font, sans-serif); border-radius: 8px; border: 0; padding: 6px 10px; cursor: pointer; min-height: 44px; }
 .items-tab { background: rgba(244,241,230,.15); color: #f4f1e6; }
 .items-tab.on { background: #f4f1e6; color: #1d3527; }
 .items-close { background: transparent; color: #f4f1e6; border: 1px solid rgba(244,241,230,.5); }
@@ -1255,7 +1255,7 @@ button.items-card { cursor: pointer; }
 .book-row p { margin: 2px 0; }
 .book-meta { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
 .book-meta small { font-size: 15px; opacity: .85; }
-.book-meta a { color: #f3d86b; }
+.book-meta a { color: #f3d86b; display: inline-flex; align-items: center; min-height: 44px; min-width: 44px; } /* 押せる大きさを44に（指示書 117） */
 .book-board { background: #f4f1e6; color: #1d3527; }
 .items-foot { padding: 8px; border-top: 1px solid rgba(244,241,230,.3); display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
 .items-reset { background: transparent; color: #f4f1e6; border: 1px solid rgba(244,241,230,.5); }
