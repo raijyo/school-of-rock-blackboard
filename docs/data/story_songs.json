@@ -16,12 +16,11 @@
    "checked": "2026-12-29"
   },
   "056e4f3e-d505-4dad-8ec1-d04f521cbb56": {
-   "song": "Giorgio by Moroder",
-   "video_id": "zhl-Cs1-sG4",
-   "video_title": "Daft Punk - Giorgio by Moroder (Official Audio)",
-   "video_channel": "DaftPunkVEVO",
-   "seconds": 554,
-   "checked": "2026-12-31"
+   "song": "Around the World",
+   "video_id": "ARfJ55bUAw0",
+   "video_title": "Around the World (Radio Edit)",
+   "video_channel": "Daft Punk - Topic",
+   "checked": "2027-01-01"
   },
   "06fb1c8b-566e-4cb2-985b-b467c90781d4": {
    "song": "Purple Haze",
@@ -41,6 +40,13 @@
    "song": "BARON",
    "video_id": "",
    "checked": "2026-12-31"
+  },
+  "09ff1fe8-d61c-4b98-bb82-18487c74d7b7": {
+   "song": "Nocturne in E-flat major, Op. 9 No. 2",
+   "video_id": "zql8G-4gE7w",
+   "video_title": "Nocturne in E Flat Major, Op. 9, No. 2",
+   "video_channel": "Frédéric Chopin - Topic",
+   "checked": "2027-01-01"
   },
   "0febdcf7-4e1f-4661-9493-b40427de2c13": {
    "song": "C.R.E.A.M.",
@@ -71,12 +77,33 @@
    "video_channel": "Kanye West - Topic",
    "checked": "2026-12-30"
   },
+  "16dad944-c492-43dd-88ed-e0b7ac520c40": {
+   "song": "Marcus Garvey",
+   "video_id": "E--IBhs85fM",
+   "video_title": "Marcus Garvey",
+   "video_channel": "Burning Spear - Topic",
+   "checked": "2027-01-01"
+  },
+  "1d543e07-d0d2-4834-a8db-d65c50c2a856": {
+   "song": "Jolene",
+   "video_id": "Ixrje2rXLMA",
+   "video_title": "Dolly Parton - Jolene (Official Audio)",
+   "video_channel": "DollyPartonVEVO",
+   "checked": "2027-01-01"
+  },
   "1ee18fb3-18a6-4c7f-8ba0-bc41cdd0462e": {
    "song": "Superstition",
    "video_id": "ftdZ363R9kQ",
    "video_title": "Superstition",
    "video_channel": "Stevie Wonder - Topic",
    "checked": "2026-12-30"
+  },
+  "1f9df192-a621-4f54-8850-2c5373b7eac9": {
+   "song": "Symphony No. 5",
+   "video_id": "F--aXPND2Dc",
+   "video_title": "Symphony No. 5 In C Minor Op. 67 Part 1",
+   "video_channel": "Ludwig van Beethoven - Topic",
+   "checked": "2027-01-01"
   },
   "20ff3303-4fe2-4a47-a1b6-291e26aa3438": {
    "song": "Papa's Got a Brand New Bag",
@@ -85,12 +112,27 @@
    "video_channel": "James Brown - Topic",
    "checked": "2026-12-30"
   },
+  "255e2420-5b02-452b-9771-0512ebe78090": {
+   "song": "Now You're Gone",
+   "video_id": "V2M5EarooCI",
+   "video_title": "Now You're Gone (feat. DJ Mental Theos Bazzheadz) (Radio Edit)",
+   "video_channel": "Basshunter - Topic",
+   "checked": "2027-01-01"
+  },
   "27613b78-1b9d-4ec3-9db5-fa0743465fdd": {
    "song": "Cantaloupe Island",
    "video_id": "otFVFLtRF_s",
    "video_title": "Cantaloupe Island (Remastered 1999/Rudy Van Gelder Edition)",
    "video_channel": "Herbie Hancock - Topic",
    "checked": "2026-12-30"
+  },
+  "27e2997f-f7a1-4353-bcc4-57b9274fa9a4": {
+   "song": "ギミチョコ！！",
+   "video_id": "WIKqgE4BwAY",
+   "checked": "2027-01-01",
+   "video_title": "BABYMETAL - ギミチョコ！！- Gimme chocolate!! (OFFICIAL)",
+   "video_channel": "BABYMETAL",
+   "seconds": 244
   },
   "2944824d-4c26-476f-a981-be849081942f": {
    "song": "Little Girl Blue",
@@ -100,12 +142,27 @@
    "seconds": 258,
    "checked": "2026-12-31"
   },
+  "29730ee3-e1c7-4e28-9ccd-3a0e6b0e8103": {
+   "song": "Pressure Drop",
+   "video_id": "DKVB_CtU8XQ",
+   "checked": "2027-01-01",
+   "video_title": "Pressure Drop",
+   "video_channel": "Toots & The Maytals - Topic",
+   "seconds": 230
+  },
   "2993f855-403f-4c6a-bea9-088cd5d354dc": {
    "song": "Hound Dog",
    "video_id": "oUYWjktGpuI",
    "video_title": "Hound Dog",
    "video_channel": "Big Mama Thornton - Topic",
    "checked": "2026-12-29"
+  },
+  "2caa54a7-b08c-41da-b892-3a41abe778be": {
+   "song": "The Harder They Come",
+   "video_id": "pmc5H6zAi6M",
+   "video_title": "The Harder They Come",
+   "video_channel": "Jimmy Cliff - Topic",
+   "checked": "2027-01-01"
   },
   "2ce02909-598b-44ef-a456-151ba0a3bd70": {
    "song": "I Got a Woman",
@@ -120,6 +177,20 @@
    "video_title": "Respect",
    "video_channel": "Aretha Franklin - Topic",
    "checked": "2026-12-30"
+  },
+  "302bd7b9-d012-4360-897a-93b00c855680": {
+   "song": "The World Is Mine",
+   "video_id": "13EsiCjsssY",
+   "video_title": "David Guetta - The World is Mine (Official Video)",
+   "video_channel": "David Guetta",
+   "checked": "2027-01-01"
+  },
+  "37367b2f-69e4-4df2-9e64-75ca6204764b": {
+   "song": "Ku Klux Klan",
+   "video_id": "gLIfB7nqgG0",
+   "video_title": "Ku Klux Klan",
+   "video_channel": "Steel Pulse - Topic",
+   "checked": "2027-01-01"
   },
   "381086ea-f511-4aba-bdf9-71c753dc5077": {
    "song": "Alright",
@@ -148,6 +219,13 @@
    "video_title": "Misery Business",
    "video_channel": "Paramore - Topic",
    "checked": "2026-12-29"
+  },
+  "486067ad-56d6-48b5-957b-d6cfe3e1af73": {
+   "song": "Polyrhythm",
+   "video_id": "XDtq9Q5W_zA",
+   "video_title": "Polyrhythm",
+   "video_channel": "Perfume - Topic",
+   "checked": "2027-01-01"
   },
   "5441c29d-3602-4898-b1a1-b77fa23b8e50": {
    "song": "Space Oddity",
@@ -192,12 +270,11 @@
    "checked": "2026-12-29"
   },
   "668fd73c-bf54-4310-a139-305517f05311": {
-   "song": "Blue Eyes Crying in the Rain",
-   "video_id": "vvA1iOwnnew",
-   "video_title": "Blue Eyes Crying in the Rain",
+   "song": "On the Road Again",
+   "video_id": "1cGeNhPVr3s",
+   "video_title": "On The Road Again (Album Version)",
    "video_channel": "Willie Nelson - Topic",
-   "seconds": 139,
-   "checked": "2026-12-31"
+   "checked": "2027-01-01"
   },
   "6c8fd0be-d961-454c-aee0-4366a6dbc993": {
    "song": "You Send Me",
@@ -206,13 +283,19 @@
    "video_channel": "Sam Cooke - Topic",
    "checked": "2026-12-30"
   },
+  "7113aab7-628f-4050-ae49-dbecac110ca8": {
+   "song": "Red Red Wine",
+   "video_id": "UidFA-dP8GQ",
+   "video_title": "Red Red Wine (Remastered 2009)",
+   "video_channel": "UB40 - Topic",
+   "checked": "2027-01-01"
+  },
   "72c536dc-7137-4477-a521-567eeb840fa8": {
-   "song": "Like a Rolling Stone",
-   "video_id": "ZAigkYd0ipE",
-   "video_title": "Like a Rolling Stone",
+   "song": "Blowin' in the Wind",
+   "video_id": "cQBVgtcR2rM",
+   "video_title": "Blowin' in the Wind",
    "video_channel": "BOB DYLAN - Topic",
-   "seconds": 369,
-   "checked": "2026-12-31"
+   "checked": "2027-01-01"
   },
   "79239441-bfd5-4981-a70c-55c3f15c1287": {
    "song": "Like a Virgin",
@@ -242,12 +325,26 @@
    "video_channel": "Jean-Michel Jarre",
    "checked": "2026-12-31"
   },
+  "87ac7e25-f278-47a0-b109-5eb131dc96b6": {
+   "song": "Guns of Navarone",
+   "video_id": "DTol7Wm_NiQ",
+   "video_title": "Guns Of Navarone",
+   "video_channel": "The Skatalites - Topic",
+   "checked": "2027-01-01"
+  },
   "8a8bbba6-72f7-4900-a306-c40b94f2631b": {
    "song": "Cross Road Blues",
    "video_id": "bJ_7nYEpkBo",
    "video_title": "Cross Road Blues",
    "video_channel": "Robert Johnson - Topic",
    "checked": "2026-12-29"
+  },
+  "8ac5bea6-3a62-4e28-9df7-03f24d4c06fc": {
+   "song": "Israelites",
+   "video_id": "yLPcpMw5wJM",
+   "video_title": "Israelites",
+   "video_channel": "Desmond Dekker - Topic",
+   "checked": "2027-01-01"
   },
   "8e8c7417-c905-46b1-b42a-5260b4274ed4": {
    "song": "Round Midnight",
@@ -256,12 +353,33 @@
    "video_channel": "Thelonious Monk - Topic",
    "checked": "2026-12-29"
   },
+  "906bddec-bc73-49f8-ac1e-eaee691c6cf9": {
+   "song": "Lovesick Blues",
+   "video_id": "YqIZtL45gu4",
+   "video_title": "Lovesick Blues",
+   "video_channel": "Hank Williams - Topic",
+   "checked": "2027-01-01"
+  },
+  "93e3c4cf-2ca5-4e0a-8529-191d769aa563": {
+   "song": "Born Slippy (Nuxx)",
+   "video_id": "CkHdBf-8PZE",
+   "video_title": "Born Slippy (Nuxx)",
+   "video_channel": "Underworld - Topic",
+   "checked": "2027-01-01"
+  },
   "95c2339b-8277-49a6-9aaf-08d8eeeaa0be": {
    "song": "Tutti Frutti",
    "video_id": "ivhauEr3KxU",
    "video_title": "Little Richard - Tutti Frutti (Official Lyric Video)",
    "video_channel": "Little Richard",
    "checked": "2026-12-30"
+  },
+  "99ea432a-e3d8-42cb-9d5e-db316a6a8458": {
+   "song": "Pink Moon",
+   "video_id": "xqe6TF2y8i4",
+   "video_title": "Nick Drake - Pink Moon",
+   "video_channel": "NickDrakeVEVO",
+   "checked": "2027-01-01"
   },
   "9beb62b2-88db-4cea-801e-162cd344ee53": {
    "song": "(You Gotta) Fight for Your Right (To Party!)",
@@ -276,6 +394,20 @@
    "video_title": "Light My Fire (2017 Remaster)",
    "video_channel": "The Doors - Topic",
    "checked": "2026-12-29"
+  },
+  "af18a9bc-e4ab-4068-9489-b64e8186fcf1": {
+   "song": "If I Had a Hammer",
+   "video_id": "VO39e5Uznu4",
+   "video_title": "If I Had a Hammer (Hammer Song)",
+   "video_channel": "Pete Seeger - Topic",
+   "checked": "2027-01-01"
+  },
+  "af75ebe4-3ab1-423d-a499-2a6f9d011ce2": {
+   "song": "Roast Fish & Cornbread",
+   "video_id": "yuL2CynOtD8",
+   "video_title": "Roast Fish & Cornbread",
+   "video_channel": "Lee \"Scratch\" Perry - Topic",
+   "checked": "2027-01-01"
   },
   "afdb7919-059d-43c1-b668-ba1d265e7e42": {
    "song": "I Heard It Through the Grapevine",
@@ -341,12 +473,26 @@
    "video_channel": "Howlin' Wolf - Topic",
    "checked": "2026-12-29"
   },
+  "cbd827e1-4e38-427e-a436-642683433732": {
+   "song": "This Land Is Your Land",
+   "video_id": "Ol0rRdF5L1c",
+   "video_title": "This Land is Your Land",
+   "video_channel": "Woody Guthrie - Topic",
+   "checked": "2027-01-01"
+  },
   "cfbc0924-0035-4d6c-8197-f024653af823": {
    "song": "N.Y. State of Mind",
    "video_id": "aKcZTyojUM8",
    "video_title": "N.Y. State of Mind",
    "video_channel": "Nas - Topic",
    "checked": "2026-12-31"
+  },
+  "d43d12a1-2dc9-4257-a2fd-0a3bb1081b86": {
+   "song": "I Walk the Line",
+   "video_id": "J-6fW66IUY4",
+   "video_title": "I Walk the Line",
+   "video_channel": "Johnny Cash - Topic",
+   "checked": "2027-01-01"
   },
   "d59c4cda-11d9-48db-8bfe-b557ee602aed": {
    "song": "Strange Fruit",
@@ -390,6 +536,20 @@
    "video_title": "A Night In Tunisia",
    "video_channel": "Dizzy Gillespie - Topic",
    "checked": "2026-12-29"
+  },
+  "ed2ac1e9-d51d-4eff-a2c2-85e81abd6360": {
+   "song": "One Love",
+   "video_id": "0Tgl0Ok2Pjg",
+   "video_title": "\"One Love/People Get Ready\" - Bob Marley & The Wailers | Exodus (1977)",
+   "video_channel": "Bob Marley",
+   "checked": "2027-01-01"
+  },
+  "eefd7c1e-abcf-4ccc-ba60-0fd435c9061f": {
+   "song": "Ride of the Valkyries",
+   "video_id": "UCO8DQ9ocos",
+   "video_title": "Ride of the Valkyries (by Wagner)",
+   "video_channel": "Richard Wagner - Topic",
+   "checked": "2027-01-01"
   },
   "f27ec8db-af05-4f36-916e-3d57f91ecf5e": {
    "song": "Billie Jean",

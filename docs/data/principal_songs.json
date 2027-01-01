@@ -595,6 +595,40 @@
    "song": "風をあつめて",
    "video_id": "",
    "checked": "2027-01-01"
+  },
+  "078be324-de92-4c72-9371-65bdcf324154::HOSONO HOUSE": {
+   "song": "恋は桃色",
+   "video_id": "aYuIRxm0Zas",
+   "checked": "2027-01-01",
+   "video_title": "恋は桃色",
+   "video_channel": "Haruomi Hosono - Topic",
+   "seconds": 169
+  },
+  "0d27f48b-c8d7-464b-85e5-5a2b823436c9::ひこうき雲": {
+   "song": "ひこうき雲",
+   "video_id": "SlXL1A7rrxo",
+   "checked": "2027-01-01",
+   "video_title": "松任谷由実 - ひこうき雲 (Yumi Arai The Concert with old Friends)",
+   "video_channel": "松任谷由実",
+   "seconds": 212
+  },
+  "e4aa4f0c-3d21-4ad2-ad2a-7d34da50373e::A LONG VACATION": {
+   "song": "君は天然色",
+   "video_id": "",
+   "checked": "2027-01-01"
+  },
+  "200f9a9d-8d9d-47de-853a-c89c12d14212::憂歌団": {
+   "song": "嫌んなった",
+   "video_id": "",
+   "checked": "2027-01-01"
+  },
+  "985c709c-7771-4de3-9024-7bda29ebe3f9::Come Away with Me": {
+   "song": "Don't Know Why",
+   "video_id": "tO4dxvguQDk",
+   "checked": "2027-01-01",
+   "video_title": "Norah Jones - Don't Know Why",
+   "video_channel": "norahjonesVEVO",
+   "seconds": 183
   }
  }
 }

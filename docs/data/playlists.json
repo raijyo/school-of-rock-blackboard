@@ -298,7 +298,41 @@
       "checked": "2026-12-29"
     }
   ],
-  "classical": [],
+  "classical": [
+    {
+      "artist_id": "1f9df192-a621-4f54-8850-2c5373b7eac9",
+      "artist": "Ludwig van Beethoven",
+      "title": "Symphony No. 5",
+      "year": "1808",
+      "why": "冒頭の四音が姿を変えて繰り返され、終楽章ではトロンボーンを加えてハ長調に至る。",
+      "video_id": "F--aXPND2Dc",
+      "video_title": "Symphony No. 5 In C Minor Op. 67 Part 1",
+      "video_channel": "Ludwig van Beethoven - Topic",
+      "checked": "2027-01-01"
+    },
+    {
+      "artist_id": "09ff1fe8-d61c-4b98-bb82-18487c74d7b7",
+      "artist": "Frédéric Chopin",
+      "title": "Nocturne in E-flat major, Op. 9 No. 2",
+      "year": "1832",
+      "why": "変ホ長調の旋律が戻るたびに装飾が増え、左手は十二拍子の揺れを保つ。",
+      "video_id": "zql8G-4gE7w",
+      "video_title": "Nocturne in E Flat Major, Op. 9, No. 2",
+      "video_channel": "Frédéric Chopin - Topic",
+      "checked": "2027-01-01"
+    },
+    {
+      "artist_id": "eefd7c1e-abcf-4ccc-ba60-0fd435c9061f",
+      "artist": "Richard Wagner",
+      "title": "Ride of the Valkyries",
+      "year": "1856",
+      "why": "楽劇の第三幕を開く音楽で、映画『地獄の黙示録』ではヘリの襲撃に使われた。",
+      "video_id": "UCO8DQ9ocos",
+      "video_title": "Ride of the Valkyries (by Wagner)",
+      "video_channel": "Richard Wagner - Topic",
+      "checked": "2027-01-01"
+    }
+  ],
   "electronic": [
     {
       "artist_id": "5700dcd4-c139-4f31-aa3e-6382b9af9032",
@@ -378,6 +412,17 @@
       "checked": "2026-12-31"
     },
     {
+      "artist_id": "93e3c4cf-2ca5-4e0a-8529-191d769aa563",
+      "artist": "Underworld",
+      "title": "Born Slippy (Nuxx)",
+      "year": "1995",
+      "why": "別曲のシングルのＢ面に入っていた音源が、映画『トレインスポッティング』の終幕で使われた。",
+      "video_id": "CkHdBf-8PZE",
+      "video_title": "Born Slippy (Nuxx)",
+      "video_channel": "Underworld - Topic",
+      "checked": "2027-01-01"
+    },
+    {
       "artist_id": "2841d983-f8c3-432a-af02-7407a84580a8",
       "artist": "Merzbow",
       "title": "Woodpecker No. 1",
@@ -387,9 +432,483 @@
       "video_title": "Woodpecker No. 1",
       "video_channel": "Merzbow - Topic",
       "checked": "2026-12-31"
+    },
+    {
+      "artist_id": "4a4ee089-93b1-4470-af9a-6ff575d32704",
+      "artist": "The Prodigy",
+      "title": "Firestarter",
+      "year": "1996",
+      "why": "ダンサーだったキース・フリントが初めて主唱し、ブリーダーズのギターの断片がうなる。",
+      "video_id": "wmin5WkOuPw",
+      "video_title": "The Prodigy - Firestarter (Official Video)",
+      "video_channel": "The Prodigy",
+      "checked": "2027-01-01"
+    },
+    {
+      "artist_id": "056e4f3e-d505-4dad-8ec1-d04f521cbb56",
+      "artist": "Daft Punk",
+      "title": "Around the World",
+      "year": "1997",
+      "why": "ミシェル・ゴンドリーの映像では、ロボットや骸骨などの踊り手がそれぞれ異なる音のパートを表す。",
+      "video_id": "ARfJ55bUAw0",
+      "video_title": "Around the World (Radio Edit)",
+      "video_channel": "Daft Punk - Topic",
+      "checked": "2027-01-01"
+    },
+    {
+      "artist_id": "302bd7b9-d012-4360-897a-93b00c855680",
+      "artist": "David Guetta",
+      "title": "The World Is Mine",
+      "year": "2004",
+      "why": "ＪＤ・デイヴィスの声に、シンプル・マインズの曲から取った旋律をハウスの拍で合わせた。",
+      "video_id": "13EsiCjsssY",
+      "video_title": "David Guetta - The World is Mine (Official Video)",
+      "video_channel": "David Guetta",
+      "checked": "2027-01-01"
+    },
+    {
+      "artist_id": "255e2420-5b02-452b-9771-0512ebe78090",
+      "artist": "Basshunter",
+      "title": "Now You're Gone",
+      "year": "2007",
+      "why": "スウェーデン語でネット上の友人を歌った曲の旋律が、別の英語詞を付けて失恋の歌になった。",
+      "video_id": "V2M5EarooCI",
+      "video_title": "Now You're Gone (feat. DJ Mental Theos Bazzheadz) (Radio Edit)",
+      "video_channel": "Basshunter - Topic",
+      "checked": "2027-01-01"
+    },
+    {
+      "artist_id": "486067ad-56d6-48b5-957b-d6cfe3e1af73",
+      "artist": "Perfume",
+      "title": "Polyrhythm",
+      "year": "2007",
+      "why": "公共のリサイクル啓発ＣＭに使われ、間奏では声と伴奏が異なる長さの周期で反復する。",
+      "video_id": "XDtq9Q5W_zA",
+      "video_title": "Polyrhythm",
+      "video_channel": "Perfume - Topic",
+      "checked": "2027-01-01"
+    },
+    {
+      "artist_id": "8dd98bdc-80ec-4e93-8509-2f46bafc09a7",
+      "artist": "Calvin Harris",
+      "title": "I'm Not Alone",
+      "year": "2009",
+      "why": "打ち込みを抑えた歌の導入から、太いシンセのフレーズと四つ打ちが一気に飛び込む。",
+      "video_id": "rpLIVunCKmw",
+      "video_title": "I'm Not Alone (Extended Mix)",
+      "video_channel": "Calvin Harris - Topic",
+      "checked": "2027-01-01"
+    },
+    {
+      "artist_id": "ab2528d9-719f-4261-8098-21849222a0f2",
+      "artist": "Stromae",
+      "title": "Alors on danse",
+      "year": "2009",
+      "why": "仕事や借金の悩みをフランス語でまくし立て、反復するサックス風の音が踊りへの逃避を誘う。",
+      "video_id": "J9yzoTHP9HY",
+      "video_title": "STROMAE - Alors on danse (official videoclip)",
+      "video_channel": "Stromae",
+      "checked": "2027-01-01"
+    },
+    {
+      "artist_id": "e127363c-1cbb-41de-8e7d-627a2382dfce",
+      "artist": "Avicii",
+      "title": "Levels",
+      "year": "2011",
+      "why": "エタ・ジェイムズのゴスペル調の歌声を借り、シンセの反復が続く中盤に声だけの見せ場を作った。",
+      "video_id": "wDuoOapZ9Z0",
+      "video_title": "Levels (Original Version)",
+      "video_channel": "Avicii - Topic",
+      "checked": "2027-01-01"
+    },
+    {
+      "artist_id": "8dc08b1f-e393-4f85-a5dd-300f7693a8b8",
+      "artist": "James Blake",
+      "title": "The Wilhelm Scream",
+      "year": "2011",
+      "why": "父ジェイムズ・リザーランドの曲を元に、同じ歌の反復を膨らむ電子音で少しずつ覆っていく。",
+      "video_id": "isIABK-0ohQ",
+      "video_title": "James Blake - The Wilhelm Scream (Official Video)",
+      "video_channel": "JamesBlakeVEVO",
+      "checked": "2027-01-01"
+    },
+    {
+      "artist_id": "a39acc4a-985e-4173-a9ed-f325f2d3bc1c",
+      "artist": "Steve Aoki",
+      "title": "Turbulence",
+      "year": "2011",
+      "why": "レイドバック・ルークと組み、リル・ジョンが機内アナウンス風の呼び掛けで踊り手をあおる。",
+      "video_id": "5UKmWywZTDA",
+      "video_title": "Turbulence (ft. Lil Jon) - Steve Aoki & Laidback Luke MUSIC VIDEO",
+      "video_channel": "Steve Aoki",
+      "checked": "2027-01-01"
+    },
+    {
+      "artist_id": "ec2bcb77-b9a1-49e2-bfe7-419586bbef48",
+      "artist": "BigBang",
+      "title": "Fantastic Baby",
+      "year": "2012",
+      "why": "東アジアのダンス曲にＥＤＭの落差を取り入れ、映像ではメンバーが踊りを禁じる勢力に対抗する。",
+      "video_id": "DOEHb2goDTo",
+      "video_title": "Fantastic Baby",
+      "video_channel": "BIGBANG - Topic",
+      "checked": "2027-01-01"
+    },
+    {
+      "artist_id": "6a93afbb-257f-4166-b389-9f2a1e5c5df8",
+      "artist": "Chvrches",
+      "title": "The Mother We Share",
+      "year": "2012",
+      "why": "ローレン・メイベリーの歌が始まる前から、切り刻んだ声の断片がシンセの和音の間を跳ねる。",
+      "video_id": "VUTtovSTL2Q",
+      "video_title": "CHVRCHES - The Mother We Share (Remastered)",
+      "video_channel": "CHVRCHES",
+      "checked": "2027-01-01"
+    },
+    {
+      "artist_id": "3e1f2ee4-16be-4406-bf18-6173840cf2b1",
+      "artist": "Martin Garrix",
+      "title": "Animals",
+      "year": "2013",
+      "why": "歌のないビッグルーム曲で、盛り上がりの後に木を打つような乾いた音が低音の上で跳ねる。",
+      "video_id": "IPYTxAHeR_o",
+      "video_title": "Martin Garrix - Animals (Official Video)",
+      "video_channel": "Martin Garrix",
+      "checked": "2027-01-01"
+    },
+    {
+      "artist_id": "b0e4bc50-3062-4d31-afad-def6a6b7a8e9",
+      "artist": "Alan Walker",
+      "title": "Faded",
+      "year": "2015",
+      "why": "先に公開した歌なしの曲を作り直し、イセリン・ソルヘイムの声とピアノの導入を加えた。",
+      "video_id": "60ItHLz5WEA",
+      "video_title": "Alan Walker - Faded",
+      "video_channel": "Alan Walker",
+      "checked": "2027-01-01"
+    },
+    {
+      "artist_id": "eded8205-f8ac-4825-af55-8693ddbd7784",
+      "artist": "Era Istrefi",
+      "title": "Bonbon",
+      "year": "2016",
+      "why": "アルバニア語の歌を軸に英語の短い句を交え、雪の中で踊る映像とともに国境を越えて広まった。",
+      "video_id": "Zey4wb1UTBs",
+      "video_title": "Era Istrefi  - Bonbon (Official Video)",
+      "video_channel": "EraIstrefiVEVO",
+      "checked": "2027-01-01"
     }
   ],
-  "folk": [],
+  "folk": [
+    {
+      "artist_id": "cbd827e1-4e38-427e-a436-642683433732",
+      "artist": "Woody Guthrie",
+      "title": "This Land Is Your Land",
+      "year": "1944",
+      "why": "『ゴッド・ブレス・アメリカ』への返歌として書かれ、私有地の立札や貧しい人々を描く節もある。",
+      "video_id": "Ol0rRdF5L1c",
+      "video_title": "This Land is Your Land",
+      "video_channel": "Woody Guthrie - Topic",
+      "checked": "2027-01-01"
+    },
+    {
+      "artist_id": "906bddec-bc73-49f8-ac1e-eaee691c6cf9",
+      "artist": "Hank Williams",
+      "title": "Lovesick Blues",
+      "year": "1949",
+      "why": "古い舞台曲をヨーデル交じりに歌い直し、グランド・オール・オープリーの初出演でも喝采を浴びた。",
+      "video_id": "YqIZtL45gu4",
+      "video_title": "Lovesick Blues",
+      "video_channel": "Hank Williams - Topic",
+      "checked": "2027-01-01"
+    },
+    {
+      "artist_id": "aeb71bd8-447d-4415-8ea1-2b7d664f67e1",
+      "artist": "Lata Mangeshkar",
+      "title": "Aayega Aanewala",
+      "year": "1949",
+      "why": "映画『マハル』で遠くから近づく声を作るため、歌いながらマイクへ歩み寄って録音した。",
+      "video_id": "vl2j3rs7xWQ",
+      "video_title": "Aayega Aanewala",
+      "video_channel": "Lata Mangeshkar - Topic",
+      "checked": "2027-01-01"
+    },
+    {
+      "artist_id": "af18a9bc-e4ab-4068-9489-b64e8186fcf1",
+      "artist": "Pete Seeger",
+      "title": "If I Had a Hammer",
+      "year": "1950",
+      "why": "リー・ヘイズと書いた労働運動の歌で、ハンマーと鐘と歌に託す願いを順に重ねていく。",
+      "video_id": "VO39e5Uznu4",
+      "video_title": "If I Had a Hammer (Hammer Song)",
+      "video_channel": "Pete Seeger - Topic",
+      "checked": "2027-01-01"
+    },
+    {
+      "artist_id": "49c48b7f-1ff1-4f02-a1aa-ca1254b46ef2",
+      "artist": "Harry Belafonte",
+      "title": "Day-O (The Banana Boat Song)",
+      "year": "1956",
+      "why": "夜明けを待つ港の荷役を歌ったジャマイカの労働歌で、荷の数を数える呼び声を合唱が受け取る。",
+      "video_id": "N982sQcjsZI",
+      "video_title": "Day-O (The Banana Boat Song)",
+      "video_channel": "Harry Belafonte - Topic",
+      "checked": "2027-01-01"
+    },
+    {
+      "artist_id": "d43d12a1-2dc9-4257-a2fd-0a3bb1081b86",
+      "artist": "Johnny Cash",
+      "title": "I Walk the Line",
+      "year": "1956",
+      "why": "曲中で調が変わるたびに低いハミングを入れ、次の節の歌い出しの音を取っている。",
+      "video_id": "J-6fW66IUY4",
+      "video_title": "I Walk the Line",
+      "video_channel": "Johnny Cash - Topic",
+      "checked": "2027-01-01"
+    },
+    {
+      "artist_id": "697f8b9f-0454-40f2-bba2-58f35668cdbe",
+      "artist": "Ravi Shankar",
+      "title": "Raga Jog",
+      "year": "1956",
+      "why": "シタールが冒頭でラーガの音を探るように示し、拍が入るとタブラとのやり取りに変わる。",
+      "video_id": "aNKTWhcw5nI",
+      "video_title": "Raga Jog (Remastered)",
+      "video_channel": "Ravi Shankar - Topic",
+      "checked": "2027-01-01"
+    },
+    {
+      "artist_id": "ad82dd72-0df3-4a09-8d7a-1af9c9e80522",
+      "artist": "Patsy Cline",
+      "title": "I Fall to Pieces",
+      "year": "1961",
+      "why": "ハンク・コクランとハーラン・ハワードが書いた曲で、ジョーダネアーズのコーラスが切ない歌声を支える。",
+      "video_id": "G63TnR1sIcI",
+      "video_title": "I Fall to Pieces",
+      "video_channel": "Patsy Cline - Topic",
+      "checked": "2027-01-01"
+    },
+    {
+      "artist_id": "72c536dc-7137-4477-a521-567eeb840fa8",
+      "artist": "Bob Dylan",
+      "title": "Blowin' in the Wind",
+      "year": "1963",
+      "why": "答えの出ない問いを連ねた歌で、旋律は黒人霊歌『ノー・モア・オークション・ブロック』に通じる。",
+      "video_id": "cQBVgtcR2rM",
+      "video_title": "Blowin' in the Wind",
+      "video_channel": "BOB DYLAN - Topic",
+      "checked": "2027-01-01"
+    },
+    {
+      "artist_id": "5d02f264-e225-41ff-83f7-d9b1f0b1874a",
+      "artist": "Simon & Garfunkel",
+      "title": "The Sound of Silence",
+      "year": "1964",
+      "why": "アコースティックの原録音に、プロデューサーのトム・ウィルソンが電気楽器とドラムを後から重ねた。",
+      "video_id": "9O9DaZUS_EU",
+      "video_title": "The Sound of Silence",
+      "video_channel": "Simon & Garfunkel - Topic",
+      "checked": "2027-01-01"
+    },
+    {
+      "artist_id": "bc5c2918-4aba-4ef6-a245-100563a4487f",
+      "artist": "Miriam Makeba",
+      "title": "Pata Pata",
+      "year": "1967",
+      "why": "南アフリカの踊りを歌にし、コーサ語の歌唱の間に英語で踊りを紹介する語りが入る。",
+      "video_id": "SBH_u-vEK30",
+      "video_title": "Pata Pata (Stereo Version)",
+      "video_channel": "Miriam Makeba - Topic",
+      "checked": "2027-01-01"
+    },
+    {
+      "artist_id": "a6de8ef9-b1a1-4756-97aa-481bbb8a4069",
+      "artist": "Joni Mitchell",
+      "title": "Both Sides, Now",
+      "year": "1969",
+      "why": "雲、恋、人生を両側から眺める歌で、作者自身の録音より先にジュディ・コリンズの歌唱で広まった。",
+      "video_id": "yXr2EFomFkU",
+      "video_title": "Joni Mitchell - Both Sides Now (2021 Remaster) [Official Audio]",
+      "video_channel": "Joni Mitchell",
+      "checked": "2027-01-01"
+    },
+    {
+      "artist_id": "613260c3-d620-4645-94cd-33cd55f29b1e",
+      "artist": "Loretta Lynn",
+      "title": "Coal Miner's Daughter",
+      "year": "1970",
+      "why": "ケンタッキーの炭鉱町で育った暮らしを歌い、その自伝的な内容が後に映画にもなった。",
+      "video_id": "zoKThsOCjuU",
+      "video_title": "Coal Miner's Daughter (Single Version)",
+      "video_channel": "Loretta Lynn - Topic",
+      "checked": "2027-01-01"
+    },
+    {
+      "artist_id": "34e10b51-b5c6-4bc1-b70e-f05f141eda1e",
+      "artist": "John Denver",
+      "title": "Take Me Home, Country Roads",
+      "year": "1971",
+      "why": "ビル・ダノフとタフィー・ナイバートとの共作で、米国ウェストバージニア州の州歌の一つになった。",
+      "video_id": "IUmnTfsY3hI",
+      "video_title": "John Denver - Take Me Home, Country Roads (from The Wildlife Concert)",
+      "video_channel": "JohnDenverVEVO",
+      "checked": "2027-01-01"
+    },
+    {
+      "artist_id": "99ea432a-e3d8-42cb-9d5e-db316a6a8458",
+      "artist": "Nick Drake",
+      "title": "Pink Moon",
+      "year": "1972",
+      "why": "声とアコースティックギターを中心に作られたアルバムで、この曲だけにピアノが重ねられている。",
+      "video_id": "xqe6TF2y8i4",
+      "video_title": "Nick Drake - Pink Moon",
+      "video_channel": "NickDrakeVEVO",
+      "checked": "2027-01-01"
+    },
+    {
+      "artist_id": "1d543e07-d0d2-4834-a8db-d65c50c2a856",
+      "artist": "Dolly Parton",
+      "title": "Jolene",
+      "year": "1973",
+      "why": "駆け足のようなギターの反復に乗せ、恋人を奪わないでほしいと相手の女性へ直接語りかける。",
+      "video_id": "Ixrje2rXLMA",
+      "video_title": "Dolly Parton - Jolene (Official Audio)",
+      "video_channel": "DollyPartonVEVO",
+      "checked": "2027-01-01"
+    },
+    {
+      "artist_id": "0da08c43-c04c-4016-968d-b9d3eb9b7751",
+      "artist": "Steve Martin",
+      "title": "King Tut",
+      "year": "1978",
+      "why": "古代エジプトの遺物展ブームを風刺する歌を、テレビで黄金の衣装とエジプト風の振り付け付きで披露した。",
+      "video_id": "-rgDjQ8fY0E",
+      "video_title": "King Tut (45 Version)",
+      "video_channel": "Steve Martin - Topic",
+      "checked": "2027-01-01"
+    },
+    {
+      "artist_id": "668fd73c-bf54-4310-a139-305517f05311",
+      "artist": "Willie Nelson",
+      "title": "On the Road Again",
+      "year": "1980",
+      "why": "映画『忍冬の花のように』のために書かれ、旅を続ける楽団の喜びを軽快な列車風の拍で歌う。",
+      "video_id": "1cGeNhPVr3s",
+      "video_title": "On The Road Again (Album Version)",
+      "video_channel": "Willie Nelson - Topic",
+      "checked": "2027-01-01"
+    },
+    {
+      "artist_id": "3ec17e85-9284-4f4c-8831-4e56c2354cdb",
+      "artist": "Reba McEntire",
+      "title": "Fancy",
+      "year": "1990",
+      "why": "貧しい娘が家を出て成功をつかむ物語で、ボビー・ジェントリーの原曲をナッシュビルで歌い直した。",
+      "video_id": "KsEFUH9RMYQ",
+      "video_title": "Reba McEntire - \"Fancy\" with The 129th Army Band",
+      "video_channel": "Reba McEntire",
+      "checked": "2027-01-01"
+    },
+    {
+      "artist_id": "63e8d6f9-e247-45c9-aaf2-e079cddbdd54",
+      "artist": "Billy Ray Cyrus",
+      "title": "Achy Breaky Heart",
+      "year": "1992",
+      "why": "ドン・フォン・トレスの曲をデビューシングルで歌い、カントリーのラインダンス熱を広げた。",
+      "video_id": "byQIPdHMpjc",
+      "video_title": "Billy Ray Cyrus - Achy Breaky Heart (Official Music Video)",
+      "video_channel": "BillyRayCyrusVEVO",
+      "checked": "2027-01-01"
+    },
+    {
+      "artist_id": "ceafdf2f-bc18-4b99-8c71-d1834b0065c3",
+      "artist": "Cesária Évora",
+      "title": "Sodade",
+      "year": "1992",
+      "why": "カーボベルデを離れてサントメへ向かう人を歌い、故郷を思う気持ちをモルナの揺れに乗せる。",
+      "video_id": "ku_WZoTtT8Q",
+      "video_title": "Cesária Evora - Sodade (Official Video)",
+      "video_channel": "CesariaEvoraVEVO",
+      "checked": "2027-01-01"
+    },
+    {
+      "artist_id": "ad29ae1c-2eda-4071-9dc8-31910e7e546c",
+      "artist": "Lila Downs",
+      "title": "La Llorona",
+      "year": "1997",
+      "why": "オアハカの地峡に伝わる歌を取り上げ、嘆きと愛の言葉を節ごとに強弱を変えて聞かせる。",
+      "video_id": "ugBhjNY8yks",
+      "video_title": "La Llorona",
+      "video_channel": "Lila Downs - Topic",
+      "checked": "2027-01-01"
+    },
+    {
+      "artist_id": "faabb55d-3c9e-4c23-8779-732ac2ee2c0d",
+      "artist": "Shania Twain",
+      "title": "Man! I Feel Like a Woman!",
+      "year": "1997",
+      "why": "映像で黒い衣装の歌手と背後の男性たちを並べ、ロバート・パーマーの映像の男女を入れ替えた。",
+      "video_id": "o9OUSh_ADJ0",
+      "video_title": "Man! I Feel Like A Woman!",
+      "video_channel": "Shania Twain - Topic",
+      "checked": "2027-01-01"
+    },
+    {
+      "artist_id": "985c709c-7771-4de3-9024-7bda29ebe3f9",
+      "artist": "Norah Jones",
+      "title": "Don't Know Why",
+      "year": "2002",
+      "why": "ジェシー・ハリスの曲を小編成で録音し、柔らかな歌の後ろでピアノとブラシのドラムが響く。",
+      "video_id": "tO4dxvguQDk",
+      "video_title": "Norah Jones - Don't Know Why",
+      "video_channel": "norahjonesVEVO",
+      "checked": "2027-01-01"
+    },
+    {
+      "artist_id": "9e53f84d-ef44-4c16-9677-5fd4d78cbd7d",
+      "artist": "Wilco",
+      "title": "Jesus, Etc.",
+      "year": "2002",
+      "why": "アコースティックギターが刻む裏で弦をすべらせ、ビルが揺れる情景から親密な語りかけに移る。",
+      "video_id": "VED_Rg4uY0A",
+      "video_title": "Jesus, Etc.",
+      "video_channel": "Wilco - Topic",
+      "checked": "2027-01-01"
+    },
+    {
+      "artist_id": "437a0e49-c6ae-42f6-a6c1-84f25ed366bc",
+      "artist": "Bon Iver",
+      "title": "Skinny Love",
+      "year": "2007",
+      "why": "ウィスコンシンの小屋で制作した初作に入り、きしむようなギターと張り詰めた裏声がぶつかる。",
+      "video_id": "95FyXUHv8hk",
+      "video_title": "Skinny Love",
+      "video_channel": "Bon Iver - Topic",
+      "checked": "2027-01-01"
+    },
+    {
+      "artist_id": "f463a056-ae06-445b-bab2-449b11482bf2",
+      "artist": "Feist",
+      "title": "1234",
+      "year": "2007",
+      "why": "サリー・セルトマンとの共作で、色鮮やかな群舞の映像が携帯音楽機の広告に使われた。",
+      "video_id": "ABYnqp-bxvg",
+      "video_title": "Feist - 1234",
+      "video_channel": "FeistVEVO",
+      "checked": "2027-01-01"
+    },
+    {
+      "artist_id": "d1393ecb-431b-4fde-a6ea-d769f2f040cb",
+      "artist": "Kacey Musgraves",
+      "title": "Merry Go 'Round",
+      "year": "2012",
+      "why": "子どもの数え歌を思わせる言葉遊びで、小さな町で親から子へ繰り返される暮らしを描いた。",
+      "video_id": "GZfj2Ir3GgQ",
+      "video_title": "Kacey Musgraves - Merry Go 'Round (Official Music Video)",
+      "video_channel": "KaceyMusgravesVEVO",
+      "checked": "2027-01-01"
+    }
+  ],
   "hiphop": [
     {
       "artist_id": "5ecc3f72-20a6-47a0-8dc5-fb0b3dadeea0",
@@ -1221,7 +1740,316 @@
       "checked": "2026-12-30"
     }
   ],
-  "reggae": [],
+  "reggae": [
+    {
+      "artist_id": "a1d32e75-2391-4d94-904e-13536304dcf6",
+      "artist": "Prince Buster",
+      "title": "Al Capone",
+      "year": "1964",
+      "why": "車の音とギャング風のせりふで始まるスカで、後にスペシャルズの初期シングルの下敷きになった。",
+      "video_id": "0nyAO_evEis",
+      "video_title": "Al Capone",
+      "video_channel": "Prince Buster - Topic",
+      "checked": "2027-01-01"
+    },
+    {
+      "artist_id": "87ac7e25-f278-47a0-b109-5eb131dc96b6",
+      "artist": "The Skatalites",
+      "title": "Guns of Navarone",
+      "year": "1964",
+      "why": "ディミトリ・ティオムキンの戦争映画の主題を、裏拍とホーンが弾むスカの合奏に変えた。",
+      "video_id": "DTol7Wm_NiQ",
+      "video_title": "Guns Of Navarone",
+      "video_channel": "The Skatalites - Topic",
+      "checked": "2027-01-01"
+    },
+    {
+      "artist_id": "ed2ac1e9-d51d-4eff-a2c2-85e81abd6360",
+      "artist": "Bob Marley",
+      "title": "One Love",
+      "year": "1965",
+      "why": "ウェイラーズの初期スカ録音を、後にカーティス・メイフィールドの曲を織り込んだ形で録り直した。",
+      "video_id": "0Tgl0Ok2Pjg",
+      "video_title": "\"One Love/People Get Ready\" - Bob Marley & The Wailers | Exodus (1977)",
+      "video_channel": "Bob Marley",
+      "checked": "2027-01-01"
+    },
+    {
+      "artist_id": "8ac5bea6-3a62-4e28-9df7-03f24d4c06fc",
+      "artist": "Desmond Dekker",
+      "title": "Israelites",
+      "year": "1968",
+      "why": "暮らしを支えるために朝早く起きる人々を聖書の名で呼び、ジャマイカの生活苦を裏拍に乗せた。",
+      "video_id": "yLPcpMw5wJM",
+      "video_title": "Israelites",
+      "video_channel": "Desmond Dekker - Topic",
+      "checked": "2027-01-01"
+    },
+    {
+      "artist_id": "0efaa6e3-3ef1-4481-bc01-aa3d5901dbdc",
+      "artist": "Johnny Nash",
+      "title": "Hold Me Tight",
+      "year": "1968",
+      "why": "米国の歌手がキングストンで録音し、裏拍を刻むロックステディを米英のポップ市場に届けた。",
+      "video_id": "e3OIY9whOoU",
+      "video_title": "Hold Me Tight",
+      "video_channel": "Johnny Nash - Topic",
+      "checked": "2027-01-01"
+    },
+    {
+      "artist_id": "2027b08d-45b1-4fb5-aa6d-f6ccc4db78e5",
+      "artist": "Horace Andy",
+      "title": "Skylarking",
+      "year": "1972",
+      "why": "コクソン・ドッドのスタジオ・ワンで録音し、遊び歩く若者に時間をむだにするなと呼び掛ける。",
+      "video_id": "JPKYx8iB_O8",
+      "video_title": "Skylarking",
+      "video_channel": "Horace Andy - Topic",
+      "checked": "2027-01-01"
+    },
+    {
+      "artist_id": "2caa54a7-b08c-41da-b892-3a41abe778be",
+      "artist": "Jimmy Cliff",
+      "title": "The Harder They Come",
+      "year": "1972",
+      "why": "主演映画のために書かれた曲で、レコードの録音場面にも登場し、主人公アイヴァンの抵抗を代弁する。",
+      "video_id": "pmc5H6zAi6M",
+      "video_title": "The Harder They Come",
+      "video_channel": "Jimmy Cliff - Topic",
+      "checked": "2027-01-01"
+    },
+    {
+      "artist_id": "16dad944-c492-43dd-88ed-e0b7ac520c40",
+      "artist": "Burning Spear",
+      "title": "Marcus Garvey",
+      "year": "1975",
+      "why": "黒人の自立を訴えた運動家の言葉を取り上げ、力強いホーンにコーラスの応答を重ねた。",
+      "video_id": "E--IBhs85fM",
+      "video_title": "Marcus Garvey",
+      "video_channel": "Burning Spear - Topic",
+      "checked": "2027-01-01"
+    },
+    {
+      "artist_id": "d82e9822-521a-4e20-bb22-9e944374cd40",
+      "artist": "Max Romeo",
+      "title": "War Ina Babylon",
+      "year": "1976",
+      "why": "アップセッターズの演奏を背に、ジャマイカの連帯が党派の争いで崩れていくことを歌う。",
+      "video_id": "oGYFobPWmck",
+      "video_title": "War Ina Babylon",
+      "video_channel": "Max Romeo - Topic",
+      "checked": "2027-01-01"
+    },
+    {
+      "artist_id": "af75ebe4-3ab1-423d-a499-2a6f9d011ce2",
+      "artist": "Lee \"Scratch\" Perry",
+      "title": "Roast Fish & Cornbread",
+      "year": "1978",
+      "why": "全曲を自分で歌ったアルバムの締めくくりで、まばらな低音の間に牛の鳴き声が混ざる。",
+      "video_id": "yuL2CynOtD8",
+      "video_title": "Roast Fish & Cornbread",
+      "video_channel": "Lee \"Scratch\" Perry - Topic",
+      "checked": "2027-01-01"
+    },
+    {
+      "artist_id": "37367b2f-69e4-4df2-9e64-75ca6204764b",
+      "artist": "Steel Pulse",
+      "title": "Ku Klux Klan",
+      "year": "1978",
+      "why": "白装束の集団に襲われる場面を描いた曲で、英国の人種差別を告発する舞台演出にも使われた。",
+      "video_id": "gLIfB7nqgG0",
+      "video_title": "Ku Klux Klan",
+      "video_channel": "Steel Pulse - Topic",
+      "checked": "2027-01-01"
+    },
+    {
+      "artist_id": "8ee00333-ec2c-439b-a619-ae160aca2a15",
+      "artist": "Black Uhuru",
+      "title": "Guess Who's Coming to Dinner",
+      "year": "1979",
+      "why": "マイケル・ローズの歌にピューマ・ジョーンズらが応じ、ラスタの男が夕食に現れる場面を歌う。",
+      "video_id": "u3Cz6JuHUyM",
+      "video_title": "Guess Who's Coming To Dinner",
+      "video_channel": "Black Uhuru - Topic",
+      "checked": "2027-01-01"
+    },
+    {
+      "artist_id": "5f58803e-8c4c-478e-8b51-477f38483ede",
+      "artist": "Madness",
+      "title": "One Step Beyond",
+      "year": "1979",
+      "why": "プリンス・バスターの器楽スカを取り上げ、早口の口上からリー・トンプソンのサックスへつなぐ。",
+      "video_id": "SOJSM46nWwo",
+      "video_title": "Madness - One Step Beyond (Official 4k Video)",
+      "video_channel": "Madness",
+      "checked": "2027-01-01"
+    },
+    {
+      "artist_id": "9abff216-e204-4dbc-9849-d1dbe1fbbda8",
+      "artist": "Gregory Isaacs",
+      "title": "Night Nurse",
+      "year": "1982",
+      "why": "病気の手当てを頼むような言葉に恋情を託し、淡い鍵盤の響きの間を声が滑る。",
+      "video_id": "X7h3iUhTPZM",
+      "video_title": "Night Nurse",
+      "video_channel": "Gregory Isaacs - Topic",
+      "checked": "2027-01-01"
+    },
+    {
+      "artist_id": "7113aab7-628f-4050-ae49-dbecac110ca8",
+      "artist": "UB40",
+      "title": "Red Red Wine",
+      "year": "1983",
+      "why": "ニール・ダイアモンドの曲を、トニー・トライブのレゲエ版を手掛かりに英国のバンドが録音した。",
+      "video_id": "UidFA-dP8GQ",
+      "video_title": "Red Red Wine (Remastered 2009)",
+      "video_channel": "UB40 - Topic",
+      "checked": "2027-01-01"
+    },
+    {
+      "artist_id": "88502cc3-20e7-4c5d-b583-ea84ed263db4",
+      "artist": "Alpha Blondy",
+      "title": "Brigadier Sabari",
+      "year": "1984",
+      "why": "アビジャンで警官に殴られた体験を、地元の言語による歌にしてレゲエの拍に乗せた。",
+      "video_id": "zH-Fj3VqolY",
+      "video_title": "Brigadier Sabari",
+      "video_channel": "Alpha Blondy - Topic",
+      "checked": "2027-01-01"
+    },
+    {
+      "artist_id": "7c09d8af-895a-4337-bb46-b4b6dcabff10",
+      "artist": "Ziggy Marley",
+      "title": "Tomorrow People",
+      "year": "1988",
+      "why": "メロディ・メイカーズの作品で、トーキング・ヘッズのティナ・ウェイマスらが制作に加わった。",
+      "video_id": "uP-dYKGciBY",
+      "video_title": "Tomorrow People - Ziggy Marley & The Melody Makers | The Best of (1988-1993)",
+      "video_channel": "Ziggy Marley",
+      "checked": "2027-01-01"
+    },
+    {
+      "artist_id": "97aeedc1-f252-4cfa-a8d8-c895c490532f",
+      "artist": "Lucky Dube",
+      "title": "Prisoner",
+      "year": "1989",
+      "why": "幼い頃に牢獄に入るなと諭された語り手が、貧しさから犯罪に向かい自由を失うまでを歌う。",
+      "video_id": "P0b1Sk7_VFM",
+      "video_title": "Lucky Dube - Prisoner (Official Music Video)",
+      "video_channel": "Lucky Dube",
+      "checked": "2027-01-01"
+    },
+    {
+      "artist_id": "d77f4539-0661-4741-9307-60ebbd72f5ee",
+      "artist": "Tokyo Ska Paradise Orchestra",
+      "title": "Ska Me Crazy",
+      "year": "1991",
+      "why": "",
+      "video_id": "Z5jw6npumLU",
+      "video_title": "SKA ME CRAZY",
+      "video_channel": "TOKYO SKA PARADISE ORCHESTRA - Topic",
+      "checked": "2027-01-01"
+    },
+    {
+      "artist_id": "85a3072a-08eb-43a4-a57d-f7084503ee4c",
+      "artist": "Dr. Alban",
+      "title": "It's My Life",
+      "year": "1992",
+      "why": "ナイジェリア出身の歯科医が自分の生き方をラップし、スウェーデンのユーロダンスの拍に乗せた。",
+      "video_id": "aBJZsHDJvf0",
+      "video_title": "It's My Life (Radio Edit)",
+      "video_channel": "Dr. Alban - Topic",
+      "checked": "2027-01-01"
+    },
+    {
+      "artist_id": "0a5c92c7-4aa7-4324-82ab-8e8e733507cb",
+      "artist": "Inner Circle",
+      "title": "Sweat (A La La La La Long)",
+      "year": "1992",
+      "why": "言葉を持たない音節の合唱と軽く跳ねるドラムで、ダンスホールの拍を国際的なポップ曲に持ち込んだ。",
+      "video_id": "P-i4oRmNbb0",
+      "video_title": "Sweat (A La La La La Long)",
+      "video_channel": "Inner Circle - Topic",
+      "checked": "2027-01-01"
+    },
+    {
+      "artist_id": "70cb4669-ad7a-4d5c-b99e-7582df393cc7",
+      "artist": "Snow",
+      "title": "Informer",
+      "year": "1992",
+      "why": "トロントの事件で投獄された体験をもとに、密告者への怒りをジャマイカ風の節回しで歌った。",
+      "video_id": "p4-A98oo0gA",
+      "video_title": "Informer",
+      "video_channel": "Snow - Topic",
+      "checked": "2027-01-01"
+    },
+    {
+      "artist_id": "d0f25f16-7782-42e8-8047-c16a1cb2b450",
+      "artist": "Fishmans",
+      "title": "いかれたBaby",
+      "year": "1993",
+      "why": "『ネオ・ヤンキーズ・ホリデイ』の２曲目で、悲しいときに真っ先に浮かぶ人をゆるい裏拍で歌う。",
+      "video_id": "XFt2QwEij28",
+      "video_title": "いかれたBaby",
+      "video_channel": "Fishmans - Topic",
+      "checked": "2027-01-01"
+    },
+    {
+      "artist_id": "fc63d806-ca89-4ea3-a404-ee6de695743f",
+      "artist": "Shaggy",
+      "title": "Boombastic",
+      "year": "1995",
+      "why": "キング・フロイドのファンクを使った低音に独特の低い声を乗せ、クレイアニメのジーンズ広告に流れた。",
+      "video_id": "6W5pq4bIzIw",
+      "video_title": "Shaggy - Boombastic",
+      "video_channel": "ShaggyVEVO",
+      "checked": "2027-01-01"
+    },
+    {
+      "artist_id": "c8327cc0-54f3-424f-a68d-000ee7289a41",
+      "artist": "Sizzla",
+      "title": "Thank You Mama",
+      "year": "2002",
+      "why": "母が産み育ててくれたことへの感謝を率直に歌い、攻めた早口とは異なる温かい声色を聴かせる。",
+      "video_id": "WMd56cdTma4",
+      "video_title": "Thank You Mama",
+      "video_channel": "Sizzla - Topic",
+      "checked": "2027-01-01"
+    },
+    {
+      "artist_id": "99298e13-87d6-4f0c-9334-d327d73f83c0",
+      "artist": "Stephen Marley",
+      "title": "Traffic Jam",
+      "year": "2007",
+      "why": "弟ダミアンを迎え、声で刻むリズムの上で大麻をめぐる警察とのやり取りを語る。",
+      "video_id": "iqIn9N_fJJY",
+      "video_title": "Stephen Marley - The Traffic Jam ft. Damian Marley",
+      "video_channel": "StephenMarleyVEVO",
+      "checked": "2027-01-01"
+    },
+    {
+      "artist_id": "53fa616a-e2b4-4982-bef8-6362b44054f0",
+      "artist": "Magic!",
+      "title": "Rude",
+      "year": "2013",
+      "why": "結婚を申し込む相手の父から断られる話を、カナダのバンドが軽いレゲエの裏拍に乗せた。",
+      "video_id": "PIh2xe4jnpk",
+      "video_title": "MAGIC! - Rude (Official Video)",
+      "video_channel": "ournameismagicVEVO",
+      "checked": "2027-01-01"
+    },
+    {
+      "artist_id": "33e6ded6-22cc-447e-aefa-9a7a6ba81b6b",
+      "artist": "Omi",
+      "title": "Cheerleader",
+      "year": "2014",
+      "why": "ジャマイカで先に出た歌をフェリックス・ジェーンがリミックスし、トランペットを夏らしい拍に重ねた。",
+      "video_id": "I_NVUZNsh2E",
+      "video_title": "OMI - Cheerleader 2012 (Official Video)",
+      "video_channel": "OMI",
+      "checked": "2027-01-01"
+    }
+  ],
   "rock": [
     {
       "artist_id": "5260e08d-2a8b-47f0-a88f-77d888b69fe9",
