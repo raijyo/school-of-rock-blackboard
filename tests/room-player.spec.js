@@ -209,6 +209,20 @@ test("小さなプレーヤーが、地図・持ち物・「？」・生徒の�
     return n;
   });
   expect(sameAsBefore, "ボタンが生徒の顔や名札に重ならない").toBe(0);
+  // 生徒の吹き出しも、プレーヤーの下に出ない（しばらく見張る）
+  const seen = [], under = [];
+  for (let i = 0; i < 24; i++) {
+    const s = await page.evaluate(() => {
+      const d = document.getElementById("rp-dock").getBoundingClientRect();
+      return [...document.querySelectorAll(".speech:not([hidden])")].filter((e) => e.getClientRects().length && e.textContent.trim()).map((e) => {
+        const b = e.getBoundingClientRect();
+        return { t: e.textContent.trim().slice(0, 12), hit: Math.min(b.right, d.right) - Math.max(b.left, d.left) > 1 && Math.min(b.bottom, d.bottom) - Math.max(b.top, d.top) > 1 };
+      });
+    });
+    for (const x of s) { seen.push(x.t); if (x.hit) under.push(x.t); }
+    await page.waitForTimeout(500);
+  }
+  expect(under, "プレーヤーの下に出た吹き出し").toEqual([]);
 });
 
 test("PC のキーボードだけで、かける・止める・次へ ができる", async ({ page }, testInfo) => {
