@@ -132,7 +132,7 @@ test("キーボードだけで、廊下 → 教室 → 黒板で1人の解説 �
   await expect(page.locator(".lib-cover")).toBeHidden();
   expect((await active(page)).split("|")[1], "閉じると、開いた本へ戻る").toBe(book.split("|")[1]);
   // 校長室（図書室から廊下へ戻り、地図から）
-  await tabTo(page, /lib-back/);
+  await tabTo(page, /lib-back/, 80, true); // 本が増えても届くように、上にある「戻る」へは Shift+Tab で
   await page.keyboard.press("Enter");
   await expect.poll(() => scene(page), { timeout: 20_000 }).toBe("corridor");
   await tabTo(page, /mini-map/);
