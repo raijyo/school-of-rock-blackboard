@@ -75,8 +75,8 @@
       listen.addEventListener("click", () => play(roomId, roomName, songs, i));
       const yt = link("YouTube ↗", `https://www.youtube.com/watch?v=${encodeURIComponent(song.video_id)}`);
       yt.className = "playlist-yt";
-      // この端末で動画の側の理由でかからなかった曲（3日）は、「▶ 聴く」を出さず、「YouTube ↗」だけ（指示書 112。記録は docs/office.js）
-      if (window.Office && window.Office.ytBlocked && window.Office.ytBlocked(song.video_id)) {
+      // この端末で動画の側の理由でかからなかった曲（3日）は、「▶ 聴く」を出さず、「YouTube ↗」だけ（指示書 112。記録は docs/index.html の window.ytMemo）
+      if (window.ytMemo && window.ytMemo.blocked(song.video_id)) {
         listen.hidden = true;
         const m = document.createElement("small");
         m.className = "playlist-blocked";

@@ -792,6 +792,7 @@ body.panel-dragging, body.panel-dragging * { cursor: ew-resize !important; -webk
 .lesson-meta .k { flex: none; min-width: 3.5em; color: var(--chalk-dim); }
 .lesson-meta .lesson-person { align-self: flex-start; }
 .lesson-track-links { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 8px 0 0; font-size: 16px; }
+.lesson-play { min-height: 44px; min-width: 44px; padding: 0 14px; border-radius: 22px; border: 2px solid #ffd95a; background: #ffd95a; color: #1d3527; font: inherit; cursor: pointer; } /* その場でかける（指示書 118） */
 .lesson-listen { display: inline-flex; align-items: center; min-height: 40px; padding: 0 14px; border-radius: 20px; background: #f4f1e6; color: #1d3527; text-decoration: none; }
 .lesson-tsrc { color: #cfe6f4; font-size: 16px; }
 .lesson-soon { color: var(--chalk-dim); }

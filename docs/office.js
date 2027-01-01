@@ -42,19 +42,8 @@
   }
   function save() { try { localStorage.setItem(KEY, JSON.stringify(mem)); } catch (_) { /* 書けなくても、その場では聞ける */ } }
   load();
-  // 動画の側の理由（YouTube の番号 100・101・150）でかからなかった動画を、3日のあいだ覚える。校長室と教室のプレーヤーで同じ記録を使う。
-  // 端末や国で違うので、ほかの端末へは移さない（"yt.blocked.v1" は docs/record.js の一覧に入れない。指示書 112）
-  const YTB = "yt.blocked.v1", YTB_MS = 3 * 86400000;
-  const VIDEO_SIDE = (code) => code === 100 || code === 101 || code === 150 || code === "100" || code === "101" || code === "150";
-  function ytRead() { try { const v = JSON.parse(localStorage.getItem(YTB) || "{}"); return v && typeof v === "object" && !Array.isArray(v) ? v : {}; } catch (_) { return {}; } }
-  const ytBlocked = (id) => !!id && Date.now() - (+ytRead()[id] || 0) < YTB_MS;
-  function ytBlock(id) {
-    if (!id) return;
-    const v = ytRead(), now = Date.now();
-    for (const k of Object.keys(v)) if (!(now - (+v[k] || 0) < YTB_MS)) delete v[k]; // 3日たったものは消す
-    v[id] = now;
-    try { localStorage.setItem(YTB, JSON.stringify(v)); } catch (_) { /* 書けなくても、その場では飛ばせる */ }
-  }
+  // 動画の側の理由でかからなかった動画の記録（指示書 112）。教室などのプレーヤーと同じ1つの記録（docs/index.html の window.ytMemo。指示書 118）
+  const ytBlocked = (id) => window.ytMemo.blocked(id), ytBlock = (id) => window.ytMemo.block(id), VIDEO_SIDE = (code) => window.ytMemo.videoSide(code);
 
   // ---------------------------------------------------------------- データ
   let S = null, TALK = null, QUOTES = [], SONGS = {}, loading = null;

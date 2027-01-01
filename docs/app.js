@@ -1551,9 +1551,20 @@
             h("a", { class: "lesson-listen", href: `https://music.youtube.com/search?q=${q}`, target: "_blank", rel: "noopener", "data-tip": "YouTube Music で、この曲を探す" }, "▶ 聴く"),
             ...(t.sources || []).map((u) => h("a", { class: "lesson-tsrc", href: u, target: "_blank", rel: "noopener" }, `出典: ${host(u)}`)))));
       d.addEventListener("toggle", sync);
+      // 学校の中に動画がある曲（探すの曲の一覧で、同じ人の同じ曲）は、開いたときに「▶ 1曲聴く」を足し、その場でかける（指示書 118。曲の一覧は開いたときに読む）
+      d.addEventListener("toggle", () => { if (d.open && L && !d.dataset.ss) { d.dataset.ss = "1"; lessonPlay(d, L, t, artist); } });
       list.append(d);
     });
     return box;
+  }
+  function lessonPlay(d, L, t, artist) {
+    songSearch().then((S) => S && S.prep().then(() => {
+      const x = S.lookup(L.id, t.title), links = d.querySelector(".lesson-track-links");
+      if (!x || !x.video || !links) return;
+      const yt = links.querySelector(".lesson-listen");
+      if (yt) { yt.textContent = "YT Music ↗"; yt.setAttribute("aria-label", "YouTube Music で聴く（別の画面で開く）"); } // その場でかける「▶」と見分ける（115 と同じ）
+      links.prepend(h("button", { type: "button", class: "lesson-play", "aria-label": `「${t.title}」をここで聴く`, onclick: () => S.play(x, artist, { place: "特別授業", here: () => !$("#lesson").hidden }) }, "▶ 1曲聴く"));
+    }));
   }
   // チョークの絵（自作の線の絵。ジャケットの画像は使わない）
   const CHALK = {
