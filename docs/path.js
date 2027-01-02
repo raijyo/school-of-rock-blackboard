@@ -98,6 +98,25 @@
 #path .path-link.sim { color: #9fd3ff; }
 body.rp-tall #path { bottom: calc(212px + env(safe-area-inset-bottom)); }
 body.rp-wide #path { right: 228px; }
+/* PC の広い画面（指示書 128）: 人を左から右へ並べ、間を横の線でつなぐ（入りきらなければ次の段へ）。線の言葉の矢印も横向きに。
+   幅はこの画面の幅で決める（小さいプレーヤーが出て幅が縮んだときも崩れない） */
+#path { container: pathv / inline-size; }
+#path .path-page { max-width: 1320px; margin: 0 auto; }
+#path .path-unit { display: contents; }
+#path .path-arr-h { display: none; }
+@container pathv (min-width: 880px) {
+  #path .path-pair, #path .path-msg, #path .path-note { max-width: 40em; }
+  #path ol.path-list { max-width: none; display: flex; flex-wrap: wrap; justify-content: center; row-gap: 18px; margin-top: 18px; }
+  #path .path-unit { display: flex; align-items: stretch; }
+  #path .path-link { position: relative; width: 124px; box-sizing: border-box; padding: 26px 6px 0; text-align: center; font-size: 12px; line-height: 1.35; align-self: stretch; display: flex; align-items: flex-start; justify-content: center; }
+  #path .path-link::before { content: ""; position: absolute; left: 0; right: 0; top: 50%; border-top: 2px solid currentColor; opacity: .8; }
+  #path .path-link > .path-lw { position: relative; top: 50%; margin-top: 6px; }
+  #path .path-link > .path-arr-h { position: absolute; left: 0; right: 0; top: calc(50% - 14px); font-size: 16px; line-height: 1; }
+  #path .path-arr-v { display: none; }
+  #path .path-arr-h { display: block; }
+  #path .path-step { width: 188px; box-sizing: border-box; grid-template-columns: minmax(0, 1fr); justify-items: center; align-content: start; gap: 6px; padding: 10px 8px; text-align: center; }
+  #path .path-who { grid-column: auto; grid-template-columns: minmax(0, 1fr); justify-items: center; gap: 6px; text-align: center; }
+}
 `;
   function el(tag, cls, text) { const e = doc.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
   function btn(cls, text, click, label) { const b = el("button", cls, text); b.type = "button"; if (label) b.setAttribute("aria-label", label); b.addEventListener("click", click); return b; }
@@ -120,13 +139,17 @@ body.rp-wide #path { right: 228px; }
 
   async function show(c, a, b, k) {
     ctx = c;
-    const v = view();
+    let v = view();
     v.hidden = false;
     S.a = a; S.b = b; S.k = k || 0;
     const A = ctx.byId.get(a);
     v.replaceChildren();
     const head = el("div", "path-head");
     head.append(btn("chip path-back", "← 戻る", () => ctx.back()), el("h2", "", "2人をつなぐ道"));
+    // 中身は真ん中に寄せる箱に入れる（PC の広い画面。指示書 128）。スマホでは見た目は変わらない
+    const page = el("div", "path-page");
+    v.append(page);
+    v = page;
     v.append(head);
     if (!A) { v.append(el("p", "path-msg", "この学校の黒板にいない人です。")); return; }
     songs = null;
@@ -158,20 +181,25 @@ body.rp-wide #path { right: 228px; }
     const rows = [];
     p.ids.forEach((id, i) => {
       const n = ctx.byId.get(id);
+      // 1人ずつ「前の人との線」と組にする（広い画面で段が変わっても、線と次の人が離れない。指示書 128）
+      const unit = el("li", "path-unit");
+      ol.append(unit);
       if (i > 0) {
         const e = p.links[i - 1];
-        const li = el("li", `path-link${e && e.type === "similar" ? " sim" : ""}`, label(e, p.ids[i - 1]));
-        li.setAttribute("aria-hidden", "false");
-        ol.append(li);
+        const lk = el("div", `path-link${e && e.type === "similar" ? " sim" : ""}`);
+        const t = label(e, p.ids[i - 1]), m = t.match(/^([↓↑])\s*(.*)$/);
+        if (m) lk.append(el("span", "path-arr-v", `${m[1]} `), el("span", "path-arr-h", m[1] === "↓" ? "→" : "←"), el("span", "path-lw", m[2]));
+        else lk.append(el("span", "path-lw", t));
+        unit.append(lk);
       }
-      const li = el("li", "path-step");
+      const li = el("div", "path-step");
       li.dataset.id = id;
       const who = btn("path-who", "", () => ctx.go(n), `${ctx.name(n)}の黒板へ`);
       const nm = el("span", "path-name", ctx.name(n));
       nm.append(el("span", "path-year", yearText(n)));
       who.append(ctx.face(n, 44), nm);
       li.append(who);
-      ol.append(li);
+      unit.append(li);
       rows.push({ li, n });
     });
     v.append(ol);

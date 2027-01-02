@@ -1,5 +1,5 @@
 // 指示書 117 の確認: 高さか幅の決まった箱に、今のデータでいちばん長い名前・曲名・知らせを入れ、
-// スマホ（360×740 と 360×640）と PC（1280×800）で、中の物どうしが重ならない・箱や画面の外に出ない・押せる物が44以上、の3つを見る。
+// スマホ（360×740 と 360×640）と PC（1280×800 と 1920×1080）で、中の物どうしが重ならない・箱や画面の外に出ない・押せる物が44以上、の3つを見る。
 // ときどきしか出ない物（知らせ・その人の言葉）は、出した状態で見る。偽物の YouTube のプレーヤー（tests/fake-yt.js）を使う
 const { test, expect } = require("@playwright/test");
 require("./tour-off")(test);
@@ -127,8 +127,8 @@ test.afterEach(async ({ page }, testInfo) => {
   expect(testInfo.jsErrors, "JavaScript のエラー").toEqual([]);
 });
 
-// スマホは2つの高さ、PC は1つ
-const SIZES = (testInfo) => (testInfo.project.name === "PC" ? [[1280, 800]] : [[360, 740], [360, 640]]);
+// スマホは2つの高さ、PC は2つ（1280×800 と、広い画面の 1920×1080: 指示書 128）
+const SIZES = (testInfo) => (testInfo.project.name === "PC" ? [[1280, 800], [1920, 1080]] : [[360, 740], [360, 640]]);
 const useFakeYT = (page, cfg) => page.addInitScript((c) => { window.__fakeYT = c; }, cfg);
 const scene = (page) => page.evaluate(() => window.School && window.School._debug && window.School._debug().scene);
 // 44より小さくてよい物: PC の音量のつまみ（校長室と同じ高さ36。マウスだけで使う）
@@ -511,3 +511,110 @@ test("長い文（117）: 図書室の本の札と表紙。いちばん長い名
 });
 
 test.afterAll(() => { if (Object.keys(found).length) console.log(`LONGTEXT まとめ ${JSON.stringify(found)}`); });
+
+// ---------------------------------------------------------------- 広い画面（指示書 128）
+// PC の3つの大きさで、その年の音楽と2人をつなぐ道が、片側に寄らず（片側の空きが横幅の3分の1まで）、はみ出さず、重ならない。
+// 小さくしたプレーヤー（122）が出て幅が縮んだときも。キーボードで進む順番が、見た目の並び（年は左の列の上から下、次に右の列。道は左から右、次の段）と合う
+const WIDE = [[1280, 800], [1600, 900], [1920, 1080]];
+const SEVEN_PATH = "#/path/9efff43b-3b29-4082-824e-bc82f646f93d/309c62ba-7a22-4277-9f67-4a162526d18a/";
+async function sides(page, sel) {
+  return page.evaluate((s) => {
+    let L = Infinity, R = -Infinity;
+    for (const e of document.querySelectorAll(s)) { const b = e.getBoundingClientRect(); if (b.width < 2 || b.height < 2) continue; L = Math.min(L, b.left); R = Math.max(R, b.right); }
+    const v = document.querySelector("#year:not([hidden]), #path:not([hidden])").getBoundingClientRect();
+    return { left: Math.round(L - v.left), right: Math.round(v.right - R), w: Math.round(v.width), over: document.querySelector("#year:not([hidden]), #path:not([hidden])").scrollWidth - Math.round(v.width) };
+  }, sel);
+}
+// Tab を押して進んだ順に、押せる物の位置を集める
+async function tabOrder(page, start, within, n) {
+  await page.locator(start).first().focus();
+  const out = [];
+  for (let i = 0; i < n; i++) {
+    const r = await page.evaluate((w) => {
+      const e = document.activeElement;
+      if (!e || !e.closest(w)) return null;
+      const b = e.getBoundingClientRect();
+      return { x: b.left, y: b.top + window.scrollY + (e.closest("#year, #path") || document.body).scrollTop, col: e.closest(".yr-col-songs") ? 0 : e.closest(".yr-col-more") ? 1 : -1, step: e.closest(".path-step") ? [e.closest(".path-step").getBoundingClientRect().left, e.closest(".path-step").getBoundingClientRect().top + (e.closest("#path") || document.body).scrollTop] : null };
+    }, within);
+    if (!r) break;
+    out.push(r);
+    await page.keyboard.press("Tab");
+  }
+  return out;
+}
+test("広い画面（128）: その年の音楽と2人をつなぐ道。PC の3つの大きさと、小さくしたプレーヤーが出た状態で、片側に寄らず、はみ出さず、重ならない。キーボードの順番も見た目どおり", async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== "PC", "PC の広い画面の確認");
+  test.setTimeout(240_000);
+  await useFakeYT(page, { dur: 900 });
+  await longPeople(page, () => true);
+  const yearOK = async (what) => {
+    for (const [w, h] of WIDE) {
+      await page.setViewportSize({ width: w, height: h });
+      await page.waitForTimeout(700);
+      await look(page, testInfo, `広い画面: その年の音楽${what}`, "#year", { skip: ".yr-strip, .yr-room" });
+      const sd = await sides(page, "#year .yr-head, #year .yr-room, #year .yr-col, #year .yr-strip");
+      expect(sd.over, `その年の音楽${what}（${w}×${h}）: 横にはみ出さない`).toBeLessThanOrEqual(0);
+      expect(Math.max(sd.left, sd.right), `その年の音楽${what}（${w}×${h}）: 片側の空き ${JSON.stringify(sd)}`).toBeLessThanOrEqual(sd.w / 3);
+      const cols = await page.evaluate(() => [...document.querySelectorAll("#year .yr-col")].map((e) => { const b = e.getBoundingClientRect(); return [b.left, b.right, b.top]; }));
+      expect(cols.length).toBe(2);
+      if (sd.w >= 1024 + 24) expect(cols[1][0], `（${w}×${h}）曲とアルバムが2列に並ぶ`).toBeGreaterThan(cols[0][1]);
+      else expect(cols[1][2], `（${w}×${h}）狭いときは1列`).toBeGreaterThan(cols[0][2]);
+      const rb = await page.locator("#year .yr-room").boundingBox(), hb = await page.locator("#year .yr-room > .tap-help").boundingBox();
+      const vr = await page.evaluate(() => document.querySelector("#year").getBoundingClientRect().right);
+      expect(rb.x >= 0 && hb.x + hb.width <= vr + 0.5, `（${w}×${h}）教室の絵と「？」が画面の中`).toBe(true);
+    }
+  };
+  const pathOK = async (what) => {
+    for (const [w, h] of WIDE) {
+      await page.setViewportSize({ width: w, height: h });
+      await page.waitForTimeout(700);
+      await look(page, testInfo, `広い画面: 2人をつなぐ道${what}`, "#path");
+      const sd = await sides(page, "#path .path-head, #path .path-step, #path .path-tools");
+      expect(sd.over, `道${what}（${w}×${h}）: 横にはみ出さない`).toBeLessThanOrEqual(0);
+      expect(Math.max(sd.left, sd.right), `道${what}（${w}×${h}）: 片側の空き ${JSON.stringify(sd)}`).toBeLessThanOrEqual(sd.w / 3);
+      const st = await page.evaluate(() => [...document.querySelectorAll("#path .path-step")].map((e) => { const b = e.getBoundingClientRect(); return [Math.round(b.left), Math.round(b.top)]; }));
+      expect(st[1][0], `（${w}×${h}）道は横に並ぶ`).toBeGreaterThan(st[0][0]);
+    }
+  };
+  // その年の音楽（いちばん長い名前で）
+  await page.goto("index.html#/year/1971");
+  await expect(page.locator("#year .yr-title")).toHaveText("1971年", { timeout: 40_000 });
+  await yearOK("");
+  // キーボード: 「順に聴く」から Tab で進むと、左の列（曲）を上から下、次に右の列（アルバム・始めた人）を上から下
+  await page.setViewportSize({ width: 1600, height: 900 });
+  await page.waitForTimeout(500);
+  const yo = await tabOrder(page, "#year .yr-all", "#year .yr-body", 40);
+  expect(yo.length).toBeGreaterThan(10);
+  for (let i = 1; i < yo.length; i++) {
+    expect(yo[i].col >= yo[i - 1].col, `年の画面の Tab ${i}: 列が戻らない`).toBe(true);
+    if (yo[i].col === yo[i - 1].col) expect(yo[i].y >= yo[i - 1].y - 1, `年の画面の Tab ${i}: 同じ列では上から下`).toBe(true);
+  }
+  expect(yo.some((r) => r.col === 1), "Tab で右の列まで進む").toBe(true);
+  // 2人をつなぐ道（7人、いちばん長い名前で）
+  await page.goto(`index.html${SEVEN_PATH}`);
+  await expect(page.locator("#path .path-step")).toHaveCount(7, { timeout: 30_000 });
+  await expect.poll(() => page.locator("#path .path-play").count(), { timeout: 15_000 }).toBeGreaterThan(0);
+  await pathOK("");
+  await page.setViewportSize({ width: 1600, height: 900 });
+  await page.waitForTimeout(500);
+  const po = (await tabOrder(page, "#path .path-who", "#path .path-list", 30)).filter((r) => r.step);
+  expect(po.length).toBeGreaterThanOrEqual(7);
+  for (let i = 1; i < po.length; i++) {
+    const [x0, y0] = po[i - 1].step, [x1, y1] = po[i].step;
+    expect(y1 > y0 + 1 || (Math.abs(y1 - y0) <= 1 && x1 >= x0), `道の Tab ${i}: 左から右、次の段へ（${x0},${y0} → ${x1},${y1}）`).toBe(true);
+  }
+  // 小さくしたプレーヤー: 道で曲をかけてから年の画面へ（右に小さいプレーヤーが出て、その分狭くなる）
+  await page.locator("#path .path-all").click();
+  await expect(page.locator("#rp-dock")).toBeVisible({ timeout: 10_000 });
+  await page.evaluate(() => { location.hash = "#/year/1971"; });
+  await expect(page.locator("#rp-dock.mini")).toBeVisible({ timeout: 20_000 });
+  await expect(page.locator("#year .yr-title")).toHaveText("1971年", { timeout: 20_000 });
+  await yearOK("（小さくしたプレーヤー）");
+  // 年の画面で曲をかけてから道へ
+  await page.locator("#year .yr-play").first().click();
+  await expect.poll(() => page.evaluate(() => (window.RoomPlayer._state() || {}).room), { timeout: 10_000 }).toMatch(/year/);
+  await page.evaluate((h) => { location.hash = h; }, SEVEN_PATH);
+  await expect(page.locator("#path .path-step")).toHaveCount(7, { timeout: 30_000 });
+  await expect(page.locator("#rp-dock.mini")).toBeVisible({ timeout: 20_000 });
+  await pathOK("（小さくしたプレーヤー）");
+});
