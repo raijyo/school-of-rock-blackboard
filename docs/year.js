@@ -87,7 +87,10 @@
 #year .yr-seat, #year .yr-dev { position: absolute; padding: 0; border: 0; background: transparent; cursor: pointer; border-radius: 4px; }
 #year .yr-seat:focus-visible, #year .yr-dev:focus-visible { outline: 3px solid #ffd95a; }
 /* 「？」（押せるものを光らせる）は、絵の右下の外に（席と名前に重ねない） */
+#year .yr-room.tall .yr-seat-name { white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; line-height: 1.15; overflow-wrap: anywhere; }
 #year .yr-room > .tap-help { position: absolute; left: calc(100% + 6px); bottom: 0; right: auto; top: auto; width: 44px; height: 44px; padding: 0; border-radius: 50%; border: 2px solid #f4f1e6; background: rgba(43,34,25,.88); color: #ffd95a; font: 700 20px/1 var(--font, sans-serif); cursor: pointer; }
+/* スマホ（指示書 130）: 「？」は絵の中の右下の床（席のない所）に */
+#year .yr-room.tall > .tap-help { left: auto; right: 4px; bottom: 4px; }
 #year .yr-tag { position: absolute; z-index: 3; width: min(260px, 92%); box-sizing: border-box; padding: 10px; border: 2px solid #2b1d14; border-radius: 10px; background: #fbf7ea; color: #2b1d14; box-shadow: 0 4px 14px rgba(0,0,0,.45); display: flex; flex-direction: column; gap: 6px; }
 #year .yr-tag-head { display: flex; gap: 8px; align-items: center; padding-right: 36px; }
 #year .yr-tag-txt { display: flex; flex-direction: column; min-width: 0; }
@@ -281,7 +284,9 @@ body.rp-wide #year { right: 228px; }
   const ERA_NAME = { gramo: "ラッパのついた蓄音機とラジオ", portable: "ポータブルのレコードプレーヤー", stereo: "コンポと大きなスピーカー", boombox: "ラジカセ", cd: "CDラジカセ", pc: "パソコンと音楽プレーヤー", phone: "スマホと小さなスピーカー" };
   // 点の数で決めた2つの並び（tall: スマホ、wide: PC）。机は (x0 + 列 × dx, y0 + 段 × dy)
   const LAY = {
-    tall: { W: 124, H: 92, cols: 4, rows: 2, dx: 28, x0: 7, y0: 58, dy: 22, board: [6, 5, 74, 27], dev: [86, 2, 34, 26] },
+    // スマホ（指示書 130）: 横幅いっぱいに広げる（1ドットの大きさは整数でなくてよい）。右下の床に「？」の場所を空け、
+    // 名前を2段にしても後ろの列の頭に隠れないよう、列の間を広く
+    tall: { W: 142, H: 106, cols: 4, rows: 2, dx: 29, x0: 8, y0: 58, dy: 31, board: [6, 5, 88, 27], dev: [102, 2, 34, 26], fill: true },
     wide: { W: 252, H: 92, cols: 7, rows: 2, dx: 30, x0: 12, y0: 58, dy: 22, board: [10, 5, 150, 27], dev: [170, 2, 72, 26] },
   };
   const SKIN = ["#f1c9a5", "#e0ac7e", "#c68c5b", "#9a6640", "#6d4527"], HAIR = ["#2b1d14", "#4a3020", "#7a4a22", "#c9a05a", "#1d1d2b", "#8a2a24", "#d8d2bd"];
@@ -301,10 +306,17 @@ body.rp-wide #year { right: 228px; }
     RM.el = r; RM.cv = cv;
     if (window.Touch && window.Touch.helpButton) window.Touch.helpButton(r, () => { syncMarks(true); setTimeout(() => syncMarks(), 3000); });
     // 幅が変わったら（窓の大きさ、曲のプレーヤーが出た・小さくなった: 指示書 128）、並びか大きさが変わるときだけ描き直す
-    const fit = () => { if (V && !V.hidden && RM.y != null && r.parentNode) { const w = r.parentNode.clientWidth; if (!w || w === RM.aw) return; const l = pickLay(), s1 = Math.max(1, Math.min(4, Math.floor((w >= 1024 ? Math.min(w - 112, 1008) : Math.min(w, 760)) / l.W))); if (l !== RM.lay || s1 !== RM.s) drawRoom(RM.y, RM.people); else { RM.aw = w; syncMarks(); } } };
+    const fit = () => { if (V && !V.hidden && RM.y != null && r.parentNode) { const w = r.parentNode.clientWidth; if (!w || w === RM.aw) return; const l = pickLay(), s1 = scaleOf(w, l).s; if (l !== RM.lay || s1 !== RM.s) drawRoom(RM.y, RM.people); else { RM.aw = w; syncMarks(); } } };
     RM.fit = fit;
     window.addEventListener("resize", () => { if (V && !V.hidden && RM.y != null) { RM.aw = 0; fit(); } });
     return r;
+  }
+  // 1ドットの大きさ: s は画面の上の大きさ（CSS の px）、k は絵を描く大きさ（整数。絵はそれを s に縮めて見せる）
+  // 広い画面（指示書 128）では、右の「？」のぶんを両側に空けて、4倍まで大きく。スマホ（130）は横幅いっぱい
+  function scaleOf(avail, L) {
+    if (L.fill) { const s = Math.max(1, Math.min(avail, 760) / L.W); return { s, k: Math.ceil(s - 1e-6) }; }
+    const s = Math.max(1, Math.min(4, Math.floor((avail >= 1024 ? Math.min(avail - 112, 1008) : Math.min(avail, 760)) / L.W)));
+    return { s, k: s };
   }
   function pickLay() { const w = (RM.el && RM.el.parentNode ? RM.el.parentNode.clientWidth : 0) || innerWidth; return w >= 560 ? LAY.wide : LAY.tall; }
   // 年を変えたとき: 速く送っている間（前に送ってから0.35秒以内）は、止まってから描く
@@ -320,14 +332,14 @@ body.rp-wide #year { right: 228px; }
     const r = roomBox(), L = pickLay();
     RM.lay = L; RM.y = y; RM.people = people; RM.era = ERA_OF(y);
     const avail = (r.parentNode ? r.parentNode.clientWidth : 0) || innerWidth - 24;
-    // 広い画面（指示書 128）では、右の「？」のぶんを両側に空けて、4倍まで大きく
-    RM.s = Math.max(1, Math.min(4, Math.floor((avail >= 1024 ? Math.min(avail - 112, 1008) : Math.min(avail, 760)) / L.W)));
+    ({ s: RM.s, k: RM.k } = scaleOf(avail, L));
     RM.aw = avail;
     if (window.ResizeObserver && r.parentNode && !RM.ro) { RM.ro = new ResizeObserver(() => RM.fit && RM.fit()); RM.ro.observe(r.parentNode); }
     const s = RM.s, cv = RM.cv, dpr = Math.min(2, window.devicePixelRatio || 1);
-    cv.width = L.W * s * dpr; cv.height = L.H * s * dpr;
+    cv.width = L.W * RM.k * dpr; cv.height = L.H * RM.k * dpr;
     cv.style.width = `${L.W * s}px`; cv.style.height = `${L.H * s}px`;
     r.style.width = `${L.W * s}px`; r.style.height = `${L.H * s}px`;
+    r.classList.toggle("tall", !!L.fill);
     closeTag();
     // 席（前の段の左から、大事な人の順）
     const n = L.cols * L.rows, list = people.slice(0, n);
@@ -348,7 +360,9 @@ body.rp-wide #year { right: 228px; }
         r.append(d);
       }
       const nm = el("div", "yr-seat-name", ctx.name(st.n));
-      nm.style.left = px(st.x - 2); nm.style.top = px(st.y + 1); nm.style.width = px(22);
+      // スマホ（130）は、席の間いっぱいの幅で2段まで
+      const nw = L.fill ? L.dx - 3 : 22;
+      nm.style.left = px(st.x + 9 - nw / 2); nm.style.top = px(st.y + 1); nm.style.width = px(nw);
       nm.setAttribute("aria-hidden", "true");
       r.append(nm);
       const b = btn("yr-seat", "", (e) => { e.stopPropagation(); openTag(st); }, `${ctx.name(st.n)}（名前と黒板へ）`);
@@ -369,7 +383,7 @@ body.rp-wide #year { right: 228px; }
   }
   // 絵を描く（t: 動きの時刻。曲がかかっていなければ止まった絵）
   function paint(t) {
-    const L = RM.lay, s = RM.s, g = RM.cv.getContext("2d"), dpr = RM.cv.width / (L.W * s);
+    const L = RM.lay, s = RM.k, g = RM.cv.getContext("2d"), dpr = RM.cv.width / (L.W * s);
     g.setTransform(s * dpr, 0, 0, s * dpr, 0, 0);
     g.imageSmoothingEnabled = false;
     const R = (x, y, w, h, c) => { g.fillStyle = c; g.fillRect(x, y, w, h); };
