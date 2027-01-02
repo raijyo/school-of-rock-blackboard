@@ -112,7 +112,7 @@ test("メニュー（131）: 同じ画面へ行く入口の名前は1つ", async
   expect(await label("#school-year")).toBe("その年の音楽");
   expect(await label("#school-today")).toBe("今日の時間割");
   expect(await label("#school-news")).toBe("校内News");
-  expect(await label("#school-rock")).toBe("ロックの歴史");
+  expect(await label("#school-rock")).toBe("ロックの街めぐり");
   expect(await label("#school-handbook")).toBe("生徒手帳");
   expect(await label("#school-log")).toBe("不具合の記録");
   expect(await label("#school-about")).toBe("この学校について");

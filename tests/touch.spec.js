@@ -221,12 +221,12 @@ test("押せるもの（023・125）: 廊下の「今日の時間割」の紙を
   await expect.poll(() => page.evaluate(() => location.hash), { timeout: 20_000 }).toBe("#/today/");
 });
 
-test("押せるもの（023）: ホールの「ロックの歴史」の板書を押すと、0.1秒以内に反応し、近くへ歩いてから板書が大きく開く", async ({ page }, testInfo) => {
+test("押せるもの（023）: ホールの「ロックの街めぐり」の板書を押すと、0.1秒以内に反応し、近くへ歩いてから板書が大きく開く", async ({ page }, testInfo) => {
   test.setTimeout(120_000);
   await seenTour(page);
   await corridor(page);
   let t = (await touchables(page)).find((q) => q.id === "rock");
-  expect(t, "ロックの歴史の板書").toBeTruthy();
+  expect(t, "ロックの街めぐりの板書").toBeTruthy();
   if (t.world != null) { await page.evaluate((x) => window.School._look(x), t.world); await page.waitForTimeout(250); t = (await touchables(page)).find((q) => q.id === "rock"); }
   await pressOne(page, testInfo, t);
   await expect.poll(() => page.evaluate(() => location.hash), { timeout: 20_000 }).toBe("#/rock/");

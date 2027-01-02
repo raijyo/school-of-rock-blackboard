@@ -1744,7 +1744,7 @@
     if (window.YearView && !/^#(\/jp)?\/year\//.test(location.hash)) window.YearView.hide();
     // 今日の時間割（125）の画面は、ほかの画面へ移ったら閉じる（このサイトについて などへ移ったときも、上に残らないように）
     if (window.Timetable && !/^#(\/jp)?\/today\/?$/.test(location.hash)) window.Timetable.hide();
-    if (window.RockMap && !/^#(\/jp)?\/rock\/?$/.test(location.hash)) window.RockMap.hide(); // ロックの歴史の板書
+    if (window.RockMap && !/^#(\/jp)?\/rock\/?$/.test(location.hash)) window.RockMap.hide(); // ロックの街めぐりの板書
     if (window.Office && !/^#(\/jp)?\/office\/?$/.test(location.hash)) window.Office.hide(); // 校長室（指示書 074）から出た
     if (window.Library && !/^#(\/jp)?\/library\/?$/.test(location.hash)) window.Library.hide(); // 図書室（指示書 092）から出た
     const ed = editionOf(location.hash);
@@ -1834,7 +1834,7 @@
       return showToday();
     }
     if (window.Timetable) window.Timetable.hide();
-    // ロックの歴史の板書: #/rock/。「← 戻る」の先は、開く前の画面（板書から行った黒板から戻ったときは変えない）
+    // ロックの街めぐりの板書: #/rock/。「← 戻る」の先は、開く前の画面（板書から行った黒板から戻ったときは変えない）
     if (/^#\/rock\/?$/.test(hash) && ed !== "music") {
       if (!state.rockAway && !/^#(\/jp)?\/rock\//.test(prev || "")) state.rockFrom = prev || null;
       state.rockAway = false;
@@ -3710,18 +3710,18 @@
     }, y);
     store.set("year.last", String(y));
   }
-  // ---- ロックの歴史の板書（画面と中身は docs/rockmap.js。開いたときに読む）。日本の棟から開いても、名前は世界の人まで探す
+  // ---- ロックの街めぐりの板書（画面と中身は docs/rockmap.js。開いたときに読む）。日本の棟から開いても、名前は世界の人まで探す
   async function showRock() {
     if (window.Timetable) window.Timetable.hide();
     if (window.School) window.School.hide();
     if (window.YearView) window.YearView.hide();
     for (const s of ["#classroom", "#hallway", "#news", "#lesson", "#career"]) { const e = $(s); if (e) e.hidden = true; }
     hidePathReturn();
-    document.title = "ロックの歴史 — 音楽の学校";
+    document.title = "ロックの街めぐり — 音楽の学校";
     const [R] = await Promise.all([window.loadJS("rockmap.js", "RockMap"), ensureMore()]);
     if (!R || !/^#(\/jp)?\/rock\/?$/.test(location.hash)) return;
     R.show({
-      nodes: () => state.full.nodes, name: dispName, face: (n, size) => miniFace(n, size),
+      nodes: () => state.full.nodes, edges: () => state.full.edges, name: dispName, face: (n, size) => miniFace(n, size),
       go: (n) => { state.rockAway = true; state.reopen = n.id; location.hash = roomHash(n); },
       back: () => { const b = state.rockFrom; location.hash = b && !/^#(\/jp)?\/rock\//.test(b) ? b : H("/"); },
       ask: (q) => { if (window.Requests) window.Requests.search(q); },
@@ -4839,7 +4839,7 @@
     $("#school-news").onclick = () => { closeSchoolMenu(); location.hash = "#/news"; };
     { const yb = $("#school-year"); if (yb) yb.onclick = () => { closeSchoolMenu(); location.hash = yearHash(lastYear()); }; } // その年の音楽（指示書 124）
     { const tb = $("#school-today"); if (tb) tb.onclick = () => { closeSchoolMenu(); location.hash = H("/today/"); }; } // 今日の時間割（指示書 125）
-    { const rb = $("#school-rock"); if (rb) rb.onclick = () => { closeSchoolMenu(); location.hash = H("/rock/"); }; } // ロックの歴史の板書
+    { const rb = $("#school-rock"); if (rb) rb.onclick = () => { closeSchoolMenu(); location.hash = H("/rock/"); }; } // ロックの街めぐりの板書
     { const tb = $("#school-tour"); if (tb) tb.onclick = () => { closeSchoolMenu(); location.hash = H("/tour"); }; } // 指示書 068
     // 自分の記録（指示書 131）: 生徒手帳（好きな曲・聴いた曲も）と、不具合の記録の窓。その場で開く
     { const hb = $("#school-handbook"); if (hb) hb.onclick = (ev) => { ev.stopPropagation(); closeSchoolMenu(); openHandbook(false); }; }

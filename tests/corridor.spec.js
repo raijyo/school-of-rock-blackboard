@@ -107,7 +107,7 @@ test("廊下: どこに立っても、画面の中に動くものか触れるも
     ...(d.specials || []).map((x) => [x.x - 15, x.x + 15]), // 職員室のドア（014）
     ...d.windows.map((x) => [x - 14, x + 14]),
     ...d.spots.map((s) => [s.x, s.x + s.w]),
-    [d.rock.x, d.rock.x + d.rock.w], // ホールの「ロックの歴史」の板書（押すと開く）
+    [d.rock.x, d.rock.x + d.rock.w], // ホールの「ロックの街めぐり」の板書（押すと開く）
     ...d.npcs.map((n) => [n.x - 5, n.x + 5]),
   ];
   for (let cam = 0; cam <= d.worldW - d.VW; cam += 5) {
