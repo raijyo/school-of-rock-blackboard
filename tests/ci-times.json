@@ -56,6 +56,7 @@
   "log-window.spec.js": 240,
   "by-year.spec.js": 90,
   "year-room.spec.js": 120,
+  "long-play.spec.js": 120,
   "rockmap.spec.js": 40,
   "timetable.spec.js": 120,
   "library-new.spec.js": 55.3,
