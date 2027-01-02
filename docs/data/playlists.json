@@ -56,6 +56,17 @@
       "checked": "2026-12-29"
     },
     {
+      "artist_id": "437af2e8-28cf-438a-b6dd-7809071b8694",
+      "artist": "Blind Blake",
+      "title": "Diddie Wa Diddie",
+      "year": "1929",
+      "why": "親指で刻む跳ねた低音の上に細かい高音を重ね、ギター一本でラグタイムの躍動を作る。",
+      "video_id": "c37ezpBln1Y",
+      "video_title": "Diddie Wah Diddie",
+      "video_channel": "Blind Blake - Topic",
+      "checked": "2027-01-02"
+    },
+    {
       "artist_id": "c71b4f57-29da-4bf2-bccb-9dc81cd2d905",
       "artist": "Charley Patton",
       "title": "Pony Blues",
@@ -232,6 +243,17 @@
       "checked": "2026-12-29"
     },
     {
+      "artist_id": "d385947d-c00d-4311-9cf1-a032a1d4040b",
+      "artist": "Dinah Washington",
+      "title": "What a Diff'rence a Day Makes",
+      "year": "1959",
+      "why": "マリア・グレベールのスペイン語曲が、弦を配した英語の歌唱で新しい聴き手に届いた。",
+      "video_id": "upJ3OgMRiUA",
+      "video_title": "What A Difference A Day Makes",
+      "video_channel": "Dinah Washington - Topic",
+      "checked": "2027-01-02"
+    },
+    {
       "artist_id": "d6ae4b23-965f-485a-b2c2-66c43ffaef20",
       "artist": "Freddie King",
       "title": "Hide Away",
@@ -287,6 +309,17 @@
       "checked": "2026-12-29"
     },
     {
+      "artist_id": "dcb03ce3-67a5-4eb3-b2d1-2a12d93a38f3",
+      "artist": "B. B. King",
+      "title": "The Thrill Is Gone",
+      "year": "1969",
+      "why": "ストリングスを重ねた切ない編曲で、ブルースをポップスの聴衆にも届けた。",
+      "video_id": "9x9x3aAF8GA",
+      "video_title": "The Thrill Is Gone",
+      "video_channel": "B.B. King - Topic",
+      "checked": "2027-01-02"
+    },
+    {
       "artist_id": "f5426431-f490-4678-ad44-a75c71097bb4",
       "artist": "Stevie Ray Vaughan",
       "title": "Pride and Joy",
@@ -300,6 +333,50 @@
   ],
   "classical": [
     {
+      "artist_id": "24f1766e-9635-4d58-a4d4-9413f9f98a4c",
+      "artist": "Johann Sebastian Bach",
+      "title": "Brandenburg Concerto No. 3",
+      "year": "1721",
+      "why": "ヴァイオリン、ヴィオラ、チェロを三人ずつ配し、緩徐楽章には二つの和音だけが書かれた。",
+      "video_id": "GIjftRey-bc",
+      "video_title": "Brandenburg Concerto No. 3 in G Major, BWV 1048: I. Allegro - Adagio (Remastered)",
+      "video_channel": "Release - Topic",
+      "checked": "2027-01-02"
+    },
+    {
+      "artist_id": "ad79836d-9849-44df-8789-180bbc823f3c",
+      "artist": "Antonio Vivaldi",
+      "title": "The Four Seasons: Spring",
+      "year": "1725",
+      "why": "独奏ヴァイオリンが小鳥のさえずりを交わし、緩徐楽章ではヴィオラが犬の鳴き声を受け持つ。",
+      "video_id": "TFB7QhgFTRo",
+      "video_title": "The Four Seasons, Op. 8, \"Spring\": Allegro",
+      "video_channel": "Antonio Vivaldi - Topic",
+      "checked": "2027-01-02"
+    },
+    {
+      "artist_id": "1f9df192-a621-4f54-8850-2c5373b7eac9",
+      "artist": "Ludwig van Beethoven",
+      "title": "Symphony No. 5",
+      "year": "1808",
+      "why": "冒頭の四音が姿を変えて繰り返され、終楽章ではトロンボーンを加えてハ長調に至る。",
+      "video_id": "F--aXPND2Dc",
+      "video_title": "Symphony No. 5 In C Minor Op. 67 Part 1",
+      "video_channel": "Ludwig van Beethoven - Topic",
+      "checked": "2027-01-02"
+    },
+    {
+      "artist_id": "f91e3a88-24ee-4563-8963-fab73d2765ed",
+      "artist": "Franz Schubert",
+      "title": "Symphony No. 8",
+      "year": "1822",
+      "why": "完成した二つの楽章で広く演奏され、第三楽章は管弦楽に仕上げた断片と草稿が残る。",
+      "video_id": "5zNI5FgGzjA",
+      "video_title": "Schubert: Symphony No. 8 in B Minor, D. 759 \"Unfinished\": I. Allegro moderato",
+      "video_channel": "Berliner Philharmoniker - Topic",
+      "checked": "2027-01-02"
+    },
+    {
       "artist_id": "09ff1fe8-d61c-4b98-bb82-18487c74d7b7",
       "artist": "Frédéric Chopin",
       "title": "Nocturne in E-flat major, Op. 9 No. 2",
@@ -311,6 +388,39 @@
       "checked": "2027-01-01"
     },
     {
+      "artist_id": "3cd3882c-00f8-4362-a0c2-ad89ed248533",
+      "artist": "Robert Schumann",
+      "title": "Piano Quintet in E-flat major",
+      "year": "1842",
+      "why": "ピアノと弦楽四重奏が組み、終楽章では第一楽章と終楽章の主題を二重フーガで重ねる。",
+      "video_id": "SoJXrj34nkw",
+      "video_title": "Schumann: Piano Quintet in E-Flat Major, Op. 44: I. Allegro brillante",
+      "video_channel": "Menahem Pressler - Topic",
+      "checked": "2027-01-02"
+    },
+    {
+      "artist_id": "0e85eb79-1c05-44ba-827c-7b259a3d941a",
+      "artist": "Felix Mendelssohn",
+      "title": "Violin Concerto in E minor",
+      "year": "1845",
+      "why": "オーケストラの長い前奏を省いて独奏が始まり、カデンツァは第一楽章の再現部より前に置かれた。",
+      "video_id": "7_7fLTLHV2Q",
+      "video_title": "Violin Concerto in E Minor, Op. 64, MWV O14: I. Allegro molto appassionato",
+      "video_channel": "Hilary Hahn - Topic",
+      "checked": "2027-01-02"
+    },
+    {
+      "artist_id": "2cd475bb-1abd-40c4-9904-6d4b691c752c",
+      "artist": "Franz Liszt",
+      "title": "Liebestraum No. 3",
+      "year": "1850",
+      "why": "フライリヒラートの詩に付けた歌曲をピアノ独奏に移し、旋律の節目をカデンツァで結んだ。",
+      "video_id": "8wIluSCpTaY",
+      "video_title": "Liebesträume No. 3",
+      "video_channel": "Franz Liszt - Topic",
+      "checked": "2027-01-02"
+    },
+    {
       "artist_id": "eefd7c1e-abcf-4ccc-ba60-0fd435c9061f",
       "artist": "Richard Wagner",
       "title": "Ride of the Valkyries",
@@ -320,9 +430,218 @@
       "video_title": "Ride of the Valkyries (by Wagner)",
       "video_channel": "Richard Wagner - Topic",
       "checked": "2027-01-01"
+    },
+    {
+      "artist_id": "c70d12a2-24fe-4f83-a6e6-57d84f8efb51",
+      "artist": "Johannes Brahms",
+      "title": "Symphony No. 1",
+      "year": "1876",
+      "why": "終楽章ではアルプホルンを思わせるホルンの呼び声を経て、弦がハ長調の主題を歌い出す。",
+      "video_id": "SHK95KzvtFE",
+      "video_title": "Brahms: Symphony No. 1 in C Minor, Op. 68: I. Un poco sostenuto - Allegro",
+      "video_channel": "Berliner Philharmoniker - Topic",
+      "checked": "2027-01-02"
+    },
+    {
+      "artist_id": "9ddd7abc-9e1b-471d-8031-583bc6bc8be9",
+      "artist": "Pyotr Ilyich Tchaikovsky",
+      "title": "Swan Lake",
+      "year": "1876",
+      "why": "白鳥に変えられた姫をめぐるバレエで、オーボエの旋律がハープの上に現れる。",
+      "video_id": "MbdlCbDhc94",
+      "video_title": "Tchaikovsky - Swan Lake, Op. 20 (Suite)",
+      "video_channel": "Pyotr Ilyich Tchaikovsky",
+      "checked": "2027-01-02"
+    },
+    {
+      "artist_id": "e1d521ea-5b97-4981-987c-ba988b2a87d7",
+      "artist": "Erik Satie",
+      "title": "Gymnopédie No. 1",
+      "year": "1888",
+      "why": "三拍子の伴奏にゆっくり旋律を乗せた小品で、ドビュッシーが後に管弦楽に編曲した。",
+      "video_id": "EaTjt_iIs2s",
+      "video_title": "Gymnopédie No. 1",
+      "video_channel": "Erik Satie - Topic",
+      "checked": "2027-01-02"
+    },
+    {
+      "artist_id": "819eaeb2-8dd8-48a5-ad07-0bcd137985ef",
+      "artist": "Antonín Dvořák",
+      "title": "Symphony No. 9 \"From the New World\"",
+      "year": "1893",
+      "why": "渡米中に書いた交響曲で、第二楽章のイングリッシュホルンの旋律に後から歌詞が付けられた。",
+      "video_id": "32_O-NwzFM0",
+      "video_title": "Dvořák: Symphony No. 9 in E Minor, Op. 95, B. 178 \"From the New World\": IV. Allegro con fuoco",
+      "video_channel": "Wiener Philharmoniker - Topic",
+      "checked": "2027-01-02"
+    },
+    {
+      "artist_id": "44b16e44-da77-4580-b851-0d765904573e",
+      "artist": "Sergei Rachmaninoff",
+      "title": "Piano Concerto No. 2",
+      "year": "1901",
+      "why": "独奏ピアノの鐘のような和音で始まり、作曲の立ち直りを助けた医師ニコライ・ダーリに献呈された。",
+      "video_id": "HfPE3cgYyco",
+      "video_title": "Rachmaninoff: Piano Concerto No. 2 in C Minor, Op. 18: II. Adagio sostenuto",
+      "video_channel": "Krystian Zimerman - Topic",
+      "checked": "2027-01-02"
+    },
+    {
+      "artist_id": "be50643c-0377-4968-b48c-47e06b2e2a3b",
+      "artist": "Claude Debussy",
+      "title": "Clair de lune",
+      "year": "1905",
+      "why": "ヴェルレーヌの詩と同じ名を持つ『ベルガマスク組曲』の第三曲で、中ほどで分散和音が流れ出す。",
+      "video_id": "ukSP69Fx-EU",
+      "video_title": "Clair De Lune",
+      "video_channel": "Claude Debussy - Topic",
+      "checked": "2027-01-02"
+    },
+    {
+      "artist_id": "c278de2c-9696-4fdf-a919-0781cd945e2c",
+      "artist": "Igor Stravinsky",
+      "title": "The Rite of Spring",
+      "year": "1913",
+      "why": "冒頭ではファゴットが異例の高音を吹き、春の儀式が進むと弦の反復に不規則なアクセントが飛ぶ。",
+      "video_id": "MdonSMdXys8",
+      "video_title": "Stravinsky: The Rite of Spring, K15, Pt. 1: II. The Augurs of Spring",
+      "video_channel": "Berliner Philharmoniker - Topic",
+      "checked": "2027-01-02"
+    },
+    {
+      "artist_id": "0e43fe9d-c472-4b62-be9e-55f971a023e1",
+      "artist": "Sergei Prokofiev",
+      "title": "Peter and the Wolf",
+      "year": "1936",
+      "why": "語りに合わせて登場人物を楽器で描き分け、鳥はフルート、狼は三本のホルンが受け持つ。",
+      "video_id": "Fmi5zHg4QSM",
+      "video_title": "Peter and the Wolf, Op. 67: Nos. 1-14 (music only)",
+      "video_channel": "New York Stadium Symphony Orchestra - Topic",
+      "checked": "2027-01-02"
+    },
+    {
+      "artist_id": "519dd32e-8f30-4380-8826-7aa99169e1bb",
+      "artist": "Dmitri Shostakovich",
+      "title": "Symphony No. 5",
+      "year": "1937",
+      "why": "作曲家が公式の批判を受けた後に発表した交響曲で、終楽章は高音の反復を伴う長い強奏で閉じる。",
+      "video_id": "dhABDiOMan8",
+      "video_title": "Symphony No. 5 in D Minor, Op. 47: IV. Allegro non troppo",
+      "video_channel": "Leonard Bernstein - Topic",
+      "checked": "2027-01-02"
+    },
+    {
+      "artist_id": "dbe22c4f-6a21-4b7c-ad09-e4048d1065bc",
+      "artist": "Alfred Newman",
+      "title": "The Robe: Main Title",
+      "year": "1953",
+      "why": "キリストの衣をめぐる史劇のタイトルを飾り、初期シネマスコープの大画面に響いた。",
+      "video_id": "nA0RyiQW5lc",
+      "video_title": "Prelude - The Robe, 1953 (Remastered 2024)",
+      "video_channel": "Alfred Newman - Topic",
+      "checked": "2027-01-02"
+    },
+    {
+      "artist_id": "74cad662-0eb6-4044-908e-04680457957a",
+      "artist": "Bernard Herrmann",
+      "title": "Psycho: Prelude",
+      "year": "1960",
+      "why": "ヒッチコックの映画の冒頭で、弦楽器だけを使った鋭い刻みが、分断されるタイトル文字に重なる。",
+      "video_id": "viGrA9BClgg",
+      "video_title": "Psycho - Prelude",
+      "video_channel": "Bernard Herrmann - Topic",
+      "checked": "2027-01-02"
+    },
+    {
+      "artist_id": "e2c7d7a5-b520-4232-b7cf-aaceead17b6c",
+      "artist": "Elmer Bernstein",
+      "title": "The Magnificent Seven: Main Title",
+      "year": "1960",
+      "why": "『七人の侍』を翻案した西部劇の冒頭を飾り、金管と弦の刻みで馬が駆ける勢いを出す。",
+      "video_id": "vybVNgSxyTM",
+      "video_title": "Theme (From \"The Magnificent Seven\")",
+      "video_channel": "Elmer Bernstein - Topic",
+      "checked": "2027-01-02"
+    },
+    {
+      "artist_id": "a16e47f5-aa54-47fe-87e4-bb8af91a9fdd",
+      "artist": "Ennio Morricone",
+      "title": "The Good, the Bad and the Ugly: Main Title",
+      "year": "1966",
+      "why": "コヨーテの遠吠えをまねた二音の呼び声を、口笛や銃声と組み合わせて西部劇の幕を開ける。",
+      "video_id": "XOl73VQOS9M",
+      "video_title": "The Good, The Bad and The Ugly (Main Theme)",
+      "video_channel": "Ennio Morricone - Topic",
+      "checked": "2027-01-02"
+    },
+    {
+      "artist_id": "db403e3d-4753-45d6-8fcb-94db03e882e1",
+      "artist": "Jerry Goldsmith",
+      "title": "Patton: Main Title",
+      "year": "1970",
+      "why": "残響を付けたトランペットの短い呼び声が繰り返され、軍隊風の旋律がそこから立ち上がる。",
+      "video_id": "U9gd9qN8r9g",
+      "video_title": "Patton: Main Title (From Patton)",
+      "video_channel": "Jerry Goldsmith - Topic",
+      "checked": "2027-01-02"
+    },
+    {
+      "artist_id": "53b106e7-0cc6-42cc-ac95-ed8d30a3a98e",
+      "artist": "John Williams",
+      "title": "Jaws: Main Title",
+      "year": "1975",
+      "why": "二音の反復を低弦から速めていき、姿の見えないサメが近づく気配を作る。",
+      "video_id": "ek0Hd4W-WZ8",
+      "video_title": "Jaws - Main Title (2025 Mix)",
+      "video_channel": "John Williams - Topic",
+      "checked": "2027-01-02"
+    },
+    {
+      "artist_id": "adcc6c98-0bf1-4d54-84aa-2249cf5e46bf",
+      "artist": "Michael Kamen",
+      "title": "Robin Hood: Prince of Thieves: Main Title",
+      "year": "1991",
+      "why": "ケビン・コスナー主演の冒険映画の幕開けを飾り、力強いファンファーレから主題へつながる。",
+      "video_id": "HjX6KC87mPc",
+      "video_title": "Main Titles From \"Robin Hood: Prince Of Thieves\"",
+      "video_channel": "Cincinnati Pops Orchestra - Topic",
+      "checked": "2027-01-02"
+    },
+    {
+      "artist_id": "0b4fa061-c261-4ba2-80bc-63cfbd3e88d9",
+      "artist": "Joel Goldsmith",
+      "title": "Stargate SG-1: Main Title",
+      "year": "1997",
+      "why": "デヴィッド・アーノルドが映画版に書いた主題を引き継ぎ、テレビ版のオープニングを飾った。",
+      "video_id": "yWCP8lcbcJg",
+      "video_title": "Stargate SG-1: Main Title",
+      "video_channel": "David Arnold - Topic",
+      "checked": "2027-01-02"
+    },
+    {
+      "artist_id": "e6de1f3b-6484-491c-88dd-6d619f142abc",
+      "artist": "Hans Zimmer",
+      "title": "Time",
+      "year": "2010",
+      "why": "映画『インセプション』の終盤で、静かなピアノに弦が加わり、こまの場面へつながる。",
+      "video_id": "WxNbZLh0PaA",
+      "video_title": "Hans Zimmer - Inception: Time - Orchestra Version (#EnterTheWorldOfHansZimmer B)",
+      "video_channel": "HansZimmerVEVO",
+      "checked": "2027-01-02"
     }
   ],
   "electronic": [
+    {
+      "artist_id": "9119e57f-1086-48b2-8a93-57feacb7f6d9",
+      "artist": "Isao Tomita",
+      "title": "Snowflakes Are Dancing",
+      "year": "1974",
+      "why": "ドビュッシーの『雪は踊っている』をムーグで再構成し、ピアノの細かな動きを電子音に移した。",
+      "video_id": "80Hgpp9i6Y4",
+      "video_title": "Children's Corner: No. 4: Snowflakes Are Dancing",
+      "video_channel": "Tomita - Topic",
+      "checked": "2027-01-02"
+    },
     {
       "artist_id": "5700dcd4-c139-4f31-aa3e-6382b9af9032",
       "artist": "Kraftwerk",
@@ -357,6 +676,17 @@
       "checked": "2026-12-31"
     },
     {
+      "artist_id": "ac5af671-1df0-4312-8b7b-e61992ecc883",
+      "artist": "Yellow Magic Orchestra",
+      "title": "Rydeen",
+      "year": "1979",
+      "why": "高橋幸宏が作曲し、電子音の行進に馬のひづめを思わせるリズムやゲーム風の効果音を重ねた。",
+      "video_id": "63iU1eQvU44",
+      "video_title": "RYDEEN 79/07",
+      "video_channel": "Yellow Magic Orchestra - Topic",
+      "checked": "2027-01-02"
+    },
+    {
       "artist_id": "6d072aa8-c851-49c5-92f9-cbca05f4bed9",
       "artist": "Orchestral Manoeuvres in the Dark",
       "title": "Enola Gay",
@@ -366,6 +696,17 @@
       "video_title": "Enola Gay (Remastered 2019)",
       "video_channel": "Orchestral Manoeuvres In The Dark - Topic",
       "checked": "2026-12-31"
+    },
+    {
+      "artist_id": "a7f7df4a-77d8-4f12-8acd-5c60c93f4de8",
+      "artist": "Ryuichi Sakamoto",
+      "title": "Riot in Lagos",
+      "year": "1980",
+      "why": "『Ｂ－２ユニット』収録曲で、ずれながらかみ合う電子打楽器と低音が初期エレクトロに影響した。",
+      "video_id": "8gsBowMAz4o",
+      "video_title": "Riot In Lagos (2024 Remaster)",
+      "video_channel": "Ryuichi Sakamoto - Topic",
+      "checked": "2027-01-02"
     },
     {
       "artist_id": "ff95eb47-41c4-4f7f-a104-cdc30f02e872",
@@ -733,6 +1074,17 @@
       "checked": "2027-01-01"
     },
     {
+      "artist_id": "34e10b51-b5c6-4bc1-b70e-f05f141eda1e",
+      "artist": "John Denver",
+      "title": "Take Me Home, Country Roads",
+      "year": "1971",
+      "why": "ビル・ダノフとタフィー・ナイバートとの共作で、米国ウェストバージニア州の州歌の一つになった。",
+      "video_id": "jTQ50RYxPDs",
+      "video_title": "Take Me Home, Country Roads (Original Version)",
+      "video_channel": "John Denver - Topic",
+      "checked": "2027-01-02"
+    },
+    {
       "artist_id": "99ea432a-e3d8-42cb-9d5e-db316a6a8458",
       "artist": "Nick Drake",
       "title": "Pink Moon",
@@ -755,6 +1107,17 @@
       "checked": "2027-01-01"
     },
     {
+      "artist_id": "92d37892-6186-4459-9cc1-f0dde57652d0",
+      "artist": "Joan Baez",
+      "title": "Diamonds & Rust",
+      "year": "1975",
+      "why": "昔の恋人からの電話を起点に回想をたどる曲を、ジューダス・プリーストがヘヴィメタルに編曲した。",
+      "video_id": "OgTOclPA2kA",
+      "video_title": "Diamonds & Rust",
+      "video_channel": "Joan Baez - Topic",
+      "checked": "2027-01-02"
+    },
+    {
       "artist_id": "0da08c43-c04c-4016-968d-b9d3eb9b7751",
       "artist": "Steve Martin",
       "title": "King Tut",
@@ -775,6 +1138,17 @@
       "video_title": "On The Road Again (Album Version)",
       "video_channel": "Willie Nelson - Topic",
       "checked": "2027-01-01"
+    },
+    {
+      "artist_id": "3ec17e85-9284-4f4c-8831-4e56c2354cdb",
+      "artist": "Reba McEntire",
+      "title": "Fancy",
+      "year": "1990",
+      "why": "貧しい娘が家を出て成功をつかむ物語で、ボビー・ジェントリーの原曲をナッシュビルで歌い直した。",
+      "video_id": "zplc4Ienkws",
+      "video_title": "Reba McEntire - Fancy (Official Music Video)",
+      "video_channel": "RebaMcEntireVEVO",
+      "checked": "2027-01-02"
     },
     {
       "artist_id": "63e8d6f9-e247-45c9-aaf2-e079cddbdd54",
@@ -977,6 +1351,28 @@
       "checked": "2026-12-30"
     },
     {
+      "artist_id": "382f1005-e9ab-4684-afd4-0bdae4ee37f2",
+      "artist": "Tupac Shakur",
+      "title": "Changes",
+      "year": "1998",
+      "why": "死後に発表された音源で、ブルース・ホーンズビーのピアノを背景に貧困と人種差別を語る。",
+      "video_id": "M8Wj6-gPY0g",
+      "video_title": "Changes",
+      "video_channel": "2Pac - Topic",
+      "checked": "2027-01-02"
+    },
+    {
+      "artist_id": "73fdb566-a9b1-494c-9f32-51768ec9fd27",
+      "artist": "OutKast",
+      "title": "Ms. Jackson",
+      "year": "2000",
+      "why": "アンドレ３０００が、別れたエリカ・バドゥの母親に宛てるように謝罪を歌った。",
+      "video_id": "oZU9sPQ1lJc",
+      "video_title": "Ms. Jackson",
+      "video_channel": "OutKast - Topic",
+      "checked": "2027-01-02"
+    },
+    {
       "artist_id": "b95ce3ff-3d05-4e87-9e01-c97b66af13d4",
       "artist": "Eminem",
       "title": "Lose Yourself",
@@ -1087,6 +1483,17 @@
       "checked": "2026-12-30"
     },
     {
+      "artist_id": "9118f524-be76-4eaf-875c-ccf15e2a2ad6",
+      "artist": "Chief Keef",
+      "title": "I Don't Like",
+      "year": "2012",
+      "why": "ヤング・チョップの重いビートでリル・リースと共演し、後にカニエ・ウェストらが作り直した。",
+      "video_id": "FHSP5qAkeoo",
+      "video_title": "I Don't Like",
+      "video_channel": "Chief Keef - Topic",
+      "checked": "2027-01-02"
+    },
+    {
       "artist_id": "f99b7d67-4e63-4678-aa66-4c6ac0f7d24a",
       "artist": "Psy",
       "title": "Gangnam Style",
@@ -1151,6 +1558,17 @@
       "video_title": "Cardi B - Bodak Yellow [OFFICIAL MUSIC VIDEO]",
       "video_channel": "Cardi B",
       "checked": "2026-12-31"
+    },
+    {
+      "artist_id": "828bc20b-932b-4e2a-a936-cd326824e968",
+      "artist": "Mac Miller",
+      "title": "Self Care",
+      "year": "2018",
+      "why": "『スウィミング』の曲で、映像ではひつぎに閉じ込められた主人公がふたに文字を刻む。",
+      "video_id": "SsKT0s5J8ko",
+      "video_title": "Mac Miller - Self Care",
+      "video_channel": "Mac Miller",
+      "checked": "2027-01-02"
     }
   ],
   "jazz": [
@@ -1342,6 +1760,17 @@
       "checked": "2026-12-29"
     },
     {
+      "artist_id": "de0222a6-e1c4-403d-8b01-3f66d505061b",
+      "artist": "Dave Brubeck",
+      "title": "Take Five",
+      "year": "1959",
+      "why": "サックスのポール・デスモンドが書いた五拍子の曲で、反復するピアノを背にドラムも長くソロを取る。",
+      "video_id": "ryA6eHZNnXY",
+      "video_title": "Take Five",
+      "video_channel": "Dave Brubeck Quartet - Topic",
+      "checked": "2027-01-02"
+    },
+    {
       "artist_id": "561d854a-6a28-4aa7-8c99-323e6ce46c2a",
       "artist": "Miles Davis",
       "title": "So What",
@@ -1362,6 +1791,17 @@
       "video_title": "Lonely Woman (Mono)",
       "video_channel": "Ornette Coleman - Topic",
       "checked": "2026-12-30"
+    },
+    {
+      "artist_id": "351d8bdf-33a1-45e2-8c04-c85fad20da55",
+      "artist": "Sarah Vaughan",
+      "title": "Misty",
+      "year": "1959",
+      "why": "エロル・ガーナーのピアノ曲に付いたジョニー・バークの詞を、伸びやかな声と弦の伴奏で歌った。",
+      "video_id": "-PvOCziJ0UY",
+      "video_title": "Misty",
+      "video_channel": "Sarah Vaughan - Topic",
+      "checked": "2027-01-02"
     },
     {
       "artist_id": "b625448e-bf4a-41c3-a421-72ad46cdb831",
@@ -1417,6 +1857,17 @@
       "video_title": "Cantaloupe Island (Remastered 1999/Rudy Van Gelder Edition)",
       "video_channel": "Herbie Hancock - Topic",
       "checked": "2026-12-30"
+    },
+    {
+      "artist_id": "adf017f5-76d6-4d31-b1b9-a0211675e7c2",
+      "artist": "Lalo Schifrin",
+      "title": "Mission: Impossible Theme",
+      "year": "1966",
+      "why": "テレビのスパイ劇の導火線に合わせた主題で、五拍子を三つと二つのまとまりで刻む。",
+      "video_id": "cSpGbYTZbpk",
+      "video_title": "Mission: Impossible (From \"Music From Mission: Impossible\" Original Television Soundtrack)",
+      "video_channel": "Lalo Schifrin - Topic",
+      "checked": "2027-01-02"
     },
     {
       "artist_id": "8446fcca-109e-4c6d-a2ff-5a269b32b4c2",
@@ -1518,6 +1969,17 @@
       "video_title": "ABBA - Dancing Queen (Official Music Video)",
       "video_channel": "AbbaVEVO",
       "checked": "2026-12-30"
+    },
+    {
+      "artist_id": "4b585938-f271-45e2-b19a-91c634b5e396",
+      "artist": "Kate Bush",
+      "title": "Wuthering Heights",
+      "year": "1978",
+      "why": "エミリー・ブロンテの小説を元に、窓の外に立つキャサリンの幽霊を高い声で演じたデビュー曲。",
+      "video_id": "mj9RNQnRqPU",
+      "video_title": "Wuthering Heights (2018 Remaster)",
+      "video_channel": "Kate Bush - Topic",
+      "checked": "2027-01-02"
     },
     {
       "artist_id": "79239441-bfd5-4981-a70c-55c3f15c1287",
@@ -1641,6 +2103,17 @@
       "checked": "2026-12-30"
     },
     {
+      "artist_id": "be547bca-8718-4762-bf1b-34a3bdb4938f",
+      "artist": "AKB48",
+      "title": "Heavy Rotation",
+      "year": "2010",
+      "why": "大島優子が選抜総選挙で得たセンターを務め、写真家の蜷川実花がミュージックビデオを監督した。",
+      "video_id": "lkHlnWFnA0c",
+      "video_title": "【MV full】 ヘビーローテーション / AKB48 [公式]",
+      "video_channel": "AKB48",
+      "checked": "2027-01-02"
+    },
+    {
       "artist_id": "b7539c32-53e7-4908-bda3-81449c367da6",
       "artist": "Lana Del Rey",
       "title": "Video Games",
@@ -1650,6 +2123,17 @@
       "video_title": "Lana Del Rey - Video Games",
       "video_channel": "LanaDelReyVEVO",
       "checked": "2026-12-30"
+    },
+    {
+      "artist_id": "1a425bbd-cca4-4b2c-aeb7-71cb176c828a",
+      "artist": "One Direction",
+      "title": "What Makes You Beautiful",
+      "year": "2011",
+      "why": "デビュー曲のギターの短い前奏に続き、自分の魅力に気づかない相手へ五人が順に歌いかける。",
+      "video_id": "QJO3ROT-A4E",
+      "video_title": "One Direction - What Makes You Beautiful (Official Video)",
+      "video_channel": "OneDirectionVEVO",
+      "checked": "2027-01-02"
     },
     {
       "artist_id": "e4bc69e2-a064-4f93-ada1-f7f209cc1cc3",
@@ -1762,6 +2246,17 @@
       "video_title": "Hold Me Tight",
       "video_channel": "Johnny Nash - Topic",
       "checked": "2027-01-01"
+    },
+    {
+      "artist_id": "29730ee3-e1c7-4e28-9ccd-3a0e6b0e8103",
+      "artist": "Toots and the Maytals",
+      "title": "54-46 That's My Number",
+      "year": "1968",
+      "why": "獄中の囚人番号を題材にした歌で、主唱者の問い掛けがコーラスとの応酬に変わる。",
+      "video_id": "u8g8bBGz6Vc",
+      "video_title": "54-46 That's My Number - Original",
+      "video_channel": "Toots & The Maytals - Topic",
+      "checked": "2027-01-02"
     },
     {
       "artist_id": "2027b08d-45b1-4fb5-aa6d-f6ccc4db78e5",
@@ -1984,6 +2479,17 @@
       "checked": "2027-01-01"
     },
     {
+      "artist_id": "6b678f17-c410-4027-8c74-e071de98b216",
+      "artist": "Natasja",
+      "title": "Gi' mig Danmark tilbage",
+      "year": "2007",
+      "why": "デンマークを取り戻せという言葉を反転させ、移民も暮らす国の開放性を求めるダンスホール曲。",
+      "video_id": "HN9gl0En5uY",
+      "video_title": "Gi' Mig Danmark Tilbage (JSL Remix)",
+      "video_channel": "Natasja - Topic",
+      "checked": "2027-01-02"
+    },
+    {
       "artist_id": "99298e13-87d6-4f0c-9334-d327d73f83c0",
       "artist": "Stephen Marley",
       "title": "Traffic Jam",
@@ -2039,6 +2545,17 @@
       "video_title": "Elvis Presley - Jailhouse Rock ('68 Comeback Special)",
       "video_channel": "ElvisPresleyVEVO",
       "checked": "2026-12-29"
+    },
+    {
+      "artist_id": "592a3b6d-c42b-4567-99c9-ecf63bd66499",
+      "artist": "Chuck Berry",
+      "title": "Johnny B. Goode",
+      "year": "1958",
+      "why": "ギターリフと物語る歌詞で後続のロックバンド像を形作った。",
+      "video_id": "uFeZ_x--aRg",
+      "video_title": "Johnny B. Goode",
+      "video_channel": "Chuck Berry - Topic",
+      "checked": "2027-01-02"
     },
     {
       "artist_id": "0bbbc496-c7b5-4b3f-bb6d-bd312827d6e5",
@@ -2406,6 +2923,17 @@
       "checked": "2026-12-30"
     },
     {
+      "artist_id": "9072df14-b61e-42e2-b4f4-6bbb7fdb5586",
+      "artist": "Tina Turner",
+      "title": "River Deep – Mountain High",
+      "year": "1966",
+      "why": "フィル・スペクターが大編成を重ねた録音に、子どもの頃の人形から始まる愛の比喩を力強く歌った。",
+      "video_id": "zmS-jjVwvmQ",
+      "video_title": "River Deep - Mountain High",
+      "video_channel": "Ike & Tina Turner - Topic",
+      "checked": "2027-01-02"
+    },
+    {
       "artist_id": "2f9ecbed-27be-40e6-abca-6de49d50299e",
       "artist": "Aretha Franklin",
       "title": "Respect",
@@ -2437,6 +2965,28 @@
       "video_title": "(Sittin' On) the Dock of the Bay [Mono]",
       "video_channel": "Otis Redding - Topic",
       "checked": "2026-12-30"
+    },
+    {
+      "artist_id": "b7ec4c54-1f93-4bf2-957f-7b9921ab84ea",
+      "artist": "Sly and the Family Stone",
+      "title": "Dance to the Music",
+      "year": "1968",
+      "why": "歌い手が合奏の楽器を順に呼び込み、ラリー・グラハムの低音にオルガンやホーンが加わる。",
+      "video_id": "uQPqe8oKlvk",
+      "video_title": "Dance to the Music",
+      "video_channel": "Sly & The Family Stone - Topic",
+      "checked": "2027-01-02"
+    },
+    {
+      "artist_id": "fd1a2d9d-9bb6-44de-83a3-41560658aba9",
+      "artist": "Bill Withers",
+      "title": "Ain't No Sunshine",
+      "year": "1971",
+      "why": "不在の寂しさを歌う中ほどで、同じ短い言葉を息継ぎしながら繰り返す箇所を録音に残した。",
+      "video_id": "5PeyzXvvdmw",
+      "video_title": "Ain't No Sunshine (Single Version)",
+      "video_channel": "Bill Withers - Topic",
+      "checked": "2027-01-02"
     },
     {
       "artist_id": "1ee18fb3-18a6-4c7f-8ba0-bc41cdd0462e",

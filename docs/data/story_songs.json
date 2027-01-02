@@ -119,7 +119,7 @@
    "video_id": "F--aXPND2Dc",
    "video_title": "Symphony No. 5 In C Minor Op. 67 Part 1",
    "video_channel": "Ludwig van Beethoven - Topic",
-   "checked": "2027-01-01"
+   "checked": "2027-01-02"
   },
   "20ff3303-4fe2-4a47-a1b6-291e26aa3438": {
    "song": "Papa's Got a Brand New Bag",
@@ -127,6 +127,13 @@
    "video_title": "Papa's Got A Brand New Bag (Pts.1 & 2 / Single Version)",
    "video_channel": "James Brown - Topic",
    "checked": "2026-12-30"
+  },
+  "24f1766e-9635-4d58-a4d4-9413f9f98a4c": {
+   "song": "Brandenburg Concerto No. 3",
+   "video_id": "GIjftRey-bc",
+   "video_title": "Brandenburg Concerto No. 3 in G Major, BWV 1048: I. Allegro - Adagio (Remastered)",
+   "video_channel": "Release - Topic",
+   "checked": "2027-01-02"
   },
   "255e2420-5b02-452b-9771-0512ebe78090": {
    "song": "Now You're Gone",
@@ -164,12 +171,11 @@
    "checked": "2026-12-31"
   },
   "29730ee3-e1c7-4e28-9ccd-3a0e6b0e8103": {
-   "song": "Pressure Drop",
-   "video_id": "DKVB_CtU8XQ",
-   "checked": "2027-01-01",
-   "video_title": "Pressure Drop",
+   "song": "54-46 That's My Number",
+   "video_id": "u8g8bBGz6Vc",
+   "video_title": "54-46 That's My Number - Original",
    "video_channel": "Toots & The Maytals - Topic",
-   "seconds": 230
+   "checked": "2027-01-02"
   },
   "2993f855-403f-4c6a-bea9-088cd5d354dc": {
    "song": "Hound Dog",
@@ -228,6 +234,42 @@
    "video_channel": "Kendrick Lamar - Topic",
    "checked": "2026-12-30"
   },
+  "382f1005-e9ab-4684-afd4-0bdae4ee37f2": {
+   "song": "Changes",
+   "video_id": "M8Wj6-gPY0g",
+   "video_title": "Changes",
+   "video_channel": "2Pac - Topic",
+   "checked": "2027-01-02"
+  },
+  "38c5cdab-5d6d-43d1-85b0-dac41bde186e": {
+   "song": "No Rain",
+   "video_id": "3qVPNONdF58",
+   "checked": "2027-01-02",
+   "video_title": "Blind Melon - No Rain",
+   "video_channel": "BlindMelonVEVO",
+   "seconds": 247
+  },
+  "38dd6337-19ae-4793-ab4b-313eff523457": {
+   "song": "I Feel Love",
+   "video_id": "",
+   "checked": "2027-01-02"
+  },
+  "3936e586-2f74-427e-93a3-24b4d0ae2767": {
+   "song": "The Szuite",
+   "video_id": "BNjdQUSztd4",
+   "checked": "2027-01-02",
+   "video_title": "The Szuite",
+   "video_channel": "Hermann Szobel - Topic",
+   "seconds": 745
+  },
+  "3a54bffa-2314-44a2-927b-60144119c780": {
+   "song": "Straight Outta Compton",
+   "video_id": "XnAUz7ld1SU",
+   "checked": "2027-01-02",
+   "video_title": "Straight Outta Compton",
+   "video_channel": "N.W.A. - Topic",
+   "seconds": 258
+  },
   "3af06bc4-68ad-4cae-bb7a-7eeeb45e411f": {
    "song": "Mood Indigo",
    "video_id": "bZyVBVFnrm4",
@@ -235,12 +277,28 @@
    "video_channel": "Duke Ellington - Topic",
    "checked": "2026-12-29"
   },
+  "3f77449d-48e4-4ceb-b869-69af48da877b": {
+   "song": "ENDLESS RAIN",
+   "video_id": "QhOFg_3RV5Q",
+   "checked": "2027-01-02",
+   "video_title": "X JAPAN 『ENDLESS RAIN』（HD）",
+   "video_channel": "X Japan Official",
+   "seconds": 422
+  },
   "4336a134-d091-4e54-9967-c7c433db6d4e": {
    "song": "Stone Crazy",
    "video_id": "W0C43nZp2AU",
    "video_title": "Stone Crazy",
    "video_channel": "Buddy Guy - Topic",
    "checked": "2026-12-29"
+  },
+  "44c64a30-1d58-49c5-b314-6e02fba49526": {
+   "song": "One Summer's Day",
+   "video_id": "oTIJUgX953c",
+   "checked": "2027-01-02",
+   "video_title": "One Summer's Day",
+   "video_channel": "Joe Hisaishi - Topic",
+   "seconds": 270
   },
   "44cf61b8-5197-448a-b82b-cef6ee89fac5": {
    "song": "Misery Business",
@@ -255,6 +313,14 @@
    "video_title": "Polyrhythm",
    "video_channel": "Perfume - Topic",
    "checked": "2027-01-01"
+  },
+  "4f48167c-29b8-4bde-a749-6803ce0a3922": {
+   "song": "Corrina",
+   "video_id": "7tDJaGY0Emc",
+   "checked": "2027-01-02",
+   "video_title": "Corrina",
+   "video_channel": "Taj Mahal - Topic",
+   "seconds": 301
   },
   "5441c29d-3602-4898-b1a1-b77fa23b8e50": {
    "song": "Space Oddity",
@@ -291,6 +357,27 @@
    "video_channel": "Motörhead - Topic",
    "checked": "2026-12-29"
   },
+  "57fca0e2-f9ad-4ae6-af9d-6a6f50cbcd5f": {
+   "song": "Chariots of Fire – Titles",
+   "video_id": "",
+   "checked": "2027-01-02"
+  },
+  "62b61409-d13e-4281-9e3f-06941c2c5f5f": {
+   "song": "花葬",
+   "video_id": "_erGU8VYKuE",
+   "checked": "2027-01-02",
+   "video_title": "L'Arc-en-Ciel「花葬」-Music Clip-",
+   "video_channel": "L'Arc-en-Ciel",
+   "seconds": 327
+  },
+  "65314b12-0e08-43fa-ba33-baaa7b874c15": {
+   "song": "Suzanne",
+   "video_id": "wj3QkLFBhWs",
+   "checked": "2027-01-02",
+   "video_title": "Suzanne",
+   "video_channel": "Leonard Cohen - Topic",
+   "seconds": 228
+  },
   "65f4f0c5-ef9e-490c-aee3-909e7ae6b2ab": {
    "song": "Master of Puppets",
    "video_id": "uaIGhSfcKXo",
@@ -304,6 +391,19 @@
    "video_title": "On The Road Again (Album Version)",
    "video_channel": "Willie Nelson - Topic",
    "checked": "2027-01-01"
+  },
+  "678d88b2-87b0-403b-b63d-5da7465aecc3": {
+   "song": "When the Levee Breaks",
+   "video_id": "uwiTs60VoTM",
+   "checked": "2027-01-02",
+   "video_title": "When the Levee Breaks (Remaster)",
+   "video_channel": "Led Zeppelin - Topic",
+   "seconds": 431
+  },
+  "6ab7953b-8480-41fe-a9fe-5e220d8e9429": {
+   "song": "夜空ノムコウ",
+   "video_id": "",
+   "checked": "2027-01-02"
   },
   "6c8fd0be-d961-454c-aee0-4366a6dbc993": {
    "song": "You Send Me",
@@ -326,12 +426,41 @@
    "video_channel": "BOB DYLAN - Topic",
    "checked": "2027-01-01"
   },
+  "73fdb566-a9b1-494c-9f32-51768ec9fd27": {
+   "song": "SpottieOttieDopaliscious",
+   "video_id": "sj1o8iRova0",
+   "checked": "2027-01-02",
+   "video_title": "SpottieOttieDopaliscious",
+   "video_channel": "OutKast - Topic",
+   "seconds": 359
+  },
+  "75312493-4d98-498e-8d75-62f88ceaf55c": {
+   "song": "悪女",
+   "video_id": "",
+   "checked": "2027-01-02"
+  },
+  "7570a0dd-5a67-401b-b19a-261eee01a284": {
+   "song": "Bongo Bong",
+   "video_id": "a_UqAMQT_LE",
+   "checked": "2027-01-02",
+   "video_title": "Manu Chao - Bongo Bong (Official Audio)",
+   "video_channel": "Manu Chao",
+   "seconds": 159
+  },
   "79239441-bfd5-4981-a70c-55c3f15c1287": {
    "song": "Like a Virgin",
    "video_id": "TpCBE68aipo",
    "video_title": "Like a Virgin",
    "video_channel": "Madonna - Topic",
    "checked": "2026-12-30"
+  },
+  "7db6aae5-6644-4513-9bfc-ca2e79d4469c": {
+   "song": "Stepping Razor",
+   "video_id": "PcKszcyCT2Y",
+   "checked": "2027-01-02",
+   "video_title": "Stepping Razor",
+   "video_channel": "Peter Tosh - Topic",
+   "seconds": 346
   },
   "82b1f5fd-cd31-41a9-b5d4-7e33f0eb9751": {
    "song": "(Sittin' On) The Dock of the Bay",
@@ -347,6 +476,19 @@
    "video_channel": "Pink Floyd - Topic",
    "checked": "2026-12-29"
   },
+  "8446fcca-109e-4c6d-a2ff-5a269b32b4c2": {
+   "song": "Spain",
+   "video_id": "sEhQTjgoTdU",
+   "checked": "2027-01-02",
+   "video_title": "Spain",
+   "video_channel": "Chick Corea - Topic",
+   "seconds": 590
+  },
+  "85c1ff8e-b819-416d-9b73-5be468f7211a": {
+   "song": "プレイバックPart2",
+   "video_id": "",
+   "checked": "2027-01-02"
+  },
   "86e2e2ad-6d1b-44fd-9463-b6683718a1cc": {
    "song": "Oxygène, Pt. 4",
    "video_id": "jXuuYZpEAFk",
@@ -360,6 +502,11 @@
    "video_title": "Guns Of Navarone",
    "video_channel": "The Skatalites - Topic",
    "checked": "2027-01-01"
+  },
+  "888994e5-6f53-4f53-bced-b20482aea42a": {
+   "song": "CAN YOU CELEBRATE?",
+   "video_id": "",
+   "checked": "2027-01-02"
   },
   "8a8bbba6-72f7-4900-a306-c40b94f2631b": {
    "song": "Cross Road Blues",
@@ -382,12 +529,34 @@
    "video_channel": "Thelonious Monk - Topic",
    "checked": "2026-12-29"
   },
+  "900e9144-019d-4043-86cb-ec0e127c39d0": {
+   "song": "I Feel for You",
+   "video_id": "4jCivqDrhOs",
+   "checked": "2027-01-02",
+   "video_title": "I Feel for You (Edit)",
+   "video_channel": "Chaka Khan - Topic",
+   "seconds": 246
+  },
   "906bddec-bc73-49f8-ac1e-eaee691c6cf9": {
    "song": "Lovesick Blues",
    "video_id": "YqIZtL45gu4",
    "video_title": "Lovesick Blues",
    "video_channel": "Hank Williams - Topic",
    "checked": "2027-01-01"
+  },
+  "9119e57f-1086-48b2-8a93-57feacb7f6d9": {
+   "song": "Snowflakes Are Dancing",
+   "video_id": "80Hgpp9i6Y4",
+   "video_title": "Children's Corner: No. 4: Snowflakes Are Dancing",
+   "video_channel": "Tomita - Topic",
+   "checked": "2027-01-02"
+  },
+  "92d37892-6186-4459-9cc1-f0dde57652d0": {
+   "song": "Diamonds & Rust",
+   "video_id": "OgTOclPA2kA",
+   "video_title": "Diamonds & Rust",
+   "video_channel": "Joan Baez - Topic",
+   "checked": "2027-01-02"
   },
   "93e3c4cf-2ca5-4e0a-8529-191d769aa563": {
    "song": "Born Slippy (Nuxx)",
@@ -417,12 +586,61 @@
    "video_channel": "BeastieBoysVEVO",
    "checked": "2026-12-30"
   },
+  "9ddd7abc-9e1b-471d-8031-583bc6bc8be9": {
+   "song": "Swan Lake",
+   "video_id": "MbdlCbDhc94",
+   "video_title": "Tchaikovsky - Swan Lake, Op. 20 (Suite)",
+   "video_channel": "Pyotr Ilyich Tchaikovsky",
+   "checked": "2027-01-02"
+  },
   "9efff43b-3b29-4082-824e-bc82f646f93d": {
    "song": "Light My Fire",
    "video_id": "qoX6AKuYWL8",
    "video_title": "Light My Fire (2017 Remaster)",
    "video_channel": "The Doors - Topic",
    "checked": "2026-12-29"
+  },
+  "9f18e7f6-08e8-4b85-a5d9-070a60ee522a": {
+   "song": "少女A",
+   "video_id": "",
+   "checked": "2027-01-02"
+  },
+  "9f81247f-7f57-42f3-a8ba-75bef554e591": {
+   "song": "Not",
+   "video_id": "D1HeBAxHfDs",
+   "checked": "2027-01-02",
+   "video_title": "Not (Edit)",
+   "video_channel": "Big Thief - Topic",
+   "seconds": 250
+  },
+  "a7f7df4a-77d8-4f12-8acd-5c60c93f4de8": {
+   "song": "Riot in Lagos",
+   "video_id": "8gsBowMAz4o",
+   "video_title": "Riot In Lagos (2024 Remaster)",
+   "video_channel": "Ryuichi Sakamoto - Topic",
+   "checked": "2027-01-02"
+  },
+  "ab309b83-904f-4e2c-8d11-a0223bba51f9": {
+   "song": "VINUSHKA",
+   "video_id": "aTJu0Y7nY54",
+   "checked": "2027-01-02",
+   "video_title": "VINUSHKA",
+   "video_channel": "DIR EN GREY - Topic",
+   "seconds": 578
+  },
+  "ac5af671-1df0-4312-8b7b-e61992ecc883": {
+   "song": "Rydeen",
+   "video_id": "63iU1eQvU44",
+   "video_title": "RYDEEN 79/07",
+   "video_channel": "Yellow Magic Orchestra - Topic",
+   "checked": "2027-01-02"
+  },
+  "ad79836d-9849-44df-8789-180bbc823f3c": {
+   "song": "The Four Seasons: Spring",
+   "video_id": "TFB7QhgFTRo",
+   "video_title": "The Four Seasons, Op. 8, \"Spring\": Allegro",
+   "video_channel": "Antonio Vivaldi - Topic",
+   "checked": "2027-01-02"
   },
   "af18a9bc-e4ab-4068-9489-b64e8186fcf1": {
    "song": "If I Had a Hammer",
@@ -479,6 +697,13 @@
    "video_title": "Lose Yourself (From \"8 Mile\" Soundtrack)",
    "video_channel": "Eminem - Topic",
    "checked": "2026-12-30"
+  },
+  "c278de2c-9696-4fdf-a919-0781cd945e2c": {
+   "song": "The Rite of Spring",
+   "video_id": "MdonSMdXys8",
+   "video_title": "Stravinsky: The Rite of Spring, K15, Pt. 1: II. The Augurs of Spring",
+   "video_channel": "Berliner Philharmoniker - Topic",
+   "checked": "2027-01-02"
   },
   "c296e10c-110a-4103-9e77-47bfebb7fb2e": {
    "song": "Concrete Jungle",
@@ -538,12 +763,11 @@
    "checked": "2026-12-30"
   },
   "dcb03ce3-67a5-4eb3-b2d1-2a12d93a38f3": {
-   "song": "Every Day I Have the Blues",
-   "video_id": "sl9tGmg4p88",
-   "video_title": "Every Day I Have The Blues (Live At The Regal Theater, Chicago, 1964)",
+   "song": "The Thrill Is Gone",
+   "video_id": "9x9x3aAF8GA",
+   "video_title": "The Thrill Is Gone",
    "video_channel": "B.B. King - Topic",
-   "seconds": 190,
-   "checked": "2026-12-31"
+   "checked": "2027-01-02"
   },
   "ddcfbdcf-cf8d-4776-8a69-10f39376b5a2": {
    "song": "Where Did You Sleep Last Night",
@@ -607,6 +831,13 @@
    "video_title": "I Can't Be Satisfied",
    "video_channel": "Muddy Waters - Topic",
    "checked": "2026-12-29"
+  },
+  "f91e3a88-24ee-4563-8963-fab73d2765ed": {
+   "song": "Symphony No. 8",
+   "video_id": "5zNI5FgGzjA",
+   "video_title": "Schubert: Symphony No. 8 in B Minor, D. 759 \"Unfinished\": I. Allegro moderato",
+   "video_channel": "Berliner Philharmoniker - Topic",
+   "checked": "2027-01-02"
   },
   "ffa28768-ecda-42c6-ac49-6ce5c7d33043": {
    "song": "Downhearted Blues",
