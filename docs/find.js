@@ -396,7 +396,8 @@
     const b = doc.getElementById("school-sound");
     if (!b || b._wired) return;
     b._wired = true;
-    const label = () => { b.textContent = `🔈 効果音: ${soundOn() ? "入" : "切"}`; b.setAttribute("aria-pressed", soundOn() ? "true" : "false"); };
+    // メニューの行は、見出しにだけ絵文字（指示書 131）
+    const label = () => { b.textContent = `効果音: ${soundOn() ? "入" : "切"}`; b.setAttribute("aria-pressed", soundOn() ? "true" : "false"); };
     label();
     b.addEventListener("click", (e) => {
       e.stopPropagation();

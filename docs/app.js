@@ -332,7 +332,7 @@
     state.expanded.clear();
     state.lastRoom = null;
     const b = $("#school-edition");
-    if (b) b.textContent = ed === "jp" ? "🌍 世界の棟へ行く" : "🗾 日本の棟へ行く";
+    if (b) b.textContent = ed === "jp" ? "世界の棟へ行く" : "日本の棟へ行く"; // メニューの行（見出しにだけ絵文字。指示書 131）
   }
 
   // 本当に重要な人の順（ズームアウトしたとき残す順）。
@@ -659,7 +659,7 @@
       // 不具合の記録（指示書 126）: いちばん下。窓は docs/logwin.js（押したときに読む）
       sec("不具合の記録",
         h("p", {}, "この端末で起きたエラーや、曲がかからなかったときの記録を見て、コピーできます。記録はこの端末の中だけにあり、どこにも送りません。"),
-        h("button", { class: "chip about-log", type: "button", onclick: (e) => openLogWin(e.currentTarget) }, "不具合の記録を見る")),
+        h("button", { class: "chip about-log", type: "button", onclick: (e) => openLogWin(e.currentTarget) }, "不具合の記録")), // 入口の名前をそろえる（指示書 131）
     );
   }
   function openLogWin(from) { window.loadJS("logwin.js", "LogWin").then((W) => { if (W) W.open(from); }).catch(() => toast("記録の窓を読み込めませんでした")); }
@@ -3606,7 +3606,7 @@
       actions.push(h("button", { class: "btn wide door-btn", onclick: () => go(r, id) }, state.edition === "music" ? `🚪 ${roomName(r)}の名手の年表にもいます` : `🚪 ${roomName(r)}の教室にもいます`));
     }
     // 2人をつなぐ道（指示書 120）。今のボタンの並びの最後に足す
-    if (state.edition !== "music") actions.push(h("button", { class: "btn wide path-btn", onclick: () => { state.pathFrom = location.hash; location.hash = H(`/path/${encodeURIComponent(id)}/`); } }, "だれかとつなぐ"));
+    if (state.edition !== "music") actions.push(h("button", { class: "btn wide path-btn", onclick: () => { state.pathFrom = location.hash; location.hash = H(`/path/${encodeURIComponent(id)}/`); } }, "2人をつなぐ道")); // 入口の名前は、行き先の画面の名前にそろえる（指示書 131）
     const albums = (n.albums || []).filter((a) => a.t);
     // スマホの小さい表示用: 写真・名前・聴くボタンを1行に
     const peekHead = h("div", { class: "peek-head" }, miniFace(n, 52),
@@ -4833,7 +4833,7 @@
     const edBtn = $("#school-edition");
     if (edBtn) {
       edBtn.onclick = () => { closeSchoolMenu(); travelTo(state.edition === "jp" ? "#/" : "#/jp/"); };
-      edBtn.textContent = state.edition === "jp" ? "🌍 世界の棟へ行く" : "🗾 日本の棟へ行く";
+      edBtn.textContent = state.edition === "jp" ? "世界の棟へ行く" : "日本の棟へ行く"; // メニューの行は、見出しにだけ絵文字（指示書 131）
     }
     $("#school-about").onclick = () => { closeSchoolMenu(); location.hash = H("/about"); }; // 「一覧で選ぶ」はやめた（指示書 051）
     $("#school-news").onclick = () => { closeSchoolMenu(); location.hash = "#/news"; };
@@ -4841,6 +4841,9 @@
     { const tb = $("#school-today"); if (tb) tb.onclick = () => { closeSchoolMenu(); location.hash = H("/today/"); }; } // 今日の時間割（指示書 125）
     { const rb = $("#school-rock"); if (rb) rb.onclick = () => { closeSchoolMenu(); location.hash = H("/rock/"); }; } // ロックの街めぐりの板書
     { const tb = $("#school-tour"); if (tb) tb.onclick = () => { closeSchoolMenu(); location.hash = H("/tour"); }; } // 指示書 068
+    // 自分の記録（指示書 131）: 生徒手帳（好きな曲・聴いた曲も）と、不具合の記録の窓。その場で開く
+    { const hb = $("#school-handbook"); if (hb) hb.onclick = (ev) => { ev.stopPropagation(); closeSchoolMenu(); openHandbook(false); }; }
+    { const lb = $("#school-log"); if (lb) lb.onclick = (ev) => { ev.stopPropagation(); closeSchoolMenu(); openLogWin($("#school-menu-open")); }; }
     { const bg = $("#board-guide"); if (bg) bg.onclick = (ev) => { ev.stopPropagation(); loadTour().then((T) => T && T.board()); }; }
     // 廊下の右上: 「メニュー」に一覧・学校の切り替え・校内News をまとめる（指示書 022）
     $("#school-menu-open").onclick = (ev) => { ev.stopPropagation(); if ($("#school-menu").hidden) openSchoolMenu(); else closeSchoolMenu(); };

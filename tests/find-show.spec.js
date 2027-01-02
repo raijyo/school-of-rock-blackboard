@@ -210,9 +210,9 @@ test("見つけたとき（072）: 効果音は入れない限り鳴らない。
   expect(await page.evaluate(() => window.__snd), "切ってあるときは鳴らず、震えない").toEqual({ ctx: 0, osc: 0, vib: 0 });
   await page.evaluate(() => window.Find._clear());
   await page.locator("#school-menu-open").click();
-  await expect(page.locator("#school-sound")).toHaveText("🔈 効果音: 切");
+  await expect(page.locator("#school-sound")).toHaveText("効果音: 切");
   await page.locator("#school-sound").click();
-  await expect(page.locator("#school-sound")).toHaveText("🔈 効果音: 入");
+  await expect(page.locator("#school-sound")).toHaveText("効果音: 入");
   await page.evaluate(() => { window.__snd.osc = 0; window.__snd.vib = 0; });
   await fire(page, `spot-${corridorItems[1].spot}`);
   await expect.poll(() => page.evaluate(() => window.__snd.osc), { timeout: 2000, message: "入れると鳴る" }).toBeGreaterThan(0);
@@ -220,7 +220,7 @@ test("見つけたとき（072）: 効果音は入れない限り鳴らない。
   await page.reload();
   await expect.poll(async () => ((await dbg(page)) || {}).scene, { timeout: 30_000 }).toBe("corridor");
   await page.locator("#school-menu-open").click();
-  await expect(page.locator("#school-sound"), "端末に覚える").toHaveText("🔈 効果音: 入");
+  await expect(page.locator("#school-sound"), "端末に覚える").toHaveText("効果音: 入");
 });
 
 test("ポスター（072）: 壁からはがれて大きな1枚になり、閉じると戻る。初めての1枚は「新しいポスター」。3種類を別々に数え、ポスター帳の数と合い、再読み込みしても残る", async ({ page }, testInfo) => {
