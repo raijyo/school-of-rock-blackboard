@@ -62,7 +62,7 @@ test("今日の時間割（125）: これから60日分。同じ人が2回出な
       expect(x.full, `${name} ${x.d}: 4つの時間が全部埋まる`).toBe(true);
       expect(x.songs.length, `${name} ${x.d}: 1時間目は3曲`).toBe(3);
       expect(x.rel === x.p || x.near.includes(x.rel), `${name} ${x.d}: 1曲目は2時間目の人か、じかにつながる人の曲`).toBe(true);
-      expect(x.y, `${name} ${x.d}: 4時間目は2時間目の人の最初のアルバムの年`).toBe(x.first);
+      expect(x.y, `${name} ${x.d}: 4時間目は2時間目の人が始めた年`).toBe(x.first);
       if (x.path) {
         expect(x.path.a, `${name} ${x.d}: 道は2時間目の人から`).toBe(x.p);
         expect(x.path.ids.length, `${name} ${x.d}: 道は4〜6人`).toBeGreaterThanOrEqual(4);
@@ -234,4 +234,16 @@ test("今日の時間割（125）: 日本の学校でも作れ、道が作れな
   await expect.poll(() => page.evaluate(() => window.RoomPlayer && window.RoomPlayer._state().room), { timeout: 20_000 }).toBe(`♪tt:jp:${d.d}:2`);
   await expect(page.locator('#today .tt-row[data-i="2"] .tt-next')).toHaveText("次の時間へ（4時間目 その年）");
   await page.evaluate(() => { window.__officeSpeed = 1; });
+});
+
+test("今日の時間割（125）: 4時間目の年の言い方が、データの種類と合っている", async ({ page }) => {
+  await page.goto("/#/today/");
+  await page.waitForFunction(() => window.Timetable && window.Timetable._yearText);
+  const r = await page.evaluate(() => {
+    const T = window.Timetable, t = (n) => T._yearText(n, T._firstYear(n), "A");
+    const al = [{ t: "代表作", y: 1971 }];
+    return [t({ since: 1961, since_by: "release", albums: al }), t({ since: 1912, since_by: "active" }), t({ since: 1965, since_by: "formed", albums: al }),
+      t({ since: 1761, since_by: "active", albums: al }), t({ since: 1950, since_by: "guess", albums: al })];
+  });
+  expect(r).toEqual(["1961年（Aの最初のディスクの年）", "1912年（Aが活動を始めた年）", "1965年（Aが結成した年）", "1971年（A『代表作』の年）", "1971年（A『代表作』の年）"]);
 });

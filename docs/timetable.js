@@ -3,7 +3,7 @@
  *   1時間目「聴く」: 曲3つを続けて（1つは2時間目の人か、その人とじかにつながる人の曲）
  *   2時間目「読む」: 深い解説1つ（まだ読んでいない人を先に。前の日と同じ人・同じ教室は続けない。同じ人は、解説のある人を一巡するまで出さない）
  *   3時間目「つながり」: 2時間目の人から始まる 120 の道1つ（4〜6人で、曲のある人が2人以上）。日本の学校で道が作れない日は「つながる人の曲」
- *   4時間目「その年」: 2時間目の人の最初のアルバムの年（124 の年の画面）
+ *   4時間目「その年」: 2時間目の人が始めた年（124 の年の画面）
  * 1行を押すとその画面が開き、終わると行に「済」。4つとも終えた日は tt.done に残り、生徒手帳の月の表に印がつく（docs/app.js）。
  * 景品・謎解き・学年の点とは結びつけない。通知は出さない。
  * Timetable.show(ctx) / hide() / current() / plan(ctx, day, hist) / simulate(ctx, start, days) / read(canonId) / foot(i) / matches(p, i, target) / open(i, replace)
@@ -39,11 +39,19 @@
   function dayText(d) { const [y, m, dd] = d.split("-").map(Number); const w = "日月火水木金土"[new Date(Date.UTC(y, m - 1, dd)).getUTCDay()]; return `${m}月${dd}日（${w}）`; }
 
   // ---------------------------------------------------------------- 時間割を作る（画面を使わない。確認からも呼ぶ）
-  // 最初のアルバムの年（なければ、最初のディスクの年）
+  // 始めた年（最初のディスク・結成・活動を始めた年）。見当の年と1900年より前の年は使わず、持っているアルバムの年にする。
+  // データの albums は代表作なので、「最初のアルバム」とは言わない
   function firstYear(n) {
+    const s = yearOf(n && n.since);
+    if (s >= 1900 && n.since_by !== "guess") return s;
     let y = 0;
     for (const a of (n && n.albums) || []) { const v = yearOf(a.y); if (v && (!y || v < y)) y = v; }
-    return y || yearOf(n && n.since);
+    return y || s;
+  }
+  function yearText(n, y, name) {
+    if (n && yearOf(n.since) === y && n.since_by !== "guess") return `${y}年（${name}${n.since_by === "release" ? "の最初のディスクの年" : n.since_by === "formed" ? "が結成した年" : "が活動を始めた年"}）`;
+    const a = ((n && n.albums) || []).find((x) => x.t && yearOf(x.y) === y);
+    return a ? `${y}年（${name}『${a.t}』の年）` : `${y}年`;
   }
   function songFor(C, n) {
     if (!C.rp || !n) return null;
@@ -234,7 +242,7 @@ body.rp-wide #today { right: 228px; }
     if (i === 0) { const s = p.songs[0]; return s ? `${s.artist}『${s.title}』${p.songs.length > 1 ? `ほか${p.songs.length - 1}曲` : ""}` : "曲がありません"; }
     if (i === 1) { const x = C.pool().find((q) => q.n.id === p.p); return `${nm(p.p)}${x && x.title ? `『${x.title}』` : ""}`; }
     if (i === 2) return p.path ? `${nm(p.path.a)} から ${nm(p.path.b)} まで（${p.path.ids.length}人）` : p.nb && p.nb.length ? `${nm(p.p)}とつながる人の曲（${p.nb.length}曲）` : "つながる人が見つかりませんでした";
-    return p.y ? `${p.y}年（${nm(p.p)}の最初のアルバムの年）` : "年が分かりませんでした";
+    return p.y ? yearText(C.byId.get(p.p), p.y, nm(p.p)) : "年が分かりませんでした";
   }
   const kindName = (p, i) => (i === 2 && !p.path ? "つながる人の曲" : NAMES[i]);
   const usable = (p, i) => (i === 0 ? p.songs.length > 0 : i === 1 ? !!p.k : i === 2 ? !!(p.path || (p.nb && p.nb.length)) : !!p.y);
@@ -338,5 +346,5 @@ body.rp-wide #today { right: 228px; }
   }
   function hide() { if (V) V.hidden = true; }
   function init(c) { C = c; }
-  window.Timetable = { show, hide, init, current, plan, simulate, read, foot, matches, open, mark: (i) => mark(current(), i), _C: () => C, _dayText: dayText, _firstYear: firstYear };
+  window.Timetable = { show, hide, init, current, plan, simulate, read, foot, matches, open, mark: (i) => mark(current(), i), _C: () => C, _dayText: dayText, _firstYear: firstYear, _yearText: yearText };
 })();
