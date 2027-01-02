@@ -1617,7 +1617,7 @@
   }
 
   // 黒板を直接開いたとき（指示書 073）は、学校の中だけで使うファイル（index.html の SCHOOL_ONLY）をあとで読む
-  const BOARD_ONLY = /^#(\/jp)?\/(room|deep|path|year)\//;
+  const BOARD_ONLY = /^#(\/jp)?\/(room|deep|path|year|today)\//;
   let schoolLoading = null;
   function ensureSchool() {
     if (!window.__schoolLater) return Promise.resolve();
@@ -1729,6 +1729,7 @@
     const prev = state.curHash;
     state.curHash = location.hash;
     if (state.pathReturn && !/^#(\/jp)?\/(room|deep|path)\//.test(location.hash)) state.pathReturn = null; // 道（指示書 120）から離れた
+    if (state.tt && !/^#(\/jp)?\/(today|deep|path|year)\//.test(location.hash)) state.tt = null; // 今日の時間割（指示書 125）から離れた
     // 深い解説（指示書 044）: #/deep/<id>。下の画面はそのまま、上に広げて開く
     const dm = location.hash.match(/^#(?:\/jp)?\/deep\/([^/?]+)\/?$/);
     if (dm) { showDeep(decodeURIComponent(dm[1]), prev); return; }
@@ -1741,6 +1742,8 @@
     // 2人をつなぐ道（120）とその年の音楽（124）の画面は、ほかの画面へ移ったら閉じる（このサイトについて・校内News などへ移ったときも、上に残らないように）
     if (window.PathView && !/^#(\/jp)?\/path\//.test(location.hash)) window.PathView.hide();
     if (window.YearView && !/^#(\/jp)?\/year\//.test(location.hash)) window.YearView.hide();
+    // 今日の時間割（125）の画面は、ほかの画面へ移ったら閉じる（このサイトについて などへ移ったときも、上に残らないように）
+    if (window.Timetable && !/^#(\/jp)?\/today\/?$/.test(location.hash)) window.Timetable.hide();
     if (window.Office && !/^#(\/jp)?\/office\/?$/.test(location.hash)) window.Office.hide(); // 校長室（指示書 074）から出た
     if (window.Library && !/^#(\/jp)?\/library\/?$/.test(location.hash)) window.Library.hide(); // 図書室（指示書 092）から出た
     const ed = editionOf(location.hash);
@@ -1824,6 +1827,12 @@
       return showPath(canonId(decodeURIComponent(pm[1])), pm[2] ? canonId(decodeURIComponent(pm[2])) : null, pm[3] ? +pm[3] : 0);
     }
     if (window.PathView) window.PathView.hide();
+    // 今日の時間割（指示書 125）: #/today/。「← 戻る」の先は、時間割を開く前の画面
+    if (/^#\/today\/?$/.test(hash) && ed !== "music") {
+      if (!/^#(\/jp)?\/(today|deep|path|year)\//.test(prev || "")) state.todayFrom = prev || null;
+      return showToday();
+    }
+    if (window.Timetable) window.Timetable.hide();
     // その年の音楽（指示書 124）: #/year/<年>。年がないときは前に見た年（なければ50年前）
     const ym = hash.match(/^#\/year\/?(\d{0,4})\/?$/);
     if (ym && ed !== "music") {
@@ -3644,6 +3653,7 @@
   // ---- 2人をつなぐ道（指示書 120。画面と道の探し方は docs/path.js。開いたときに読む）
   const pathHash = (a, b, k) => H(`/path/${encodeURIComponent(a)}/${b ? `${encodeURIComponent(b)}/${k ? k : ""}` : ""}`);
   async function showPath(a, b, k) {
+    if (window.Timetable) window.Timetable.hide();
     if (window.School) window.School.hide();
     for (const s of ["#classroom", "#hallway", "#news", "#lesson"]) { const e = $(s); if (e) e.hidden = true; }
     { const c = $("#career"); if (c) c.hidden = true; }
@@ -3655,7 +3665,8 @@
     P.show({
       nodes: () => state.data.nodes, byId: state.byId, adj: state.adj, name: dispName, face: (n, size) => miniFace(n, size), importance: (id) => importance(id),
       go: (n) => { state.pathReturn = location.hash; state.reopen = n.id; location.hash = roomHash(n); },
-      pathHash, back: () => { location.hash = state.pathFrom && !/^#(\/jp)?\/path\//.test(state.pathFrom) ? state.pathFrom : roomHash(state.byId.get(a) || { id: a, rooms: [state.room || "rock"] }); },
+      foot: () => ttFoot(2, { a, b }),
+      pathHash, back: () => { if (state.tt) { location.hash = H("/today/"); return; } location.hash = state.pathFrom && !/^#(\/jp)?\/path\//.test(state.pathFrom) ? state.pathFrom : roomHash(state.byId.get(a) || { id: a, rooms: [state.room || "rock"] }); },
       teachers: () => { const t = state.full.teachers && state.full.teachers[ed === "jp" ? "jp" : "world"]; return new Set(t ? Object.values(t) : []); },
       stories: () => loadStories().then(() => new Set(Object.keys(state.stories || {}))),
       search: (q) => window.Requests ? window.Requests.localSearch(q, state.data, null, importance) : { exact: null, maybe: [] },
@@ -3666,6 +3677,7 @@
   const yearHash = (y) => H(`/year/${y}`);
   const lastYear = () => { const v = +store.get("year.last"); return v > 1000 && v < 3000 ? v : new Date().getFullYear() - 50; };
   async function showYear(y) {
+    if (window.Timetable) window.Timetable.hide();
     if (window.School) window.School.hide();
     for (const s of ["#classroom", "#hallway", "#news", "#lesson"]) { const e = $(s); if (e) e.hidden = true; }
     { const c = $("#career"); if (c) c.hidden = true; }
@@ -3678,13 +3690,76 @@
     Y.show({
       nodes: () => state.data.nodes, byId: state.byId, name: dispName, face: (n, size) => miniFace(n, size), importance: (id) => importance(id),
       go: (n) => { state.yearAway = true; state.reopen = n.id; location.hash = roomHash(state.byId.get(n.id) || n); },
-      back: () => { const b = state.yearFrom; location.hash = b && !/^#(\/jp)?\/year\//.test(b) ? b : H("/"); },
+      foot: (yy) => ttFoot(3, yy),
+      back: () => { if (state.tt) { location.hash = H("/today/"); return; } const b = state.yearFrom; location.hash = b && !/^#(\/jp)?\/year\//.test(b) ? b : H("/"); },
       hash: (yy) => (ed === "jp" ? `#/jp/year/${yy}` : `#/year/${yy}`),
       songs: () => (window.SongSearch ? window.SongSearch._all() : []),
       lessons: () => Object.values(state.lessonCache || {}).filter(Boolean),
       rp: rpLoad,
     }, y);
     store.set("year.last", String(y));
+  }
+  // ---- 今日の時間割（指示書 125。時間割の組み方と画面は docs/timetable.js。開いたときに読む）
+  const ttDay = () => window.__ttDay || new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Tokyo", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
+  // 解説のある人（今の学校の黒板にいる人だけ）
+  function ttPool() {
+    const key = state.edition;
+    if (state.ttPool && state.ttPool.ed === key && state.ttPool.n === Object.keys(state.stories || {}).length) return state.ttPool.list;
+    const list = [];
+    for (const n of state.data.nodes) {
+      if (!state.byId.has(n.id) || !n.rooms || !n.rooms.length) continue;
+      const k = storyKey(n);
+      if (k && (state.stories || {})[k]) list.push({ n, k, title: state.stories[k].title || "" });
+    }
+    state.ttPool = { ed: key, n: Object.keys(state.stories || {}).length, list };
+    return list;
+  }
+  async function ttCtx() {
+    const [T, P, R] = await Promise.all([window.loadJS("timetable.js", "Timetable"), window.loadJS("path.js", "PathView"), rpLoad().then(async (r) => { if (r && r.prep) await r.prep(); return r; }), loadStories()]);
+    if (!T || !P) return null;
+    const ed = state.edition;
+    state.ttPool = null;
+    const tch = (() => { const t = state.full.teachers && state.full.teachers[ed === "jp" ? "jp" : "world"]; return new Set(t ? Object.values(t) : []); })();
+    const st = new Set(Object.keys(state.stories || {}));
+    const has = (id) => { const n = state.byId.get(id); return !!(R && n && R.pickNow(id, (n.rooms || [])[0], n.name)); };
+    const score = (id) => (tch.has(id) ? 1 : 0) + (st.has(id) ? 1 : 0) + (has(id) ? 1 : 0);
+    const nav = (hash, replace) => { if (replace) location.replace(`${location.pathname}${location.search}${hash}`); else location.hash = hash; };
+    const c = {
+      ed: ed === "jp" ? "jp" : "world", day: ttDay, nodes: () => state.data.nodes, byId: state.byId, adj: state.adj, name: dispName, face: (n, size) => miniFace(n, size), importance: (id) => importance(id),
+      pool: ttPool, read: (id) => { const x = readLog().people[canonId(id)]; return !!(x && x.deep); }, canon: canonId, rp: R,
+      find: (a, b) => P.find(state.adj, a, b, { score, importance: (id) => importance(id) }),
+      go: {
+        deep: (k, replace) => { state.deepFromApp = true; nav(deepHash(k), replace); },
+        path: (a, b, replace) => nav(pathHash(a, b, 0), replace),
+        year: (y, replace) => nav(yearHash(y), replace),
+        today: (replace) => nav(H("/today/"), replace),
+      },
+      setTT: (t) => { state.tt = t; }, tt: () => state.tt,
+      back: () => { const b = state.todayFrom; location.hash = b && !/^#(\/jp)?\/(today|deep|path|year)\//.test(b) ? b : H("/"); },
+    };
+    T.init(c);
+    return { T, c };
+  }
+  async function showToday() {
+    if (window.School) window.School.hide();
+    for (const s of ["#classroom", "#hallway", "#news", "#lesson"]) { const e = $(s); if (e) e.hidden = true; }
+    { const c = $("#career"); if (c) c.hidden = true; }
+    if (window.PathView) window.PathView.hide();
+    if (window.YearView) window.YearView.hide();
+    hidePathReturn();
+    document.title = "今日の時間割 — 音楽の学校";
+    await ensureMore();
+    const r = await ttCtx();
+    if (!r || !/^#(\/jp)?\/today\/?$/.test(location.hash)) return;
+    r.T.show(r.c);
+  }
+  // 解説・道・年の画面の終わりの「次の時間へ」（今日の時間割から来たときだけ。i は 1: 読む、2: つながり、3: その年）
+  function ttFoot(i, target) {
+    const T = window.Timetable, t = state.tt;
+    if (!T || !t || t.i !== i) return null;
+    const p = T.current();
+    if (!p || p.d !== t.d || !T.matches(p, i, target)) return null;
+    return T.foot(i);
   }
   // 道から黒板へ行ったときの「← 道に戻る」（指示書 120）。押すと同じ道に帰る。黒板の上の「← 廊下」の所に出す（道に戻ってからは「← 廊下」）
   function showPathReturn() {
@@ -3783,6 +3858,7 @@
     }
     saveRead();
     gradeCheck();
+    if (kind === "deep" && window.Timetable) window.Timetable.read(canonId(id)); // 今日の時間割の2時間目（指示書 125）
   }
   // 開いて10秒たつか、最後まで送ったら「読んだ」。別のものを開いたり閉じたりしたら数えない
   let reading = null;
@@ -3865,6 +3941,29 @@
     if (x) x.focus({ preventScroll: true });
   }
   function closeHandbook() { const p = $("#handbook"); if (p) p.hidden = true; }
+  function ttDoneBox() {
+    let D = {};
+    try { D = JSON.parse(store.get("tt.done") || "{}") || {}; } catch (_) { D = {}; }
+    if (!Object.keys(D).some((k) => /^\d{4}-\d{2}-\d{2}$/.test(k))) return null;
+    const [Y, M] = ttDay().split("-").map(Number);
+    const back = !!state.hbTTPrev;
+    const y = back ? (M === 1 ? Y - 1 : Y) : Y, m = back ? (M === 1 ? 12 : M - 1) : M;
+    const first = new Date(Date.UTC(y, m - 1, 1)).getUTCDay(), len = new Date(Date.UTC(y, m, 0)).getUTCDate();
+    const rows = [], W = "日月火水木金土";
+    let tr = [];
+    for (let i = 0; i < first; i++) tr.push(h("td", {}));
+    for (let d = 1; d <= len; d++) {
+      const key = `${y}-${String(m).padStart(2, "0")}-${String(d).padStart(2, "0")}`, on = !!D[key];
+      tr.push(h("td", { class: on ? "on" : "", "aria-label": `${m}月${d}日${on ? "（終えた日）" : ""}` }, h("span", { class: "hb-tt-d" }, String(d)), on ? h("span", { class: "hb-tt-mk", "aria-hidden": "true" }, "●") : null));
+      if (tr.length === 7) { rows.push(h("tr", {}, tr)); tr = []; }
+    }
+    if (tr.length) rows.push(h("tr", {}, tr));
+    const flip = h("button", { class: "btn hb-tt-flip", type: "button", onclick: () => { state.hbTTPrev = !back; renderHandbook(); } }, back ? "今月 →" : "← 先月");
+    return h("section", { class: "hb-tt" },
+      h("h3", {}, `時間割を終えた日（${y}年${m}月）`),
+      h("table", { class: "hb-tt-cal" }, h("thead", {}, h("tr", {}, [...W].map((w) => h("th", {}, w)))), h("tbody", {}, rows)),
+      flip);
+  }
   function renderHandbook() {
     const p = $("#handbook");
     if (!p || p.hidden) return;
@@ -3942,8 +4041,10 @@
       if (window.Heard) mount();
       else window.loadFresh("heard.js").then((c) => { if (!window.Heard) { const sc = document.createElement("script"); sc.textContent = `${c}\n//# sourceURL=heard.js`; document.body.append(sc); } mount(); }).catch(() => {});
     }
+    // 今日の時間割（指示書 125）を4つとも終えた日。1日でもあるときだけ、月の表に印。先月までさかのぼれる
+    const tt = ttDoneBox();
     // 出さないもの（null）は並べない（そのまま渡すと「null」という字が出る）
-    p.replaceChildren(...[head, stats, go, heard, h("h3", {}, "教室ごとに読んだ人（押すと絞る）"), bars, office,
+    p.replaceChildren(...[head, stats, go, heard, tt, h("h3", {}, "教室ごとに読んだ人（押すと絞る）"), bars, office,
       posterAll.length ? h("h3", {}, `ポスター帳 ${posterGot.length} / ${posterAll.length}（教室のポスターを押すと集まる）`) : null, posterAll.length ? posterBook : null,
       h("h3", {}, state.hbRoom ? `${roomName(state.hbRoom)}で読んだ人` : "読んだ解説（新しい順）"), ul, none, more, reset].filter(Boolean));
     if (window.Touch && window.Touch.closeX) window.Touch.closeX(p, closeHandbook);
@@ -4194,6 +4295,7 @@
         h("ol", {}, s.sources.map((x) => h("li", {}, /^https:\/\//.test(x.url) ? h("a", { href: x.url, target: "_blank", rel: "noopener" }, x.title || x.url) : x.title, x.lang ? h("small", {}, `（${x.lang}）`) : null)))) : null,
       s.checked_at ? h("p", { class: "deep-meta" }, `出典を確かめた日: ${s.checked_at}`) : null,
       h("div", { class: "deep-next", hidden: "" }),
+      ttFoot(1, n ? n.id : k),
       h("button", { class: "btn deep-close-end", type: "button", onclick: closeDeep }, n ? `${name}の解説に戻る` : "閉じる"));
     // 読んでいた所から続きを
     const sc = v.querySelector(".deep-scroll");
@@ -4706,6 +4808,7 @@
     $("#school-about").onclick = () => { closeSchoolMenu(); location.hash = H("/about"); }; // 「一覧で選ぶ」はやめた（指示書 051）
     $("#school-news").onclick = () => { closeSchoolMenu(); location.hash = "#/news"; };
     { const yb = $("#school-year"); if (yb) yb.onclick = () => { closeSchoolMenu(); location.hash = yearHash(lastYear()); }; } // その年の音楽（指示書 124）
+    { const tb = $("#school-today"); if (tb) tb.onclick = () => { closeSchoolMenu(); location.hash = H("/today/"); }; } // 今日の時間割（指示書 125）
     { const tb = $("#school-tour"); if (tb) tb.onclick = () => { closeSchoolMenu(); location.hash = H("/tour"); }; } // 指示書 068
     { const bg = $("#board-guide"); if (bg) bg.onclick = (ev) => { ev.stopPropagation(); loadTour().then((T) => T && T.board()); }; }
     // 廊下の右上: 「メニュー」に一覧・学校の切り替え・校内News をまとめる（指示書 022）

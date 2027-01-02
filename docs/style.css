@@ -302,6 +302,14 @@ body.panel-dragging, body.panel-dragging * { cursor: ew-resize !important; -webk
 .notice-board b { font-size: 1em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 100%; }
 .notice-board span { font-size: .85em; color: #5a4a3a; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 100%; }
 .notice-board:focus-visible { outline: 2px solid #f3d86b; }
+/* 今日の時間割の紙（指示書 125）。掲示板の左の壁に画びょうで留めた1枚 */
+.tt-paper { position: absolute; left: 0; top: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; padding: 6px 2px 3px;
+  box-sizing: border-box; background: #fbf7ea; border: 0; border-top: 4px solid #2f6fa8; color: #2b2219; cursor: pointer; font-family: var(--font); line-height: 1.15;
+  box-shadow: 0 1px 3px rgba(0,0,0,.4); transform-origin: 50% 0; z-index: 1; overflow: hidden; }
+.tt-paper::before { content: ""; position: absolute; top: 1px; left: 50%; width: 5px; height: 5px; margin-left: -2px; border-radius: 50%; background: #c0392b; }
+.tt-paper b { font-size: 1em; text-align: center; word-break: break-all; }
+.tt-paper small { font-size: .85em; color: #5a4a3a; white-space: nowrap; }
+.tt-paper:focus-visible { outline: 2px solid #f3d86b; }
 .school-sign { position: absolute; left: 10px; top: max(10px, env(safe-area-inset-top)); background: #f4f1e6; color: #2b2219;
   border: 2px solid #4a321c; border-radius: 6px; padding: 3px 10px; font-family: var(--font); font-size: 15px; pointer-events: none !important; }
 .school-sign.jp { border-color: #5d7757; }
@@ -928,7 +936,7 @@ body.panel-dragging, body.panel-dragging * { cursor: ew-resize !important; -webk
 .tap-pressed { scale: .95; filter: brightness(.9); transition: scale .05s, filter .05s; }
 /* 黒板の人（SVG の中）は縮めない。縮める中心が黒板の左上になり、押した瞬間に指の下から逃げて選べなくなる */
 svg .tap-pressed { scale: none; }
-.plate-label.tap-pressed, .notice-board.tap-pressed { scale: 1; filter: brightness(1.25); }
+.plate-label.tap-pressed, .notice-board.tap-pressed, .tt-paper.tap-pressed { scale: 1; filter: brightness(1.25); }
 /* 動きを減らす設定: 弾む・光る・広がる動きを止め、ふちと札だけで分かるようにする */
 @media (prefers-reduced-motion: reduce) {
   .tap-mark.near, .tap-mark.glow, .tap-going, .tap-say, .tap-note.show { animation: none; }
@@ -2097,6 +2105,15 @@ body.mini-on .school-skip { bottom: calc(max(10px, env(safe-area-inset-bottom)) 
 .prn-portrait .prn-q-who { display: flex; align-items: center; gap: 8px; }
 .prn-portrait .prn-q-ja { margin: 6px 0 2px; }
 .hb-office { margin: 12px 0; }
+/* 時間割を終えた日（指示書 125）: 月の表。終えた日に ● */
+.hb-tt { margin: 12px 0; }
+.hb-tt-cal { width: 100%; max-width: 420px; border-collapse: collapse; table-layout: fixed; font-size: 14px; text-align: center; }
+.hb-tt-cal th { font-weight: 400; font-size: 12px; padding: 2px 0; opacity: .8; }
+.hb-tt-cal td { height: 36px; padding: 0; vertical-align: middle; border: 1px solid rgba(0, 0, 0, .12); }
+.hb-tt-cal td.on { background: rgba(243, 216, 107, .35); font-weight: 700; }
+.hb-tt-d { display: block; line-height: 1.1; }
+.hb-tt-mk { display: block; font-size: 10px; line-height: 1; color: #c0392b; }
+.hb-tt-flip { margin-top: 6px; min-height: 40px; }
 .hb-office > summary { cursor: pointer; font-size: 16px; padding: 6px 0; }
 .prn-thanks > summary { cursor: pointer; }
 /* 立体の校内マップ（指示書 100）: 模型の絵と、その上に重ねる名札 */

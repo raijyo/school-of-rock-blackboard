@@ -206,6 +206,8 @@ body.rp-wide #year { right: 228px; }
       parts.push(box);
       if (b.people.length > S.more.p) parts.push(btn("btn yr-more yr-more-p", `もっと見る（あと${b.people.length - S.more.p}組）`, () => { S.more.p += PEOPLE; draw(S.y); }));
     }
+    // 画面の終わりに足すもの（今日の時間割から来たときの「次の時間へ」。指示書 125）
+    { const f = ctx.foot && ctx.foot(y); if (f) parts.push(f); }
     u.body.replaceChildren(...parts);
     glow();
     S.ms = performance.now() - t0;
