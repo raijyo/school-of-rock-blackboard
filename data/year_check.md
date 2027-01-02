@@ -9,11 +9,11 @@
 
 | 年の種類 | 人数 |
 |---|---:|
-| 最初のリリース（`release`） | 3480 |
-| 活動開始（`active`） | 342 |
+| 最初のリリース（`release`） | 3492 |
+| 活動開始（`active`） | 348 |
 | 結成（`formed`） | 5 |
-| 生年+20 の目安（`guess`） | 186 |
-| 年なし | 1426 |
+| 生年+20 の目安（`guess`） | 189 |
+| 年なし | 1428 |
 
 ## 正解データと違う人（17 組）
 
@@ -41,6 +41,20 @@
 
 The Fall、The B-52's
 
-## 前回から年が変わった人（0 組）
+## 前回から年が変わった人（13 組）
 
-なし
+| 名前 | 前 | 後 | 年の種類 |
+|---|---:|---:|---|
+| Lil' Kim | 1996 | 1995 | release |
+| Eddie Hazel | — | 1970 | release |
+| Taiji | — | 1981 | release |
+| Ricky Ford | 1982 | 1978 | release |
+| Sayaka Yamamoto | — | 2011 | release |
+| Sukima Switch | 2000 | 2003 | release |
+| Junko Onishi | 1993 | 1994 | release |
+| Motoharu Sano | 1980 | 1985 | release |
+| Original Love | 1991 | 1988 | release |
+| Yuji Adachi | — | 1986 | release |
+| Kaze | 1975 | 1976 | release |
+| Kome Kome Club | 1985 | 1986 | release |
+| Hideaki Kikuchi | — | 1991 | release |

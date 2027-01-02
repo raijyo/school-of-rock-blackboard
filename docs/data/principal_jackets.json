@@ -38,6 +38,14 @@
   "checked_at": "2027-01-02",
   "v": 2
  },
+ "0f0da09c-3940-4cb5-879f-4cea28907810::Nick of Time": {
+  "title": "Nick of Time",
+  "spotify": "6wxpS5o0ty5CLqyH5fIRln",
+  "found": "MusicBrainz の配布データ",
+  "checked_title": "Nick Of Time",
+  "checked_at": "2027-01-02",
+  "v": 2
+ },
  "10f89195-3af1-46f5-aa36-504aa3309f5a::Born Under a Bad Sign": {
   "title": "Born Under a Bad Sign",
   "spotify": "",
@@ -96,6 +104,14 @@
   "checked_at": "2027-01-02",
   "v": 2
  },
+ "2944824d-4c26-476f-a981-be849081942f::Little Girl Blue": {
+  "title": "Little Girl Blue",
+  "spotify": "58gOQaPc4RCw8eWdTDRes7",
+  "found": "MusicBrainz の配布データ",
+  "checked_title": "Little Girl Blue (2013 Remastered Version)",
+  "checked_at": "2027-01-02",
+  "v": 2
+ },
  "2ce02909-598b-44ef-a456-151ba0a3bd70::What'd I Say": {
   "title": "What'd I Say",
   "spotify": "",
@@ -143,6 +159,14 @@
   "checked_at": "2027-01-02",
   "v": 2
  },
+ "4dca4bb2-23ba-4103-97e6-5810311db33a::Superfly": {
+  "title": "Superfly",
+  "spotify": "295ykF5lEp4sZseuob1qTu",
+  "found": "Wikidata",
+  "checked_title": "Superfly",
+  "checked_at": "2027-01-02",
+  "v": 2
+ },
  "4f48167c-29b8-4bde-a749-6803ce0a3922::The Natch'l Blues": {
   "title": "The Natch'l Blues",
   "spotify": "",
@@ -156,6 +180,14 @@
   "found": "MusicBrainz",
   "checked_title": "Back At The Chicken Shack",
   "checked_at": "2026-12-31"
+ },
+ "5182c1d9-c7d2-4dad-afa0-ccfeada921a8::Paranoid": {
+  "title": "Paranoid",
+  "spotify": "6r7LZXAVueS5DqdrvXJJK7",
+  "found": "MusicBrainz の配布データ",
+  "checked_title": "Paranoid (Remaster)",
+  "checked_at": "2027-01-02",
+  "v": 2
  },
  "561d854a-6a28-4aa7-8c99-323e6ce46c2a::In a Silent Way": {
   "title": "In a Silent Way",
@@ -191,6 +223,14 @@
   "spotify": "5aEtg4dxdBk4pj6SJ3hNsM",
   "found": "MusicBrainz の配布データ",
   "checked_title": "Red Headed Stranger",
+  "checked_at": "2027-01-02",
+  "v": 2
+ },
+ "678d88b2-87b0-403b-b63d-5da7465aecc3::Led Zeppelin IV": {
+  "title": "Led Zeppelin IV",
+  "spotify": "5EyIDBAqhnlkAHqvPRwdbX",
+  "found": "MusicBrainz の配布データ",
+  "checked_title": "Led Zeppelin IV (Remaster)",
   "checked_at": "2027-01-02",
   "v": 2
  },
@@ -311,6 +351,14 @@
   "checked_at": "2027-01-02",
   "v": 2
  },
+ "985c709c-7771-4de3-9024-7bda29ebe3f9::Come Away with Me": {
+  "title": "Come Away with Me",
+  "spotify": "1JvoMzqg04nC29gam4Qaiq",
+  "found": "MusicBrainz の配布データ",
+  "checked_title": "Come Away With Me",
+  "checked_at": "2027-01-02",
+  "v": 2
+ },
  "9a3bf45c-347d-4630-894d-7cf3e8e0b632::Abraxas": {
   "title": "Abraxas",
   "spotify": "1CHUXwuge9A7L2KiA3vnR6",
@@ -358,9 +406,11 @@
  },
  "The Black Crowes::Shake Your Money Maker": {
   "title": "Shake Your Money Maker",
-  "spotify": "",
-  "reason": "黒板にいない人（番号を探す手がかりがない）",
-  "checked_at": "2026-12-30"
+  "spotify": "2NRRQLuW6j3EsoWpIl2MR3",
+  "found": "MusicBrainz の配布データ",
+  "checked_title": "Shake Your Money Maker",
+  "checked_at": "2027-01-02",
+  "v": 2
  },
  "Todd Rundgren::Something/Anything?": {
   "title": "Something/Anything?",
@@ -368,6 +418,22 @@
   "found": "MusicBrainz の配布データ",
   "checked_title": "Something / Anything?",
   "checked_at": "2027-01-01",
+  "v": 2
+ },
+ "a41ac10f-0a56-4672-9161-b83f9b223559::Astral Weeks": {
+  "title": "Astral Weeks",
+  "spotify": "4pG3bKkbmReDt5QTDn3JDz",
+  "found": "MusicBrainz の配布データ",
+  "checked_title": "Astral Weeks",
+  "checked_at": "2027-01-02",
+  "v": 2
+ },
+ "a6de8ef9-b1a1-4756-97aa-481bbb8a4069::Hejira": {
+  "title": "Hejira",
+  "spotify": "3Z0qQc09rmk4JYtIaxEx2J",
+  "found": "MusicBrainz の配布データ",
+  "checked_title": "Hejira",
+  "checked_at": "2027-01-02",
   "v": 2
  },
  "a81259a0-a2f5-464b-866e-71220f2739f1::Tres Hombres": {
@@ -433,6 +499,14 @@
   "found": "MusicBrainz の配布データ",
   "checked_title": "Pronounced' Leh-'Nerd 'Skin-'Nerd",
   "checked_at": "2027-01-01",
+  "v": 2
+ },
+ "c544ed4d-2390-4442-a83e-1ea2883b09c8::Second Helping": {
+  "title": "Second Helping",
+  "spotify": "5hmua0CkhMOchJZQDBvmjI",
+  "found": "Wikidata",
+  "checked_title": "Second Helping",
+  "checked_at": "2027-01-02",
   "v": 2
  },
  "ca5b38c2-f39d-45a4-ad3d-daf4448846ef::Howlin' Wolf": {

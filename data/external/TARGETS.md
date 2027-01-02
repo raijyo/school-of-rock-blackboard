@@ -49,28 +49,16 @@
 
 ## blues: ブルース（依頼文 2）
 
-- Mississippi John Hurt — 影響の線 1 本
-- Magic Sam — 影響の線 0 本
-- Samantha Fish — 影響の線 0 本
-- Fantastic Negrito — 影響の線 0 本
-- Christone "Kingfish" Ingram — 影響の線 0 本
-- Hugh Laurie — 影響の線 0 本
-- Katie Melua — 影響の線 1 本
-- Ali Farka Touré — 影響の線 0 本
-- Johnny Winter — 影響の線 1 本
-- Pino Daniele — 影響の線 0 本
-- Louis Jordan — 影響の線 2 本
-- Larry Coryell — 影響の線 0 本
-- Pinetop Perkins — 影響の線 1 本
-- Sonny Terry — 影響の線 1 本
-- Elizabeth Cotten — 影響の線 0 本
+- Eva Cassidy — 影響の線 1 本
 - Arthur Crudup — 影響の線 0 本
 - Roy Buchanan — 影響の線 0 本
 - Kenny Burrell — 影響の線 1 本
+- Allen Toussaint — 影響の線 1 本
 - Jimmie Vaughan — 影響の線 1 本
 - Johnny "Guitar" Watson — 影響の線 1 本
 - Blind Willie McTell — 影響の線 1 本
-- Hubert Sumlin — 影響の線 1 本
+- Hubert Sumlin — 影響の線 2 本
+- Leroy Carr — 影響の線 1 本
 - David Edwards — 影響の線 0 本
 - Lonnie Johnson — 影響の線 2 本
 - Pink Anderson — 影響の線 0 本
@@ -79,8 +67,8 @@
 - Floyd Council — 影響の線 0 本
 - Otis Spann — 影響の線 0 本
 - Josh White — 影響の線 0 本
-- Professor Longhair — 影響の線 0 本
-- Blind Boy Fuller — 影響の線 0 本
+- Professor Longhair — 影響の線 1 本
+- Blind Boy Fuller — 影響の線 1 本
 - Mose Allison — 影響の線 2 本
 - Reverend Gary Davis — 影響の線 0 本
 - Jimmy Rogers — 影響の線 1 本
@@ -89,6 +77,18 @@
 - Willie Brown — 影響の線 0 本
 - Guitar Slim — 影響の線 1 本
 - Robert Lockwood Jr. — 影響の線 0 本
+- Earl Palmer — 影響の線 0 本
+- Junior Parker — 影響の線 0 本
+- Verdine White — 影響の線 0 本
+- Papa Charlie Jackson — 影響の線 1 本
+- James Booker — 影響の線 2 本
+- Syl Johnson — 影響の線 1 本
+- Eddie Taylor — 影響の線 1 本
+- Kokomo Arnold — 影響の線 2 本
+- Jason Ricci — 影響の線 2 本
+- Roosevelt Sykes — 影響の線 1 本
+- Kansas Joe McCoy — 影響の線 0 本
+- Ivory Joe Hunter — 影響の線 1 本
 
 ## recent: 2010〜2020年代（依頼文 3）
 
@@ -108,7 +108,6 @@
 - Turnstile — 影響の線 0 本
 - Inhaler — 影響の線 0 本
 - Knocked Loose — 影響の線 0 本
-- Samantha Fish — 影響の線 0 本
 - King Gnu — 影響の線 0 本
 - Amyl and the Sniffers — 影響の線 0 本
 - Tedeschi Trucks Band — 影響の線 0 本
@@ -119,7 +118,6 @@
 - Yard Act — 影響の線 0 本
 - Larkin Poe — 影響の線 0 本
 - English Teacher — 影響の線 0 本
-- Christone "Kingfish" Ingram — 影響の線 0 本
 - きのこ帝国（Kinoko Teikoku） — 影響の線 0 本
 - Starcrawler — 影響の線 0 本
 - Saucy Dog — 影響の線 0 本
@@ -132,3 +130,5 @@
 - One Direction — 影響の線 1 本
 - Rosé — 影響の線 0 本
 - Cardi B — 影響の線 1 本
+- Lisa — 影響の線 0 本
+- Harry Styles — 影響の線 2 本

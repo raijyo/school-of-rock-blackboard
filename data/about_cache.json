@@ -321,6 +321,10 @@
 "at": 1797839941,
 "t": "Damini Ebunoluwa Ogulu, known professionally as Burna Boy, is a Nigerian singer, songwriter, and record producer. He gained recognition in 2012 after releasing \"Like to Party\", the lead single from his debut studio album L.I.F.E (2013). In 2017, Burna Boy signed a record deal with Atlantic Records and its parent company Warner Music Group. His third studio album Outside, which became his major label debut, was released in 2018."
 },
+"https://en.wikipedia.org/api/rest_v1/page/summary/Buster_Brown_(Australian_band)": {
+"at": 1798879101,
+"t": "Buster Brown were an Australian rock band, featuring vocalist Angry Anderson and drummer Phil Rudd, which was formed in 1973. Their sound was hard rock mixed with blues rock influences. Their first album, Something to Say was produced by Lobby Loyde and released in 1974. Rudd left to join an early version of AC/DC while Anderson continued with new line-ups and eventually disbanded the group in November 1975. Anderson joined Rose Tattoo which later included former Buster Brown bandmates, Geordie Leach on bass guitar and Dallas \"Digger\" Royall on drums."
+},
 "https://en.wikipedia.org/api/rest_v1/page/summary/Buster_Smith": {
 "at": 1797951978,
 "t": "Henry Franklin \"Buster\" Smith, also known as Professor Smith, was an American jazz alto saxophonist and mentor to Charlie Parker. Smith was instrumental in instituting the Texas Sax Sound with Count Basie and Lester Young in the 1930s."
@@ -532,6 +536,10 @@
 "https://en.wikipedia.org/api/rest_v1/page/summary/Davido": {
 "at": 1797839941,
 "t": "David Adedeji Adeleke, known professionally as Davido, is a Nigerian-American singer, songwriter, and record producer. Davido was born in Atlanta, U.S., and raised in Lagos, Nigeria. He made his music debut as a member of the group KB International. Davido studied business administration at Oakwood University before dropping out to make beats and record vocal references. He rose to fame after releasing \"Dami Duro\", the second single from his debut studio album Omo Baba Olowo (2012), from which six additional singles—\"Back When\", \"Ekuro\", \"Overseas\", \"All of You\", \"Gbon Gbon\" and \"Feel Alright\"—were taken. In 2012, Davido won the Next Rated award at The Headies. Between 2013 and 2015, he released the singles \"Gobe\", \"One of a Kind\", \"Skelewu\", \"Aye\", \"Tchelete (Goodlife)\", \"Naughty\", \"Owo Ni Koko\", \"The Sound\" and \"The Money\"."
+},
+"https://en.wikipedia.org/api/rest_v1/page/summary/DeFord_Bailey": {
+"at": 1798879101,
+"t": "DeFord Bailey was an American old-time musician and songwriter considered to be the first African American country music star. He started his career in the 1920s and was one of the first performers to be introduced on Nashville radio station WSM's Grand Ole Opry, and becoming, alongside Uncle Dave Macon, one of the program's most famous performers. He was the first African-American performer to appear on the show, and the first performer to record his music in Nashville. Bailey played several instruments in his career but is best known for playing the harmonica, often being referred to as a \"harmonica wizard\"."
 },
 "https://en.wikipedia.org/api/rest_v1/page/summary/Deadguy": {
 "at": 1797951978,
@@ -1147,9 +1155,17 @@
 "at": 1797829649,
 "t": "John William Grant is an American singer, musician, and songwriter who holds both American and Icelandic citizenship. He first became known as the co-founder, lead singer, pianist, and primary songwriter for the alternative rock band the Czars. After releasing six albums from 1994 to 2006, the band split up and Grant retired for four years before starting a solo career."
 },
+"https://en.wikipedia.org/api/rest_v1/page/summary/John_Jackson_(blues_musician)": {
+"at": 1798879101,
+"t": "John Jackson was an American Piedmont blues musician. Music was not his primary activity until his accidental \"discovery\" by the folklorist Chuck Perdue in the 1960s. Jackson had effectively given up playing in his community in 1949."
+},
 "https://en.wikipedia.org/api/rest_v1/page/summary/John_Newman_(musician)": {
 "at": 1797829649,
 "t": "John Newman is an English musician, DJ, and record producer. He first gained prominence for his single \"Love Me Again\" (2013), which peaked at number one on the UK singles chart, and entered the top ten in over twenty countries. The song also made an appearance in FIFA 14 and returned in FIFA 23. His 2013 debut album Tribute, reached number one on the UK Albums Chart and is certified platinum by the BPI."
+},
+"https://en.wikipedia.org/api/rest_v1/page/summary/John_Spence_(musician)": {
+"at": 1798879101,
+"t": "No Doubt is an American rock band formed in Anaheim, California, in 1986. For most of its career, the band has consisted of vocalist and founding member Gwen Stefani, guitarist Tom Dumont, bassist Tony Kanal and drummer Adrian Young. Keyboardist Eric Stefani, Gwen's brother, was also a founding member but quit in 1994. From the mid-1990s, trombonist Gabrial McNair and trumpeter Stephen Bradley have performed with the band as session and touring musicians."
 },
 "https://en.wikipedia.org/api/rest_v1/page/summary/Johnny_Ace": {
 "at": 1797829649,
@@ -1396,6 +1412,10 @@
 "https://en.wikipedia.org/api/rest_v1/page/summary/Little_Boots": {
 "at": 1797829649,
 "t": "Victoria Christina Mason, known professionally as Little Boots, is an English singer, songwriter, and DJ. Formerly the lead singer and keyboardist of Dead Disco, she started her musical career in 2005, and rose to prominence after releasing her single, \"Stuck on Repeat\" (2008). Little Boots is known for her blend of electropop, synth-pop, and disco, with her music focusing on lyrical themes of love, heartbreak, and personal acceptance."
+},
+"https://en.wikipedia.org/api/rest_v1/page/summary/Little_Brother_Montgomery": {
+"at": 1798879101,
+"t": "Eurreal Wilford \"Little Brother\" Montgomery was an American jazz, boogie-woogie and blues pianist and singer."
 },
 "https://en.wikipedia.org/api/rest_v1/page/summary/Little_Green_Cars": {
 "at": 1798621653,
@@ -1787,6 +1807,10 @@
 "https://en.wikipedia.org/api/rest_v1/page/summary/Paddy_McAloon": {
 "at": 1797951978,
 "t": "Patrick Joseph McAloon is an English singer-songwriter best known as a founding member of the band Prefab Sprout."
+},
+"https://en.wikipedia.org/api/rest_v1/page/summary/Pansy_Division": {
+"at": 1798879101,
+"t": "Pansy Division is an American queercore band formed in San Francisco, California, in 1991 by guitarist/singer/songwriter Jon Ginoli along with bassist Chris Freeman."
 },
 "https://en.wikipedia.org/api/rest_v1/page/summary/Papa_Charlie_Jackson": {
 "at": 1797829649,
@@ -3077,6 +3101,10 @@
 "m": "父親のジミー・スキドモアもサックス奏者。その影響もあり16歳でプロ活動に入り、コメディアンのトニー・ハンコックと一緒にツアーをするようになった。1958年からダンス・ポップ・バンドで活動。1963年に初レコーディング。1964年、アレクシス・コーナーのブルース・インコーポレイティッドに参加。ジョン・メイオールのレコーディングでエリック・クラプトンとセッション。その後、ロニー・スコット、ジョニー・ダンクワース、タビー・ヘイズ等のビッグ・バンドで活動、多くのレコードでバックを務める。ソフト・マシーン、ナイス、グラハム・コリアー、マイク・ウェストブルック、マイケル・ギブスとも交流がありレコーディングを残す。1969年モントルー・ジャズ祭に出演し注目を浴びる。その後バークリー音楽大学へ一時留学。帰国後ケニー・ホイーラー、ジョン・テイラー、ハリー・ミラー、トニー・オクスレイが参加し自身がリーダーとなるクインテットを結成。",
 "t": "アラン・スキドモア は、イギリス・ロンドン出身のジャズ・サクソフォーン奏者。テナー、ソプラノ・サクソフォーンをプレイする。"
 },
+"https://ja.wikipedia.org/api/rest_v1/page/summary/%E3%82%A2%E3%83%A9%E3%83%B3%E3%83%BB%E3%83%88%E3%82%A5%E3%83%BC%E3%82%B5%E3%83%B3": {
+"at": 1798879101,
+"t": "アラン・トゥーサン は、米国ルイジアナ州ニューオーリンズ生まれのピアニスト、歌手、ソングライター、プロデューサー、編曲者。自らの演奏活動の他に、特に1960年代から70年代にかけて数多くのアーティストのプロデュース、作曲、編曲を手がけ、ニューオーリンズのR&Bシーンを影から支えてきた。彼が関わったアーティストは、アーマ・トーマス、リー・ドーシー、アーニー・ケイドー、ミーターズ、ラベル、ポール・サイモン、ザ・バンドなど、広範囲に渡る。"
+},
 "https://ja.wikipedia.org/api/rest_v1/page/summary/%E3%82%A2%E3%83%A9%E3%83%B3%E3%83%BB%E3%83%9B%E3%83%BC%E3%83%AB%E3%82%BA%E3%83%AF%E3%83%BC%E3%82%B9": {
 "at": 1798618221,
 "m": "イギリス・ウェスト・ヨークシャー出身。父は音楽家。最初の楽器はサックスとクラリネット、17歳からギターを弾く。1969年に、イギンボトムのギタリストとしてデビュー（リード・ボーカルも担当している）。その後、イアン・カーズ・ニュークリアス、テンペスト、ソフト・マシーン、ニュー・トニー・ウィリアムス・ライフタイム、ゴングなどといったプログレッシブ・ロック、ジャズ・ロックのバンドを渡り歩いて名声を高めた。1978年には、プログレ界の大物が集ったU.K.に参加した。しかし、音楽的方向性の違いから、こちらもアルバム1枚で、ビル・ブルーフォードと一緒に脱退する。その後は、ビル・ブルーフォードとブルーフォードを結成したが、これもアルバム1枚で脱退する。1980年代にはレコード会社と契約できない時期が続いたが、自主制作にてアルバム『I.O.U.』を発表。",
@@ -3881,6 +3909,10 @@
 "m": "1923年1月29日、ミシシッピ州ベノイトに生まれた。少年時代にテイラーは独学でギターを習得。彼のギターは伝統的なミシシッピ・デルタのスタイルに深く根ざしたものであった。キャリア初期には、彼はミシシッピ州リーランド界隈の会場で演奏し、ここで友人のジミー・リードにギターを教えた。1949年、テイラーはメンフィスを経由してシカゴに移住した。そこでスヌーキー・プライアー、フロイド・ジョーンズと出会い、旧友のジミー・リードとも再び共演するようになった。彼は特にリードとは1953年よりレコーディングも行ない、彼の多くのヒット曲にその演奏を刻んでいる。他彼はジョン・リー・フッカー、ビッグ・ウォルター・ホートン、サム・レイなどとも共演をしている。彼は1955年、リードと同じヴィージェイ・レコードと契約し、シングル「Bad Boy」でソロ・デビューを果たした。",
 "t": "エディ・テイラー は、アメリカ合衆国のブルース・ギタリスト、歌手である。"
 },
+"https://ja.wikipedia.org/api/rest_v1/page/summary/%E3%82%A8%E3%83%87%E3%82%A3%E3%83%BB%E3%83%98%E3%82%A4%E3%82%BC%E3%83%AB": {
+"at": 1798879101,
+"t": "エディ・ヘイゼル はアメリカ合衆国のミュージシャンでギタリスト。ニューヨーク市ブルックリン区生まれ。主に1970年代前半にPファンク軍団の一員として活躍し、ファンク、ブラックロック創成に携わった。"
+},
 "https://ja.wikipedia.org/api/rest_v1/page/summary/%E3%82%A8%E3%83%87%E3%82%A3%E3%83%BB%E3%83%9E%E3%83%BC%E3%83%95%E3%82%A3": {
 "at": 1797838365,
 "m": "幼いころに父親が亡くなり、シングルマザーとなった母親も病気で亡くなったため、8歳のときの1年間、兄弟とともに里親のもとで暮らした。16歳のときからコメディアンとして活動を開始する。19歳で人気コメディ番組『サタデー・ナイト・ライブ』にレギュラー出演するようになり、さまざまなコントで人気を博す。世界で最も人気のある喜劇俳優の1人とまで認められる。1982年、『48時間』で銀幕デビュー。『ビバリーヒルズ・コップ』シリーズなどのコメディ映画に次々と出演し、一世を風靡した。舞台では有名人をこけにするブラックジョークも披露し、1984年にはグラミー賞の最優秀コメディ・アルバム賞を受賞した。1990年代の一時期は役柄に行き詰まり、人気が低迷したものの、特殊メイクを駆使した『ナッティ・プロフェッサー』シリーズや『ドクター・ドリトル』シリーズで人気を回復する。",
@@ -4095,6 +4127,11 @@
 "at": 1797829649,
 "m": "兄のアイザック・ドナルド・エヴァリー（英語: Isaac Donald Everly、1937年2月1日 - 2021年8月21日 ）はケンタッキー州ブラウニー、弟のフィリップ・エヴァリー（英語: Phillip Everly、1939年1月19日 - 2014年1月3日）はイリノイ州シカゴで生まれた。1957年4月、ケーデンスから発表したデビュー・シングル『バイ・バイ・ラヴ』が全米2位を記録（B面はドン・エヴァリーが書いた「アイ・ワンダー・イフ・アイ・ケア・アズ・マッチ」）。以後、多くのヒット曲を生み出す。1960年にワーナー・ブラザース・レコードに移籍。1983年9月に再結成コンサートがロンドンのロイヤル・アルバート・ホールが開かれ、翌年、12年ぶりとなるアルバム『EB 84』がリリースされた。アルバムのプロデューサーを務めたのはデイヴ・エドモンズ。",
 "t": "エヴァリー・ブラザース は、主に1950年代後半から1960年代前半に活躍した、ドン・エヴァリーとフィル・エヴァリーの兄弟によるデュオ。"
+},
+"https://ja.wikipedia.org/api/rest_v1/page/summary/%E3%82%A8%E3%83%B4%E3%82%A1%E3%83%BB%E3%82%AD%E3%83%A3%E3%82%B7%E3%83%87%E3%82%A3": {
+"at": 1798879101,
+"m": "",
+"t": "エヴァ・キャシディ は、アメリカの女性歌手、ギター奏者。"
 },
 "https://ja.wikipedia.org/api/rest_v1/page/summary/%E3%82%A8%E3%83%BC%E3%82%B9%E3%83%BB%E3%83%95%E3%83%AC%E3%83%BC%E3%83%AA%E3%83%BC": {
 "at": 1798113656,
@@ -4559,6 +4596,10 @@
 "at": 1798113656,
 "m": "フロリダ州タンパに生まれる。1948年にA&M大学を卒業するが、プロミュージシャンへの強い憧れはあったものの当時のジャズシーンの低迷ぶりを見てそれを諦め、音楽教師となった。1950年に入隊した陸軍でバンドに誘われ、注目を集める。兵役を終えた1953年、フロリダでの教職に戻った頃にはジャズシーンは盛り返してきており、1954年になって弟ナットにライオネル・ハンプトン・バンドでの活動で見たシーンの活況を知らされると、自身もクリスマスにニューヨークへ行き、ハンプトン・バンドで演奏をした。1955年、ハンプトンの元を離れたナットとバスター・クーパーに誘われニューヨークに移り、ジミー・クリーブランドを訪ねるために赴いたオスカー・ペティフォードのカフェ・ボヘミア公演における伝説的な飛び入り参加によって、ジャズ・ミュージシャンの間で注目されることになった。",
 "t": "キャノンボール・アダレイ は、フロリダ州タンパ生まれのジャズ・アルト・サックス奏者。"
+},
+"https://ja.wikipedia.org/api/rest_v1/page/summary/%E3%82%AD%E3%83%A3%E3%83%96%E3%83%BB%E3%82%AD%E3%83%A3%E3%83%AD%E3%82%A6%E3%82%A7%E3%82%A4": {
+"at": 1798879101,
+"t": "キャブ・キャロウェイ は、アフリカ系アメリカ人のジャズ・シンガー、バンドリーダー。キャブはエネルギッシュなスキャット唱法の歌手として知られ、彼のビッグバンドは1930年代初頭から1940年代後半にかけて、アフリカ系アメリカ人のバンドとしてはアメリカ最大級の人気を博した。彼のバンドはトランペットにディジー・ガレスピー、ドク・チータム、サクソフォンにベン・ウェブスター、レオン・“チュ”・ベリー、ニューオーリンズの名ギタリスト、ダニー・バーカー、ベースにミルト・ヒントンらを擁した。"
 },
 "https://ja.wikipedia.org/api/rest_v1/page/summary/%E3%82%AD%E3%83%A3%E3%83%97%E3%83%86%E3%83%B3%26%E3%83%86%E3%83%8B%E3%83%BC%E3%83%AB": {
 "at": 1797838365,
@@ -5928,6 +5969,11 @@
 "at": 1797829649,
 "m": "",
 "t": "シルヴァーチェアー（SILVERCHAIR）は、オーストラリア・ニューキャッスル出身のオルタナティヴ・ロックバンド。"
+},
+"https://ja.wikipedia.org/api/rest_v1/page/summary/%E3%82%B7%E3%83%AB%E3%83%BB%E3%82%B8%E3%83%A7%E3%83%B3%E3%82%B9%E3%83%B3": {
+"at": 1798879101,
+"m": "ミシシッピ州ホリースプリングス生まれ。8歳のとき、家族とともにシカゴに移住した。1950年代にマジック・サム、ビリー・ボーイ・アーノルド、ジュニア・ウェルズ、ハウリン・ウルフといったブルース・アーティストと共演を経験し、1959年にはジミー・リードのヴィージェイ盤のレコーディングに参加した。同年、彼はシンシナティのレーベル、キング・レコード傘下のフェデラルよりソロ・デビューを果たしている。このとき彼のバックを付けたバンドには、ギターにフレディ・キングがいた。1960年代半ば頃から、シカゴのトワイライト/トワイナイト・レコードへのレコーディングを開始する。初めてのヒットとなった1967年の\"Come On Sock It to Me\"を始めとして、ジョンスンはレーベルのヒットメーカーとして、またプロデューサーとして活躍した。",
+"t": "シル・ジョンスン（またはジョンソン） は、アメリカの歌手、ギタリスト、ハーピスト、音楽プロデューサー。ブルースとソウルの双方を垣根を感じさせることなく歌いこなすのが特徴的。"
 },
 "https://ja.wikipedia.org/api/rest_v1/page/summary/%E3%82%B7%E3%83%B3%E3%83%87%E3%82%A3%E3%83%BB%E3%83%AD%E3%83%BC%E3%83%91%E3%83%BC": {
 "at": 1797829649,
@@ -7598,6 +7644,11 @@
 "at": 1798113656,
 "t": "タル・ウィルケンフェルド は、オーストラリア・シドニー出身の女性ベーシスト。"
 },
+"https://ja.wikipedia.org/api/rest_v1/page/summary/%E3%82%BF%E3%83%AB%E3%83%BB%E3%83%95%E3%82%A1%E3%83%BC%E3%83%AD%E3%82%A6": {
+"at": 1798879101,
+"m": "1921年6月7日にノースカロライナ州グリーンズボロに生まれる。マンドリンをたしなむ父親の影響で、9歳からマンドリンを弾き始めた。1940年にラジオから流れるベニー・グッドマン楽団のチャーリー・クリスチャンに触発されて、エレキギターを買い、クリスチャンのコピーを始める。若年から始めた看板描きの仕事のかたわら、夜は地元のバンドに加わって演奏するうち、1943年からダーダネル・ケンブリッジのトリオに加わる。ニューヨークでチャーリー・パーカーらのビバップに衝撃を受けて1945年にダーダネルのトリオを辞め、いったん故郷へ帰る。1947年に演奏稼動を再開し、バディ・デフランコやマージョリー・ハイアムズのバンド、マーシャル・グラント楽団で演奏した後、1949年にマンデル・ロウの後任としてレッド・ノーヴォ・トリオに参加。ノーヴォ・トリオでの演奏は注目を集めるようになる。ノーヴォ・トリオでの演奏は注目を集めるようになる。",
+"t": "タル・ファーロウ はアメリカのジャズギタリスト。圧倒的なテクニックを持ち、主に1950年代に活躍した。"
+},
 "https://ja.wikipedia.org/api/rest_v1/page/summary/%E3%82%BF%E3%83%B3%E3%82%B8%E3%82%A7%E3%83%AA%E3%83%B3%E3%83%BB%E3%83%89%E3%83%AA%E3%83%BC%E3%83%A0": {
 "at": 1797829649,
 "m": "エドガー・フローゼは1944年、ドイツのティルジット（現在はロシア領）で生まれた。彼は1962年ベルリン・アカデミーに入学し、同年前身となるロック・バンド「ザ・ワンズ」を結成。1967年にはシュールレアリスムの画家サルバドール・ダリとコラボレーションを行っている。同年、ザ・ワンズを解散し、新たにタンジェリン・ドリームを結成。1969年にメンバーを一新し、クラウス・シュルツェ、コンラッド・シュニッツラー、エドガーというメンバーで「オール（Ohr）・レーベル」と契約。翌1970年、ファースト・アルバム『エレクトロニック・メディテイション』をリリース。後年の視点からするとさほど電子的とは言えないが、エレクトロニクス処理を施したギター、オルガン、チェロ、フルート、ドラムなどによるフリーミュージックを演奏している。このあと、クラウス・シュルツェとコンラッド・シュニッツラーは脱退。",
@@ -8452,6 +8503,11 @@
 "https://ja.wikipedia.org/api/rest_v1/page/summary/%E3%83%89%E3%82%A2%E3%83%BC%E3%82%BA": {
 "at": 1797829649,
 "t": "ドアーズ は、アメリカ合衆国のロックバンド。1965年にカリフォルニア州ロサンゼルスで結成された。ボーカルのジム・モリソン、キーボードのレイ・マンザレク、ギターのロビー・クリーガー、ドラムのジョン・デンズモアで構成される。"
+},
+"https://ja.wikipedia.org/api/rest_v1/page/summary/%E3%83%89%E3%82%AF%E3%82%BF%E3%83%BC%E3%83%BB%E3%82%B8%E3%83%A7%E3%83%B3": {
+"at": 1798879101,
+"m": "ルイジアナ州ニューオーリンズ出身。1950年代からマック・レベナックの名でギタリストとして活動を始める。しかし1961年、フロリダ州のモーテルで友人のミュージシャンのロニー・バロンをかばって左手を撃たれ、薬指が不自由になりギタリストを断念。これを機にオルガン、ピアノを覚える。その後ロサンゼルスへ渡り、作曲家などの活動を経て1967年に『グリ・グリ』でデビューする。濃厚なR&Bのセンスとニューオーリンズならではのブードゥー教文化を背景にしたサイケデリックな音楽性はキワモノ的なものであったが、収録曲「アイ・ウォーク・オン・ギルデッド・スプリンターズ」は、後にハンブル・パイやポール・ウェラーにカヴァーされた。1972年の『ガンボ』はニューオーリンズの古いポピュラー音楽を蘇らせた試みとして高い評価を受けた。",
+"t": "ドクター・ジョン は、アメリカ合衆国出身のミュージシャン。"
 },
 "https://ja.wikipedia.org/api/rest_v1/page/summary/%E3%83%89%E3%82%AF%E3%82%BF%E3%83%BC%E3%83%BB%E3%83%89%E3%83%AC%E3%83%BC": {
 "at": 1797838365,
@@ -9653,6 +9709,10 @@
 "at": 1797951978,
 "m": "ギリシャ哲学を修め書店「ピース・アイ」（Peace Eye）を経営するエド・サンダース（Ed Sanders）と、ニューヨークのビート・ジェネレーションであるトゥリ・カッファーバーグ（Tuli Kupferberg）の詩人2人に、テキサス州在住でアメリカ空軍勤務、詩作発表を地域サークルに同人誌投稿などで活動していたケン・ウィーヴァー（Ken Weaver）が加わり1964年に結成した。既に名を成していたサンダース、カッファーバーグは、それぞれ現代詩や著作を発表する一方、政治批判、社会風刺を織込んだ詩でゲストにギター、ピアノが伴奏する朗読会、ポエトリーリーディングなどを合名で主催していた。ウィーヴァーはそこに文通から交流を持ちやがて空軍の除隊を決めてニューヨークへ移動合流し朗読会に参加、ここから3人の詩人は1人の朗読に留まらない表現を追求するためにグループを結成した。",
 "t": "ファッグス は、1960年代のアメリカ合衆国ニューヨークの現代詩人3人によるフォーク、ロックバンドである。"
+},
+"https://ja.wikipedia.org/api/rest_v1/page/summary/%E3%83%95%E3%82%A1%E3%83%83%E3%83%84%E3%83%BB%E3%82%A6%E3%82%A9%E3%83%BC%E3%83%A9%E3%83%BC": {
+"at": 1798879101,
+"t": "ファッツ・ウォーラー は、アメリカ合衆国のジャズピアニスト・オルガン奏者・歌手・作曲家・作詞家。本名はトマス・ライト・ウォーラー であるが、大食漢であり太っていたため、Fats（太っちょ）の愛称で親しまれた。"
 },
 "https://ja.wikipedia.org/api/rest_v1/page/summary/%E3%83%95%E3%82%A1%E3%83%83%E3%83%84%E3%83%BB%E3%83%89%E3%83%9F%E3%83%8E": {
 "at": 1797838365,
@@ -11853,6 +11913,10 @@
 "m": "",
 "t": "ザ・リプレイスメンツ は、ミネソタ州ミネアポリスのロックバンドである。"
 },
+"https://ja.wikipedia.org/api/rest_v1/page/summary/%E3%83%AA%E3%83%A5%E3%83%80%E3%82%AF%E3%83%AA%E3%82%B9": {
+"at": 1798879101,
+"t": "リュダクリス は、アメリカ合衆国のヒップホップMC・俳優。芸名の由来は、本名のクリスと「滑稽」という意味のludicrousを掛けた物。俳優としては『ワイルド・スピード』シリーズなどに出演している。身長173cm。"
+},
 "https://ja.wikipedia.org/api/rest_v1/page/summary/%E3%83%AA%E3%83%A9%E3%83%BB%E3%83%80%E3%82%A6%E3%83%B3%E3%82%BA": {
 "at": 1797839941,
 "m": "",
@@ -11875,6 +11939,10 @@
 "https://ja.wikipedia.org/api/rest_v1/page/summary/%E3%83%AA%E3%83%AB%E3%83%BB%E3%83%9B%E3%83%AF%E3%82%A4%E3%83%88": {
 "at": 1797951978,
 "t": "リル・ホワイト は、アメリカ合衆国のラッパーである。2003年にアルバム『Doubt Me Now』でインディーズデビュー。全米ビルボード200にて初登場197位を記録した。2007年には、3rdアルバム『The One and Only』でメジャーデビューも果たしている。"
+},
+"https://ja.wikipedia.org/api/rest_v1/page/summary/%E3%83%AA%E3%83%AD%E3%82%A4%E3%83%BB%E3%82%AB%E3%83%BC": {
+"at": 1798879101,
+"t": "リロイ・カー は、アメリカ合衆国のブルース歌手、ピアニスト、ソングライターである。そのレイドバックしたクルーニングの歌唱は、ナット・キング・コール、レイ・チャールズなどのアーティストたちに影響を与えた。音楽歴史学者のイライジャ・ウォルドは彼について「20世紀前半の男性ブルース歌手、ソングライターで最も影響力を持った存在である」としている。彼は「How Long, How Long Blues」で有名になった。この曲は1928年にヴォカリオン・レコードからリリースとなった彼のデビュー曲である。"
 },
 "https://ja.wikipedia.org/api/rest_v1/page/summary/%E3%83%AA%E3%83%B3%E3%82%AD%E3%83%B3%E3%83%BB%E3%83%91%E3%83%BC%E3%82%AF": {
 "at": 1797829649,
@@ -11975,6 +12043,10 @@
 "at": 1798529853,
 "m": "初期メンバーは、大江慎也（ボーカル、ギター）、花田裕之（ギター）、井上富雄（ベース）、池畑潤二（ドラムス）の4人。初期の頃はチャンプスの「テキーラ」、エディ・コクランの「カモン・エヴリバディ」、ボ・ディドリーの「モナ」など、多くのカバーをやっていたが、オリジナル曲の「ロージー」や「恋をしようよ」などスピード感のある楽曲の数々を発表し続けてきた。しかしバンド中期には、初代ボーカルの大江が精神的体調不良により脱退。その後、ギターの花田がボーカルを務めるも、1988年にバンドは活動停止。2004年、オリジナルメンバーである大江、花田、井上、池畑によるラストライブで、正式に解散。再結成のアナウンスはないものの、2009年頃より、不定期的にフェス・イベント等にライブ出演し始めている。長らくストリーミングサービスでの配信がされない状態が続いていた。",
 "t": "ザ・ルースターズ は、日本のロックバンド。1979年に結成、2004年に解散。2009年頃より、不定期的に活動。"
+},
+"https://ja.wikipedia.org/api/rest_v1/page/summary/%E3%83%AB%E3%83%BC%E3%82%BA%E3%83%B4%E3%82%A7%E3%83%AB%E3%83%88%E3%83%BB%E3%82%B5%E3%82%A4%E3%82%AF%E3%82%B9": {
+"at": 1798879101,
+"t": "ルーズヴェルト・サイクス は、アメリカ合衆国のブルースのミュージシャン。通称、ザ・ハニードリッパー。サイクスは、成功した多作のブルース・ピアノ奏者であり、葉巻をくわえた姿で知られ、その陽気で激しいブギウギは、大きな影響力をもった。"
 },
 "https://ja.wikipedia.org/api/rest_v1/page/summary/%E3%83%AB%E3%83%BC%E3%83%81%E3%83%A7%E3%83%BB%E3%83%80%E3%83%83%E3%83%A9": {
 "at": 1797951978,
@@ -13762,6 +13834,10 @@
 "m": "大分県日田市の兼業農家に生まれる。生家は田んぼを持ち、父親は郵便局員であった。10歳の時に母が小料理屋を始めた。家族構成は祖父母と両親、兄一人。音楽好きな兄の影響で、山崎もレコードを聴いたりギターを弾くようになったという。音楽的ルーツとして兄からの影響でクリームやプログレ、ショッキング・ブルー、ビートルズなどの洋楽と親の手伝いをした飲み屋の有線放送から流れる森進一、藤圭子、旧御三家、新御三家、山口百恵などの歌謡曲・演歌、井上陽水やジローズなどのフォークソングなどを挙げ、そういうのがごっちゃになって、私の中に入っていると述べている。両親が先に神奈川県横浜市へ転居し、山崎は中学校卒業まで祖母と日田市で暮らす。両親が横浜へ転居した理由について、山崎はインタビューで「母が経営していた小料理屋がうまく行かなくなったため、横浜で地下鉄工事のアルバイトをしていた兄を頼って行った」と述べている。",
 "t": "山崎 ハコ は、日本の女性シンガーソングライター、フォークシンガー、女優。大分県日田市出身。血液型はAB型。"
 },
+"https://ja.wikipedia.org/api/rest_v1/page/summary/%E5%B1%B1%E6%9C%AC%E5%BD%A9": {
+"at": 1798879101,
+"t": "山本 彩 は、日本のシンガーソングライター、女性アイドルグループNMB48の元メンバー（1期生）および元キャプテン（初代）。また、AKB48の元兼任メンバーである。NMB48加入前は女子中学生ガールズバンドMAD CATZのギターボーカルを担当していた。大阪府茨木市出身。個人事務所の株式会社SYCompany（エスワイ・カンパニー）所属、N-Rise と業務提携。所属レーベルはユニバーサルシグマ。"
+},
 "https://ja.wikipedia.org/api/rest_v1/page/summary/%E5%B1%B1%E6%9C%AC%E6%BD%A4%E5%AD%90": {
 "at": 1798526511,
 "m": "4人姉妹（長姉は8歳上、次姉は6歳上、三姉は4歳上）の末っ子として生まれた。父は呉服店を営んでいた。生後半年で父親の実家がある大阪市阿倍野区に転居、大学2年まで暮らした。南大阪幼稚園、苗代小学校、阿倍野中学校、帝塚山高校、帝塚山大学卒業。大阪市の阿倍野の歩道橋上で、当時すでにロック・キャンディーズで活動していた谷村新司に声をかけられ、「ヒルビリー・シンガーズ」のボーカルとなったが3ヶ月しか続かなかった。高校2年生の時、ピーター・ポール&マリーのコピーバンドを結成。親衛隊があった。1969年、後藤悦治郎、平山泰代、山本俊彦、大川茂とともにフォークソンググループ「赤い鳥」を結成。同年、第3回「ヤマハ・ライト・ミュージック・コンテスト」全国大会にて「竹田の子守唄」を歌いグランプリを獲得。第2位のオフコースなどを抑えての優勝。1970年6月、日本コロムビアより『人生』にてメジャー・デビュー。",
@@ -15066,6 +15142,11 @@
 "at": 1798526511,
 "t": "菊地 成孔 は、日本の音楽家、サクソフォーン奏者、文筆家。1990年代から2010年代にかけてDATE COURSE PENTAGON ROYAL GARDEN（DCPRG）、SPANK HAPPY、菊地成孔とペペ・トルメント・アスカラール、菊地成孔ダブ・セクステットなどを主宰。活動初期には山下洋輔の活動や今堀恒雄主宰のTIPOGRAPHICA、大友良英主宰のGround Zero、OJQNにも参加した。"
 },
+"https://ja.wikipedia.org/api/rest_v1/page/summary/%E8%8F%8A%E5%9C%B0%E8%8B%B1%E6%98%AD": {
+"at": 1798879101,
+"m": "日本大学文理学部応用地学科卒業。1986年12月、KILLER MAYのギタリストとしてメジャーデビュー。1989年12月、弟の英二に誘われ、THE YELLOW MONKEYのギタリストとして二度目のメジャーデビュー。バンドネームはEMMA（エマ）。その後、吉井和哉、吉川晃司などのレコーディングやライブサポートを行い、2008年10月にインディーズ・レーベル“Brainchild’s Music（ブレインチャイルズミュージック）”を設立。YOSHII LOVINSONの2ndアルバム『WHITE ROOM』にギタリストとして参加した。そのアルバムではEMMARSONに（『WHITE ROOM』のクレジットに記載）なっていた。映画『太陽にほえろ!』のテーマソングのギターも担当している。所属事務所はBAJ INC.（旧BOWINMAN ARTISTS）。2016年1月8日、THE YELLOW MONKEY再集結に参加。",
+"t": "菊地 英昭 は、日本のギタリスト。東京都日野市出身、八王子市育ち。血液型はO型。独身。"
+},
 "https://ja.wikipedia.org/api/rest_v1/page/summary/%E8%8F%8A%E5%9C%B0%E9%9B%85%E7%AB%A0": {
 "at": 1798526511,
 "t": "菊地 雅章 は、日本のジャズ・ピアニスト、キーボード奏者。「プーさん」の愛称で親しまれている。実兄の菊地雅春は作曲家。実弟の菊地雅洋はジャズピアニスト。甥の菊地雅臣はベーシスト&アレンジャー、菊地雅晃はジャズ・ベーシスト。"
@@ -15204,6 +15285,11 @@
 "https://ja.wikipedia.org/api/rest_v1/page/summary/%E8%B5%A4%E8%A5%BF%E4%BB%81": {
 "at": 1797829649,
 "t": null
+},
+"https://ja.wikipedia.org/api/rest_v1/page/summary/%E8%B6%B3%E7%AB%8B%E7%A5%90%E4%BA%8C": {
+"at": 1798879101,
+"m": "寿司屋のカウンター等を作る木工職人の父の下で厳しく育てられた。イギリスのハードロックバンドUFOの「FORCE IT」を聴いてギタリストになることを決意。16歳のときにSTEELERというバンドに参加し、初演奏を行う。その後、いくつかのバンドに参加。その内のひとつTERRA ROSAにも在籍。1986年、インディーズバンドDEAD END（アミューズ所属）に参加。当初はギターの抜けたDEAD ENDのサポーターとして、アルバム制作やライヴ活動をTERRA ROSAとの掛け持ちで演奏をしていた。DEAD END正式加入後、メジャー・デビュー・アルバム『GHOST OF ROMANCE』以降発表曲のほとんどを作曲した。1990年11月の活動停止まで、同バンドのギタリストとして在籍。同年より山羊智詞&赤羽楽団に参加。",
+"t": "足立 祐二 は、日本のギタリスト・作曲家。ロックバンドDEAD ENDのギタリスト。大阪府出身。血液型はB型。"
 },
 "https://ja.wikipedia.org/api/rest_v1/page/summary/%E8%BE%9B%E5%B3%B6%E6%96%87%E9%9B%84": {
 "at": 1798526511,

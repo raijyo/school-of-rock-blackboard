@@ -1,0 +1,11 @@
+id,name,ja,qid,year,genres,albums,influenced_by,influenced,rooms,tier,wiki
+a7c3f0e1-027a-4f1f-800a-c115422f96f3,Pansy Division,パンジー・ディビジョン,Q2253861,1991,pop-punk / power pop / queercore / Men's music,Absurd Pop Song Romance (1998); Deflowered (1994); More Lovin' from Our Oven (1997); Pile Up (1995),,[ブリンク 182](id:0743b15a-3c32-48c8-ad58-cb325350befa),pop / rock,B,https://en.wikipedia.org/wiki/Pansy_Division
+9768063f-5e7f-435d-95a9-84004edea7eb,Little Brother Montgomery,リトル・ブラザー・モンゴメリー,Q715915,1926,jazz / blues,Tasty Blues (1961),,[パイントップ・パーキンズ](id:7ad2d360-b536-44fe-80ae-dfdd3fef67e7),blues / jazz,B,https://en.wikipedia.org/wiki/Little_Brother_Montgomery
+dc762bc7-a5eb-4a76-a2e5-45547db9aeb7,John Spence,,Q2631607,1992,blues / ska punk,,,,rock / blues / reggae,B,https://en.wikipedia.org/wiki/John_Spence_(musician)
+57fb9ba2-22da-4023-b7a6-9ee72c677391,John Jackson,,Q3181815,1944,blues,,,,blues,B,https://en.wikipedia.org/wiki/John_Jackson_(blues_musician)
+3784eedb-e099-4abf-808e-9a2a0beedd99,DeFord Bailey,,Q1179504,1941,blues,,,[サニー・テリー](id:3e07fca6-2c7f-4fc1-a138-ec6cd7e4be8a),blues,B,https://en.wikipedia.org/wiki/DeFord_Bailey
+cd4ab1c3-7b50-449b-92bf-df451b43a659,Buster Brown,,Q1017760,1973,blues / hard rock / rock and roll,,,,rock / blues,C,https://en.wikipedia.org/wiki/Buster_Brown_(Australian_band)
+x:rufushanks,Rufus Hanks,,,,blues,,,[ミシシッピ・ジョン・ハート](id:802484e0-90de-4611-9fa4-f5ef0c7727b6),blues,C,
+x:rubenterrell,Ruben Terrell,,,,folk,,,[サニー・テリー](id:3e07fca6-2c7f-4fc1-a138-ec6cd7e4be8a),folk,C,
+x:robertodesimone,Roberto De Simone,,,,folk,,,[ピーノ・ダニエレ](id:5b1633c8-cb78-4d85-a7d1-a6d145d8d472),folk,C,
+x:pinetopsmith,Pine Top Smith,,,,blues,,,[パイントップ・パーキンズ](id:7ad2d360-b536-44fe-80ae-dfdd3fef67e7),blues,C,
