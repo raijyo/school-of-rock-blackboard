@@ -21,7 +21,8 @@
     carryPrefix: { "touch.tour.": "flag", "library.seen.": "day" },
     // 移さないもの（その端末だけの設定と、一時の印）。報告の表と同じ
     // yt.blocked.v1: この端末でかからなかった動画（3日。端末や国で違うので移さない。指示書 112）
-    skip: ["panel.w", "read.text", "orient", "regionFilter", "sound.v1", "board.menuUsed", "school.requester", "debug.backup", "yt.blocked.v1", UNDO],
+    // year.last: その年の音楽で最後に見た年（指示書 124。次に開く年だけなので移さない）
+    skip: ["panel.w", "read.text", "orient", "regionFilter", "sound.v1", "board.menuUsed", "school.requester", "debug.backup", "yt.blocked.v1", "year.last", UNDO],
     skipPrefix: ["deep.pos."],
   };
   const DEBUG_KEYS = ["items.v1", "mystery.v1", "mystery2.v1", "school.grade", "posters.v1"]; // app.js の DEBUG_KEYS と同じ
