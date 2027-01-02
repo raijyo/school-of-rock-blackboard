@@ -116,8 +116,10 @@
       // 1ドットを画面の画素の整数倍（なるべく偶数。半ドットも整数の画素になる）にして、ドットの大きさをそろえ、にじませない
       // 曲のプレーヤー（指示書 110）のぶん空ける。縦長の画面では、上と下のボタンを1行ずつに詰めて（roomplayer.js）、
       // その間に教室を描く。机の間を少し広げて、絵の幅を240以上にする（指示書 111）
-      const dock = scene === "classroom" && document.body.classList.contains("rp-dock"), dockTall = dock && w < h;
-      const DW = dock && w >= h ? 228 : 0, DT = dockTall ? 58 : 0, DB = dockTall ? 56 : 44;
+      // 小さくしたプレーヤー（指示書 122。どのプレーヤーでも、曲をかけた所を離れたとき）も同じく空ける。横長では右下の幅だけ
+      const away = document.body.classList.contains("dk-away");
+      const dock = scene === "classroom" && (document.body.classList.contains("rp-dock") || away), dockTall = dock && w < h;
+      const dkEl = dock && document.getElementById("rp-dock"), DW = dock && w >= h && !away ? (dkEl && dkEl.offsetWidth ? dkEl.offsetWidth + 14 : 228) : 0, DT = dockTall ? 58 : 0, DB = dockTall ? 56 : 44;
       if (scene === "classroom") layoutRoom(w < h, dockTall); else staffLayout(w < h);
       const RW = scene === "classroom" ? ROOM_W : staff.W, RH = scene === "classroom" ? roomH() : staffH();
       DPR = window.devicePixelRatio || 1;
@@ -4004,7 +4006,7 @@
     if (el.hidden) return;
     // 見えている画面（ビューポート）の中に収める
     let W = window.innerWidth, H = window.innerHeight;
-    const dk = document.getElementById("rp-dock"); // 曲のプレーヤー（PC は右上、スマホの縦は下）の下に入れない
+    const dk = document.querySelector("#rp-dock, .dk.mini"); // 曲のプレーヤー（PC は右上、スマホの縦は下。小さくしたプレーヤーも: 指示書 122）の下に入れない
     if (dk) { const d = dk.getBoundingClientRect(); if (dk.classList.contains("tall")) H = d.top; else W = d.left; }
     let r = el.getBoundingClientRect();
     // その人の言葉などで縦に長く、入りきらないときは、幅を広げる（それでも入らなければ、中をスクロール）。
@@ -4485,7 +4487,7 @@
       const rb = root.getBoundingClientRect(), W = root.clientWidth;
       const blocks = [...overlay.querySelectorAll(".seat-name, .seat-face:not([hidden]), .board-name, .board-title, .name-tag:not([hidden]), .speech:not([hidden]), .seat-note:not([hidden])")].filter((e) => e !== sl.el)
         .map((e) => e.getBoundingClientRect()).filter((r) => r.width).map((r) => ({ l: r.left - rb.left - 2, t: r.top - rb.top - 2, r: r.right - rb.left + 2, b: r.bottom - rb.top + 2 }));
-      const dk = document.getElementById("rp-dock"); // 曲のプレーヤー（指示書 110）にもかけない
+      const dk = document.querySelector("#rp-dock, .dk.mini"); // 曲のプレーヤー（指示書 110。小さくしたのも: 122）にもかけない
       if (dk) { const r = dk.getBoundingClientRect(); blocks.push({ l: r.left - rb.left - 4, t: r.top - rb.top - 4, r: r.right - rb.left + 4, b: r.bottom - rb.top + 4 }); }
       // 教室のすぐ上と下のボタンの行にもかけない（曲をかけている間はボタンを詰めるので特に近い。指示書 111）
       for (const e of document.querySelectorAll("#school > button, #school .school-top button, #school .school-back, #school .school-skip, #school .school-sign, #school-overlay > .tap-help, #items-open, .mys-note-open, #mini-map")) {
@@ -4536,7 +4538,7 @@
     const rb = root.getBoundingClientRect();
     const rect = (e) => { const r = e.getBoundingClientRect(); return r.width && r.height ? { l: r.left - rb.left - 2, t: r.top - rb.top - 2, r: r.right - rb.left + 2, b: r.bottom - rb.top + 2 } : null; };
     const shown = (e) => !e.hidden && e.getClientRects().length && getComputedStyle(e).display !== "none";
-    const more = [...document.querySelectorAll("#items-open, .mys-note-open, #mini-map, .school-skip, .tap-help, #rp-dock"), ...overlay.querySelectorAll(".school-back, .school-sign, .school-hint"),
+    const more = [...document.querySelectorAll("#items-open, .mys-note-open, #mini-map, .school-skip, .tap-help, #rp-dock, .dk.mini"), ...overlay.querySelectorAll(".school-back, .school-sign, .school-hint"),
       ...root.querySelectorAll(":scope > button, .school-top button, #school-top button")].filter(shown).map(rect).filter(Boolean);
     const all = blocks.concat(more);
     sl.el.textContent = "";
@@ -4560,7 +4562,7 @@
     inside.sort(dist);
     tops.push(...inside);
     // 曲をかけている間（指示書 111）は、絵の上や下の空きより、話している人に近い所を先に
-    if (document.body.classList.contains("rp-dock")) tops.sort(dist);
+    if (document.body.classList.contains("rp-dock") || document.body.classList.contains("dk-away")) tops.sort(dist);
     const xs = [0];
     for (let d = 12; d < W; d += 12) xs.push(d, -d);
     for (const ty of tops) {

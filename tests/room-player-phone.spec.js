@@ -106,9 +106,11 @@ test.describe("360×740", () => {
     expect(L.outside, "教室の外にはみ出た顔と名札").toBe(0);
     expect(L.yt, "映像の大きさ").toEqual([200, 200]);
     expect(await watch(page), "しばらくの間に重なった物").toEqual([]);
-    // 曲を止めて（教室を出ると止まる）、教室に戻ると、元の大きさ
+    // 教室を出ても止まらず、プレーヤーが小さくなる（指示書 122）。「×」で止めて、教室に戻ると、元の大きさ
     await tap(page, testInfo, page.locator(".school-back"));
     await expect.poll(() => scene(page), { timeout: 20_000 }).toBe("corridor");
+    await expect(page.locator("#rp-dock.mini")).toBeVisible();
+    await tap(page, testInfo, page.locator("#rp-dock .rp-x"));
     await expect(page.locator("#rp-dock")).toHaveCount(0);
     await page.waitForTimeout(600);
     await tap(page, testInfo, page.locator(".plate-label").first());

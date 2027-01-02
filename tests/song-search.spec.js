@@ -124,7 +124,7 @@ test("曲で探す（116）: 人の名前で探したときは前と同じ。人
   await expect(page.locator("#search-sheet .sheet-songs")).toHaveCount(0);
 });
 
-test("曲で探す（116）: 「▶」でページを移らずにかかる。2か所から同時に鳴らない。探す窓を閉じると止まる。かけられないと覚えている曲には「▶」を出さない", async ({ page }, testInfo) => {
+test("曲で探す（116）: 「▶」でページを移らずにかかる。2か所から同時に鳴らない。探す窓を閉じても小さくなって続く（122）。かけられないと覚えている曲には「▶」を出さない", async ({ page }, testInfo) => {
   test.setTimeout(150_000);
   await useFakeYT(page, { dur: 600 });
   await mockDB(page);
@@ -150,11 +150,14 @@ test("曲で探す（116）: 「▶」でページを移らずにかかる。2�
   await expect(page.locator("#rp-dock"), "教室のプレーヤーは止まる").toHaveCount(0);
   expect(await page.evaluate(() => location.hash), "ページは移らない").toBe(hash);
   await expect(page.locator("#search-sheet .sheet-songs li.on")).toHaveCount(1);
-  // 探す窓を閉じると止まる
+  // 探す窓を閉じても止まらず、プレーヤーが小さくなる（指示書 122）。「×」で止まる
   await page.locator("#search-sheet .sheet-close").click();
+  await expect(page.locator("#ss-dock.mini")).toBeVisible({ timeout: 3000 });
+  expect(await playing(page), "窓を閉じても").toBe(1);
+  await tapLoc(page, testInfo, page.locator("#ss-dock .ss-x"));
   await expect(page.locator("#ss-dock")).toHaveCount(0, { timeout: 3000 });
   expect(await playing(page)).toBe(0);
-  // 廊下の窓でも、閉じると止まる
+  // 廊下の窓でも、閉じると小さくなって続く
   await page.goto("index.html#/");
   await expect.poll(() => scene(page), { timeout: 30_000 }).toBe("corridor");
   await page.locator("#school .school-top .search-open").click();
@@ -162,6 +165,8 @@ test("曲で探す（116）: 「▶」でページを移らずにかかる。2�
   await tapLoc(page, testInfo, page.locator("#search-sheet .sheet-songs li", { hasText: "Satisfaction" }).locator(".ss-play"));
   await expect.poll(() => playing(page), { timeout: 10_000 }).toBe(1);
   await page.locator(".hall-search-close").click();
+  await expect(page.locator("#ss-dock.mini")).toBeVisible({ timeout: 3000 });
+  await tapLoc(page, testInfo, page.locator("#ss-dock .ss-x"));
   await expect(page.locator("#ss-dock")).toHaveCount(0, { timeout: 3000 });
   expect(await playing(page)).toBe(0);
   // かけられないと覚えている曲（112）には「▶」を出さない
@@ -216,9 +221,13 @@ test("曲で探す（116）: スマホで文字を打つキーボードが出た
     await expect(page.locator("#ss-dock")).toBeVisible();
     const ov = await page.evaluate(() => { const a = document.getElementById("search-sheet").getBoundingClientRect(), b = document.getElementById("ss-dock").getBoundingClientRect(); return Math.min(a.right, b.right) - Math.max(a.left, b.left) > 0.5 && Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 0.5; });
     if (phone) expect(ov, `${where}: 窓とプレーヤーが重なる`).toBe(false);
-    const btns = await page.evaluate(() => [...document.querySelectorAll("#ss-dock button")].map((b) => { const r = b.getBoundingClientRect(); return [b.textContent, r.width >= 44 && r.height >= 44 && r.bottom <= innerHeight + 0.5]; }));
+    // 出ていない物（小さいときだけの「×」）は見ない
+    const btns = await page.evaluate(() => [...document.querySelectorAll("#ss-dock button")].filter((b) => b.getClientRects().length).map((b) => { const r = b.getBoundingClientRect(); return [b.textContent, r.width >= 44 && r.height >= 44 && r.bottom <= innerHeight + 0.5]; }));
     for (const [t, ok] of btns) expect(ok, `${where}: プレーヤーの「${t}」`).toBe(true);
+    // 窓を閉じても小さくなって続く（指示書 122）。「×」で止める
     await page.locator("#search-sheet .sheet-close").click();
+    await expect(page.locator("#ss-dock.mini")).toBeVisible({ timeout: 3000 });
+    await tapLoc(page, testInfo, page.locator("#ss-dock .ss-x"));
     await expect(page.locator("#ss-dock")).toHaveCount(0, { timeout: 3000 });
   }
 });

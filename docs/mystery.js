@@ -832,8 +832,8 @@
     noteBtn.setAttribute("aria-label", fresh ? "ノート（新しい手掛かりあり）" : "ノート");
     const w = noteBtn.offsetWidth || 96, hgt = noteBtn.offsetHeight || 40;
     const map = doc.getElementById("mini-map"); // 右下の小さな地図（指示書 069）に重ねない
-    // 職員室・教室の名札と、「？」のボタンにも重ねない（指示書 083）
-    const blockEls = [map && !map.hidden ? map : null, ...doc.querySelectorAll("#school-overlay .seat-name, #school-overlay .staff-new, .tap-help, #school-overlay .school-hint.walk")].filter(Boolean);
+    // 職員室・教室の名札と、「？」のボタンにも重ねない（指示書 083）。曲のプレーヤー（指示書 122: 移っても出ている）にも
+    const blockEls = [map && !map.hidden ? map : null, ...doc.querySelectorAll("#school-overlay .seat-name, #school-overlay .staff-new, .tap-help, #school-overlay .school-hint.walk, .dk")].filter(Boolean);
     const blocks = [r, ...blockEls.map((e) => e.getBoundingClientRect())].filter((q) => q.width && q.height); // 持ち物のボタンそのものにも重ねない
     const vw = doc.documentElement.clientWidth;
     const hits = (x, y) => x < 8 || x + w > vw - 8 || y < 8 || blocks.some((q) => x < q.right + 4 && x + w > q.left - 4 && y < q.bottom + 4 && y + hgt > q.top - 4);

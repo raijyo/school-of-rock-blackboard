@@ -179,7 +179,8 @@ body.ss-wide .search-sheet { max-height: calc(100dvh - 80px); overflow-y: auto; 
   function marks() { for (const li of doc.querySelectorAll(".sheet-songs li")) li.classList.toggle("on", !!P.v && li.dataset.v === P.v); }
   function tick() {
     if (!P.P) return;
-    if (!P.here()) { stop(); return; } // 探す窓を閉じたら止める
+    if (window.Dock && window.Dock.officeNow()) { stop(); return; } // 校長室に入ったら止める（指示書 122）
+    P.D.mini(!P.here()); // 探す窓を閉じても（特別授業を出ても）止めず、プレーヤーを小さくして続ける（指示書 122）
     const st = P.P.state();
     P.ui.toggle.textContent = st === "playing" || st === "buffering" ? "止める" : "続ける";
     let m = "";

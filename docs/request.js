@@ -368,7 +368,7 @@
     s.hidden = false;
     return s;
   }
-  function closeSheet() { const s = $("#search-sheet"); if (s) { s.hidden = true; delete s.dataset.live; } if (window.SongSearch) window.SongSearch.stop(); } // 探す窓を閉じたら、探した曲も止める（指示書 116）
+  function closeSheet() { const s = $("#search-sheet"); if (s) { s.hidden = true; delete s.dataset.live; } } // 探す窓を閉じても、探した曲は止めない（小さくして続ける。指示書 122。止めるのは docs/songsearch.js）
   // 打っている途中の曲の段（指示書 116）: 前の検索の続きは捨てて、× と曲の段だけを出す。box がなければ、途中の段だけを閉じる
   function liveSheet(box) {
     const cur = $("#search-sheet");

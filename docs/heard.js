@@ -156,7 +156,8 @@ body.hd-on.hd-wide .handbook { left: calc(50% - 215px); }
   function tick() {
     if (!S.P) return;
     const hb = doc.getElementById("handbook");
-    if (!hb || hb.hidden) { stop(); return; } // 手帳を閉じたら止める
+    if (window.Dock && window.Dock.officeNow()) { stop(); return; } // 校長室に入ったら止める（指示書 122）
+    S.D.mini(!hb || hb.hidden); // 手帳を閉じても止めず、プレーヤーを小さくして続ける（指示書 122）
     const st = S.P.state();
     S.ui.toggle.textContent = st === "playing" || st === "buffering" ? "止める" : "続ける";
     const m = st === "error" ? "この曲は今かけられません" : st === "ended" ? "曲が終わりました" : "";

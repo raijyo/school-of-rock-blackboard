@@ -207,8 +207,11 @@ test("名札（114）: プレイリストをかけている途中で名札から
   await expect.poll(() => note(page), { timeout: 3000 }).toBeNull();
   await tapLoc(page, testInfo, page.locator("#rp-dock .rp-toggle"));
   await expect.poll(() => note(page), { timeout: 3000 }).not.toBeNull();
-  // 廊下へ出ると止まる
+  // 廊下へ出ても止まらず、プレーヤーが小さくなる（指示書 122）。「×」で止まる
   await tapLoc(page, testInfo, page.locator(".school-back"));
+  await expect(page.locator("#rp-dock.mini")).toBeVisible({ timeout: 10_000 });
+  expect(await playing(page), "廊下でも続く").toBe(1);
+  await tapLoc(page, testInfo, page.locator("#rp-dock .rp-x"));
   await expect.poll(() => playing(page), { timeout: 10_000 }).toBe(0);
 });
 

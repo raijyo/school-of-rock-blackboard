@@ -91,8 +91,11 @@ test("黒板（115）: ビートルズを選んで1曲聴き、つながりの �
   // 聴いた曲は「黒板」として残る（30秒）
   await page.evaluate(() => { window.__officeSpeed = 20; });
   await expect.poll(() => page.evaluate(() => { try { return (JSON.parse(localStorage.getItem("heard.v1")) || { songs: [] }).songs.map((s) => s.p); } catch (_) { return []; } }), { timeout: 20_000 }).toContain("黒板");
-  // 廊下へ戻ると止まる
+  // 廊下へ戻っても止まらず、プレーヤーが小さくなる（指示書 122）。「×」で止まる
   await tapLoc(page, testInfo, page.locator("#to-hallway"));
+  await expect(page.locator("#rp-dock.mini")).toBeVisible({ timeout: 15_000 });
+  expect(await playing(page), "廊下でも続く").toBe(1);
+  await tapLoc(page, testInfo, page.locator("#rp-dock .rp-x"));
   await expect.poll(() => playing(page), { timeout: 15_000 }).toBe(0);
   await expect(page.locator("#rp-dock")).toHaveCount(0);
 });
