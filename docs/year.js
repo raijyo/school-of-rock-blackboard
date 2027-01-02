@@ -87,7 +87,7 @@
 #year .yr-seat, #year .yr-dev { position: absolute; padding: 0; border: 0; background: transparent; cursor: pointer; border-radius: 4px; }
 #year .yr-seat:focus-visible, #year .yr-dev:focus-visible { outline: 3px solid #ffd95a; }
 /* 「？」（押せるものを光らせる）は、絵の右下の外に（席と名前に重ねない） */
-#year .yr-room > .tap-help { position: absolute; left: calc(100% + 6px); bottom: 0; right: auto; top: auto; width: 44px; height: 44px; font-size: 20px; }
+#year .yr-room > .tap-help { position: absolute; left: calc(100% + 6px); bottom: 0; right: auto; top: auto; width: 44px; height: 44px; padding: 0; border-radius: 50%; border: 2px solid #f4f1e6; background: rgba(43,34,25,.88); color: #ffd95a; font: 700 20px/1 var(--font, sans-serif); cursor: pointer; }
 #year .yr-tag { position: absolute; z-index: 3; width: min(260px, 92%); box-sizing: border-box; padding: 10px; border: 2px solid #2b1d14; border-radius: 10px; background: #fbf7ea; color: #2b1d14; box-shadow: 0 4px 14px rgba(0,0,0,.45); display: flex; flex-direction: column; gap: 6px; }
 #year .yr-tag-head { display: flex; gap: 8px; align-items: center; padding-right: 36px; }
 #year .yr-tag-txt { display: flex; flex-direction: column; min-width: 0; }
@@ -217,7 +217,7 @@ body.rp-wide #year { right: 228px; }
     }
     // 始めた人
     if (b.people.length) {
-      parts.push(el("h3", "", `この年に最初のディスクを出した人（${b.people.length}組）`));
+      parts.push(el("h3", "", `この年に始めた人（${b.people.length}組）`));
       const box = el("div", "yr-people");
       for (const n of b.people.slice(0, S.more.p)) {
         const w = btn("yr-who", "", () => ctx.go(n), `${ctx.name(n)}の黒板へ`);
