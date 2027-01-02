@@ -599,6 +599,38 @@
    "video_title": "Norah Jones - Don't Know Why",
    "video_channel": "norahjonesVEVO",
    "seconds": 183
+  },
+  "f5426431-f490-4678-ad44-a75c71097bb4::Texas Flood": {
+   "song": "Lenny",
+   "video_id": "4yB1Pj2r5s4",
+   "checked": "2027-01-02",
+   "video_title": "Stevie Ray Vaughan & Double Trouble - Lenny (Official Audio)",
+   "video_channel": "stevierayvaughnVEVO",
+   "seconds": 303
+  },
+  "b7ec4c54-1f93-4bf2-957f-7b9921ab84ea::There's a Riot Goin' On": {
+   "song": "Family Affair",
+   "video_id": "xag5RKD0VHk",
+   "checked": "2027-01-02",
+   "video_title": "Sly & The Family Stone - Family Affair (Official Audio)",
+   "video_channel": "SlyATFamilyStoneVEVO",
+   "seconds": 187
+  },
+  "9689aa5a-4471-4fb4-9721-07cecda0fa9f::The Low End Theory": {
+   "song": "Verses from the Abstract",
+   "video_id": "sJe6aGHs6mg",
+   "checked": "2027-01-02",
+   "video_title": "A Tribe Called Quest - Verses from the Abstract (Official Audio)",
+   "video_channel": "TribeCalledQuestVEVO",
+   "seconds": 241
+  },
+  "7002bf88-1269-4965-a772-4ba1e7a91eaa::Bach: The Goldberg Variations": {
+   "song": "Goldberg Variations, BWV 988: Aria",
+   "video_id": "43sTxRVpRBM",
+   "checked": "2027-01-02",
+   "video_title": "Goldberg Variations, BWV 988: Aria",
+   "video_channel": "Glenn Gould - Topic",
+   "seconds": 185
   }
  }
 }

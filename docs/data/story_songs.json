@@ -48,6 +48,14 @@
    "video_channel": "Frédéric Chopin - Topic",
    "checked": "2027-01-01"
   },
+  "0d27f48b-c8d7-464b-85e5-5a2b823436c9": {
+   "song": "ルージュの伝言",
+   "video_id": "ZS6eNJPVvoE",
+   "checked": "2027-01-02",
+   "video_title": "松任谷由実 - ルージュの伝言 (松任谷由実 CONCERT TOUR 宇宙図書館 2016-2017)",
+   "video_channel": "松任谷由実",
+   "seconds": 200
+  },
   "0febdcf7-4e1f-4661-9493-b40427de2c13": {
    "song": "C.R.E.A.M.",
    "video_id": "ecRs1sWZIL4",
@@ -69,6 +77,14 @@
    "video_title": "Unfinished Sympathy (Remastered 2006)",
    "video_channel": "Massive Attack - Topic",
    "checked": "2026-12-31"
+  },
+  "10f89195-3af1-46f5-aa36-504aa3309f5a": {
+   "song": "Crosscut Saw",
+   "video_id": "wUBMJk3syzI",
+   "checked": "2027-01-02",
+   "video_title": "Crosscut Saw",
+   "video_channel": "Albert King - Topic",
+   "seconds": 154
   },
   "164f0d73-1234-4e2c-8743-d77bf2191051": {
    "song": "Jesus Walks",
@@ -126,6 +142,11 @@
    "video_channel": "Herbie Hancock - Topic",
    "checked": "2026-12-30"
   },
+  "27870d47-bb98-42d1-bf2b-c7e972e6befc": {
+   "song": "Lascia ch'io pianga",
+   "video_id": "",
+   "checked": "2027-01-02"
+  },
   "27e2997f-f7a1-4353-bcc4-57b9274fa9a4": {
    "song": "ギミチョコ！！",
    "video_id": "WIKqgE4BwAY",
@@ -156,6 +177,14 @@
    "video_title": "Hound Dog",
    "video_channel": "Big Mama Thornton - Topic",
    "checked": "2026-12-29"
+  },
+  "2b615bcf-baa0-4657-b9a5-1a5f34c386c4": {
+   "song": "Dearest",
+   "video_id": "F-Gl1D1ScDs",
+   "checked": "2027-01-02",
+   "video_title": "Dearest (A Classical ver.)",
+   "video_channel": "ayumi hamasaki - Topic",
+   "seconds": 327
   },
   "2caa54a7-b08c-41da-b892-3a41abe778be": {
    "song": "The Harder They Come",
