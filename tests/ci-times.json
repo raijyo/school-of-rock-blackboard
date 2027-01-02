@@ -57,6 +57,7 @@
   "by-year.spec.js": 90,
   "year-room.spec.js": 120,
   "menu-groups.spec.js": 70,
+  "year-room-phone.spec.js": 40,
   "long-play.spec.js": 120,
   "rockmap.spec.js": 40,
   "timetable.spec.js": 120,
