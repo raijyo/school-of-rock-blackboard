@@ -164,20 +164,21 @@ const SCREENS = [
   { n: "音楽室", h: "#/music/", ready: (page) => expect(page.locator("#music")).toBeVisible({ timeout: 20_000 }), end: "page" },
   { n: "2人をつなぐ道", h: `#/path/${BEATLES}/${QUEEN}/`, ready: (page) => expect(page.locator("#path .path-step").first()).toBeVisible({ timeout: 20_000 }), end: "path" },
   { n: "その年の音楽", h: "#/year/1971", ready: (page) => expect(page.locator("#year .yr-title")).toHaveText("1971年", { timeout: 30_000 }), end: "year" },
+  { n: "今日の時間割", h: "#/today/", ready: (page) => expect(page.locator("#today .tt-row")).toHaveCount(4, { timeout: 30_000 }), end: "today" },
   { n: "持ち物", h: "#/", ready: async (page) => { await expect.poll(() => scene(page), { timeout: 20_000 }).toBe("corridor"); await page.locator("#items-open").click(); await expect(page.locator(".items-panel")).toBeVisible(); } },
   { n: "校内マップ", h: "#/", ready: async (page) => { await expect.poll(() => scene(page), { timeout: 20_000 }).toBe("corridor"); await page.locator("#mini-map").click(); await expect(page.locator(".bigmap")).toBeVisible(); } },
   { n: "生徒手帳", h: "#/", ready: async (page) => { await expect.poll(() => scene(page), { timeout: 20_000 }).toBe("corridor"); await page.evaluate(() => window.__handbook.open()); await expect(page.locator("#handbook")).toBeVisible(); } },
 ];
 async function toEnd(page, how) {
   await page.evaluate((k) => {
-    const sc = k === "deep" ? document.querySelector("#deep .deep-scroll") : k === "path" || k === "year" ? document.getElementById(k) : null;
+    const sc = k === "deep" ? document.querySelector("#deep .deep-scroll") : k === "path" || k === "year" || k === "today" ? document.getElementById(k) : null;
     if (sc) { sc.scrollTop = sc.scrollHeight; sc.dispatchEvent(new Event("scroll")); } else window.scrollTo({ top: document.documentElement.scrollHeight, behavior: "instant" });
   }, how);
   await page.waitForTimeout(500);
   // 送ったあとに中身が増えることがあるので、止まるまで送り直す
   for (let i = 0; i < 6; i++) {
     const more = await page.evaluate((k) => {
-      const sc = k === "deep" ? document.querySelector("#deep .deep-scroll") : k === "path" || k === "year" ? document.getElementById(k) : document.scrollingElement;
+      const sc = k === "deep" ? document.querySelector("#deep .deep-scroll") : k === "path" || k === "year" || k === "today" ? document.getElementById(k) : document.scrollingElement;
       const gap = sc.scrollHeight - sc.clientHeight - sc.scrollTop;
       if (gap > 2) { if (sc === document.scrollingElement) window.scrollTo({ top: sc.scrollHeight, behavior: "instant" }); else sc.scrollTop = sc.scrollHeight; }
       return gap > 2;

@@ -93,11 +93,11 @@
   const AWAY_CSS = `
 body.dk-away-tall { --dkb: calc(212px + env(safe-area-inset-bottom)); }
 body.dk-away-wide { --dkr: 320px; }
-body.dk-short #classroom, body.dk-short .deep, body.dk-short #path, body.dk-short #year, body.dk-short #school[data-place="corridor"] { right: 316px !important; }
+body.dk-short #classroom, body.dk-short .deep, body.dk-short #path, body.dk-short #year, body.dk-short #today, body.dk-short #school[data-place="corridor"] { right: 316px !important; }
 body.dk-short .handbook { left: calc(50% - 158px) !important; }
 body.dk-short .playlist-backdrop { padding-right: 320px !important; }
-body.dk-away-tall #school, body.dk-away-tall #classroom, body.dk-away-tall .deep, body.dk-away-tall #path, body.dk-away-tall #year, body.dk-away-tall .bigmap, body.dk-away-tall .fp { bottom: var(--dkb); }
-body.dk-away-wide #school, body.dk-away-wide #classroom, body.dk-away-wide .deep, body.dk-away-wide #path, body.dk-away-wide #year, body.dk-away-wide .bigmap, body.dk-away-wide .fp { right: var(--dkr); }
+body.dk-away-tall #school, body.dk-away-tall #classroom, body.dk-away-tall .deep, body.dk-away-tall #path, body.dk-away-tall #year, body.dk-away-tall #today, body.dk-away-tall .bigmap, body.dk-away-tall .fp { bottom: var(--dkb); }
+body.dk-away-wide #school, body.dk-away-wide #classroom, body.dk-away-wide .deep, body.dk-away-wide #path, body.dk-away-wide #year, body.dk-away-wide #today, body.dk-away-wide .bigmap, body.dk-away-wide .fp { right: var(--dkr); }
 body.dk-away-tall #school .school-hint { display: none; }
 body.dk-away-tall .mini-map, body.dk-away-tall .items-open, body.dk-away-tall .mys-note-open, body.dk-away-tall .bb-new, body.dk-away-tall .tap-note, body.dk-away-tall .toast,
 body.dk-away-tall .request-notice, body.dk-away-tall #lesson > .read-btn { margin-bottom: var(--dkb); }

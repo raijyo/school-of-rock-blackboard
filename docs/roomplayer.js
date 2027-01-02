@@ -98,6 +98,8 @@ body.rp-wide .handbook { left: calc(50% - 121px); }
     if (S.path) { const pv = doc.getElementById("path"); return !!(pv && !pv.hidden && /^#(\/jp)?\/path\//.test(location.hash)); }
     // その年の音楽（指示書 124）: 年の画面にいる間だけ（ほかへ移ったら小さくして続ける: 122）
     if (S.year) { const yv = doc.getElementById("year"); return !!(yv && !yv.hidden && /^#(\/jp)?\/year\//.test(location.hash)); }
+    // 今日の時間割（指示書 125）: 時間割の画面にいる間だけ（ほかへ移ったら小さくして続ける）
+    if (S.tt) { const tv = doc.getElementById("today"); return !!(tv && !tv.hidden && /^#(\/jp)?\/today\//.test(location.hash)); }
     if (S.fav) {
       const hb = doc.getElementById("handbook");
       if (hb && !hb.hidden) return true;
@@ -124,24 +126,24 @@ body.rp-wide .handbook { left: calc(50% - 121px); }
   const placeDock = () => { if (S.D) S.D.place(); };
   const dockOpts = () => ({
     id: "rp-dock", p: "rp", kind: "list", label: "教室のプレーヤー", body: ["rp-dock", "rp-tall", "rp-wide"], vol: true, stop: ["pointerdown"],
-    place: () => (S.year ? "年" : S.path ? "道" : S.fav ? "手帳" : S.board ? "黒板" : "教室"),
+    place: () => (S.tt ? "時間割" : S.year ? "年" : S.path ? "道" : S.fav ? "手帳" : S.board ? "黒板" : "教室"),
     who: () => { if (S.board && S.who && S.board.to) S.board.to(S.who); },
     toggle: () => { S.note = ""; const st = S.P && S.P.state(); if (st === "playing" || st === "buffering") { S.P.pause(); S.state = "paused"; } else if (S.P) { S.P.play(); S.state = "playing"; } tick(); },
     extra: [{ k: "next", text: "次へ", click: () => { S.note = ""; S.pick = S.i + 1; go(S.i + 1, true); } }],
-    close: { k: "list", text: "一覧に戻る", click: () => { if (S.single) { stop(); return; } if (S.fav) { if (window.__handbook && window.__handbook.open) window.__handbook.open(); return; } if (S.path || S.year) { stop(); return; } if (window.PlaylistButton && window.PlaylistButton.openList) window.PlaylistButton.openList(S.room, S.name, S.songs); } },
+    close: { k: "list", text: "一覧に戻る", click: () => { if (S.single) { stop(); return; } if (S.fav) { if (window.__handbook && window.__handbook.open) window.__handbook.open(); return; } if (S.path || S.year || S.tt) { stop(); return; } if (window.PlaylistButton && window.PlaylistButton.openList) window.PlaylistButton.openList(S.room, S.name, S.songs); } },
     quit: () => stop(), // 小さいときの「×」（指示書 122）
     // ほかの所で曲が始まったら止める。止めてあっても片付ける（小さいプレーヤーが2つ並ばないように。指示書 122）
     onYield: () => stop(),
     onPlace: (changed) => { if (changed) window.dispatchEvent(new Event("resize")); placeSign(); }, // 教室の絵を、プレーヤーのぶん空けて描き直す
   });
-  // mode: "fav"（好きな曲。true も同じ）か "path"（2人をつなぐ道）か "year"（その年の音楽。指示書 124）
+  // mode: "fav"（好きな曲。true も同じ）か "path"（2人をつなぐ道）か "year"（その年の音楽。指示書 124）か "tt"（今日の時間割。指示書 125）
   async function start(room, name, songs, i, one, board, mode) {
-    const single = !!one, fav = mode === "fav" || mode === true, path = mode === "path", year = mode === "year";
-    if ((fav !== !!S.fav || path !== !!S.path || year !== !!S.year) && S.dock) stop(); // 好きな曲（指示書 119）と教室の一覧は、続ける場所が違う
+    const single = !!one, fav = mode === "fav" || mode === true, path = mode === "path", year = mode === "year", tt = mode === "tt";
+    if ((fav !== !!S.fav || path !== !!S.path || year !== !!S.year || tt !== !!S.tt) && S.dock) stop(); // 好きな曲（指示書 119）と教室の一覧は、続ける場所が違う
     if (!!board !== !!S.board && S.dock) stop(); // 教室と黒板では、続ける場所が違うので、プレーヤーを作り直す
     if (S.room !== room || !S.dock) { stop(); S.room = room; S.name = name; S.songs = songs; S.bad = new Set(); S.codes = new Map(); }
     else if (single || S.single) { S.name = name; S.bad = new Set(); S.codes = new Map(); S.msg = ""; } // 同じプレーヤーで、一覧と名札の1曲を入れかえる（指示書 114）
-    S.songs = songs; S.single = single; S.who = single ? one : null; S.board = board || null; S.fav = fav; S.path = path; S.year = year; S.lastHere = true; S.deepHome = null;
+    S.songs = songs; S.single = single; S.who = single ? one : null; S.board = board || null; S.fav = fav; S.path = path; S.year = year; S.tt = tt; S.lastHere = true; S.deepHome = null;
     addStyle(); // 教室の絵・黒板を、プレーヤーのぶん空ける決まり
     if (!S.dock) {
       const Dk = await loadDock();
@@ -170,7 +172,7 @@ body.rp-wide .handbook { left: calc(50% - 121px); }
     let k = i;
     // かけられないと覚えている曲は、いつも飛ばす（指示書 112）。この回にかからなかった曲は、次へ進むときだけ飛ばす
     for (let c = 0; c < n && k < n && ((skipBad && S.bad.has(k)) || blockedAt(k)); c++) k++;
-    if (k >= n) { S.state = "done"; S.msg = S.year ? "この年の曲の最後まで、かけ終わりました" : S.path ? "道の最後の人まで、かけ終わりました" : S.fav ? "好きな曲の最後まで、かけ終わりました" : "一覧の最後の曲まで、かけ終わりました"; S.P.pause(); tick(); return; }
+    if (k >= n) { S.state = "done"; S.msg = S.tt ? "時間割の曲の最後まで、かけ終わりました" : S.year ? "この年の曲の最後まで、かけ終わりました" : S.path ? "道の最後の人まで、かけ終わりました" : S.fav ? "好きな曲の最後まで、かけ終わりました" : "一覧の最後の曲まで、かけ終わりました"; S.P.pause(); tick(); return; }
     S.i = k;
     const s = S.songs[k];
     S.ui.song.textContent = S.board ? `♪ ${s.title || ""}` : `♪ ${s.artist || ""} — ${s.title || ""}`;
@@ -256,7 +258,7 @@ body.rp-wide .handbook { left: calc(50% - 121px); }
     const had = S.D ? S.D.destroy() : false;
     placeSign();
     if (had) window.dispatchEvent(new Event("resize"));
-    S.D = S.P = S.dock = S.ui = null; S.i = -1; S.state = "idle"; S.msg = ""; S.note = ""; S.room = null; S.single = false; S.who = null; S.board = null; S.fav = false; S.path = false; S.year = false;
+    S.D = S.P = S.dock = S.ui = null; S.i = -1; S.state = "idle"; S.msg = ""; S.note = ""; S.room = null; S.single = false; S.who = null; S.board = null; S.fav = false; S.path = false; S.year = false; S.tt = false;
     mark();
   }
   // 名札の「▶ 1曲聴く」（指示書 114）。曲のない人（かけられない曲しかない人も）には出さない

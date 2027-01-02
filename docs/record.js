@@ -17,12 +17,14 @@
       "library.reading": "obj", // 図書室の読みかけ（指示書 107）。本ごとに段落・割合・時刻
       "heard.v1": "obj", // 聴いた曲（指示書 113）。曲ごとに動画の番号・曲名・人・場所・時刻
       "fav.v1": "obj", // 好きな曲（指示書 119）。曲ごとに動画の番号・曲名・人・印をつけた時刻
+      "tt.done": "obj", // 今日の時間割を4つとも終えた日（指示書 125）。{ "2027-01-02": 1 }
     },
     carryPrefix: { "touch.tour.": "flag", "library.seen.": "day" },
     // 移さないもの（その端末だけの設定と、一時の印）。報告の表と同じ
     // yt.blocked.v1: この端末でかからなかった動画（3日。端末や国で違うので移さない。指示書 112）
     // year.last: その年の音楽で最後に見た年（指示書 124。次に開く年だけなので移さない）
-    skip: ["panel.w", "read.text", "orient", "regionFilter", "sound.v1", "board.menuUsed", "school.requester", "debug.backup", "yt.blocked.v1", "year.last", UNDO],
+    // tt.plan・tt.hist: 今日の時間割とこれまでの読む人（指示書 125）。移した先の端末で、その日の分を作り直す（終えた日の印 tt.done は移す）
+    skip: ["panel.w", "read.text", "orient", "regionFilter", "sound.v1", "board.menuUsed", "school.requester", "debug.backup", "yt.blocked.v1", "year.last", "tt.plan", "tt.hist", UNDO],
     skipPrefix: ["deep.pos."],
   };
   const DEBUG_KEYS = ["items.v1", "mystery.v1", "mystery2.v1", "school.grade", "posters.v1"]; // app.js の DEBUG_KEYS と同じ
