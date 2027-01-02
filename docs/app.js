@@ -1611,7 +1611,7 @@
   }
 
   // 黒板を直接開いたとき（指示書 073）は、学校の中だけで使うファイル（index.html の SCHOOL_ONLY）をあとで読む
-  const BOARD_ONLY = /^#(\/jp)?\/(room|deep|path)\//;
+  const BOARD_ONLY = /^#(\/jp)?\/(room|deep|path|year)\//;
   let schoolLoading = null;
   function ensureSchool() {
     if (!window.__schoolLater) return Promise.resolve();
@@ -1815,6 +1815,16 @@
       return showPath(canonId(decodeURIComponent(pm[1])), pm[2] ? canonId(decodeURIComponent(pm[2])) : null, pm[3] ? +pm[3] : 0);
     }
     if (window.PathView) window.PathView.hide();
+    // その年の音楽（指示書 124）: #/year/<年>。年がないときは前に見た年（なければ50年前）
+    const ym = hash.match(/^#\/year\/?(\d{0,4})\/?$/);
+    if (ym && ed !== "music") {
+      // 「← 戻る」の先は、年を開く前の画面。年から行った黒板から戻ってきたときは変えない
+      if (!state.yearAway && !/^#(\/jp)?\/year\//.test(prev || "")) state.yearFrom = prev || null;
+      state.yearAway = false;
+      return showYear(ym[1] ? +ym[1] : lastYear());
+    }
+    if (window.YearView) window.YearView.hide();
+    if (!/^#\/room\//.test(hash)) state.yearAway = false;
     const m = hash.match(/^#\/room\/([^/]+)\/?(.*)$/);
     if (!m || !state.data.rooms.some((r) => r.id === m[1])) return showHallway();
     const room = m[1];
@@ -2688,6 +2698,24 @@
     }
   }
 
+  // 年の目もりを押した所の年（字の近くだけ）。見つかれば、その年の音楽を開く（指示書 124）
+  function rulerYear(ev) {
+    if (state.edition === "music") return false;
+    const ruler = $("#ruler");
+    if (!ruler || ruler.hidden) return false;
+    const R = ruler.getBoundingClientRect(), x = ev.clientX, y = ev.clientY;
+    if (x < R.left || x > R.right || y < R.top || y > R.bottom) return false;
+    const v = ruler.classList.contains("v");
+    let best = null, bd = 24;
+    for (const sp of ruler.querySelectorAll("span[data-y]")) {
+      const r = sp.getBoundingClientRect();
+      const d = v ? Math.abs(y - (r.top + r.bottom) / 2) : Math.max(0, r.left - x, x - r.right);
+      if (d < bd) { bd = d; best = sp; }
+    }
+    if (!best) return false;
+    location.hash = yearHash(+best.dataset.y);
+    return true;
+  }
   // 画面の端に年代の目盛り（スクロールしても見える）
   function drawRuler() {
     const ruler = $("#ruler");
@@ -2702,7 +2730,7 @@
     for (let yr = minY; yr <= maxY; yr += step) {
       const p = (yr - minY) * ppy * k + (v ? y : x);
       const decade = yr % 10 === 0;
-      marks.push(`<span class="${decade ? "d" : "m"}" style="${v ? "top" : "left"}:${p.toFixed(0)}px">${decade && !v ? yr + "年代" : yr}</span>`);
+      marks.push(`<span class="${decade ? "d" : "m"}" data-y="${yr}" style="${v ? "top" : "left"}:${p.toFixed(0)}px">${decade && !v ? yr + "年代" : yr}</span>`);
     }
     ruler.innerHTML = marks.join("");
   }
@@ -2944,6 +2972,8 @@
       if (drag.moved || ev.target.closest(".node") || performance.now() - (drag.flickAt || 0) < 500) return;
       // 長押しのあとの指離し。メニューを見せるために黒板が少し動くと、指の下が人でなくなり、ここに来てメニューを閉じていた
       if (performance.now() - (drag.longAt || 0) < 800) return;
+      // 左（上）の年の目もりの年を押すと、その年の音楽へ（指示書 124）。目もりの字の近く（24px）だけ。人の上とほかの所は今までどおり
+      if (rulerYear(ev)) return;
       if (!$("#arrows").hidden) { hideArrows(); hideMenu(); return; }
       // 何もないところ（線の上も含む）をタップ: だれも選んでいない状態にして、左右の列もしまう
       // 線のタップで別の人へ飛ぶのはやめた（線のそばを押すと選び直しになり、選択を外せなかったため）
@@ -3622,6 +3652,30 @@
       search: (q) => window.Requests ? window.Requests.localSearch(q, state.data, null, importance) : { exact: null, maybe: [] },
       rp: rpLoad,
     }, a, b, k);
+  }
+  // ---- その年の音楽（指示書 124。画面と年ごとの一覧は docs/year.js。開いたときに読む）
+  const yearHash = (y) => H(`/year/${y}`);
+  const lastYear = () => { const v = +store.get("year.last"); return v > 1000 && v < 3000 ? v : new Date().getFullYear() - 50; };
+  async function showYear(y) {
+    if (window.School) window.School.hide();
+    for (const s of ["#classroom", "#hallway", "#news", "#lesson"]) { const e = $(s); if (e) e.hidden = true; }
+    { const c = $("#career"); if (c) c.hidden = true; }
+    hidePathReturn();
+    document.title = `${y}年の音楽 — 音楽の学校`;
+    const here = () => /^#(\/jp)?\/year\//.test(location.hash);
+    const [Y] = await Promise.all([window.loadJS("year.js", "YearView"), ensureMore(), songSearch().then((S) => S && S.prep())]);
+    if (!Y || !here()) return;
+    const ed = state.edition;
+    Y.show({
+      nodes: () => state.data.nodes, byId: state.byId, name: dispName, face: (n, size) => miniFace(n, size), importance: (id) => importance(id),
+      go: (n) => { state.yearAway = true; state.reopen = n.id; location.hash = roomHash(state.byId.get(n.id) || n); },
+      back: () => { const b = state.yearFrom; location.hash = b && !/^#(\/jp)?\/year\//.test(b) ? b : H("/"); },
+      hash: (yy) => (ed === "jp" ? `#/jp/year/${yy}` : `#/year/${yy}`),
+      songs: () => (window.SongSearch ? window.SongSearch._all() : []),
+      lessons: () => Object.values(state.lessonCache || {}).filter(Boolean),
+      rp: rpLoad,
+    }, y);
+    store.set("year.last", String(y));
   }
   // 道から黒板へ行ったときの「← 道に戻る」（指示書 120）。押すと同じ道に帰る。黒板の上の「← 廊下」の所に出す（道に戻ってからは「← 廊下」）
   function showPathReturn() {
@@ -4642,6 +4696,7 @@
     }
     $("#school-about").onclick = () => { closeSchoolMenu(); location.hash = H("/about"); }; // 「一覧で選ぶ」はやめた（指示書 051）
     $("#school-news").onclick = () => { closeSchoolMenu(); location.hash = "#/news"; };
+    { const yb = $("#school-year"); if (yb) yb.onclick = () => { closeSchoolMenu(); location.hash = yearHash(lastYear()); }; } // その年の音楽（指示書 124）
     { const tb = $("#school-tour"); if (tb) tb.onclick = () => { closeSchoolMenu(); location.hash = H("/tour"); }; } // 指示書 068
     { const bg = $("#board-guide"); if (bg) bg.onclick = (ev) => { ev.stopPropagation(); loadTour().then((T) => T && T.board()); }; }
     // 廊下の右上: 「メニュー」に一覧・学校の切り替え・校内News をまとめる（指示書 022）

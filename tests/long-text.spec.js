@@ -214,6 +214,25 @@ test("長い文（123）: 解説の「次に読む」。解説のある人を全
   });
 });
 
+test("長い文（124）: その年の音楽。1971年の曲・アルバム・始めた人を、いちばん長い曲名・アルバム名・名前にした状態（曲をかけている間も）", async ({ page }, testInfo) => {
+  test.setTimeout(120_000);
+  await useFakeYT(page, { dur: 900 });
+  const y71 = (v) => /1971/.test(String(v || ""));
+  await longPeople(page, (n) => y71(n.since) || (n.albums || []).some((a) => a.y === 1971));
+  await page.route("**/data/playlists.json*", async (r) => {
+    const res = await r.fetch();
+    const j = await res.json();
+    for (const l of Object.values(j)) if (Array.isArray(l)) for (const x of l) if (y71(x.year)) x.title = L.title;
+    await r.fulfill({ response: res, json: j });
+  });
+  await page.goto("index.html#/year/1971");
+  await expect(page.locator("#year .yr-title")).toHaveText("1971年", { timeout: 40_000 });
+  await eachSize(page, testInfo, () => look(page, testInfo, "その年の音楽", "#year", { skip: ".yr-strip" }));
+  await page.locator("#year .yr-play").first().click();
+  await expect(page.locator("#rp-dock")).toBeVisible({ timeout: 10_000 });
+  await eachSize(page, testInfo, async () => { await look(page, testInfo, "その年の音楽（曲をかけている間）", "#year", { skip: ".yr-strip" }); await look(page, testInfo, "年のプレーヤー", "#rp-dock"); });
+});
+
 test("長い文（117）: 黒板のプレーヤー（人の名前のボタンつき）。いちばん長い名前と曲名、「かけられませんでした」の知らせ", async ({ page }, testInfo) => {
   test.setTimeout(120_000);
   await useFakeYT(page, { dur: 600, bad: ["lt_bad_0002"], code: 150 });
