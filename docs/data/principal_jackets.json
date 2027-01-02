@@ -1,5 +1,13 @@
 {
  "_": "校長室のおすすめアルバムのジャケット（指示書 074）。scripts/lessons.py --principal-jackets が find_jacket で探して書く。キーは artist_id（ない人は artist）と題",
+ "056e4f3e-d505-4dad-8ec1-d04f521cbb56::Random Access Memories": {
+  "title": "Random Access Memories",
+  "spotify": "4m2880jivSbbyEGAKfITCa",
+  "found": "MusicBrainz の配布データ",
+  "checked_title": "Random Access Memories",
+  "checked_at": "2027-01-02",
+  "v": 2
+ },
  "06fb1c8b-566e-4cb2-985b-b467c90781d4::Electric Ladyland": {
   "title": "Electric Ladyland",
   "spotify": "",
@@ -13,6 +21,22 @@
   "found": "Wikidata",
   "checked_title": "Sign \"O\" the Times",
   "checked_at": "2026-12-30"
+ },
+ "078be324-de92-4c72-9371-65bdcf324154::HOSONO HOUSE": {
+  "title": "HOSONO HOUSE",
+  "spotify": "4NU1Wi1CUd416Al7wUucJy",
+  "found": "MusicBrainz の配布データ",
+  "checked_title": "Hosono House",
+  "checked_at": "2027-01-02",
+  "v": 2
+ },
+ "0d27f48b-c8d7-464b-85e5-5a2b823436c9::ひこうき雲": {
+  "title": "ひこうき雲",
+  "spotify": "2Apn7plsxGOwwD7anbcAOS",
+  "found": "MusicBrainz の配布データ",
+  "checked_title": "ひこうき雲",
+  "checked_at": "2027-01-02",
+  "v": 2
  },
  "10f89195-3af1-46f5-aa36-504aa3309f5a::Born Under a Bad Sign": {
   "title": "Born Under a Bad Sign",
@@ -43,6 +67,13 @@
   "checked_at": "2027-01-01",
   "v": 2
  },
+ "200f9a9d-8d9d-47de-853a-c89c12d14212::憂歌団": {
+  "title": "憂歌団",
+  "spotify": "",
+  "reason": "配布データの盤に Spotify のリンクがない、Wikidata に Spotify アルバム ID がない",
+  "checked_at": "2027-01-02",
+  "v": 2
+ },
  "20ff3303-4fe2-4a47-a1b6-291e26aa3438::Live at the Apollo": {
   "title": "Live at the Apollo",
   "spotify": "",
@@ -56,6 +87,14 @@
   "found": "Wikidata",
   "checked_title": "Head Hunters",
   "checked_at": "2026-12-31"
+ },
+ "2819834e-4e08-47b0-a2c4-b7672318e8f0::Sweetheart of the Rodeo": {
+  "title": "Sweetheart of the Rodeo",
+  "spotify": "02XyFDfvHfIwtqOC3o0PcK",
+  "found": "MusicBrainz の配布データ",
+  "checked_title": "Sweetheart Of The Rodeo",
+  "checked_at": "2027-01-02",
+  "v": 2
  },
  "2ce02909-598b-44ef-a456-151ba0a3bd70::What'd I Say": {
   "title": "What'd I Say",
@@ -96,6 +135,21 @@
    "3W45Tazulh4zb48uL1RV8H"
   ]
  },
+ "4bd19b19-4ef4-42e0-ac5c-a21f709d248b::風街ろまん": {
+  "title": "風街ろまん",
+  "spotify": "3N3NdhXkyIKauv6xkoUpwE",
+  "found": "MusicBrainz の配布データ",
+  "checked_title": "風街ろまん",
+  "checked_at": "2027-01-02",
+  "v": 2
+ },
+ "4f48167c-29b8-4bde-a749-6803ce0a3922::The Natch'l Blues": {
+  "title": "The Natch'l Blues",
+  "spotify": "",
+  "reason": "配布データの盤に Spotify のリンクがない、Wikidata に Spotify アルバム ID がない",
+  "checked_at": "2027-01-02",
+  "v": 2
+ },
  "4f8a0d9b-5777-40da-b29a-e9753d5ae693::Back at the Chicken Shack": {
   "title": "Back at the Chicken Shack",
   "spotify": "6YhvR14clg0yibdTKB5aBv",
@@ -117,12 +171,28 @@
   "checked_title": "Kind Of Blue (Legacy Edition)",
   "checked_at": "2026-12-31"
  },
+ "5700dcd4-c139-4f31-aa3e-6382b9af9032::Die Mensch-Maschine": {
+  "title": "Die Mensch-Maschine",
+  "spotify": "7uywQiWxD6krusHiYqujtF",
+  "found": "MusicBrainz の配布データ",
+  "checked_title": "Die Mensch-Maschine (2009 Remaster, German Version)",
+  "checked_at": "2027-01-02",
+  "v": 2
+ },
  "663f8232-8c46-4851-803f-a91d31593b14::The Incredible Jazz Guitar of Wes Montgomery": {
   "title": "The Incredible Jazz Guitar of Wes Montgomery",
   "spotify": "5RwRaAJXxc7SULhw1Z1j0y",
   "found": "Wikidata",
   "checked_title": "The Incredible Jazz Guitar Of Wes Montgomery",
   "checked_at": "2026-12-31"
+ },
+ "668fd73c-bf54-4310-a139-305517f05311::Red Headed Stranger": {
+  "title": "Red Headed Stranger",
+  "spotify": "5aEtg4dxdBk4pj6SJ3hNsM",
+  "found": "MusicBrainz の配布データ",
+  "checked_title": "Red Headed Stranger",
+  "checked_at": "2027-01-02",
+  "v": 2
  },
  "6cb5d1ca-03ce-4656-92f5-bf35f53d1582::Fire and Water": {
   "title": "Fire and Water",
@@ -136,6 +206,13 @@
   "spotify": "",
   "reason": "配布データに合う作品がない、Wikidata に Spotify アルバム ID がない",
   "checked_at": "2027-01-01",
+  "v": 2
+ },
+ "7002bf88-1269-4965-a772-4ba1e7a91eaa::Bach: The Goldberg Variations": {
+  "title": "Bach: The Goldberg Variations",
+  "spotify": "",
+  "reason": "配布データに合う作品がない、Wikidata に Spotify アルバム ID がない",
+  "checked_at": "2027-01-02",
   "v": 2
  },
  "72359492-22be-4ed9-aaa0-efa434fb2b01::At Fillmore East": {
@@ -174,6 +251,14 @@
   "checked_title": "Otis Blue: Otis Redding Sings Soul (Collector's Edition)",
   "checked_at": "2026-12-31"
  },
+ "83d91898-7763-47d7-b03b-b92132375c47::Wish You Were Here": {
+  "title": "Wish You Were Here",
+  "spotify": "0bCAjiUamIFqKJsekOYuRw",
+  "found": "MusicBrainz の配布データ",
+  "checked_title": "Wish You Were Here",
+  "checked_at": "2027-01-02",
+  "v": 2
+ },
  "8446fcca-109e-4c6d-a2ff-5a269b32b4c2::Return to Forever": {
   "title": "Return to Forever",
   "spotify": "4XVDvZTvFoMRy2hUkPD1On",
@@ -203,6 +288,29 @@
   "checked_title": "Music From Big Pink (Remastered)",
   "checked_at": "2026-12-31"
  },
+ "8f2422ab-0ec6-4c92-80c4-afe9622fab32::Getz/Gilberto": {
+  "title": "Getz/Gilberto",
+  "spotify": "3JvFflPIx7bB6lJ4qId2Er",
+  "found": "MusicBrainz の配布データ",
+  "checked_title": "Getz / Gilberto",
+  "checked_at": "2027-01-02",
+  "v": 2
+ },
+ "9119e57f-1086-48b2-8a93-57feacb7f6d9::Snowflakes Are Dancing": {
+  "title": "Snowflakes Are Dancing",
+  "spotify": "",
+  "reason": "配布データの盤に Spotify のリンクがない、Wikidata に Spotify アルバム ID がない",
+  "checked_at": "2027-01-02",
+  "v": 2
+ },
+ "9689aa5a-4471-4fb4-9721-07cecda0fa9f::The Low End Theory": {
+  "title": "The Low End Theory",
+  "spotify": "1p12OAWwudgMqfMzjMvl2a",
+  "found": "MusicBrainz の配布データ",
+  "checked_title": "The Low End Theory",
+  "checked_at": "2027-01-02",
+  "v": 2
+ },
  "9a3bf45c-347d-4630-894d-7cf3e8e0b632::Abraxas": {
   "title": "Abraxas",
   "spotify": "1CHUXwuge9A7L2KiA3vnR6",
@@ -219,9 +327,11 @@
  },
  "D'Angelo::Voodoo": {
   "title": "Voodoo",
-  "spotify": "",
-  "reason": "黒板にいない人（番号を探す手がかりがない）",
-  "checked_at": "2026-12-30"
+  "spotify": "2lO9yuuIDgBpSJzxTh3ai8",
+  "found": "MusicBrainz の配布データ",
+  "checked_title": "Voodoo",
+  "checked_at": "2027-01-02",
+  "v": 2
  },
  "Derek and the Dominos::Layla and Other Assorted Love Songs": {
   "title": "Layla and Other Assorted Love Songs",
@@ -310,6 +420,13 @@
   "checked_at": "2027-01-01",
   "v": 2
  },
+ "c296e10c-110a-4103-9e77-47bfebb7fb2e::Catch a Fire": {
+  "title": "Catch a Fire",
+  "spotify": "",
+  "reason": "配布データに合う作品がない、Wikidata に Spotify アルバム ID がない",
+  "checked_at": "2027-01-02",
+  "v": 2
+ },
  "c544ed4d-2390-4442-a83e-1ea2883b09c8::(Pronounced 'Lĕh-'nérd 'Skin-'nérd)": {
   "title": "(Pronounced 'Lĕh-'nérd 'Skin-'nérd)",
   "spotify": "6DExt1eX4lflLacVjHHbOs",
@@ -324,6 +441,14 @@
   "found": "MusicBrainz",
   "checked_title": "Howlin' Wolf",
   "checked_at": "2026-12-30"
+ },
+ "cfbc0924-0035-4d6c-8197-f024653af823::Illmatic": {
+  "title": "Illmatic",
+  "spotify": "3kEtdS2pH6hKcMU9Wioob1",
+  "found": "MusicBrainz の配布データ",
+  "checked_title": "Illmatic",
+  "checked_at": "2027-01-02",
+  "v": 2
  },
  "d1947987-9614-49ae-bd36-8000e6b6f7d0::Mothership Connection": {
   "title": "Mothership Connection",
@@ -348,6 +473,14 @@
   "checked_at": "2027-01-01",
   "v": 2
  },
+ "e01c3376-15fa-40d7-b747-5f219bdefdd7::Aja": {
+  "title": "Aja",
+  "spotify": "51XjnQQ9SR8VSEpxPO9vrW",
+  "found": "MusicBrainz の配布データ",
+  "checked_title": "Aja",
+  "checked_at": "2027-01-02",
+  "v": 2
+ },
  "e33e1ccf-a3b9-4449-a66a-0091e8f55a60::Revelator": {
   "title": "Revelator",
   "spotify": "3nvebrk47Qs9bTipgUgup7",
@@ -355,12 +488,27 @@
   "checked_title": "Revelator",
   "checked_at": "2026-12-31"
  },
+ "e4aa4f0c-3d21-4ad2-ad2a-7d34da50373e::A LONG VACATION": {
+  "title": "A LONG VACATION",
+  "spotify": "3eUV7xEoXqQb43ek7Db04H",
+  "found": "MusicBrainz の配布データ",
+  "checked_title": "A LONG VACATION",
+  "checked_at": "2027-01-02",
+  "v": 2
+ },
  "f5426431-f490-4678-ad44-a75c71097bb4::Texas Flood": {
   "title": "Texas Flood",
   "spotify": "1kaq17szaWKBGSKWYuZ06y",
   "found": "Wikidata",
   "checked_title": "Texas Flood",
   "checked_at": "2026-12-30"
+ },
+ "f5625c87-5a62-4b3b-a375-fe08a71acddc::Gospel Train": {
+  "title": "Gospel Train",
+  "spotify": "",
+  "reason": "配布データの盤に Spotify のリンクがない、Wikidata に Spotify アルバム ID がない",
+  "checked_at": "2027-01-02",
+  "v": 2
  },
  "f86f1f07-d182-45ce-ae93-ef610880ca72::Folk Singer": {
   "title": "Folk Singer",
