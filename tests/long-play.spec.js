@@ -45,9 +45,11 @@ test.beforeEach(async ({ page }, testInfo) => {
     W.setTimeout = function (f, ms, ...a) { let id = 0; const g = typeof f === "function" ? function (...x) { to.delete(id); return f.apply(this, x); } : f; id = sT.call(W, g, ms, ...a); to.add(id); return id; };
     W.clearInterval = function (id) { iv.delete(id); to.delete(id); return cI.call(W, id); };
     W.clearTimeout = function (id) { iv.delete(id); to.delete(id); return cT.call(W, id); };
-    let req = 0;
-    W.requestAnimationFrame = function (f) { let id = 0; req++; id = rA.call(W, (t) => { raf.delete(id); f(t); }); raf.add(id); return id; };
-    // 描き直しを毎コマ頼み続けているもの（動き続けている描き直し）の数: 1秒の間に頼んだ回数 ÷ コマの数
+    // 描き直しの中から次の描き直しを頼んだ回数だけを数える（毎コマ頼み続けるものはここを通る。部品が変わったときに1回だけ頼むもの、
+    // たとえば押せる印の見張り（touch.js）はコマの数が少ないときに割り算をぶれさせるので入れない）
+    let req = 0, inRaf = 0;
+    W.requestAnimationFrame = function (f) { let id = 0; if (inRaf) req++; id = rA.call(W, (t) => { raf.delete(id); inRaf++; try { f(t); } finally { inRaf--; } }); raf.add(id); return id; };
+    // 描き直しを毎コマ頼み続けているもの（動き続けている描き直し）の数: 1秒の間に、描き直しの中から頼んだ回数 ÷ コマの数
     W.__rafLoops = () => new Promise((ok) => { let fr = 0; const r0 = req; const t0 = performance.now(); const tick = () => { fr++; if (performance.now() - t0 < 1000) rA.call(W, tick); else ok(Math.round((req - r0) / fr)); }; rA.call(W, tick); });
     W.cancelAnimationFrame = function (id) { raf.delete(id); return cA.call(W, id); };
     const add = EventTarget.prototype.addEventListener, rem = EventTarget.prototype.removeEventListener;
@@ -132,15 +134,25 @@ async function sample(page, cdp) {
   for (let i = 0; i < 3; i++) {
     const m = Object.fromEntries((await cdp.send("Performance.getMetrics")).metrics.map((x) => [x.name, x.value]));
     const w = await page.evaluate(() => window.__work());
-    const dom = await page.evaluate(() => document.getElementsByTagName("*").length);
+    // 窓からのぞく人（053・064）の顔は、出る時と数が決まっていないので、部品の数からは外す。そのかわり、のぞいている人より多く残っていないかを見る
+    const { dom, peekEls, peekNow } = await page.evaluate(() => {
+      const all = document.getElementsByTagName("*").length;
+      const wins = [...document.querySelectorAll(".peek-win")];
+      const inPeek = wins.reduce((n, w) => n + 1 + w.getElementsByTagName("*").length, 0);
+      return { dom: all - inPeek, peekEls: wins.length, peekNow: window.School._peeks().now.length };
+    });
+    expect(peekEls, `のぞいている顔の部品（${peekEls}）が、のぞいている人（${peekNow}）より多く残っていない`).toBeLessThanOrEqual(peekNow);
     R.push({ heapMB: +(m.JSHeapUsedSize / 1048576).toFixed(2), nodes: m.Nodes, dom, jsListeners: m.JSEventListeners, docs: m.Documents, ...w });
     await page.waitForTimeout(300);
   }
   const low = (k) => Math.min(...R.map((r) => r[k]));
   const out = { ...R[0] };
   for (const k of ["heapMB", "nodes", "dom", "jsListeners", "docs", "intervals", "timeouts", "listeners"]) out[k] = low(k);
-  out.rafs = await page.evaluate(() => window.__rafLoops());
-  out.cls = await page.evaluate(() => { const m = {}; for (const e of document.querySelectorAll("*")) { const k = `${e.tagName}.${typeof e.className === "string" ? e.className.split(" ")[0] : ""}`; m[k] = (m[k] || 0) + 1; } return m; });
+  // 毎コマの描き直しの数も、一瞬だけ動くもの（閉じる動きなど）でぶれないよう、3回数えていちばん少ない値。続いているものは毎回数に入る
+  const rf = [];
+  for (let i = 0; i < 3; i++) rf.push(await page.evaluate(() => window.__rafLoops()));
+  out.rafs = Math.min(...rf);
+  out.cls = await page.evaluate(() => { const m = {}; for (const e of document.querySelectorAll("*")) { if (e.closest(".peek-win")) continue; const k = `${e.tagName}.${typeof e.className === "string" ? e.className.split(" ")[0] : ""}`; m[k] = (m[k] || 0) + 1; } return m; });
   return out;
 }
 // 廊下の1コマ（動かす・描く）の時間。1コマは 0.5ms ほどで、時計の細かさ（0.1ms）に近いので、測る間は CPU を4倍遅くして長くする。
