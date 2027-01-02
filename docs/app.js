@@ -82,7 +82,9 @@
     for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 0x01000193); }
     return (h >>> 0).toString(36);
   }
-  const faceSheet = (sheet) => `img/faces-${sheet}.jpg${state.faces && state.faces.v ? `?v=${state.faces.v}` : ""}`;
+  // 写真の絵の名前は、中身から決めてある（faces.json の names。指示書 132）。変わっていない絵は、更新のあとも同じ名前なので読み直さない。
+  // names のない前の形の faces.json のときは、今までどおり faces.json の中身から作った版番号を付ける
+  const faceSheet = (sheet) => { const F = state.faces, n = F && F.names && F.names[String(sheet)]; return n ? `img/${n}` : `img/faces-${sheet}.jpg${F && F.v ? `?v=${F.v}` : ""}`; };
   // graph.json の形 2（指示書 004。scripts/build.py の compact_edges）を、元の形のつながりに戻す。元の形はそのまま
   function expandGraph(g) {
     if (!g || g.format !== 2) return g;

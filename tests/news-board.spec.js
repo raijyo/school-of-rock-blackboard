@@ -114,7 +114,7 @@ test("掲示板（050）: 一面の記事は全部に画像（写真かチラシ
     .reduce((s, e) => s + (e.transferSize || e.encodedBodySize || 0), 0));
   console.log(`IMGBYTES ${testInfo.project.name}: ${Math.round(bytes / 1024)}KB`);
   expect(bytes, "最初に読み込む画像").toBeLessThanOrEqual(500 * 1024);
-  expect(await page.evaluate(() => performance.getEntriesByType("resource").some((e) => /faces-\d+\.jpg/.test(e.name))), "顔のまとめ画像（700KB）は読まない").toBe(false);
+  expect(await page.evaluate(() => performance.getEntriesByType("resource").some((e) => /faces-\d+(-[0-9a-f]+)?\.jpg/.test(e.name))), "顔のまとめ画像（700KB）は読まない").toBe(false);
 });
 
 test("掲示板（050）: 外の画像が読めないときも、紙が崩れず、チラシ風の絵にかわる", async ({ page }, testInfo) => {
