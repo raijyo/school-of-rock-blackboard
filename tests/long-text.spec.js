@@ -227,10 +227,25 @@ test("長い文（124）: その年の音楽。1971年の曲・アルバム・�
   });
   await page.goto("index.html#/year/1971");
   await expect(page.locator("#year .yr-title")).toHaveText("1971年", { timeout: 40_000 });
-  await eachSize(page, testInfo, () => look(page, testInfo, "その年の音楽", "#year", { skip: ".yr-strip" }));
+  await eachSize(page, testInfo, () => look(page, testInfo, "その年の音楽", "#year", { skip: ".yr-strip, .yr-room" }));
   await page.locator("#year .yr-play").first().click();
   await expect(page.locator("#rp-dock")).toBeVisible({ timeout: 10_000 });
-  await eachSize(page, testInfo, async () => { await look(page, testInfo, "その年の音楽（曲をかけている間）", "#year", { skip: ".yr-strip" }); await look(page, testInfo, "年のプレーヤー", "#rp-dock"); });
+  await eachSize(page, testInfo, async () => { await look(page, testInfo, "その年の音楽（曲をかけている間）", "#year", { skip: ".yr-strip, .yr-room" }); await look(page, testInfo, "年のプレーヤー", "#rp-dock"); });
+  // 年の教室の絵（指示書 127）: 絵の上の物は絵に重ねて置くので、上の確認からは外し、ここで名札と押せる大きさを見る
+  await eachSize(page, testInfo, async () => {
+    await page.locator("#year .yr-room").scrollIntoViewIfNeeded();
+    const seats = await page.locator("#year .yr-seat").all();
+    expect(seats.length, "1971年の席").toBeGreaterThan(0);
+    for (const b of seats) { const r = await b.boundingBox(); expect(r.width >= 44 && r.height >= 44, `席の押せる大きさ ${r.width}×${r.height}`).toBe(true); }
+    const h = await page.locator("#year .yr-room > .tap-help").boundingBox();
+    expect(h.width >= 44 && h.height >= 44, "「？」の押せる大きさ").toBe(true);
+    const rb = await page.locator("#year .yr-room").boundingBox(), vw = page.viewportSize().width;
+    expect(rb.x >= 0 && rb.x + rb.width <= vw + 0.5 && h.x + h.width <= vw + 0.5, "絵と「？」は横にはみ出さない").toBe(true);
+    await page.locator("#year .yr-seat").first().click();
+    await expect(page.locator("#year .yr-tag")).toBeVisible();
+    await look(page, testInfo, "年の教室の名札", "#year .yr-tag");
+    await page.locator("#year .yr-tag .pop-x").click();
+  });
 });
 
 test("長い文（125）: 今日の時間割。4つの行を、いちばん長い名前・曲名・解説の題にした状態（曲をかけている間も）", async ({ page }, testInfo) => {
