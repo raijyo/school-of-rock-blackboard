@@ -1,119 +1,160 @@
-/* ロックの歴史の板書（raijyo さんの希望 2027-01-02）。ホールの壁に飾り、押すと大きく開く。住所は #/rock/
- * 箱（ジャンル）と矢印は、よくある「ロックの系図」の考え方をもとにした大まかな見取り図。代表的な人の名前を箱の下に並べる。
- * 名前は黒板のデータ（graph.json）の英語の名前と合わせる。黒板にいない人は、うすい字で出し、箱を開くとリクエストへ進める。
- * 箱を押すと、つながる矢印が光り、下（スマホ）か右（PC）の札に、その人たちと「順に聴く」を出す。
+/* ロックの街めぐり（ホールの板書。raijyo さんの希望 2027-01-02「映画のまんまになってない？あともっと手書きに寄せたほうがいい」）。住所は #/rock/
+ * ジャンルの図ではなく、「どの街で、だれが、だれに影響したか」。左から右へ年代が進み、上がイギリス、真ん中がアメリカ、下がジャマイカと日本。
+ * 矢印は、黒板のデータ（graph.json）に「影響」の線がある2つの街だけをつなぐ（確認 tests/rockmap.spec.js が見る）。
+ * 字は docs/fonts/ の手書きの字（使う字だけ。字を足したら scripts/board_font.py で作り直す）。線は決まった乱数でゆらす。
+ * 街を押すと、つながる矢印が光り、下（スマホ）か右（PC）の札に、その街の人たち・どの人からどの人へ・「順に聴く」を出す。
  */
 (function () {
   const doc = document, NS = "http://www.w3.org/2000/svg";
-  const W = 1920, H = 1300, BW = 190, BH = 58, LH = 21, TOP = 96;
-  const COL = [40, 270, 560, 850, 1130, 1410, 1690];
-  // [id, 英語, 日本語, 列, 高さ, [代表的な人], 2列で書くか]
+  const W = 2240, H = 1540;
+  // 街: [id, 名前, 年代, ひとこと, 中心の x, y, 丸の半径 rx, ry, 色, [人]]。丸の中に名前を手書きで並べる
   const BOX = [
-    ["country", "COUNTRY", "カントリー", 0, 240, ["Jimmie Rodgers", "Hank Williams", "Johnny Cash"]],
-    ["blues", "BLUES", "ブルース", 0, 640, ["Robert Johnson", "Muddy Waters", "B. B. King"]],
-    ["jazz", "JAZZ", "ジャズ", 0, 960, ["Louis Armstrong", "Miles Davis"]],
-    ["folk", "FOLK", "フォーク", 1, 120, ["The Kingston Trio", "Joan Baez", "Peter, Paul and Mary", "Bob Dylan"]],
-    ["rockabilly", "ROCKABILLY", "ロカビリー", 1, 380, ["Elvis Presley", "Carl Perkins", "Gene Vincent", "The Everly Brothers", "Buddy Holly", "Roy Orbison", "Eddie Cochran"]],
-    ["rnb", "R&B", "リズム・アンド・ブルース", 1, 640, ["Fats Domino", "Little Richard", "Chuck Berry", "Ray Charles", "Bo Diddley", "Ike & Tina Turner"]],
-    ["doowop", "DOO WOP", "ドゥーワップ", 1, 900, ["The Platters", "The Coasters", "The Drifters", "The Temptations"]],
-    ["folkrock", "FOLK ROCK", "フォークロック", 2, 110, ["The Band", "Van Morrison", "Dave Mason", "Creedence Clearwater Revival", "Jackson Browne", "Simon & Garfunkel"]],
-    ["british", "BRITISH INVASION", "イギリス勢の上陸", 2, 390, ["The Beatles", "The Rolling Stones", "The Kinks", "The Animals", "The Yardbirds", "Cream"]],
-    ["soul", "SOUL", "ソウル", 2, 612, ["Sam Cooke", "Otis Redding", "Aretha Franklin", "James Brown", "Marvin Gaye", "Stevie Wonder", "Diana Ross", "Gladys Knight & the Pips", "Isaac Hayes", "Al Green", "Sly & the Family Stone"]],
-    ["funk", "FUNK", "ファンク", 2, 985, ["Parliament", "Funkadelic", "Con Funk Shun", "Prince", "The Isley Brothers", "Rick James"]],
-    ["pop", "POP ROCK", "ポップロック", 3, 200, ["The Beach Boys", "The Byrds", "Neil Young", "Crosby, Stills & Nash", "Neil Diamond", "Elton John", "Kiss", "Fleetwood Mac", "Bonnie Raitt", "The Go-Go's"]],
-    ["psychedelic", "PSYCHEDELIC", "サイケデリックロック", 3, 540, ["Jimi Hendrix", "Janis Joplin", "The Doors", "Jefferson Airplane", "Grateful Dead", "The Velvet Underground"]],
-    ["southern", "SOUTHERN ROCK", "サザンロック", 3, 770, ["The Allman Brothers Band", "Lynyrd Skynyrd", "ZZ Top", "Black Oak Arkansas", "Molly Hatchet", "Little Feat", "Dr. John"]],
-    ["disco", "DISCO", "ディスコ", 3, 1020, ["Bee Gees", "Donna Summer", "Village People", "KC and the Sunshine Band"]],
-    ["hard", "HARD ROCK", "ハードロック", 4, 300, ["The Who", "Led Zeppelin", "Deep Purple", "Aerosmith", "AC/DC", "Van Halen", "Grand Funk Railroad", "Ted Nugent"]],
-    ["prog", "PROG ROCK", "プログレッシブロック", 4, 590, ["Pink Floyd", "King Crimson", "Yes", "Genesis", "Jethro Tull", "Rush", "Electric Light Orchestra"]],
-    ["glam", "GLAM ROCK", "グラムロック", 4, 830, ["David Bowie", "T. Rex", "Roxy Music", "Alice Cooper"]],
-    ["rap", "RAP", "ラップ", 4, 1050, ["Run-DMC", "LL Cool J", "Beastie Boys", "Public Enemy", "N.W.A", "Ice Cube", "Ice-T", "Dr. Dre", "Snoop Dogg", "Geto Boys"], true],
-    ["newwave", "NEW WAVE", "ニューウェイヴ", 5, 110, ["Talking Heads", "Blondie", "Devo", "The Police", "Elvis Costello", "Pretenders", "Eurythmics", "The B-52's"]],
-    ["punk", "PUNK", "パンク", 5, 420, ["Iggy Pop", "Ramones", "Patti Smith", "Richard Hell", "Sex Pistols", "The Clash", "Buzzcocks", "Siouxsie and the Banshees"]],
-    ["odd", "?", "分類できない人たち", 5, 690, ["Frank Zappa", "Captain Beefheart", "Can", "The Residents"]],
-    ["hiphop", "HIP HOP", "ヒップホップ", 5, 960, ["The Sugarhill Gang", "Doug E. Fresh", "Eric B. & Rakim", "Boogie Down Productions", "Salt-N-Pepa"]],
-    ["grunge", "GRUNGE", "グランジ", 6, 110, ["Nirvana", "Pearl Jam", "Soundgarden", "Alice in Chains", "Mudhoney"]],
-    ["metal", "HEAVY METAL", "ヘヴィメタル", 6, 340, ["Black Sabbath", "Judas Priest", "Motörhead", "Iron Maiden", "Dio", "Metallica"]],
-    ["eighties", "80's UNDERGROUND", "80年代のインディー勢", 6, 620, ["Dead Kennedys", "Hüsker Dü", "The Replacements", "Minutemen", "Meat Puppets", "Butthole Surfers", "Sonic Youth", "Fugazi"]],
-  ].map(([id, en, ja, c, y, who, two]) => ({ id, en, ja, x: COL[c], y, who, two: !!two, c }));
+    ["liverpool", "リバプール", "1960年代", "港町のバンドが世界へ", 530, 300, 118, 84, "p", ["The Beatles"]],
+    ["london60", "ロンドン", "1960年代", "アメリカのブルースをカバー", 900, 345, 158, 184, "p", ["The Rolling Stones", "The Who", "The Kinks", "The Yardbirds", "Cream", "Jimi Hendrix", "Led Zeppelin", "Pink Floyd", "David Bowie"]],
+    ["birmingham", "バーミンガム", "1970年代", "重いギターの音", 1250, 280, 138, 106, "p", ["Black Sabbath", "Judas Priest", "Electric Light Orchestra"]],
+    ["london70", "ロンドン", "1976年〜", "パンク", 1620, 330, 140, 130, "p", ["Sex Pistols", "The Clash", "The Damned", "Siouxsie and the Banshees", "The Police"]],
+    ["manchester", "マンチェスター", "1980年代", "クラブ「ハシエンダ」", 2020, 300, 142, 130, "p", ["Joy Division", "New Order", "The Smiths", "The Stone Roses", "Oasis"]],
+    ["chicago", "シカゴ", "1950年代", "ブルースを電気ギターで", 190, 700, 142, 132, "y", ["Muddy Waters", "Howlin' Wolf", "Willie Dixon", "Chuck Berry", "Bo Diddley"]],
+    ["nyfolk", "ニューヨーク", "1960年代", "フォークの歌と、地下の音", 565, 705, 138, 118, "y", ["Woody Guthrie", "Bob Dylan", "Joan Baez", "The Velvet Underground"]],
+    ["detroit", "デトロイト", "1960年代", "モータウンと、荒い音のバンド", 935, 750, 148, 132, "y", ["Stevie Wonder", "Marvin Gaye", "The Stooges", "MC5", "Alice Cooper"]],
+    ["cbgb", "ニューヨーク", "1975年ごろ", "小さな店 CBGB", 1300, 700, 138, 130, "y", ["Patti Smith", "Ramones", "Television", "Talking Heads", "Blondie"]],
+    ["nyrap", "ニューヨーク", "1980年代", "ラップとロック", 1680, 750, 132, 100, "y", ["Run-DMC", "Beastie Boys", "Public Enemy"]],
+    ["seattle", "シアトル", "1990年代", "グランジ", 2045, 690, 140, 130, "y", ["Nirvana", "Pearl Jam", "Soundgarden", "Alice in Chains", "Mudhoney"]],
+    ["memphis", "メンフィス", "1950年代", "サンとスタックス、2つの会社", 190, 1040, 142, 132, "y", ["B. B. King", "Elvis Presley", "Johnny Cash", "Carl Perkins", "Otis Redding"]],
+    ["neworleans", "ニューオーリンズ", "1950年代", "ピアノと、はねるリズム", 540, 1040, 142, 132, "y", ["Fats Domino", "Little Richard", "Allen Toussaint", "Dr. John", "The Meters"]],
+    ["sf", "サンフランシスコ", "1967年ごろ", "長い演奏と野外の公演", 905, 1060, 144, 132, "y", ["Grateful Dead", "Jefferson Airplane", "Janis Joplin", "Santana", "Sly & the Family Stone"]],
+    ["jax", "ジャクソンビル", "1970年代", "サザンロック", 1245, 1020, 130, 82, "y", ["The Allman Brothers Band", "Lynyrd Skynyrd"]],
+    ["minneapolis", "ミネアポリス", "1980年代", "Prince の地元", 1640, 1020, 122, 100, "y", ["Prince", "Hüsker Dü", "The Replacements"]],
+    ["la", "ロサンゼルス", "1960年代〜", "コーラスとフォークロック", 1330, 1385, 142, 118, "y", ["The Beach Boys", "The Byrds", "The Doors", "Joni Mitchell"]],
+    ["la80", "ロサンゼルス", "1980年代", "派手なギターと、速いパンク", 1700, 1360, 152, 120, "y", ["Van Halen", "Mötley Crüe", "Guns N' Roses", "Red Hot Chili Peppers", "Black Flag"]],
+    ["bay", "サンフランシスコ湾", "1980年代〜", "スラッシュメタルとパンク", 2045, 1060, 146, 118, "y", ["Dead Kennedys", "Metallica", "Faith No More", "Green Day"]],
+    ["kingston", "キングストン", "1970年代", "レゲエ", 190, 1380, 146, 128, "g", ["Jimmy Cliff", "Toots and the Maytals", "Bob Marley & The Wailers", "Peter Tosh", "Lee \"Scratch\" Perry"]],
+    ["tokyo", "東京", "1970年代〜", "日本語でロックを歌う", 640, 1400, 150, 116, "b", ["はっぴいえんど", "RCサクセション", "忌野清志郎", "イエロー・マジック・オーケストラ", "THE BLUE HEARTS"]],
+    ["fukuoka", "福岡", "1970年代〜", "めんたいロック", 1010, 1400, 132, 96, "b", ["鮎川誠", "サンハウス", "シーナ&ザ・ロケッツ", "ナンバーガール"]],
+  ].map(([id, ja, when, note, x, y, rx, ry, c, who]) => ({ id, ja, when, note, x, y, rx, ry, c, who }));
   const BY = new Map(BOX.map((b) => [b.id, b]));
-  // 黒板のデータと書き方が違う名前
-  const ALIAS = { "Crosby, Stills & Nash": ["Crosby, Stills, Nash & Young"], "Sly & the Family Stone": ["Sly and the Family Stone"], "Richard Hell": ["Richard Hell and the Voidoids"], "Ike & Tina Turner": ["Tina Turner"] };
-  // 矢印 [から, まで, 形]。形: 省くと右→左のまっすぐ。v: 縦（箱の右寄り）、l: 左側を回る、配列: 通る点
+  const ALIAS = { "Sly & the Family Stone": ["Sly and the Family Stone"] };
+  // 矢印 [から, まで, 曲がり（進む向きの左が +）か、通る点の並び, 色]。どれも、黒板のデータに「影響」の線がある2つの街だけをつなぐ。
+  // ほかの街の丸は横切らない（どちらも tests/rockmap.spec.js が見る）。ここにない組は、街を押した札に出る
   const ARROW = [
-    ["country", "folk"], ["country", "rockabilly"], ["blues", "rnb"], ["blues", "jazz", "dash"],
-    ["folk", "folkrock"], ["rnb", "rockabilly", "v"], ["rnb", "doowop", "v"], ["rockabilly", "british"],
-    ["doowop", "soul"], ["doowop", "funk"], ["british", "folkrock", "l"], ["british", "soul", "v"],
-    ["folkrock", "newwave", null, -16, 14], ["british", "pop"], ["british", "hard", [[880, 496], [1020, 500]], 14, 6],
-    ["rnb", "hard", [[590, 597], [750, 590], [860, 524], [1040, 516]], -14, 20], ["soul", "psychedelic"], ["funk", "disco"],
-    ["pop", "newwave", null, -12, 18], ["pop", "hard"], ["psychedelic", "hard", null, -18, 28], ["psychedelic", "prog", null, 0, 0], ["psychedelic", "glam", null, 18, 0], ["psychedelic", "southern", "v"],
-    ["hard", "newwave", null, -18, 26], ["hard", "grunge", [[1420, 366], [1590, 352], [1650, 250]], 0, 12], ["hard", "punk", null, 18, 0], ["prog", "odd"],
-    ["disco", "hiphop", [[1120, 1026], [1330, 1010]], -14, 10], ["disco", "rap", null, 14, 0],
-    ["newwave", "grunge"], ["metal", "grunge", "v"], ["metal", "punk", "r"], ["punk", "eighties"],
+    ["chicago", "liverpool", 30], ["chicago", "london60", 10], ["memphis", "liverpool", 0], ["nyfolk", "liverpool", 0], ["liverpool", "london60", 10],
+    ["nyfolk", "detroit", -8], ["london60", "birmingham", 10], ["london60", "detroit", -14], ["london60", "london70", -95], ["detroit", "cbgb", 10],
+    ["detroit", "london70", 14], ["cbgb", "london70", -14], ["london70", "manchester", 14], ["london70", "seattle", 24],
+    ["detroit", "minneapolis", 0], ["sf", "minneapolis", -130], ["minneapolis", "seattle", -24], ["minneapolis", "bay", 12], ["la", "la80", 10], ["la80", "bay", -16],
+    ["london70", "la80", [[1848, 560], [1856, 780], [1842, 1060], [1800, 1210]], "p"],
+    ["kingston", "london70", [[440, 1218], [820, 1214], [1290, 1196], [1452, 1060], [1478, 800], [1510, 580]], "g"],
+    ["london60", "fukuoka", [[748, 600], [744, 780], [716, 1060], [790, 1226]], "b"], ["memphis", "tokyo", 0],
   ];
-  const norm = (s) => String(s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/^the\s+/, "").replace(/&/g, "and").replace(/[^a-z0-9]/g, "");
-  const boxH = (b) => BH + 6 + Math.ceil(b.who.length / (b.two ? 2 : 1)) * LH;
+  // 書きそえた言葉 [言葉, x, y, 傾き]
+  const MEMO = [
+    ["ストーンズの名前は、Muddy の曲名から", 222, 470, -10], ["1976年 ラモーンズ、ロンドンで演奏", 1420, 520, -5],
+    ["ピストルズを見た客が、バンドを組む", 1835, 142, -3], ["クラッシュがレゲエをカバー", 570, 1204, 1],
+  ];
+  const norm = (s) => String(s || "").normalize("NFKD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/^the\s+/, "").replace(/&/g, "and").replace(/[^\p{L}\p{N}]/gu, "");
 
-  // ---------------------------------------------------------------- 矢印の形
-  function curve(p) { // 点を通るなめらかな線
-    let d = `M${p[0][0]} ${p[0][1]}`;
-    if (p.length === 2) return `${d}L${p[1][0]} ${p[1][1]}`;
+  // ---------------------------------------------------------------- 手書きの線（毎回同じ形になるよう、決まった乱数でゆらす）
+  function rnd(seed) { let a = 0; for (const c of String(seed)) a = (a * 31 + c.charCodeAt(0)) >>> 0; return () => { a = (a + 0x6d2b79f5) >>> 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
+  function smooth(p) { // 点を通るなめらかな線
+    let d = `M${p[0][0].toFixed(1)} ${p[0][1].toFixed(1)}`;
     for (let i = 0; i < p.length - 1; i++) {
       const a = p[i - 1] || p[i], b = p[i], c = p[i + 1], e = p[i + 2] || c;
-      d += `C${(b[0] + (c[0] - a[0]) / 6).toFixed(1)} ${(b[1] + (c[1] - a[1]) / 6).toFixed(1)} ${(c[0] - (e[0] - b[0]) / 6).toFixed(1)} ${(c[1] - (e[1] - b[1]) / 6).toFixed(1)} ${c[0]} ${c[1]}`;
+      d += `C${(b[0] + (c[0] - a[0]) / 6).toFixed(1)} ${(b[1] + (c[1] - a[1]) / 6).toFixed(1)} ${(c[0] - (e[0] - b[0]) / 6).toFixed(1)} ${(c[1] - (e[1] - b[1]) / 6).toFixed(1)} ${c[0].toFixed(1)} ${c[1].toFixed(1)}`;
     }
     return d;
   }
-  function pts([f, t, how, da = 0, db = 0]) {
-    const a = BY.get(f), b = BY.get(t), down = b.y > a.y;
-    if (how === "v" || how === "dash") { const x = a.x + (how === "dash" ? 150 : 184); return [[x, down ? a.y + BH : a.y], [x, down ? b.y : b.y + BH]]; }
-    if (how === "l") { const s = down ? a.y + BH : a.y, e = down ? b.y : b.y + BH; return [[a.x, s + 8], [a.x - 22, (s + e) / 2], [b.x, e - 8]]; }
-    if (how === "r") return [[a.x, a.y + BH / 2], [b.x + BW, b.y + BH / 2]];
-    return [[a.x + BW, a.y + BH / 2 + da], ...(Array.isArray(how) ? how : []), [b.x, b.y + BH / 2 + db]];
+  // 手で書いた丸: 1周と少し。終わりが始まりと合わず、少し行きすぎる
+  function ring(b, r, k) {
+    const n = 15, from = -2.2 + r() * 0.7, p = [];
+    for (let i = 0; i <= n; i++) { const t = from + (i / n) * (Math.PI * 2 + 0.28), g = 1 + (r() - 0.5) * 0.045 + (i / n) * 0.035 * k; p.push([b.x + Math.cos(t) * b.rx * g, b.y + Math.sin(t) * b.ry * g]); }
+    return smooth(p);
   }
+  const edge = (b, tx, ty, gap) => { const dx = (tx - b.x) / (b.rx + gap), dy = (ty - b.y) / (b.ry + gap), l = Math.hypot(dx, dy) || 1; return [b.x + (dx / l) * (b.rx + gap), b.y + (dy / l) * (b.ry + gap)]; };
+  // 矢印が通る点（はじめと終わりは、丸のすぐ外）
+  function pts([f, t, how]) {
+    const a = BY.get(f), b = BY.get(t);
+    if (Array.isArray(how)) return [edge(a, ...how[0], 8), ...how, edge(b, ...how[how.length - 1], 18)];
+    const dx = b.x - a.x, dy = b.y - a.y, l = Math.hypot(dx, dy), m = [(a.x + b.x) / 2 + (dy / l) * how, (a.y + b.y) / 2 - (dx / l) * how];
+    const p = edge(a, m[0], m[1], 8), q = edge(b, m[0], m[1], 18), c = [2 * m[0] - (p[0] + q[0]) / 2, 2 * m[1] - (p[1] + q[1]) / 2], out = [p];
+    for (let i = 1; i < 5; i++) { const k = i / 5, u = 1 - k; out.push([u * u * p[0] + 2 * u * k * c[0] + k * k * q[0], u * u * p[1] + 2 * u * k * c[1] + k * k * q[1]]); }
+    return [...out, q];
+  }
+  function arrow(q) {
+    const r = rnd(q[0] + q[1]), p0 = pts(q), len = Math.hypot(p0[0][0] - p0[p0.length - 1][0], p0[0][1] - p0[p0.length - 1][1]), j = Math.min(5, len / 30);
+    const p = p0.map((c, i) => (i && i < p0.length - 1 ? [c[0] + (r() - 0.5) * j, c[1] + (r() - 0.5) * j] : c)), b = p[p.length - 1], k = p[Math.max(0, p.length - 3)];
+    const w = Math.atan2(b[1] - k[1], b[0] - k[0]), L = Math.min(24, 10 + len / 6), h = (v) => `${(b[0] - Math.cos(w + v) * L).toFixed(1)} ${(b[1] - Math.sin(w + v) * L).toFixed(1)}`;
+    return `${smooth(p)}M${h(0.5 + r() * 0.12)}L${b[0].toFixed(1)} ${b[1].toFixed(1)}L${h(-0.46 - r() * 0.12)}`;
+  }
+  const wave = (x0, x1, y, seed) => { const r = rnd(seed), p = []; for (let x = x0, i = 0; x <= x1; x += 21, i++) p.push([x + (r() - 0.5) * 4, y + (i % 2 ? 7 : -5) + (r() - 0.5) * 4]); return smooth(p); };
+  // 落書き（ひと筆のチョークの線）
+  const DOODLE = [
+    ["M0 42C-16 40-20 18-6 12C-2 4 10 4 13 12C27 18 24 40 8 42zM4 24a5 5 0 1 0 .1 0M2 11L1-46M7 11L6-46M-3-46L-2-62L10-62L11-46zM-8-50L-3-50M11-50L16-50M-8-58L-2-58M10-58L16-58M-3 34L11 34", 370, 880, 12, "y"],
+    ["M0 0L70 0L58 22L10 22zM34 0L34-44M34-44L62-10L34-8M30-38L8-8L30-8M-14 30q8-8 16 0t16 0t16 0t16 0t16 0", 250, 300, -4, "w"],
+    ["M0 0a34 34 0 1 0 .1 0M0 12a22 22 0 1 0 .1 0M0 26a8 8 0 1 0 .1 0M0 33l.1 0", 2050, 1330, 0, "w"],
+    ["M0 0L52-3L53 46L1 48zM7 8L46 6M14 30a8 8 0 1 0 .1 0M38 29a8 8 0 1 0 .1 0M10 0L8-9M44-3L46-12", 1990, 1450, -5, "w"],
+    ["M0 0C-2-16 22-18 22-2C22 12 4 14 0 0M6 10L-10 56M12 11L-6 58M-10 56L-6 58M2-8L20 4M0-2L14 9", 1985, 500, 16, "p"],
+    ["M0-20L5-6L20-6L8 3L13 18L0 9L-13 18L-8 3L-20-6L-5-6z", 400, 150, 10, "y"], ["M0-16L4-5L16-5L6 2L10 14L0 7L-10 14L-6 2L-16-5L-4-5z", 2160, 90, -8, "y"],
+    ["M0 0L0-34L26-40L26-6M0 0a9 7 0 1 1-.1-.1M26-6a9 7 0 1 1-.1-.1", 420, 1330, 4, "b"],
+    ["M0 0L0-30M0 0a8 6 0 1 1-.1-.1M0-30q12 4 10 16", 1120, 590, -6, "w"],
+  ];
   const s = (tag, at, text) => { const e = doc.createElementNS(NS, tag); for (const k in at) e.setAttribute(k, at[k]); if (text != null) e.textContent = text; return e; };
 
   // ---------------------------------------------------------------- 板書の絵
-  function board(find, name) {
-    const v = s("svg", { viewBox: `0 0 ${W} ${H}`, class: "rk-svg", role: "group", "aria-label": "ロックの歴史の板書" });
-    const defs = s("defs", {});
-    for (const [id, c] of [["rk-a", "#f4f1e6"], ["rk-b", "#ffd95a"]]) { const m = s("marker", { id, viewBox: "0 0 10 10", refX: 9, refY: 5, markerWidth: 15, markerHeight: 15, markerUnits: "userSpaceOnUse", orient: "auto" }); m.append(s("path", { d: "M0 0L10 5L0 10z", fill: c })); defs.append(m); }
-    v.append(defs, s("text", { x: W / 2, y: 62, class: "rk-title", "text-anchor": "middle" }, "HISTORY OF ROCK"));
+  const LH = 25;
+  function board(find) {
+    const v = s("svg", { viewBox: `0 0 ${W} ${H}`, class: "rk-svg", role: "group", "aria-label": "ロックの街めぐりの板書" });
+    // 黒板消しのあと
+    const sm = s("g", { class: "rk-smudge" }), r0 = rnd("smudge");
+    for (let i = 0; i < 16; i++) { const x = r0() * W, y = 90 + r0() * (H - 120), w = 180 + r0() * 320; sm.append(s("path", { d: `M${x} ${y}q${w / 2} ${-40 + r0() * 80} ${w} ${-30 + r0() * 60}`, "stroke-width": 40 + r0() * 50 })); }
+    v.append(sm);
+    const deco = s("g", { class: "rk-deco" });
+    const chalk = (d, cls) => { const g = s("g", { class: cls }); g.append(s("path", { d, class: "a" }), s("path", { d, class: "b", transform: "translate(1.6 1.2)" })); return g; };
+    deco.append(chalk(wave(20, 2220, 548, "sea1"), "ck sea"), chalk("M720 112C860 102 1260 116 1530 104M760 124C960 116 1240 128 1460 118", "ck c-y"));
+    for (const [d, x, y, rot, c] of DOODLE) { const g = chalk(d, `ck dd c-${c}`); g.setAttribute("transform", `translate(${x} ${y}) rotate(${rot})`); deco.append(g); }
+    const txt = (x, y, rot, cls, t, anchor = "middle") => s("text", { x, y, class: cls, "text-anchor": anchor, transform: `rotate(${rot} ${x} ${y})` }, t);
+    deco.append(txt(W / 2, 84, -0.8, "rk-title", "ロックの街めぐり"), txt(1610, 76, -3, "rk-side c-y", "だれが、だれに影響した？", "start"),
+      txt(60, 180, -3, "rk-land c-p", "イギリス", "start"), txt(24, 528, 2, "rk-sea", "大西洋", "start"), txt(2140, 880, 4, "rk-land c-y", "アメリカ"), txt(824, 1508, -4, "rk-land c-b", "日本"), txt(350, 1500, -3, "rk-land c-g", "ジャマイカ", "start"));
+    v.append(deco);
     const lines = s("g", { class: "rk-lines" });
-    for (const q of ARROW) lines.append(s("path", { d: curve(pts(q)), class: `rk-line${q[2] === "dash" ? " dash" : ""}`, "data-f": q[0], "data-t": q[1] }));
+    for (const q of ARROW) { const g = chalk(arrow(q), `rk-line ck c-${q[3] || "w"}`); g.dataset.f = q[0]; g.dataset.t = q[1]; lines.append(g); }
     v.append(lines);
     for (const b of BOX) {
-      const g = s("g", { class: "rk-box", "data-id": b.id, role: "button", tabindex: 0, "aria-label": `${b.en === "?" ? "" : `${b.en} `}${b.ja}: 人と曲を見る` });
-      g.append(s("rect", { x: b.x - 8, y: b.y - 6, width: BW + 16, height: boxH(b) + 8, class: "rk-hit" }), s("rect", { x: b.x, y: b.y, width: BW, height: BH, class: "rk-frame" }));
-      const en = s("text", { x: b.x + BW / 2, y: b.y + 30, class: "rk-en", "text-anchor": "middle" }, b.en);
-      if (b.en.length > 12) { en.setAttribute("textLength", BW - 16); en.setAttribute("lengthAdjust", "spacingAndGlyphs"); }
-      g.append(en, s("text", { x: b.x + BW / 2, y: b.y + 49, class: "rk-ja", "text-anchor": "middle" }, b.ja));
+      const r = rnd(b.id), g = s("g", { class: `rk-box c-${b.c}`, "data-id": b.id, role: "button", tabindex: 0, "aria-label": `${b.ja} ${b.when} ${b.note}: 人と曲を見る` });
+      g.append(s("ellipse", { cx: b.x, cy: b.y, rx: b.rx + 4, ry: b.ry + 4, class: "rk-hit" }));
+      const f = s("g", { class: "ck rk-frame" }); f.append(s("path", { d: ring(b, r, 1), class: "a" }), s("path", { d: ring(b, r, 1.6), class: "b" })); g.append(f);
+      const top = b.y - (52 + b.who.length * LH) / 2 + 20;
+      g.append(txt(b.x, top, (r() - 0.5) * 4, "rk-en", b.ja), txt(b.x, top + 21, (r() - 0.5) * 3, "rk-ja", b.when));
       b.who.forEach((w, i) => {
-        const n = find(w), half = Math.ceil(b.who.length / 2), x = b.x + 4 + (b.two && i >= half ? 108 : 0), y = b.y + BH + 20 + (b.two && i >= half ? i - half : i) * LH;
-        g.append(s("text", { x, y, class: `rk-who${n ? "" : " off"}`, ...(n ? { "data-who": n.id } : {}) }, w));
+        const n = find(w), t = txt(b.x + (r() - 0.5) * 12, top + 47 + i * LH, (r() - 0.5) * 4.4, `rk-who${n ? "" : " off"}`, w);
+        if (n) t.dataset.who = n.id;
+        const wide = (b.rx * 2 - 22) * Math.sqrt(Math.max(0.3, 1 - ((top + 42 + i * LH - b.y) / b.ry) ** 2)), est = [...w].reduce((q, c) => q + (c.charCodeAt(0) > 255 ? 20 : 10), 0);
+        if (est > wide) t.style.fontSize = `${Math.max(14, (21 * wide) / est).toFixed(1)}px`;
+        g.append(t);
       });
       v.append(g);
     }
+    for (const [t, x, y, rot] of MEMO) v.append(txt(x, y, rot, "rk-memo", t));
     return v;
   }
-  // ホールの壁の小さな絵（ドット。箱と線と、名前の代わりの短い線）
+  // ホールの壁の小さな絵（ドット。丸と線と、名前の代わりの短い線）
   function mini(cv) {
-    const w = (cv.width = 184), h = (cv.height = 100), g = cv.getContext("2d"), k = (w - 8) / (W - 70), X = (x) => Math.round(4 + (x - 35) * k), Y = (y) => Math.round(17 + (y - TOP) * ((h - 20) / (H - TOP)));
-    const dot = (x, y, c) => { g.fillStyle = c; g.fillRect(x, y, 1, 1); };
-    const line = (x0, y0, x1, y1, c) => { const n = Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0), 1); for (let i = 0; i <= n; i++) dot(Math.round(x0 + ((x1 - x0) * i) / n), Math.round(y0 + ((y1 - y0) * i) / n), c); };
+    const w = (cv.width = 184), h = (cv.height = 106), g = cv.getContext("2d"), kx = (w - 6) / W, ky = (h - 19) / (H - 120), X = (x) => 3 + x * kx, Y = (y) => 17 + (y - 120) * ky;
+    const C = { w: "#f4f1e6", y: "#ffe58a", p: "#ffb3c1", b: "#a8d8ff", g: "#b6efb0" };
+    const dot = (x, y, c) => { g.fillStyle = c; g.fillRect(Math.round(x), Math.round(y), 1, 1); };
+    const line = (x0, y0, x1, y1, c) => { const n = Math.ceil(Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0), 1)); for (let i = 0; i <= n; i++) dot(x0 + ((x1 - x0) * i) / n, y0 + ((y1 - y0) * i) / n, c); };
     g.clearRect(0, 0, w, h);
-    for (const q of ARROW) { const p = pts(q); for (let i = 0; i + 1 < p.length; i++) line(X(p[i][0]), Y(p[i][1]), X(p[i + 1][0]), Y(p[i + 1][1]), "#8fb09a"); }
+    for (const q of ARROW) { const p = pts(q); for (let i = 1; i < p.length; i++) line(X(p[i - 1][0]), Y(p[i - 1][1]), X(p[i][0]), Y(p[i][1]), "#7fa28c"); }
     for (const b of BOX) {
-      const x = X(b.x), y = Y(b.y), bw = Math.round(BW * k), bh = 5;
-      g.fillStyle = "#235540"; g.fillRect(x, y, bw, bh);
-      line(x, y, x + bw, y, "#f4f1e6"); line(x, y + bh, x + bw, y + bh, "#f4f1e6"); line(x, y, x, y + bh, "#f4f1e6"); line(x + bw, y, x + bw, y + bh, "#f4f1e6");
-      line(x + 3, y + 2, x + bw - 3, y + 2, "#ffe9a0");
-      for (let i = 0; i < Math.min(5, Math.floor(b.who.length / 1.6)); i++) line(x + 1, y + bh + 2 + i * 2, x + 6 + ((i * 5 + b.who.length) % 8), y + bh + 2 + i * 2, "#a9c2b0");
+      const r = rnd(b.id), rx = b.rx * kx, ry = b.ry * ky;
+      g.fillStyle = "#235540"; g.beginPath(); g.ellipse(X(b.x), Y(b.y), rx, ry, 0, 0, 7); g.fill();
+      for (let t = 0; t < 6.3; t += 0.06) dot(X(b.x) + Math.cos(t) * rx, Y(b.y) + Math.sin(t) * ry, C[b.c]);
+      for (let i = 0; i < Math.min(4, b.who.length + 1); i++) { const l = rx * (0.35 + r() * 0.3); line(X(b.x) - l, Y(b.y) - 3 + i * 2, X(b.x) + l, Y(b.y) - 3 + i * 2, i ? "#c9d8cc" : C[b.c]); }
     }
   }
 
   // ---------------------------------------------------------------- 画面
   const css = `
+@font-face { font-family: "bb-hand-en"; src: url(fonts/board-en.woff2) format("woff2"); font-display: swap; }
+@font-face { font-family: "bb-hand-ja"; src: url(fonts/board-ja.woff2) format("woff2"); font-display: swap; }
 #rock { position: fixed; inset: 0; z-index: 40; background: #3a2716; color: #f4f1e6; display: flex; flex-direction: column; box-sizing: border-box; padding-top: env(safe-area-inset-top); }
 #rock[hidden] { display: none; }
 #rock .rk-head { flex: none; display: flex; align-items: center; gap: 8px; padding: 8px 10px; flex-wrap: wrap; }
@@ -122,23 +163,39 @@
 #rock .rk-main { flex: 1; min-height: 0; display: flex; flex-direction: column; }
 #rock .rk-scroll { flex: 1; min-height: 0; min-width: 0; overflow: auto; overscroll-behavior: contain; background: #235540; border: 6px solid #6a4424; border-radius: 4px; cursor: grab; }
 #rock .rk-scroll.drag { cursor: grabbing; user-select: none; }
-#rock .rk-svg { display: block; margin: auto; font-family: var(--font); }
-#rock .rk-title { font-size: 52px; letter-spacing: 6px; fill: #f4f1e6; font-weight: 700; }
-#rock .rk-line { fill: none; stroke: #f4f1e6; stroke-width: 2; opacity: .75; marker-end: url(#rk-a); }
-#rock .rk-line.dash { stroke-dasharray: 9 8; marker-end: none; }
+#rock .rk-svg { display: block; margin: auto; font-family: "bb-hand-en", "bb-hand-ja", var(--font); }
+#rock .rk-scroll { display: flex; }
+#rock .rk-in { position: relative; flex: none; margin: auto; width: max-content; }
+/* チョークの粉のざらつき: 黒板の色の細かい点を、絵の上に重ねる */
+#rock .rk-dust { position: absolute; inset: 0; pointer-events: none; }
+#rock .rk-smudge path { fill: none; stroke: #f4f1e6; stroke-linecap: round; opacity: .028; }
+#rock .ck path { fill: none; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; }
+#rock .ck .a { stroke-width: 3.2; opacity: .9; }
+#rock .ck .b { stroke-width: 1.6; opacity: .45; }
+#rock .c-w, #rock .rk-lines { color: #f4f1e6; } #rock .c-y { color: #ffe58a; } #rock .c-p { color: #ffb3c1; } #rock .c-b { color: #a8d8ff; } #rock .c-g { color: #b6efb0; }
+#rock .sea { color: #a8d8ff; opacity: .5; } #rock .dd { opacity: .8; }
+#rock .rk-svg text { fill: currentColor; }
+#rock .rk-title { font-size: 66px; letter-spacing: 5px; }
+#rock .rk-side { font-size: 27px; } #rock .rk-land { font-size: 34px; } #rock .rk-sea { font-size: 23px; color: #a8d8ff; opacity: .75; }
+#rock .rk-line .a { opacity: .75; stroke-width: 2.8; }
+#rock .rk-memo { font-size: 20px; color: #ffe58a; paint-order: stroke; stroke: #235540; stroke-width: 6px; }
 #rock .rk-box { cursor: pointer; outline: none; }
-#rock .rk-hit { fill: transparent; }
-#rock .rk-frame { fill: #235540; stroke: #f4f1e6; stroke-width: 3; }
-#rock .rk-en { font-size: 23px; font-weight: 700; fill: #f4f1e6; }
-#rock .rk-ja { font-size: 14px; fill: #ffe9a0; }
-#rock .rk-who { font-size: 16px; fill: #f4f1e6; paint-order: stroke; stroke: #235540; stroke-width: 4px; }
-#rock .rk-who.off { fill: #a9c2b0; }
-#rock .rk-who.on { fill: #ffd95a; font-weight: 700; }
-#rock .rk-box:focus-visible .rk-frame, #rock .rk-box:hover .rk-frame { stroke: #ffd95a; }
-#rock .rk-box.sel .rk-frame { stroke: #ffd95a; fill: #1b4332; }
+#rock .rk-hit { fill: #235540; }
+#rock .rk-en { font-size: 27px; }
+#rock .rk-ja { font-size: 19px; opacity: .9; }
+#rock .rk-svg .rk-who { font-size: 21px; fill: #f4f1e6; }
+#rock .rk-svg .rk-who.off { fill: #a9c2b0; }
+#rock .rk-svg .rk-who.on { fill: #ffd95a; text-decoration: underline; }
+#rock .rk-box:focus-visible .rk-frame .a, #rock .rk-box:hover .rk-frame .a { stroke-width: 5; opacity: 1; }
+#rock .rk-box.sel .rk-hit { fill: #1b4332; }
+#rock .rk-box.sel .rk-frame .a { stroke-width: 6; opacity: 1; }
 #rock .rk-svg.picked .rk-line { opacity: .25; }
-#rock .rk-svg.picked .rk-line.sel { opacity: 1; stroke: #ffd95a; stroke-width: 4; }
-#rock .rk-svg.picked .rk-line.sel:not(.dash) { marker-end: url(#rk-b); }
+#rock .rk-svg.picked .rk-line.sel { opacity: 1; color: #ffd95a; }
+#rock .rk-svg.picked .rk-line.sel .a { stroke-width: 5; opacity: 1; }
+@media (max-width: 420px) { #rock .rk-head h2, #rock h2 { font-size: 17px; white-space: nowrap; } }
+#rock .rk-pairs { list-style: none; margin: 0 0 8px; padding: 0; font-size: 15px; line-height: 1.6; }
+#rock .rk-note { margin: 0 0 6px; font-size: 15px; }
+#rock .rk-card h4 { margin: 10px 0 2px; font-size: 15px; }
 #rock .rk-card { flex: none; max-height: 46%; overflow-y: auto; background: #fbf7ea; color: #2b2219; padding: 10px 12px calc(12px + env(safe-area-inset-bottom)); box-sizing: border-box; }
 #rock .rk-card[hidden] { display: none; }
 #rock .rk-card-head { display: flex; align-items: center; gap: 8px; }
@@ -174,11 +231,26 @@ body.rp-wide #rock { right: 228px; }
 
   function finder(nodes) {
     const M = new Map();
-    for (const n of nodes) { const k = norm(n.name), o = M.get(k); if (!o || (n.deg || 0) > (o.deg || 0)) M.set(k, n); }
+    for (const n of nodes) { for (const k of [norm(n.name), norm(n.ja)]) { const o = k && M.get(k); if (k && (!o || (n.deg || 0) > (o.deg || 0))) M.set(k, n); } }
     return (w) => M.get(norm(w)) || (ALIAS[w] || []).map((a) => M.get(norm(a))).find(Boolean) || null;
   }
+  // この板書の人どうしの「影響」の線（街をまたぐ分だけ）
+  function links() {
+    if (U.links) return U.links;
+    const of = new Map(), out = [];
+    for (const b of BOX) for (const w of b.who) { const n = U.find(w); if (n && !of.has(n.id)) of.set(n.id, { id: b.id, n }); }
+    for (const e of ctx.edges()) { if (e.type !== "influence") continue; const a = of.get(e.s), b = of.get(e.t); if (a && b && a.id !== b.id) out.push({ f: a.id, t: b.id, a: a.n, b: b.n }); }
+    return (U.links = out);
+  }
+  function dust() { // 黒板の色の細かい点（字と線がかすれて見える）
+    const c = doc.createElement("canvas"); c.width = c.height = 220;
+    const g = c.getContext("2d"), r = rnd("dust");
+    g.fillStyle = "#235540";
+    for (let i = 0; i < 5200; i++) { g.globalAlpha = 0.25 + r() * 0.5; const q = r() < 0.85 ? 1 : 2; g.fillRect(r() * 220, r() * 220, q, 1); }
+    return `url(${c.toDataURL()})`;
+  }
   const fit = () => Math.min((U.sc.clientWidth - 2) / W, (U.sc.clientHeight - 2) / H);
-  const near = () => Math.max(fit(), Math.min(1.1, Math.max(0.85, (U.sc.clientWidth - 2) / W)));
+  const near = () => Math.max(fit(), Math.min(1.1, Math.max(0.8, (U.sc.clientWidth - 2) / W)));
   // 大きさを変える。(cx, cy) は板書の中の場所で、画面の真ん中に来るようにする
   function zoom(whole, cx, cy) {
     const k = whole ? fit() : near();
@@ -189,8 +261,8 @@ body.rp-wide #rock { right: 228px; }
     if (cx != null) { U.sc.scrollLeft = cx * k - U.sc.clientWidth / 2; U.sc.scrollTop = cy * k - U.sc.clientHeight / 2; }
   }
   function see(b) { // 札で隠れないように、箱を見える所へ
-    const k = S.k, sc = U.sc, bw = BW * k, bh = boxH(b) * k;
-    sc.scrollTo({ left: b.x * k - Math.max(8, (sc.clientWidth - bw) / 2), top: b.y * k - Math.max(8, (sc.clientHeight - bh) / 2), behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+    const k = S.k, sc = U.sc, bw = b.rx * 2 * k, bh = b.ry * 2 * k;
+    sc.scrollTo({ left: (b.x - b.rx) * k - Math.max(8, (sc.clientWidth - bw) / 2), top: (b.y - b.ry) * k - Math.max(8, (sc.clientHeight - bh) / 2), behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
   }
   async function songsOf(b) {
     const R = await ctx.rp(), all = ctx.songs ? await ctx.songs() : [], out = [];
@@ -218,8 +290,8 @@ body.rp-wide #rock { right: 228px; }
     U.svg.classList.add("picked");
     U.svg.querySelector(`.rk-box[data-id="${id}"]`).classList.add("sel");
     for (const l of U.svg.querySelectorAll(".rk-line")) if (l.dataset.f === id || l.dataset.t === id) l.classList.add("sel");
-    const head = el("div", "rk-card-head"), h3 = el("h3", "", b.en === "?" ? b.ja : b.en);
-    if (b.en !== "?") h3.append(el("small", "", b.ja));
+    const head = el("div", "rk-card-head"), h3 = el("h3", "", b.ja);
+    h3.append(el("small", "", b.when));
     head.append(h3, btn("rk-x", "×", () => { close(); const g = U.svg.querySelector(`.rk-box[data-id="${id}"]`); if (g && focus) g.focus({ preventScroll: true }); }, "閉じる"));
     const tools = el("div", "rk-tools"), ul = el("ul", "rk-list"), rows = new Map();
     for (const w of b.who) {
@@ -236,9 +308,22 @@ body.rp-wide #rock { right: 228px; }
       }
       ul.append(li);
     }
-    const rel = (label, ids) => { if (!ids.length) return null; const d = el("div", "rk-rel"); d.append(el("span", "", label)); for (const x of ids) { const q = BY.get(x); d.append(btn("rk-b", q.en === "?" ? q.ja : q.en, () => open(x, focus))); } return d; };
-    const from = rel("ここから来た:", ARROW.filter((a) => a[1] === id && a[2] !== "dash").map((a) => a[0])), to = rel("ここへつながる:", ARROW.filter((a) => a[0] === id && a[2] !== "dash").map((a) => a[1])), by = rel("近い仲間:", ARROW.filter((a) => a[2] === "dash" && (a[0] === id || a[1] === id)).map((a) => (a[0] === id ? a[1] : a[0])));
-    U.card.replaceChildren(...[head, tools, ul, from, to, by].filter(Boolean));
+    // どの人からどの人へ（黒板のデータの「影響」の線。この板書の街どうしの分）
+    const pairs = (label, list, other) => {
+      if (!list.length) return null;
+      const d = el("div"), g = new Map(), u2 = el("ul", "rk-pairs");
+      for (const p of list) { const k = other(p); if (!g.has(k)) g.set(k, []); g.get(k).push(p); }
+      d.append(el("h4", "", label));
+      const row = el("div", "rk-rel");
+      for (const k of g.keys()) { const q = BY.get(k); row.append(btn("rk-b", `${q.ja}（${q.when}）`, () => open(k, focus))); }
+      const named = [...g.values()].map((l) => l.slice(0, 2)).flat().slice(0, 8);
+      for (const p of named) u2.append(el("li", "", `${ctx.name(p.a)} → ${ctx.name(p.b)}`));
+      d.append(u2, row);
+      return d;
+    };
+    const L = links();
+    const from = pairs("影響を受けた街", L.filter((p) => p.t === id), (p) => p.f), to = pairs("影響を与えた街", L.filter((p) => p.f === id), (p) => p.t);
+    U.card.replaceChildren(...[head, el("p", "rk-note", b.note), tools, ul, from, to].filter(Boolean));
     U.card.hidden = false; U.card.scrollTop = 0;
     if (S.whole) zoom(true);
     requestAnimationFrame(() => { if (S.sel === id) see(b); });
@@ -246,7 +331,7 @@ body.rp-wide #rock { right: 228px; }
     glow();
     const { R, list } = await songsOf(b);
     if (S.sel !== id || !R || !list.length) return;
-    const play = (i, one) => { R.start(`♡rock-${id}`, b.en === "?" ? b.ja : b.en, list, i, one ? list[i].artist_id : null, null, "rock"); clearInterval(T); T = setInterval(glow, 300); };
+    const play = (i, one) => { R.start(`♡rock-${id}`, `${b.ja}（${b.when}）`, list, i, one ? list[i].artist_id : null, null, "rock"); clearInterval(T); T = setInterval(glow, 300); };
     tools.append(btn("rk-b rk-play", list.length > 1 ? `▶ 順に聴く（${list.length}曲）` : "▶ 聴く", () => play(0, false)));
     list.forEach((q, i) => rows.get(q.artist_id).append(btn("rk-one", "▶", () => play(i, false), `${q.artist}「${q.title}」を聴く`)));
   }
@@ -259,14 +344,14 @@ body.rp-wide #rock { right: 228px; }
   }
   function build() {
     if (!doc.getElementById("rock-style")) { const st = el("style"); st.id = "rock-style"; st.textContent = css; doc.head.append(st); }
-    V = el("section", "view"); V.id = "rock"; V.setAttribute("aria-label", "ロックの歴史");
+    V = el("section", "view"); V.id = "rock"; V.setAttribute("aria-label", "ロックの街めぐり");
     (doc.getElementById("app") || doc.body).append(V);
     const head = el("div", "rk-head"), z = btn("chip rk-zoom", "全体を見る", () => zoom(!S.whole, (U.sc.scrollLeft + U.sc.clientWidth / 2) / S.k, (U.sc.scrollTop + U.sc.clientHeight / 2) / S.k));
-    head.append(btn("chip rk-back", "← 戻る", () => ctx.back()), el("h2", "", "ロックの歴史"), z);
+    head.append(btn("chip rk-back", "← 戻る", () => ctx.back()), el("h2", "", "ロックの街めぐり"), z);
     const main = el("div", "rk-main"), sc = el("div", "rk-scroll"), card = el("div", "rk-card");
     card.hidden = true; card.setAttribute("aria-live", "off");
     const find = finder(ctx.nodes()), svg = board(find);
-    sc.append(svg); main.append(sc, card); V.append(head, main);
+    const inn = el("div", "rk-in"), du = el("div", "rk-dust"); du.style.backgroundImage = dust(); inn.append(svg, du); sc.append(inn); main.append(sc, card); V.append(head, main);
     U = { z, sc, svg, card, find, src: ctx.nodes() };
     // 箱を押す。PC ではつかんで動かせる（動かしたときは、押したことにしない）
     let dn = null, moved = false;
@@ -276,7 +361,7 @@ body.rp-wide #rock { right: 228px; }
     svg.addEventListener("click", (e) => {
       if (moved) { moved = false; return; }
       const g = e.target.closest(".rk-box");
-      if (g) { if (S.whole && !U.z.hidden) { const b = BY.get(g.dataset.id); zoom(false, b.x + BW / 2, b.y + boxH(b) / 2); } open(g.dataset.id); } else if (S.sel) close();
+      if (g) { if (S.whole && !U.z.hidden) { const b = BY.get(g.dataset.id); zoom(false, b.x, b.y); } open(g.dataset.id); } else if (S.sel) close();
     });
     svg.addEventListener("keydown", (e) => { const g = e.target.closest(".rk-box"); if (g && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); open(g.dataset.id, true); } });
     V.addEventListener("keydown", (e) => { if (e.key === "Escape" && S.sel) { e.stopPropagation(); const id = S.sel; close(); svg.querySelector(`.rk-box[data-id="${id}"]`).focus({ preventScroll: true }); } });
@@ -288,10 +373,10 @@ body.rp-wide #rock { right: 228px; }
     const first = !V;
     if (first) build();
     V.hidden = false;
-    if (first) { zoom(false); U.sc.scrollLeft = 0; U.sc.scrollTop = Math.max(0, 420 * S.k - U.sc.clientHeight / 2); }
+    if (first) { zoom(false); U.sc.scrollLeft = 0; U.sc.scrollTop = Math.max(0, 560 * S.k - U.sc.clientHeight / 2); }
     glow();
     if (!T) T = setInterval(glow, 300);
   }
   function hide() { if (V) V.hidden = true; }
-  window.RockMap = { show, hide, mini, open, BOX, ARROW, boxH, _find: finder, _state: () => ({ sel: S.sel, k: S.k, whole: S.whole }) };
+  window.RockMap = { show, hide, mini, open, BOX, ARROW, MEMO, _pts: pts, _find: finder, _links: () => links(), _state: () => ({ sel: S.sel, k: S.k, whole: S.whole }) };
 })();

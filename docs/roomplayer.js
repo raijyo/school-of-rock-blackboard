@@ -98,7 +98,7 @@ body.rp-wide .handbook { left: calc(50% - 121px); }
     if (S.path) { const pv = doc.getElementById("path"); return !!(pv && !pv.hidden && /^#(\/jp)?\/path\//.test(location.hash)); }
     // その年の音楽（指示書 124）: 年の画面にいる間だけ（ほかへ移ったら小さくして続ける: 122）
     if (S.year) { const yv = doc.getElementById("year"); return !!(yv && !yv.hidden && /^#(\/jp)?\/year\//.test(location.hash)); }
-    // ロックの歴史の板書: 板書の画面にいる間だけ（ほかへ移ったら小さくして続ける）
+    // ロックの街めぐりの板書: 板書の画面にいる間だけ（ほかへ移ったら小さくして続ける）
     if (S.rock) { const kv = doc.getElementById("rock"); return !!(kv && !kv.hidden && /^#(\/jp)?\/rock\//.test(location.hash)); }
     // 今日の時間割（指示書 125）: 時間割の画面にいる間だけ（ほかへ移ったら小さくして続ける）
     if (S.tt) { const tv = doc.getElementById("today"); return !!(tv && !tv.hidden && /^#(\/jp)?\/today\//.test(location.hash)); }
@@ -174,7 +174,7 @@ body.rp-wide .handbook { left: calc(50% - 121px); }
     let k = i;
     // かけられないと覚えている曲は、いつも飛ばす（指示書 112）。この回にかからなかった曲は、次へ進むときだけ飛ばす
     for (let c = 0; c < n && k < n && ((skipBad && S.bad.has(k)) || blockedAt(k)); c++) k++;
-    if (k >= n) { S.state = "done"; S.msg = S.rock ? "この箱の曲の最後まで、かけ終わりました" : S.tt ? "時間割の曲の最後まで、かけ終わりました" : S.year ? "この年の曲の最後まで、かけ終わりました" : S.path ? "道の最後の人まで、かけ終わりました" : S.fav ? "好きな曲の最後まで、かけ終わりました" : "一覧の最後の曲まで、かけ終わりました"; S.P.pause(); tick(); return; }
+    if (k >= n) { S.state = "done"; S.msg = S.rock ? "この街の曲の最後まで、かけ終わりました" : S.tt ? "時間割の曲の最後まで、かけ終わりました" : S.year ? "この年の曲の最後まで、かけ終わりました" : S.path ? "道の最後の人まで、かけ終わりました" : S.fav ? "好きな曲の最後まで、かけ終わりました" : "一覧の最後の曲まで、かけ終わりました"; S.P.pause(); tick(); return; }
     S.i = k;
     const s = S.songs[k];
     S.ui.song.textContent = S.board ? `♪ ${s.title || ""}` : `♪ ${s.artist || ""} — ${s.title || ""}`;
