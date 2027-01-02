@@ -1,7 +1,7 @@
 /* 教室のプレイリストを、その場で聴く（指示書 110）。
  * 一覧の「▶ 聴く」を押したときに初めて読む（廊下を開くときには読まない）。プレーヤーは校長室・図書室と同じ docs/ytplayer.js で、1つだけ作る。
  * - 1曲終わったら一覧の次の曲へ。かけられない曲は飛ばして、一覧のその曲に「ここではかけられません」。続けて3曲かけられなかったら止める
- * - 一覧を閉じても、教室・その教室の黒板・解説にいる間はかかり続ける。教室を出たら止める
+ * - 一覧を閉じても、教室・その教室の黒板・解説にいる間は、今の大きさでかかり続ける。ほかへ移ったら、プレーヤーを小さくして続ける（指示書 122。止めるのは「止める」「×」と校長室）
  * - 画面の端の小さなプレーヤー: YouTube の映像（200×200 より小さくしない）・曲名・止める・次へ・一覧に戻る。PC は消えない音量のつまみ（校長室と同じ値）
  * - 置き方: 縦長の画面（スマホ）は下、横長の画面（PC）は右上。教室の絵は、そのぶん空けて描き直す（docs/school.js の resize）。
  *   黒板と解説は、画面をそのぶん狭くする（プレーヤーの下に黒板の字や解説の字が隠れないように）
@@ -101,17 +101,19 @@ body.rp-wide .handbook { left: calc(50% - 121px); }
       if (hb && !hb.hidden) return true;
       return !!(school && !school.hidden && (school.dataset.place === "corridor" || school.dataset.place === "classroom"));
     }
+    // 解説（深い解説・図書室の本）は、開く前の画面が曲をかけた所（教室・その黒板）だったときだけ、同じ所とみなす（指示書 122）
+    const dp = doc.getElementById("deep");
+    if ((dp && !dp.hidden) || /^#(\/jp)?\/deep\//.test(location.hash)) { if (S.deepHome == null) S.deepHome = !!S.lastHere; return S.deepHome; }
+    S.deepHome = null;
+    return (S.lastHere = baseHere(school));
+  }
+  function baseHere(school) {
     if (S.board) {
-      // 黒板から聴いたとき（指示書 115）: どの教室の黒板でも、解説でも続ける。学校（廊下・教室）やほかの部屋へ移ったら止める
+      // 黒板から聴いたとき（指示書 115）: どの教室の黒板でも続ける。学校（廊下・教室）やほかの部屋へ移ったら、小さくして続ける（122）
       if (school && !school.hidden) return false;
-      const dp = doc.getElementById("deep");
-      if ((dp && !dp.hidden) || /^#\/deep\//.test(location.hash)) return true;
       return /^#\/(jp\/)?room\/|^#\/music\/./.test(location.hash);
     }
     if (school && !school.hidden) return school.dataset.place === "classroom" && window.PlaylistButton && window.PlaylistButton.room && window.PlaylistButton.room() === S.room;
-    const deep = doc.getElementById("deep");
-    if (deep && !deep.hidden) return true;
-    if (/^#\/deep\//.test(location.hash)) return true; // 解説を開くところ
     const m = /^#\/room\/([^/]+)/.exec(location.hash);
     return !!(m && decodeURIComponent(m[1]) === S.room);
   }
@@ -125,7 +127,9 @@ body.rp-wide .handbook { left: calc(50% - 121px); }
     toggle: () => { S.note = ""; const st = S.P && S.P.state(); if (st === "playing" || st === "buffering") { S.P.pause(); S.state = "paused"; } else if (S.P) { S.P.play(); S.state = "playing"; } tick(); },
     extra: [{ k: "next", text: "次へ", click: () => { S.note = ""; S.pick = S.i + 1; go(S.i + 1, true); } }],
     close: { k: "list", text: "一覧に戻る", click: () => { if (S.single) { stop(); return; } if (S.fav) { if (window.__handbook && window.__handbook.open) window.__handbook.open(); return; } if (S.path) { stop(); return; } if (window.PlaylistButton && window.PlaylistButton.openList) window.PlaylistButton.openList(S.room, S.name, S.songs); } },
-    onYield: () => { if (S.state === "playing" || S.state === "loading") stop(); },
+    quit: () => stop(), // 小さいときの「×」（指示書 122）
+    // ほかの所で曲が始まったら止める。止めてあっても片付ける（小さいプレーヤーが2つ並ばないように。指示書 122）
+    onYield: () => stop(),
     onPlace: (changed) => { if (changed) window.dispatchEvent(new Event("resize")); placeSign(); }, // 教室の絵を、プレーヤーのぶん空けて描き直す
   });
   // mode: "fav"（好きな曲。true も同じ）か "path"（2人をつなぐ道）
@@ -135,7 +139,7 @@ body.rp-wide .handbook { left: calc(50% - 121px); }
     if (!!board !== !!S.board && S.dock) stop(); // 教室と黒板では、続ける場所が違うので、プレーヤーを作り直す
     if (S.room !== room || !S.dock) { stop(); S.room = room; S.name = name; S.songs = songs; S.bad = new Set(); S.codes = new Map(); }
     else if (single || S.single) { S.name = name; S.bad = new Set(); S.codes = new Map(); S.msg = ""; } // 同じプレーヤーで、一覧と名札の1曲を入れかえる（指示書 114）
-    S.songs = songs; S.single = single; S.who = single ? one : null; S.board = board || null; S.fav = fav; S.path = path;
+    S.songs = songs; S.single = single; S.who = single ? one : null; S.board = board || null; S.fav = fav; S.path = path; S.lastHere = true; S.deepHome = null;
     addStyle(); // 教室の絵・黒板を、プレーヤーのぶん空ける決まり
     if (!S.dock) {
       const Dk = await loadDock();
@@ -187,7 +191,9 @@ body.rp-wide .handbook { left: calc(50% - 121px); }
   }
   function tick() {
     if (!S.P || !S.dock) return;
-    if (!here()) { stop(); return; }
+    // 曲をかけた所を離れても止めない。プレーヤーを小さくして、止めるまで続ける（指示書 122）。校長室に入ったら止める
+    if (window.Dock && window.Dock.officeNow()) { stop(); return; }
+    S.D.mini(!here());
     placeSign();
     const st = S.P.state();
     if (S.state === "paused" && st === "playing") { S.state = "playing"; S.msg = ""; } // 映像の中の ▶ で始めたとき

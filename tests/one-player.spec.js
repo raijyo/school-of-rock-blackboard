@@ -54,7 +54,11 @@ test("1つの部品（118）: 教室のプレイリスト → 黒板の探す窓
     await expect.poll(() => docks(page), { timeout: 10_000 }).toEqual(["ss-dock"]);
     await expect.poll(() => playing(page), { timeout: 10_000 }).toBe(1);
     await expect.poll(() => page.evaluate(() => window.SongSearch._state().yt), { timeout: 10_000 }).toBe("playing");
+    // 探す窓を閉じても止まらず、プレーヤーが小さくなる（指示書 122）。「×」で止める
     await page.locator("#search-sheet .sheet-close").click();
+    await expect(page.locator("#ss-dock.mini")).toBeVisible({ timeout: 3000 });
+    expect(await playing(page), "窓を閉じても").toBe(1);
+    await page.locator("#ss-dock .ss-x").click();
     await expect.poll(() => docks(page), { timeout: 3000 }).toEqual([]);
   };
   await search("purple haze", "Purple Haze");
@@ -67,7 +71,7 @@ test("1つの部品（118）: 教室のプレイリスト → 黒板の探す窓
   await search("satisfaction", "Satisfaction");
 });
 
-test("特別授業（118）: 全曲紹介で、学校の中に動画がある曲だけ「▶ 1曲聴く」が出て、ページを移らずにかかる。授業を閉じると止まる", async ({ page }, testInfo) => {
+test("特別授業（118）: 全曲紹介で、学校の中に動画がある曲だけ「▶ 1曲聴く」が出て、ページを移らずにかかる。授業を閉じても小さくなって続き（122）、「×」で止まる", async ({ page }, testInfo) => {
   test.setTimeout(120_000);
   await useFakeYT(page, { dur: 600 });
   await mockDB(page);
@@ -104,6 +108,9 @@ test("特別授業（118）: 全曲紹介で、学校の中に動画がある曲
   });
   expect(hit, "プレーヤーに隠れる物").toEqual([]);
   await page.locator("#lesson-back").click();
+  await expect(page.locator("#ss-dock.mini")).toBeVisible({ timeout: 5000 });
+  expect(await playing(page), "授業を閉じても（122）").toBe(1);
+  await tap(page, testInfo, page.locator("#ss-dock .ss-x"));
   await expect(page.locator("#ss-dock")).toHaveCount(0, { timeout: 3000 });
   expect(await playing(page)).toBe(0);
 });

@@ -170,6 +170,25 @@ test("長い文（117）: 教室のプレーヤー。いちばん長い曲名と
   await eachSize(page, testInfo, () => look(page, testInfo, "教室のプレーヤー", "#rp-dock"));
 });
 
+test("長い文（122）: 移ったあとの小さくしたプレーヤー。いちばん長い曲名と人の名前で、廊下・図書室・解説に移った状態（スマホの横向きも）", async ({ page }, testInfo) => {
+  test.setTimeout(150_000);
+  await useFakeYT(page, { dur: 900 });
+  await toRock(page);
+  await page.evaluate((x) => window.RoomPlayer.start("rock", "ロック", [{ video_id: "lt_ok_00122", title: x.title, artist: x.name }, { video_id: "lt_ok_00123", title: x.title, artist: x.name }], 0), L);
+  await expect(page.locator("#rp-dock")).toBeVisible({ timeout: 10_000 });
+  const sizes = testInfo.project.name === "PC" ? [[1280, 800]] : [[360, 740], [360, 640], [740, 360]];
+  for (const [h, n] of [["#/library/", "図書室"], ["#/deep/0383dadf-2a4e-4d10-a46a-e9e041da8eb3", "解説"], ["#/", "廊下"]]) {
+    await page.evaluate((x) => { location.hash = x; }, h);
+    await expect(page.locator("#rp-dock.mini")).toBeVisible({ timeout: 20_000 });
+    for (const [w, hh] of sizes) {
+      await page.setViewportSize({ width: w, height: hh });
+      await page.waitForTimeout(600);
+      await look(page, testInfo, `小さくしたプレーヤー（${n}）`, "#rp-dock");
+    }
+    if (testInfo.project.name !== "PC") await page.setViewportSize({ width: 360, height: 740 });
+  }
+});
+
 test("長い文（117）: 黒板のプレーヤー（人の名前のボタンつき）。いちばん長い名前と曲名、「かけられませんでした」の知らせ", async ({ page }, testInfo) => {
   test.setTimeout(120_000);
   await useFakeYT(page, { dur: 600, bad: ["lt_bad_0002"], code: 150 });

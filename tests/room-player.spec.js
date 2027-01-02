@@ -118,7 +118,7 @@ test("かけられない曲は飛ばして「ここではかけられません�
   for (const i of [2, 3, 4]) await expect(page.locator(".playlist-list > li").nth(i)).toContainText("ここではかけられません");
 });
 
-test("一覧を閉じてもかかり続け、黒板を開いてもかかり、教室を出ると止まる", async ({ page }, testInfo) => {
+test("一覧を閉じてもかかり続け、黒板を開いてもかかり、教室を出ても小さくなって続き（122）、「×」で止まる", async ({ page }, testInfo) => {
   test.skip(testInfo.project.name === "スマホ（速さ）");
   test.setTimeout(90_000);
   await useFakeYT(page, { dur: 600 });
@@ -141,9 +141,12 @@ test("一覧を閉じてもかかり続け、黒板を開いてもかかり、�
   expect(over, "黒板とプレーヤーが重ならない").toBe(false);
   await tap(page, testInfo, page.locator("#to-hallway"));
   await expect.poll(() => scene(page), { timeout: 20_000 }).toBe("corridor");
+  await expect(page.locator("#rp-dock.mini")).toBeVisible();
+  expect(await playing(page), "廊下でも（122）").toBe(1);
+  await tap(page, testInfo, page.locator("#rp-dock .rp-x"));
   await expect.poll(() => playing(page), { timeout: 5000 }).toBe(0);
   await expect(page.locator("#rp-dock")).toHaveCount(0);
-  expect(await page.evaluate(() => document.body.classList.contains("rp-dock"))).toBe(false);
+  expect(await page.evaluate(() => document.body.classList.contains("rp-dock") || document.body.classList.contains("dk-away"))).toBe(false);
 });
 
 test("2か所から同時に鳴らない: 教室 → 解説の曲、解説の曲 → 教室", async ({ page }, testInfo) => {

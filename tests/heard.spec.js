@@ -180,8 +180,11 @@ test("手帳: 新しい順に10曲、「もっと見る」で続き。押すと�
   await tap(page, testInfo, lis.nth(5).locator(".hd-del"));
   await expect(lis).toHaveCount(11);
   expect((await heard(page)).some((x) => x.v === "vid00000005"), "消した曲").toBe(false);
-  // 手帳を閉じると止まる
+  // 手帳を閉じても止まらず、プレーヤーが小さくなる（指示書 122）。「×」で止まる
   await page.evaluate(() => { document.getElementById("handbook").hidden = true; });
+  await expect(page.locator("#hd-dock.mini")).toBeVisible({ timeout: 5000 });
+  expect(await playing(page), "手帳を閉じても").toBe(1);
+  await tap(page, testInfo, page.locator("#hd-dock .hd-x"));
   await expect(page.locator("#hd-dock")).toHaveCount(0, { timeout: 5000 });
   await page.evaluate(() => window.__handbook.open());
   await expect(lis.first()).toBeVisible();
@@ -242,7 +245,7 @@ for (const vp of [{ width: 360, height: 740 }, { width: 1280, height: 800 }]) {
     await expect(page.locator("#hd-dock")).toBeVisible();
     await expect(page.locator("#hd-dock .hd-msg")).toHaveText("この曲は今かけられません", { timeout: 10_000 });
     const dock = await page.evaluate(() => {
-      const d = document.getElementById("hd-dock").getBoundingClientRect(), R = [...document.querySelectorAll("#hd-dock .hd-song, #hd-dock .hd-msg, #hd-dock button")].map((e) => [e.className, e.getBoundingClientRect()]), out = [];
+      const d = document.getElementById("hd-dock").getBoundingClientRect(), R = [...document.querySelectorAll("#hd-dock .hd-song, #hd-dock .hd-msg, #hd-dock button")].map((e) => [e.className, e.getBoundingClientRect()]).filter(([, r]) => r.width), out = []; // 出ていない物（小さいときだけの「×」）は見ない
       R.forEach(([n, a], i) => {
         if (a.bottom > Math.min(d.bottom, innerHeight) + 0.5 || a.right > d.right + 0.5) out.push(`${n} がはみ出す`);
         if (i && a.top < R[i - 1][1].bottom - 0.5) out.push(`${R[i - 1][0]} と ${n} が重なる`);
