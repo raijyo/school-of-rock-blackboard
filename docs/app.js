@@ -656,8 +656,13 @@
           renderAbout();
         } }, on ? "係をやめる" : "リクエスト係の端末にする")),
       debugSection(),
+      // 不具合の記録（指示書 126）: いちばん下。窓は docs/logwin.js（押したときに読む）
+      sec("不具合の記録",
+        h("p", {}, "この端末で起きたエラーや、曲がかからなかったときの記録を見て、コピーできます。記録はこの端末の中だけにあり、どこにも送りません。"),
+        h("button", { class: "chip about-log", type: "button", onclick: (e) => openLogWin(e.currentTarget) }, "不具合の記録を見る")),
     );
   }
+  function openLogWin(from) { window.loadJS("logwin.js", "LogWin").then((W) => { if (W) W.open(from); }).catch(() => toast("記録の窓を読み込めませんでした")); }
 
   // ---------------------------------------------------------------- デバッグ（指示書 061・070）
   // 合言葉が合ったら、トリビアと謎解きのアイテムを全部持ち、トリビアも全部聞き、謎も全部解けた状態にする（070）。
@@ -737,7 +742,8 @@
       if (debugOn()) {
         box.append(h("button", { type: "button", class: "chip debug-stop", onclick: debugStop }, "デバッグをやめる"),
           h("button", { type: "button", class: "chip debug-clear", onclick: debugClearAll }, "謎だけ最初から"),
-          h("button", { type: "button", class: "chip debug-fill", onclick: debugFillAll }, "全部そろえる"));
+          h("button", { type: "button", class: "chip debug-fill", onclick: debugFillAll }, "全部そろえる"),
+          h("button", { type: "button", class: "chip debug-log", onclick: (e) => openLogWin(e.currentTarget) }, "不具合の記録"));
         return;
       }
       // 合言葉は日本語。type="password" だと、スマホのキーボードが英数字だけになり日本語を打てない
@@ -1733,6 +1739,9 @@
       state.deepFromApp = false;
       hideDeep();
     }
+    // 2人をつなぐ道（120）とその年の音楽（124）の画面は、ほかの画面へ移ったら閉じる（このサイトについて・校内News などへ移ったときも、上に残らないように）
+    if (window.PathView && !/^#(\/jp)?\/path\//.test(location.hash)) window.PathView.hide();
+    if (window.YearView && !/^#(\/jp)?\/year\//.test(location.hash)) window.YearView.hide();
     // 今日の時間割（125）の画面は、ほかの画面へ移ったら閉じる（このサイトについて などへ移ったときも、上に残らないように）
     if (window.Timetable && !/^#(\/jp)?\/today\/?$/.test(location.hash)) window.Timetable.hide();
     if (window.Office && !/^#(\/jp)?\/office\/?$/.test(location.hash)) window.Office.hide(); // 校長室（指示書 074）から出た

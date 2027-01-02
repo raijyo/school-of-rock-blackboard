@@ -106,6 +106,10 @@ test("その年の音楽（124）: 「順に聴く」で続けてかかり、か
   await expect(page.locator("#rp-dock .rp-msg")).toHaveText("この年の曲の最後まで、かけ終わりました");
   expect((await yst(page)).y, "次の年へは進まない").toBe(1971);
   await page.evaluate(() => { window.__officeSpeed = 1; });
+  // ほかの画面（このサイトについて）へ移ったら、年の画面は上に残らない（指示書 126 の作業で見つけた）
+  await page.evaluate(() => { location.hash = "#/about"; });
+  await expect(page.locator("#about")).toBeVisible({ timeout: 20_000 });
+  await expect(page.locator("#year")).toBeHidden();
 });
 
 test("その年の音楽（124）: 人を押すとその人の黒板へ、「戻る」で同じ年へ。廊下のメニューと黒板の年の目もりから開く", async ({ page }, testInfo) => {

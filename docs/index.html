@@ -28,6 +28,73 @@
 <link href="https://fonts.googleapis.com/css2?family=Yomogi&display=swap" rel="stylesheet">
 <!-- style.css が届くまでは、白い画面や崩れた画面を見せない -->
 <style>html, body { margin: 0; background: #2b2219; color: #f4f1e6; } #app { visibility: hidden; }</style>
+<script id="bb-log">
+  // 不具合の記録（指示書 126）。エラー・約束の失敗・ファイルの読み込みの失敗・曲のプレーヤーの出来事・画面の移り変わりを、
+  // この端末の中だけに、新しいものから300件まで残す（"debug.log"。どこにも送らない。ほかの端末へも移さない）。
+  // 続けて同じものが来たら1件にまとめて数える（×12）。書くのは2秒ごとにまとめて（動きを遅くしない）。窓は docs/logwin.js
+  // 入力欄の中身（探した言葉・進路相談の答え・デバッグの合言葉・名前）は残さない: 記録に入る字に、今の入力欄の字があれば伏せる
+  window.bbLog = (() => {
+    const KEY = "debug.log", MAX = 300;
+    let list = null, dirty = false, timer = 0, spent = 0;
+    // この記録の仕組みが使った時間（確認で、動きを遅くしていないかを見る）
+    let depth = 0;
+    const timed = (f) => function () { const t0 = depth++ ? 0 : performance.now(); try { return f.apply(this, arguments); } finally { if (!--depth) spent += performance.now() - t0; } };
+    const load = () => {
+      if (list) return list;
+      try { list = JSON.parse(localStorage.getItem(KEY) || "[]"); } catch (_) { list = null; }
+      if (!Array.isArray(list)) list = [];
+      return list;
+    };
+    const flush = timed(() => { clearTimeout(timer); timer = 0; if (!dirty) return; dirty = false; try { localStorage.setItem(KEY, JSON.stringify(load().slice(0, MAX))); } catch (_) { /* 書けなくても、その場では見られる */ } });
+    const later = () => { dirty = true; if (!timer) timer = setTimeout(flush, 2000); };
+    const clip = (v) => String(v == null ? "" : v).replace(/\s+/g, " ").trim().slice(0, 240);
+    const hide = (t) => {
+      for (const e of document.querySelectorAll("input:not([type]), input[type=text], input[type=search], input[type=password], input[type=email], input[type=tel], textarea:not([readonly])")) {
+        const v = String(e.value || "").trim();
+        if (v.length >= 2 && t.includes(v)) t = t.split(v).join("［入力］");
+      }
+      return t;
+    };
+    // ファイルの場所は、このサイトの中なら名前だけ（? より後ろは入れない）
+    const where = (u) => {
+      try { const x = new URL(String(u), location.href); return x.origin === location.origin ? x.pathname.replace(/^.*\/(?=[^/]*$)/, "") || "/" : x.host + x.pathname; } catch (_) { return clip(u).replace(/[?#].*$/, ""); }
+    };
+    // 画面の住所は、? と、進路相談などの入力が入りうる所より後ろを入れない
+    const screen = (h) => String(h || "#/").replace(/\?.*$/, "");
+    const add = timed(function (k, m, fail) {
+      const L = load(), msg = hide(clip(m)), top = L[0], now = Date.now();
+      if (top && top.k === k && top.m === msg) { top.n = (top.n || 1) + 1; top.t = now; }
+      else { L.unshift({ t: now, k, m: msg, f: fail ? 1 : 0, n: 1 }); if (L.length > MAX) L.length = MAX; }
+      later();
+      if (typeof window.__bbLogChanged === "function") window.__bbLogChanged();
+    });
+    addEventListener("error", timed((e) => {
+      const t = e.target;
+      if (t && t !== window && t.tagName && (t.src || t.href)) add("load", `読み込めない: ${where(t.src || t.href)}`, true);
+      else add("error", `${(e.error && e.error.message) || e.message || "エラー"}${e.filename ? `（${where(e.filename)} ${e.lineno || 0}行）` : ""}`, true);
+    }), true);
+    addEventListener("unhandledrejection", timed((e) => {
+      const r = e.reason;
+      add("promise", `約束の失敗: ${r && typeof r === "object" ? r.message || r.name || String(r) : r}`, true);
+    }));
+    addEventListener("hashchange", () => add("screen", `画面: ${screen(location.hash)}`));
+    addEventListener("pagehide", flush);
+    document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") flush(); });
+    const f0 = window.fetch;
+    const watch = timed((p, u) => {
+      const url = u && typeof u === "object" && "url" in u ? u.url : u;
+      p.then((r) => { if (r && !r.ok && r.status && r.status !== 304) add("load", `読み込めない: ${where(url)}（${r.status}）`, true); },
+        (err) => { if (!(err && err.name === "AbortError")) add("load", `読み込めない: ${where(url)}（${(err && err.message) || "つながらない"}）`, true); });
+    });
+    if (f0) window.fetch = function (u) {
+      const p = f0.apply(this, arguments);
+      watch(p, u);
+      return p;
+    };
+    add("screen", `開いた: ${screen(location.hash)}`);
+    return { add, list: () => load().slice(), clear: () => { list = []; dirty = true; flush(); }, flush, where, cost: () => spent, _reset: () => { spent = 0; } };
+  })();
+</script>
 <script>
   // 更新のあと、ブラウザに残った古い style.css・app.js を使わないように、毎回サーバーに「変わったか」を
   // 確かめてから読み込む（変わっていなければ 304 が返るだけで、中身は送られない）。

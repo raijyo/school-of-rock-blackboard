@@ -53,6 +53,7 @@
   "season-art.spec.js": 64.3,
   "news-board.spec.js": 62.1,
   "read-next.spec.js": 60,
+  "log-window.spec.js": 240,
   "by-year.spec.js": 90,
   "timetable.spec.js": 120,
   "library-new.spec.js": 55.3,

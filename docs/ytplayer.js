@@ -66,9 +66,30 @@
   }
   function create(box, opts = {}) {
     const fake = window.__OfficePlayer && window.__OfficePlayer(box);
-    if (fake) return only({ P: fake, opts }, opts, fake);
-    const P = make0(box, opts), me = { P, opts };
+    if (fake) return only({ P: logged(fake), opts }, opts, fake);
+    const P = logged(make0(box, opts)), me = { P, opts };
     return only(me, opts, P);
+  }
+  // 不具合の記録（指示書 126。index.html の window.bbLog）に、読んだ動画の番号・状態の変わり目・YouTube の番号つきの失敗を残す
+  function logged(P) {
+    if (!P || P.__logged) return P;
+    P.__logged = true;
+    const L = () => window.bbLog;
+    let id = null, last = null;
+    const load0 = P.load.bind(P), state0 = P.state.bind(P);
+    P.load = (v) => { id = v; last = null; if (L()) L().add("player", `曲を読む: ${v}`); return load0(v); };
+    P.state = () => {
+      const s = state0();
+      if (s !== last && id) {
+        last = s;
+        if (L()) {
+          if (s === "error") { const inf = P.info ? P.info() : null; L().add("player", `かけられない: ${id}（${inf && inf.err != null ? inf.err : inf && inf.ready === false ? "準備できず" : "番号なし"}）`, true); }
+          else L().add("player", `${id}: ${s}`);
+        }
+      }
+      return s;
+    };
+    return P;
   }
   function make0(box, opts) {
     const vol = () => (opts.volume ? opts.volume() : 70);

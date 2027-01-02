@@ -72,7 +72,8 @@ async function openAbout(page) {
   await expect(page.locator("#about .rec-export")).toBeVisible({ timeout: 30_000 });
 }
 const carried = (page) => page.evaluate(() => { const out = {}; for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (window.Record.kindOf(k)) out[k] = localStorage.getItem(k); } return out; });
-const allLS = (page) => page.evaluate(() => { const out = {}; for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); out[k] = localStorage.getItem(k); } return out; });
+// 不具合の記録（指示書 126 の "debug.log"）は、ページを開くたびに「開いた」などが増える、その端末の出来事の記録なので比べない（移す記録ではない）
+const allLS = (page) => page.evaluate(() => { const out = {}; for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k !== "debug.log") out[k] = localStorage.getItem(k); } return out; });
 const J = (s) => { try { return JSON.parse(s); } catch (_) { return s; } };
 async function exportFile(page) {
   const [dl] = await Promise.all([page.waitForEvent("download"), page.locator("#about .rec-export").click()]);
