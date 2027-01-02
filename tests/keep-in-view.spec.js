@@ -88,7 +88,7 @@ async function tap(page, testInfo, x, y) {
 
 for (const [label, hash] of [["世界", "#/"], ["日本", "#/jp/"]]) {
   test(`押した物を画面に残す（047）: ${label}の廊下で、左に生徒がいるまま右端まで見渡して押すと、押した物と吹き出しがずっと画面の中にある`, async ({ page }, testInfo) => {
-    test.setTimeout(180_000);
+    test.setTimeout(300_000); // 端まで4回なぞるので、廊下の長さのぶんかかる（前から2.9分。ホールを広げて3分を超えた）
     const kinds = [["spot", (t) => t.id.startsWith("spot-")], ["door", (t) => t.id.startsWith("door-")], ["npc", (t) => t.id.startsWith("npc-")], ["notice", (t) => t.id === "notice"]];
     const done = [];
     for (const [kind, pick] of kinds) {

@@ -165,6 +165,7 @@ const SCREENS = [
   { n: "2人をつなぐ道", h: `#/path/${BEATLES}/${QUEEN}/`, ready: (page) => expect(page.locator("#path .path-step").first()).toBeVisible({ timeout: 20_000 }), end: "path" },
   { n: "その年の音楽", h: "#/year/1971", ready: (page) => expect(page.locator("#year .yr-title")).toHaveText("1971年", { timeout: 30_000 }), end: "year" },
   { n: "今日の時間割", h: "#/today/", ready: (page) => expect(page.locator("#today .tt-row")).toHaveCount(4, { timeout: 30_000 }), end: "today" },
+  { n: "ロックの歴史", h: "#/rock/", ready: (page) => expect(page.locator("#rock .rk-svg")).toBeVisible({ timeout: 30_000 }), end: "page" },
   { n: "持ち物", h: "#/", ready: async (page) => { await expect.poll(() => scene(page), { timeout: 20_000 }).toBe("corridor"); await page.locator("#items-open").click(); await expect(page.locator(".items-panel")).toBeVisible(); } },
   { n: "校内マップ", h: "#/", ready: async (page) => { await expect.poll(() => scene(page), { timeout: 20_000 }).toBe("corridor"); await page.locator("#mini-map").click(); await expect(page.locator(".bigmap")).toBeVisible(); } },
   { n: "生徒手帳", h: "#/", ready: async (page) => { await expect.poll(() => scene(page), { timeout: 20_000 }).toBe("corridor"); await page.evaluate(() => window.__handbook.open()); await expect(page.locator("#handbook")).toBeVisible(); } },
