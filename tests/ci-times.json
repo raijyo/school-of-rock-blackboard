@@ -57,6 +57,7 @@
   "by-year.spec.js": 90,
   "year-room.spec.js": 120,
   "menu-groups.spec.js": 70,
+  "rockmap-pinch.spec.js": 45,
   "stable-faces.spec.js": 50,
   "year-room-phone.spec.js": 40,
   "long-play.spec.js": 120,
