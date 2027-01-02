@@ -18,7 +18,8 @@
     const quiet = () => { for (const o of all) if (o.P !== P) { try { o.P.pause(); } catch (_) { /* よい */ } if (o.opts.onYield) o.opts.onYield(); } };
     P.load = (id) => { quiet(); me.id = id; me.ms = 0; me.kept = false; me.at = 0; load(id); };
     P.play = () => { quiet(); play(); };
-    P.dispose = () => { all.delete(me); };
+    // 使い終わったら、プレーヤーの中身も片づける（YouTube の側に残ったままにしない。指示書 129）
+    P.dispose = () => { all.delete(me); try { if (P.destroy) P.destroy(); } catch (_) { /* よい */ } };
     all.add(me);
     if (!watching) watching = setInterval(watch, 500);
     return P;
@@ -126,6 +127,7 @@
       volume(v) { call("unMute"); call("setVolume", v); },
       state() { return st; },
       info() { return { st, ready, err, api: !!(window.YT && window.YT.Player), raw: call("getPlayerState"), frame: !!box.querySelector("iframe") }; },
+      destroy() { want = null; ready = false; call("destroy"); p = null; },
     };
   }
   window.YTPlayer = { create, fine: FINE, heard: heardList, heardDrop, fav: favList, favHas, favSet };

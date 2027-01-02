@@ -28,6 +28,8 @@ module.exports = function fakeYT() {
       time() { step(); return t; },
       duration() { return id ? dur() : 0; },
       state() { step(); return window.__fakeYTForce || st; },
+      // 使い終わったプレーヤー（指示書 129）: 数える一覧から外し、枠も外す
+      destroy() { step(); st = "paused"; const a = window.__fakeYTAll || [], k = a.indexOf(P); if (k >= 0) a.splice(k, 1); el.remove(); },
       info() { const c = cfg(), code = c.codes && id in c.codes ? c.codes[id] : c.code; return { st, ready: !c.notReady, err: st === "error" && code != null ? code : null }; },
     };
     window.__fakeYTPlayer = P;
