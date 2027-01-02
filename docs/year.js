@@ -99,6 +99,17 @@
 #year .yr-go.has-face > .yr-t, #year .yr-go.has-face > .yr-a { grid-column: 2; }
 body.rp-tall #year { bottom: calc(212px + env(safe-area-inset-bottom)); }
 body.rp-wide #year { right: 228px; }
+/* PC の広い画面（指示書 128）: 中身を真ん中に寄せ、曲 | アルバム・始めた人 の2列に。絵は大きく真ん中に。
+   幅は画面の幅でなく、この画面の幅で決める（小さいプレーヤーが出て幅が縮んだときも崩れない） */
+#year { container: yrv / inline-size; }
+#year .yr-page { max-width: 1320px; margin: 0 auto; }
+@container yrv (min-width: 1024px) {
+  #year .yr-roomwrap { max-width: none; }
+  #year .yr-room { margin: 0 auto; }
+  #year .yr-body { max-width: none; display: grid; grid-template-columns: repeat(2, minmax(0, 640px)); column-gap: 32px; justify-content: center; align-items: start; }
+  #year .yr-body.one { grid-template-columns: minmax(0, 640px); }
+  #year .yr-body > :not(.yr-col) { grid-column: 1 / -1; }
+}
 `;
   function el(tag, cls, text) { const e = doc.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
   function btn(cls, text, click, label) { const b = el("button", cls, text); b.type = "button"; if (label) b.setAttribute("aria-label", label); b.addEventListener("click", click); return b; }
@@ -150,7 +161,9 @@ body.rp-wide #year { right: 228px; }
     strip.addEventListener("click", (e) => { const b = e.target.closest("button[data-y]"); if (b) go(+b.dataset.y); });
     const body = el("div", "yr-body");
     const roomWrap = el("div", "yr-roomwrap");
-    v.append(head, sub, roomWrap, steps, strip, body);
+    const page = el("div", "yr-page");
+    page.append(head, sub, roomWrap, steps, strip, body);
+    v.append(page);
     roomWrap.append(roomBox());
     S.ui = { min: ix.min, max: ix.max, ix, title, sub, prev, next, strip, yb, body, cur: null };
     return S.ui;
@@ -181,10 +194,11 @@ body.rp-wide #year { right: 228px; }
       s.scrollLeft = Math.max(0, c.offsetLeft - s.clientWidth / 2 + c.offsetWidth / 2);
     }
     doc.title = `${y}年の音楽 — 音楽の学校`;
-    const parts = [];
+    const parts = [], colA = [], colB = [];
     if (!b.songs.length && !b.albums.length && !b.people.length) parts.push(el("p", "yr-empty", "この年の記録は、まだありません"));
-    // 曲
+    // 曲（PC の広い画面では左の列。指示書 128）
     if (b.songs.length) {
+      const parts = colA;
       parts.push(el("h3", "", `この年の曲（${b.songs.length}曲）`));
       const can = b.songs.filter((s) => s.v && !blocked(s.v));
       if (can.length) { const tl = el("div", "yr-tools"); tl.append(btn("btn yr-all", `▶ 順に聴く（${can.length}曲）`, () => play(can, 0, false))); parts.push(tl); }
@@ -201,8 +215,9 @@ body.rp-wide #year { right: 228px; }
       parts.push(ul);
       if (b.songs.length > S.more.s) parts.push(btn("btn yr-more yr-more-s", `もっと見る（あと${b.songs.length - S.more.s}曲）`, () => { S.more.s += SONGS; draw(S.y); }));
     }
-    // アルバム
+    // アルバム（広い画面では右の列）
     if (b.albums.length) {
+      const parts = colB;
       parts.push(el("h3", "", `この年のアルバム（${b.albums.length}枚）`));
       const ul = el("ul", "yr-albums");
       for (const a of b.albums.slice(0, S.more.a)) {
@@ -215,8 +230,9 @@ body.rp-wide #year { right: 228px; }
       parts.push(ul);
       if (b.albums.length > S.more.a) parts.push(btn("btn yr-more yr-more-a", `もっと見る（あと${b.albums.length - S.more.a}枚）`, () => { S.more.a += ALBUMS; draw(S.y); }));
     }
-    // 始めた人
+    // 始めた人（広い画面では右の列の、アルバムの下）
     if (b.people.length) {
+      const parts = colB;
       parts.push(el("h3", "", `この年に始めた人（${b.people.length}組）`));
       const box = el("div", "yr-people");
       for (const n of b.people.slice(0, S.more.p)) {
@@ -228,6 +244,8 @@ body.rp-wide #year { right: 228px; }
       parts.push(box);
       if (b.people.length > S.more.p) parts.push(btn("btn yr-more yr-more-p", `もっと見る（あと${b.people.length - S.more.p}組）`, () => { S.more.p += PEOPLE; draw(S.y); }));
     }
+    for (const c of [colA, colB]) if (c.length) { const d = el("div", `yr-col ${c === colA ? "yr-col-songs" : "yr-col-more"}`); d.append(...c); parts.push(d); }
+    u.body.classList.toggle("one", !colA.length || !colB.length);
     // 画面の終わりに足すもの（今日の時間割から来たときの「次の時間へ」。指示書 125）
     { const f = ctx.foot && ctx.foot(y); if (f) parts.push(f); }
     u.body.replaceChildren(...parts);
@@ -282,7 +300,10 @@ body.rp-wide #year { right: 228px; }
     r.addEventListener("click", (e) => { if (RM.tag && !RM.tag.contains(e.target) && !e.target.closest(".yr-seat")) closeTag(); });
     RM.el = r; RM.cv = cv;
     if (window.Touch && window.Touch.helpButton) window.Touch.helpButton(r, () => { syncMarks(true); setTimeout(() => syncMarks(), 3000); });
-    window.addEventListener("resize", () => { if (V && !V.hidden && RM.y != null) { const l = pickLay(); if (l !== RM.lay) drawRoom(RM.y, RM.people); else syncMarks(); } });
+    // 幅が変わったら（窓の大きさ、曲のプレーヤーが出た・小さくなった: 指示書 128）、並びか大きさが変わるときだけ描き直す
+    const fit = () => { if (V && !V.hidden && RM.y != null && r.parentNode) { const w = r.parentNode.clientWidth; if (!w || w === RM.aw) return; const l = pickLay(), s1 = Math.max(1, Math.min(4, Math.floor((w >= 1024 ? Math.min(w - 112, 1008) : Math.min(w, 760)) / l.W))); if (l !== RM.lay || s1 !== RM.s) drawRoom(RM.y, RM.people); else { RM.aw = w; syncMarks(); } } };
+    RM.fit = fit;
+    window.addEventListener("resize", () => { if (V && !V.hidden && RM.y != null) { RM.aw = 0; fit(); } });
     return r;
   }
   function pickLay() { const w = (RM.el && RM.el.parentNode ? RM.el.parentNode.clientWidth : 0) || innerWidth; return w >= 560 ? LAY.wide : LAY.tall; }
@@ -299,7 +320,10 @@ body.rp-wide #year { right: 228px; }
     const r = roomBox(), L = pickLay();
     RM.lay = L; RM.y = y; RM.people = people; RM.era = ERA_OF(y);
     const avail = (r.parentNode ? r.parentNode.clientWidth : 0) || innerWidth - 24;
-    RM.s = Math.max(1, Math.min(4, Math.floor(Math.min(avail, 760) / L.W)));
+    // 広い画面（指示書 128）では、右の「？」のぶんを両側に空けて、4倍まで大きく
+    RM.s = Math.max(1, Math.min(4, Math.floor((avail >= 1024 ? Math.min(avail - 112, 1008) : Math.min(avail, 760)) / L.W)));
+    RM.aw = avail;
+    if (window.ResizeObserver && r.parentNode && !RM.ro) { RM.ro = new ResizeObserver(() => RM.fit && RM.fit()); RM.ro.observe(r.parentNode); }
     const s = RM.s, cv = RM.cv, dpr = Math.min(2, window.devicePixelRatio || 1);
     cv.width = L.W * s * dpr; cv.height = L.H * s * dpr;
     cv.style.width = `${L.W * s}px`; cv.style.height = `${L.H * s}px`;
