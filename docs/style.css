@@ -1181,6 +1181,20 @@ body.deep-on { overflow: hidden; }
 .deep-sources a { color: #9fd6f0; word-break: break-all; }
 .deep-sources small { color: #8fa3b5; margin-left: 4px; }
 .deep-close-end { margin-top: 1.5em; background: #13283b; color: #e3eef7; border-color: #6fa8c9; }
+/* 次に読む（指示書 123）: 顔・名前・題・つながりと何分で読めるか。1人が1つの大きなボタン */
+.deep-next { margin-top: 1.8em; padding-top: 1em; border-top: 1px solid rgba(219,229,239,.25); }
+.deep-next[hidden] { display: none; }
+.deep-next h3 { margin: 0 0 .6em; }
+.deep-next-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.deep-next-go { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 64px; padding: 8px 10px; box-sizing: border-box; border: 1px solid #6fa8c9; border-radius: 10px;
+  background: #13283b; color: #e3eef7; font: inherit; text-align: left; cursor: pointer; }
+.deep-next-go:hover, .deep-next-go:focus-visible { background: #1b3a55; }
+.deep-next-go .mini-face { flex: none; border-radius: 50%; }
+.deep-next-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.deep-next-name { font-weight: 700; overflow-wrap: anywhere; line-height: 1.35; }
+.deep-next-read { margin-left: 8px; padding: 0 6px; border-radius: 6px; background: rgba(243,216,107,.18); color: #f3d86b; font-size: 12px; font-weight: normal; white-space: nowrap; }
+.deep-next-title { font-size: 14px; overflow-wrap: anywhere; line-height: 1.4; }
+.deep-next-why { font-size: 13px; color: #a9c4d8; overflow-wrap: anywhere; line-height: 1.35; }
 .deep-loading { opacity: .7; }
 @media (max-width: 640px) { .deep-article { padding: 60px 16px 72px; } .deep-title { font-size: 24px; } }
 /* ---------- 指示書 038: 相談室で黒板にいない人を入れたとき、リクエストの印 ---------- */
