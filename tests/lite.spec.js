@@ -82,7 +82,8 @@ for (const [label, body] of [["形2", () => v2], ["元の形", () => v1]]) {
         const href = img.getAttribute("href") || img.dataset.href || ""; // 画面から遠い人は、近づくまで読み込まない（data-href）
         const vb = img.parentNode.getAttribute("viewBox").split(" ").map(Number);
         const want = [(f[1] % faces.cols) * faces.tile, Math.floor(f[1] / faces.cols) * faces.tile];
-        if (!href.includes(`faces-${f[0]}.jpg`) || vb[0] !== want[0] || vb[1] !== want[1]) out.push(`${g.dataset.id}: ちがう写真 ${href} ${vb}`);
+        const file = faces.names ? faces.names[String(f[0])] : `faces-${f[0]}.jpg`; // 指示書 132: 絵の名前は faces.json の names
+        if (!href.endsWith(`img/${file}`) && !href.includes(`img/${file}?`) || vb[0] !== want[0] || vb[1] !== want[1]) out.push(`${g.dataset.id}: ちがう写真 ${href} ${vb}`);
       }
       return out;
     }, faces);
@@ -157,7 +158,7 @@ async function measure073(page, before) {
       const gz = /\.(jpg|png|woff2?)$/.test(name) ? b.length : zlib.gzipSync(b).length;
       const x = got.get(name) || { raw: 0, gz: 0 };
       got.set(name, { raw: x.raw + b.length, gz: x.gz + gz });
-      if (/^faces-\d+\.jpg$/.test(name) && first == null) first = Date.now() - t0;
+      if (/^faces-\d+(-[0-9a-f]+)?\.jpg$/.test(name) && first == null) first = Date.now() - t0;
     } catch (_) { /* 中身のない応答 */ }
   });
   if (before) {
@@ -167,7 +168,7 @@ async function measure073(page, before) {
       await route.fulfill({ response: res, body });
     });
     await page.route(/\/data\/faces\.json/, async (route) => route.fulfill({ response: await route.fetch({ url: `${PAGES}data/faces.json` }) }));
-    await page.route(/\/img\/faces-\d+\.jpg/, async (route) => {
+    await page.route(/\/img\/faces-\d+(-[0-9a-f]+)?\.jpg/, async (route) => {
       const name = new URL(route.request().url()).pathname.split("/").pop();
       await route.fulfill({ response: await route.fetch({ url: `${PAGES}img/${name}` }) });
     });

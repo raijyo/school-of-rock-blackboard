@@ -170,7 +170,8 @@
 
   // 写真のシートのアドレス。app.js が faces.json から作った版番号を付ける（古いシートを使わないように）
   // 教室ごとの小さなまとまり（指示書 088）は "r:world-rock" のような名前。それ以外は大きなまとまりの番号
-  const sheetUrl = (i) => `img/${typeof i === "string" && i.startsWith("r:") ? `room-${i.slice(2)}` : `faces-${i}`}.jpg${faces && faces.v ? `?v=${faces.v}` : ""}`;
+  // 絵の名前は中身から決めてある（faces.json の names。指示書 132）。前の形の faces.json のときだけ版番号を付ける
+  const sheetUrl = (i) => { const n = faces && faces.names && faces.names[String(i)]; return n ? `img/${n}` : `img/${typeof i === "string" && i.startsWith("r:") ? `room-${i.slice(2)}` : `faces-${i}`}.jpg${faces && faces.v ? `?v=${faces.v}` : ""}`; };
   // シートは、そのシートの顔を描くときに初めて読み込む（10枚とも最初に読むと重いため。指示書 004）
   let roomFaces = new Map(); // "world|rock" → Map(人の id → まとまりの中の番号)
   function loadFaces(f) {
@@ -6280,7 +6281,7 @@
       const sp = staffSeat(k);
       const bob = q.wave ? Math.round(Math.sin(q.wave * 20)) : 0;
       teacherBody(ctx, sp.x * 2, sp.y * 2, q.room.id, bob, q.wave > 0); // 体と服（指示書 082）。顔は写真
-      if (q.face && sheetImg(q.face.sheet) && sheetImg(q.face.sheet).complete) {
+      if (q.face && sheetReady(sheetImg(q.face.sheet))) { // 読めなかった絵（前の回の消えた絵など）は描かない（指示書 132）
         const { tile, cols } = faces, hs = 24, hx = sp.x * 2 - 12, hy = sp.y * 2 - 38 + bob;
         R(ctx, hx - 2, hy - 2, hs + 4, hs + 4, OUT);
         ctx.drawImage(sheetImg(q.face.sheet), (q.face.i % cols) * tile, Math.floor(q.face.i / cols) * tile, tile, tile, hx, hy, hs, hs);
