@@ -189,6 +189,31 @@ test("長い文（122）: 移ったあとの小さくしたプレーヤー。い
   }
 });
 
+test("長い文（123）: 解説の「次に読む」。解説のある人を全部いちばん長い名前と題にし、「読んだ」の印も出した状態", async ({ page }, testInfo) => {
+  test.setTimeout(120_000);
+  const ST = J("stories/index.json").people, Q = "0383dadf-2a4e-4d10-a46a-e9e041da8eb3";
+  const title = longest(Object.values(ST).map((x) => x.title));
+  await longPeople(page, (n) => !!ST[n.id]);
+  await page.route("**/data/stories/index.json*", async (r) => {
+    const res = await r.fetch();
+    const j = await res.json();
+    for (const v of Object.values(j.people)) v.title = title;
+    await r.fulfill({ response: res, json: j });
+  });
+  await page.addInitScript(([ids, q]) => { try { if (!localStorage.getItem("school.read")) localStorage.setItem("school.read", JSON.stringify({ v: 1, people: Object.fromEntries(ids.filter((k) => k !== q).map((k) => [k, { at: Date.now(), deep: true, n: 1 }])), lessons: {} })); } catch (_) { /* よい */ } }, [Object.keys(ST), Q]);
+  await page.goto(`index.html#/deep/${Q}`);
+  await expect(page.locator("#deep .deep-title")).toBeVisible({ timeout: 30_000 });
+  await eachSize(page, testInfo, async () => {
+    await page.locator("#deep .deep-scroll").evaluate((e) => { e.scrollTop = e.scrollHeight; e.dispatchEvent(new Event("scroll")); });
+    await expect(page.locator("#deep .deep-next-go").first()).toBeVisible({ timeout: 5000 });
+    // 箱ごと見えるように、箱の頭を画面の上へ
+    await page.locator("#deep .deep-next").evaluate((e) => e.scrollIntoView({ block: "start" }));
+    await page.waitForTimeout(300);
+    await expect(page.locator("#deep .deep-next-read").first()).toBeVisible();
+    await look(page, testInfo, "解説の「次に読む」", "#deep .deep-next");
+  });
+});
+
 test("長い文（117）: 黒板のプレーヤー（人の名前のボタンつき）。いちばん長い名前と曲名、「かけられませんでした」の知らせ", async ({ page }, testInfo) => {
   test.setTimeout(120_000);
   await useFakeYT(page, { dur: 600, bad: ["lt_bad_0002"], code: 150 });

@@ -4082,6 +4082,16 @@
     }
     const pn = $("#panel");
     if (n && !pn.hidden && state.panelFor === n.id) state.panelBack = { id: n.id, full: pn.classList.contains("full"), top: pn.scrollTop };
+    // 「次に読む」から開いたら並びに足す。「戻る」で前の人へ帰ったら、その人までに縮める（指示書 123）
+    {
+      const st = state.deepStack || [];
+      const at = st.findIndex((x) => x.k === k);
+      if (state.deepNextGo) st.push({ k, for: n ? n.id : null });
+      else if (at >= 0) st.length = at + 1;
+      else st.splice(0, st.length, { k, for: n ? n.id : null });
+      state.deepStack = st;
+      state.deepNextGo = false;
+    }
     const v = deepView();
     const art = v.querySelector(".deep-article");
     // 読んでいた所は、中身を入れ替える前に読む（入れ替えで位置が0に戻り、それが保存されないように）
@@ -4120,6 +4130,7 @@
       s.sources.length ? h("div", { class: "deep-sources" }, h("h3", {}, "出典"),
         h("ol", {}, s.sources.map((x) => h("li", {}, /^https:\/\//.test(x.url) ? h("a", { href: x.url, target: "_blank", rel: "noopener" }, x.title || x.url) : x.title, x.lang ? h("small", {}, `（${x.lang}）`) : null)))) : null,
       s.checked_at ? h("p", { class: "deep-meta" }, `出典を確かめた日: ${s.checked_at}`) : null,
+      h("div", { class: "deep-next", hidden: "" }),
       h("button", { class: "btn deep-close-end", type: "button", onclick: closeDeep }, n ? `${name}の解説に戻る` : "閉じる"));
     // 読んでいた所から続きを
     const sc = v.querySelector(".deep-scroll");
@@ -4127,9 +4138,92 @@
     state.deepLoading = false;
     // 10秒読むか、最後まで送ったら「読んだ」（指示書 052）
     if (n) watchRead("deep", n.id, sc, () => state.deepId === k && !v.hidden);
+    // 次に読む（指示書 123）。読むファイルは増やさない
+    nextWatch(sc, k, n, s.body);
     sc.dispatchEvent(new Event("scroll"));
     v.querySelector(".deep-close").focus({ preventScroll: true });
   }
+  // ---- 次に読む（指示書 123）。深い解説（図書室の本も同じ）のいちばん下に、3人まで。
+  // 選び方: 1. この文に名前が出てきて、解説のある人（出てきた順） 2. 黒板の線でじかにつながっていて、解説のある人（影響の線が先）
+  // 3. 同じ教室で、まだ読んでいない人（大事な人から）。読んだ人は後ろに回して「読んだ」。つながりの文は、線のデータにあることだけ
+  const NEXT_MAX = 3, EDGE_ORDER = { influence: 0, member: 1, other: 2, similar: 3 };
+  function nextRel(e, me, c) {
+    const cn = dispName(c);
+    if (e.type === "influence") return e.s === c.id ? `${cn}から影響を受けた` : `${cn}に影響を与えた`;
+    if (e.type === "member") return e.s === me ? `${cn}はこのバンドのメンバー` : `${cn}のメンバーだった`;
+    if (e.type === "other") return `${cn}と共演やつながりがある`;
+    if (e.type === "similar") return `${cn}と音が近い`;
+    return "";
+  }
+  function nextReads(k, n, body) {
+    const S = state.stories || {}, W = wide(), all = state.allById || (state.allById = new Map(state.all.nodes.map((x) => [x.id, x])));
+    const me = n ? n.id : null;
+    const L = readLog().people;
+    const out = [], seen = new Set([k]);
+    const add = (c, why, by) => {
+      if (!c) return;
+      const sk = storyKey(c);
+      if (!sk || seen.has(sk)) return;
+      seen.add(sk);
+      const r = L[canonId(c.id)];
+      out.push({ k: sk, n: c, why, by, read: !!(r && r.deep), title: S[sk].title || "", min: Math.max(1, Math.round((S[sk].chars || 0) / 500)) });
+    };
+    // 線（黒板のつながり）。影響 → メンバー → 共演 → 音が近い、同じ種類は線の重さの順
+    const links = me ? [...(W.adj.get(me) || [])].sort((a, b) => (EDGE_ORDER[a.e.type] ?? 9) - (EDGE_ORDER[b.e.type] ?? 9) || (b.e.w || 0) - (a.e.w || 0)) : [];
+    const linkOf = new Map();
+    for (const x of links) if (!linkOf.has(x.to)) linkOf.set(x.to, x.e);
+    // 1. 文に出てきた人（[名前](id:…)）
+    const re = /\]\(id:([^)\s]+)\)/g;
+    let m;
+    while ((m = re.exec(body || ""))) {
+      const id = decodeURIComponent(m[1]);
+      const c = all.get(id) || all.get(canonId(id));
+      if (!c || c.id === me) continue;
+      const e = linkOf.get(c.id);
+      add(c, e ? nextRel(e, me, c) : "この文に出てくる人", 1);
+    }
+    // 2. 線でじかにつながっている人
+    for (const x of links) { const c = all.get(x.to); if (c) add(c, nextRel(x.e, me, c), 2); }
+    // 3. 同じ教室で、まだ読んでいない人
+    const room = n && n.rooms && n.rooms[0];
+    if (room) {
+      const cands = Object.keys(S).map((sk) => all.get(sk) || all.get(canonId(sk))).filter((c) => c && c.id !== me && (c.rooms || []).includes(room) && !(L[canonId(c.id)] && L[canonId(c.id)].deep));
+      cands.sort((a, b) => ((W.importance && W.importance.get(b.id)) || 0) - ((W.importance && W.importance.get(a.id)) || 0));
+      for (const c of cands) add(c, `同じ${roomName(room)}の教室の人`, 3);
+    }
+    // 読んだ人は後ろへ（同じ読み具合の中は、選んだ順のまま）
+    return [...out.filter((x) => !x.read), ...out.filter((x) => x.read)].slice(0, NEXT_MAX);
+  }
+  function nextDraw(box, k, list) {
+    box.replaceChildren(h("h3", {}, "次に読む"),
+      h("ul", { class: "deep-next-list" }, list.map((x) => h("li", {},
+        h("button", { class: "deep-next-go", type: "button", "data-k": x.k, "aria-label": `${dispName(x.n)}の解説「${x.title}」を読む${x.read ? "（読んだ）" : ""}`,
+          onclick: () => nextGo(x.k) },
+          miniFace(x.n, 44),
+          h("span", { class: "deep-next-text" },
+            h("span", { class: "deep-next-name" }, dispName(x.n), x.read ? h("small", { class: "deep-next-read" }, "読んだ") : null),
+            h("span", { class: "deep-next-title" }, x.title),
+            h("span", { class: "deep-next-why" }, `${x.why}・およそ${x.min}分`)))))));
+    box.hidden = !list.length;
+  }
+  function nextGo(k2) {
+    const sc = document.querySelector("#deep .deep-scroll");
+    if (sc && state.deepId && !state.deepLoading) deepSave(sc); // 「戻る」で、読んでいた所へ帰れるように
+    state.deepNextGo = true;
+    state.deepFromApp = true;
+    location.hash = deepHash(k2);
+  }
+  // 解説の文と一緒に作る。新しく読むファイルはなく、もう読んである人の一覧・解説の一覧・黒板の線から選ぶだけ。
+  // 終わりに近づいてから作ると、いちばん下まで送った直後に下へ中身が増え、「最後まで読んだ」と読みかけ（107）がずれるため
+  function nextWatch(sc, k, n, body) {
+    const box = sc.querySelector(".deep-next");
+    if (!box || state.deepLesson || state.deepId !== k) return;
+    box.dataset.k = k;
+    nextDraw(box, k, nextReads(k, n, body));
+  }
+  // 確認用: その人の「次に読む」（指示書 123）
+  window.__deepNext = (k) => { const all = state.allById || new Map(state.all.nodes.map((x) => [x.id, x])); const n = all.get(k) || state.all.nodes.find((x) => storyKey(x) === k); return loadStories().then(() => fetch(`data/stories/${encodeURIComponent(k)}.md`).then((r) => r.text())).then((t) => nextReads(k, n, parseStory(t).body).map((x) => ({ k: x.k, by: x.by, why: x.why, read: x.read }))); };
+
   // ---- 読んでいた所（指示書 107）: 画面の上からの長さではなく、段落の番号とその段落の中の割合で覚える。
   // 字の大きさ（105）や画面の向きが変わっても、同じ段落から開く。deep.pos.<id> は {"b":段落,"f":割合,"at":時刻}。
   // 前からの記録（px の数だけ）も読み、これまでどおりその長さの所から開く。
@@ -4282,8 +4376,11 @@
     DL.P = DL.holder = DL.box = DL.bar = null; DL.k = null;
   }
   function closeDeep() {
-    const back = state.deepFor, LK = state.deepLesson;
-    if (state.deepFromApp) { state.reopen = back; state.deepFromApp = false; hideDeep(); history.back(); return; }
+    const st = state.deepStack || [];
+    // 「次に読む」で続けて読んだときは、最初の解説を開く前の画面へ（指示書 123）
+    const back = st.length > 1 && st[0].for ? st[0].for : state.deepFor, LK = state.deepLesson, steps = Math.max(1, st.length);
+    state.deepStack = [];
+    if (state.deepFromApp) { state.reopen = back; state.deepFromApp = false; hideDeep(); history.go(-steps); return; }
     hideDeep();
     if (LK) { location.hash = H(`/lesson/${encodeURIComponent(LK.lid)}/${LK.i}`); return; }
     const n = back && (state.allById || new Map()).get(back);
