@@ -1174,7 +1174,7 @@
     // すべっている景色は、触れたら止まる（止めるために触れただけなら、歩かない）
     if (Math.abs(corridor.fling || 0) > 60) gesture.mode = "stop";
     corridor.fling = 0;
-    gesture.plate = (ev.target.closest && ev.target.closest(".plate-label, .notice-board, .news-obj")) || null;
+    gesture.plate = (ev.target.closest && ev.target.closest(".plate-label, .notice-board, .news-obj, .tt-paper")) || null;
     gesture.onPlate = !!gesture.plate;
     try { root.setPointerCapture(ev.pointerId); } catch (e) { /* 取れなくてもよい */ }
   }
@@ -6918,7 +6918,7 @@
     if (scene !== "corridor") touch.focus = { x, y };
     const tgt = ev.target;
     if (tgt.closest && tgt.closest(".tap-say, .name-tag, .staff-menu, .duty-info, .duty-edit")) return;
-    const btn = tgt.closest && tgt.closest(".plate-label, .notice-board, .news-obj, .duty");
+    const btn = tgt.closest && tgt.closest(".plate-label, .notice-board, .news-obj, .tt-paper, .duty");
     const hit = !btn && tgt === canvas ? touchAtPx(x, y) : null;
     // 廊下の生徒は、指が触れた瞬間に立ち止まる（指を離すまでに歩いて行ってしまわないように。指示書 039）
     touch.downNpc = null;
@@ -6937,7 +6937,7 @@
     const x = ev.clientX - b.left, y = ev.clientY - b.top;
     let t = null;
     if (ev.target === canvas) t = touchAtPx(x, y);
-    else if (ev.target.closest) { const el = ev.target.closest(".plate-label, .notice-board, .news-obj, .duty"); if (el) t = touchables().find((q) => q.el === el) || null; }
+    else if (ev.target.closest) { const el = ev.target.closest(".plate-label, .notice-board, .news-obj, .tt-paper, .duty"); if (el) t = touchables().find((q) => q.el === el) || null; }
     const id = t ? t.id : null;
     if (id !== touch.hover) { touch.hover = id; touch.syncAt = 0; }
     root.classList.toggle("tap-hover", !!t);
@@ -6945,7 +6945,7 @@
   // 重ねてはいけないもの（顔、名札、黒板の字、ボタン、ふきだし）
   function avoidRects() {
     const b = root.getBoundingClientRect(), out = [];
-    const sel = ".seat-face:not([hidden]), .seat-note:not([hidden]), .seat-name, .staff-name, .board-name, .board-title, .plate-label, .notice-board, .news-obj, .duty, .row-era, .school-back, .school-skip, .school-sign, .school-hint, .school-map, .tap-help, .speech:not([hidden]), .name-tag:not([hidden]), .staff-menu:not([hidden]), .duty-info, .duty-edit";
+    const sel = ".seat-face:not([hidden]), .seat-note:not([hidden]), .seat-name, .staff-name, .board-name, .board-title, .plate-label, .notice-board, .news-obj, .tt-paper, .duty, .row-era, .school-back, .school-skip, .school-sign, .school-hint, .school-map, .tap-help, .speech:not([hidden]), .name-tag:not([hidden]), .staff-menu:not([hidden]), .duty-info, .duty-edit";
     for (const el of overlay.querySelectorAll(sel)) {
       // 吹き出しは、出てくる動きの途中でも、止まったときの場所でよける（指示書 086）
       if (el.classList.contains("speech")) { const q = speechBox(el); if (q.r > q.l) out.push({ x: q.l - 2, y: q.t - 2, w: q.r - q.l + 4, h: q.b - q.t + 4 }); continue; }

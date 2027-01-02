@@ -936,7 +936,7 @@ body.panel-dragging, body.panel-dragging * { cursor: ew-resize !important; -webk
 .tap-pressed { scale: .95; filter: brightness(.9); transition: scale .05s, filter .05s; }
 /* 黒板の人（SVG の中）は縮めない。縮める中心が黒板の左上になり、押した瞬間に指の下から逃げて選べなくなる */
 svg .tap-pressed { scale: none; }
-.plate-label.tap-pressed, .notice-board.tap-pressed { scale: 1; filter: brightness(1.25); }
+.plate-label.tap-pressed, .notice-board.tap-pressed, .tt-paper.tap-pressed { scale: 1; filter: brightness(1.25); }
 /* 動きを減らす設定: 弾む・光る・広がる動きを止め、ふちと札だけで分かるようにする */
 @media (prefers-reduced-motion: reduce) {
   .tap-mark.near, .tap-mark.glow, .tap-going, .tap-say, .tap-note.show { animation: none; }

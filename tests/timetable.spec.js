@@ -131,6 +131,10 @@ test("今日の時間割（125）: 同じ日は何度開いても同じ。日付
   expect(hist.map((h) => h.d)).toEqual(["2027-03-01", "2027-03-02"]);
   expect(hist[1].p).not.toBe(hist[0].p);
   expect(hist[1].r).not.toBe(hist[0].r);
+  // ほかの画面へ移ったら、時間割の画面は上に残らない
+  await page.evaluate(() => { location.hash = "#/about"; });
+  await expect(page.locator("#about")).toBeVisible({ timeout: 20_000 });
+  await expect(page.locator("#today")).toBeHidden();
 });
 
 test("今日の時間割（125）: 1時間目から「次の時間へ」で4つとも終えると「済」がそろい、手帳の月の表に印がつく。読み直しても残り、書き出しにも入る", async ({ page }, testInfo) => {

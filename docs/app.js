@@ -1733,6 +1733,8 @@
       state.deepFromApp = false;
       hideDeep();
     }
+    // 今日の時間割（125）の画面は、ほかの画面へ移ったら閉じる（このサイトについて などへ移ったときも、上に残らないように）
+    if (window.Timetable && !/^#(\/jp)?\/today\/?$/.test(location.hash)) window.Timetable.hide();
     if (window.Office && !/^#(\/jp)?\/office\/?$/.test(location.hash)) window.Office.hide(); // 校長室（指示書 074）から出た
     if (window.Library && !/^#(\/jp)?\/library\/?$/.test(location.hash)) window.Library.hide(); // 図書室（指示書 092）から出た
     const ed = editionOf(location.hash);
