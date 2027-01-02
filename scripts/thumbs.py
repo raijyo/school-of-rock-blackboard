@@ -4,7 +4,9 @@
   入力: data/raw/wikidata.json（写真のファイル名）, docs/data/graph.json（載せる人）,
         data/external/photos/*.csv（Wikidata に写真がない人の補い。Genspark などで調べたもの）
   キャッシュ: data/thumbs/<QID>.jpg（一度取った写真は取り直さない）
-  出力: docs/img/faces-<n>.jpg, docs/data/faces.json, docs/data/faces_credits.json（写真の出典）
+  出力: docs/img/faces-<n>-<中身の印>.jpg, docs/img/room-<学校>-<教室>-<中身の印>.jpg,
+        docs/data/faces.json, docs/data/faces_credits.json（写真の出典）
+  場所の記録: data/faces_slots.json（だれが何枚目の何番目か。毎日の更新で動かさないため。指示書 132）
 
 画面側は1枚の大きな画像から切り出して使う（ファイル数を少なく、読み込みを速くするため）。
 Pillow が必要: pip install pillow
@@ -33,6 +35,8 @@ GRAPH = ROOT / "docs" / "data" / "graph.json"
 OUT_IMG = ROOT / "docs" / "img"
 OUT_JSON = ROOT / "docs" / "data" / "faces.json"
 OUT_CREDITS = ROOT / "docs" / "data" / "faces_credits.json"
+SLOTS = ROOT / "data" / "faces_slots.json"
+QUALITY = 80
 USER_AGENT = "school-of-rock-blackboard/0.1 (https://github.com/raijyo/school-of-rock-blackboard)"
 TILE = 96
 COLS = 16
@@ -200,6 +204,135 @@ def room_members(graph, have):
     return out
 
 
+# ---- 場所を動かさない（指示書 132）
+# 一度決めた人の場所（何枚目の何番目）は、次の更新でも動かさない。いなくなった人の所は空きにして、次に来た人に使う。
+# 記録は data/faces_slots.json（毎日の更新が docs と同じコミットで保存する。送れなかった回は、main に残っている前の記録から作り直す）。
+# 記録がないとき（最初の1回）は、今の faces.json の並び（人気の人を先の絵に集めた並び）をそのまま引き継ぐ。
+# 絵の名前には中身の印を付ける。中身が同じ絵は同じ名前になり、書き直さず、スマホも読み直さない。
+# 前の回の絵も1回分は残す（前の回の画面を開いたままの人が、新しい絵で別の人の顔を見ないように）。
+
+def slot_key(x):
+    return x if x is None else (x[0], x[1])
+
+
+def load_slots(per_sheet):
+    """前の場所 → (シートの一覧 [[(id, キャッシュ名) か None, ...], ...], どこから読んだか)"""
+    try:
+        rec = json.loads(SLOTS.read_text(encoding="utf-8"))
+        if rec.get("v") == 1 and rec.get("per") == per_sheet and isinstance(rec.get("sheets"), list):
+            return [[slot_key(x) for x in sh] for sh in rec["sheets"]], "記録"
+    except Exception:  # noqa: BLE001  記録が読めなければ faces.json から
+        pass
+    try:
+        old = json.loads(OUT_JSON.read_text(encoding="utf-8"))
+        if old.get("cols", COLS) * old.get("rows", ROWS) != per_sheet:
+            return None, "なし"
+        sheets = [[] for _ in range(old.get("sheets", 0))]
+        for nid, (sh, i) in old.get("faces", {}).items():
+            while len(sheets) <= sh:
+                sheets.append([])
+            row = sheets[sh]
+            while len(row) <= i:
+                row.append(None)
+            row[i] = (nid, None)  # 描いてあった写真は分からない（今もいる人は、下で今の写真にする）
+        return sheets, "faces.json"
+    except Exception:  # noqa: BLE001
+        return None, "なし"
+
+
+def assign_slots(faces, graph, per_sheet):
+    """人を場所に置く。返すのは シートの一覧（描く物）と {id: [シート, 番号]}"""
+    cur = {nid: q for nid, q, _ in faces}
+    sheets, src = load_slots(per_sheet)
+    if sheets is None:
+        sheets = []
+    placed = set()
+    for sh in sheets:
+        for i, x in enumerate(sh):
+            if x is None:
+                continue
+            nid, q = x
+            if nid in cur and nid not in placed:
+                placed.add(nid)
+                sh[i] = (nid, cur[nid])  # 写真が差し替わった人は、同じ場所で描き直す
+            elif nid in placed or q is None:
+                sh[i] = None  # 同じ人が2か所にいた・何が描いてあったか分からない空き
+            # いなくなった人は、次の人が来るまで前の顔を描いたままにする（絵が変わらない）
+    new = [f for f in sheet_order(faces, graph) if f[0] not in placed]
+    holes = lambda sh: [i for i, x in enumerate(sh) if x is None or x[0] not in cur]
+    def fill(s, items):
+        sh = sheets[s]
+        for i in holes(sh):
+            if not items:
+                return items
+            f = items.pop(0)
+            sh[i] = (f[0], f[1])
+        while items and len(sh) < per_sheet:
+            f = items.pop(0)
+            sh.append((f[0], f[1]))
+        return items
+    if new:
+        tail = len(sheets) - 1
+        room = lambda s: len(holes(sheets[s])) + (per_sheet - len(sheets[s]) if s == tail else 0)
+        # 変わる絵を少なくする: 最後の1枚か、空きのある1枚に全員入るならそこだけ。入らなければ最後の1枚と、新しい絵
+        fit = [s for s in range(len(sheets)) if room(s) >= len(new)]
+        if tail >= 0 and tail in fit:
+            new = fill(tail, new)
+        elif fit:
+            new = fill(min(fit, key=lambda s: (room(s), s)), new)
+        else:
+            if tail >= 0:
+                new = fill(tail, new)
+            while new:
+                sheets.append([])
+                new = fill(len(sheets) - 1, new)
+    index = {}
+    for s, sh in enumerate(sheets):
+        for i, x in enumerate(sh):
+            if x is not None and cur.get(x[0]) == x[1]:
+                index[x[0]] = [s, i]
+    log(f"場所: 前の{src}から。新しく置いた人 {len([1 for f in faces if f[0] not in placed])}")
+    return sheets, index
+
+
+_sha = {}
+
+
+def file_sha(q):
+    if q not in _sha:
+        p = CACHE / f"{q}.jpg"
+        _sha[q] = hashlib.sha1(p.read_bytes()).hexdigest() if p.exists() else "-"
+    return _sha[q]
+
+
+def draw_sheet(prefix, qs):
+    """qs（キャッシュ名か None）を並べた絵。名前は中身から決める。同じ名前の絵がもうあれば書き直さない。返すのはファイル名"""
+    h = hashlib.sha1(f"{TILE},{COLS},{QUALITY}|".encode())
+    for q in qs:
+        h.update(f"{q or ''}:{file_sha(q) if q else ''};".encode())
+    name = f"{prefix}-{h.hexdigest()[:10]}.jpg"
+    out = OUT_IMG / name
+    if not out.exists():
+        rows = max(1, (len(qs) + COLS - 1) // COLS)
+        sheet = Image.new("RGB", (COLS * TILE, rows * TILE), (35, 74, 54))
+        for i, q in enumerate(qs):
+            if q and (CACHE / f"{q}.jpg").exists():
+                sheet.paste(Image.open(CACHE / f"{q}.jpg"), ((i % COLS) * TILE, (i // COLS) * TILE))
+        sheet.save(out, "JPEG", quality=QUALITY)
+    return name
+
+
+def previous_names():
+    """前の回の faces.json が使っていた絵の名前（前の形なら faces-<n>.jpg と room-*.jpg）"""
+    try:
+        old = json.loads(OUT_JSON.read_text(encoding="utf-8"))
+    except Exception:  # noqa: BLE001
+        return set()
+    if isinstance(old.get("names"), dict):
+        return set(old["names"].values())
+    return {f"faces-{i}.jpg" for i in range(old.get("sheets", 0))} | {f"room-{k.replace('|', '-')}.jpg" for k in old.get("rooms", {})}
+
+
 def main():
     offline = "--offline" in sys.argv[1:]  # 写真を取りに行かず、キャッシュだけで作り直す
     wd = json.loads((ROOT / "data" / "raw" / "wikidata.json").read_text(encoding="utf-8")).get("artists", {})
@@ -236,43 +369,36 @@ def main():
         faces.append((n["id"], key, image))
     log(f"photos: {len(faces)} (downloaded {downloads}, failed {fails})")
 
-    faces = sheet_order(faces, graph)
     per_sheet = COLS * ROWS
-    for old in OUT_IMG.glob("faces-*.jpg"):
-        old.unlink()
-    index = {}
-    credits = {}
-    for s in range(0, len(faces), per_sheet):
-        chunk = faces[s:s + per_sheet]
-        rows = (len(chunk) + COLS - 1) // COLS
-        sheet = Image.new("RGB", (COLS * TILE, rows * TILE), (35, 74, 54))
-        for i, (nid, q, image) in enumerate(chunk):
-            sheet.paste(Image.open(CACHE / f"{q}.jpg"), ((i % COLS) * TILE, (i // COLS) * TILE))
-            index[nid] = [s // per_sheet, i]
-            credits[nid] = image
-        sheet.save(OUT_IMG / f"faces-{s // per_sheet}.jpg", "JPEG", quality=80)
-    # 教室ごとの小さなまとまり（指示書 088）: 教室に入ったときは、その教室の分だけを読む。同じ写真（キャッシュ）から作る
-    for old in OUT_IMG.glob("room-*.jpg"):
-        old.unlink()
+    sheets, index = assign_slots(faces, graph, per_sheet)
     keys = {nid: q for nid, q, _ in faces}
+    credits = {nid: image for nid, _, image in sorted(faces) if nid in index}  # 名前の順（並びで中身が変わらないように）
+    keep = previous_names()
+    names = {}
+    for s, sh in enumerate(sheets):
+        names[str(s)] = draw_sheet(f"faces-{s}", [x[1] if x else None for x in sh])
+    # 教室ごとの小さなまとまり（指示書 088）: 教室に入ったときは、その教室の分だけを読む。同じ写真（キャッシュ）から作る
     rooms = room_members(graph, set(keys))
-    room_sizes = []
     for k, ids in rooms.items():
-        rows = max(1, (len(ids) + COLS - 1) // COLS)
-        sheet = Image.new("RGB", (COLS * TILE, rows * TILE), (35, 74, 54))
-        for i, nid in enumerate(ids):
-            sheet.paste(Image.open(CACHE / f"{keys[nid]}.jpg"), ((i % COLS) * TILE, (i // COLS) * TILE))
-        out = OUT_IMG / f"room-{k.replace('|', '-')}.jpg"
-        sheet.save(out, "JPEG", quality=80)
-        room_sizes.append(out.stat().st_size)
-    if room_sizes:
-        log(f"=> {len(rooms)} room sheets, {min(room_sizes) // 1024}〜{max(room_sizes) // 1024}KB")
-    OUT_JSON.write_text(json.dumps({"tile": TILE, "cols": COLS, "rows": ROWS, "sheets": (len(faces) + per_sheet - 1) // per_sheet,
-                                    "faces": index, "rooms": rooms}, ensure_ascii=False, separators=(",", ":")),
+        names[f"r:{k.replace('|', '-')}"] = draw_sheet(f"room-{k.replace('|', '-')}", [keys[nid] for nid in ids])
+    keep |= set(names.values())
+    gone = 0
+    for old in list(OUT_IMG.glob("faces-*.jpg")) + list(OUT_IMG.glob("room-*.jpg")):
+        if old.name not in keep:
+            old.unlink()
+            gone += 1
+    sizes = [(OUT_IMG / n).stat().st_size for n in names.values() if n.startswith("room-")]
+    if sizes:
+        log(f"=> {len(rooms)} room sheets, {min(sizes) // 1024}〜{max(sizes) // 1024}KB")
+    log(f"=> 絵 {len(names)} 枚（前の回の絵で消したもの {gone}）")
+    OUT_JSON.write_text(json.dumps({"tile": TILE, "cols": COLS, "rows": ROWS, "sheets": len(sheets),
+                                    "faces": index, "rooms": rooms, "names": names}, ensure_ascii=False, separators=(",", ":")),
                         encoding="utf-8")
+    SLOTS.write_text(json.dumps({"v": 1, "per": per_sheet, "sheets": [[list(x) if x else None for x in sh] for sh in sheets]},
+                                ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8")
     # 写真の出典（Commons のファイル名）は、写真を押したときに使うだけなので別のファイルに（指示書 073）
     OUT_CREDITS.write_text(json.dumps({"files": credits}, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
-    log(f"=> {len(index)} faces in {(len(faces) + per_sheet - 1) // per_sheet} sheets")
+    log(f"=> {len(index)} faces in {len(sheets)} sheets")
 
 
 if __name__ == "__main__":
