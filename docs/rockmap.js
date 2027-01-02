@@ -161,11 +161,13 @@
 #rock .rk-head h2 { margin: 0; font-size: 20px; flex: 1; min-width: 0; }
 #rock .rk-head button { min-height: 44px; min-width: 44px; }
 #rock .rk-main { flex: 1; min-height: 0; display: flex; flex-direction: column; }
-#rock .rk-scroll { flex: 1; min-height: 0; min-width: 0; overflow: auto; overscroll-behavior: contain; background: #235540; border: 6px solid #6a4424; border-radius: 4px; cursor: grab; }
+#rock .rk-scroll { flex: 1; min-height: 0; min-width: 0; overflow: auto; overscroll-behavior: contain; background: #235540; border: 6px solid #6a4424; border-radius: 4px; cursor: grab; touch-action: pan-x pan-y; }
 #rock .rk-scroll.drag { cursor: grabbing; user-select: none; }
-#rock .rk-svg { display: block; margin: auto; font-family: "bb-hand-en", "bb-hand-ja", var(--font); }
+/* 板書の絵は、いちばん大きくしたときの大きさで1回だけ描き、画面の大きさには縮めて見せる（指示書 133）。
+   大きさを変えるたびに描き直すと、遅いスマホでは1コマに 0.3 秒ほどかかった。縮めるだけなので、途中でも字はにじまない */
+#rock .rk-svg { display: block; position: absolute; left: 0; top: 0; transform-origin: 0 0; will-change: transform; font-family: "bb-hand-en", "bb-hand-ja", var(--font); }
 #rock .rk-scroll { display: flex; }
-#rock .rk-in { position: relative; flex: none; margin: auto; width: max-content; }
+#rock .rk-in { position: relative; flex: none; margin: auto; overflow: hidden; }
 /* チョークの粉のざらつき: 黒板の色の細かい点を、絵の上に重ねる */
 #rock .rk-dust { position: absolute; inset: 0; pointer-events: none; }
 #rock .rk-smudge path { fill: none; stroke: #f4f1e6; stroke-linecap: round; opacity: .028; }
@@ -251,14 +253,33 @@ body.rp-wide #rock { right: 228px; }
   }
   const fit = () => Math.min((U.sc.clientWidth - 2) / W, (U.sc.clientHeight - 2) / H);
   const near = () => Math.max(fit(), Math.min(1.1, Math.max(0.8, (U.sc.clientWidth - 2) / W)));
-  // 大きさを変える。(cx, cy) は板書の中の場所で、画面の真ん中に来るようにする
+  // 指で広げられる大きさ（指示書 133）: 「全体」から、名前の字（板書の上で 21）が画面で 20px くらいになるまで。「大きく」の大きさも入る
+  const kMax = () => Math.max(near(), 20 / 21);
+  const clampK = (k) => Math.min(kMax(), Math.max(fit(), k));
+  // 板書が画面より小さいときは真ん中に置かれる。その分のずれ
+  const off = (k) => [Math.max(0, (U.sc.clientWidth - Math.floor(W * k)) / 2), Math.max(0, (U.sc.clientHeight - Math.floor(H * k)) / 2)];
+  // 画面の中の場所（.rk-scroll の中の左上から）→ 板書の中の場所
+  const toBoard = (px, py) => { const [ox, oy] = off(S.k); return [(px + U.sc.scrollLeft - ox) / S.k, (py + U.sc.scrollTop - oy) / S.k]; };
+  const center = () => toBoard(U.sc.clientWidth / 2, U.sc.clientHeight / 2);
+  // 大きさを k にして、板書の中の (bx, by) を、画面の中の (px, py) に置く。字は絵（SVG）の大きさで描き直すので、途中でもにじまない
+  function setK(k, bx, by, px, py) {
+    k = clampK(k);
+    S.k = k; S.whole = k <= fit() + 0.002;
+    const R = kMax(); // 絵を描いておく大きさ
+    if (U.R !== R) { U.R = R; U.svg.setAttribute("width", Math.ceil(W * R)); U.svg.setAttribute("height", Math.ceil(H * R)); }
+    U.inn.style.width = `${Math.floor(W * k)}px`; U.inn.style.height = `${Math.floor(H * k)}px`;
+    U.svg.style.transform = `scale(${k / R})`;
+    // 変わったときだけ書きかえる（広げている間、毎コマ書きかえると、ページの部品の見張りが毎コマ動いて重くなる）
+    const label = S.whole ? "🔍 大きく" : "全体を見る", hide = near() - fit() < 0.05;
+    if (U.z.textContent !== label) U.z.textContent = label;
+    if (U.z.hidden !== hide) U.z.hidden = hide;
+    if (bx != null) { const [ox, oy] = off(k); U.sc.scrollLeft = bx * k + ox - px; U.sc.scrollTop = by * k + oy - py; }
+    S.c = center();
+  }
+  // 「全体を見る」「大きく」（途中の大きさからでも）。(cx, cy) は板書の中の場所で、画面の真ん中に来るようにする
   function zoom(whole, cx, cy) {
-    const k = whole ? fit() : near();
-    S.k = k; S.whole = whole;
-    U.svg.setAttribute("width", Math.floor(W * k)); U.svg.setAttribute("height", Math.floor(H * k));
-    U.z.textContent = whole ? "🔍 大きく" : "全体を見る";
-    U.z.hidden = near() - fit() < 0.05;
-    if (cx != null) { U.sc.scrollLeft = cx * k - U.sc.clientWidth / 2; U.sc.scrollTop = cy * k - U.sc.clientHeight / 2; }
+    const w = U.sc.clientWidth / 2, h = U.sc.clientHeight / 2;
+    if (cx == null) setK(whole ? fit() : near()); else setK(whole ? fit() : near(), cx, cy, w, h);
   }
   function see(b) { // 札で隠れないように、箱を見える所へ
     const k = S.k, sc = U.sc, bw = b.rx * 2 * k, bh = b.ry * 2 * k;
@@ -346,26 +367,63 @@ body.rp-wide #rock { right: 228px; }
     if (!doc.getElementById("rock-style")) { const st = el("style"); st.id = "rock-style"; st.textContent = css; doc.head.append(st); }
     V = el("section", "view"); V.id = "rock"; V.setAttribute("aria-label", "ロックの街めぐり");
     (doc.getElementById("app") || doc.body).append(V);
-    const head = el("div", "rk-head"), z = btn("chip rk-zoom", "全体を見る", () => zoom(!S.whole, (U.sc.scrollLeft + U.sc.clientWidth / 2) / S.k, (U.sc.scrollTop + U.sc.clientHeight / 2) / S.k));
+    const head = el("div", "rk-head"), z = btn("chip rk-zoom", "全体を見る", () => zoom(!S.whole, ...center()));
     head.append(btn("chip rk-back", "← 戻る", () => ctx.back()), el("h2", "", "ロックの街めぐり"), z);
     const main = el("div", "rk-main"), sc = el("div", "rk-scroll"), card = el("div", "rk-card");
     card.hidden = true; card.setAttribute("aria-live", "off");
     const find = finder(ctx.nodes()), svg = board(find);
     const inn = el("div", "rk-in"), du = el("div", "rk-dust"); du.style.backgroundImage = dust(); inn.append(svg, du); sc.append(inn); main.append(sc, card); V.append(head, main);
-    U = { z, sc, svg, card, find, src: ctx.nodes() };
+    U = { z, sc, svg, card, find, inn, src: ctx.nodes() };
     // 箱を押す。PC ではつかんで動かせる（動かしたときは、押したことにしない）
+    // 2本の指で広げる・縮める（指示書 133）。指の間の板書の場所が、指の間に残る。1本の指はブラウザのスクロールのまま
+    // PC は Ctrl を押しながらホイール（トラックパッドの2本の指も、ブラウザが Ctrl つきのホイールとして送る）
+    let P = null, want = null, raf = 0;
+    const local = (x, y) => { const r = sc.getBoundingClientRect(); return [x - r.left - sc.clientLeft, y - r.top - sc.clientTop]; };
+    const two = (t) => { const [a, b] = [t[0], t[1]], [px, py] = local((a.clientX + b.clientX) / 2, (a.clientY + b.clientY) / 2); return { px, py, d: Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY) || 1 }; };
+    const apply = () => { raf = 0; if (want) { const q = want; want = null; setK(q.k, q.bx, q.by, q.px, q.py); } };
+    const later = (q) => { want = q; if (!raf) raf = requestAnimationFrame(apply); };
+    sc.addEventListener("touchstart", (e) => {
+      if (e.touches.length !== 2) return;
+      if (e.cancelable) e.preventDefault();
+      const m = two(e.touches), [bx, by] = toBoard(m.px, m.py);
+      P = { d0: m.d, k0: S.k, bx, by };
+    }, { passive: false });
+    sc.addEventListener("touchmove", (e) => {
+      if (!P || e.touches.length !== 2) return;
+      if (e.cancelable) e.preventDefault();
+      const m = two(e.touches);
+      later({ k: P.k0 * (m.d / P.d0), bx: P.bx, by: P.by, px: m.px, py: m.py });
+    }, { passive: false });
+    const endTouch = (e) => { if (P && e.touches.length < 2) { P = null; S.pinchAt = performance.now(); } };
+    sc.addEventListener("touchend", endTouch); sc.addEventListener("touchcancel", endTouch);
+    sc.addEventListener("wheel", (e) => {
+      if (!e.ctrlKey) return;
+      e.preventDefault();
+      const [px, py] = local(e.clientX, e.clientY), [bx, by] = want ? [want.bx, want.by] : toBoard(px, py), k = want ? want.k : S.k;
+      later({ k: k * Math.exp(-Math.max(-120, Math.min(120, e.deltaY)) * 0.0025), bx, by, px, py });
+    }, { passive: false });
+    sc.addEventListener("scroll", () => { if (!P && !want && sc.clientWidth === S.cw && sc.clientHeight === S.ch) S.c = center(); }, { passive: true });
     let dn = null, moved = false;
     sc.addEventListener("pointerdown", (e) => { moved = false; if (e.pointerType === "mouse" && e.button === 0) dn = { x: e.clientX, y: e.clientY, l: sc.scrollLeft, t: sc.scrollTop }; });
     addEventListener("pointermove", (e) => { if (!dn) return; const dx = e.clientX - dn.x, dy = e.clientY - dn.y; if (!moved && Math.hypot(dx, dy) < 6) return; moved = true; sc.classList.add("drag"); sc.scrollLeft = dn.l - dx; sc.scrollTop = dn.t - dy; });
     addEventListener("pointerup", () => { dn = null; sc.classList.remove("drag"); });
     svg.addEventListener("click", (e) => {
       if (moved) { moved = false; return; }
+      if (P || performance.now() - (S.pinchAt || -1e9) < 500) return; // 指で広げている途中・広げた直後は、押したことにしない
       const g = e.target.closest(".rk-box");
       if (g) { if (S.whole && !U.z.hidden) { const b = BY.get(g.dataset.id); zoom(false, b.x, b.y); } open(g.dataset.id); } else if (S.sel) close();
     });
     svg.addEventListener("keydown", (e) => { const g = e.target.closest(".rk-box"); if (g && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); open(g.dataset.id, true); } });
     V.addEventListener("keydown", (e) => { if (e.key === "Escape" && S.sel) { e.stopPropagation(); const id = S.sel; close(); svg.querySelector(`.rk-box[data-id="${id}"]`).focus({ preventScroll: true }); } });
-    new ResizeObserver(() => { if (V.hidden || !sc.clientWidth) return; const cx = (sc.scrollLeft + sc.clientWidth / 2) / S.k, cy = (sc.scrollTop + sc.clientHeight / 2) / S.k; zoom(S.whole, cx, cy); if (S.sel) see(BY.get(S.sel)); }).observe(sc);
+    // 小さいプレーヤーが出て画面が縮んだとき・向きを変えたとき: 見ていた所（真ん中）を真ん中に残す。大きさは今のまま（入らなければ入る大きさに）
+    new ResizeObserver(() => {
+      if (V.hidden || !sc.clientWidth) return;
+      if (sc.clientWidth === S.cw && sc.clientHeight === S.ch) return;
+      S.cw = sc.clientWidth; S.ch = sc.clientHeight;
+      const [cx, cy] = S.c || center();
+      setK(S.whole ? fit() : S.k, cx, cy, sc.clientWidth / 2, sc.clientHeight / 2);
+      if (S.sel) see(BY.get(S.sel));
+    }).observe(sc);
   }
   function show(c) {
     ctx = c;
@@ -373,10 +431,10 @@ body.rp-wide #rock { right: 228px; }
     const first = !V;
     if (first) build();
     V.hidden = false;
-    if (first) { zoom(false); U.sc.scrollLeft = 0; U.sc.scrollTop = Math.max(0, 560 * S.k - U.sc.clientHeight / 2); }
+    if (first) { S.cw = U.sc.clientWidth; S.ch = U.sc.clientHeight; zoom(false); U.sc.scrollLeft = 0; U.sc.scrollTop = Math.max(0, 560 * S.k - U.sc.clientHeight / 2); S.c = center(); }
     glow();
     if (!T) T = setInterval(glow, 300);
   }
   function hide() { if (V) V.hidden = true; }
-  window.RockMap = { show, hide, mini, open, BOX, ARROW, MEMO, _pts: pts, _find: finder, _links: () => links(), _state: () => ({ sel: S.sel, k: S.k, whole: S.whole }) };
+  window.RockMap = { show, hide, mini, open, BOX, ARROW, MEMO, _pts: pts, _find: finder, _links: () => links(), _state: () => ({ sel: S.sel, k: S.k, whole: S.whole, min: U ? fit() : 0, max: U ? kMax() : 0, near: U ? near() : 0, c: U ? center() : null }) };
 })();
