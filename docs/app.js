@@ -3689,6 +3689,9 @@
     const ed = state.edition;
     Y.show({
       nodes: () => state.data.nodes, byId: state.byId, name: dispName, face: (n, size) => miniFace(n, size), importance: (id) => importance(id),
+      // 年の教室の絵（指示書 127）: 顔の絵の場所（なければ null。今の教室と同じドットの顔になる）と、名札の年
+      faceOf: (n) => { const f = state.faces && state.faces.faces[n.id]; return f ? { url: faceSheet(f[0]), cols: state.faces.cols, i: f[1] } : null; },
+      since: (n) => sinceLabel(n),
       go: (n) => { state.yearAway = true; state.reopen = n.id; location.hash = roomHash(state.byId.get(n.id) || n); },
       foot: (yy) => ttFoot(3, yy),
       back: () => { if (state.tt) { location.hash = H("/today/"); return; } const b = state.yearFrom; location.hash = b && !/^#(\/jp)?\/year\//.test(b) ? b : H("/"); },
