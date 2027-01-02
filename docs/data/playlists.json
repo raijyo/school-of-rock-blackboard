@@ -300,17 +300,6 @@
   ],
   "classical": [
     {
-      "artist_id": "1f9df192-a621-4f54-8850-2c5373b7eac9",
-      "artist": "Ludwig van Beethoven",
-      "title": "Symphony No. 5",
-      "year": "1808",
-      "why": "冒頭の四音が姿を変えて繰り返され、終楽章ではトロンボーンを加えてハ長調に至る。",
-      "video_id": "F--aXPND2Dc",
-      "video_title": "Symphony No. 5 In C Minor Op. 67 Part 1",
-      "video_channel": "Ludwig van Beethoven - Topic",
-      "checked": "2027-01-01"
-    },
-    {
       "artist_id": "09ff1fe8-d61c-4b98-bb82-18487c74d7b7",
       "artist": "Frédéric Chopin",
       "title": "Nocturne in E-flat major, Op. 9 No. 2",
@@ -744,17 +733,6 @@
       "checked": "2027-01-01"
     },
     {
-      "artist_id": "34e10b51-b5c6-4bc1-b70e-f05f141eda1e",
-      "artist": "John Denver",
-      "title": "Take Me Home, Country Roads",
-      "year": "1971",
-      "why": "ビル・ダノフとタフィー・ナイバートとの共作で、米国ウェストバージニア州の州歌の一つになった。",
-      "video_id": "IUmnTfsY3hI",
-      "video_title": "John Denver - Take Me Home, Country Roads (from The Wildlife Concert)",
-      "video_channel": "JohnDenverVEVO",
-      "checked": "2027-01-01"
-    },
-    {
       "artist_id": "99ea432a-e3d8-42cb-9d5e-db316a6a8458",
       "artist": "Nick Drake",
       "title": "Pink Moon",
@@ -796,17 +774,6 @@
       "video_id": "1cGeNhPVr3s",
       "video_title": "On The Road Again (Album Version)",
       "video_channel": "Willie Nelson - Topic",
-      "checked": "2027-01-01"
-    },
-    {
-      "artist_id": "3ec17e85-9284-4f4c-8831-4e56c2354cdb",
-      "artist": "Reba McEntire",
-      "title": "Fancy",
-      "year": "1990",
-      "why": "貧しい娘が家を出て成功をつかむ物語で、ボビー・ジェントリーの原曲をナッシュビルで歌い直した。",
-      "video_id": "KsEFUH9RMYQ",
-      "video_title": "Reba McEntire - \"Fancy\" with The 129th Army Band",
-      "video_channel": "Reba McEntire",
       "checked": "2027-01-01"
     },
     {

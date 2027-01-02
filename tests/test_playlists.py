@@ -169,12 +169,27 @@ class PlaylistTests(unittest.TestCase):
         self.assertFalse(any(r['checked'] for r in p.read_csv(self.data / 'pop.csv')))
 
     def test_classical_topic_requires_work_and_composer(self):
-        candidate = {'snippet': {'channelTitle': 'Johann Sebastian Bach - Topic',
-                                 'title': 'Brandenburg Concerto No. 3: Allegro', 'description': ''}}
-        self.assertTrue(p.is_classical_candidate(candidate, 'Johann Sebastian Bach', 'Brandenburg Concerto No. 3'))
-        candidate['snippet']['description'] = 'Performed by the orchestra'
-        candidate['snippet']['channelTitle'] = 'Classical Archive - Topic'
-        self.assertFalse(p.is_classical_candidate(candidate, 'Johann Sebastian Bach', 'Brandenburg Concerto No. 3'))
+        def ok(title, channel, description, artist, work):
+            return p.is_classical_recording({'title': title, 'channelTitle': channel, 'description': description}, artist, work)
+        bach = ('Johann Sebastian Bach', 'Brandenburg Concerto No. 3')
+        self.assertTrue(ok('Brandenburg Concerto No. 3: Allegro', 'Johann Sebastian Bach - Topic', '', *bach))
+        self.assertTrue(ok('Brandenburg Concerto No. 3 in G: I', 'Orchestra - Topic', 'Composer: Johann Sebastian Bach', *bach))
+        self.assertFalse(ok('Brandenburg Concerto No. 3: Allegro', 'Classical Archive - Topic', 'Performed by the orchestra', *bach))
+        self.assertFalse(ok('Brandenburg Concerto No. 5: 3. Allegro', 'Orchestra - Topic', 'Bach', *bach))
+        self.assertFalse(ok('Brandenburg Concerto No. 3 (Music Box)', 'Orchestra - Topic', 'Bach', *bach))
+        new_world = ('Antonín Dvořák', 'Symphony No. 9 "From the New World"')
+        self.assertTrue(ok('Symphony No. 9 in E Minor, Op. 95, B. 178 "From the New World": II. Largo', 'Orchestra - Topic', 'Composer: Antonín Dvořák', *new_world))
+        self.assertTrue(ok('Main Title (Theme From "Jaws")', 'John Williams - Topic', '', 'John Williams', 'Jaws: Main Title'))
+        self.assertFalse(ok('Time', 'Orchestra - Topic', 'Hans Zimmer', 'Hans Zimmer', 'Time'))
+
+    def test_aliases_find_other_names_and_titles(self):
+        def item(title, channel):
+            return {'snippet': {'title': title, 'channelTitle': channel}}
+        self.assertEqual(p.best_score(item('Changes', '2Pac - Topic'), 'Tupac Shakur', 'Changes'), 100)
+        self.assertEqual(p.best_score(item('Changes', 'David Bowie - Topic'), 'Tupac Shakur', 'Changes'), 0)
+        self.assertTrue(p.matches_song('54-46 Was My Number', "54-46 That's My Number"))
+        self.assertEqual(p.search_query('Ryuichi Sakamoto', 'Riot in Lagos'), '坂本龍一 Riot in Lagos')
+        self.assertEqual(p.search_query('Tupac Shakur', 'Changes'), 'Tupac Shakur Changes')
 
     def test_resolve_selects_classical_topic_video(self):
         p.write_csv(self.data / 'classical.csv', p.FIELDS, [
@@ -186,7 +201,9 @@ class PlaylistTests(unittest.TestCase):
                      'channelTitle': 'Concert Archive', 'description': 'Johann Sebastian Bach'}},
                     {'id': {'videoId': 'topic'}, 'snippet': {'title': 'Brandenburg Concerto No. 3: Allegro',
                      'channelTitle': 'Bach - Topic', 'description': 'Johann Sebastian Bach'}}]}
-            return {'items': [{'id': 'topic', 'status': {'privacyStatus': 'public', 'embeddable': True},
+            return {'items': [{'id': 'topic', 'snippet': {'title': 'Brandenburg Concerto No. 3: Allegro',
+                               'channelTitle': 'Bach - Topic', 'description': 'Johann Sebastian Bach'},
+                               'status': {'privacyStatus': 'public', 'embeddable': True},
                                'contentDetails': {}}]}
         p.resolve('classical', 'key', request)
         self.assertEqual(p.read_csv(self.data / 'classical.csv')[0]['video_id'], 'topic')

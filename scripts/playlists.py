@@ -132,18 +132,93 @@ def candidate_score(item, artist, song=""):
     sequel = r'\b(?:pt|part)\.?\s*(?:[2-9]|ii+|ll+|iv)\b'
     if re.search(sequel, title) and not re.search(r'\b(?:pt|part)\b', song.casefold()): score -= 100
     # 録り直しやリミックスは、元の録音がほかにないときだけ使う
-    remake = r'\bno\.\s*[2-9]\b|\bremix|\bnevins\b|\bre-?recorded\b|\b20\d\d version\b'
+    remake = r'\bno\.\s*[2-9]\b|\bremix|\bnevins\b|\bre-?recorded\b|\b20\d\d version\b|\bconcert\b|\barmy band\b'
     if re.search(remake, title) and not re.search(remake, song.casefold()): score -= 30
     return score
 
 
-def is_classical_candidate(item, artist, work):
-    snippet = item.get('snippet', {})
-    channel = snippet.get('channelTitle', '')
+# 同じ人の録音が出ている、別の名義やチャンネル名。日本語の名前があれば、探す言葉にも使う
+ALIASES = {
+    'Chuck Berry': ['ChuckBerry'],
+    'Louis Armstrong': ['Louis Armstrong & His Hot Five', 'Louis Armstrong and His Hot Five'],
+    'Dave Brubeck': ['The Dave Brubeck Quartet', 'Dave Brubeck Quartet'],
+    'Tina Turner': ['Ike & Tina Turner'],
+    'Sly and the Family Stone': ['Sly & The Family Stone', 'SlyATFamilyStone'],
+    'Rakim': ['Eric B. & Rakim'],
+    'Tupac Shakur': ['2Pac', 'Tupac'],
+    'Toots and the Maytals': ['Toots & The Maytals', 'The Maytals'],
+    'Namie Amuro': ['安室奈美恵', '安室奈美恵 with SUPER MONKEY\'S'],
+    'Isao Tomita': ['冨田勲', '富田勲', 'Tomita'],
+    'Ryuichi Sakamoto': ['坂本龍一'],
+    'Yellow Magic Orchestra': ['YMO', 'イエロー・マジック・オーケストラ'],
+    'Susumu Hirasawa': ['平沢進'],
+}
+# 動画の題が、一覧の曲名と違うつづりになるもの
+TITLE_ALIASES = {
+    "What a Diff'rence a Day Makes": ['What A Difference A Day Makes', "What A Diff'rence A Day Made", 'What A Difference A Day Made'],
+    'Mission: Impossible Theme': ['Theme from Mission: Impossible', 'Mission: Impossible'],
+    "54-46 That's My Number": ['54-46 Was My Number'],
+    'Blue Yodel No. 1': ['Blue Yodel #1', 'T for Texas'],
+    'Diddie Wa Diddie': ['Diddie Wah Diddie', 'Diddy Wah Diddy'],
+    'Rydeen': ['ライディーン', '雷電'],
+    'Parade': ['パレード'],
+    'Heavy Rotation': ['ヘビーローテーション'],
+    'The Creation': ['Die Schöpfung'],
+    'The Magic Flute': ['Die Zauberflöte'],
+    'The Rite of Spring': ['Le Sacre du printemps'],
+    'Peter and the Wolf': ['Peter und der Wolf'],
+}
+
+
+def artist_names(artist):
+    return [artist, *ALIASES.get(artist, [])]
+
+
+def best_score(item, artist, song=''):
+    return max(candidate_score(item, name, song) for name in artist_names(artist))
+
+
+def matches_song(video_title, song):
+    return any(has_song_title(video_title, t) for t in [song, *TITLE_ALIASES.get(song, [])])
+
+
+def search_query(artist, title):
+    """日本語の名前がある人は、日本語の名前で探す"""
+    name = next((n for n in ALIASES.get(artist, []) if not n.isascii()), artist)
+    return name + ' ' + title
+
+
+SMALL_WORDS = {'the', 'a', 'in', 'of', 'and', 'from', 'no', 'op', 'main', 'title', 's'}
+OTHER_ARRANGEMENT = re.compile(r'\b(?:arr|arranged|transcription|lullaby|music box|8-bit|remix|karaoke|sleep|ringtone|excerpts?)\b', re.I)
+
+
+def has_work_title(video_title, work):
+    """「Symphony No. 9 in E Minor, Op. 95 "From the New World": II.」のように、間に言葉が入る題も同じ作品とみる"""
+    words = fold_name(video_title).split()
+    if OTHER_ARRANGEMENT.search(video_title):
+        return False
+    for number in re.findall(r'\bNo\.\s*(\d+)', work):
+        if not re.search(r'(?:\b(?:no|nr)\.?\s*|#)' + number + r'\b', video_title, re.I):
+            return False
+    if 'Main Title' in work and not re.search(r'main title|theme|overture|prelude|opening', video_title, re.I):
+        return False
+    for name in [work, *TITLE_ALIASES.get(work, [])]:
+        wanted = [w for w in fold_name(name).split() if w not in SMALL_WORDS]
+        if wanted and all(any(w == x or (len(w) >= 5 and x.startswith(w)) for x in words) for w in wanted):
+            return True
+    return False
+
+
+def is_classical_recording(snippet, artist, work):
+    """説明文の全文（videos.list）で作曲者を確かめる。1語の題（Time など）は本人のチャンネルだけ"""
     title = snippet.get('title', '')
-    description = snippet.get('description', '')
-    return (channel.endswith(' - Topic') and has_song_title(title, work) and
-            normalize_title(artist) in normalize_title(title + ' ' + channel + ' ' + description))
+    if not has_work_title(title, work):
+        return False
+    if candidate_score({'snippet': snippet}, artist, work) > 0:
+        return True
+    surname = fold_name(artist).split()[-1]
+    said = fold_name(title + ' ' + snippet.get('channelTitle', '') + ' ' + snippet.get('description', '')).split()
+    return (len(fold_name(work).split()) > 1 and snippet.get('channelTitle', '').endswith(' - Topic') and surname in said)
 
 
 def normalize_title(value):
@@ -205,25 +280,27 @@ def resolve(room, key=None, request=api_get):
                 print('検索90回の上限に達しました')
                 break
             searches += 1
-            result = attempt('search', {'part': 'snippet', 'type': 'video', 'maxResults': 10, 'q': row['artist'] + ' ' + row['title']})
+            result = attempt('search', {'part': 'snippet', 'type': 'video', 'maxResults': 25, 'videoEmbeddable': 'true', 'regionCode': 'JP', 'q': search_query(row['artist'], row['title'])})
             if result is None:
                 return
             row['checked'] = date.today().isoformat()
-            items = sorted(result.get('items', []), key=lambda item: candidate_score(item, row['artist'], row['title']), reverse=True)
+            items = sorted(result.get('items', []), key=lambda item: best_score(item, row['artist'], row['title']), reverse=True)
             def acceptable(item):
                 if current_room == 'classical':
-                    return is_classical_candidate(item, row['artist'], row['title'])
-                return (candidate_score(item, row['artist'], row['title']) > 0 and
-                        has_song_title(item.get('snippet', {}).get('title', ''), row['title']))
+                    return has_work_title(html.unescape(item.get('snippet', {}).get('title', '')), row['title'])
+                return (best_score(item, row['artist'], row['title']) > 0 and
+                        matches_song(item.get('snippet', {}).get('title', ''), row['title']))
             ids = [i.get('id', {}).get('videoId') for i in items if acceptable(i) and i.get('id', {}).get('videoId')]
             if ids:
-                details = attempt('videos', {'part': 'status,contentDetails', 'id': ','.join(ids)})
+                details = attempt('videos', {'part': 'snippet,status,contentDetails', 'id': ','.join(ids)})
                 if details is None:
                     return
                 valid = {}
                 for video in details.get('items', []):
                     status = video.get('status', {})
                     region = video.get('contentDetails', {}).get('regionRestriction', {})
+                    if current_room == 'classical' and not is_classical_recording(video.get('snippet', {}), row['artist'], row['title']):
+                        continue
                     if (status.get('privacyStatus') == 'public' and status.get('embeddable') is True and
                         ('allowed' not in region or 'JP' in region['allowed']) and 'JP' not in region.get('blocked', [])):
                         valid[video['id']] = True
@@ -234,6 +311,8 @@ def resolve(room, key=None, request=api_get):
                         break
             if not row.get('video_id'):
                 print(f"{row['artist']}: 条件を満たす公式候補がありません")
+                for item in items[:5]:  # なぜ外れたかを、あとで記録から読めるようにする
+                    print('   ', item.get('snippet', {}).get('title', ''), '/', item.get('snippet', {}).get('channelTitle', ''))
             write_csv(path, FIELDS, rows)
         if searches >= 90:
             break
