@@ -142,15 +142,30 @@
       <button class="chip school-top-btn requests-open" hidden aria-label="リクエストの一覧">リクエスト<span class="requests-count"></span></button>
       <button id="school-menu-open" class="chip school-top-btn" aria-expanded="false" aria-controls="school-menu">メニュー ▾</button>
     </div>
+    <!-- メニューは、することで4つに分ける（指示書 131）。行の id と行き先（住所）は前のまま -->
     <div id="school-menu" class="school-menu" hidden>
-      <button id="school-about" class="chip school-list school-about">ℹ この学校について</button>
-      <button id="school-edition" class="chip school-list school-edition">🗾 日本の棟へ行く</button>
-      <button id="school-news" class="chip school-list school-news">📰 校内News</button>
-      <button id="school-year" class="chip school-list school-year">📅 その年の音楽</button>
-      <button id="school-today" class="chip school-list school-today">🗓 今日の時間割</button>
-      <button id="school-rock" class="chip school-list school-rock">🎸 ロックの歴史</button>
-      <button id="school-tour" class="chip school-list school-tour">🧭 ツアーを見る</button>
-      <button id="school-sound" class="chip school-list school-sound" aria-pressed="false">🔈 効果音: 切</button>
+      <div class="menu-group" role="group" aria-labelledby="menu-h-listen">
+        <p class="menu-head" id="menu-h-listen">🎧 聴く</p>
+        <button id="school-year" class="chip school-list school-year">その年の音楽</button>
+        <button id="school-today" class="chip school-list school-today">今日の時間割</button>
+      </div>
+      <div class="menu-group" role="group" aria-labelledby="menu-h-find">
+        <p class="menu-head" id="menu-h-find">🔍 調べる</p>
+        <button id="school-news" class="chip school-list school-news">校内News</button>
+        <button id="school-rock" class="chip school-list school-rock">ロックの歴史</button>
+        <button id="school-edition" class="chip school-list school-edition">日本の棟へ行く</button>
+      </div>
+      <div class="menu-group" role="group" aria-labelledby="menu-h-mine">
+        <p class="menu-head" id="menu-h-mine">📒 自分の記録</p>
+        <button id="school-handbook" class="chip school-list school-handbook">生徒手帳</button>
+        <button id="school-log" class="chip school-list school-log">不具合の記録</button>
+      </div>
+      <div class="menu-group" role="group" aria-labelledby="menu-h-about">
+        <p class="menu-head" id="menu-h-about">ℹ この学校について</p>
+        <button id="school-about" class="chip school-list school-about">この学校について</button>
+        <button id="school-tour" class="chip school-list school-tour">ツアーを見る</button>
+        <button id="school-sound" class="chip school-list school-sound" aria-pressed="false">効果音: 切</button>
+      </div>
     </div>
   </section>
 
@@ -175,7 +190,7 @@
   <section id="hallway" class="view" hidden>
     <h1 class="chalk-title">音楽の学校</h1>
     <p class="lead">教室に入ると、黒板にアーティストのつながりが描いてあります。<br>古いほど上（パソコンでは左）。線は「影響」「似ている」「同じバンド」。<br>名前をタップすると聴けます。</p>
-    <p class="news-link-wrap"><a class="chip news-link" href="#/news">📰 校内News（新聞）</a> <button class="chip requests-open" hidden aria-label="リクエストの一覧">リクエスト<span class="requests-count"></span></button></p>
+    <p class="news-link-wrap"><a class="chip news-link" href="#/news">📰 校内News</a> <button class="chip requests-open" hidden aria-label="リクエストの一覧">リクエスト<span class="requests-count"></span></button></p>
     <div id="doors" class="doors"></div>
     <p class="foot" id="hallway-foot"></p>
   </section>
