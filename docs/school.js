@@ -256,8 +256,8 @@
   function doorX(i) { return LEFT_PAD() + slotOfRoom(i) * DOOR_GAP; }
   // 校舎の並び（指示書 069 の2回目）: 教室棟 → 渡り廊下 → ホール → 渡り廊下 → 職員棟。1本の廊下のまま続けて歩ける
   const BRIDGE_W = 84; // 渡り廊下（スマホの画面1つ分まで）
-  const HALL_BOARD = 114; // ロックの歴史の板書のために広げたぶん（柱3本）
-  const HALL_W = 340 + HALL_BOARD; // ホール（校内News・「今年で○年」の掲示板・ロックの歴史の板書・額の壁）
+  const HALL_BOARD = 114; // ロックの街めぐりの板書のために広げたぶん（柱3本）
+  const HALL_W = 340 + HALL_BOARD; // ホール（校内News・「今年で○年」の掲示板・ロックの街めぐりの板書・額の壁）
   const classEnd = () => doorX(data.rooms.length - 1) + DOOR_GAP / 2;
   const hallA = () => classEnd() + BRIDGE_W;
   const hallB = () => hallA() + HALL_W;
@@ -938,17 +938,17 @@
     });
     overlay.append(tp);
     fillTodayPaper(tp);
-    // ロックの歴史の板書。近づいて押すと #/rock/
+    // ロックの街めぐりの板書。近づいて押すと #/rock/
     const rk = document.createElement("button");
     rk.className = "rock-board";
-    rk.setAttribute("aria-label", "ロックの歴史の板書: 押すと大きく見る");
+    rk.setAttribute("aria-label", "ロックの街めぐりの板書: 押すと大きく見る");
     rk._act = () => { const t = touchById("rock"); if (t) approach(t); };
     rk.addEventListener("click", (ev) => {
       ev.stopPropagation();
       if (performance.now() - gesture.panned < 400) return;
       actOnce(rk);
     });
-    { const b = document.createElement("b"); b.textContent = "ロックの歴史"; const cv = document.createElement("canvas"); rk.append(b, cv); if (window.loadJS) window.loadJS("rockmap.js", "RockMap").then((R) => { if (R) R.mini(cv); }).catch(() => {}); }
+    { const b = document.createElement("b"); b.textContent = "ロックの街めぐり"; const cv = document.createElement("canvas"); rk.append(b, cv); if (window.loadJS) window.loadJS("rockmap.js", "RockMap").then((R) => { if (R) R.mini(cv); }).catch(() => {}); }
     overlay.append(rk);
     // 額の壁の札（指示書 064）。字は HTML で重ね、全部読めるように。札の板は廊下の絵が描く
     const fp = document.createElement("div");
@@ -1670,7 +1670,7 @@
   const newsX = () => hallX(0.3);
   const noticeX = () => hallX(0.16);
   const framesX = () => hallX(0.58);
-  const rockX = () => hallA() + 195; // ロックの歴史の板書（校内News と額の壁の間）
+  const rockX = () => hallA() + 195; // ロックの街めぐりの板書（校内News と額の壁の間）
   const FS = 1.5; // ホールの額の壁の大きさ（今までの額の何倍か）
   // ---- 触ると反応するもの（ドットの座標。hit は触れる範囲、kind で動きを変える）
   function hotspots() {
@@ -6652,7 +6652,7 @@
     const tpe = overlay.querySelector(".tt-paper");
     if (tpe) list.push({ id: "today", kind: "go", name: "今日の時間割", verb: "見る", rect: [TT_PAPER.x() - TT_PAPER.w / 2, TT_PAPER.y, TT_PAPER.w, TT_PAPER.h], el: tpe, act: () => { openToday(); return { result: "go" }; } });
     const rke = overlay.querySelector(".rock-board");
-    if (rke) list.push({ id: "rock", kind: "go", name: "ロックの歴史", verb: "見る", rect: [rockX() - ROCK.w / 2, ROCK.y, ROCK.w, ROCK.h], el: rke, act: () => { openRock(); return { result: "go" }; } });
+    if (rke) list.push({ id: "rock", kind: "go", name: "ロックの街めぐり", verb: "見る", rect: [rockX() - ROCK.w / 2, ROCK.y, ROCK.w, ROCK.h], el: rke, act: () => { openRock(); return { result: "go" }; } });
     for (const s of hotspots()) {
       if (s.kind === "board" && nb) continue; // 貼り紙（ボタン）が受け持つ
       if (QUIET_SPOTS.has(s.kind)) continue; // 動くだけのしかけは、押せるものにしない（指示書 038。絵は残し、041 で使う）
@@ -7156,7 +7156,7 @@
       return {
         scene: data && data.lite ? "corridor-lite" : scene, K, scale, VW, camX: cam, worldW: worldW(), part: corridor.part, month: corridor.month, gesture: { id: gesture.id, mode: gesture.mode },
         me: { x: corridor.me.x, y: corridor.me.y, tx: corridor.me.tx, ty: corridor.me.ty, dir: corridor.me.dir, step: corridor.me.step },
-        rock: { x: rockX() - ROCK.w / 2, w: ROCK.w }, // ロックの歴史の板書
+        rock: { x: rockX() - ROCK.w / 2, w: ROCK.w }, // ロックの街めぐりの板書
         spots: hotspots().map((s) => ({ kind: s.kind, label: s.label, touched: s.t >= 0, gone: !!s.gone, shown: spotShown(s),
           x: s.hit[0], w: s.hit[2], screen: toScreen(s.hit[0] + s.hit[2] / 2, s.hit[1] + s.hit[3] / 2) })),
         npcs: corridor.npcs.map((n) => ({ x: n.x, y: n.y, dir: n.dir, look: !!n.look, walk: !!n.walk, chat: !!n.chat, carry: n.carry || null,

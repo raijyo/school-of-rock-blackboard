@@ -132,7 +132,8 @@ async function sample(page, cdp) {
   for (let i = 0; i < 3; i++) {
     const m = Object.fromEntries((await cdp.send("Performance.getMetrics")).metrics.map((x) => [x.name, x.value]));
     const w = await page.evaluate(() => window.__work());
-    const dom = await page.evaluate(() => document.getElementsByTagName("*").length);
+    // 窓からのぞく人（指示書 053）は出る時と数が決まっていないので、部品の数に入れない（2人の時と1人の時で2つ違い、まれに落ちていた: 2027-01-02）
+    const dom = await page.evaluate(() => document.getElementsByTagName("*").length - document.querySelectorAll(".peek-win, .peek-win *").length);
     R.push({ heapMB: +(m.JSHeapUsedSize / 1048576).toFixed(2), nodes: m.Nodes, dom, jsListeners: m.JSEventListeners, docs: m.Documents, ...w });
     await page.waitForTimeout(300);
   }
