@@ -117,7 +117,7 @@ test("次に読む（123）: 日本の学校でも出て、押すと日本の学
   expect(await page.locator("#deep .deep-next-go").count(), "日本の学校の人").toBeGreaterThanOrEqual(1);
   await page.locator("#deep .deep-next-go").first().click();
   await expect.poll(() => page.evaluate(() => location.hash), { timeout: 10_000 }).toMatch(/^#\/jp\/deep\//);
-  await expect(page.locator("#deep .deep-title")).toBeVisible({ timeout: 20_000 });
+  { const k1 = await deepKey(page); await expect(page.locator("#deep .deep-title")).toHaveText(STORIES[k1].title, { timeout: 20_000 }); }
   // 図書室から開いて、続きへ。続きの本を途中まで読んで閉じると「読みかけ」に入る
   await page.goto("index.html#/library/");
   await expect(page.locator("#library .lib-book").first()).toBeVisible({ timeout: 30_000 });
@@ -127,7 +127,8 @@ test("次に読む（123）: 日本の学校でも出て、押すと日本の学
   const k2 = await page.locator("#deep .deep-next-go").first().getAttribute("data-k");
   await page.locator("#deep .deep-next-go").first().click();
   await expect.poll(() => deepKey(page), { timeout: 10_000 }).toBe(k2);
-  await expect(page.locator("#deep .deep-title")).toBeVisible({ timeout: 20_000 });
+  await expect(page.locator("#deep .deep-title")).toHaveText(STORIES[k2].title, { timeout: 20_000 }); // 続きの本の文が出てから
+  await page.waitForTimeout(300);
   await sc(page).evaluate((e) => { e.scrollTop = Math.round((e.scrollHeight - e.clientHeight) / 2); e.dispatchEvent(new Event("scroll")); });
   await page.waitForTimeout(600);
   await page.locator("#deep .deep-close").click();
