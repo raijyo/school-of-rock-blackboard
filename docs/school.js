@@ -926,6 +926,17 @@
     });
     overlay.append(nw);
     fillNewsBoard(nw);
+    // 今日の時間割の紙（指示書 125）。「今年で○年」の掲示板の左の壁に貼る（今ある物は動かさない）。近づいて押すと #/today/
+    const tp = document.createElement("button");
+    tp.className = "tt-paper";
+    tp._act = () => { const t = touchById("today"); if (t) approach(t); };
+    tp.addEventListener("click", (ev) => {
+      ev.stopPropagation();
+      if (performance.now() - gesture.panned < 400) return;
+      actOnce(tp);
+    });
+    overlay.append(tp);
+    fillTodayPaper(tp);
     // 額の壁の札（指示書 064）。字は HTML で重ね、全部読めるように。札の板は廊下の絵が描く
     const fp = document.createElement("div");
     fp.className = "frames-plate";
@@ -1033,7 +1044,7 @@
     }
     if (t) {
       // 物・生徒・掲示板は、近くへ歩いて向き合ってから反応する（指示書 048）。ドアは今までどおり（前まで歩いて入る）
-      if (t.spot || t.id.startsWith("npc-") || t.id.startsWith("peek-") || t.id === "notice" || t.id === "news" || t.id === "reqbox") approach(t);
+      if (t.spot || t.id.startsWith("npc-") || t.id.startsWith("peek-") || t.id === "notice" || t.id === "news" || t.id === "today" || t.id === "reqbox") approach(t);
       else { fireTouch(t); keepView(); }
       return;
     }
@@ -1163,7 +1174,7 @@
     // すべっている景色は、触れたら止まる（止めるために触れただけなら、歩かない）
     if (Math.abs(corridor.fling || 0) > 60) gesture.mode = "stop";
     corridor.fling = 0;
-    gesture.plate = (ev.target.closest && ev.target.closest(".plate-label, .notice-board, .news-obj")) || null;
+    gesture.plate = (ev.target.closest && ev.target.closest(".plate-label, .notice-board, .news-obj, .tt-paper")) || null;
     gesture.onPlate = !!gesture.plate;
     try { root.setPointerCapture(ev.pointerId); } catch (e) { /* 取れなくてもよい */ }
   }
@@ -3551,6 +3562,13 @@
         fp.style.fontSize = `${Math.max(9, Math.min((PLATE.h - 3) * hs, (PLATE.w * hs) / 14.5))}px`;
       }
     }
+    const tp = overlay.querySelector(".tt-paper");
+    if (tp) {
+      tp.style.transform = `translate(${(TT_PAPER.x() - cam) * scale}px, ${TT_PAPER.y * scale}px) translateX(-50%)`;
+      tp.style.width = `${TT_PAPER.w * scale}px`;
+      tp.style.height = `${TT_PAPER.h * scale}px`;
+      tp.style.fontSize = `${Math.max(9, Math.min(12, scale * 2.2))}px`;
+    }
     const nw = overlay.querySelector(".news-obj");
     if (nw) {
       nw.style.transform = `translate(${(newsX() - cam) * scale}px, ${17 * scale}px) translateX(-50%)`;
@@ -3599,6 +3617,23 @@
       el.classList.toggle("fresh", fresh);
       el.setAttribute("aria-label", `校内Newsの掲示板${fresh ? "（新しい記事あり）" : ""}: ${info.headline || ""}。押すと校内Newsを読む`);
     });
+  }
+  // 今日の時間割の紙（指示書 125）: 掲示板（幅38）の左の壁。日付は日本時間（変わったら、次に廊下へ来たときに書きかわる）
+  const TT_PAPER = { x: () => noticeX() - 33, y: 22, w: 20, h: 24 };
+  function fillTodayPaper(el) {
+    const d = window.__ttDay || todayJST();
+    const [, m, dd] = d.split("-").map(Number);
+    el.replaceChildren();
+    const b = document.createElement("b"); b.textContent = "今日の時間割";
+    const sm = document.createElement("small"); sm.textContent = `${m}月${dd}日`;
+    el.append(b, sm);
+    el.dataset.day = d;
+    el.setAttribute("aria-label", `今日の時間割（${m}月${dd}日）: 押すと時間割を見る`);
+  }
+  function openToday() {
+    stop();
+    root.hidden = true;
+    location.hash = data.edition === "jp" ? "#/jp/today/" : "#/today/";
   }
   function openNews() {
     stop();
@@ -6587,6 +6622,8 @@
     const nb = overlay.querySelector(".notice-board");
     const nw = overlay.querySelector(".news-obj");
     if (nw) list.push({ id: "news", kind: "go", name: "校内News", verb: "読む", rect: [newsX() - 19, 16, 38, 34], el: nw, act: () => { openNews(); return { result: "go" }; } });
+    const tpe = overlay.querySelector(".tt-paper");
+    if (tpe) list.push({ id: "today", kind: "go", name: "今日の時間割", verb: "見る", rect: [TT_PAPER.x() - TT_PAPER.w / 2, TT_PAPER.y, TT_PAPER.w, TT_PAPER.h], el: tpe, act: () => { openToday(); return { result: "go" }; } });
     for (const s of hotspots()) {
       if (s.kind === "board" && nb) continue; // 貼り紙（ボタン）が受け持つ
       if (QUIET_SPOTS.has(s.kind)) continue; // 動くだけのしかけは、押せるものにしない（指示書 038。絵は残し、041 で使う）
@@ -6803,7 +6840,7 @@
   }
   // 廊下で押したのと同じ（物・生徒・掲示板へは歩いて向き合ってから。ドアはドアの前へ）
   function keyTap(t) {
-    if (t.spot || t.id.startsWith("npc-") || t.id.startsWith("peek-") || t.id === "notice" || t.id === "news" || t.id === "reqbox") approach(t);
+    if (t.spot || t.id.startsWith("npc-") || t.id.startsWith("peek-") || t.id === "notice" || t.id === "news" || t.id === "today" || t.id === "reqbox") approach(t);
     else { fireTouch(t); keepView(); }
   }
 
@@ -6881,7 +6918,7 @@
     if (scene !== "corridor") touch.focus = { x, y };
     const tgt = ev.target;
     if (tgt.closest && tgt.closest(".tap-say, .name-tag, .staff-menu, .duty-info, .duty-edit")) return;
-    const btn = tgt.closest && tgt.closest(".plate-label, .notice-board, .news-obj, .duty");
+    const btn = tgt.closest && tgt.closest(".plate-label, .notice-board, .news-obj, .tt-paper, .duty");
     const hit = !btn && tgt === canvas ? touchAtPx(x, y) : null;
     // 廊下の生徒は、指が触れた瞬間に立ち止まる（指を離すまでに歩いて行ってしまわないように。指示書 039）
     touch.downNpc = null;
@@ -6900,7 +6937,7 @@
     const x = ev.clientX - b.left, y = ev.clientY - b.top;
     let t = null;
     if (ev.target === canvas) t = touchAtPx(x, y);
-    else if (ev.target.closest) { const el = ev.target.closest(".plate-label, .notice-board, .news-obj, .duty"); if (el) t = touchables().find((q) => q.el === el) || null; }
+    else if (ev.target.closest) { const el = ev.target.closest(".plate-label, .notice-board, .news-obj, .tt-paper, .duty"); if (el) t = touchables().find((q) => q.el === el) || null; }
     const id = t ? t.id : null;
     if (id !== touch.hover) { touch.hover = id; touch.syncAt = 0; }
     root.classList.toggle("tap-hover", !!t);
@@ -6908,7 +6945,7 @@
   // 重ねてはいけないもの（顔、名札、黒板の字、ボタン、ふきだし）
   function avoidRects() {
     const b = root.getBoundingClientRect(), out = [];
-    const sel = ".seat-face:not([hidden]), .seat-note:not([hidden]), .seat-name, .staff-name, .board-name, .board-title, .plate-label, .notice-board, .news-obj, .duty, .row-era, .school-back, .school-skip, .school-sign, .school-hint, .school-map, .tap-help, .speech:not([hidden]), .name-tag:not([hidden]), .staff-menu:not([hidden]), .duty-info, .duty-edit";
+    const sel = ".seat-face:not([hidden]), .seat-note:not([hidden]), .seat-name, .staff-name, .board-name, .board-title, .plate-label, .notice-board, .news-obj, .tt-paper, .duty, .row-era, .school-back, .school-skip, .school-sign, .school-hint, .school-map, .tap-help, .speech:not([hidden]), .name-tag:not([hidden]), .staff-menu:not([hidden]), .duty-info, .duty-edit";
     for (const el of overlay.querySelectorAll(sel)) {
       // 吹き出しは、出てくる動きの途中でも、止まったときの場所でよける（指示書 086）
       if (el.classList.contains("speech")) { const q = speechBox(el); if (q.r > q.l) out.push({ x: q.l - 2, y: q.t - 2, w: q.r - q.l + 4, h: q.b - q.t + 4 }); continue; }

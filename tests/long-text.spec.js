@@ -233,6 +233,33 @@ test("長い文（124）: その年の音楽。1971年の曲・アルバム・�
   await eachSize(page, testInfo, async () => { await look(page, testInfo, "その年の音楽（曲をかけている間）", "#year", { skip: ".yr-strip" }); await look(page, testInfo, "年のプレーヤー", "#rp-dock"); });
 });
 
+test("長い文（125）: 今日の時間割。4つの行を、いちばん長い名前・曲名・解説の題にした状態（曲をかけている間も）", async ({ page }, testInfo) => {
+  test.setTimeout(120_000);
+  await useFakeYT(page, { dur: 900 });
+  await longPeople(page, () => true);
+  await page.route("**/data/playlists.json*", async (r) => {
+    const res = await r.fetch();
+    const j = await res.json();
+    for (const l of Object.values(j)) if (Array.isArray(l)) for (const x of l) x.title = L.title;
+    await r.fulfill({ response: res, json: j });
+  });
+  const SI = JSON.parse(fs.readFileSync(path.join(__dirname, "..", "docs", "data", "stories", "index.json"), "utf8"));
+  const longTitle = longest(Object.values(SI.people || {}).map((x) => x.title));
+  await page.route("**/data/stories/index.json*", async (r) => {
+    const res = await r.fetch();
+    const j = await res.json();
+    for (const x of Object.values(j.people || {})) x.title = longTitle;
+    await r.fulfill({ response: res, json: j });
+  });
+  await page.goto("index.html#/today/");
+  await expect(page.locator("#today .tt-row")).toHaveCount(4, { timeout: 40_000 });
+  await eachSize(page, testInfo, () => look(page, testInfo, "今日の時間割", "#today"));
+  await page.locator('#today .tt-row[data-i="0"] .tt-go').click();
+  await expect(page.locator("#rp-dock")).toBeVisible({ timeout: 10_000 });
+  await expect(page.locator('#today .tt-row[data-i="0"] .tt-next')).toBeVisible();
+  await eachSize(page, testInfo, async () => { await look(page, testInfo, "今日の時間割（曲をかけている間）", "#today"); await look(page, testInfo, "時間割のプレーヤー", "#rp-dock"); });
+});
+
 test("長い文（117）: 黒板のプレーヤー（人の名前のボタンつき）。いちばん長い名前と曲名、「かけられませんでした」の知らせ", async ({ page }, testInfo) => {
   test.setTimeout(120_000);
   await useFakeYT(page, { dur: 600, bad: ["lt_bad_0002"], code: 150 });

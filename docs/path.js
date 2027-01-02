@@ -175,6 +175,8 @@ body.rp-wide #path { right: 228px; }
       rows.push({ li, n });
     });
     v.append(ol);
+    // 画面の終わりに足すもの（今日の時間割から来たときの「次の時間へ」。指示書 125）
+    { const f = ctx.foot && ctx.foot(); if (f) v.append(f); }
     // 曲のある人に ▶（曲を読んでから足す）
     const list = [];
     for (const { li, n } of rows) {
