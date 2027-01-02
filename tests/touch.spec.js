@@ -166,7 +166,7 @@ test("押せるもの（023）: 廊下の押せるものを全部押すと、0.1
   // 自分の生徒（生徒手帳。指示書 052）は手帳が開いてほかを押せなくなるので、tests/handbook.spec.js で確かめる
   // 校内News の掲示板（指示書 050）も画面が移るもので、掲示板（notice）と両方は1回で押せないので、tests/news-board.spec.js で確かめる
   // 今日の時間割の紙（指示書 125）も画面が移るので、すぐ下の確認で1つだけ押す
-  const list = (await touchables(page)).filter((t) => !t.id.startsWith("peek-") && t.id !== "me" && t.id !== "news" && t.id !== "today").sort((a, b) => order(a) - order(b));
+  const list = (await touchables(page)).filter((t) => !t.id.startsWith("peek-") && t.id !== "me" && t.id !== "news" && t.id !== "today" && t.id !== "rock").sort((a, b) => order(a) - order(b));
   expect(list.length, "登録した押せるもの").toBeGreaterThanOrEqual(15);
   const done = [];
   for (const t0 of list) {
@@ -219,6 +219,18 @@ test("押せるもの（023・125）: 廊下の「今日の時間割」の紙を
   const r = await pressOne(page, testInfo, t);
   console.log(`TOUCH 今日の時間割 ${testInfo.project.name}: ${r.result}(${(r.delay * 1000).toFixed(0)}ms)`);
   await expect.poll(() => page.evaluate(() => location.hash), { timeout: 20_000 }).toBe("#/today/");
+});
+
+test("押せるもの（023）: ホールの「ロックの歴史」の板書を押すと、0.1秒以内に反応し、近くへ歩いてから板書が大きく開く", async ({ page }, testInfo) => {
+  test.setTimeout(120_000);
+  await seenTour(page);
+  await corridor(page);
+  let t = (await touchables(page)).find((q) => q.id === "rock");
+  expect(t, "ロックの歴史の板書").toBeTruthy();
+  if (t.world != null) { await page.evaluate((x) => window.School._look(x), t.world); await page.waitForTimeout(250); t = (await touchables(page)).find((q) => q.id === "rock"); }
+  await pressOne(page, testInfo, t);
+  await expect.poll(() => page.evaluate(() => location.hash), { timeout: 20_000 }).toBe("#/rock/");
+  await expect(page.locator("#rock .rk-svg")).toBeVisible();
 });
 
 test("廊下: ドアに入りかけたところで止めても、画面が止まらず、廊下を続けられる", async ({ page }, testInfo) => {

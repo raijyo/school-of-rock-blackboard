@@ -310,6 +310,12 @@ body.panel-dragging, body.panel-dragging * { cursor: ew-resize !important; -webk
 .tt-paper b { font-size: 1em; text-align: center; word-break: break-all; }
 .tt-paper small { font-size: .85em; color: #5a4a3a; white-space: nowrap; }
 .tt-paper:focus-visible { outline: 2px solid #f3d86b; }
+/* ホールの「ロックの歴史」の板書: 木の枠の黒板に、箱と矢印の小さな絵 */
+.rock-board { position: absolute; left: 0; top: 0; box-sizing: border-box; padding: 0; overflow: hidden; background: #235540; border: 5px solid #7a5230; border-bottom-width: 8px; color: #f4f1e6; cursor: pointer;
+  font-family: var(--font); box-shadow: 0 2px 5px rgba(0,0,0,.45); transform-origin: 50% 0; z-index: 1; }
+.rock-board canvas { position: absolute; inset: 0; width: 100%; height: 100%; image-rendering: pixelated; }
+.rock-board b { position: absolute; left: 0; right: 0; top: 1%; font-size: 1em; line-height: 1.1; text-align: center; white-space: nowrap; z-index: 1; }
+.rock-board:focus-visible { outline: 2px solid #f3d86b; }
 .school-sign { position: absolute; left: 10px; top: max(10px, env(safe-area-inset-top)); background: #f4f1e6; color: #2b2219;
   border: 2px solid #4a321c; border-radius: 6px; padding: 3px 10px; font-family: var(--font); font-size: 15px; pointer-events: none !important; }
 .school-sign.jp { border-color: #5d7757; }
@@ -936,7 +942,7 @@ body.panel-dragging, body.panel-dragging * { cursor: ew-resize !important; -webk
 .tap-pressed { scale: .95; filter: brightness(.9); transition: scale .05s, filter .05s; }
 /* 黒板の人（SVG の中）は縮めない。縮める中心が黒板の左上になり、押した瞬間に指の下から逃げて選べなくなる */
 svg .tap-pressed { scale: none; }
-.plate-label.tap-pressed, .notice-board.tap-pressed, .tt-paper.tap-pressed { scale: 1; filter: brightness(1.25); }
+.plate-label.tap-pressed, .notice-board.tap-pressed, .tt-paper.tap-pressed, .rock-board.tap-pressed { scale: 1; filter: brightness(1.25); }
 /* 動きを減らす設定: 弾む・光る・広がる動きを止め、ふちと札だけで分かるようにする */
 @media (prefers-reduced-motion: reduce) {
   .tap-mark.near, .tap-mark.glow, .tap-going, .tap-say, .tap-note.show { animation: none; }
